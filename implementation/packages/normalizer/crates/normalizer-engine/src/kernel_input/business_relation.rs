@@ -313,6 +313,7 @@ impl<'a> Engine<'a> {
                     let ty = match evidence {
                         Scalar::Text(_) => Some(Ty::Text),
                         Scalar::Integer(_) => Some(Ty::Integer),
+                        Scalar::Bool(_) => Some(Ty::Bool),
                         Scalar::Path(path) if path.len() == 1 => env.get(&path[0]).map(Value::ty),
                         _ => None,
                     };
@@ -860,6 +861,14 @@ impl<'a> Engine<'a> {
                 name,
                 ..
             }) => {
+                // Resolve source spelling through query.alias, but store a
+                // stable row slot name for this acquired record sequence.
+                let mut alias = String::from("r");
+                while self.entry_context.parameter_type(&alias).is_some()
+                    || self.source_relations.tables.contains_key(&alias)
+                {
+                    alias.push('_');
+                }
                 let fields = source_layout
                     .ok_or_else(|| fail("collection requires a checked element layout"))?
                     .fields
@@ -871,7 +880,7 @@ impl<'a> Engine<'a> {
                             matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
                             "unsupported collection row field type",
                         )?;
-                        let name = format!("{}.{}", query.alias, field);
+                        let name = format!("{alias}.{field}");
                         let value = if ty == Ty::Integer {
                             b::acquired_integer_row(name)
                         } else {
@@ -881,7 +890,7 @@ impl<'a> Engine<'a> {
                     })
                     .collect::<Result<_>>()?;
                 Rows {
-                    input: RelationExpr::base(name, &query.alias),
+                    input: RelationExpr::base(name, &alias),
                     fields,
                     ordering: vec![],
                 }

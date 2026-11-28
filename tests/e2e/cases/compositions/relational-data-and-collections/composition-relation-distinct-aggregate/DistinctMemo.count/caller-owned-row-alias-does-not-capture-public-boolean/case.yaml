@@ -1,0 +1,11 @@
+entry: src/DistinctMemo.java#DistinctMemo.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DistinctMemo.java#DistinctMemo.count, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: "Flag[]"}
+      r: {position: 1, type: bool}
+  types:
+    Flag: {fields: {enabled: bool}}
+  R: COUNT(DISTINCT r_.enabled FROM rows AS r_ WHERE r)

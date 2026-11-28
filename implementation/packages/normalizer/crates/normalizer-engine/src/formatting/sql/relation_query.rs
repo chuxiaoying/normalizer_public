@@ -281,7 +281,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             inline_body(&clauses)
         ));
     }
-    if scalar_array.is_some() && kind == math::RelationAggregateKind::Count {
+    if (scalar_array.is_some() || record_array) && kind == math::RelationAggregateKind::Count {
         let prefix = if distinct { "DISTINCT " } else { "" };
         return Some(format!(
             "COUNT({prefix}{projection} {})",
