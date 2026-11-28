@@ -26,28 +26,9 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         {
             return b::lit_int(0);
         }
-        if matches!(op, BinOpKind::Add | BinOpKind::Mul)
-            && left == right
-            && left.size() <= 2048
-            && left.depth() <= 48
-            && acquired_integer(left)
-        {
-            if let Some(([(guard, then_value)], else_value)) = left.as_total_case_when() {
-                let nodes = left.size().saturating_mul(2).saturating_add(2);
-                if super::consume_candidate_budget(nodes, nodes) {
-                    let run = |value: &Expr| {
-                        let applied = b::binop_public(*op, value.clone(), value.clone());
-                        let folded = super::constant::fold(&applied);
-                        let reduced = super::arithmetic::simplify(&folded, ctx);
-                        super::integer_ac::simplify(&reduced, ctx)
-                    };
-                    let candidate =
-                        b::case_when(vec![(guard.clone(), run(then_value))], run(else_value));
-                    if crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx).is_lt()
-                    {
-                        return candidate;
-                    }
-                }
+        if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) {
+            if let Some(candidate) = reduce_same_partition(expr, *op, left, right, ctx) {
+                return candidate;
             }
         }
         return expr.clone();
@@ -63,6 +44,51 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         return reduce_integer_case(expr, *op, left, right, ctx).unwrap_or_else(|| expr.clone());
     }
     expr.clone()
+}
+
+/// Zip two complete selections only when their acquired Boolean partition is
+/// the same. No guard is added, and no operand leaves its original domain.
+fn reduce_same_partition(
+    original: &Expr,
+    op: BinOpKind,
+    left: &Expr,
+    right: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<Expr> {
+    let ([(guard, left_yes)], left_no) = left.as_total_case_when()? else {
+        return None;
+    };
+    let ([(right_guard, right_yes)], right_no) = right.as_total_case_when()? else {
+        return None;
+    };
+    if guard != right_guard
+        || [left, right]
+            .into_iter()
+            .any(|expr| expr.size() > 2048 || expr.depth() > 48)
+        || !acquired_guard(guard)
+        || [left_yes, left_no, right_yes, right_no]
+            .into_iter()
+            .any(|expr| !acquired_integer(expr))
+    {
+        return None;
+    }
+    let nodes = left.size().saturating_add(right.size()).saturating_add(2);
+    if !super::consume_candidate_budget(nodes, nodes) {
+        return None;
+    }
+    let run = |a: &Expr, b: &Expr| {
+        let applied = b::binop_public(op, a.clone(), b.clone());
+        let folded = super::constant::fold(&applied);
+        let reduced = super::arithmetic::simplify(&folded, ctx);
+        super::integer_ac::simplify(&reduced, ctx)
+    };
+    let candidate = b::case_when(
+        vec![(guard.clone(), run(left_yes, right_yes))],
+        run(left_no, right_no),
+    );
+    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 /// Compare a fully acquired, total selection of text literals with one text

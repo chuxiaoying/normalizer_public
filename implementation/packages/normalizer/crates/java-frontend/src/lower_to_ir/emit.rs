@@ -1586,12 +1586,3 @@ impl<'a> Lowering<'a> {
         }
     }
 }
-pub(super) fn declared_map(declaration: &JavaType) -> bool {
-    matches!(declaration, JavaType::Generic(name, arguments)
-        if name == "java.util.HashMap" && arguments.len() == 2
-            && arguments.iter().all(declared_text))
-}
-
-pub(super) fn declared_text(declaration: &JavaType) -> bool {
-    matches!(declaration, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String"))
-}

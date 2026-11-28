@@ -38,9 +38,8 @@ impl Lowering<'_> {
                     };
                     let expected = match instruction {
                         LocalIr::LocalMapEmpty { .. }
-                            if (matches!(java_type,JavaType::Class(name)
-                            if self.program.find_class(name).is_some_and(|owner|!owner.is_interface()))
-                                || declared_map(java_type)) =>
+                            if matches!(java_type,JavaType::Class(name)
+                            if self.program.find_class(name).is_some_and(|owner|!owner.is_interface())) =>
                         {
                             Domain::LocalTextMap
                         }
