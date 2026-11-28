@@ -1,0 +1,5 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - HelloWorld.addOne

@@ -944,6 +944,14 @@ impl<'a> Parser<'a> {
         self.require_local_binding_name(&name)?;
         let init = self.parse_optional_initializer(&ty)?;
         self.skip_ws();
+        if base_ty.is_inferred_local()
+            && (!ty.is_inferred_local() || init.is_none() || self.peek() == Some(b','))
+        {
+            return Err(self.err_at(
+                annotation_at,
+                "[JAVA-VAR] var needs one initialized local without declarator brackets",
+            ));
+        }
 
         // Additional declarators execute in the same scope and source order.
         let mut extras: Vec<JavaStatement> = Vec::new();

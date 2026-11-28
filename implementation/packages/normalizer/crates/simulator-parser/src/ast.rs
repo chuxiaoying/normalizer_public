@@ -313,6 +313,13 @@ pub enum JavaType {
     Void,
 }
 
+impl JavaType {
+    /// The contextual Java local-inference token, not a nominal class.
+    pub fn is_inferred_local(&self) -> bool {
+        matches!(self, Self::Class(name) if name == "var")
+    }
+}
+
 /// Source annotation marker; only the name and presence of arguments matter.
 #[derive(Debug, Clone)]
 pub struct AnnotationRef {

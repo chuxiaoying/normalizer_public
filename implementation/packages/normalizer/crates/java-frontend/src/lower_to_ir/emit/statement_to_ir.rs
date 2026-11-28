@@ -449,7 +449,15 @@ impl Lowering<'_> {
                         }
                         _ => None,
                     };
-                    let (expected, value) = if let Some(layout) = open_alias {
+                    let (expected, value) = if java_type.is_inferred_local() {
+                        let (actual, value) = self.expression(initializer, scope)?;
+                        let declared = if actual == Domain::Text && *nullable {
+                            Domain::NullableText
+                        } else {
+                            actual
+                        };
+                        (declared, value)
+                    } else if let Some(layout) = open_alias {
                         (
                             Domain::OpenInterface(layout),
                             self.expression(initializer, scope)?.1,

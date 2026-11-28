@@ -501,3 +501,24 @@ fn native_boolean_text_append_preserves_the_source_operand_in_ir() {
         if matches!(cond.as_ref(), Node::Var {name} if name=="ready")
         && matches!(then.as_ref(), Node::Const(_)) && matches!(otherwise.as_ref(), Node::Const(_))));
 }
+
+#[test]
+fn local_var_inference_keeps_the_initializer_as_an_executable_expression() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) {
+                var computed = value + 2;
+                return computed;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("a source local must remain a real frame slot");
+    };
+    assert!(matches!(steps.as_slice(),
+        [Action::Let { name, value: Node::Add { left, .. } },
+         Action::Return { value: Node::Var { name: returned } }]
+        if name == "computed" && returned == "computed"
+         && matches!(left.as_ref(), Node::Var { name } if name == "value")
+    ));
+}
