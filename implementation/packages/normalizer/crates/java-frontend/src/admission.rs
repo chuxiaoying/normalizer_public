@@ -1946,6 +1946,7 @@ fn statements(
                 }
                 calls.push((SourceCall::Constructor(owner.into()), args.len()));
             }
+            S::ExprStmt(e) if source_local_update(e).is_some() => {}
             S::Return(Some(e)) | S::ExprStmt(e) => expr(e, at, calls)?,
             S::Return(None) => (),
             S::Block(b) => statements(b, at, calls, catch_admission)?,
@@ -1966,7 +1967,7 @@ fn statements(
                 default,
                 ..
             } => {
-                if switch_local_update(selector).is_none() {
+                if source_local_update(selector).is_none() {
                     expr(selector, at, calls)?;
                 }
                 for (_, body) in cases {
@@ -1982,13 +1983,13 @@ fn statements(
             } if integral(var_type) && array_sum(var_name, body).is_some() => {
                 expr(iterable, at, calls)?;
             }
-            S::DoWhile {
-                cond: E::Lit(JavaLit::Bool(false)),
-                body,
-            } => {
+            S::DoWhile { cond, body } => {
+                // Acquire the body first; the shared runtime checks whether
+                // any continuing path would enter an unproved second pass.
                 statements(body, at, calls, catch_admission)?;
+                expr(cond, at, calls)?;
             }
-            S::While { .. } | S::DoWhile { .. } | S::For { .. } | S::ForEach { .. } => {
+            S::While { .. } | S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))
             }
             _ => return Err(error("NORM-STATEMENT", at)),
@@ -2077,12 +2078,12 @@ fn inline_int_array_initializer(e: &E) -> bool {
     matches!(e, E::ArrayInitializer { element_type, .. } if java_int(element_type))
 }
 
-/// A whole selector can update a lexical int once before any case is forked.
-pub(crate) fn switch_local_update(selector: &E) -> Option<(&str, U)> {
+/// A direct unary update of a declared lexical slot; the engine applies it.
+pub(crate) fn source_local_update(expression: &E) -> Option<(&str, U)> {
     let E::UnaryOp {
         op: op @ (U::PreInc | U::PreDec | U::PostInc | U::PostDec),
         operand,
-    } = selector
+    } = expression
     else {
         return None;
     };

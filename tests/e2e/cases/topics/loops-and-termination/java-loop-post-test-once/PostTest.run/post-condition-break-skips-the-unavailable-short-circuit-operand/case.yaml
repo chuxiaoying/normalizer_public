@@ -1,0 +1,9 @@
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      leave: {position: 1, type: bool}
+  R: 'CASE WHEN leave THEN value ELSE value + 1 END'
