@@ -9,7 +9,6 @@ pub(crate) struct FixedFor<'a> {
     pub step: i128,
     pub count: i128,
     pub assigns_outer: bool,
-    pub declarations: Option<&'a [S]>,
 }
 
 fn literal(expr: &E) -> Option<i128> {
@@ -131,41 +130,40 @@ impl<'a> FixedFor<'a> {
     pub fn from_header(init: Option<&'a S>, cond: Option<&E>, update: Option<&E>) -> Option<Self> {
         let init = init?;
         let eligible_type = |ty: &JavaType| matches!(ty, JavaType::Primitive(ty) if matches!(ty.as_str(), "int" | "long"));
-        let (name, value, assigns_outer, declarations) =
-            if let Some((name, ty, value)) = declares_counter(init) {
+        let (name, value, assigns_outer) = if let Some((name, ty, value)) = declares_counter(init) {
+            if !eligible_type(ty) {
+                return None;
+            }
+            (name, value, false)
+        } else if let S::Block(declarations) = init {
+            let E::UnaryOp { operand, .. } = update? else {
+                return None;
+            };
+            let E::Ident(induction_name) = operand.as_ref() else {
+                return None;
+            };
+            let mut induction = None;
+            for declaration in declarations {
+                let (name, ty, value) = declares_counter(declaration)?;
                 if !eligible_type(ty) {
                     return None;
                 }
-                (name, value, false, None)
-            } else if let S::Block(declarations) = init {
-                let E::UnaryOp { operand, .. } = update? else {
-                    return None;
-                };
-                let E::Ident(induction_name) = operand.as_ref() else {
-                    return None;
-                };
-                let mut induction = None;
-                for declaration in declarations {
-                    let (name, ty, value) = declares_counter(declaration)?;
-                    if !eligible_type(ty) {
+                if name == induction_name {
+                    if induction.replace((name, value)).is_some() {
                         return None;
                     }
-                    if name == induction_name {
-                        if induction.replace((name, value)).is_some() {
-                            return None;
-                        }
-                    } else if literal(value).is_none() && !matches!(value, E::Ident(_)) {
-                        // Extra declarators may use an earlier local, but may not
-                        // reassign the counter or have other execution effects.
-                        return None;
-                    }
+                } else if literal(value).is_none() && !matches!(value, E::Ident(_)) {
+                    // Extra declarators may use an earlier local, but may not
+                    // reassign the counter or have other execution effects.
+                    return None;
                 }
-                let (name, value) = induction?;
-                (name, value, false, Some(declarations.as_slice()))
-            } else {
-                let (name, _, value) = assignment_init(init)?;
-                (name, value, true, None)
-            };
+            }
+            let (name, value) = induction?;
+            (name, value, false)
+        } else {
+            let (name, _, value) = assignment_init(init)?;
+            (name, value, true)
+        };
         let (bound, step, inclusive) = induction(name, cond, update)?;
         let start = literal(value)?;
         let end = literal(bound)?;
@@ -175,7 +173,6 @@ impl<'a> FixedFor<'a> {
             step,
             count: ((end - start) * step + i128::from(inclusive)).max(0),
             assigns_outer,
-            declarations,
         })
     }
 }
@@ -339,7 +336,6 @@ pub(crate) struct FixedFieldFor<'a> {
     pub initial_value: &'a E,
     pub receivers: [&'a str; 3],
     pub field: &'a str,
-    pub start: i128,
     pub step: i128,
     pub count: i128,
 }
@@ -442,7 +438,6 @@ impl<'a> FixedFieldFor<'a> {
             initial_value: value,
             receivers,
             field: member,
-            start,
             step,
             count,
         })

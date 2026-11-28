@@ -477,7 +477,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             && !call.arguments.some(ts.isSpreadElement)) {
           const port = externalCall(call);
           if (port && !detached && port.effect === 'sync' && !port.params.length && !port.throws.length) {
-            steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf), condition: null});
+            steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf)});
             continue;
           }
           const target = unwrapParens(call.expression);
