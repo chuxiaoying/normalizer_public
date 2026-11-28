@@ -271,9 +271,7 @@ impl Engine<'_> {
 
     fn read_host_input(&mut self, env: &mut Env, name: &str, input: &str) -> Result<()> {
         need(identifier(input), "invalid host input name")?;
-        let context = self
-            .entry_context
-            .ok_or_else(|| fail("host input requires the selected entry context"))?;
+        let context = self.entry_context;
         let domain = context
             .parameter_type(input)
             .ok_or_else(|| fail(format!("host input {input} has no P declaration")))?;
@@ -314,9 +312,7 @@ impl Engine<'_> {
             target.iter().all(|part| identifier(part)),
             "invalid state field path",
         )?;
-        let context = self
-            .entry_context
-            .ok_or_else(|| fail("state read requires the selected entry context"))?;
+        let context = self.entry_context;
         if let Some(domain) = fields
             .is_empty()
             .then(|| context.bound_state_root_domain(root))
@@ -1175,9 +1171,7 @@ impl Engine<'_> {
                         target.iter().all(|part| identifier(part)),
                         "invalid state field path",
                     )?;
-                    let context = self
-                        .entry_context
-                        .ok_or_else(|| fail("state write requires the selected entry context"))?;
+                    let context = self.entry_context;
                     let domain = context.state_field(root, fields).map_err(|detail| {
                         crate::preprocess::required(
                             "NORM-STATE-DECLARATION",
@@ -1246,9 +1240,7 @@ impl Engine<'_> {
                     let value = value.scalar()?;
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         if self.source_objects.is_entry_receiver(&reference) {
-                            let context = self
-                                .entry_context
-                                .ok_or_else(|| fail("entry receiver lacks its state binding"))?;
+                            let context = self.entry_context;
                             let expected = adapter_state_domain(context.state_field(field, &[])?)
                                 .ok_or_else(|| {
                                     fail("entry receiver field requires declared scalar state")

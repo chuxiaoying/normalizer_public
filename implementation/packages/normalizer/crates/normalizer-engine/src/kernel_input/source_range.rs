@@ -209,23 +209,16 @@ impl Position<'_, '_> {
         let [field] = fields else {
             return Err(fail("index projection needs a declared scalar field"));
         };
-        let (ty, primitive) = if self.engine.executable.is_some() {
-            let context = self
-                .engine
-                .entry_context
-                .ok_or_else(|| fail("indexed field needs an acquired typed record sequence"))?;
-            if *item != Ty::Ref {
-                return Err(fail("indexed record field requires a record sequence"));
-            }
-            if context.has_record_array_field(name, field, "number") {
-                (Ty::Integer, math::Primitive::Number)
-            } else if context.has_record_array_field(name, field, "bool") {
-                (Ty::Bool, math::Primitive::Boolean)
-            } else {
-                return Err(fail(format!("undeclared indexed field {field}")));
-            }
+        let context = self.engine.entry_context;
+        if *item != Ty::Ref {
+            return Err(fail("indexed record field requires a record sequence"));
+        }
+        let (ty, primitive) = if context.has_record_array_field(name, field, "number") {
+            (Ty::Integer, math::Primitive::Number)
+        } else if context.has_record_array_field(name, field, "bool") {
+            (Ty::Bool, math::Primitive::Boolean)
         } else {
-            return Err(fail("record projection needs a checked executable"));
+            return Err(fail(format!("undeclared indexed field {field}")));
         };
         Ok(Value::Term(
             ty,
@@ -287,10 +280,7 @@ fn indexed_domain<'a, 'program>(
 ) -> Result<(RelationExpr, Env, Position<'a, 'program>, String)> {
     let alias = &scope.alias;
     let mut index = "i".to_owned();
-    while engine
-        .entry_context
-        .is_some_and(|ctx| ctx.parameter_type(&index).is_some())
-    {
+    while engine.entry_context.parameter_type(&index).is_some() {
         index.push('_');
     }
     let position = Position {

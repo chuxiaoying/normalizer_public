@@ -245,7 +245,8 @@ impl Loaded {
         &'a self,
         checked_ports: BTreeMap<String, actions::CheckedPort>,
         selected_entry: kernel_execution::SelectedEntry<'a>,
-        executable: Option<&'a ExecutableProgram<'a>>,
+        executable: &'a ExecutableProgram<'a>,
+        entry_context: &'a business_entry::EntryContext,
     ) -> Engine<'a> {
         Engine {
             node_depth: 0,
@@ -263,7 +264,7 @@ impl Loaded {
             active: BTreeSet::new(),
             steps: 0,
             selected_entry,
-            entry_context: self.project.entry_contexts.get(selected_entry.id),
+            entry_context,
             state_roots: BTreeMap::new(),
             checked_ports,
             pending_completions: BTreeMap::new(),
@@ -320,8 +321,12 @@ impl Loaded {
         emit_stage_profile("prepare", started, "methods=1");
         let mut engine = self.engine(
             checked_ports,
-            kernel_execution::SelectedEntry { id: entry },
-            Some(&executable),
+            kernel_execution::SelectedEntry {
+                id: entry,
+                signature,
+            },
+            &executable,
+            context,
         );
         let mut args = Vec::with_capacity(signature.parameters.len());
         for p in &signature.parameters {
