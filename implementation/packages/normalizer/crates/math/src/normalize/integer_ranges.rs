@@ -78,62 +78,74 @@ impl Guard {
         }
     }
 }
-fn guard(e: &Expr, subject: &mut Option<Expr>, cuts: &mut Vec<BigInt>) -> Option<Guard> {
-    guard_with_acquisitions(e, subject, cuts, false)
+#[derive(Clone, Copy)]
+enum GuardProof {
+    Direct,
+    Complement,
+    AcquiredPartition,
 }
 
-fn guard_with_acquisitions(
+fn guard(e: &Expr, subject: &mut Option<Expr>, cuts: &mut Vec<BigInt>) -> Option<Guard> {
+    guard_with_evidence(e, subject, cuts, GuardProof::Direct)
+}
+
+fn guard_with_evidence(
     e: &Expr,
     subject: &mut Option<Expr>,
     cuts: &mut Vec<BigInt>,
-    acquired_inputs: bool,
+    proof: GuardProof,
 ) -> Option<Guard> {
     if let Some(v) = e.as_bool() {
         return Some(Guard::Bool(v));
     }
     if let Some(operand) = e.as_not() {
-        return Some(Guard::Not(Box::new(guard_with_acquisitions(
-            operand,
-            subject,
-            cuts,
-            acquired_inputs,
+        return Some(Guard::Not(Box::new(guard_with_evidence(
+            operand, subject, cuts, proof,
         )?)));
     }
     let (op, a, z) = e.as_binop()?;
     if matches!(op, B::And | B::Or) {
-        let a = Box::new(guard_with_acquisitions(a, subject, cuts, acquired_inputs)?);
-        let z = Box::new(guard_with_acquisitions(z, subject, cuts, acquired_inputs)?);
+        let a = Box::new(guard_with_evidence(a, subject, cuts, proof)?);
+        let z = Box::new(guard_with_evidence(z, subject, cuts, proof)?);
         return Some(if op == B::And {
             Guard::And(a, z)
         } else {
             Guard::Or(a, z)
         });
     }
-    let (op, s, n) = super::constraint::comparison_literal_rhs((op, a, z), |expr| {
-        expr.as_lit().and_then(Lit::as_integer)
-    })?;
-    let test = op.comparison_test::<BigInt>()?;
-    let closed_length = match s.as_relation_aggregate() {
-        Some((
-            crate::RelationAggregateKind::Count,
-            crate::domains::relation::RelationExpr::Base { snapshot: None, .. },
-            None,
-            None,
-        )) => true,
-        _ => crate::domains::composite::vector_length_input(s).is_some_and(is_input_integer_vector),
-    };
-    let acquired_input = acquired_inputs
-        && matches!(s.as_sym_var(),
+    let (op, s, n) = if let Some((op, s, n)) =
+        super::constraint::comparison_literal_rhs((op, a, z), |expr| {
+            expr.as_lit().and_then(Lit::as_integer)
+        }) {
+        let closed_length = match s.as_relation_aggregate() {
+            Some((
+                crate::RelationAggregateKind::Count,
+                crate::domains::relation::RelationExpr::Base { snapshot: None, .. },
+                None,
+                None,
+            )) => true,
+            _ => crate::domains::composite::vector_length_input(s)
+                .is_some_and(is_input_integer_vector),
+        };
+        let acquired_input = matches!(proof, GuardProof::AcquiredPartition)
+            && matches!(s.as_sym_var(),
         Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "integer");
-    if !is_input_integer(s) && !closed_length && !acquired_input {
+        if !is_input_integer(s) && !closed_length && !acquired_input {
+            return None;
+        }
+        (op, s.clone(), n)
+    } else if !matches!(proof, GuardProof::Direct) {
+        super::integer_equations::exact_difference_comparison(e)?
+    } else {
         return None;
-    }
+    };
+    let test = op.comparison_test::<BigInt>()?;
     if let Some(old) = subject {
-        if old != s {
+        if old != &s {
             return None;
         }
     } else {
-        *subject = Some(s.clone());
+        *subject = Some(s);
     }
     cuts.push(n.clone());
     cuts.push(&n + 1);
@@ -208,6 +220,29 @@ pub(super) fn adjacent_acquired_integer_bounds(left: &Expr, right: &Expr) -> boo
     }
 }
 
+/// Once two predicates are on the same exact acquired difference, a
+/// singleton equality can prove a less specific boundary (and vice versa
+/// only if their full integer truth sets actually coincide).
+pub(super) fn paired_guard_implies(left: &Expr, right: &Expr) -> bool {
+    if left.size().saturating_add(right.size()) > 64 {
+        return false;
+    }
+    let difference = super::integer_equations::exact_difference_comparison;
+    let (Some((a, left, m)), Some((b, right, n))) = (difference(left), difference(right)) else {
+        return false;
+    };
+    if left != right {
+        return false;
+    }
+    let (Some(a), Some(b)) = (a.comparison_test::<BigInt>(), b.comparison_test::<BigInt>()) else {
+        return false;
+    };
+    cells(vec![m.clone(), &m + 1, n.clone(), &n + 1]).all(|(lo, hi)| {
+        let point = cell_representative(&lo, &hi);
+        !a(&point, &m) || b(&point, &n)
+    })
+}
+
 /// Strict integer boundaries can be complementary at adjacent endpoints.
 /// This proof never uses a displayed LENGTH/name as a type certificate.
 pub(super) fn complementary_guards(left: &Expr, right: &Expr) -> bool {
@@ -216,10 +251,12 @@ pub(super) fn complementary_guards(left: &Expr, right: &Expr) -> bool {
     }
     let mut subject = None;
     let mut cuts = Vec::new();
-    let Some(left) = guard(left, &mut subject, &mut cuts) else {
+    let Some(left) = guard_with_evidence(left, &mut subject, &mut cuts, GuardProof::Complement)
+    else {
         return false;
     };
-    let Some(right) = guard(right, &mut subject, &mut cuts) else {
+    let Some(right) = guard_with_evidence(right, &mut subject, &mut cuts, GuardProof::Complement)
+    else {
         return false;
     };
     if subject.is_none() {
@@ -248,7 +285,12 @@ pub(super) fn exhaustive_union(disjuncts: &[Expr]) -> bool {
     for disjunct in disjuncts {
         let mut subject = None;
         let mut cuts = Vec::new();
-        let Some(guard) = guard_with_acquisitions(disjunct, &mut subject, &mut cuts, true) else {
+        let Some(guard) = guard_with_evidence(
+            disjunct,
+            &mut subject,
+            &mut cuts,
+            GuardProof::AcquiredPartition,
+        ) else {
             continue;
         };
         let Some(subject) = subject else {
@@ -287,13 +329,21 @@ pub(super) fn exhaustive_acquired_suffix(branches: &[(Expr, Expr)]) -> bool {
         if size > MAX_SIZE {
             break;
         }
-        let Some(guard) = guard_with_acquisitions(condition, &mut subject, &mut cuts, true) else {
+        let Some(guard) = guard_with_evidence(
+            condition,
+            &mut subject,
+            &mut cuts,
+            GuardProof::AcquiredPartition,
+        ) else {
             break;
         };
         guards.push(guard);
     }
+    let paired = subject
+        .as_ref()
+        .is_some_and(|term| term.as_binop().is_some_and(|(op, _, _)| op == B::Sub));
     subject.is_some()
-        && guards.len() >= 3
+        && (guards.len() >= 3 || paired && guards.len() >= 2)
         && cells(cuts).all(|(lo, hi)| {
             let point = cell_representative(&lo, &hi);
             guards.iter().any(|guard| guard.at(&point))

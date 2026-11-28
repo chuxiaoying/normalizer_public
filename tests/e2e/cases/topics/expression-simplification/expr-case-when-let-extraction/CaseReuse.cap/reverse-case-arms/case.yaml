@@ -17,6 +17,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN limit < value + 1 THEN limit
-      ELSE base + value + 1
+      WHEN limit > value THEN base + value + 1
+      ELSE limit
     END

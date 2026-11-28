@@ -248,6 +248,34 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
     .then_some(result)
 }
 
+/// For coverage proofs only: express comparisons of the same two input
+/// values in the common coordinate x - y. Published source expressions keep
+/// their own typed structure and may use different strict orientations.
+pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Expr, BigInt)> {
+    let (op, left, right) = expr.as_binop()?;
+    let mut op = op.comparison()?;
+    let mut affine = Equation::default();
+    affine.accumulate(left, &BigInt::one())?;
+    affine.accumulate(right, &-BigInt::one())?;
+    let mut terms = affine
+        .coefficients
+        .into_iter()
+        .filter(|(_, value)| !value.is_zero());
+    let (left, coefficient) = terms.next()?;
+    let (right, opposite) = terms.next()?;
+    if terms.next().is_some() || coefficient != -opposite || !coefficient.abs().is_one() {
+        return None;
+    }
+    let bound = if coefficient.is_negative() {
+        op = op.swapped();
+        affine.constant
+    } else {
+        -affine.constant
+    };
+    let input = |name| b::param(name, crate::ScalarSymbolType::Integer);
+    Some((op.into(), b::sub(input(left), input(right)), bound))
+}
+
 // Divide both sides by a nonzero common factor and fix the leading
 // sign. This identifies equal integer solution sets without selecting
 // particular values for free inputs.
