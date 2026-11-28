@@ -1,8 +1,8 @@
 # 会话工作台 · AI 预处理逐项 Diff
 
-`-` 是 [原 App.vue](../frontend/src/App.vue) 的写法，`+` 是分析副本。每段只对照一个改动，不是要应用回原工程的补丁。先看 **CLI 已验收**，再看 **工作台候选稿**；后者保留原行为，但尚不能生成整页 PERS。每项改动按 [AI-05](../../../../design/chapters/04-AI救赎.md#ai-05-预处理停在哪儿) 和[场景归一](../../../../design/chapters/09-场景归一.md#规则区)说明为什么必要。
+`-` 是 [原 App.vue](../frontend/src/App.vue) 的写法，`+` 是分析副本。每段只对照一个改动，不是要应用回原工程的补丁。先看**已交付切片**，再看**整页评审稿**。整页稿不是分析入口；其中未能按设计闭合的操作见[自证与拒绝清单](REVIEW.md)。每项改动按 [AI-05](../../../../design/chapters/04-AI救赎.md#ai-05-预处理停在哪儿) 和[场景归一](../../../../design/chapters/09-场景归一.md#规则区)说明为什么必要。
 
-## 已验收：[Bindings.ts](analysis/src/Bindings.ts)
+## 已交付：[Bindings.ts](analysis/src/Bindings.ts)
 
 ### 1. 把 Vue ref 还原为原实例已有的状态
 
@@ -80,9 +80,9 @@
 
 模板的两个绑定分别导出，写、读都落在原群按钮所属页面的同一 `panel`。外层 `v-if` 仍限定实际调用：没有挂载就不调用，不把「未挂载」改成属性值 `false`。
 
-## 尚未验收：闭合小入口里的两类拒绝
+## 已交付：清空提示、账号禁用、提示角色
 
-这些函数也在 [Bindings.ts](analysis/src/Bindings.ts)。它们通过了强类型检查，但不在上面五个已通过的入口里。
+这些函数也在 [Bindings.ts](analysis/src/Bindings.ts)，与上面五个入口属于同一个闭合切片。
 
 ```diff
 -{{ problem || notice }} <button aria-label="关闭提示" @click="problem=''; notice=''">×</button>
@@ -92,7 +92,7 @@
 +}
 ```
 
-**为什么改：** 内联点击没有可调用入口，提取后保留先清错误、再清提示的两次写入。当前 CLI 装载这两次文本字面量写入时拒绝；不把空字串改成参数或布尔值换取通过。
+**为什么改：** 内联点击没有可调用入口，提取后保留先清错误、再清提示的两次写入。不把空字串改成参数或布尔值。实际 PERS 的两个 S 按原顺序写空字符串。
 
 ```diff
 -:disabled="busy || loading"
@@ -107,9 +107,9 @@
 +}
 ```
 
-**为什么改：** 让两个属性各有观察入口，保留原布尔短路和字符串真假。提示栏原先有 `v-if="problem || notice"`：只有通知时角色是 `status`，有错误时为 `alert`，两者都空时不调用。工具分别拒绝二元投影和非布尔类型的三元条件。
+**为什么改：** 让两个属性各有观察入口，保留原布尔短路和字符串真假。提示栏原先有 `v-if="problem || notice"`：只有通知时角色是 `status`，有错误时为 `alert`，两者都空时不调用。两个表达式原样交给内核；不在预处理里定形。
 
-## 工作台候选：[ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)
+## 整页评审稿（禁止据此宣称完成）：[ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)
 
 ### 4. 暴露真实回调，不改等待方式
 
@@ -160,14 +160,13 @@
 +interface FetchResponse {
 +  readonly responseIdentity: unique symbol
 +  readonly ok: boolean
++  json(): Promise<unknown>
 +}
 +interface BrowserHttp {
 +  /** @N rejects ExternalFailure */
 +  getView(query: { readonly user: string }): Promise<FetchResponse>
 +  /** @N rejects ExternalFailure */
 +  postCommand(fields: Readonly<Record<string, string>>): Promise<FetchResponse>
-+  /** @N rejects ExternalFailure */
-+  readJson(response: FetchResponse): Promise<unknown>
 +}
 +/** @N external */
 +declare const http: BrowserHttp
@@ -179,12 +178,9 @@
 -    })
 +    const response = await http.postCommand({...args, user: account.value, action})
      const next = await reply<{room:string, view:Snapshot}>(response)
-@@ reply<T> @@
--  const raw: unknown = await response.json()
-+  const raw: unknown = await http.readJson(response)
 ```
 
-**为什么改：** 浏览器 Fetch 的实际实现不在分析工程里，GET、POST、表单编码与失败有原页面和 [Java HTTP 处理器](../backend/src/practice/chat/ChatServer.java)作为证据。网络拒绝不同于后端返回非 2xx；后者仍先读 JSON，再按 `ok` 和原错误字段处置。没有把 JSON 解析报错合并成网络失败，没有把 `response.json()` 记为第二次 HTTP 请求。原始 `unknown` 窄化、版本比较、卸载门控和 `finally` 清理都保留。用原始的有序字段和实际 UTF-8 表单合同交付，不把浏览器对象本身传进去。原服务端的 Content-Type、编码后字节上限与字段优先级不变。响应体读操作显式接收原响应，不能仅凭相同的 HTTP 状态或 URL 找回它。宿主必须原样传递读取失败，包括原程序会读的错误文案。这个宽类型失败值和同一回执的关联尚未通过正式 CLI 验证；下文的差异表不将其列为已交付 PERS。
+**为什么改：** 浏览器 Fetch 的实际实现不在分析工程里，GET、POST、表单编码与失败有原页面和 [Java HTTP 处理器](../backend/src/practice/chat/ChatServer.java)作为证据。网络拒绝不同于后端返回非 2xx；后者仍先读 JSON，再按 `ok` 和原错误字段处置。没有把 JSON 解析报错合并成网络失败，没有把 `response.json()` 记为第二次 HTTP 请求。原始 `unknown` 窄化、版本比较、卸载门控和 `finally` 清理都保留。用原始的有序字段和实际 UTF-8 表单合同交付，不把浏览器对象本身传进去。原服务端的 Content-Type、编码后字节上限与字段优先级不变。原 `await response.json()` 保留作为拒绝证据。PERS-01 会给每次带完成合同的外部端口调用一条 S；不能只增加一个 `@N external readJson` 就声称它已与原请求回执正确关联。未找到表达响应标识、独立的读取完成与可观察失败载荷的已登记合同之前，整条入口不交付。
 
 ### 7. 保留浏览器观察时点、定时派发和滚动
 
@@ -236,6 +232,6 @@
 
 ## 刻意没做的改动
 
-- 不提前把会话搜索、排序、未读合计、权限守卫转换成不同算法；保留 `model.ts` 的原方法体。候选将相关本地源码并入同一个输入文件是打包选择，不是设计规定，也不是把本地函数标成外部。
+- 不提前把会话搜索、排序、未读合计、权限守卫转换成不同算法；保留 `model.ts` 的原方法体。在 `workspace/src/model.ts` 逐字保留原文件；用工程内相对导入而非复制进工作台，也不把本地函数标成外部。
 - 不把模板行替成首行，不把时间格式改为 UTC，不把没挂载的属性替成空值。不把候选稿中未覆盖的列表、宿主调度和 DOM 规则标为完成。
 - 不修改原 Vue/Java 应用、正式回归或内核。本轮实际通过的切片、仍拒绝的整页入口和复现命令见[验收结果](README.md#验收结果与未交付范围)。

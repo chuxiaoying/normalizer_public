@@ -1,12 +1,12 @@
 # 松果聊天 · 会话工作台的 AI 预处理
 
-原件：[App.vue](../frontend/src/App.vue)、[model.ts](../frontend/src/model.ts)、[HTTP 合同](../backend/src/practice/chat/ChatServer.java)、[业务服务](../backend/src/practice/chat/ChatService.java)。工作台是松果聊天的单页应用，包含会话、通讯录、群设置和消息编辑。原应用不改动。要逐处看原码、改写和依据，见[预处理逐项 Diff](DIFF.md)。
+原件：[App.vue](../frontend/src/App.vue)、[model.ts](../frontend/src/model.ts)、[HTTP 合同](../backend/src/practice/chat/ChatServer.java)、[业务服务](../backend/src/practice/chat/ChatService.java)。工作台是松果聊天的单页应用，包含会话、通讯录、群设置和消息编辑。原应用不改动。要逐处看原码、改写和依据，见[预处理逐项 Diff](DIFF.md)和[九章自证与拒绝清单](REVIEW.md)。
 
-这里分三个根目录：
+两个分析根和一个整页评审目录：
 
 - [analysis/src/Bindings.ts](analysis/src/Bindings.ts)：可单独送入正式 CLI 的、按绑定切出的最小闭合工程。同一生产/消费对使用同一份 VO 声明。此处不是整个页面已归一化的结论。
 - [navigation/](navigation/)：页签和群设置的独立切片，保留页签原有联合类型和本地函数调用；不影响原最小切片的验收。
-- [workspace/src/ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)：覆盖工作台核心流程的严格 TS 预处理稿。保留发送、已读、好友和群命令、生命周期、回执及选择后的状态投影；当前仍有无法交付的片段，它不是已获准的分析副本。列表逐项、日期显示和 DOM 观察仍有后文列出的宿主/运算缺口。
+- [workspace/src/ChatWorkspace.ts](workspace/src/ChatWorkspace.ts)：供源码审查的严格 TS 整页评审稿，**不是分析根，不提交 CLI**。保留发送、已读、好友和群命令、生命周期、回执及选择后的状态投影；当前仍有无法交付的片段，它不是已获准的分析副本。列表逐项、日期显示和 DOM 观察仍有后文列出的宿主/运算缺口。
 
 ## 可交付的入口和出口
 
@@ -55,7 +55,7 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 
 **按键宿主边界。** `ComposerKeyInput` 是原事件传给应用的三个字段，不引用 DOM 类型。`composerKeyDispatch` 只表达原事件的同步动作，绑定同一事件，不增加 P 或模拟一个新的 DOM 对象。记录的是尝试取消默认行为，不承诺宿主原本不可取消的动作也会被取消。`send` 仍是源码可见的本地函数，不标成 external，也不改成 await。
 
-**HTTP 边界。** `http.getView`、`http.postCommand` 分别定位真实的 `GET /api/view?user=…` 和 `POST /api/command`。交付给 HTTP 宿主的参数，是原调用当时的有序文本字段：`getView` 对 `user` 生成原查询串；`postCommand` 按原合并顺序编码表单，后写的 `user` 和 `action` 仍覆盖前面的同名字段。宿主按原 `URLSearchParams` 合同使用 UTF-8 表单编码（空格为 `+`，字面量 `+` 编为 `%2B`），POST 保留原 Content-Type 和按编码后字节计算的服务端限制。不能把表单改成 JSON。网络拒绝有真实依据，声明为 `ExternalFailure`；HTTP 非 2xx 仍先收到响应，按原程序等待 `json()`、再检查 `ok` 和失败消息。`http.readJson(response)` 在原来的第二个等待点读取同一次响应；它可独立失败，不得当成第二个 HTTP 请求，也不能合并两个 await 以消除可能发生的交错。保留宽类型 `unknown` 检查和原捕获行为，不编造后端成功数据。
+**HTTP 边界。** `http.getView`、`http.postCommand` 分别定位真实的 `GET /api/view?user=…` 和 `POST /api/command`。交付给 HTTP 宿主的参数，是原调用当时的有序文本字段：`getView` 对 `user` 生成原查询串；`postCommand` 按原合并顺序编码表单，后写的 `user` 和 `action` 仍覆盖前面的同名字段。宿主按原 `URLSearchParams` 合同使用 UTF-8 表单编码（空格为 `+`，字面量 `+` 编为 `%2B`），POST 保留原 Content-Type 和按编码后字节计算的服务端限制。不能把表单改成 JSON。网络拒绝有真实依据，声明为 `ExternalFailure`；HTTP 非 2xx 仍先收到响应，按原程序等待 `json()`、再检查 `ok` 和失败消息。在原来的第二个等待点保留同一次响应的 `response.json()`；它可独立失败，不得当成第二个 HTTP 请求，也不能合并两个 await 以消除可能发生的交错。保留宽类型 `unknown` 检查和原捕获行为，不编造后端成功数据。
 
 ## 工作台消费预处理稿
 
@@ -83,17 +83,8 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 
 ## 验收结果与未交付范围
 
-基于统一 IR 主干 `647674ed` 定向检查 19 个场景入口：**10 个生成 PERS，9 个返回诊断且没有 PERS**。这是实战目录内的定向执行，不是全量回归。整页稿通过无 DOM 的 `tsc --strict --noEmit --target ES2022 --lib ES2022`，但还不是正式 CLI 可接受的整页分析工程。
+[九章自证与拒绝清单](REVIEW.md)记录哪些改写被接受、哪些只作原码证据、各自缺什么。工具诊断与源码合规是两栏，不用一栏替代另一栏。
 
-| 输入根 | 已生成 PERS | 当前首个拒绝 |
-| --- | --- | --- |
-| `analysis` | 8/8：搜索值、草稿值的生产和消费；欢迎标题、关提示、账号禁用、提示角色。关提示的 S 先写 `problem.value` 再写 `notice.value`，两个值都是空字符串。 | 无。 |
-| `navigation` | 2/5：群面板切换和属性读回。 | 两个切页入口先拒绝 `'chats' \| 'contacts'` 联合类型；搜索占位文案先拒绝投影里的比较表达式。 |
-| `workspace` 生产 | 0/4：`composerKey`、`send`、`onMount`、`onThreadLayoutChanged`。 | 先在 HTTP 端口声明拒绝对象形参 `{ readonly user: string }`。这四个入口尚未走到其各自的执行体，不能把同步端口、回调或异常语义说成这次已复现的首因。 |
-| `workspace` 消费 | 0/2：`sendDisabled`、`noticeRole`。 | 适配器不能跳过模块的可执行初始化。独立切片里的 `noticeRole` 已通过，不能用它替代整页观察。 |
-
-要重放，把命令里的分析根和 `src/文件.ts#导出名` 替换为对应入口即可。可在命令首部加 `--diagnostic-format=json`；上述拒绝的错误码均为 `NORM-SCENARIO-INPUT`。
-
-**预处理本身还缺的表达。** 发送和禁用都保留原先的 trim 后码点计数，现有 `N.trim` 对仅含 U+00A0 的草稿不等价；不能偷换成 UTF-16 `.length`。会话排序、locale 比较、模板逐行投影和宿主时区的格式化没有交付为可执行分析入口。没有把本地集合判断伪装成外部调用，也没有把未挂载的属性补成空值。HTTP 源码显式分开请求与读取同一响应体；读取失败传递原错误内容和完成身份，仍待 PERS 验证。
-
-**宿主对照（不是 PERS）。** 以同一份表单字段分别运行原脚本和候选：成功、HTTP 非 2xx、JSON 读取失败、网络拒绝四条路径一致。含空格、字面量 `+`、中文的草稿发出的 UTF-8 表单一致，原后写的账号与动作仍覆盖同名字段；网络拒绝没有读响应体，JSON 失败没有继续读 HTTP 状态，两个失败分支保留原错误文案。
+- `analysis` 和群设置切片是独立、闭合的入口。搜索值、草稿值、关闭提示、欢迎标题、账号禁用、提示角色和群设置各自保留原绑定的调用范围。
+- 切页取值和点击保留原联合类型和原分支，不能改成任意字符串或提早计算来迁就适配器。
+- 整页稿通过无 DOM 的严格 TS 编译，不表示可交付。发送、刷新、轮询等入口不能绕过真实响应体读取；集合、文本和逐行渲染的缺口必须按原业务合同闭合。已撤回把 `response.json()` 伪装成独立端口的写法。
