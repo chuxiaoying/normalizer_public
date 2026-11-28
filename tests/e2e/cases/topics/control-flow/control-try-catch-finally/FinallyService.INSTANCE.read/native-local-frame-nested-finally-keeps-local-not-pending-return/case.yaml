@@ -1,0 +1,6 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P: {parameters: {}}
+  R: '10'

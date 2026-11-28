@@ -268,6 +268,7 @@ impl Loaded {
             checked_ports,
             pending_completions: BTreeMap::new(),
             caught_exceptions: None,
+            retain_abrupt_frame: false,
             next_binding: 0,
             heap: Heap::new(),
             action_path: b::lit_bool(true),

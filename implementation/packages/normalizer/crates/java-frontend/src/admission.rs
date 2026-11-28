@@ -984,9 +984,8 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     }
     Ok(parents)
 }
-/// A protected expression may bind local temporaries in evaluation order. An
-/// exception can leave at any binding. Such temporaries are out of scope in
-/// every handler, so their partial values need no exceptional snapshot.
+/// Check the source shape of a terminal protected suite. The engine, not
+/// admission, supplies the local frame at each return or throw.
 fn closed_terminal_block(body: &[S]) -> bool {
     fn isolated(statement: &S) -> bool {
         match statement {
@@ -997,7 +996,7 @@ fn closed_terminal_block(body: &[S]) -> bool {
             | S::Throw(_)
             | S::Return(_)
             | S::Assign {
-                target: E::FieldAccess { .. } | E::ArrayAccess { .. },
+                target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
                 ..
             } => true,
             S::Block(body) => body.iter().all(isolated),
@@ -1060,12 +1059,12 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
     }
 }
 
-// A continuing protected block may change heap cells, but never rebind an
-// outer local: guarded stores are shared across normal and caught paths.
+// A continuing protected block may update closed slots and known storage.
+// Scope, type and checked control flow are enforced separately.
 fn continuing_try_body(body: &[S]) -> bool {
     body.iter().all(|statement| match statement {
         S::Assign {
-            target: E::ArrayAccess { .. },
+            target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
             ..
         }
         | S::Throw(_)
@@ -1088,13 +1087,10 @@ fn validate_protected_try(
     id: &str,
 ) -> Result<(), String> {
     let closed_handlers = catches.iter().all(|handler| {
-        closed_terminal_block(handler.body()) || finally.is_none() && handler.body().is_empty()
+        closed_terminal_block(handler.body()) || continuing_try_body(handler.body())
     });
     let terminal = closed_terminal_block(body);
-    // In both forms the protected block changes only shared guarded
-    // storage, not the local bindings that the handler or finally sees.
-    let continuing = continuing_try_body(body)
-        && ((catches.len() == 1 && finally.is_none()) || (catches.is_empty() && finally.is_some()));
+    let continuing = continuing_try_body(body);
     if closed_handlers && (!catches.is_empty() || finally.is_some()) && (terminal || continuing) {
         return Ok(());
     }

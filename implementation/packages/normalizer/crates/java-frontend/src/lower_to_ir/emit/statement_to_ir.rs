@@ -1068,7 +1068,7 @@ impl Lowering<'_> {
                             ignored_primary,
                         }];
                     }
-                    if Self::has_local_assignment(&protected) {
+                    if Self::has_unmodelled_try_assignment(&protected) {
                         return None;
                     }
                     if !catches.is_empty() {
@@ -1103,7 +1103,7 @@ impl Lowering<'_> {
                                     lexical.remove(catch.var_name());
                                     self.statements(catch.body(), &mut lexical, returns, key)?
                                 };
-                            if Self::has_local_assignment(&steps) {
+                            if Self::has_unmodelled_try_assignment(&steps) {
                                 return None;
                             }
                             handlers.push(HandlerArm {
@@ -1120,9 +1120,7 @@ impl Lowering<'_> {
                     if let Some(cleanup) = finally_block {
                         let (cleanup, cleanup_exit) =
                             self.statements(cleanup, &mut scope.clone(), returns, key)?;
-                        // Pending exits carry heap effects; crossing this
-                        // region with assigned lexical locals needs per-exit frames.
-                        if Self::has_local_assignment(&cleanup) {
+                        if Self::has_unmodelled_try_assignment(&cleanup) {
                             return None;
                         }
                         (Action::Unwind { protected, cleanup }, exits || cleanup_exit)
@@ -1292,8 +1290,17 @@ impl Lowering<'_> {
         })
     }
 
-    pub(super) fn has_local_assignment(steps: &[Action]) -> bool {
-        Self::any_slot_assignment(steps, None)
+    fn has_unmodelled_try_assignment(steps: &[Action]) -> bool {
+        steps.iter().any(|step| match step {
+            Action::AssignLocal { .. } => false,
+            Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
+                Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
+            }
+            Action::Scope { body } => Self::has_unmodelled_try_assignment(body),
+            // Nested handlers validate their own actions before handoff.
+            Action::Handle { .. } | Action::Unwind { .. } => false,
+            _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
+        })
     }
 
     pub(super) fn assigns_slot(steps: &[Action], name: &str) -> bool {

@@ -45,6 +45,8 @@ pub(super) struct Engine<'a> {
     pub(super) checked_ports: BTreeMap<String, actions::CheckedPort>,
     pub(super) pending_completions: BTreeMap<u64, std::sync::Arc<port_completion::PortSpec>>,
     pub(super) caught_exceptions: Option<Vec<realtime_state::CompletionAlternative>>,
+    /// Catch/finally can observe local slots after an abrupt completion.
+    pub(super) retain_abrupt_frame: bool,
     pub(super) next_binding: u64,
     pub(super) realtime_store: realtime_state::SymbolicStore,
     pub(super) realtime_effects: realtime_state::EffectSequence,
@@ -1922,7 +1924,7 @@ impl<'a> Engine<'a> {
                 let old = slot.scalar()?;
                 let new = self.normalize_execution_value(b::add(old.clone(), b::lit_int(*delta)));
                 let value = Value::Term(Ty::Integer, new.clone());
-                *slot = if self.realtime_completion.has_pending_region_exit() {
+                *slot = if self.preserve_exited_slots(&self.realtime_completion) {
                     self.choose(
                         self.realtime_completion.continuing_guard(),
                         value,
