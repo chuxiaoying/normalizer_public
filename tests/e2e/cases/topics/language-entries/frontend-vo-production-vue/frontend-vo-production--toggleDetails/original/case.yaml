@@ -1,0 +1,13 @@
+entry: src/Panel.ts#toggleDetails
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#toggleDetails, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {expanded: bool}
+  S:
+    - write: {target: state.expanded, value: 'NOT (state.expanded)'}
+  R: void

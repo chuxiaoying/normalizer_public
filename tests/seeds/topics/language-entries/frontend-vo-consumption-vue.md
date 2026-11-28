@@ -131,3 +131,10 @@ R: |-
 数值域的共性见[基础案例](../expression-simplification/java-static.md)，业务类型默认非空的共性见[对象案例](../objects-and-types/java-static-object.md)，状态身份的共性见[参数与状态同名案例](../basic-contracts/java-name-collision.md)。
 
 [第七章的对应原例](../../../../design/chapters/07-PERS登场.md)：第七章的属性入口直接验收原例：无参数、无写入，只读取该次求值开始前的页面状态。
+
+
+## 独立变体：原生模板条件
+
+保存按钮的禁用条件是 `:disabled="state.saving || state.loading"`。观察从模板取这项属性开始；导出的同步无参 `saveDisabled()` 原样返回这个布尔表达式，两个状态都来自同一页面实例。任意一个为真就禁用，两者皆假才启用。没有状态写入或外部请求。
+
+提示栏的角色绑定为 `:role="state.message ? 'alert' : 'status'"`。`message` 是非空类型 `string`，但值可以是空字符串。导出的 `noticeRole()` 保留原三元式：空字符串得到 `status`，一个空格或其他非空文本得到 `alert`。不能额外裁剪，也不能把已有消息挪入 P。两种绑定按各自入口断言完整 PERS。

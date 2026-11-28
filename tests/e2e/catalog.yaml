@@ -415,10 +415,16 @@ seeds:
       - amount
       - caption
       - cardUnits
+      - saveDisabled
+      - noticeRole
   frontend-vo-production-vue:
     frontend-vo-production:
       - onLoad
       - addOne
+      - replaceNotice
+      - toggleDetails
+      - openSettings
+      - onEditorKey
   composition-filter-boolean-equation:
     source:
       - Filter.run

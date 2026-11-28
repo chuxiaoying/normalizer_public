@@ -1,0 +1,14 @@
+entry: src/Panel.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#replaceNotice, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {error: text, notice: text}
+  S:
+    - write: {target: state.error, value: '""'}
+    - write: {target: state.notice, value: '"已保存"'}
+  R: void

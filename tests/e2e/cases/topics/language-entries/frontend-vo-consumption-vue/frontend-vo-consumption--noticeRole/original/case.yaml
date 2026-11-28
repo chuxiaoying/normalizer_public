@@ -1,0 +1,15 @@
+entry: src/Panel.ts#noticeRole
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#noticeRole, returns: text}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {message: text}
+  R: |-
+    CASE
+      WHEN state.message == "" THEN "status"
+      ELSE "alert"
+    END

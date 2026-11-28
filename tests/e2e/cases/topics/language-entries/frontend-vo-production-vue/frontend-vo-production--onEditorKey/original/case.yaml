@@ -1,0 +1,23 @@
+entry: src/Panel.ts#onEditorKey
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#onEditorKey, returns: void}
+  P:
+    parameters:
+      key: {position: 0, type: text}
+      shiftKey: {position: 1, type: bool}
+      isComposing: {position: 2, type: bool}
+  S:
+    - call:
+        external: src/Panel.ts#eventDispatch.preventDefault
+        args: []
+        result: $e_0
+        returns: void
+        when: 'key == "Enter" AND NOT (isComposing) AND NOT (shiftKey)'
+    - call:
+        external: src/Panel.ts#submitService.submit
+        args: []
+        result: $e_1
+        returns: void
+        when: 'key == "Enter" AND NOT (isComposing) AND NOT (shiftKey)'
+  R: void

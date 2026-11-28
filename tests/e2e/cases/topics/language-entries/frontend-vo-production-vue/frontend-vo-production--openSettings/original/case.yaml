@@ -1,0 +1,14 @@
+entry: src/Panel.ts#openSettings
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#openSettings, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {tab: text, filter: text}
+  S:
+    - write: {target: state.tab, value: '"settings"'}
+    - write: {target: state.filter, value: '""'}
+  R: void
