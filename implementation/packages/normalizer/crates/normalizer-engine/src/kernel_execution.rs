@@ -70,6 +70,7 @@ pub(super) struct ExecutionOrder<'a> {
     observations: BTreeMap<u64, math::ObservationIdentity>,
     heap_bindings: BTreeMap<i64, math::HeapBindingIdentity>,
     effects: &'a realtime_state::EffectSequence,
+    acquired_lengths: &'a std::collections::HashSet<Expr>,
 }
 
 impl math::SortContext for ExecutionOrder<'_> {
@@ -86,6 +87,10 @@ impl math::SortContext for ExecutionOrder<'_> {
 
     fn total_failure_classes(&self, receipt: u64) -> Option<Vec<&str>> {
         self.effects.total_failure_classes(receipt)
+    }
+
+    fn is_total_integer_relation_observation(&self, value: &Expr) -> bool {
+        self.acquired_lengths.contains(value)
     }
 
     fn is_total_receipt_value(&self, binding: u64) -> bool {
@@ -124,6 +129,7 @@ impl<'a> Engine<'a> {
             observations,
             heap_bindings,
             effects: &self.realtime_effects,
+            acquired_lengths: &self.source_relations.acquired_lengths,
         }
     }
 
@@ -133,6 +139,7 @@ impl<'a> Engine<'a> {
             && order.captured.is_empty()
             && order.observations.is_empty()
             && order.heap_bindings.is_empty()
+            && order.acquired_lengths.is_empty()
         {
             math::normalize(value)
         } else {
@@ -2332,10 +2339,13 @@ impl Engine<'_> {
     }
     pub(super) fn condition_under_path(&self, condition: Expr, path: &Expr) -> Expr {
         let condition = self.normalize_execution_value(condition);
-        let path = math::normalize(self.normal_path(path.clone()));
+        let path = self.normalize_execution_value(self.normal_path(path.clone()));
         if b::path_implies(&path, &condition) {
             b::lit_bool(true)
-        } else if b::path_implies(&path, &math::normalize(b::not(condition.clone()))) {
+        } else if b::path_implies(
+            &path,
+            &self.normalize_execution_value(b::not(condition.clone())),
+        ) {
             b::lit_bool(false)
         } else {
             condition
@@ -2431,7 +2441,7 @@ impl Engine<'_> {
     }
 
     pub(super) fn throw_source_on_path(&mut self, path: Expr, exception: &str) {
-        let path = math::normalize(self.normal_path(path));
+        let path = self.normalize_execution_value(self.normal_path(path));
         if path.as_bool() != Some(false) {
             self.realtime_completion =
                 self.realtime_completion

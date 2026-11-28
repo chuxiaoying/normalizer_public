@@ -177,6 +177,7 @@ impl FormatCtx {
             completion_classes: None,
             external: (!external.is_empty()).then_some(external),
             total_temporals: None,
+            acquired_lengths: None,
             temporals: (!self.temporal_names.is_empty()).then_some(&self.temporal_names),
         }
     }
@@ -296,6 +297,7 @@ impl FormatCtx {
                 completion_classes: None,
                 external: (!external.is_empty()).then_some(external),
                 total_temporals: Some(&self.total_temporals),
+                acquired_lengths: None,
                 temporals: Some(&self.temporal_names),
             },
             slots: &keys.lexical,
@@ -333,6 +335,7 @@ impl FormatCtx {
             completion_classes: None,
             external: (!external.is_empty()).then_some(external),
             total_temporals: None,
+            acquired_lengths: None,
             temporals: Some(&self.temporal_names),
         };
         if enter {
@@ -679,6 +682,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 completion_classes: None,
                 external: (!external.is_empty()).then_some(external),
                 total_temporals: None,
+                acquired_lengths: None,
                 temporals: (!ctx.temporal_names.is_empty()).then_some(&ctx.temporal_names),
             },
             slots: &keys.lexical,

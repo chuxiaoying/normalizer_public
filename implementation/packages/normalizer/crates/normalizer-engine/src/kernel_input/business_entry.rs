@@ -796,6 +796,7 @@ impl EntryContext {
             let expression = if expression.has_heap_ref()
                 || !definition_names.is_empty()
                 || !states.is_empty()
+                || !result.acquired_lengths.is_empty()
             {
                 let public = crate::canonical_names::CanonicalNames {
                     heap: &heap_keys,
@@ -803,6 +804,7 @@ impl EntryContext {
                     completion_classes: None,
                     external: (!states.is_empty()).then_some(ctx.observation_identities()),
                     total_temporals: Some(&publication.total),
+                    acquired_lengths: Some(&result.acquired_lengths),
                     temporals: (!definition_names.is_empty()).then_some(definition_names),
                 };
                 math::try_normalize_with(expression.clone(), &public)

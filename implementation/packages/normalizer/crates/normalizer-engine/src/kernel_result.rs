@@ -7,6 +7,7 @@ pub(crate) const PERS_SCHEMA: &str = "normalizer.pers/1";
 
 pub(super) struct ExecutionResult {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
+    pub(super) acquired_lengths: std::collections::HashSet<math::Expr>,
     pub(super) source_tables: BTreeMap<String, BTreeMap<String, String>>,
     pub(super) entry_signature: normalizer_ir::executable::Signature<super::Ty>,
     pub(super) source_record_return: Option<Vec<(String, Expr)>>,
