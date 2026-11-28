@@ -240,6 +240,9 @@ impl<'a> Parser<'a> {
             ("*=", JavaBinOp::Mul),
             ("/=", JavaBinOp::Div),
             ("%=", JavaBinOp::Mod),
+            ("&=", JavaBinOp::EagerAnd),
+            ("|=", JavaBinOp::EagerOr),
+            ("^=", JavaBinOp::EagerXor),
         ]
     }
 
@@ -1014,6 +1017,15 @@ impl<'a> Parser<'a> {
             });
         }
         if let Some(op) = self.try_compound_assign_op() {
+            if matches!(
+                op,
+                JavaBinOp::EagerAnd | JavaBinOp::EagerOr | JavaBinOp::EagerXor
+            ) && !matches!(&target, JavaExpr::Ident(_))
+            {
+                return Err(
+                    self.err("eager compound assignment requires a proven single source binding")
+                );
+            }
             let rhs = self.parse_assignment()?;
             let value = JavaExpr::BinOp {
                 op,
@@ -1089,12 +1101,7 @@ impl<'a> Parser<'a> {
                 };
                 continue;
             }
-            if self.starts_with("<<")
-                || self.starts_with(">>")
-                || self.starts_with("&=")
-                || self.starts_with("|=")
-                || self.starts_with("^=")
-            {
+            if self.starts_with("<<") || self.starts_with(">>") {
                 return Err(self.raw_bitwise_error());
             }
             let (op, prec, len) = match self.peek_binop() {

@@ -2136,12 +2136,25 @@ impl<'a> Engine<'a> {
                     } else {
                         otherwise
                     };
-                    let mut branch_env = env.clone();
-                    return self.node(branch, &mut branch_env, path);
+                    return self.node(branch, env, path);
                 }
                 self.branch_splits += 1;
-                let yes = self.node(then, &mut env.clone(), b::and(path.clone(), c.clone()))?;
-                let no = self.node(otherwise, &mut env.clone(), b::and(path, b::not(c.clone())))?;
+                let mut yes_frame = env.clone();
+                let mut no_frame = env.clone();
+                let yes = self.node(then, &mut yes_frame, b::and(path.clone(), c.clone()))?;
+                let no = self.node(otherwise, &mut no_frame, b::and(path, b::not(c.clone())))?;
+                // A value expression does not open a source lexical scope.
+                // Rejoin updates of caller slots under the same guard as
+                // the result; temporary bindings remain inside each arm.
+                for (name, slot) in &mut *env {
+                    let when_true = &yes_frame[name];
+                    let when_false = &no_frame[name];
+                    if when_true != when_false {
+                        *slot = self.choose(c.clone(), when_true.clone(), when_false.clone())?;
+                    } else if slot != when_true {
+                        *slot = when_true.clone();
+                    }
+                }
                 self.choose(c, yes, no)
             }
             Node::EagerBoolean {

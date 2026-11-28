@@ -1,0 +1,9 @@
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      initial: {position: 0, type: bool}
+      next: {position: 1, type: bool}
+  R: 'initial AND next'

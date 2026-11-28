@@ -744,3 +744,36 @@ fn closure_capture_keeps_the_original_blank_slot_initializer_in_ir() {
         matches!(otherwise.as_ref(), Node::Const(n) if n.value.as_lit().unwrap().as_integer().unwrap().to_string() == "3")
     );
 }
+
+#[test]
+fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
+    let lowered = lower(
+        "class Entry {
+            static int run(boolean flag, int start) {
+                int value = start;
+                boolean result = flag && (value++ > 0);
+                return value;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the branch may change a local slot");
+    };
+    let [Action::Let { .. }, Action::Let {
+        value: Node::If {
+            cond,
+            then,
+            otherwise,
+        },
+        ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected the source guard and the later local read: {steps:?}");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "flag"));
+    assert!(matches!(then.as_ref(), Node::Gt { left, .. }
+        if matches!(left.as_ref(), Node::UpdateIntegerLocal { name, delta: 1, yields_new: false } if name == "value")));
+    assert!(
+        matches!(otherwise.as_ref(), Node::Const(value) if value.value.as_bool() == Some(false))
+    );
+}

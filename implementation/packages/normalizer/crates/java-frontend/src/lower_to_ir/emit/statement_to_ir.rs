@@ -630,13 +630,8 @@ impl Lowering<'_> {
                 S::ExprStmt(expression)
                     if crate::admission::source_local_update(expression).is_some() =>
                 {
-                    let (name, op) = crate::admission::source_local_update(expression)?;
-                    (
-                        Action::Discard {
-                            value: Self::update_integer_slot(scope, name, op)?,
-                        },
-                        false,
-                    )
+                    let (_, value) = self.expression(expression, scope)?;
+                    (Action::Discard { value }, false)
                 }
                 S::ExprStmt(expression @ J::MethodCall { .. }) => {
                     let (_, value) = self.expression(expression, scope)?;
@@ -719,12 +714,7 @@ impl Lowering<'_> {
                     default,
                     fall_through,
                 } => {
-                    let (domain, selector) =
-                        if let Some((name, op)) = crate::admission::source_local_update(selector) {
-                            (Domain::Integer, Self::update_integer_slot(scope, name, op)?)
-                        } else {
-                            self.expression(selector, scope)?
-                        };
+                    let (domain, selector) = self.expression(selector, scope)?;
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Text | Domain::NullableText
@@ -1294,7 +1284,7 @@ impl Lowering<'_> {
         Some((steps, exits))
     }
 
-    fn update_integer_slot(scope: &Scope, name: &str, op: U) -> Option<Node> {
+    pub(super) fn update_integer_slot(scope: &Scope, name: &str, op: U) -> Option<Node> {
         (scope.get(name) == Some(&Domain::Integer)).then(|| Node::UpdateIntegerLocal {
             name: name.into(),
             delta: if matches!(op, U::PreInc | U::PostInc) {
