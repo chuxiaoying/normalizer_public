@@ -515,27 +515,45 @@ impl Engine<'_> {
             return self.index_ordered_table_array(*rows, index.scalar()?, path);
         }
         if let Value::EagerIntProjection { source, field } = array {
-            let index = index_value(index)?;
-            if index < 0 {
+            need(
+                index.ty() == Ty::Integer,
+                "projected array index must be an exact integer",
+            )?;
+            let index = math::normalize(index.scalar()?);
+            let base = RelationExpr::base(&source, "r");
+            // Projection has already read every row. Its failures precede
+            // bounds even when the actual index is provably negative.
+            let constant = index.as_lit().and_then(math::Lit::as_integer);
+            if constant.as_ref().is_some_and(|value| *value < 0.into()) {
                 self.throw_source_on_path(path, bounds);
                 return Ok(Value::Term(Ty::Integer, b::lit_null()));
             }
-            let base = RelationExpr::base(&source, "r");
-            // Projection has already evaluated, including null failures on any
-            // input row. Only its normal path may reach this bounds check.
-            let missing = if index == 0 {
+            let zero = constant.as_ref().is_some_and(|value| *value == 0.into());
+            let outside = if zero {
                 b::not(r::relation_exists(base.clone()))
             } else {
-                bounds_failure(&source, index)
+                let upper = b::ge(index.clone(), borrowed_array_length(&source));
+                if constant.is_some() {
+                    upper
+                } else {
+                    let negative = b::lt(index.clone(), b::lit_int(0));
+                    let lazy = b::case_when(
+                        vec![(b::not(negative.clone()), upper.clone())],
+                        b::lit_bool(true),
+                    );
+                    if let Some(bit) = self.condition_under_path(lazy, &path).as_bool() {
+                        b::lit_bool(bit)
+                    } else {
+                        b::or(negative, upper)
+                    }
+                }
             };
-            self.throw_source_on_path(b::and(path, missing), bounds);
-            let result = if index == 0 {
+            let outside = self.condition_under_path(outside, &path);
+            self.throw_source_on_path(b::and(path, outside), bounds);
+            let result = if zero {
                 r::relation_first_value(base, b::row_value(format!("r.{field}")), b::lit_null())
             } else {
-                r::relation_nth_value(
-                    RelationExpr::RecordProjection { source, field },
-                    b::lit_int(index),
-                )
+                r::relation_nth_value(RelationExpr::RecordProjection { source, field }, index)
             };
             return Ok(Value::Term(Ty::Integer, result));
         }

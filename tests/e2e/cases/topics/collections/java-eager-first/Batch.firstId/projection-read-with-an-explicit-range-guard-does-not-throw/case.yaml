@@ -1,0 +1,16 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      offset: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN offset > -1 AND offset < LENGTH(rows) THEN (SELECT r.ticket.id FROM rows AS r)[offset]
+      ELSE 25
+    END

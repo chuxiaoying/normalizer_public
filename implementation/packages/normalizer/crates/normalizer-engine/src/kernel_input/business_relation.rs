@@ -540,6 +540,15 @@ impl<'a> Engine<'a> {
         optional: bool,
         path: Expr,
     ) -> Value {
+        if !optional && path.as_bool() == Some(true) {
+            // A completed full native projection has one position per
+            // original row. Do not extend this proof to partial acquisition.
+            self.source_relations
+                .acquired_lengths
+                .insert(math::normalize(
+                    super::source_arrays::borrowed_array_length(name),
+                ));
+        }
         if optional {
             let base = RelationExpr::base(name, "r");
             let missing = b::eq(b::row_value(format!("r.{link}")), b::lit_null());
