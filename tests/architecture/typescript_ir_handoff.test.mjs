@@ -195,3 +195,38 @@ test('a conditionally returned callback preserves its source selection in IR', t
   assert.deepEqual(producer.body.else, {op: 'const', type: 'ref?', value: null});
   assert.deepEqual(consumer.arguments, [{kind: 'value', value: {op: 'var', name: 'value'}}]);
 });
+
+test('native Boolean text concatenation leaves both acquisitions in source order', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function flag(text: string): boolean { return text === 'yes'; }
+  export function run(raw: string): string { return raw.trim() + flag(raw); }`);
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(body.op, 'value.text_concat');
+  assert.equal(body.left.op, 'source.unavailable_call');
+  assert.equal(body.left.target, 'raw.trim');
+  assert.equal(body.right.op, 'if');
+  assert.equal(body.right.cond.op, 'invoke_arguments');
+  assert.deepEqual(body.right.then, {op: 'const', type: 'text?', value: 'true'});
+  assert.deepEqual(body.right.else, {op: 'const', type: 'text?', value: 'false'});
+});
+
+test('native template keeps each nested expression once, in its source position', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, [
+    'export function run(raw: string): string {',
+    '  return `[${raw.trim()}|${false}]`;',
+    '}',
+  ].join('\n'));
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  const flattened = node => node.op === 'value.text_concat'
+    ? [...flattened(node.left), ...flattened(node.right)] : [node];
+  const [head, text, middle, flag, tail] = flattened(body);
+  assert.deepEqual(flattened(body).map(node => node.op), ['const', 'source.unavailable_call', 'const', 'if', 'const']);
+  assert.equal(head.value, '[');
+  assert.equal(text.target, 'raw.trim');
+  assert.equal(middle.value, '|');
+  assert.deepEqual(flag.cond, {op: 'const', type: 'bool', value: false});
+  assert.deepEqual(flag.then, {op: 'const', type: 'text?', value: 'true'});
+  assert.deepEqual(flag.else, {op: 'const', type: 'text?', value: 'false'});
+  assert.equal(tail.value, ']');
+});
