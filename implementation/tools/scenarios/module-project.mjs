@@ -1,8 +1,7 @@
 import { readSourceText } from '../frontend/source-text.mjs';
 // Compile a synchronous component projection to the shared symbolic kernel.
 // Each binding denotes a read of a plain field during this render observation.
-import { writeFileSync } from 'node:fs';
-import { extname, join } from 'node:path';
+import { extname } from 'node:path';
 import { eventContract } from '../frontend/module-event-project.mjs';
 import { readModuleProjection } from '../frontend/module-projection.mjs';
 import { projectSources } from '../frontend/project-source.mjs';
@@ -44,7 +43,7 @@ function compileProjection(projection) {
       for (const name of path.slice(0, -1)) fields = fields[name] ??= Object.create(null);
       fields[path.at(-1)] = type;
     }
-    return { type, body: { op: 'var', name: reads.get(key).name } };
+    return { type, body: { op: 'source.state_value', path: statePath } };
   }
 
   function compile(expr) {
@@ -62,12 +61,22 @@ function compileProjection(projection) {
         return { type, body: { op: 'const', type: carriers[type][1], value: expr.value } };
       }
     }
+    if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
+      const lhs = compile(expr.left), rhs = compile(expr.right);
+      if (lhs.type !== 'bool' || rhs.type !== 'bool') {
+        throw new Error('SCENARIO_MODULE_INPUT: projection logical operation requires both operands to be Boolean');
+      }
+      return {type: 'bool', body: {op: expr.operator === '&&' ? 'and' : 'or', left: lhs.body, right: rhs.body}};
+    }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
-      if (test.type === 'bool' && yes.type && yes.type === no.type) {
-        return { type: yes.type, body: { op: 'if', cond: test.body, then: yes.body, else: no.body } };
+      const cond = test.type === 'bool' ? test.body : test.type === 'text'
+        ? {op: 'not', value: {op: 'value.text_equal', left: test.body, right: {op: 'const', type: 'text?', value: ''}}}
+        : undefined;
+      if (cond && yes.type && yes.type === no.type) {
+        return { type: yes.type, body: { op: 'if', cond, then: yes.body, else: no.body } };
       }
-      throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a Boolean guard and branches of the same supported scalar type');
+      throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a supported guard and branches of the same supported scalar type');
     }
     throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expr.text ?? expr.op}`);
   }
@@ -93,41 +102,29 @@ function compileProjection(projection) {
   const body = steps.length
     ? { op: 'action', returns: carriers[returned.type][1], steps: [...steps, { op: 'return', value: returned.body }] }
     : returned.body;
-  return { type: returned.type, body, reads: reads.values(), environment };
+  return { type: returned.type, body, environment };
 }
 
 function projectionContract(modulePath, moduleText, name) {
   const projection = readModuleProjection(modulePath, moduleText, name);
-  const { type, body, reads, environment } = compileProjection(projection);
-  const params = [], javaParams = [], declarations = [], bindings = {};
-  for (const { name, path, type } of reads) {
-    const [carrier, domain] = carriers[type];
-    params.push({ name, type: domain });
-    javaParams.push(carrier);
-    declarations.push(`${carrier} ${name}`);
-    bindings[name] = path;
-  }
+  const { type, body, environment } = compileProjection(projection);
   const returns = carriers[type][1];
-  const javaReturn = carriers[type][0];
-  const source = `class T { static native ${javaReturn} run(${declarations.join(', ')}); }\n`;
-  const entry = 'T.run';
+  const entry = 'run';
   const project = {
     schema: 'normalizer.kernel-input/1',
-    source: 'Normalized.java', source_text: source,
     entries: [entry],
     entry_contexts: { [entry]: {
       function: projection.function, returns: type, parameters: {}, environment,
-      bindings,
     } },
     functions: { run: {
-      java: `T.run(${javaParams.join(',')})`, params, returns,
+      params: [], returns,
       origin: { path: 'Prepared.ts', excerpt: `function ${name}` }, body,
     } },
   };
   return project;
 }
 
-export function buildModuleProject({ scene, root, file, name, directory }) {
+export function lowerScenario({ scene, root, file, name }) {
   const build = {event: eventContract, projection: projectionContract}[frontendScenario(scene)];
   const isTypeScript = path => extname(path) === '.ts' && !path.endsWith('.d.ts');
   if (!build) throw new Error('invariant: dispatched scenario has no adapter: ' + scene);
@@ -137,9 +134,5 @@ export function buildModuleProject({ scene, root, file, name, directory }) {
   const moduleText = readSourceText(module.path, module.name);
   const project = build(module.name, moduleText, name, module.declared);
   const [entry] = project.entries;
-  writeFileSync(join(directory, 'Normalized.java'), project.source_text);
-  writeFileSync(join(directory, 'Prepared.ts'), moduleText);
-  const projectPath = join(directory, 'project.json');
-  writeFileSync(projectPath, JSON.stringify(project, null, 2) + '\n');
-  return { projectPath, entry };
+  return {entry, project, origins: [['Prepared.ts', moduleText]]};
 }

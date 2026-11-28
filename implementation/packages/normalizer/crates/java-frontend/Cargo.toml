@@ -1,0 +1,9 @@
+[package]
+name = "java-frontend"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+normalizer-ir = { path = "../normalizer-ir" }
+math = { path = "../math" }
+simulator-parser = { path = "../simulator-parser" }

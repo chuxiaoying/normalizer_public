@@ -8,8 +8,7 @@ const carriers = {
 
 export function eventContract(modulePath, moduleText, name, physicalPath, options) {
   const event = readModuleEvent(modulePath, moduleText, name, physicalPath, options);
-  const entry = 'T.run';
-  const source = 'class T { static native void run(); }\n';
+  const entry = 'run';
   function kernelType(domain, seen = new Set()) {
     if (domain.endsWith('[]')) return `vector<${kernelType(domain.slice(0, -2), seen)}>`;
     if (Object.hasOwn(carriers, domain)) return carriers[domain][1];
@@ -19,11 +18,17 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     const fields = Object.entries(record.fields).map(([key, type]) => key + ':' + kernelType(type, next));
     return `record<${fields.join(',')}>`;
   }
+  const functions = Object.fromEntries(Array.from(event.helpers, ([key, helper]) => [key, {
+    params: helper.formals.map(({name, type}) => ({name, type: kernelType(type)})),
+    returns: kernelType(helper.returns),
+    origin: {path: 'Prepared.ts', excerpt: helper.excerpt},
+    body: {op: 'action', returns: kernelType(helper.returns), steps: helper.steps},
+  }]));
   const ports = {};
   const exceptions = {}, externalResults = {};
   for (const port of event.ports) {
     ports[port.id] = {
-      endpoint: port.endpoint, effect: 'async-barrier', heap_effect: 'none', argument_observation: 'immutable_value',
+      endpoint: port.endpoint, effect: port.effect, heap_effect: 'none', argument_observation: 'immutable_value',
       params: port.params.map(({name, type}) => ({name, type: kernelType(type)})),
       returns: kernelType(port.returns), throws: port.throws,
       origin: {path: 'Prepared.ts', excerpt: port.excerpt},
@@ -32,15 +37,14 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     for (const type of port.throws) exceptions[type] = 'unit';
   }
   return {
-    schema: 'normalizer.kernel-input/1', source: 'Normalized.java',
-    source_text: source, entries: [entry], exceptions, ports,
+    schema: 'normalizer.kernel-input/1', entries: [entry], exceptions, ports,
     entry_contexts: {[entry]: {
       function: event.function, returns: 'void', parameters: event.parameters,
       types: event.types, environment: event.environment,
       external_results: externalResults,
     }},
-    functions: {run: {java: 'T.run()', params: [], returns: 'unit',
+    functions: {...functions, run: {params: [], returns: 'unit',
       origin: {path: 'Prepared.ts', excerpt: `function ${name}`},
-      body: {op: 'settled', returns: 'unit', steps: event.steps}}},
+      body: {op: event.synchronous ? 'action' : 'settled', returns: 'unit', steps: event.steps}}},
   };
 }

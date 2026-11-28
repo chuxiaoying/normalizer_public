@@ -5,6 +5,8 @@ members = [
     "crates/normalizer-ir",
     "crates/simulator-parser",
     "crates/pipeline",
+    "crates/java-frontend",
+    "crates/normalizer-engine",
 ]
 
 [workspace.package]

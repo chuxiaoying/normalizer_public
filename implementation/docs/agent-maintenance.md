@@ -6,12 +6,12 @@
 
 | 现象 | 首先检查 | 责任层 | 不应直接修改 |
 |---|---|---|---|
-| Maven/JAR、`node_modules`、未解析导入或依赖缺失 | 预处理 skill、依赖材料和预处理产物 | AI 预处理和语言工具 | `math`、`pipeline` 的语义规则 |
+| Maven/JAR、`node_modules`、未解析导入或依赖缺失 | 预处理 skill、依赖材料和预处理产物 | AI 预处理和语言工具 | `math`、`normalizer-engine` 的语义规则 |
 | Java/前端语法无法进入统一输入 | `simulator-parser`、`implementation/tools/frontend`、同一入口的 CLI 回归 | 语言解析和预处理 | PERS formatter |
-| 已闭合输入无法解析或进入内核 | `simulator-parser`、`pipeline::kernel_input` | 语法边界和预处理合同 | fixture expected |
-| 已闭合输入的状态、别名、异常或端口关系错误 | `pipeline::kernel_input`、`kernel_execution`、`realtime_state` | 实时状态和完成通道 | 文本格式化特判 |
+| 已闭合输入无法解析或进入内核 | `java-frontend` 或 TypeScript 适配；执行图交接查 `normalizer-ir` | 语法边界和预处理合同 | fixture expected |
+| 已闭合输入的状态、别名、异常或端口关系错误 | `normalizer-engine::kernel_input`、`kernel_execution`、`realtime_state` | 实时状态和完成通道 | 文本格式化特判 |
 | 数学等价式、CASE、关系集合或定序错误 | `math` | 数学归一化和唯一顺序 | 测试用例的偶然表达顺序 |
-| P/E/R/S 或异常记录不完整、定形不唯一 | `pipeline`、正式回归的 PERS 校验与比较 | 最终 PERS 产物 | 内核调试输出作为替代 expected |
+| P/E/R/S 或异常记录不完整、定形不唯一 | `normalizer-engine`、正式回归的 PERS 校验与比较 | 最终 PERS 产物 | 内核调试输出作为替代 expected |
 
 ## 每次改动的最小证据链
 

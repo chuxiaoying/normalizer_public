@@ -1,7 +1,15 @@
 //! Closed row-local expressions. A table binding, a view of it, and an
 //! aggregate use the same query grammar; names bind in declaration order.
 use super::{ScalarOperand, Tokens};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// The frontend-resolved result layout of a projected relation. Field names
+/// and nullability are bound before execution and have no source AST dependency.
+#[derive(Clone, Debug, PartialEq)]
+pub struct RowLayout {
+    pub fields: BTreeMap<String, crate::executable::ValueType>,
+    pub nullable_text: BTreeSet<String>,
+}
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Scalar {

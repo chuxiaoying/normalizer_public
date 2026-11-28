@@ -284,6 +284,51 @@ fn simplify_admitted(
             terms.push(leaf);
         }
     }
+    if op == B::Add {
+        // Combine repeated exact terms only when doing so reduces work.
+        // Twice a bare reference may stay as addition; a third occurrence
+        // or repeated coefficients admit a genuine contraction.
+        let mut index = std::collections::HashMap::<Expr, usize>::new();
+        let mut groups: Vec<(Expr, BigInt, Vec<Expr>, bool)> = Vec::new();
+        for term in terms {
+            let separated = term.as_binop().and_then(|(op, left, right)| {
+                if op != B::Mul {
+                    return None;
+                }
+                left.as_lit()
+                    .and_then(Lit::as_integer)
+                    .map(|coefficient| (right, coefficient))
+                    .or_else(|| {
+                        right
+                            .as_lit()
+                            .and_then(Lit::as_integer)
+                            .map(|coefficient| (left, coefficient))
+                    })
+            });
+            let scaled = separated.is_some();
+            let (base, coefficient) = separated.unwrap_or((&term, BigInt::one()));
+            let slot = *index.entry(base.clone()).or_insert_with(|| {
+                groups.push((base.clone(), BigInt::zero(), Vec::new(), false));
+                groups.len() - 1
+            });
+            let group = &mut groups[slot];
+            group.1 += coefficient;
+            group.3 |= scaled;
+            group.2.push(term);
+        }
+        terms = Vec::new();
+        for (base, coefficient, related, scaled) in groups {
+            if related.len() > 2 || related.len() == 2 && (scaled || base.size() > 1) {
+                if coefficient.is_one() {
+                    terms.push(base);
+                } else if !coefficient.is_zero() {
+                    terms.push(b::mul(base, b::lit_integer(coefficient)));
+                }
+            } else {
+                terms.extend(related);
+            }
+        }
+    }
     // Only the total exact fragment reaches here. A zero factor can
     // absorb already acquired values, but not a partial observation.
     if op == B::Mul && constant.is_zero() {

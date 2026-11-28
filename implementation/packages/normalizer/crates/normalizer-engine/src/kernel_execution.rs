@@ -1,0 +1,2111 @@
+use super::*;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Arithmetic {
+    Add,
+    Sub,
+    Mul,
+}
+
+impl Arithmetic {
+    fn build(self, left: Expr, right: Expr) -> Expr {
+        match self {
+            Self::Add => b::add(left, right),
+            Self::Sub => b::sub(left, right),
+            Self::Mul => b::mul(left, right),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub(super) struct SelectedEntry<'a> {
+    pub(super) id: &'a str,
+}
+
+pub(super) struct Engine<'a> {
+    pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
+    pub(super) source_relations: super::business_relation::Relations,
+    pub(super) source_objects: super::source_objects::SourceObjects,
+    pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
+    // Observability counters; normalized expression depth is bounded at the
+    // only deserialization boundary, and Java calls have their own active stack.
+    pub(super) node_depth: usize,
+    pub(super) max_node_depth: usize,
+    pub(super) project: &'a Project,
+    pub(super) executable: Option<&'a ExecutableProgram<'a>>,
+    pub(super) closure_captures: BTreeMap<i64, (String, Vec<Value>)>,
+    pub(super) lexical_cells: BTreeSet<i64>,
+    pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
+    pub(super) active: BTreeSet<String>,
+    pub(super) steps: usize,
+    pub(super) selected_entry: SelectedEntry<'a>,
+    pub(super) entry_context: Option<&'a business_entry::EntryContext>,
+    pub(super) state_roots: BTreeMap<String, i64>,
+    pub(super) checked_ports: BTreeMap<String, actions::CheckedPort>,
+    pub(super) pending_completions: BTreeMap<u64, std::sync::Arc<port_completion::PortSpec>>,
+    pub(super) caught_exceptions: Option<Vec<realtime_state::CompletionAlternative>>,
+    pub(super) next_binding: u64,
+    pub(super) realtime_store: realtime_state::SymbolicStore,
+    pub(super) realtime_effects: realtime_state::EffectSequence,
+    pub(super) realtime_completion: realtime_state::Completion,
+    /// Path-guarded exception conditions produced at their execution point.
+    pub(super) realtime_throws: Vec<Expr>,
+    /// Whether every control-flow boundary in the realtime slice is certified.
+    pub(super) heap: Heap,
+    pub(super) action_path: Expr,
+    pub(super) semantic_calls: usize,
+    pub(super) node_visits: usize,
+    pub(super) branch_splits: usize,
+    pub(super) branch_collapses: usize,
+    pub(super) max_active_calls: usize,
+}
+
+// Execution and publication share stable identities, not display handles.
+pub(super) struct ExecutionOrder<'a> {
+    definitions: &'a [super::temporal_graph::Definition],
+    captured: BTreeMap<String, String>,
+    observations: BTreeMap<u64, math::ObservationIdentity>,
+    heap_bindings: BTreeMap<i64, math::HeapBindingIdentity>,
+    effects: &'a realtime_state::EffectSequence,
+}
+
+impl math::SortContext for ExecutionOrder<'_> {
+    fn captured_parameters(&self) -> Option<&BTreeMap<String, String>> {
+        (!self.captured.is_empty()).then_some(&self.captured)
+    }
+    fn heap_binding_identity(&self, id: i64) -> Option<&math::HeapBindingIdentity> {
+        self.heap_bindings.get(&id)
+    }
+
+    fn observation_identities(&self) -> Option<&BTreeMap<u64, math::ObservationIdentity>> {
+        (!self.observations.is_empty()).then_some(&self.observations)
+    }
+
+    fn total_failure_classes(&self, receipt: u64) -> Option<Vec<&str>> {
+        self.effects.total_failure_classes(receipt)
+    }
+
+    fn is_total_receipt_value(&self, binding: u64) -> bool {
+        self.effects.events().iter().any(|event| event.guard.as_bool() == Some(true)
+            && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
+                if receipt.binding_id() == binding && !completion.throwing()))
+    }
+}
+
+impl<'a> Engine<'a> {
+    pub(super) fn execution_order(&self, include_heap: bool) -> ExecutionOrder<'_> {
+        let mut observations = self
+            .source_objects
+            .state_bindings
+            .iter()
+            .map(|(&id, root)| {
+                (
+                    id,
+                    math::ObservationIdentity::EntrySnapshot(vec![root.clone()]),
+                )
+            })
+            .collect::<BTreeMap<_, _>>();
+        observations.extend(self.realtime_effects.observation_identities());
+        let heap_bindings = if include_heap {
+            self.source_objects.heap_binding_keys()
+        } else {
+            BTreeMap::new()
+        };
+        let captured = self.entry_context.map_or_else(
+            BTreeMap::new,
+            business_entry::EntryContext::captured_parameters,
+        );
+        ExecutionOrder {
+            definitions: &self.temporal_definitions,
+            captured,
+            observations,
+            heap_bindings,
+            effects: &self.realtime_effects,
+        }
+    }
+
+    pub(super) fn normalize_execution_value(&self, value: Expr) -> Expr {
+        let order = self.execution_order(value.has_heap_ref());
+        if order.definitions.is_empty()
+            && order.captured.is_empty()
+            && order.observations.is_empty()
+            && order.heap_bindings.is_empty()
+        {
+            math::normalize(value)
+        } else {
+            math::normalize_with(value, &order)
+        }
+    }
+
+    fn order_execution_comparison(&self, op: BinOpKind, left: Expr, right: Expr) -> Expr {
+        let order = self.execution_order(left.has_heap_ref() || right.has_heap_ref());
+        if let Some((reverse, true)) =
+            math::canonical_order_ordered_comparison(op, &left, &right, &order)
+        {
+            b::binop_public(reverse, right, left)
+        } else {
+            b::binop_public(op, left, right)
+        }
+    }
+
+    fn observe_clock(&mut self, path: Expr) -> Value {
+        let guard = self.normal_path(path);
+        if guard.as_bool() == Some(false) {
+            return Value::Term(Ty::Integer, b::lit_null());
+        }
+        let binding = self.fresh_binding();
+        self.realtime_effects
+            .acquire(guard, realtime_state::Acquisition::Clock, binding);
+        Value::Term(Ty::Integer, b::sym_e(binding, ScalarSymbolType::Integer))
+    }
+
+    fn diagnostic_entry(&self) -> &str {
+        self.selected_entry.id
+    }
+    fn node_live_path(&self, path: Expr) -> Expr {
+        self.normal_path(math::normalize(b::and(
+            path,
+            self.realtime_completion.continuing_guard(),
+        )))
+    }
+
+    pub(super) fn node_operand(
+        &mut self,
+        operand: &Node,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Option<(Value, Expr)>> {
+        let path = self.node_live_path(path);
+        if path.as_bool() == Some(false) {
+            return Ok(None);
+        }
+        let value = self.node(operand, env, path.clone())?;
+        let path = self.node_live_path(path);
+        Ok((path.as_bool() != Some(false)).then_some((value, path)))
+    }
+
+    fn node_pair(
+        &mut self,
+        left: &Node,
+        right: &Node,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Option<(Value, Value, Expr)>> {
+        let Some((left, path)) = self.node_operand(left, env, path)? else {
+            return Ok(None);
+        };
+        Ok(self
+            .node_operand(right, env, path)?
+            .map(|(right, path)| (left, right, path)))
+    }
+
+    fn allocate_executable_object(
+        &mut self,
+        nominal: &str,
+        fields: &BTreeMap<String, AdmittedConstant>,
+    ) -> Result<Value> {
+        need(
+            fields.iter().all(|(name, constant)| {
+                binding_identifier(name)
+                    && matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
+            }),
+            "local object layout needs closed scalar fields",
+        )?;
+        let id = self.heap.new_path_object().id();
+        self.register_executable_allocation(id, nominal);
+        self.local_object_layouts.insert(id, fields.clone());
+        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+    }
+
+    pub(super) fn local_object_choices(
+        &self,
+        value: Value,
+        path: Expr,
+    ) -> Result<Vec<(Expr, Expr)>> {
+        fn collect(
+            table: &BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
+            reference: Expr,
+            path: Expr,
+            choices: &mut Vec<(Expr, Expr)>,
+        ) -> Result<()> {
+            let path = math::normalize(path);
+            if path.as_bool() == Some(false) {
+                return Ok(());
+            }
+            if reference.is_null() {
+                choices.push((path, reference));
+                return Ok(());
+            }
+            if let Some(id) = reference.as_heap_ref() {
+                need(
+                    table.contains_key(&id),
+                    "reference is outside the allocated object region",
+                )?;
+                choices.push((path, reference));
+                return Ok(());
+            }
+            let (arms, fallback) = reference
+                .as_total_case_when()
+                .ok_or_else(|| fail("local object identity must be fully acquired on this path"))?;
+            let mut remaining = path;
+            for (condition, value) in arms {
+                collect(
+                    table,
+                    value.clone(),
+                    b::and(remaining.clone(), condition.clone()),
+                    choices,
+                )?;
+                remaining = b::and(remaining, b::not(condition.clone()));
+            }
+            collect(table, fallback.clone(), remaining, choices)
+        }
+        need(
+            value.ty() == Ty::Ref,
+            "local object needs an acquired reference",
+        )?;
+        let mut choices = Vec::new();
+        collect(
+            &self.local_object_layouts,
+            value.scalar()?,
+            path,
+            &mut choices,
+        )?;
+        Ok(choices)
+    }
+
+    /// An access checks the acquired receiver only at the language-defined
+    /// dereference point. A null check itself observes no field value.
+    pub(super) fn executable_object_accesses(
+        &mut self,
+        value: Value,
+        path: Expr,
+    ) -> Result<Vec<(Expr, Expr)>> {
+        let mut normal = Vec::new();
+        for (guard, reference) in self.local_object_choices(value, path)? {
+            let null = if reference.is_null() {
+                b::lit_bool(true)
+            } else {
+                self.source_object_null(&reference)
+            };
+            let null = self.condition_under_path(null, &guard);
+            if null.as_bool() != Some(false) {
+                self.throw_source_on_path(
+                    b::and(guard.clone(), null.clone()),
+                    "java.lang.NullPointerException",
+                );
+            }
+            let live = self.normal_path(b::and(guard, b::not(null)));
+            if live.as_bool() != Some(false) {
+                normal.push((live, reference));
+            }
+        }
+        Ok(normal)
+    }
+
+    pub(super) fn checked_lexical_cell(&self, value: Value) -> Result<Expr> {
+        need(
+            value.ty() == Ty::Ref,
+            "lexical cell requires an acquired reference",
+        )?;
+        let reference = value.scalar()?;
+        need(
+            reference
+                .as_heap_ref()
+                .is_some_and(|id| self.lexical_cells.contains(&id)),
+            "lexical cell requires a known allocation",
+        )?;
+        Ok(reference)
+    }
+
+    pub(super) fn closed_callback_id(&self, value: Value) -> Result<Option<i64>> {
+        need(
+            value.ty() == Ty::Ref,
+            "callback requires an acquired reference",
+        )?;
+        let reference = value.scalar()?;
+        if reference.is_null() {
+            return Ok(None);
+        }
+        let id = reference
+            .as_heap_ref()
+            .filter(|id| self.closure_captures.contains_key(id))
+            .ok_or_else(|| fail("callback must use a closed acquired closure"))?;
+        Ok(Some(id))
+    }
+
+    fn execute_call_frame(
+        &mut self,
+        name: &str,
+        function: &ExecutableFunction<'_>,
+        values: Vec<Value>,
+        path: Expr,
+    ) -> Result<Value> {
+        let parent = std::mem::replace(
+            &mut self.realtime_completion,
+            realtime_state::Completion::Continue,
+        );
+        let result = self.execute_ir_body(name, function, values, path);
+        let child = std::mem::replace(&mut self.realtime_completion, parent);
+        self.realtime_completion = self
+            .realtime_completion
+            .clone()
+            .replace_continue(child.resume_after_normal_return());
+        result
+    }
+
+    fn node_arithmetic(
+        &mut self,
+        op: Arithmetic,
+        left: &Node,
+        right: &Node,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Value> {
+        let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
+            return Ok(Value::Term(Ty::Integer, b::lit_null()));
+        };
+        need(
+            left.ty() == Ty::Integer && right.ty() == Ty::Integer,
+            "exact arithmetic requires business numbers",
+        )?;
+        self.arithmetic_with_integer_floors(op, left, right, &path)
+    }
+
+    fn quotient_on_acquired_integers(
+        &mut self,
+        left: Value,
+        right: Value,
+        normal: Expr,
+        remainder: bool,
+        zero_exception: &str,
+    ) -> Result<Value> {
+        need(
+            left.ty() == Ty::Integer && right.ty() == Ty::Integer,
+            "division and remainder require integer operands",
+        )?;
+        let (left, right) = (
+            math::normalize(left.scalar()?),
+            math::normalize(right.scalar()?),
+        );
+        let zero = self.condition_under_path(b::eq(right.clone(), b::lit_int(0)), &normal);
+        if zero.as_bool() != Some(false) {
+            // Record completion before using nonzero arithmetic laws.
+            self.throw_source_on_path(b::and(normal, zero.clone()), zero_exception);
+        }
+        if zero.as_bool() == Some(true) {
+            return Ok(Value::Term(Ty::Integer, b::lit_null()));
+        }
+        if left == right {
+            return Ok(Value::Term(Ty::Integer, b::lit_int(i64::from(!remainder))));
+        }
+        let result = if remainder {
+            math::domains::integer_quotient::remainder_on_nonzero_path(left, right)
+        } else {
+            math::domains::integer_quotient::on_nonzero_path(left, right)
+        };
+        Ok(Value::Term(Ty::Integer, result))
+    }
+
+    fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
+        self.budget()?;
+        self.node_visits += 1;
+        let path = self.normal_path(path);
+        if crate::profile::selected("kernel_execution.node") {
+            crate::profile::event(
+                "kernel_execution.node",
+                &format!(
+                    "step={} node={:?} path={}",
+                    self.steps,
+                    n,
+                    crate::format_expr_sql(&path)
+                ),
+            );
+        }
+        match n {
+            Node::UnavailableCall {
+                location,
+                target,
+                returns,
+                operands,
+            } => {
+                let unreachable = || Ok(Value::Term(returns.clone(), b::lit_null()));
+                if path.as_bool() == Some(false) {
+                    return unreachable();
+                }
+                for operand in operands {
+                    self.node(operand, env, path.clone())?;
+                    if self.normal_path(path.clone()).as_bool() == Some(false) {
+                        return unreachable();
+                    }
+                }
+                crate::preprocess::out_of_source(location, target)
+            }
+            Node::ReadClock => Ok(self.observe_clock(path)),
+            Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
+            Node::ObserveTuple(observation) => {
+                self.observe_tuple(&observation.tuple, &observation.body, env, path)
+            }
+            Node::OrderedTextMap { entries } => {
+                let acquired = entries.iter().map(|entry| {
+                    let value = match &entry.source {
+                        OrderedMapSource::Literal { text } => text.to_expression(),
+                        OrderedMapSource::Parameter { name } => {
+                            let value = env.get(name).ok_or_else(|| fail("unbound readonly Map entry"))?;
+                            need(value.ty() == Ty::Text, "readonly Map entry requires an acquired nullable text parameter")?;
+                            value.scalar()?
+                        }
+                    };
+                    Ok((entry.key.to_expression(), value))
+                }).collect::<Result<Vec<_>>>()?;
+                let map = math::domains::composite::lifted_ordered_text_map(&acquired)?;
+                Ok(Value::Term(Ty::OrderedTextMap, map))
+            }
+            Node::TextEqual { left, right } => {
+                let left = self.node(left, env, path.clone())?;
+                let right = self.node(right, env, path)?;
+                let a = left.scalar()?;
+                let z = right.scalar()?;
+                need(
+                    (left.ty() == Ty::Text || a.is_null())
+                        && (right.ty() == Ty::Text || z.is_null()),
+                    "native text comparison requires text or null",
+                )?;
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.order_execution_comparison(BinOpKind::Eq, a, z),
+                ))
+            }
+            Node::TextConcat { left, right } => {
+                let left = self.node(left, env, path.clone())?;
+                let right = self.node(right, env, path)?;
+                let a = left.scalar()?;
+                let z = right.scalar()?;
+                need(
+                    left.ty() == Ty::Text && right.ty() == Ty::Text && !a.is_null() && !z.is_null(),
+                    "native text concatenation requires two non-null text values",
+                )?;
+                Ok(Value::Term(
+                    Ty::Text,
+                    self.normalize_execution_value(b::add(a, z)),
+                ))
+            }
+            Node::AssertPresentText { value } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Text,
+                    "the narrowed value must be acquired text",
+                )?;
+                fn present(value: &Expr, path: Expr) -> bool {
+                    let path = math::normalize(path);
+                    if path.as_bool() == Some(false) {
+                        return true;
+                    }
+                    if let Some(literal) = value.as_lit() {
+                        return literal.is_text();
+                    }
+                    if matches!(value.as_sym_var(),Some(SymVarOrigin::Parameter {primitive_type,..}
+                       | SymVarOrigin::External {primitive_type,..} | SymVarOrigin::Temporal {primitive_type,..}) if primitive_type=="text")
+                    {
+                        return true;
+                    }
+                    if let Some((arms, fallback)) = value.as_total_case_when() {
+                        let mut remaining = path;
+                        for (test, part) in arms {
+                            if !present(part, b::and(remaining.clone(), test.clone())) {
+                                return false;
+                            }
+                            remaining = b::and(remaining, b::not(test.clone()));
+                        }
+                        return present(fallback, remaining);
+                    }
+                    b::path_implies(&path, &math::normalize(b::ne(value.clone(), b::lit_null())))
+                }
+                need(
+                    present(&value.scalar()?, path),
+                    "non-null text result needs a proved present value",
+                )?;
+                Ok(value)
+            }
+            Node::TextConcatDisplayingNull { left, right } => {
+                let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Text && right.ty() == Ty::Text,
+                    "text concatenation needs native text values",
+                )?;
+                let to_text = |value: Expr| {
+                    if value.is_null() {
+                        return b::lit_str("null");
+                    }
+                    if value.as_lit().is_some_and(math::Lit::is_text)
+                        || matches!(value.as_sym_var(),
+                        Some(SymVarOrigin::Parameter{primitive_type,..}|SymVarOrigin::External{primitive_type,..})
+                            if primitive_type=="text")
+                    {
+                        return value;
+                    }
+                    let absent =
+                        self.condition_under_path(b::eq(value.clone(), b::lit_null()), &path);
+                    self.normalize_execution_value(b::case_when(
+                        vec![(absent, b::lit_str("null"))],
+                        value,
+                    ))
+                };
+                Ok(Value::Term(
+                    Ty::Text,
+                    self.normalize_execution_value(b::add(
+                        to_text(left.scalar()?),
+                        to_text(right.scalar()?),
+                    )),
+                ))
+            }
+            Node::TextNullTest { value, different } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Text,
+                    "null test needs an acquired text value",
+                )?;
+                let value = value.scalar()?;
+                if let Some(test) = self.compare_first_text_to_null(&value, *different) {
+                    return Ok(Value::Term(
+                        Ty::Bool,
+                        self.condition_under_path(test, &path),
+                    ));
+                }
+                let test = self.order_execution_comparison(
+                    if *different {
+                        BinOpKind::Ne
+                    } else {
+                        BinOpKind::Eq
+                    },
+                    value,
+                    b::lit_null(),
+                );
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(test, &path),
+                ))
+            }
+            Node::TrimText { value } => {
+                let text = self.node(value, env, path)?;
+                need(
+                    text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()),
+                    "standard trim requires a nullable text operand",
+                )?;
+                Ok(Value::Term(
+                    Ty::Text,
+                    math::domains::text::trim(text.scalar()?),
+                ))
+            }
+            Node::DefaultTextIfBlank { value, fallback } => {
+                let Some((text, fallback, _)) = self.node_pair(value, fallback, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(
+                    (text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()))
+                        && fallback.ty() == Ty::Text,
+                    "standard defaultIfBlank requires text operands",
+                )?;
+                Ok(Value::Term(
+                    Ty::Text,
+                    math::domains::text::default_if_blank(text.scalar()?, fallback.scalar()?),
+                ))
+            }
+            Node::AsWideValue { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::UnknownInput, b::lit_null()));
+                };
+                let scalar = value.scalar()?;
+                need(
+                    value.ty() == Ty::UnknownInput || scalar.is_null() || value.ty() == Ty::Ref,
+                    "wide carrier conversion cannot erase an acquired type or reference",
+                )?;
+                Ok(Value::Term(Ty::UnknownInput, scalar))
+            }
+            Node::NominalTypeTest { value, accepted } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let scalar = value.scalar()?;
+                let choices =
+                    self.local_object_choices(Value::Term(Ty::Ref, scalar), path.clone())?;
+                let mut matching = b::lit_bool(false);
+                for (guard, reference) in choices {
+                    if !reference.is_null()
+                        && self
+                            .source_objects
+                            .nominal_owner(&reference)
+                            .is_some_and(|nominal| accepted.contains(nominal))
+                    {
+                        let null = self.source_object_null(&reference);
+                        matching = b::or(matching, b::and(guard, b::not(null)));
+                    }
+                }
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(matching, &path),
+                ))
+            }
+            Node::ReferencePresent { value } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let scalar = value.scalar()?;
+                let test = match value.ty() {
+                    Ty::UnknownInput if scalar.has_heap_ref() => {
+                        self.source_reference_equality(scalar, b::lit_null(), true)?
+                    }
+                    Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
+                    Ty::Ref => self.source_reference_equality(scalar, b::lit_null(), true)?,
+                    _ => return Err(fail("presence requires an acquired reference-like value")),
+                };
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(test, &path),
+                ))
+            }
+            Node::WideTextLiteralEqual { value, literal } => {
+                let Some((value, literal, path)) = self.node_pair(value, literal, env, path)?
+                else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let literal_content = literal.scalar()?;
+                need(
+                    value.ty() == Ty::UnknownInput
+                        && literal.ty() == Ty::Text
+                        && literal_content.as_lit().is_some_and(math::Lit::is_text),
+                    "strict text test requires an acquired wide value and native text literal",
+                )?;
+                let test = b::eq(value.scalar()?, literal_content);
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(test, &path),
+                ))
+            }
+            Node::WideTextTest { value } | Node::WideTextProjection { value } => {
+                let projection = matches!(n, Node::WideTextProjection { .. });
+                let returns = if projection { Ty::Text } else { Ty::Bool };
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(returns, b::lit_null()));
+                };
+                let (guard, text) = self.acquired_text_pattern(value)?;
+                let predicate = self.condition_under_path(guard, &path);
+                if projection {
+                    need(
+                        predicate.as_bool() == Some(true),
+                        "typed text projection needs the acquired matching type guard",
+                    )?;
+                    Ok(text)
+                } else {
+                    Ok(Value::Term(Ty::Bool, predicate))
+                }
+            }
+            Node::ThrowUnknownInput { name } => {
+                need(
+                    path.as_bool() == Some(true),
+                    "unconditional throw must own the entry domain",
+                )?;
+                let value = env
+                    .get(name)
+                    .filter(|value| value.ty() == Ty::UnknownInput)
+                    .ok_or_else(|| fail("native throw requires the exact unknown input"))?
+                    .scalar()?;
+                self.realtime_completion = realtime_state::Completion::ThrowValue(value);
+                Ok(Value::Term(Ty::Unit, b::lit_null()))
+            }
+
+            Node::NumberVector { items } => {
+                let mut values = Vec::with_capacity(items.len());
+                for item in items {
+                    let value = self.node(item, env, path.clone())?;
+                    need(
+                        value.ty() == Ty::Integer,
+                        "readonly Vector literal requires numbers",
+                    )?;
+                    values.push(value.scalar()?);
+                }
+                values::number_vector(values)
+            }
+            Node::Field { value, name } => {
+                let acquired = self.node(value, env, path)?;
+                if let Value::Term(Ty::Record(fields), expr) = &acquired {
+                    if let Some(input) = math::domains::composite::input_name(expr) {
+                        if let Some(domain) = self
+                            .project
+                            .entry_contexts
+                            .get(self.selected_entry.id)
+                            .and_then(|entry| entry.source_parameter_field_type(input, name))
+                        {
+                            // A checked scalar leaf of P has a public
+                            // parameter path, as in the Java source route.
+                            let sort = match (fields.get(name), domain) {
+                                (Some(Ty::Integer), "number") => Some(ScalarSymbolType::Integer),
+                                (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
+                                (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
+                                (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
+                                (Some(record @ Ty::Record(_)), _) => {
+                                    return Ok(Value::Term(
+                                        record.clone(),
+                                        math::domains::composite::input(&format!("{input}.{name}")),
+                                    ))
+                                }
+                                _ => None,
+                            };
+                            if let Some(sort) = sort {
+                                return Ok(Value::Term(
+                                    fields[name].clone(),
+                                    b::param(&format!("{input}.{name}"), sort),
+                                ));
+                            }
+                        }
+                    }
+                }
+                if name == "length" && matches!(&acquired, Value::Term(Ty::Vector(_), _)) {
+                    let input = acquired.scalar()?;
+                    let binding = math::domains::composite::input_name(&input)
+                        .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
+                    let id = self.selected_entry.id;
+                    need(
+                        acquired.ty() == Ty::Vector(Box::new(Ty::Integer))
+                            && self
+                                .executable
+                                .and_then(|program| program.functions.get(id))
+                                .and_then(|function| {
+                                    function
+                                        .signature
+                                        .parameters
+                                        .iter()
+                                        .find(|param| param.name == binding)
+                                })
+                                .is_some_and(|param| param.ty == Ty::Vector(Box::new(Ty::Integer))),
+                        "length requires a declared non-null readonly numeric Vector",
+                    )?;
+                    Ok(Value::Term(
+                        Ty::Integer,
+                        math::domains::composite::certified_vector_length(input),
+                    ))
+                } else {
+                    values::field(acquired, name)
+                }
+            }
+            Node::Settled { returns, steps } => {
+                self.action_scope(returns, steps.as_slice(), env, path)
+            }
+            Node::Action { returns, steps } => self.action_scope(returns, steps, env, path),
+            Node::Add { left, right } => {
+                self.node_arithmetic(Arithmetic::Add, left, right, env, path)
+            }
+            Node::Sub { left, right } => {
+                self.node_arithmetic(Arithmetic::Sub, left, right, env, path)
+            }
+            Node::Mul { left, right } => {
+                self.node_arithmetic(Arithmetic::Mul, left, right, env, path)
+            }
+            Node::WidenInteger { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Integer,
+                    "exact widening starts with an integer",
+                )?;
+                Ok(Self::promote_native_decimal(value))
+            }
+            Node::ExactDecimalNegation { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Decimal,
+                    "negation requires an exact decimal",
+                )?;
+                Ok(Value::Term(
+                    Ty::Decimal,
+                    math::domains::decimal::negate(value.scalar()?),
+                ))
+            }
+            Node::ExactDecimalBinary {
+                operator: op,
+                left,
+                right,
+            } => {
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(op.result(), b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    "exact decimal operation requires two checked numbers",
+                )?;
+                Ok(Value::Term(
+                    op.result(),
+                    math::domains::decimal::binary(op.math(), left.scalar()?, right.scalar()?),
+                ))
+            }
+            Node::DecimalProduct { left, right } => {
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    "decimal product requires two exact decimals",
+                )?;
+                let value = math::domains::decimal::multiply(left.scalar()?, right.scalar()?);
+                Ok(Value::Term(
+                    Ty::Decimal,
+                    self.normalize_execution_value(value),
+                ))
+            }
+            Node::DecimalRound { value, scale, mode } => {
+                let Some((value, scale, _)) = self.node_pair(value, scale, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Decimal && scale.ty() == Ty::Integer,
+                    "round requires an exact decimal and integer scale",
+                )?;
+                let value =
+                    math::domains::decimal::round_at(value.scalar()?, scale.scalar()?, *mode);
+                Ok(Value::Term(
+                    Ty::Decimal,
+                    self.normalize_execution_value(value),
+                ))
+            }
+            Node::AffineRecurrence {
+                value,
+                boundary,
+                base,
+                slope,
+            } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Integer,
+                    "affine recurrence requires an acquired integer",
+                )?;
+                let input = value.scalar()?;
+                let boundary = b::lit_integer(*boundary);
+                let base = b::lit_integer(*base);
+                let affine = math::normalize(b::add(
+                    base.clone(),
+                    b::mul(
+                        b::sub(input.clone(), boundary.clone()),
+                        b::lit_integer(*slope),
+                    ),
+                ));
+                let positive = self.condition_under_path(b::gt(input, boundary), &path);
+                Ok(Value::Term(
+                    Ty::Integer,
+                    self.normalize_execution_value(b::case_when(vec![(positive, affine)], base)),
+                ))
+            }
+            Node::RectangularCount {
+                initial,
+                increment,
+                bounds,
+            } => {
+                let Some((initial, mut path)) = self.node_operand(initial, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                need(
+                    initial.ty() == Ty::Integer,
+                    "rectangular count requires an acquired integer base",
+                )?;
+                let initial = initial.scalar()?;
+                let mut positive = b::lit_bool(true);
+                let mut addition = b::lit_int(*increment);
+                for (bound, inclusive) in bounds {
+                    let Some((bound, active)) = self.node_operand(bound, env, path)? else {
+                        return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                    };
+                    path = active;
+                    need(
+                        bound.ty() == Ty::Integer,
+                        "rectangular count requires an acquired integer bound",
+                    )?;
+                    let bound = bound.scalar()?;
+                    let (domain, count) = if *inclusive {
+                        (
+                            b::ge(bound.clone(), b::lit_int(0)),
+                            b::add(bound, b::lit_int(1)),
+                        )
+                    } else {
+                        (b::gt(bound.clone(), b::lit_int(0)), bound)
+                    };
+                    positive = b::and(positive, domain);
+                    addition = b::mul(addition, count);
+                }
+                let changed = self.normalize_execution_value(b::add(initial.clone(), addition));
+                Ok(Value::Term(
+                    Ty::Integer,
+                    self.normalize_execution_value(b::case_when(
+                        vec![(math::normalize(positive), changed)],
+                        initial,
+                    )),
+                ))
+            }
+            Node::IntegerQuotient {
+                left,
+                right,
+                remainder,
+                zero_exception,
+            } => {
+                need(
+                    self.project.type_only_exception(zero_exception),
+                    "quotient requires an admitted zero-divisor exception",
+                )?;
+                let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                self.quotient_on_acquired_integers(left, right, path, *remainder, zero_exception)
+            }
+            Node::InvokeVirtual {
+                targets,
+                receiver,
+                args,
+                returns,
+            } => {
+                let Some((receiver, mut path)) = self.node_operand(receiver, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let mut arguments = Vec::with_capacity(args.len());
+                for argument in args {
+                    let Some((value, active)) = self.node_operand(argument, env, path)? else {
+                        return Ok(Value::Term(returns.clone(), b::lit_null()));
+                    };
+                    path = active;
+                    arguments.push(value);
+                }
+                let choices = self.executable_object_accesses(receiver, path)?;
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("virtual dispatch needs a checked program"))?;
+                let mut results = Vec::new();
+                for (guard, reference) in choices {
+                    let nominal =
+                        self.source_objects
+                            .dispatch_owner(&reference)
+                            .ok_or_else(|| {
+                                fail("virtual dispatch needs a closed acquired implementation")
+                            })?;
+                    let target = targets.get(nominal).ok_or_else(|| {
+                        fail("dispatch target missing from checked receiver layout")
+                    })?;
+                    let (name, callee) = program
+                        .functions
+                        .get_key_value(target)
+                        .ok_or_else(|| fail("virtual target has no checked executable body"))?;
+                    need(
+                        callee.signature.returns == *returns,
+                        "virtual result type disagrees with declared contract",
+                    )?;
+                    let values = std::iter::once(Value::Term(Ty::Ref, reference))
+                        .chain(arguments.iter().cloned())
+                        .collect();
+                    let value = self.execute_call_frame(name, callee, values, guard.clone())?;
+                    let live = self.node_live_path(guard);
+                    if live.as_bool() != Some(false) {
+                        results.push((live, value));
+                    }
+                }
+                let mut results = results.into_iter().rev();
+                let Some((_, mut value)) = results.next() else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                for (guard, other) in results {
+                    value = self.choose(guard, other, value)?;
+                }
+                Ok(value)
+            }
+            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("invocation requires an admitted executable program"))?;
+                let (name, function) = program
+                    .functions
+                    .get_key_value(function)
+                    .ok_or_else(|| fail("unknown executable call target"))?;
+                let returns = &function.signature.returns;
+                need(
+                    function.signature.parameters.len() == args.len(),
+                    "executable argument count mismatch",
+                )?;
+                let active = |this: &Self| {
+                    this.normal_path(math::normalize(b::and(
+                        path.clone(),
+                        this.realtime_completion.continuing_guard(),
+                    )))
+                };
+                let mut values = Vec::with_capacity(args.len());
+                for arg in args {
+                    let path = active(self);
+                    if path.as_bool() == Some(false) {
+                        return Ok(Value::Term(returns.clone(), b::lit_null()));
+                    }
+                    values.push(self.node(arg, env, path)?);
+                }
+                let path = active(self);
+                if path.as_bool() == Some(false) {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                }
+                let path = if matches!(n, Node::InvokeObject { .. }) {
+                    let receiver = values
+                        .first()
+                        .ok_or_else(|| fail("method needs its acquired receiver"))?
+                        .clone();
+                    let live = self.executable_object_accesses(receiver, path)?;
+                    math::normalize(
+                        live.into_iter()
+                            .fold(b::lit_bool(false), |domain, (guard, _)| {
+                                b::or(domain, guard)
+                            }),
+                    )
+                } else {
+                    path
+                };
+                if path.as_bool() == Some(false) {
+                    Ok(Value::Term(returns.clone(), b::lit_null()))
+                } else {
+                    self.execute_call_frame(name, function, values, path)
+                }
+            }
+            Node::ExternalCall {
+                contract,
+                endpoint,
+                args,
+                record_arguments,
+            } => {
+                let typed = self
+                    .checked_ports
+                    .get(contract)
+                    .ok_or_else(|| fail("external call contract is absent"))?;
+                let signature = typed.parameters.clone();
+                let returns = typed.completion.returns.clone();
+                need(
+                    args.len() == signature.len(),
+                    "external call has the wrong arity",
+                )?;
+                let declaration = self
+                    .project
+                    .ports
+                    .get(contract)
+                    .ok_or_else(|| fail("external call declaration is absent"))?;
+                need(
+                    declaration.effect == "sync",
+                    "expected a synchronous external call",
+                )?;
+                let rooted = self
+                    .entry_context
+                    .and_then(|context| context.bound_external_location(contract));
+                let resolved = rooted
+                    .or_else(|| {
+                        declaration
+                            .endpoint
+                            .contains('#')
+                            .then_some(declaration.endpoint.as_str())
+                    })
+                    .ok_or_else(|| fail("external endpoint requires its lowered source binding"))?;
+                need(
+                    resolved == endpoint,
+                    "external endpoint disagrees with its bound declaration",
+                )?;
+                let mut values = Vec::with_capacity(args.len());
+                let mut path = path;
+                for (index, (arg, typ)) in args.iter().zip(signature).enumerate() {
+                    let Some((value, active)) = self.node_operand(arg, env, path)? else {
+                        return Ok(Value::Term(returns, b::lit_null()));
+                    };
+                    need(
+                        value.ty() == typ
+                            || matches!(typ, Ty::Record(_))
+                                && value.ty() == Ty::Ref
+                                && record_arguments.contains_key(&index),
+                        "external argument disagrees with its bound domain",
+                    )?;
+                    values.push((value, typ));
+                    path = active;
+                }
+                let guard = self.node_live_path(path);
+                if guard.as_bool() == Some(false) {
+                    return Ok(Value::Term(returns, b::lit_null()));
+                }
+                let mut snapshot = Vec::with_capacity(values.len());
+                for (index, (value, ty)) in values.into_iter().enumerate() {
+                    let raw = value.scalar()?;
+                    if let Some(owner) = record_arguments.get(&index) {
+                        let Ty::Record(fields) = ty else {
+                            return Err(fail("bound record snapshot must match a record argument"));
+                        };
+                        let actual = self.source_objects.nominal_owner(&raw);
+                        need(
+                            value.ty() == Ty::Ref && actual == Some(owner),
+                            "record snapshot requires its acquired nominal object",
+                        )?;
+                        let null = self.source_object_null(&raw);
+                        need(
+                            b::path_implies(&guard, &b::not(null)),
+                            "record snapshot requires a proved non-null object",
+                        )?;
+                        let fields = fields
+                            .iter()
+                            .map(|(field, expected)| {
+                                let actual =
+                                    self.read_guarded_source_scalar(&raw, field, &guard)?;
+                                need(
+                                    actual.ty() == *expected,
+                                    "record snapshot field type disagrees with port contract",
+                                )?;
+                                actual.scalar()
+                            })
+                            .collect::<Result<Vec<_>>>()?;
+                        snapshot.push(b::array_lit(fields));
+                    } else {
+                        snapshot.push(raw);
+                    }
+                }
+                self.observe_sync_port(contract, Some(endpoint.clone()), snapshot, guard)
+            }
+            Node::NewIntegerArray { values } => {
+                let mut acquired = Vec::with_capacity(values.len());
+                let mut path = path;
+                for value in values {
+                    let Some((value, live)) = self.node_operand(value, env, path)? else {
+                        return Ok(Value::LocalIntArray(
+                            source_arrays::LocalIntArray::Unreachable,
+                        ));
+                    };
+                    acquired.push(value);
+                    path = live;
+                }
+                self.source_local_array_initializer(acquired)
+                    .map(Value::LocalIntArray)
+            }
+            Node::ZeroIntegerArray {
+                length,
+                negative_length,
+            } => {
+                need(
+                    self.project.type_only_exception(negative_length),
+                    "array length failure must be declared",
+                )?;
+                let Some((length, path)) = self.node_operand(length, env, path)? else {
+                    return Ok(Value::LocalIntArray(
+                        source_arrays::LocalIntArray::Unreachable,
+                    ));
+                };
+                self.allocate_integer_array(length, path, negative_length)
+                    .map(Value::LocalIntArray)
+            }
+            Node::SumAcquiredIntegerArray {
+                array,
+                initial,
+                offset,
+            } => {
+                let Some((array, initial, path)) = self.node_pair(array, initial, env, path)?
+                else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                need(
+                    initial.ty() == Ty::Integer,
+                    "array sum needs an acquired numeric initial value",
+                )?;
+                self.sum_acquired_integer_array(array, initial.scalar()?, *offset, path)
+            }
+            Node::InlineMatrixLength { rows } => {
+                let allocation = self.heap.new_path_object().id();
+                let outer = b::heap_ref(allocation);
+                let mut path = path;
+                for (index, row) in rows.iter().enumerate() {
+                    let Some((row, active)) = self.node_operand(row, env, path)? else {
+                        return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                    };
+                    path = active;
+                    let Value::LocalIntArray(row) = row else {
+                        return Err(fail("matrix row must be acquired"));
+                    };
+                    let identity = row
+                        .reference()
+                        .ok_or_else(|| fail("matrix row has no acquired allocation"))?;
+                    self.realtime_store.store_guarded(
+                        path.clone(),
+                        outer.clone(),
+                        index.to_string(),
+                        identity,
+                    );
+                }
+                Ok(Value::Term(
+                    Ty::Integer,
+                    b::lit_integer(math::Integer::from(rows.len())),
+                ))
+            }
+            Node::ArrayLength { array } => {
+                let Some((array, active)) = self.node_operand(array, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                let length = match array {
+                    Value::LocalIntArray(array) => array.length_expr(),
+                    Value::Sequence {
+                        item: Ty::Integer | Ty::Ref,
+                        name,
+                        null,
+                        ..
+                    } => {
+                        self.source_nonnull_array_path(active, null);
+                        source_arrays::borrowed_array_length(&name)
+                    }
+                    _ => return Err(fail("length requires an acquired dense numeric array")),
+                };
+                Ok(Value::Term(
+                    Ty::Integer,
+                    self.normalize_execution_value(length),
+                ))
+            }
+            Node::ArrayRead {
+                array,
+                index,
+                out_of_bounds,
+            } => {
+                need(
+                    self.project.type_only_exception(out_of_bounds),
+                    "array bounds failure must be declared",
+                )?;
+                let Some((array, index, path)) = self.node_pair(array, index, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                self.read_integer_array(array, index, path, out_of_bounds)
+            }
+            Node::ArrayNullTest { array, present } => {
+                let Some((array, path)) = self.node_operand(array, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let null = match array {
+                    Value::Sequence { null, .. } => null,
+                    Value::LocalIntArray(_) => b::lit_bool(false),
+                    _ => return Err(fail("array null test needs an acquired reference")),
+                };
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(if *present { b::not(null) } else { null }, &path),
+                ))
+            }
+            Node::ArrayEqual { left, right } => {
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let result = match (left, right) {
+                    (Value::LocalIntArray(left), Value::LocalIntArray(right)) => {
+                        self.local_array_identity_eq(&left, &right)?
+                    }
+                    (
+                        Value::Sequence {
+                            item: Ty::Integer,
+                            name: left,
+                            ..
+                        },
+                        Value::Sequence {
+                            item: Ty::Integer,
+                            name: right,
+                            ..
+                        },
+                    ) => self.borrowed_array_identity_eq(&left, &right)?,
+                    (
+                        Value::LocalIntArray(_),
+                        Value::Sequence {
+                            item: Ty::Integer, ..
+                        },
+                    )
+                    | (
+                        Value::Sequence {
+                            item: Ty::Integer, ..
+                        },
+                        Value::LocalIntArray(_),
+                    ) => b::lit_bool(false),
+                    _ => {
+                        return Err(fail(
+                            "array identity requires acquired dense numeric arrays",
+                        ))
+                    }
+                };
+                Ok(Value::Term(Ty::Bool, result))
+            }
+            Node::EntryReceiverReference { nominal } => {
+                let value = self.source_entry_receiver_value(nominal);
+                let id = value
+                    .scalar()?
+                    .as_heap_ref()
+                    .ok_or_else(|| fail("bound entry needs its acquired heap receiver"))?;
+                self.local_object_layouts.entry(id).or_default();
+                Ok(value)
+            }
+            Node::AssemblyReference { identity, nominal } => {
+                self.executable_assembly_object(identity, nominal)
+            }
+            Node::ConstructRecord { nominal, fields } => {
+                let id = self.heap.new_path_object().id();
+                self.register_executable_allocation(id, nominal);
+                let mut path = path;
+                let mut layout = BTreeMap::new();
+                for (field, initializer) in fields {
+                    let Some((value, active)) = self.node_operand(initializer, env, path)? else {
+                        return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                    };
+                    path = active;
+                    let ty = value.ty();
+                    need(
+                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
+                        "record constructor fields require closed scalar values",
+                    )?;
+                    let value = value.scalar()?;
+                    need(
+                        layout
+                            .insert(field.clone(), AdmittedConstant { ty, value })
+                            .is_none(),
+                        "record constructor repeats a field",
+                    )?;
+                }
+                self.local_object_layouts.insert(id, layout);
+                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+            }
+            Node::NewObject { nominal, fields } => self.allocate_executable_object(nominal, fields),
+            Node::Construct {
+                nominal,
+                fields,
+                initializer,
+                args,
+            } => {
+                let checked = self
+                    .executable
+                    .ok_or_else(|| fail("construction requires a linked initializer"))?;
+                let (name, function) = checked
+                    .functions
+                    .get_key_value(initializer)
+                    .ok_or_else(|| fail("missing compiled object initializer"))?;
+                need(
+                    function.signature.returns == Ty::Unit
+                        && function.signature.parameters.len() == args.len() + 1
+                        && function
+                            .signature
+                            .parameters
+                            .first()
+                            .is_some_and(|p| p.ty == Ty::Ref),
+                    "initializer signature does not accept this allocated receiver",
+                )?;
+                let reference = self.allocate_executable_object(nominal, fields)?;
+                let mut values = Vec::with_capacity(args.len() + 1);
+                values.push(reference.clone());
+                let mut path = path;
+                for arg in args {
+                    let Some((value, live)) = self.node_operand(arg, env, path)? else {
+                        return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                    };
+                    values.push(value);
+                    path = live;
+                }
+                self.execute_call_frame(name, function, values, path.clone())?;
+                if self.node_live_path(path).as_bool() == Some(false) {
+                    Ok(Value::Term(Ty::Ref, b::lit_null()))
+                } else {
+                    Ok(reference)
+                }
+            }
+            Node::OrderedRowIndex { rows, index } => {
+                let Some((rows, index, path)) = self.node_pair(rows, index, env, path)? else {
+                    return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                };
+                let Value::Rows(rows) = rows else {
+                    return Err(fail("row indexing requires a bound relation"));
+                };
+                let index = index
+                    .scalar()?
+                    .as_lit()
+                    .and_then(math::Lit::as_integer)
+                    .and_then(|integer| i32::try_from(integer).ok())
+                    .ok_or_else(|| fail("ordered row index needs a checked literal"))?;
+                self.index_ordered_table_array(*rows, index, path)
+            }
+            Node::OrderedRowPresent { row, present } => {
+                let Some((row, path)) = self.node_operand(row, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let exists = self
+                    .row_presence(&row.scalar()?)
+                    .ok_or_else(|| fail("presence check needs the acquired row selection"))?;
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(
+                        if *present { exists } else { b::not(exists) },
+                        &path,
+                    ),
+                ))
+            }
+            Node::OrderedRowField {
+                row,
+                field,
+                returns,
+            } => {
+                let Some((row, path)) = self.node_operand(row, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let value = self
+                    .read_selected_field(&row.scalar()?, field, &path)?
+                    .ok_or_else(|| fail("projection needs its acquired selected row"))?;
+                need(
+                    value.ty() == *returns,
+                    "selected row field has the wrong projection type",
+                )?;
+                Ok(value)
+            }
+            Node::ObjectField {
+                object,
+                field,
+                returns,
+            } => {
+                let Some((value, path)) = self.node_operand(object, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                if self.source_objects.is_entry_receiver(&value.scalar()?) {
+                    let value = self.read_declared_state(&[field.clone()], &path)?;
+                    need(
+                        value.ty() == *returns,
+                        "entry state field does not match its declared type",
+                    )?;
+                    return Ok(value);
+                }
+                let mut terms = Vec::new();
+                for (guard, reference) in self.executable_object_accesses(value, path)? {
+                    let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
+                    need(
+                        observed.ty() == *returns,
+                        "object field result disagrees with its layout",
+                    )?;
+                    terms.push((guard, observed.scalar()?));
+                }
+                let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
+                let value = if terms.is_empty() {
+                    fallback
+                } else {
+                    b::case_when(terms, fallback)
+                };
+                Ok(Value::Term(
+                    returns.clone(),
+                    self.normalize_execution_value(value),
+                ))
+            }
+            Node::LocalReferenceEqual {
+                left,
+                right,
+                different,
+            } => {
+                let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let equal =
+                    self.source_reference_equality(left.scalar()?, right.scalar()?, *different)?;
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.condition_under_path(equal, &path),
+                ))
+            }
+            Node::UpdateIntegerLocal {
+                name,
+                delta,
+                yields_new,
+            } => {
+                need(matches!(delta, -1 | 1), "increment expects a unit step")?;
+                let path = self.node_live_path(path);
+                if path.as_bool() == Some(false) {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                }
+                let slot = env
+                    .get_mut(name)
+                    .ok_or_else(|| fail("increment needs an acquired local slot"))?;
+                need(
+                    slot.ty() == Ty::Integer,
+                    "increment requires an integer local slot",
+                )?;
+                let old = slot.scalar()?;
+                let new = self.normalize_execution_value(b::add(old.clone(), b::lit_int(*delta)));
+                let value = Value::Term(Ty::Integer, new.clone());
+                *slot = if self.realtime_completion.has_pending_region_exit() {
+                    self.choose(
+                        self.realtime_completion.continuing_guard(),
+                        value,
+                        slot.clone(),
+                    )?
+                } else {
+                    value
+                };
+                Ok(Value::Term(
+                    Ty::Integer,
+                    if *yields_new { new } else { old },
+                ))
+            }
+            Node::NewCell => {
+                let id = self.heap.new_path_object().id();
+                self.lexical_cells.insert(id);
+                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+            }
+            Node::ReadCell { cell } => {
+                let Some((cell, path)) = self.node_operand(cell, env, path)? else {
+                    return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                };
+                let cell = self.checked_lexical_cell(cell)?;
+                Ok(Value::Term(
+                    Ty::Ref,
+                    self.realtime_store
+                        .read_with_initial(&cell, "$value", &path, b::lit_null()),
+                ))
+            }
+            Node::AllocateClosure { function, captures } => {
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("closure requires checked functions"))?;
+                let target = program
+                    .functions
+                    .get(function)
+                    .ok_or_else(|| fail("unbound closure function"))?;
+                need(
+                    captures.len() == target.signature.parameters.len(),
+                    "closure capture arity does not match its function",
+                )?;
+                let mut acquired = Vec::with_capacity(captures.len());
+                let mut path = path;
+                for (capture, formal) in captures.iter().zip(&target.signature.parameters) {
+                    let Some((value, remaining)) = self.node_operand(capture, env, path)? else {
+                        return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                    };
+                    need(
+                        value.ty() == formal.ty,
+                        "closure capture type disagrees with its function",
+                    )?;
+                    acquired.push(value);
+                    path = remaining;
+                }
+                let id = self.heap.new_path_object().id();
+                self.closure_captures
+                    .insert(id, (function.clone(), acquired));
+                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+            }
+            Node::SameClosure { left, right } => {
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let left = self.closed_callback_id(left)?;
+                let right = self.closed_callback_id(right)?;
+                Ok(Value::Term(Ty::Bool, b::lit_bool(left == right)))
+            }
+            Node::InvokeClosure {
+                callee,
+                missing,
+                returns,
+            } => {
+                let Some((value, path)) = self.node_operand(callee, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let Some(id) = self.closed_callback_id(value)? else {
+                    need(
+                        self.project.type_only_exception(missing),
+                        "missing closure exception must be declared",
+                    )?;
+                    self.throw_source_on_path(path, missing);
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let (target, captured) = self.closure_captures[&id].clone();
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("closure requires checked functions"))?;
+                let (name, function) = program
+                    .functions
+                    .get_key_value(&target)
+                    .ok_or_else(|| fail("unknown closed callback target"))?;
+                need(
+                    function.signature.returns == Ty::Text,
+                    "callback expected a textual return",
+                )?;
+                self.execute_call_frame(name, function, captured, path)
+            }
+            Node::Var { name } => env
+                .get(name)
+                .cloned()
+                .ok_or_else(|| fail(format!("unknown variable {name}"))),
+            Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
+            Node::If {
+                cond,
+                then,
+                otherwise,
+            } => {
+                let c = self.node(cond, env, path.clone())?;
+                need(c.ty() == Ty::Bool, "if requires boolean")?;
+                let c = self.condition_under_path(c.scalar()?, &path);
+                if c.as_bool().is_some() {
+                    self.branch_collapses += 1;
+                    let branch = if c.as_bool() == Some(true) {
+                        then
+                    } else {
+                        otherwise
+                    };
+                    let mut branch_env = env.clone();
+                    return self.node(branch, &mut branch_env, path);
+                }
+                self.branch_splits += 1;
+                let yes = self.node(then, &mut env.clone(), b::and(path.clone(), c.clone()))?;
+                let no = self.node(otherwise, &mut env.clone(), b::and(path, b::not(c.clone())))?;
+                self.choose(c, yes, no)
+            }
+            Node::And { left, right } | Node::Or { left, right } => {
+                need(
+                    tasks::expression_is_closed(left) && tasks::expression_is_closed(right),
+                    "Boolean operands must be closed values",
+                )?;
+                let and = matches!(n, Node::And { .. });
+                let left = self.node(left, env, path.clone())?;
+                need(
+                    left.ty() == Ty::Bool,
+                    "logical left operand must be Boolean",
+                )?;
+                let test = self.condition_under_path(left.scalar()?, &path);
+                if test.as_bool() == Some(!and) {
+                    return Ok(Value::Term(Ty::Bool, test));
+                }
+                let active = if and {
+                    test.clone()
+                } else {
+                    b::not(test.clone())
+                };
+                let right = self.node(right, env, math::normalize(b::and(path, active)))?;
+                need(
+                    right.ty() == Ty::Bool,
+                    "logical right operand must be Boolean",
+                )?;
+                let right = right.scalar()?;
+                let predicate = if and {
+                    b::and(test, right)
+                } else {
+                    b::or(test, right)
+                };
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.normalize_execution_value(predicate),
+                ))
+            }
+            Node::Neg { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Integer,
+                    "negation requires an exact integer",
+                )?;
+                Ok(Value::Term(
+                    Ty::Integer,
+                    self.normalize_execution_value(b::neg(value.scalar()?)),
+                ))
+            }
+            Node::Not { value } => {
+                let v = self.node(value, env, path)?;
+                need(v.ty() == Ty::Bool, "not type")?;
+                Ok(Value::Term(Ty::Bool, b::not(v.scalar()?)))
+            }
+            Node::Eq { left, right }
+            | Node::Gt { left, right }
+            | Node::Lt { left, right }
+            | Node::Ge { left, right }
+            | Node::Le { left, right } => {
+                let Some((l, r, path)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                need(l.ty() == r.ty(), "binary type mismatch")?;
+                need(l.ty() != Ty::Text, "text content cannot substitute reference identity; define the required comparison")?;
+                need(
+                    matches!(l.ty(), Ty::Bool | Ty::Integer | Ty::Ref),
+                    "composite equality is not declared",
+                )?;
+                let op = match n {
+                    Node::Gt { .. } => BinOpKind::Gt,
+                    Node::Lt { .. } => BinOpKind::Lt,
+                    Node::Ge { .. } => BinOpKind::Ge,
+                    Node::Le { .. } => BinOpKind::Le,
+                    _ => BinOpKind::Eq,
+                };
+                need(
+                    op == BinOpKind::Eq || l.ty() == Ty::Integer,
+                    "ordered comparison requires numbers",
+                )?;
+                if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
+                }
+                Ok(Value::Term(
+                    Ty::Bool,
+                    self.order_execution_comparison(op, l.scalar()?, r.scalar()?),
+                ))
+            }
+        }
+    }
+    fn promote_native_decimal(value: Value) -> Value {
+        match value {
+            Value::Term(Ty::Integer, expr) | Value::IntegerFloor { value: expr, .. } => {
+                Value::Term(Ty::Decimal, expr)
+            }
+            value => value,
+        }
+    }
+
+    fn arithmetic_with_integer_floors(
+        &self,
+        op: Arithmetic,
+        left: Value,
+        right: Value,
+        path: &Expr,
+    ) -> Result<Value> {
+        if op == Arithmetic::Add
+            && (matches!(left, Value::IntegerFloor { .. })
+                || matches!(right, Value::IntegerFloor { .. }))
+        {
+            let domain = self.normal_path(path.clone());
+            if let (Some(left_floor), Some(right_floor)) = (
+                left.certified_integer_floor(&domain),
+                right.certified_integer_floor(&domain),
+            ) {
+                let value = self.normalize_execution_value(b::add(left.scalar()?, right.scalar()?));
+                return Ok(Value::IntegerFloor {
+                    value,
+                    lower: left_floor + right_floor,
+                    domain,
+                });
+            }
+        }
+        // The same acquired count is a total exact integer on this path.
+        // Distinct SQL acquisition identities remain part of expression equality.
+        if op == Arithmetic::Sub
+            && matches!(left, Value::IntegerFloor { .. })
+            && matches!(right, Value::IntegerFloor { .. })
+            && left.scalar()? == right.scalar()?
+        {
+            let path = self.normal_path(path.clone());
+            if left.certified_integer_floor(&path).is_some()
+                && right.certified_integer_floor(&path).is_some()
+            {
+                return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
+            }
+        }
+        let (left, right) = (left.scalar()?, right.scalar()?);
+        self.arithmetic_on_acquired_integers(op, left, right, path)
+    }
+
+    fn arithmetic_on_acquired_integers(
+        &self,
+        op: Arithmetic,
+        left: Expr,
+        right: Expr,
+        path: &Expr,
+    ) -> Result<Value> {
+        // Operand evaluation is already recorded in S. An identical
+        // numeric receipt can cancel only on a path that acquired it.
+        if op == Arithmetic::Sub && left == right && self.acquired_integer_receipt(&left, path) {
+            return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
+        }
+        if op == Arithmetic::Mul {
+            let zero = b::lit_int(0);
+            if (left == zero && self.acquired_integer_receipt(&right, path))
+                || (right == zero && self.acquired_integer_receipt(&left, path))
+            {
+                // The product no longer needs the value. Its already
+                // recorded call and unsuccessful completions still matter.
+                return Ok(Value::Term(Ty::Integer, zero));
+            }
+        }
+        Ok(Value::Term(
+            Ty::Integer,
+            self.normalize_execution_value(op.build(left, right)),
+        ))
+    }
+
+    fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
+        let reference = value.scalar()?;
+        let (guard, text) = if reference.is_null() {
+            // No projection is consumed on an unmatched arm.
+            (b::lit_bool(false), reference)
+        } else if value.ty() == Ty::Text {
+            (b::ne(reference.clone(), b::lit_null()), reference)
+        } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "java_reference")
+            || math::domains::source_type_guard::is_native_unknown_parameter(&reference)
+        {
+            use math::domains::source_type_guard::{certified_text, is_native_text};
+            (is_native_text(reference.clone()), certified_text(reference))
+        } else if self.source_objects.nominal_owner(&reference).is_some() {
+            (b::lit_bool(false), b::lit_null())
+        } else {
+            return Err(fail("text membership needs a supported acquired value"));
+        };
+        Ok((guard, Value::Term(Ty::Text, text)))
+    }
+}
+
+// Apply the source host's proof before entering the unconstrained math cache.
+fn compare_integer_floor(
+    op: BinOpKind,
+    left: &Value,
+    right: &Value,
+    domain: &Expr,
+) -> Option<bool> {
+    fn against_literal(
+        op: BinOpKind,
+        subject: &Value,
+        bound: &Value,
+        domain: &Expr,
+    ) -> Option<bool> {
+        let lower = subject.certified_integer_floor(domain)?;
+        let Value::Term(Ty::Integer, bound) = bound else {
+            return None;
+        };
+        let bound = bound.as_lit()?.as_integer()?;
+        match op {
+            BinOpKind::Lt if lower >= bound => Some(false),
+            BinOpKind::Le | BinOpKind::Eq if lower > bound => Some(false),
+            BinOpKind::Gt | BinOpKind::Ne if lower > bound => Some(true),
+            BinOpKind::Ge if lower >= bound => Some(true),
+            _ => None,
+        }
+    }
+    against_literal(op, left, right, domain)
+        .or_else(|| against_literal(op.swapped_comparison()?, right, left, domain))
+}
+
+impl Engine<'_> {
+    pub(super) fn has_observable_boundary(&self) -> bool {
+        !self.project.heap_fields.is_empty()
+            || !self.project.ports.is_empty()
+            || !self.project.exceptions.is_empty()
+    }
+
+    pub(super) fn profile_metrics(&self, status: &str) -> String {
+        format!(
+            "phase=kernel_execution status={status} steps={} semantic_calls={} java_calls=0 node_visits={} branch_splits={} branch_collapses={} max_active_calls={} active_calls={} observable_boundary={} node_depth={} max_node_depth={}",
+            self.steps,
+            self.semantic_calls,
+            self.node_visits,
+            self.branch_splits,
+            self.branch_collapses,
+            self.max_active_calls,
+            self.active.len(),
+            self.has_observable_boundary(),
+            self.node_depth,
+            self.max_node_depth,
+        )
+    }
+    pub(super) fn emit_stage_profile(&self, stage: &str, started: Instant, status: &str) {
+        if crate::profile::enabled() {
+            crate::profile::event(
+                "kernel_execution.stage",
+                &format!(
+                    "stage={stage} elapsed_us={} {}",
+                    started.elapsed().as_micros(),
+                    self.profile_metrics(status),
+                ),
+            );
+        }
+    }
+    pub(super) fn emit_profile_metrics(&self, status: &str) {
+        if crate::profile::enabled() {
+            crate::profile::event("kernel_execution.metrics", &self.profile_metrics(status));
+        }
+    }
+    pub(super) fn condition_under_path(&self, condition: Expr, path: &Expr) -> Expr {
+        let condition = self.normalize_execution_value(condition);
+        let path = math::normalize(self.normal_path(path.clone()));
+        if b::path_implies(&path, &condition) {
+            b::lit_bool(true)
+        } else if b::path_implies(&path, &math::normalize(b::not(condition.clone()))) {
+            b::lit_bool(false)
+        } else {
+            condition
+        }
+    }
+    fn acquired_integer_receipt(&self, value: &Expr, path: &Expr) -> bool {
+        enum Observation<'a> {
+            Scalar(u64),
+            CompletedScalar(&'a Expr),
+            Field(u64, &'a str),
+            ProjectedField(&'a Expr, &'a str),
+        }
+
+        // The caller already established exact integer operand types.
+        let observation = if let Some(SymVarOrigin::External {
+            binding_id, path, ..
+        }) = value.as_sym_var()
+        {
+            match path.as_slice() {
+                [] => Observation::Scalar(*binding_id),
+                [field] => Observation::Field(*binding_id, field),
+                _ => return false,
+            }
+        } else if value.as_call().is_some_and(|(key, _)| {
+            math::domains::completion::output_name(&math::func_name(key)) == "completion.value"
+        }) {
+            Observation::CompletedScalar(value)
+        } else if let Some((record, field, math::Primitive::Number)) =
+            math::domains::composite::field_projection(value)
+        {
+            Observation::ProjectedField(record, field)
+        } else {
+            return false;
+        };
+
+        let path = self.normal_path(path.clone());
+        self.realtime_effects.events().iter().any(|event| {
+            if let realtime_state::EffectOperation::Acquire {
+                acquisition: realtime_state::Acquisition::Clock,
+                binding_id,
+            } = &event.operation
+            {
+                return matches!(observation, Observation::Scalar(binding) if binding == *binding_id)
+                    && b::path_implies(&path, &event.guard);
+            }
+            let realtime_state::EffectOperation::Port {
+                receipt,
+                completion: spec,
+                ..
+            } = &event.operation
+            else {
+                return false;
+            };
+            // A bare integer is only minted for a nonthrowing source port.
+            // For fields, prove the declared integer and the exact response
+            // before attributing that observation to this occurrence.
+            let field = match observation {
+                Observation::Scalar(binding) => {
+                    return receipt.binding_id() == binding && b::path_implies(&path, &event.guard)
+                }
+                Observation::CompletedScalar(value) => {
+                    let response = receipt.response();
+                    let acquired = b::and(event.guard.clone(), spec.normal_condition(response));
+                    return spec.returns == Ty::Integer
+                        && value == &spec.normal_value(response)
+                        && b::path_implies(&path, &acquired);
+                }
+                Observation::Field(binding, field) if receipt.binding_id() == binding => field,
+                Observation::ProjectedField(_, field) => field,
+                _ => return false,
+            };
+            let Ty::Record(fields) = &spec.returns else {
+                return false;
+            };
+            if fields.get(field) != Some(&Ty::Integer) {
+                return false;
+            }
+            let response = receipt.response();
+            match observation {
+                // A direct field with this receipt identity was issued from
+                // its bare completion root. Throwing ports project from
+                // completion.value instead; external state has another ID.
+                Observation::Field(..) => b::path_implies(&path, &event.guard),
+                Observation::ProjectedField(record, _)
+                    if record == &spec.normal_value(response) =>
+                {
+                    let acquired = b::and(event.guard.clone(), spec.normal_condition(response));
+                    b::path_implies(&path, &acquired)
+                }
+                _ => false,
+            }
+        })
+    }
+
+    pub(super) fn throw_source_on_path(&mut self, path: Expr, exception: &str) {
+        let path = math::normalize(self.normal_path(path));
+        if path.as_bool() != Some(false) {
+            self.realtime_completion =
+                self.realtime_completion
+                    .replace_continue_with_throw(path.clone(), exception, None);
+            self.realtime_throws.push(path);
+        }
+    }
+
+    pub(super) fn acquire_source_state_root(&mut self, key: String) -> Expr {
+        let id = *self
+            .state_roots
+            .entry(key)
+            .or_insert_with(|| self.heap.new_path_object().id());
+        b::heap_ref(id)
+    }
+
+    pub(super) fn normal_path(&self, path: Expr) -> Expr {
+        self.realtime_throws.iter().fold(path, |p, thrown| {
+            math::normalize(b::and(p, b::not(thrown.clone())))
+        })
+    }
+    pub(super) fn budget(&mut self) -> Result<()> {
+        // A finite source induction can still exceed the work budget. Never
+        // publish a partial execution or treat the limit as a business exit.
+        const MAX_EXECUTION_STEPS: usize = 1_000_000;
+        if self.steps >= MAX_EXECUTION_STEPS {
+            return Err(format!(
+                "[NORM-ANALYSIS-INCOMPLETE] execution step budget exhausted at {}",
+                self.diagnostic_entry()
+            )
+            .into());
+        }
+        self.steps += 1;
+        Ok(())
+    }
+
+    pub(super) fn execute_ir_body(
+        &mut self,
+        name: &str,
+        f: &ExecutableFunction<'_>,
+        args: Vec<Value>,
+        path: Expr,
+    ) -> Result<Value> {
+        self.budget()?;
+        self.semantic_calls += 1;
+        let signature = &f.signature;
+        need(
+            signature.parameters.len() == args.len()
+                && signature
+                    .parameters
+                    .iter()
+                    .zip(&args)
+                    .all(|(parameter, value)| parameter.ty == value.ty()),
+            "executable argument type mismatch",
+        )?;
+        let frame = format!("semantic:{name}");
+        need(
+            self.active.insert(frame.clone()),
+            "recursive executable invocation",
+        )?;
+        let mut env = signature
+            .parameters
+            .iter()
+            .zip(args)
+            .map(|(p, v)| (p.name.clone(), v))
+            .collect();
+        self.max_active_calls = self.max_active_calls.max(self.active.len());
+        let value = self.node(f.body, &mut env, path).map_err(|error| {
+            // Retain the original failure and add the reachable source chain.
+            // This is diagnostic context only, never a fallback or retry.
+            let context = format!("\ncontext=semantic:{name} source={}", f.source_path);
+            error.replace(
+                "\nresult=not-produced",
+                &(context + "\nresult=not-produced"),
+            )
+        });
+        self.active.remove(&frame);
+        let value = value?;
+        need(
+            value.ty() == signature.returns,
+            "semantic result type mismatch",
+        )?;
+        Ok(value)
+    }
+    pub(super) fn node(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
+        self.node_depth += 1;
+        self.max_node_depth = self.max_node_depth.max(self.node_depth);
+        let result = self.node_inner(n, env, path);
+        self.node_depth -= 1;
+        result
+    }
+}

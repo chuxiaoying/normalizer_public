@@ -1,0 +1,1571 @@
+//! Action lowering uses the SAME project loader, type environment and value
+//! simulator as pure definitions. Only the effect carrier lives in the executor.
+use super::*;
+pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
+use realtime_state::Completion;
+
+/// One admitted signature, used by both producers and the effect renderer.
+pub(super) struct CheckedPort {
+    pub(super) parameters: Vec<Ty>,
+    pub(super) completion: std::sync::Arc<port_completion::PortSpec>,
+}
+
+impl Project {
+    pub(super) fn validate_state_metadata(&self) -> Result<BTreeMap<String, CheckedPort>> {
+        for (name, ty) in &self.heap_fields {
+            need(identifier(name), "invalid heap field")?;
+            let ty = parse_ir_type(ty)?;
+            need(ty.state_value(), "heap field needs a closed value type")?;
+        }
+        let mut exception_types = BTreeMap::new();
+        for (name, ty) in &self.exceptions {
+            need(
+                !name.is_empty()
+                    && !matches!(
+                        name.as_str(),
+                        "java.lang.NullPointerException" | "java.lang.IndexOutOfBoundsException"
+                    ),
+                "invalid/reserved exception",
+            )?;
+            // unit observes only the exception class; no payload is invented.
+            let payload = if ty == "unit" {
+                Ty::Unit
+            } else if ty == "text" {
+                Ty::Text
+            } else {
+                let ty = parse_ir_type(ty)?;
+                need(
+                    ty.port_value(),
+                    "exception payload needs a closed immutable value without references",
+                )?;
+                ty
+            };
+            exception_types.insert(name.as_str(), payload);
+        }
+        let mut ports = BTreeMap::new();
+        for (name, p) in &self.ports {
+            need(
+                name.split('.').all(identifier) && !p.endpoint.trim().is_empty(),
+                "invalid port/endpoint",
+            )?;
+            need(
+                matches!(p.effect.as_str(), "sync" | "async-barrier"),
+                "unsupported port effect; declare sync or async-barrier",
+            )?;
+            let validate = |ty: &Ty| -> Result<()> {
+                need(ty.port_value(), "port value requires a closed immutable data type, not void or an object reference")
+            };
+            let returns = p.returns.resolve()?;
+            // Void is a normal completion without a value, not a value
+            // type available to either parameters or composite fields.
+            if returns != Ty::Unit {
+                validate(&returns)?;
+            }
+            let mut names = BTreeSet::new();
+            let mut parameters = Vec::with_capacity(p.params.len());
+            for a in &p.params {
+                need(
+                    identifier(&a.name) && names.insert(&a.name),
+                    "invalid port parameter",
+                )?;
+                let ty = a.typ.resolve()?;
+                validate(&ty)?;
+                parameters.push(ty);
+            }
+            let mut exceptions = BTreeMap::new();
+            for exception in &p.throws {
+                need(
+                    (builtin_exception(exception)
+                        || exception_types.contains_key(exception.as_str()))
+                        && !exceptions.contains_key(exception),
+                    "unknown/duplicate port exception",
+                )?;
+                let payload = exception_types
+                    .get(exception.as_str())
+                    .cloned()
+                    .unwrap_or(Ty::Unit);
+                exceptions.insert(exception.clone(), payload);
+            }
+            ports.insert(
+                name.clone(),
+                CheckedPort {
+                    parameters,
+                    completion: std::sync::Arc::new(port_completion::PortSpec {
+                        returns,
+                        exceptions,
+                    }),
+                },
+            );
+        }
+        Ok(ports)
+    }
+    pub(super) fn type_only_exception(&self, name: &str) -> bool {
+        self.exceptions
+            .get(name)
+            .map_or_else(|| builtin_exception(name), |ty| ty == "unit")
+    }
+}
+pub fn builtin_exception(name: &str) -> bool {
+    // Wire names remain fully qualified.
+    crate::exception_catalog::builtin_exception_name(name) == Some(name)
+}
+fn adapter_scalar_domain(domain: &str) -> Option<Ty> {
+    match domain {
+        "bool" => Some(Ty::Bool),
+        "number" => Some(Ty::Integer),
+        "text" => Some(Ty::Text),
+        _ => None,
+    }
+}
+
+// Reads and writes share the declared state domain. Nullable text keeps
+// its own symbol contract even though both carriers have Ty::Text.
+fn adapter_state_domain(domain: &str) -> Option<(Ty, ScalarSymbolType)> {
+    Some(match domain {
+        "bool" => (Ty::Bool, ScalarSymbolType::Boolean),
+        "number" => (Ty::Integer, ScalarSymbolType::Integer),
+        "text" => (Ty::Text, ScalarSymbolType::Text),
+        "text?" => (Ty::Text, ScalarSymbolType::NullableText),
+        _ => return None,
+    })
+}
+
+impl Engine<'_> {
+    pub(super) fn fresh_binding(&mut self) -> u64 {
+        let id = self.next_binding;
+        self.next_binding += 1;
+        id
+    }
+    pub(super) fn action_value(&mut self, n: &Node, env: &mut Env) -> Result<Value> {
+        let value = self.node(n, env, self.action_path.clone())?;
+        Ok(match value {
+            // The checked source action has acquired this value on its
+            // continuing path. Canonicalize it with the real completion and
+            // observation evidence before it enters a local or an effect.
+            Value::Term(ty, expression) => {
+                Value::Term(ty, self.normalize_execution_value(expression))
+            }
+            value => value,
+        })
+    }
+    pub(super) fn action_scope(
+        &mut self,
+        returns: &Ty,
+        steps: &[Action],
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Value> {
+        let parent_completion = std::mem::replace(
+            &mut self.realtime_completion,
+            realtime_state::Completion::Continue,
+        );
+        let caller_action_path = std::mem::replace(&mut self.action_path, path);
+        let executed = self.action_steps(steps, &mut env.clone(), returns);
+        self.action_path = caller_action_path;
+        executed?;
+        let local_completion = self.realtime_completion.clone();
+        let terminal = local_completion
+            .terminal_alternatives()
+            .ok_or_else(|| fail("action has a normal path without method return"))?;
+        let returned = terminal.normal_return_value();
+        // Keep this frame's exact normal and exceptional exits intact. Only
+        // Invoke resumes its caller, and only on the callee's normal paths.
+        self.realtime_completion = parent_completion.replace_continue(local_completion);
+        match returned {
+            Some(value) => Ok(Value::Term(returns.clone(), value)),
+            // The caller has no live normal path on which to observe a value.
+            None => Ok(Value::Term(returns.clone(), b::lit_null())),
+        }
+    }
+
+    pub(super) fn choose(&mut self, condition: Expr, yes: Value, no: Value) -> Result<Value> {
+        if let Some(taken) = condition.as_bool() {
+            return Ok(if taken { yes } else { no });
+        }
+        if yes.ty() == Ty::Integer && no.ty() == Ty::Integer {
+            // The source already compared these two exact values in this
+            // domain. Use their real bindings (including settled receipts)
+            // when choosing the shared minimum/maximum representative.
+            let (yes, no) = (yes.scalar()?, no.scalar()?);
+            let order = self.execution_order(yes.has_heap_ref() || no.has_heap_ref());
+            if let Some(extremum) =
+                math::case_orientation::ordered_number_selection(&condition, &yes, &no, &order)
+            {
+                return Ok(Value::Term(
+                    Ty::Integer,
+                    math::normalize_with(extremum, &order),
+                ));
+            }
+        }
+        select(condition, yes, no)
+    }
+
+    /// Snapshot the observations that disqualify an expression from a
+    /// side-effect-free and total operand position.
+    pub(super) fn bind_local(env: &mut Env, name: &str, value: Value) -> Result<()> {
+        need(
+            binding_identifier(name) && !env.contains_key(name),
+            "action locals must be fresh lexical names",
+        )?;
+        env.insert(name.into(), value);
+        Ok(())
+    }
+    pub(super) fn invocation_arguments(
+        &mut self,
+        port: &str,
+        site: &str,
+        args: &[Node],
+        env: &mut Env,
+    ) -> Result<Vec<Expr>> {
+        let p = self
+            .checked_ports
+            .get(port)
+            .ok_or_else(|| fail("undeclared external port"))?;
+        need(
+            identifier(site) && args.len() == p.parameters.len(),
+            "invalid call site/arity",
+        )?;
+        // Evaluating an argument may update the engine's effects.
+        let arg_types = p.parameters.clone();
+        let mut values = Vec::new();
+        for (arg, expected) in args.iter().zip(arg_types) {
+            let v = self.action_value(arg, env)?;
+            need(v.ty() == expected, "port argument type mismatch")?;
+            values.push(v.scalar()?);
+        }
+        Ok(values)
+    }
+
+    fn call_closed_sync(
+        &mut self,
+        port: Option<&str>,
+        target: &str,
+        site: &str,
+        condition: Option<&Node>,
+        env: &mut Env,
+    ) -> Result<()> {
+        let mut guard = self.action_path.clone();
+        if let Some(condition) = condition {
+            let condition = self.action_value(condition, env)?;
+            need(
+                condition.ty() == Ty::Bool,
+                "sync call requires a Boolean guard",
+            )?;
+            guard = math::normalize(b::and(guard, condition.scalar()?));
+        }
+        if guard.as_bool() == Some(false) {
+            return Ok(());
+        }
+        let entry = self.selected_entry.id;
+        let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
+        let contract = self
+            .project
+            .ports
+            .get(id)
+            .ok_or_else(|| fail("missing sync call contract"))?;
+        let checked = &self.checked_ports[id];
+        let spec = &checked.completion;
+        need(
+            identifier(site)
+                && contract.endpoint == target
+                && contract.effect == "sync"
+                && checked.parameters.is_empty()
+                && spec.returns == Ty::Unit
+                && !spec.throwing(),
+            "listener call requires a declared normal zero-argument void sync port",
+        )?;
+        let completion = spec.clone();
+        let binding = self.fresh_binding();
+        self.realtime_effects.record_port(
+            guard,
+            id,
+            site,
+            Vec::new(),
+            realtime_state::EffectReceipt::tagged(binding),
+            completion,
+        );
+        Ok(())
+    }
+
+    fn read_host_input(&mut self, env: &mut Env, name: &str, input: &str) -> Result<()> {
+        need(identifier(input), "invalid host input name")?;
+        let context = self
+            .entry_context
+            .ok_or_else(|| fail("host input requires the selected entry context"))?;
+        let domain = context
+            .parameter_type(input)
+            .ok_or_else(|| fail(format!("host input {input} has no P declaration")))?;
+        let ty = adapter_scalar_domain(domain)
+            .ok_or_else(|| fail(format!("unsupported host input type: {domain}")))?;
+        // P represents the entry snapshot, not a fresh host observation.
+        // Reading it again aliases the same symbol even after an await.
+        let value = symbolic(&host_input_symbol(input), &ty, &mut self.heap)?;
+        Self::bind_local(env, name, value)
+    }
+
+    fn declared_state_reference(&mut self, root: &str) -> Expr {
+        self.acquire_source_state_root(format!("$declared_state.{root}"))
+    }
+
+    fn observe_declared_state_root(&mut self, root: &str) -> u64 {
+        let existing = self
+            .source_objects
+            .state_bindings
+            .iter()
+            .find_map(|(&id, name)| (name == root).then_some(id));
+        if let Some(id) = existing {
+            id
+        } else {
+            let id = self.fresh_binding();
+            self.source_objects
+                .state_bindings
+                .insert(id, root.to_owned());
+            id
+        }
+    }
+
+    pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
+        let (root, fields) = target
+            .split_first()
+            .ok_or_else(|| fail("empty state read path"))?;
+        need(
+            target.iter().all(|part| identifier(part)),
+            "invalid state field path",
+        )?;
+        let context = self
+            .entry_context
+            .ok_or_else(|| fail("state read requires the selected entry context"))?;
+        if let Some(domain) = fields
+            .is_empty()
+            .then(|| context.bound_state_root_domain(root))
+            .flatten()
+        {
+            if domain == "number[]" {
+                if guard.as_bool() == Some(false) {
+                    return Ok(Value::Term(Ty::Seq(Box::new(Ty::Integer)), b::lit_null()));
+                }
+                self.observe_declared_state_root(root);
+                return symbolic(
+                    &source_state_symbol(root),
+                    &Ty::Seq(Box::new(Ty::Integer)),
+                    &mut self.heap,
+                );
+            }
+            if let Some(layout) = context.nominal_fields(domain) {
+                if guard.as_bool() == Some(false) {
+                    return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                }
+                let fields = layout.clone();
+                let binding = self.observe_declared_state_root(root);
+                let reference = self.declared_state_reference(root);
+                return self.bind_executable_state_object(reference, binding, domain, &fields);
+            }
+        }
+        let domain = context.state_field(root, fields)?;
+        let (ty, scalar) = adapter_state_domain(domain)
+            .ok_or_else(|| fail("unsupported state field read type"))?;
+        if guard.as_bool() == Some(false) {
+            return Ok(Value::Term(ty, b::lit_null()));
+        }
+        let binding = self.observe_declared_state_root(root);
+        let initial = b::sym_e_path(binding, fields.to_vec(), scalar);
+        let reference = self.declared_state_reference(root);
+        let value =
+            self.realtime_store
+                .read_with_initial(&reference, &fields.join("."), guard, initial);
+        Ok(Value::Term(ty, value))
+    }
+
+    /// Acquire one condition, then execute each arm only on its live domain.
+    /// Each arm owns a lexical frame and abrupt completions; guarded heap
+    /// writes and effects remain visible to the enclosing invocation.
+    fn action_branch(
+        &mut self,
+        condition: &Node,
+        yes: &[Action],
+        no: &[Action],
+        env: &mut Env,
+        returns: &Ty,
+        export: Option<(&str, bool)>,
+    ) -> Result<()> {
+        let value = self.action_value(condition, env)?;
+        need(value.ty() == Ty::Bool, "action branch requires a Boolean")?;
+        let path = math::normalize(b::and(
+            self.action_path.clone(),
+            self.realtime_completion.continuing_guard(),
+        ));
+        if path.as_bool() == Some(false) {
+            return Ok(());
+        }
+        let condition = self.normalize_execution_value(value.scalar()?);
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        if condition.as_bool().is_some() {
+            self.branch_collapses += 1;
+        } else {
+            self.branch_splits += 1;
+        }
+        let mut arm = |scope: &[Action], predicate: Expr| -> Result<(Completion, Env)> {
+            let mut frame = env.clone();
+            let guard = math::normalize(b::and(path.clone(), predicate));
+            if guard.as_bool() != Some(false) {
+                self.action_path = guard;
+                self.action_steps(scope, &mut frame, returns)?;
+            }
+            Ok((
+                std::mem::replace(&mut self.realtime_completion, Completion::Continue),
+                frame,
+            ))
+        };
+        let (taken, yes_frame) = arm(yes, condition.clone())?;
+        let (other, no_frame) = arm(no, b::not(condition.clone()))?;
+        let observes_locals = |condition: Expr, completion: &Completion| {
+            completion.may_resume_with_locals()
+                && math::normalize(b::and(path.clone(), condition)).as_bool() != Some(false)
+        };
+        let yes_keeps_locals = observes_locals(condition.clone(), &taken);
+        let no_keeps_locals = observes_locals(b::not(condition.clone()), &other);
+        // A regional exit carries its slots to the owning region even
+        // though it cannot execute the next statement in this branch.
+        for (name, slot) in &mut *env {
+            let yes = &yes_frame[name];
+            let no = &no_frame[name];
+            let value = match (yes_keeps_locals, no_keeps_locals) {
+                (true, true) if yes != no => {
+                    self.choose(condition.clone(), yes.clone(), no.clone())?
+                }
+                (true, _) => yes.clone(),
+                (_, true) => no.clone(),
+                _ => continue,
+            };
+            *slot = if parent.has_pending_region_exit() && value != *slot {
+                self.choose(parent.continuing_guard(), value, slot.clone())?
+            } else {
+                value
+            };
+        }
+        if let Some((name, in_yes)) = export {
+            let (matched, unmatched, frame) = if in_yes {
+                (&taken, &other, &yes_frame)
+            } else {
+                (&other, &taken, &no_frame)
+            };
+            let guard = if in_yes {
+                condition.clone()
+            } else {
+                b::not(condition.clone())
+            };
+            let positive = |test: Expr, flow: &Completion| {
+                math::normalize(b::and(b::and(path.clone(), test), flow.continuing_guard()))
+                    .as_bool()
+                    != Some(false)
+            };
+            need(
+                !positive(b::not(guard.clone()), unmatched),
+                "pattern export is not valid on every continuing path",
+            )?;
+            if positive(guard, matched) {
+                let bound = frame
+                    .get(name)
+                    .ok_or_else(|| fail("pattern binding was not acquired"))?;
+                need(
+                    env.insert(name.into(), bound.clone()).is_none(),
+                    "pattern export cannot shadow an existing slot",
+                )?;
+            }
+        }
+        let joined = realtime_state::join_completion(condition, taken, other)
+            .ok_or_else(|| fail("action branch completion cannot be joined"))?;
+        self.action_path = path;
+        self.realtime_completion = parent.replace_continue(joined);
+        Ok(())
+    }
+
+    fn action_region(
+        &mut self,
+        target: realtime_state::RegionExit,
+        env: &mut Env,
+        run: impl FnOnce(&mut Self, &mut Env) -> Result<()>,
+    ) -> Result<()> {
+        let path = self.action_path.clone();
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        let mut region = env.clone();
+        run(self, &mut region)?;
+        let local = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        for (name, slot) in env {
+            let value = region
+                .remove(name)
+                .ok_or_else(|| fail("region lost an outer slot"))?;
+            *slot = if parent.has_pending_region_exit() && value != *slot {
+                self.choose(parent.continuing_guard(), value, slot.clone())?
+            } else {
+                value
+            };
+        }
+        self.action_path = path;
+        self.realtime_completion = parent.replace_continue(local.finish_region(target));
+        Ok(())
+    }
+
+    /// Compute each group's direct-entry guard from one acquired selector.
+    /// A falling-through group adds its live path to the next lexical group.
+    /// No additional selector reads or copies of effectful group bodies occur.
+    fn action_dispatch(
+        &mut self,
+        selector: &Node,
+        groups: &[DispatchGroup],
+        env: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        let value = self.action_value(selector, env)?;
+        let live = self.normal_path(math::normalize(b::and(
+            self.action_path.clone(),
+            self.realtime_completion.continuing_guard(),
+        )));
+        if live.as_bool() == Some(false) {
+            return Ok(());
+        }
+        let ty = value.ty();
+        need(
+            matches!(ty, Ty::Integer | Ty::Text),
+            "dispatch requires an exact integer or native text selector",
+        )?;
+        let selector = value.scalar()?;
+        if ty == Ty::Text {
+            let nonnull = matches!(selector.as_sym_var(),
+                Some(SymVarOrigin::Parameter {primitive_type,..} | SymVarOrigin::External {primitive_type,..}
+                    | SymVarOrigin::Temporal {primitive_type,..}) if primitive_type=="text");
+            if !nonnull {
+                self.throw_source_on_path(
+                    b::and(live.clone(), b::eq(selector.clone(), b::lit_null())),
+                    "java.lang.NullPointerException",
+                );
+            }
+        }
+        let mut labels = Vec::new();
+        let mut fallback = false;
+        let mut guards = Vec::with_capacity(groups.len());
+        for group in groups {
+            if group.fallback {
+                need(
+                    group.labels.is_empty() && group.text_labels.is_empty() && !fallback,
+                    "dispatch fallback must be unique",
+                )?;
+                fallback = true;
+            } else {
+                need(
+                    if ty == Ty::Integer {
+                        !group.labels.is_empty() && group.text_labels.is_empty()
+                    } else {
+                        group.labels.is_empty() && !group.text_labels.is_empty()
+                    },
+                    "dispatch label must match the selector type",
+                )?;
+            }
+            let mut guard = b::lit_bool(false);
+            for label in group
+                .labels
+                .iter()
+                .map(|n| b::lit_int(*n))
+                .chain(group.text_labels.iter().map(|label| label.value.clone()))
+            {
+                need(!labels.contains(&label), "dispatch label must be unique")?;
+                guard = b::or(guard, b::eq(selector.clone(), label.clone()));
+                labels.push(label);
+            }
+            guards.push(guard);
+        }
+        let default = b::not(guards.iter().cloned().fold(b::lit_bool(false), b::or));
+        let mut incoming = b::lit_bool(false);
+        for (group, direct) in groups.iter().zip(guards) {
+            let direct = if group.fallback {
+                default.clone()
+            } else {
+                direct
+            };
+            let guard = self.normalize_execution_value(b::or(direct, incoming));
+            // Reading a cached predicate does not reopen selector evaluation.
+            let condition = Node::Const(AdmittedConstant {
+                ty: Ty::Bool,
+                value: guard.clone(),
+            });
+            self.action_branch(&condition, &group.body, &[], env, returns, None)?;
+            incoming = if group.falls_through {
+                guard
+            } else {
+                b::lit_bool(false)
+            };
+        }
+        Ok(())
+    }
+
+    fn action_resource(
+        &mut self,
+        setup: &[Action],
+        body: &[Action],
+        release: &Node,
+        ignored_primary: &BTreeSet<String>,
+        env: &Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        use realtime_state::{CompletionAlternative, CompletionOutcome};
+        let base = self.action_path.clone();
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        let throws_before = self.realtime_throws.len();
+        let mut local = env.clone();
+        self.action_steps(setup, &mut local, returns)?;
+        let acquired = self.normal_path(math::normalize(b::and(
+            base.clone(),
+            self.realtime_completion.continuing_guard(),
+        )));
+        self.action_path = base.clone();
+        self.action_steps(body, &mut local, returns)?;
+        let pending = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        self.realtime_throws.truncate(throws_before);
+        let close = if acquired.as_bool() == Some(false) {
+            Completion::Continue
+        } else {
+            let released = self.node(release, &mut local, acquired.clone())?;
+            need(
+                released.ty() == Ty::Unit,
+                "resource release must have a void result",
+            )?;
+            std::mem::replace(&mut self.realtime_completion, Completion::Continue)
+        };
+        let closed = close.alternatives();
+        let mut combined = Vec::new();
+        for primary in pending.alternatives() {
+            let skipped = math::normalize(b::and(primary.guard.clone(), b::not(acquired.clone())));
+            if skipped.as_bool() != Some(false) {
+                combined.push(CompletionAlternative {
+                    guard: skipped,
+                    outcome: primary.outcome.clone(),
+                });
+            }
+            for secondary in &closed {
+                let both = math::normalize(b::and(
+                    primary.guard.clone(),
+                    b::and(acquired.clone(), secondary.guard.clone()),
+                ));
+                if both.as_bool() == Some(false) {
+                    continue;
+                }
+                let outcome = match (&primary.outcome, &secondary.outcome) {
+                    (_, CompletionOutcome::Continue) => primary.outcome.clone(),
+                    (
+                        CompletionOutcome::Throw { class, .. },
+                        CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_),
+                    ) => {
+                        need(
+                            ignored_primary.contains(class),
+                            "escaping resource failure requires suppressed-exception semantics",
+                        )?;
+                        primary.outcome.clone()
+                    }
+                    (CompletionOutcome::ThrowValue(_), _) => {
+                        return Err(fail(
+                            "escaping resource failure requires suppressed-exception semantics",
+                        ))
+                    }
+                    (_, CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)) => {
+                        secondary.outcome.clone()
+                    }
+                    _ => return Err(fail("invalid completion of resource release")),
+                };
+                combined.push(CompletionAlternative {
+                    guard: both,
+                    outcome,
+                });
+            }
+        }
+        self.realtime_throws.truncate(throws_before);
+        for exit in &combined {
+            if matches!(
+                exit.outcome,
+                CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)
+            ) {
+                self.realtime_throws
+                    .push(math::normalize(b::and(base.clone(), exit.guard.clone())));
+            }
+        }
+        self.action_path = base;
+        self.realtime_completion = parent.replace_continue(Completion::from_alternatives(combined));
+        Ok(())
+    }
+
+    /// Complete the protected region only after its single shared cleanup.
+    /// Cleanup has the same live input domain as the protected work, including
+    /// paths with a pending return or throw. Its abrupt completion wins.
+    fn action_unwind(
+        &mut self,
+        protected: &[Action],
+        cleanup: &[Action],
+        env: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        use realtime_state::CompletionOutcome;
+        let base = self.action_path.clone();
+        let previously_thrown = self.realtime_throws.len();
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        self.action_steps(protected, &mut env.clone(), returns)?;
+        let pending = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        self.realtime_throws.truncate(previously_thrown);
+        self.action_path = base.clone();
+        self.action_steps(cleanup, &mut env.clone(), returns)?;
+        let finished = self.realtime_completion.replace_continue(pending);
+        self.realtime_throws.truncate(previously_thrown);
+        for alt in finished.clone().alternatives() {
+            if matches!(
+                alt.outcome,
+                CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)
+            ) {
+                let guard = math::normalize(b::and(base.clone(), alt.guard));
+                if guard.as_bool() != Some(false) {
+                    self.realtime_throws.push(guard);
+                }
+            }
+        }
+        self.action_path = base;
+        self.realtime_completion = parent.replace_continue(finished);
+        Ok(())
+    }
+
+    /// Handlers consume matching completions in declaration order. Guard
+    /// sets describe actual caught paths, never stand-in default results.
+    fn action_handlers<'b>(
+        &mut self,
+        body: &[Action],
+        handlers: impl IntoIterator<Item = (&'b [String], &'b [Action])>,
+        env: &Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        use realtime_state::CompletionOutcome;
+        let path = self.action_path.clone();
+        let before = self.realtime_throws.len();
+        let start_effects = self.realtime_effects.events().len();
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        self.action_steps(body, &mut env.clone(), returns)?;
+        let mut pending = self.realtime_completion.clone().alternatives();
+        let mut exits = Vec::new();
+        for (classes, handler) in handlers {
+            let mut unique = BTreeSet::new();
+            for class in classes {
+                need(unique.insert(class), "duplicate caught exception class")?;
+                need(
+                    self.project.type_only_exception(class),
+                    "catch without payload binding requires declared exception identities",
+                )?;
+            }
+            let (caught, rest): (Vec<_>, Vec<_>) = pending.into_iter().partition(|alt| {
+                matches!(&alt.outcome, CompletionOutcome::Throw {class,..} if classes.contains(class))
+            });
+            pending = rest;
+            if caught.is_empty() {
+                continue;
+            }
+            let guard = math::normalize(caught.iter().fold(b::lit_bool(false), |guard, alt| {
+                b::or(guard, alt.guard.clone())
+            }));
+            self.realtime_throws.truncate(before);
+            self.realtime_completion = Completion::Continue;
+            self.action_path = math::normalize(b::and(path.clone(), guard.clone()));
+            let enclosing = self.caught_exceptions.replace(caught);
+            self.action_steps(handler, &mut env.clone(), returns)?;
+            self.caught_exceptions = enclosing;
+            for mut alt in self.realtime_completion.clone().alternatives() {
+                alt.guard = math::normalize(b::and(guard.clone(), alt.guard));
+                exits.push(alt);
+            }
+        }
+        exits.splice(0..0, pending);
+        self.realtime_throws.truncate(before);
+        for alt in &exits {
+            if matches!(
+                alt.outcome,
+                CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)
+            ) {
+                let escaped = math::normalize(b::and(path.clone(), alt.guard.clone()));
+                if escaped.as_bool() != Some(false) {
+                    self.realtime_throws.push(escaped);
+                }
+            }
+        }
+        self.action_path = path;
+        self.realtime_completion = parent.replace_continue(Completion::from_alternatives(exits));
+        self.realtime_effects.merge_writes_since(start_effects);
+        Ok(())
+    }
+
+    /// A static bound certifies analysis cost, not a substitute for the
+    /// original loop test. The final false test and each actual increment
+    /// are still evaluated in the frame before the following statement.
+    fn action_loop(
+        &mut self,
+        max_iterations: usize,
+        setup: &[Action],
+        condition: &Node,
+        update: &[Action],
+        body: &[Action],
+        env: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        let entry = self.action_path.clone();
+        let mut frame = env.clone();
+        self.action_steps(setup, &mut frame, returns)?;
+        for iteration in 0..=max_iterations {
+            self.budget()?;
+            self.action_path = math::normalize(b::and(
+                entry.clone(),
+                self.realtime_completion.continuing_guard(),
+            ));
+            if self.action_path.as_bool() == Some(false) {
+                break;
+            }
+            let condition = self.action_value(condition, &mut frame)?;
+            need(condition.ty() == Ty::Bool, "loop guard needs a Boolean")?;
+            let predicate = self.condition_under_path(condition.scalar()?, &self.action_path);
+            if predicate.as_bool() == Some(false) {
+                break;
+            }
+            if predicate.as_bool() != Some(true) || iteration == max_iterations {
+                return Err(format!(
+                    "[NORM-ANALYSIS-INCOMPLETE] fixed loop proof did not discharge at {}",
+                    self.selected_entry.id
+                )
+                .into());
+            }
+            let mut local = frame.clone();
+            self.action_steps(body, &mut local, returns)?;
+            for (name, binding) in &mut frame {
+                *binding = local[name].clone();
+            }
+            self.action_steps(update, &mut frame, returns)?;
+        }
+        for (name, binding) in env {
+            *binding = frame[name].clone();
+        }
+        self.action_path = entry;
+        Ok(())
+    }
+
+    /// The frontend certificate bounds work and certifies a scalar induction:
+    /// the condition and body still run normally. A failed test or break parks
+    /// a completed frame; only the continuing frame reaches the update.
+    fn action_induction_loop(
+        &mut self,
+        max_iterations: usize,
+        setup: &[Action],
+        condition: &Node,
+        update: &[Action],
+        body: &[Action],
+        env: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        use realtime_state::{CompletionOutcome, RegionExit};
+        let entry = self.action_path.clone();
+        let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
+        let before_effects = self.realtime_effects.events().len();
+        let mut frame = env.clone();
+        self.action_steps(setup, &mut frame, returns)?;
+        let mut exits = Vec::new();
+        let mut live = entry.clone();
+        for n in 0..=max_iterations {
+            self.budget()?;
+            if live.as_bool() == Some(false) {
+                break;
+            }
+            let Some((test, active)) = self.node_operand(condition, &mut frame, live.clone())?
+            else {
+                return Err(fail("certified induction test has an abrupt completion"));
+            };
+            need(
+                test.ty() == Ty::Bool,
+                "certified induction needs a Boolean condition",
+            )?;
+            let predicate = self.condition_under_path(test.scalar()?, &active);
+            let finished = math::normalize(b::and(active.clone(), b::not(predicate.clone())));
+            if finished.as_bool() != Some(false) {
+                exits.push((finished, frame.clone()));
+            }
+            live = math::normalize(b::and(active, predicate));
+            if live.as_bool() == Some(false) {
+                break;
+            }
+            if n == max_iterations {
+                return Err(format!("[NORM-ANALYSIS-INCOMPLETE] finite induction certificate did not discharge at {}",self.selected_entry.id).into());
+            }
+            self.action_path = live.clone();
+            let mut iteration = frame.clone();
+            self.action_steps(body, &mut iteration, returns)?;
+            for (name, slot) in &mut frame {
+                *slot = iteration[name].clone();
+            }
+            let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
+                .alternatives();
+            match outcome.as_slice() {
+                [only] if only.guard.as_bool() == Some(true) => match only.outcome {
+                    CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
+                        exits.push((live, frame.clone()));
+                        break;
+                    }
+                    CompletionOutcome::Continue
+                    | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
+                    _ => return Err(fail("certified induction body has an unmodeled transfer")),
+                },
+                _ => {
+                    return Err(fail(
+                        "certified induction must have one acquired body outcome",
+                    ))
+                }
+            }
+            self.action_path = live.clone();
+            self.action_steps(update, &mut frame, returns)?;
+        }
+        need(
+            self.realtime_effects.events().len() == before_effects,
+            "scalar induction cannot add an unmodeled effect",
+        )?;
+        need(
+            !exits.is_empty(),
+            "certified induction did not reach a finished frame",
+        )?;
+        for (name, slot) in env {
+            if exits.iter().all(|(_, e)| e[name] == *slot) {
+                continue;
+            }
+            let mut alternatives = exits
+                .iter()
+                .map(|(guard, e)| {
+                    let value = &e[name];
+                    need(
+                        value.ty() == Ty::Integer,
+                        "certified induction only mutates numeric frame slots",
+                    )?;
+                    Ok((guard.clone(), value.scalar()?))
+                })
+                .collect::<Result<Vec<_>>>()?;
+            let (_, last) = alternatives.pop().expect("nonempty induction completion");
+            let result = if alternatives.is_empty() {
+                last
+            } else {
+                b::case_when(alternatives, last)
+            };
+            let acquired = Value::Term(Ty::Integer, self.normalize_execution_value(result));
+            *slot = if parent.has_pending_region_exit() {
+                self.choose(parent.continuing_guard(), acquired, slot.clone())?
+            } else {
+                acquired
+            };
+        }
+        self.action_path = entry;
+        self.realtime_completion = parent;
+        Ok(())
+    }
+
+    pub(super) fn action_steps(
+        &mut self,
+        steps: &[Action],
+        env: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        let entry_path = self.action_path.clone();
+        for action in steps {
+            self.action_path = math::normalize(b::and(
+                entry_path.clone(),
+                self.realtime_completion.continuing_guard(),
+            ));
+            if self.action_path.as_bool() == Some(false) {
+                break;
+            }
+            self.budget()?;
+            match action {
+                Action::LocalIr { query } => {
+                    self.execute_query(query, env, &self.action_path.clone())?;
+                }
+                Action::ChooseIntegerMember {
+                    binding,
+                    members,
+                    empty,
+                } => {
+                    self.choose_integer_member(
+                        binding,
+                        members,
+                        empty,
+                        env,
+                        self.action_path.clone(),
+                    )?;
+                }
+                Action::ChooseRecordMember {
+                    binding,
+                    members,
+                    empty,
+                    nominal,
+                    layout,
+                } => {
+                    self.choose_checked_record_member(
+                        binding,
+                        members,
+                        empty,
+                        nominal,
+                        layout,
+                        env,
+                        self.action_path.clone(),
+                    )?;
+                }
+                Action::WriteSql { statement } => {
+                    self.execute_sql_write(statement, env, self.action_path.clone())?;
+                }
+                Action::CheckedRelation {
+                    query,
+                    layout,
+                    source_layout,
+                } => {
+                    self.execute_checked_query(
+                        query,
+                        layout.as_deref(),
+                        source_layout.as_deref(),
+                        env,
+                        &self.action_path.clone(),
+                    )?;
+                }
+                Action::ProjectEagerIntegerField {
+                    binding,
+                    source,
+                    link,
+                    leaf,
+                    optional,
+                } => {
+                    let Value::Sequence {
+                        item: Ty::Ref,
+                        name,
+                        null,
+                        ..
+                    } = env
+                        .get(source)
+                        .ok_or_else(|| fail("eager projection needs an acquired input array"))?
+                    else {
+                        return Err(fail("eager projection needs its bound record array"));
+                    };
+                    let path =
+                        self.source_nonnull_array_path(self.action_path.clone(), null.clone());
+                    if path.as_bool() != Some(false) {
+                        let value = self.eager_integer_field(name, link, leaf, *optional, path);
+                        Self::bind_local(env, binding, value)?;
+                    }
+                }
+                Action::ProjectedUnionCount {
+                    binding,
+                    first,
+                    remaining,
+                } => {
+                    self.projected_union_count(binding, first, remaining, env)?;
+                }
+                Action::LocalMapEmpty { binding } => {
+                    Self::bind_local(env, binding, Value::LocalTextMap(Default::default()))?;
+                }
+                Action::LocalMapPut {
+                    binding,
+                    key,
+                    value,
+                } => {
+                    let value = source_map::text_operand(value, env)?;
+                    let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
+                        return Err(fail("map put needs its local map slot"));
+                    };
+                    let previous = self
+                        .realtime_completion
+                        .has_pending_region_exit()
+                        .then(|| map.clone());
+                    map.put(key.clone(), value);
+                    if let Some(previous) = previous {
+                        *map = map
+                            .clone()
+                            .join(self.realtime_completion.continuing_guard(), previous);
+                    }
+                }
+                Action::LocalMapGet {
+                    binding,
+                    source,
+                    key,
+                    fallback,
+                } => {
+                    let fallback = source_map::text_operand(fallback, env)?;
+                    let Some(Value::LocalTextMap(map)) = env.get(source) else {
+                        return Err(fail("map get needs its local map slot"));
+                    };
+                    let value = map.get_or(key, fallback);
+
+                    Self::bind_local(env, binding, Value::Term(Ty::Text, value))?;
+                }
+                Action::LocalDecimal { operation } => self.execute_exact_decimal(operation, env)?,
+                Action::LocalRange { range, fresh } => {
+                    self.source_integer_range(range, env, &self.action_path.clone(), *fresh)?;
+                }
+                Action::WriteState {
+                    target,
+                    value,
+                    condition,
+                } => {
+                    if let Some(condition) = condition {
+                        let condition = self.action_value(condition, env)?;
+                        need(
+                            condition.ty() == Ty::Bool,
+                            "state write guard requires a Boolean",
+                        )?;
+                        self.action_path =
+                            math::normalize(b::and(self.action_path.clone(), condition.scalar()?));
+                        if self.action_path.as_bool() == Some(false) {
+                            continue;
+                        }
+                    }
+                    let (root, fields) = target
+                        .split_first()
+                        .ok_or_else(|| fail("empty state write path"))?;
+                    need(
+                        target.iter().all(|part| identifier(part)),
+                        "invalid state field path",
+                    )?;
+                    let context = self
+                        .entry_context
+                        .ok_or_else(|| fail("state write requires the selected entry context"))?;
+                    let domain = context.state_field(root, fields).map_err(|detail| {
+                        crate::preprocess::required(
+                            "NORM-STATE-DECLARATION",
+                            &format!("{root}.{}", fields.join(".")),
+                            &detail,
+                            "请在当前入口声明真实的状态字段和类型。",
+                        )
+                    })?;
+                    let (expected, _) = adapter_state_domain(domain)
+                        .ok_or_else(|| fail("unsupported state field type"))?;
+                    let value = self.action_value(value, env)?;
+                    need(value.ty() == expected, "incompatible state write value")?;
+                    let value = value.scalar()?;
+                    let guard = self.normalize_execution_value(b::and(
+                        self.action_path.clone(),
+                        self.realtime_completion.continuing_guard(),
+                    ));
+                    if guard.as_bool() != Some(false) {
+                        self.observe_declared_state_root(root);
+                        let reference = self.declared_state_reference(root);
+                        self.realtime_store.store_guarded(
+                            guard.clone(),
+                            reference,
+                            fields.join("."),
+                            value.clone(),
+                        );
+                        self.realtime_effects.write_state(guard, target, value);
+                    }
+                }
+                Action::StoreArray {
+                    array,
+                    index,
+                    value,
+                    out_of_bounds,
+                } => {
+                    need(
+                        self.project.type_only_exception(out_of_bounds),
+                        "array bounds failure must be declared",
+                    )?;
+                    let Some((array, path)) =
+                        self.node_operand(array, env, self.action_path.clone())?
+                    else {
+                        continue;
+                    };
+                    let Some((index, path)) = self.node_operand(index, env, path)? else {
+                        continue;
+                    };
+                    // The RHS is acquired before checking this already-acquired index.
+                    let Some((value, path)) = self.node_operand(value, env, path)? else {
+                        continue;
+                    };
+                    self.store_integer_array(array, index, value, path, out_of_bounds)?;
+                }
+                Action::StoreObjectField {
+                    object,
+                    field,
+                    value,
+                } => {
+                    let object = self.action_value(object, env)?;
+                    let value = self.action_value(value, env)?;
+                    let path = self.normalize_execution_value(b::and(
+                        self.action_path.clone(),
+                        self.realtime_completion.continuing_guard(),
+                    ));
+                    let runtime_type = value.ty();
+                    let value = value.scalar()?;
+                    for (guard, reference) in self.executable_object_accesses(object, path)? {
+                        if self.source_objects.is_entry_receiver(&reference) {
+                            let context = self
+                                .entry_context
+                                .ok_or_else(|| fail("entry receiver lacks its state binding"))?;
+                            let expected = adapter_state_domain(context.state_field(field, &[])?)
+                                .ok_or_else(|| {
+                                    fail("entry receiver field requires declared scalar state")
+                                })?
+                                .0;
+                            need(
+                                runtime_type == expected,
+                                "entry receiver write disagrees with its declared state",
+                            )?;
+                            self.observe_declared_state_root(field);
+                            let state = self.declared_state_reference(field);
+                            self.realtime_store.store_guarded(
+                                guard.clone(),
+                                state,
+                                String::new(),
+                                value.clone(),
+                            );
+                            self.realtime_effects.write_state(
+                                guard,
+                                &[field.clone()],
+                                value.clone(),
+                            );
+                            continue;
+                        }
+                        let id = reference.as_heap_ref().unwrap();
+                        let layout =
+                            self.local_object_layouts[&id].get(field).ok_or_else(|| {
+                                fail("write must use a field from the local object's layout")
+                            })?;
+                        need(
+                            runtime_type == layout.ty,
+                            "field write type disagrees with its layout",
+                        )?;
+                        if let Some((_, root)) = self.source_objects.borrowed_parameter(&reference)
+                        {
+                            self.realtime_effects.write_parameter_field(
+                                guard.clone(),
+                                format!("{root}.{field}"),
+                                value.clone(),
+                            );
+                        }
+                        if let Some(fields) =
+                            self.source_objects.borrowed_state_field(&reference, field)
+                        {
+                            self.realtime_effects.write_state(
+                                guard.clone(),
+                                &fields,
+                                value.clone(),
+                            );
+                        }
+                        self.realtime_store
+                            .store_guarded(guard, reference, field, value.clone());
+                    }
+                }
+                Action::ReadInput { name, input } => self.read_host_input(env, name, input)?,
+                Action::CallSync {
+                    port,
+                    target,
+                    site,
+                    condition,
+                } => {
+                    self.call_closed_sync(port.as_deref(), target, site, condition.as_ref(), env)?;
+                }
+                Action::Guarded { condition, body } => {
+                    self.action_branch(condition, body, &[], env, returns, None)?;
+                }
+                Action::Branch { condition, yes, no } => {
+                    self.action_branch(condition, yes, no, env, returns, None)?;
+                }
+                Action::PatternBranch {
+                    condition,
+                    yes,
+                    no,
+                    export,
+                } => {
+                    self.action_branch(
+                        condition,
+                        yes,
+                        no,
+                        env,
+                        returns,
+                        export.as_ref().map(|(name, when)| (name.as_str(), *when)),
+                    )?;
+                }
+                Action::Dispatch { selector, groups } => {
+                    self.action_region(
+                        realtime_state::RegionExit::Switch,
+                        env,
+                        |engine, scope| engine.action_dispatch(selector, groups, scope, returns),
+                    )?;
+                }
+                Action::Scope { body } => {
+                    let mut local = env.clone();
+                    self.action_steps(body, &mut local, returns)?;
+                    for (name, binding) in &mut *env {
+                        *binding = local[name].clone();
+                    }
+                }
+                Action::SinglePassLoop { body } => {
+                    self.action_region(
+                        realtime_state::RegionExit::SinglePassLoop,
+                        env,
+                        |engine, scope| engine.action_steps(body, scope, returns),
+                    )?;
+                }
+                Action::LeaveRegion { target } => {
+                    self.realtime_completion = self
+                        .realtime_completion
+                        .replace_continue(Completion::RegionExit(*target));
+                    break;
+                }
+                Action::RequirePrivateAlias { references } => {
+                    let mut expected: Option<Expr> = None;
+                    for reference in references {
+                        let acquired = self.action_value(reference, env)?.scalar()?;
+                        if !self.source_objects.allocation_owner(&acquired).is_some()
+                            || !expected.as_ref().is_none_or(|prior| prior == &acquired)
+                        {
+                            return Err(crate::preprocess::required(
+                                "NORM-LOOP",self.selected_entry.id,
+                                "field induction needs one acquired private allocation for initialization, test and update",
+                                "确认循环头的每个接收者都指向同一个本地对象。",
+                            ).into());
+                        }
+                        expected = Some(acquired);
+                    }
+                }
+                Action::ClosedInductionLoop {
+                    max_iterations,
+                    setup,
+                    condition,
+                    update,
+                    body,
+                } => {
+                    self.action_induction_loop(
+                        *max_iterations,
+                        setup,
+                        condition,
+                        update,
+                        body,
+                        env,
+                        returns,
+                    )?;
+                }
+                Action::BoundedLoop {
+                    max_iterations,
+                    setup,
+                    condition,
+                    update,
+                    body,
+                } => {
+                    self.action_loop(
+                        *max_iterations,
+                        setup,
+                        condition,
+                        update,
+                        body,
+                        env,
+                        returns,
+                    )?;
+                }
+                Action::InvokeClosureDiscard {
+                    callee,
+                    missing,
+                    returns,
+                } => {
+                    let call = Node::InvokeClosure {
+                        callee: Box::new(callee.clone()),
+                        missing: missing.clone(),
+                        returns: returns.clone(),
+                    };
+                    self.action_value(&call, env)?;
+                }
+                Action::StoreCell { cell, value } => {
+                    let cell = self.action_value(cell, env)?;
+                    let cell = self.checked_lexical_cell(cell)?;
+                    let value = self.action_value(value, env)?;
+                    self.closed_callback_id(value.clone())?;
+                    let path = self.normalize_execution_value(b::and(
+                        self.action_path.clone(),
+                        self.realtime_completion.continuing_guard(),
+                    ));
+                    if path.as_bool() != Some(false) {
+                        self.realtime_store
+                            .store_guarded(path, cell, "$value", value.scalar()?);
+                    }
+                }
+                Action::Discard { value } => {
+                    self.action_value(value, env)?;
+                }
+                Action::InvokeDiscard { call } => {
+                    need(
+                        matches!(call, Node::Invoke { .. }),
+                        "void call requires an executable target",
+                    )?;
+                    let result = self.action_value(call, env)?;
+                    need(
+                        result.ty() == Ty::Unit,
+                        "discarded invocation requires a void result",
+                    )?;
+                }
+                Action::StartDetached { port, site, args } => {
+                    let args = self.invocation_arguments(port, site, args, env)?;
+                    let completion = self.checked_ports[port].completion.clone();
+                    need(
+                        self.project.ports[port].effect == "async-barrier"
+                            && completion.returns == Ty::Unit
+                            && !completion.throwing(),
+                        "detached action requires a declared nonthrowing void async port",
+                    )?;
+                    let binding = self.fresh_binding();
+                    self.realtime_effects.record_port(
+                        self.action_path.clone(),
+                        port,
+                        site,
+                        args,
+                        realtime_state::EffectReceipt::tagged(binding),
+                        completion,
+                    );
+                }
+                Action::TaskInvoke {
+                    name,
+                    port,
+                    site,
+                    args,
+                } => {
+                    self.task_invoke(name, port, site, args, env)?;
+                }
+                Action::TaskWait { name, task } => self.task_wait(name, task, env)?,
+                Action::Let { name, value } => {
+                    let value = self.action_value(value, env)?;
+                    Self::bind_local(env, name, value)?;
+                }
+                Action::AssignLocal { name, value } => {
+                    let acquired = self.action_value(value, env)?;
+                    let slot = env
+                        .get_mut(name)
+                        .ok_or_else(|| fail("assignment requires an existing frame slot"))?;
+                    need(
+                        slot.ty() == acquired.ty(),
+                        "assignment value does not match the frame slot type",
+                    )?;
+                    *slot = if self.realtime_completion.has_pending_region_exit() {
+                        self.choose(
+                            self.realtime_completion.continuing_guard(),
+                            acquired,
+                            slot.clone(),
+                        )?
+                    } else {
+                        acquired
+                    };
+                }
+                Action::ResourceScope {
+                    setup,
+                    body,
+                    release,
+                    ignored_primary,
+                } => {
+                    self.action_resource(setup, body, release, ignored_primary, env, returns)?;
+                }
+                Action::Unwind { protected, cleanup } => {
+                    self.action_unwind(protected, cleanup, env, returns)?;
+                }
+                Action::Catch {
+                    classes,
+                    body,
+                    handler,
+                } => {
+                    self.action_handlers(
+                        body,
+                        [(classes.as_slice(), handler.as_slice())],
+                        env,
+                        returns,
+                    )?;
+                }
+                Action::Handle { body, handlers } => {
+                    self.action_handlers(
+                        body,
+                        handlers
+                            .iter()
+                            .map(|arm| (arm.classes.as_slice(), arm.body.as_slice())),
+                        env,
+                        returns,
+                    )?;
+                }
+                Action::Return { value } => {
+                    let v = self.action_value(value, env)?;
+                    need(v.ty() == *returns, "action return type mismatch")?;
+                    let value = v.scalar()?;
+                    self.realtime_completion = self
+                        .realtime_completion
+                        .replace_continue(realtime_state::Completion::Return(value));
+                    break;
+                }
+                Action::Throw { class, payload } => {
+                    let native_text = matches!(class.as_str(), "Error" | "TypeError")
+                        && self
+                            .project
+                            .exceptions
+                            .get(class)
+                            .is_some_and(|ty| ty == "text")
+                        && payload.is_some();
+                    need(
+                        self.project.type_only_exception(class) || native_text,
+                        "throw requires a declared exception class",
+                    )?;
+                    let payload = payload
+                        .as_ref()
+                        .map(|payload| self.action_value(payload, env)?.scalar())
+                        .transpose()?;
+                    need(
+                        payload.as_ref().is_none_or(|value| {
+                            (crate::exception_catalog::native_text_exception_type(class)
+                                || native_text)
+                                && matches!(
+                                    value.as_lit(),
+                                    Some(
+                                        math::Lit::Null
+                                            | math::Lit::Str(_)
+                                            | math::Lit::StrUnits(_)
+                                    )
+                                )
+                        }),
+                        "throw payload requires a declared native text constructor",
+                    )?;
+                    let guard = self.normalize_execution_value(b::and(
+                        self.action_path.clone(),
+                        self.realtime_completion.continuing_guard(),
+                    ));
+                    if guard.as_bool() != Some(false) {
+                        self.realtime_throws.push(guard);
+                        self.realtime_completion =
+                            self.realtime_completion
+                                .replace_continue(Completion::Throw {
+                                    class: class.clone(),
+                                    payload,
+                                });
+                    }
+                    break;
+                }
+                Action::ThrowValue { value } => {
+                    let Node::Const(_) = value else {
+                        return Err(fail("this native throw profile requires a scalar literal"));
+                    };
+                    let value = self.action_value(value, env)?.scalar()?;
+                    need(
+                        value.as_lit().is_some(),
+                        "native throw requires an acquired literal",
+                    )?;
+                    self.realtime_throws.push(self.action_path.clone());
+                    self.realtime_completion = self
+                        .realtime_completion
+                        .replace_continue(Completion::ThrowValue(value));
+                    break;
+                }
+                Action::Rethrow => {
+                    let caught = self
+                        .caught_exceptions
+                        .as_ref()
+                        .ok_or_else(|| fail("rethrow requires an enclosing catch handler"))?;
+                    self.realtime_completion = self.realtime_completion.replace_continue(
+                        realtime_state::Completion::from_alternatives(caught.clone()),
+                    );
+                    break;
+                }
+            }
+        }
+        self.action_path = entry_path;
+        Ok(())
+    }
+}

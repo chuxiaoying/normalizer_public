@@ -180,7 +180,7 @@ def _kernel_input_contract(root: Path) -> dict:
     """Keep active protocol names canonical and current."""
     active_files, obsolete_active, violations = _protocol_usage(root)
 
-    kernel_input = root / "implementation/packages/normalizer/crates/pipeline/src/kernel_input.rs"
+    kernel_input = root / "implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs"
     kernel_text = kernel_input.read_text(encoding="utf-8") if kernel_input.is_file() else ""
     if f'KERNEL_INPUT_SCHEMA: &str = "{CANONICAL_KERNEL_INPUT_SCHEMA}"' not in kernel_text:
         violations.append({"path": str(kernel_input.relative_to(root)), "reason": "canonical input schema constant is missing"})
@@ -197,7 +197,7 @@ def _kernel_input_contract(root: Path) -> dict:
         or "kernel_execution.stage" in kernel_text
     ):
         violations.append({"path": str(kernel_input.relative_to(root)), "reason": "input stage profile key is not isolated from execution diagnostics"})
-    execution = root / "implementation/packages/normalizer/crates/pipeline/src/kernel_execution.rs"
+    execution = root / "implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs"
     execution_text = execution.read_text(encoding="utf-8") if execution.is_file() else ""
     if (
         "kernel_execution.metrics" not in execution_text
@@ -209,7 +209,7 @@ def _kernel_input_contract(root: Path) -> dict:
     ):
         violations.append({"path": str(execution.relative_to(root)), "reason": "execution profile key or phase is not canonical"})
 
-    src = root / "implementation/packages/normalizer/crates/pipeline/src"
+    src = root / "implementation/packages/normalizer/crates/normalizer-engine/src"
     result = src / "kernel_result.rs"
     entry = src / "kernel_input/business_entry.rs"
     if not result.is_file() or f'PERS_SCHEMA: &str = "{CANONICAL_PERS_SCHEMA}"' not in result.read_text(encoding="utf-8"):
@@ -220,9 +220,9 @@ def _kernel_input_contract(root: Path) -> dict:
     if not schema.is_file() or f"$id: {CANONICAL_PERS_SCHEMA}" not in schema.read_text(encoding="utf-8"):
         violations.append({"path": str(schema.relative_to(root)), "reason": "business output schema is not canonical"})
 
-    kernel_doc = root / "usage/kernel-input.md"
+    kernel_doc = root / "implementation/contracts/normalized-source-contract.md"
     if not kernel_doc.is_file() or CANONICAL_KERNEL_INPUT_SCHEMA not in kernel_doc.read_text(encoding="utf-8"):
-        violations.append({"path": "usage/kernel-input.md", "reason": "canonical input documentation is missing"})
+        violations.append({"path": str(kernel_doc.relative_to(root)), "reason": "canonical input documentation is missing"})
 
     return {
         "canonical": {

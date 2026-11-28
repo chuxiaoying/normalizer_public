@@ -1,0 +1,765 @@
+//! Typed business object identities share the execution store. A borrowed
+//! object's scalar content keeps its input origin, while writes to a fresh
+//! object are projected only when its content crosses the entry boundary.
+use super::*;
+
+#[derive(Clone)]
+enum Origin {
+    Parameter {
+        path: String,
+        nullable: bool,
+    },
+    State {
+        binding: u64,
+        path: Vec<String>,
+        nullable: bool,
+    },
+    Allocation,
+    // An object acquired before the invocation is never presumed fresh
+    // with respect to a borrowed input.
+    Assembly,
+    EntryReceiver,
+}
+
+enum BorrowedRoot<'a> {
+    Parameter(&'a str),
+    State(u64, &'a [String]),
+}
+
+fn borrowed_root(origin: &Origin) -> Option<BorrowedRoot<'_>> {
+    match origin {
+        Origin::Parameter { path, .. } => Some(BorrowedRoot::Parameter(path)),
+        Origin::State { binding, path, .. } => Some(BorrowedRoot::State(*binding, path)),
+        _ => None,
+    }
+}
+
+#[derive(Default)]
+pub(super) struct SourceObjects {
+    objects: BTreeMap<i64, (String, Origin)>,
+    entry_receiver: Option<i64>,
+    borrowed_fields: BTreeMap<(i64, String), i64>,
+    executable_reference_fields: BTreeMap<(i64, String), (String, bool)>,
+    pub(super) state_bindings: BTreeMap<u64, String>,
+    pub(super) compared_parameters: BTreeMap<i64, String>,
+    pub(super) compared_states: BTreeMap<i64, (u64, Vec<String>)>,
+}
+impl SourceObjects {
+    pub(super) fn allocation_owner(&self, reference: &Expr) -> Option<&str> {
+        let (owner, origin) = self.objects.get(&reference.as_heap_ref()?)?;
+        matches!(origin, Origin::Allocation).then_some(owner.as_str())
+    }
+
+    pub(super) fn dispatch_owner(&self, reference: &Expr) -> Option<&str> {
+        let (owner, origin) = self.objects.get(&reference.as_heap_ref()?)?;
+        matches!(origin, Origin::Allocation | Origin::Assembly).then_some(owner.as_str())
+    }
+
+    pub(super) fn is_entry_receiver(&self, value: &Expr) -> bool {
+        value
+            .as_heap_ref()
+            .and_then(|id| self.objects.get(&id))
+            .is_some_and(|(_, origin)| matches!(origin, Origin::EntryReceiver))
+    }
+
+    pub(super) fn nominal_owner(&self, reference: &Expr) -> Option<&str> {
+        self.objects
+            .get(&reference.as_heap_ref()?)
+            .map(|(name, _)| name.as_str())
+    }
+
+    pub(super) fn borrowed_parameter(&self, reference: &Expr) -> Option<(&str, &str)> {
+        let (owner, Origin::Parameter { path, .. }) =
+            self.objects.get(&reference.as_heap_ref()?)?
+        else {
+            return None;
+        };
+        Some((owner, path))
+    }
+
+    pub(super) fn borrowed_state_field(
+        &self,
+        reference: &Expr,
+        field: &str,
+    ) -> Option<Vec<String>> {
+        let (_, Origin::State { binding, path, .. }) =
+            self.objects.get(&reference.as_heap_ref()?)?
+        else {
+            return None;
+        };
+        Some(
+            std::iter::once(self.state_bindings.get(binding)?.clone())
+                .chain(path.iter().cloned())
+                .chain(std::iter::once(field.to_owned()))
+                .collect(),
+        )
+    }
+
+    // Fresh local allocations cannot equal an identity acquired from the
+    // entry snapshot. Private heap IDs alone do not prove this relation.
+    fn fresh_and_acquired(&self, left: &Expr, right: &Expr) -> bool {
+        let origin = |value: &Expr| {
+            value
+                .as_heap_ref()
+                .and_then(|id| self.objects.get(&id))
+                .map(|(_, origin)| origin)
+        };
+        matches!(
+            (origin(left), origin(right)),
+            (
+                Some(Origin::Allocation),
+                Some(
+                    Origin::Parameter { .. }
+                        | Origin::State { .. }
+                        | Origin::Assembly
+                        | Origin::EntryReceiver
+                )
+            ) | (
+                Some(
+                    Origin::Parameter { .. }
+                        | Origin::State { .. }
+                        | Origin::Assembly
+                        | Origin::EntryReceiver
+                ),
+                Some(Origin::Allocation)
+            )
+        )
+    }
+
+    pub(super) fn heap_binding_keys(&self) -> BTreeMap<i64, math::HeapBindingIdentity> {
+        // Some indexed parameter identities are registered in the comparison
+        // ledger rather than the nominal-object table.
+        let mut bindings: BTreeMap<_, _> = self
+            .compared_parameters
+            .iter()
+            .map(|(&id, path)| {
+                (
+                    id,
+                    math::HeapBindingIdentity::Parameter(
+                        path.split('.').map(str::to_owned).collect(),
+                    ),
+                )
+            })
+            .collect();
+        bindings.extend(self.objects.iter().filter_map(|(&id, (_, origin))| {
+            let identity = match origin {
+                Origin::Parameter { path, .. } => math::HeapBindingIdentity::Parameter(
+                    path.split('.').map(str::to_owned).collect(),
+                ),
+                Origin::State { binding, path, .. } => {
+                    let mut fields = vec![self.state_bindings.get(binding)?.clone()];
+                    fields.extend(path.iter().cloned());
+                    math::HeapBindingIdentity::EntrySnapshot(fields)
+                }
+                Origin::Allocation | Origin::Assembly | Origin::EntryReceiver => return None,
+            };
+            Some((id, identity))
+        }));
+        bindings
+    }
+
+    fn knows_identity(&self, value: &Expr) -> bool {
+        value.is_null() || self.owns(value) || Self::is_open_parameter(value)
+    }
+
+    fn is_open_parameter(value: &Expr) -> bool {
+        matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { primitive_type, .. })
+            if primitive_type == "java_reference")
+    }
+
+    pub(super) fn has_complete_identity_partition(&self, value: &Expr) -> bool {
+        value.as_total_case_when().is_some_and(|(arms, fallback)| {
+            arms.iter()
+                .all(|(_, identity)| self.knows_identity(identity))
+                && self.knows_identity(fallback)
+        })
+    }
+
+    pub(super) fn owns(&self, reference: &Expr) -> bool {
+        reference
+            .as_heap_ref()
+            .is_some_and(|id| self.objects.contains_key(&id))
+    }
+}
+
+impl Engine<'_> {
+    fn install_borrowed_executable_layout(
+        &mut self,
+        id: i64,
+        nominal: &str,
+        origin: Origin,
+        fields: &BTreeMap<String, String>,
+    ) -> Result<()> {
+        let context = self
+            .entry_context
+            .ok_or_else(|| fail("borrowed object layout requires a checked entry"))?;
+        let mut installed = BTreeMap::new();
+        for (field, domain) in fields {
+            let scalar = match domain.as_str() {
+                "number" => Some((Ty::Integer, ScalarSymbolType::Integer)),
+                "bool" => Some((Ty::Bool, ScalarSymbolType::Boolean)),
+                "text" => Some((Ty::Text, ScalarSymbolType::Text)),
+                "text?" => Some((Ty::Text, ScalarSymbolType::NullableText)),
+                _ => None,
+            };
+            let constant = if let Some((ty, kind)) = scalar {
+                let value = match &origin {
+                    Origin::Parameter { path, .. } => b::param(format!("{path}.{field}"), kind),
+                    Origin::State { binding, path, .. } => b::sym_e_path(
+                        *binding,
+                        path.iter()
+                            .cloned()
+                            .chain(std::iter::once(field.clone()))
+                            .collect(),
+                        kind,
+                    ),
+                    _ => return Err(fail("borrowed layout has no entry or state origin")),
+                };
+                AdmittedConstant { ty, value }
+            } else {
+                let target = domain.trim_end_matches('?');
+                need(
+                    context.nominal_fields(target).is_some(),
+                    "undeclared borrowed reference layout",
+                )?;
+                self.source_objects
+                    .executable_reference_fields
+                    .insert((id, field.clone()), (target.into(), target != domain));
+                AdmittedConstant {
+                    ty: Ty::Ref,
+                    value: b::lit_null(),
+                }
+            };
+            installed.insert(field.clone(), constant);
+        }
+        self.source_objects
+            .objects
+            .insert(id, (nominal.into(), origin));
+        self.local_object_layouts.insert(id, installed);
+        Ok(())
+    }
+
+    pub(super) fn bind_executable_state_object(
+        &mut self,
+        reference: Expr,
+        binding: u64,
+        nominal: &str,
+        fields: &BTreeMap<String, String>,
+    ) -> Result<Value> {
+        let id = reference
+            .as_heap_ref()
+            .ok_or_else(|| fail("state root did not acquire a heap identity"))?;
+        if !self.local_object_layouts.contains_key(&id) {
+            self.install_borrowed_executable_layout(
+                id,
+                nominal,
+                Origin::State {
+                    binding,
+                    path: Vec::new(),
+                    nullable: false,
+                },
+                fields,
+            )?;
+        }
+        Ok(Value::Term(Ty::Ref, reference))
+    }
+
+    fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
+        let slot = (parent, field.to_owned());
+        let Some((nominal, nullable)) = self
+            .source_objects
+            .executable_reference_fields
+            .get(&slot)
+            .cloned()
+        else {
+            return Ok(());
+        };
+        if self.source_objects.borrowed_fields.contains_key(&slot) {
+            return Ok(());
+        }
+        let origin = match self
+            .source_objects
+            .objects
+            .get(&parent)
+            .map(|(_, origin)| origin)
+        {
+            Some(Origin::Parameter { path, .. }) => Origin::Parameter {
+                path: format!("{path}.{field}"),
+                nullable,
+            },
+            Some(Origin::State { binding, path, .. }) => Origin::State {
+                binding: *binding,
+                path: path
+                    .iter()
+                    .cloned()
+                    .chain(std::iter::once(field.to_owned()))
+                    .collect(),
+                nullable,
+            },
+            _ => return Err(fail("declared child has no acquired borrowed owner")),
+        };
+        let fields = self
+            .entry_context
+            .and_then(|context| context.nominal_fields(&nominal))
+            .ok_or_else(|| fail("child has no checked nominal layout"))?
+            .clone();
+        let child = self.heap.new_path_object().id();
+        self.install_borrowed_executable_layout(child, &nominal, origin, &fields)?;
+        self.source_objects.borrowed_fields.insert(slot, child);
+        self.local_object_layouts
+            .get_mut(&parent)
+            .and_then(|layout| layout.get_mut(field))
+            .ok_or_else(|| fail("lost declared child slot"))?
+            .value = b::heap_ref(child);
+        Ok(())
+    }
+
+    pub(super) fn executable_assembly_object(
+        &mut self,
+        identity: &str,
+        nominal: &str,
+    ) -> Result<Value> {
+        let reference = self.acquire_source_state_root(format!("assembly:{identity}"));
+        let id = reference
+            .as_heap_ref()
+            .ok_or_else(|| fail("assembly did not acquire its declared identity"))?;
+        if let Some((owner, origin)) = self.source_objects.objects.get(&id) {
+            need(
+                owner == nominal && matches!(origin, Origin::Assembly),
+                "inconsistent declared assembly binding",
+            )?;
+        } else {
+            self.source_objects
+                .objects
+                .insert(id, (nominal.to_owned(), Origin::Assembly));
+            self.local_object_layouts.insert(id, BTreeMap::new());
+        }
+        Ok(Value::Term(Ty::Ref, reference))
+    }
+
+    pub(super) fn register_executable_allocation(&mut self, identity: i64, nominal: &str) {
+        self.source_objects
+            .objects
+            .insert(identity, (nominal.to_owned(), Origin::Allocation));
+    }
+
+    pub(super) fn bind_executable_parameter(
+        &mut self,
+        name: &str,
+        nominal: &str,
+        fields: &BTreeMap<String, String>,
+        nullable: bool,
+    ) -> Result<Value> {
+        let id = self.heap.new_path_object().id();
+        self.install_borrowed_executable_layout(
+            id,
+            nominal,
+            Origin::Parameter {
+                path: name.to_owned(),
+                nullable,
+            },
+            fields,
+        )?;
+        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+    }
+
+    /// The certified invocation's live This is one acquired identity, not a
+    /// new object or a copy of its business state.
+    pub(super) fn source_entry_receiver_value(&mut self, owner: &str) -> Value {
+        let id = if let Some(id) = self.source_objects.entry_receiver {
+            id
+        } else {
+            let id = self.heap.new_path_object().id();
+            self.source_objects
+                .objects
+                .insert(id, (owner.into(), Origin::EntryReceiver));
+            self.source_objects.entry_receiver = Some(id);
+            id
+        };
+        Value::Term(Ty::Ref, b::heap_ref(id))
+    }
+
+    pub(super) fn source_object_null(&mut self, reference: &Expr) -> Expr {
+        let origin = reference.as_heap_ref().and_then(|id| {
+            self.source_objects
+                .objects
+                .get(&id)
+                .map(|(_, origin)| (id, origin))
+        });
+        match origin {
+            Some((
+                id,
+                Origin::Parameter {
+                    path,
+                    nullable: true,
+                },
+            )) => {
+                self.source_objects
+                    .compared_parameters
+                    .insert(id, path.clone());
+            }
+            Some((
+                id,
+                Origin::State {
+                    binding,
+                    path,
+                    nullable: true,
+                },
+            )) => {
+                self.source_objects
+                    .compared_states
+                    .insert(id, (*binding, path.clone()));
+            }
+            _ => return b::lit_bool(false),
+        }
+        b::eq(reference.clone(), b::lit_null())
+    }
+
+    pub(super) fn read_guarded_source_scalar(
+        &mut self,
+        reference: &Expr,
+        field: &str,
+        path: &Expr,
+    ) -> Result<Value> {
+        let id = reference
+            .as_heap_ref()
+            .ok_or_else(|| fail("unresolved source receiver"))?;
+        if matches!(self.source_objects.objects[&id].1, Origin::Allocation) {
+            return self.read_source_field_on_path(reference, field, path);
+        }
+        self.acquire_declared_child(id, field)?;
+        let initial = self.read_source_field_on_path(reference, field, path)?;
+        let path = self.normal_path(path.clone());
+        let mut identities = BTreeMap::new();
+        let candidates = self
+            .realtime_store
+            .entries()
+            .iter()
+            .filter(|entry| entry.field == field && entry.reference != *reference)
+            .filter(|entry| !b::path_implies(&path, &b::not(entry.guard.clone())))
+            .filter_map(|entry| entry.reference.as_heap_ref())
+            .filter(|other| {
+                self.source_objects
+                    .objects
+                    .get(other)
+                    .is_some_and(|(owner, origin)| {
+                        owner == &self.source_objects.objects[&id].0
+                            && matches!(origin, Origin::State { .. } | Origin::Parameter { .. })
+                    })
+            })
+            .collect::<BTreeSet<_>>();
+        for other in candidates {
+            let candidate = b::heap_ref(other);
+            self.check_borrowed_identity(reference, &candidate)?;
+            identities.insert(other, b::eq(reference.clone(), candidate));
+        }
+        let value = self.realtime_store.read_matching_with_initial(
+            field,
+            &path,
+            initial.scalar()?,
+            |candidate| {
+                if candidate == reference {
+                    Some(b::lit_bool(true))
+                } else {
+                    candidate
+                        .as_heap_ref()
+                        .and_then(|id| identities.get(&id).cloned())
+                }
+            },
+        );
+        Ok(Value::Term(initial.ty(), value))
+    }
+
+    pub(super) fn read_source_field_on_path(
+        &self,
+        reference: &Expr,
+        name: &str,
+        path: &Expr,
+    ) -> Result<Value> {
+        if let Some(id) = reference.as_heap_ref() {
+            if let Some(layout) = self.local_object_layouts.get(&id) {
+                let initial = layout
+                    .get(name)
+                    .ok_or_else(|| fail("unknown executable field"))?;
+                let value = if self.source_objects.allocation_owner(reference).is_some() {
+                    self.realtime_store.read_with_initial(
+                        reference,
+                        name,
+                        path,
+                        initial.value.clone(),
+                    )
+                } else {
+                    initial.value.clone()
+                };
+                return Ok(Value::Term(initial.ty.clone(), value));
+            }
+        }
+        Err(fail("unresolved checked heap layout"))
+    }
+
+    pub(super) fn source_reference_equality(
+        &mut self,
+        mut left: Expr,
+        mut right: Expr,
+        different: bool,
+    ) -> Result<Expr> {
+        // Both operands have been evaluated. Ordering the two comparison
+        // partitions by their guard keys never changes source evaluation
+        // order or the first-match order within either partition.
+        let left_partition = self.source_objects.has_complete_identity_partition(&left);
+        let right_partition = self.source_objects.has_complete_identity_partition(&right);
+        if left_partition && right_partition {
+            let order = self.execution_order(true);
+            let key = |(guard, _): &(Expr, Expr)| math::canonical_order_key(guard, &order);
+            let a = left.as_case_when().unwrap().iter().map(key);
+            let z = right.as_case_when().unwrap().iter().map(key);
+            if a.cmp(z).is_gt() {
+                std::mem::swap(&mut left, &mut right);
+            }
+        }
+        let selected = match (left.as_total_case_when(), right.as_total_case_when()) {
+            (Some(arms), _)
+                if left_partition
+                    && (self.source_objects.knows_identity(&right) || right_partition) =>
+            {
+                Some((arms, &right, true))
+            }
+            (None, Some(arms)) if right_partition && self.source_objects.knows_identity(&left) => {
+                Some((arms, &left, false))
+            }
+            _ => None,
+        };
+        if let Some(((arms, fallback), other, selected_left)) = selected {
+            // A certified partition has only atomic identity arms. Two
+            // partitions therefore recurse at most twice, with each pair
+            // subject to the ordinary execution-work budget.
+            let mut compare = |value: &Expr| {
+                self.budget()?;
+                let (a, z) = if selected_left {
+                    (value, other)
+                } else {
+                    (other, value)
+                };
+                self.source_reference_equality(a.clone(), z.clone(), different)
+            };
+            let mut result = Vec::with_capacity(arms.len() + 1);
+            for (guard, value) in arms {
+                result.push((guard.clone(), compare(value)?));
+            }
+            let fallback = compare(fallback)?;
+            return Ok(self.normalize_execution_value(b::case_when(result, fallback)));
+        }
+        self.compare_reference_roots(left, right, different)
+    }
+
+    fn compare_reference_roots(
+        &mut self,
+        mut left: Expr,
+        mut right: Expr,
+        different: bool,
+    ) -> Result<Expr> {
+        let null_peer = if left.is_null() && self.source_objects.owns(&right) {
+            Some(&right)
+        } else if right.is_null() && self.source_objects.owns(&left) {
+            Some(&left)
+        } else {
+            None
+        };
+        if let Some(peer) = null_peer {
+            let is_null = self.source_object_null(peer);
+            return Ok(if different { b::not(is_null) } else { is_null });
+        }
+        // Both dispatch owners here denote actual source allocations, either
+        // in this invocation or at statically proved assembly sites. This
+        // says nothing about aliasing with an arbitrary borrowed input.
+        if self.source_objects.dispatch_owner(&left).is_some()
+            && self.source_objects.dispatch_owner(&right).is_some()
+        {
+            return Ok(b::lit_bool((left == right) != different));
+        }
+        if self.source_objects.fresh_and_acquired(&left, &right)
+            || (SourceObjects::is_open_parameter(&left)
+                && self.source_objects.allocation_owner(&right).is_some())
+            || (SourceObjects::is_open_parameter(&right)
+                && self.source_objects.allocation_owner(&left).is_some())
+        {
+            return Ok(b::lit_bool(different));
+        }
+        self.check_borrowed_identity(&left, &right)?;
+        let kind = if different {
+            math::BinOpKind::Ne
+        } else {
+            math::BinOpKind::Eq
+        };
+        let names = self.execution_order(true);
+        if math::canonical_order_ordered_comparison(kind, &left, &right, &names).is_some() {
+            std::mem::swap(&mut left, &mut right);
+        }
+        Ok(if different {
+            b::ne(left, right)
+        } else {
+            b::eq(left, right)
+        })
+    }
+
+    pub(super) fn check_borrowed_identity(&mut self, a: &Expr, b: &Expr) -> Result<()> {
+        if a == b {
+            return Ok(());
+        }
+        let origin = |value: &Expr| {
+            let id = value.as_heap_ref()?;
+            self.source_objects
+                .objects
+                .get(&id)
+                .map(|(_, origin)| (id, origin))
+        };
+        let roots = match (origin(a), origin(b)) {
+            (Some((_, Origin::Allocation)), _)
+            | (_, Some((_, Origin::Allocation)))
+            | (None, None) => return Ok(()),
+            (Some((left_id, left)), Some((right_id, right))) => borrowed_root(left)
+                .zip(borrowed_root(right))
+                .map(|(left, right)| vec![(left_id, left), (right_id, right)]),
+            // A wide Java parameter may denote this nominal input object.
+            // Bind the typed acquisition and leave the alias test symbolic.
+            (Some((id, origin)), None) if SourceObjects::is_open_parameter(b) => {
+                borrowed_root(origin).map(|root| vec![(id, root)])
+            }
+            (None, Some((id, origin))) if SourceObjects::is_open_parameter(a) => {
+                borrowed_root(origin).map(|root| vec![(id, root)])
+            }
+            _ => None,
+        }
+        .ok_or_else(|| fail("borrowed identity comparison requires an alias contract"))?;
+        // A different borrowed ID describes a different acquisition path,
+        // not necessarily a different Java object.
+        for (id, origin) in roots {
+            match origin {
+                BorrowedRoot::Parameter(path) => {
+                    self.source_objects
+                        .compared_parameters
+                        .insert(id, path.to_owned());
+                }
+                BorrowedRoot::State(binding, path) => {
+                    self.source_objects
+                        .compared_states
+                        .insert(id, (binding, path.to_vec()));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_source_content_cycle(
+        &self,
+        root: &Expr,
+        id: i64,
+        path: &Expr,
+        active: &mut BTreeSet<i64>,
+        completed: &mut BTreeSet<i64>,
+    ) -> Result<()> {
+        let Some((_, Origin::Allocation)) = self.source_objects.objects.get(&id) else {
+            return Ok(());
+        };
+        if completed.contains(&id) {
+            return Ok(());
+        }
+        if !active.insert(id) {
+            return Err(format!("[NORM-CYCLIC-CONTENT-EXIT] kind=ABORT location={} problem=cyclic content at the return boundary",
+                self.selected_entry.id));
+        }
+        let references = self
+            .local_object_layouts
+            .get(&id)
+            .ok_or("missing checked result layout")?
+            .iter()
+            .filter(|(_, field)| field.ty == Ty::Ref)
+            .map(|(name, _)| name.clone())
+            .collect::<Vec<_>>();
+        for field in references {
+            let value = self.read_source_field_on_path(root, &field, path)?;
+            for (active_guard, reference) in self.local_object_choices(value, path.clone())? {
+                if let Some(child) = reference.as_heap_ref() {
+                    self.check_source_content_cycle(
+                        &reference,
+                        child,
+                        &active_guard,
+                        active,
+                        completed,
+                    )?;
+                }
+            }
+        }
+        active.remove(&id);
+        completed.insert(id);
+        Ok(())
+    }
+
+    pub(super) fn snapshot_executable_result(
+        &mut self,
+        value: &Value,
+        fields: &[String],
+    ) -> Result<Option<Vec<(String, Expr)>>> {
+        let terminal = self
+            .realtime_completion
+            .replace_continue(realtime_state::Completion::Return(value.scalar()?))
+            .terminal_alternatives()
+            .ok_or_else(|| fail("record snapshot requires complete execution"))?;
+        let mut references = Vec::new();
+        for item in terminal.as_slice() {
+            if let realtime_state::TerminalOutcome::Return(value) = &item.outcome {
+                references.extend(self.local_object_choices(
+                    Value::Term(Ty::Ref, value.clone()),
+                    item.guard.clone(),
+                )?);
+            }
+        }
+        if references.is_empty() {
+            return Ok(None);
+        }
+        for (guard, reference) in &references {
+            let id = reference
+                .as_heap_ref()
+                .ok_or_else(|| fail("record result requires a non-null acquired object"))?;
+            self.check_source_content_cycle(
+                reference,
+                id,
+                guard,
+                &mut BTreeSet::new(),
+                &mut BTreeSet::new(),
+            )?;
+        }
+        let metadata = self
+            .entry_context
+            .and_then(|context| context.nominal_fields(context.return_type()))
+            .ok_or_else(|| fail("record result lacks its declared shape"))?
+            .clone();
+        let projected = fields
+            .iter()
+            .map(|field| {
+                let mut values = references
+                    .iter()
+                    .map(|(guard, reference)| {
+                        let observed = self.read_guarded_source_scalar(reference, field, guard)?;
+                        let value = observed.scalar()?;
+                        if metadata.get(field).is_some_and(|kind| kind == "text") {
+                            need(
+                                !value.is_null(),
+                                "nonnullable record text field was not initialized",
+                            )?;
+                        }
+                        Ok((guard.clone(), value))
+                    })
+                    .collect::<Result<Vec<_>>>()?;
+                let (_, last) = values.pop().expect("snapshot has a normal domain");
+                let result = if values.is_empty() {
+                    last
+                } else {
+                    b::case_when(values, last)
+                };
+                Ok((field.clone(), self.normalize_execution_value(result)))
+            })
+            .collect::<Result<Vec<_>>>()?;
+        Ok(Some(projected))
+    }
+}

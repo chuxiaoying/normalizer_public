@@ -155,13 +155,13 @@ run_analysis() {
       "$KERNEL" --check-input-manifests "$2" || return
       ensure_frontend_dependencies >>"$scratch/prepare" 2>&1 ||
         { printf '[NORM-TOOLCHAIN] %s\n' "$(cat "$scratch/prepare")" >&2; return 1; }
-      node "$ROOT/tools/frontend/standalone.mjs" "$KERNEL" "$2" "$3" "$4"
+      node "$ROOT/tools/cli/typescript.mjs" "$KERNEL" module "${@:2}"
       ;;
     scenario)
       "$KERNEL" --check-input-manifests "$3" || return
       ensure_frontend_dependencies >>"$scratch/prepare" 2>&1 ||
         { printf '[NORM-TOOLCHAIN] %s\n' "$(cat "$scratch/prepare")" >&2; return 1; }
-      node "$ROOT/tools/scenarios/runner.mjs" "$KERNEL" "${@:2}"
+      node "$ROOT/tools/cli/typescript.mjs" "$KERNEL" scenario "${@:2}"
       ;;
   esac
 }

@@ -4,12 +4,12 @@
 
 ## 按执行阶段定位
 
-路径相对 `implementation/packages/normalizer/crates/pipeline/src/`。
+路径相对 `implementation/packages/normalizer/crates/normalizer-engine/src/`。
 
 | 首次偏差 | 首查文件 | 对照证据 |
 |---|---|---|
-| 入口绑定、声明或加载失败 | `kernel_input.rs`、`kernel_input/source_entry.rs` | [源码交接](../contracts/normalized-source-contract.md) |
-| 值、控制流、循环或执行预算 | `kernel_execution.rs`、`kernel_input/source_control.rs` | 发生条件、执行前缀和完成方式 |
+| 入口绑定、声明或加载失败 | `kernel_input.rs`；Java 源码入口在 `java-frontend/src/java/source_entry.rs` | [源码交接](../contracts/normalized-source-contract.md) |
+| 值、控制流、循环或执行预算 | `kernel_execution.rs`、`normalized_actions.rs` | 发生条件、执行前缀和完成方式 |
 | 对象、别名、堆更新或完成状态 | `runtime_heap.rs`、`realtime_state.rs` | [别名与有序写入](../../tests/seeds/topics/state-and-aliasing/java-state-alias.md) |
 | 外部事件、回执或顺序 | `kernel_input/business_event.rs`、`kernel_input/port_completion.rs` | [有界重试](../../tests/seeds/topics/loops-and-termination/java-loop-bounded-retry.md) |
 | 入口返回或出口内容 | `kernel_input/business_entry.rs`、`kernel_input/source_objects.rs` | [环与无环的出口](../../tests/seeds/topics/state-and-aliasing/java-cycle-observable.md) |

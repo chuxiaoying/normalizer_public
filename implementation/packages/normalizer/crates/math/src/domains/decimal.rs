@@ -41,7 +41,7 @@ fn combined_scale(left: u32, right: u32) -> u32 {
         .unwrap_or_else(|| resource_limit("exact decimal scale exceeds its representation"))
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
     HalfUp,
     HalfEven,

@@ -17,3 +17,5 @@ jobs:
         run: rustup toolchain install "$(cat implementation/tools/rustfmt-version)" --profile minimal --component rustfmt
       - name: Check all tracked Rust files
         run: implementation/tools/rust-format --check
+      - name: Check three-module dependency directions
+        run: python3 implementation/tools/architecture/check_boundaries.py

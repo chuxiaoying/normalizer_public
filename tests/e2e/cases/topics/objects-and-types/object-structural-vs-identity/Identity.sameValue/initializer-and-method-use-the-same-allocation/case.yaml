@@ -1,0 +1,12 @@
+entry: src/Identity.java#Identity.sameValue
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Identity.java#Identity.sameValue, returns: number }
+  P:
+    parameters:
+      amount: { position: 0, type: number }
+      fail: { position: 1, type: bool }
+  R: amount + 7
+  throws:
+  - type: java.lang.IllegalArgumentException
+    when: fail

@@ -1,11 +1,8 @@
 import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
-import { DiagnosticFailure, reportFailure } from '../diagnostics/internal.mjs';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { invokeKernel } from './invoke-kernel.mjs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { DiagnosticFailure } from '../diagnostics/internal.mjs';
+import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
@@ -27,8 +24,6 @@ const nullableText = 'string|null';
 const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableText ? 'text?' : domain === 'unknown' ? 'unknown' : null);
-const carrier = domain => domain === readonlyVector ? 'int[]'
-  : domain === nullableText ? 'String' : domain === 'unknown' ? 'Object' : domains.get(domain)[0];
 const valueType = domain => domain === readonlyVector ? 'vector<number>'
   : domain === 'string' ? 'text?' : domain === 'unknown' ? 'ts_unknown_input' : parameter(domain);
 function declaredParameter(node, checker) {
@@ -161,7 +156,7 @@ function leadingParameterCall(fn, params, checker) {
       && checker.getNonNullableType(type) === type;
   };
   if (callee.questionDotToken && !nonnull(receiver) || call.questionDotToken && !nonnull(callee)) return;
-  return { parameters: [...params], call: {receiver: receiver.text, member: callee.name.text, awaited} };
+  return {receiver: receiver.text, member: callee.name.text, awaited};
 }
 
 function mapEntries(node, names, fail) {
@@ -245,7 +240,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
   const general = nativeTextFlow(sf, fn, checker, file + '#' + entry, allowTypeImports);
   if (general) {
     return projectInput(file, entry, general.params, 'string', false, 'text',
-      {op: 'source.native_text_flow', flow: general.flow}, fn.getText(sf), {exceptions: general.exceptions});
+      {op: 'action', returns: 'text?', steps: general.steps}, fn.getText(sf), {exceptions: general.exceptions});
   }
   const first = fn.body.statements[0];
   if (!first || !ts.isIfStatement(first))
@@ -280,7 +275,7 @@ function compile(source, file, entry, physicalPath, linked) {
     && staticMemberName(st.expression.left) !== undefined);
   if (isStateEvent) {
     const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf});
-    return {carrier: project.source_text, carrierFile: project.source, binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
+    return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
   const checker = checkedTypeScript(physicalPath, sf, fail, {allowOfficial: usesStandard});
@@ -317,7 +312,10 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   const bindings = linked?.checker ?? typeChecker;
   const call = leadingParameterCall(fn, formals, bindings);
   if (call) {
-    return { closure: { schema: 'normalizer.standalone-closure/1', file, entry, ...call } };
+    const phase = call.awaited ? 'await' : 'call';
+    throw new DiagnosticFailure('NORM-OUT-OF-SOURCE',
+      'Panic: not-support; unsupported non-external call without source',
+      {location: file + '#' + entry + ':' + phase, target: call.receiver + '.' + call.member});
   }
   if (fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
     fail('async entry requires a closed completion contract: ' + entry);
@@ -360,24 +358,18 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   let linkedCallBudget = 8_192;
   const checker = officialChecker ?? (linked?.hasOfficial ? linked.checker : undefined);
   const lowerOfficial = checker && standardCalls(checker, fail);
-  // An unavailable call is an execution boundary even when a helper ignores
-  // the value. Record this separately from pure substitution.
+  // Effect classification guards the existing closed initializer subset.
+  // It never evaluates an argument or a function body.
+  const helpers = new Map(), helperBodies = new Map(), helperSources = new Map();
   const acquired = new WeakMap();
   function requiresAcquisition(node) {
     if (node === null || typeof node !== 'object') return false;
     if (acquired.has(node)) return acquired.get(node);
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
+      || node.op === 'invoke' && requiresAcquisition(helperBodies.get(node.function)?.body)
       || Object.values(node).some(requiresAcquisition);
     acquired.set(node, needed);
     return needed;
-  }
-  const usedNames = new Set(params.map(param => param.name));
-  let argumentSerial = 0;
-  function nextArgument() {
-    let name;
-    do { name = '__linked_arg_' + argumentSerial++; } while (usedNames.has(name));
-    usedNames.add(name);
-    return name;
   }
   const lowerCall = (node, lower) => {
     const official = lowerOfficial?.(node, lower);
@@ -451,36 +443,35 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       }
       const formals = namedParameters(declaration.parameters);
       if (formals.error || declaration.parameters.length !== expr.args.length) fail('linked helper has wrong arity: ' + label);
-      const scope = new Map();
       const actuals = expr.args.map(evaluate);
-      const ordered = actuals.some(actual => requiresAcquisition(actual.node));
-      const locals = [];
-      for (const [i, param] of declaration.parameters.entries()) {
-        const expected = parameter(declaredParameter(param.type, bindings));
-        const actual = actuals[i];
-        if (!expected || actual.type !== expected) fail('linked helper argument is outside the declared value domain: ' + label);
-        if (ordered) {
-          const name = nextArgument();
-          locals.push({name, value: actual.node});
-          scope.set(param.name.text, {name, type: actual.type});
-        } else {
-          scope.set(param.name.text, actual);
-        }
-      }
-      const [statement, ...rest] = declaration.body.statements;
-      if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression) {
-        fail('linked helper requires one closed pure return expression: ' + label);
-      }
-      active.add(declaration);
-      const result = expression(lowerExpression(statement.expression, origin.ast, lowerCall), scope);
-      active.delete(declaration);
+      const scope = new Map();
+      const formalBindings = declaration.parameters.map((param, index) => {
+        const type = parameter(declaredParameter(param.type, bindings));
+        if (!type || actuals[index].type !== type) fail('linked helper argument is outside the declared value domain: ' + label);
+        const name = 'arg_' + index;
+        scope.set(param.name.text, {name, type});
+        return {name, type: type === 'text' ? 'text?' : type};
+      });
       const returned = parameter(declaredParameter(declaration.type, bindings));
-      if (!returned || result.type !== returned) fail('linked helper result is outside the declared value domain: ' + label);
-      const returns = returned === 'text' ? 'text?' : returned;
-      for (const local of locals.reverse()) {
-        result.node = internal('source.scoped_value', {...local, returns, body: result.node});
+      if (!returned) fail('linked helper result is outside the declared value domain: ' + label);
+      let key = helpers.get(declaration);
+      if (key === undefined) {
+        const [statement, ...rest] = declaration.body.statements;
+        if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression) {
+          fail('linked helper requires one closed pure return expression: ' + label);
+        }
+        key = 'helper_' + helpers.size;
+        helpers.set(declaration, key);
+        active.add(declaration);
+        const result = expression(lowerExpression(statement.expression, origin.ast, lowerCall), scope);
+        active.delete(declaration);
+        if (result.type !== returned) fail('linked helper result is outside the declared value domain: ' + label);
+        const sourceFile = key + '.ts';
+        helperSources.set(sourceFile, origin.ast.text);
+        helperBodies.set(key, {params: formalBindings, returns: returned === 'text' ? 'text?' : returned,
+          origin: {path: sourceFile, excerpt: declaration.getText(origin.ast)}, body: result.node});
       }
-      return result;
+      return {type: returned, node: internal('invoke', {function: key, args: actuals.map(actual => actual.node)})};
     }
     if (expr.op === 'var') {
       const binding = lexical.get(expr.name);
@@ -499,7 +490,6 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       if (expr.name === 'currentTimeMillis' && expr.args.length === 0) {
         // Link-time expression substitution can duplicate or erase a helper
         // argument. Don't lower observations through that pure path.
-        if (linked) fail('linked clock call requires source-ordered acquisition before helper substitution');
         return {type: 'number', node: internal('source.clock')};
       }
       const args = expr.args.map(evaluate);
@@ -608,9 +598,8 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     ? internal('value.ordered_text_map', {entries: mapEntries(last.expression, names, fail)})
     : expression(lowerExpression(last.expression, sf, lowerCall)).node;
   if (linked) {
-    // Substitution can reuse an expression at many call sites. Count
-    // occurrences, not object identities, before JSON expands the IR.
-    const outstanding = [body];
+    // Bound the number of serialized operations across all function bodies.
+    const outstanding = [body, ...helperBodies.values()];
     let remainingNodes = 65_536;
     while (outstanding.length) {
       const next = outstanding.pop();
@@ -625,73 +614,47 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   const types = Object.fromEntries(Array.from(boundRecords.values(), record => [record.name, {
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
   }]));
-  return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {types});
+  return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {types, helperBodies, helperSources});
 }
 
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
-  const binding = 'Entry.run';
+  const binding = 'run';
   const moduleFile = 'Module.ts';
-  const javaParams = params.map(param => param.record ? 'Object' : carrier(param.domain));
   const wireType = param => param.record ? param.record.wire : valueType(param.domain);
-  const declarations = javaParams.map((type, index) => type + ' ' + params[index].name);
-  const resultTypes = returnDomain === readonlyVector ? {ReadonlyNumbers: 'vector<number>'}
-    : returnDomain === 'unknown' ? {OpenSourceValue: 'ts_unknown_input'}
-    : orderedMap ? {ReadonlyLabels: returns} : {};
-  const returnCarrier = returnDomain === 'void' ? 'void' : Object.keys(resultTypes)[0] ?? carrier(returnDomain);
-  const javaSource = Object.keys(resultTypes).map(name => 'class ' + name + ' {}\n').join('') +
-    'class Entry { static native ' + returnCarrier + ' run(' + declarations.join(', ') + '); }\n';
-  return {carrier: javaSource, binding, moduleFile, project: {
-    schema: 'normalizer.kernel-input/1', source: 'Carrier.java', source_text: javaSource, entries: [binding],
-    result_value_types: resultTypes,
+  return {binding, moduleFile, helperSources: typed.helperSources, project: {
+    schema: 'normalizer.kernel-input/1', entries: [binding],
     ...(typed.ports && {ports: typed.ports}),
     ...(typed.exceptions && {exceptions: typed.exceptions}),
-    parameter_value_types: {run: Object.fromEntries(params.filter(p => p.record || p.domain === readonlyVector || p.domain === 'unknown')
-        .map(p => [p.name, wireType(p)]))},
     entry_contexts: {[binding]: {
       function: file + '#' + entry, returns,
       ...(typed.externalResults && {external_results: typed.externalResults}),
       ...(typed.environment && {environment: typed.environment}),
+      ...(typed.filterStateToObserved && {filter_state_to_observed: true}),
       ...(typed.types && Object.keys(typed.types).length && {types: typed.types}),
       parameters: Object.fromEntries(params.map(param => [param.publicName, {
         position: param.position, type: param.record?.name ?? parameter(param.domain),
       }])),
     }},
-    functions: {run: {
-      java: binding + '(' + javaParams.join(',') + ')',
+    functions: {...Object.fromEntries(typed.helperBodies ?? []), run: {
       params: params.map(param => ({name: param.name, type: wireType(param)})),
-      returns: returns === 'void' ? 'unit' : resultTypes[returnCarrier] ?? valueType(returnDomain), origin: {path: moduleFile, excerpt},
+      returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : valueType(returnDomain), origin: {path: moduleFile, excerpt},
       body,
     }},
   }};
 }
 
-try {
-  const [kernel, rootArg, flag, locator = ''] = process.argv.slice(2);
-  if (flag !== '--entry') fail('expected --entry path.ts#exportedFunction');
+/** Parse, type-check and lower without selecting an execution transport. */
+export function lowerModule(root, locator) {
   const {file, name: entry} = entryLocator(locator, fail);
   if (!file.endsWith('.ts') || file.endsWith('.d.ts')) fail('standalone entry must be an executable .ts source file');
-  const resolveProjectSource = projectSources(rootArg);
+  const resolveProjectSource = projectSources(root);
   const sourceEntry = resolveProjectSource(file);
-  const { declared, name, path } = sourceEntry;
+  const {declared, name, path} = sourceEntry;
   if (!path.endsWith('.ts') || path.endsWith('.d.ts')) fail('standalone .ts entry must resolve to an executable .ts source file');
   const source = readSourceText(path, name);
   const rootReceiver = entry.includes('.');
   const linked = rootReceiver || hasProjectImports(source, declared)
     ? checkedProjectModules(sourceEntry, resolveProjectSource, fail, {rootReceiver}) : undefined;
-  const {carrier, carrierFile = 'Carrier.java', binding, project, closure, moduleFile} = compile(source, name, entry, declared, linked);
-  if (closure) {
-    process.exitCode = invokeKernel(kernel, ['--validate-standalone-closure'], JSON.stringify(closure));
-  } else {
-    const temp = mkdtempSync(join(tmpdir(), 'normalizer-ts-module-'));
-    try {
-      writeFileSync(join(temp, carrierFile), carrier);
-      writeFileSync(join(temp, moduleFile), source);
-      const projectPath = join(temp, 'Project.json');
-      writeFileSync(projectPath, JSON.stringify(project));
-      process.exitCode = invokeKernel(kernel, ['--project', projectPath, binding]);
-    } finally { rmSync(temp, {recursive: true, force: true}); }
-  }
-} catch (error) {
-  reportFailure(error);
-  process.exitCode = 1;
+  const {binding, project, moduleFile, helperSources} = compile(source, name, entry, declared, linked);
+  return {entry: binding, project, origins: [[moduleFile, source], ...(helperSources ?? [])]};
 }

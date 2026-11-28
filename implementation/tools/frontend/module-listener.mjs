@@ -1,7 +1,7 @@
 // Closed lowering for a local listener slot and typed synchronous calls.
 // A registration writes the lexical callback; dispatch evaluates its body.
 import ts from 'typescript';
-import { exactIntegerLiteral, unwrapParens } from './ir.mjs';
+import { exactIntegerLiteral, textWireValue, unwrapParens } from './ir.mjs';
 import { failTypedModule, typedParameterNames } from './typed-module.mjs';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 
@@ -145,7 +145,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     const expr = statementCall(st);
     if (expr && !expr.questionDotToken && !expr.arguments.length) return expr.expression;
   }
-  function lowerExternal(st, condition) {
+  function lowerExternal(st, sink) {
     const raw = callExpression(st);
     const callee = raw && unwrapParens(raw);
     if (!callee || !ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression) || callee.questionDotToken) {
@@ -159,13 +159,13 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         !checker.getSymbolAtLocation(callee.name)?.declarations?.includes(contract.signature))) {
       fail('local name shadows declared listener host');
     }
-    steps.push({op: 'call_sync', port: contract?.port ?? null, target: contract?.port ? contract.endpoint : target,
-      site: 'sync_call_' + serial++, condition});
+    sink.push({op: 'call_sync', port: contract?.port ?? null, target: contract?.port ? contract.endpoint : target,
+      site: 'sync_call_' + serial++, condition: null});
   }
-  function lowerObserved(st, condition) {
+  function lowerObserved(st, sink) {
     const expr = statementExpression(st);
     if (!expr || !ts.isBinaryExpression(expr) || !is(expr.operatorToken, ts.SyntaxKind.EqualsToken)
-        || !ts.isPropertyAccessExpression(expr.left)) return lowerExternal(st, condition);
+        || !ts.isPropertyAccessExpression(expr.left)) return lowerExternal(st, sink);
     let root = expr.left;
     const path = [];
     while (ts.isPropertyAccessExpression(root) && !root.questionDotToken) {
@@ -191,25 +191,42 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     } else if (field === 'bool' && ts.isIdentifier(rhs) && fn.parameters.includes(declarationOf(rhs))) {
       written = {op: 'var', name: rhs.text};
     } else fail('listener state write requires a closed value of the declared field type');
-    if (condition?.op === 'const' && condition.value === false) return;
     environment[root.text] ??= {kind: 'state', source: state.source, fields: Object.create(null)};
     let observed = environment[root.text].fields;
     for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
     observed[path.at(-1)] = field;
-    steps.push({op: 'write_state', target: [root.text, ...path], value: written, condition});
+    sink.push({op: 'write_state', target: [root.text, ...path], value: written, condition: null});
   }
-  const executeCallback = condition => { for (const st of callback) lowerObserved(st, condition); };
-  let saved = false;
+  const invokeClosure = callee => ({op: 'invoke_closure_discard', callee, missing: 'TypeError', returns: 'text?'});
+  const variable = name => ({op: 'var', name});
+  const cells = new Map(slots.map((slot, i) => [slot, `listener_cell_${i}`]));
+  const readCell = slot => ({op: 'read_cell', cell: variable(cells.get(slot))});
+  const callbackTarget = 'listener_callback';
+  const registrarTarget = 'listener_registration';
+  const callbackArg = variable('candidate_callback');
+  const unitReturn = () => ({op: 'return', value: value('unit', null)});
+  const callbackSteps = [];
+  for (const st of callback) lowerObserved(st, callbackSteps);
+  const lowerReturn = node => {
+    node = unwrapParens(node);
+    if (ts.isStringLiteral(node)) return value('text?', textWireValue(node.text));
+    return {op: 'if', cond: variable(unwrapParens(node.condition).text),
+      then: lowerReturn(node.whenTrue), else: lowerReturn(node.whenFalse)};
+  };
+  callbackSteps.push({op: 'return', value: lowerReturn(returns.expression)});
+  for (const slot of slots) steps.push({op: 'let', name: cells.get(slot), value: {op: 'new_cell'}});
+  const registrarSteps = [];
   for (const st of registrar.body.statements) {
     const expr = statementExpression(st);
     if (expr && ts.isBinaryExpression(expr) && is(expr.operatorToken, ts.SyntaxKind.EqualsToken)
         && ts.isIdentifier(expr.left) && ts.isIdentifier(expr.right)
         && declarationOf(expr.right) === parameter) {
       const left = declarationOf(expr.left);
-      if (pending && left === pending) saved = true;
-      else if (left !== parameter && !slots.includes(left)) fail('listener registration must write a known local slot');
+      if (slots.includes(left)) {
+        registrarSteps.push({op: 'store_cell', cell: variable(cells.get(left)), value: callbackArg});
+      } else if (left !== parameter) fail('listener registration must write a known local slot');
     } else if (callExpression(st) && declarationOf(callExpression(st)) === parameter) {
-      executeCallback(null);
+      registrarSteps.push(invokeClosure(callbackArg));
     } else if (ts.isIfStatement(st) && !st.elseStatement && ts.isBinaryExpression(st.expression)
         && is(st.expression.operatorToken, ts.SyntaxKind.EqualsEqualsEqualsToken)
         && ts.isIdentifier(st.expression.left) && ts.isIdentifier(st.expression.right)) {
@@ -217,13 +234,28 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       if (!((a === parameter && b === pending) || (b === parameter && a === pending))) {
         fail('listener registration requires a proven local callback equality');
       }
-      // Before the assignment this closed slot is undefined. Afterwards
-      // it holds this very callback object, not only an equal return value.
-      if (saved) for (const branch of blockStatements(st.thenStatement)) lowerObserved(branch, null);
+      const yes = [];
+      for (const branch of blockStatements(st.thenStatement)) lowerObserved(branch, yes);
+      registrarSteps.push({op: 'branch', condition: {op: 'same_closure', left: readCell(pending), right: callbackArg},
+        yes, no: []});
     } else {
-      lowerObserved(st, null);
+      lowerObserved(st, registrarSteps);
     }
   }
+  registrarSteps.push(unitReturn());
+  const captureArgs = params.map(variable);
+  const helpers = new Map([
+    [callbackTarget, {params: params.map(name => ({name, type: 'bool'})), returns: 'text?',
+      origin: {path: 'Module.ts', excerpt: arrow.getText(sf)},
+      body: {op: 'action', returns: 'text?', steps: callbackSteps}}],
+    [registrarTarget, {params: [{name: callbackArg.name, type: 'ref?'}, ...Array.from(cells.values(), name => ({name, type: 'ref?'}))],
+      returns: 'unit', origin: {path: 'Module.ts', excerpt: registrar.getText(sf)},
+      body: {op: 'action', returns: 'unit', steps: registrarSteps}}],
+  ]);
+  steps.push({op: 'invoke_discard', call: {op: 'invoke', function: registrarTarget, args: [
+    {op: 'allocate_closure', function: callbackTarget, captures: captureArgs},
+    ...Array.from(cells.values(), variable),
+  ]}});
   function numericTruth(node) {
     node = unwrapParens(node);
     if (ts.isPrefixUnaryExpression(node)
@@ -247,44 +279,43 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         : ts.isConditionalExpression(right) && ts.isStringLiteral(left) ? right : null;
       if (sel && ts.isStringLiteral(sel.whenTrue) && ts.isStringLiteral(sel.whenFalse)) {
         const compare = sel === left ? right.text : left.text;
-        const neq = node.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken;
-        const yes = (sel.whenTrue.text === compare) !== neq;
-        const no = (sel.whenFalse.text === compare) !== neq;
-        const guard = gate(sel.condition);
-        if (yes === no) return value('bool', yes);
-        return yes ? guard : invert(guard);
+        const test = {op: 'value.text_equal',
+          left: {op: 'if', cond: gate(sel.condition),
+            then: value('text?', textWireValue(sel.whenTrue.text)),
+            else: value('text?', textWireValue(sel.whenFalse.text))},
+          right: value('text?', textWireValue(compare))};
+        return node.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
+          ? {op: 'not', value: test} : test;
       }
     }
     if (is(node, ts.SyntaxKind.TrueKeyword) || is(node, ts.SyntaxKind.FalseKeyword)) return value('bool', is(node, ts.SyntaxKind.TrueKeyword));
     if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
       const operand = gate(node.operand);
-      return operand.op === 'const' ? value('bool', !operand.value) : {op: 'not', value: operand};
+      return {op: 'not', value: operand};
     }
     return value('bool', numericTruth(node));
   }
-  function dispatch(st, condition) {
+  function dispatch(st, sink) {
     const raw = callExpression(st);
     let expr = raw && unwrapParens(raw);
     if (expr && ts.isNonNullExpression(expr)) expr = unwrapParens(expr.expression);
     if (pending && named(expr, pending.name.text) && declarationOf(expr) === pending) {
-      if (saved) executeCallback(condition);
-      else steps.push({op: 'throw_uninitialized_callback', condition});
+      sink.push(invokeClosure(readCell(pending)));
     } else {
-      lowerObserved(st, condition);
+      lowerObserved(st, sink);
     }
   }
-  const invert = cond => cond.op === 'const' ? value('bool', !cond.value) : {op: 'not', value: cond};
   for (const st of dispatches) {
     if (!ts.isIfStatement(st)) fail('listener dispatch requires an observed guarded branch');
     const condition = gate(st.expression);
-    for (const branch of blockStatements(st.thenStatement)) dispatch(branch, condition);
-    if (st.elseStatement) {
-      for (const branch of blockStatements(st.elseStatement)) dispatch(branch, invert(condition));
-    }
+    const yes = [], no = [];
+    for (const branch of blockStatements(st.thenStatement)) dispatch(branch, yes);
+    if (st.elseStatement) for (const branch of blockStatements(st.elseStatement)) dispatch(branch, no);
+    steps.push({op: 'branch', condition, yes, no});
   }
-  steps.push({op: 'return', value: value('unit', null)});
-  return {params, excerpt: fn.getText(sf), ports, externalResults,
-    ...(Object.keys(environment).length && {environment}),
-    exceptions: steps.some(step => step.op === 'throw_uninitialized_callback') ? {TypeError: 'unit'} : {},
-    result: {op: 'settled', returns: 'unit', steps}};
+  steps.push(unitReturn());
+  return {params, excerpt: fn.getText(sf), ports, externalResults, helperBodies: helpers,
+    ...(Object.keys(environment).length && {environment, filterStateToObserved: true}),
+    exceptions: {TypeError: 'unit'},
+    result: {op: 'action', returns: 'unit', steps}};
 }

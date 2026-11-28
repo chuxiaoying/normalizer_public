@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       x: {position: 0, type: number}
-  R: x + x + x + x
+  R: x * 4

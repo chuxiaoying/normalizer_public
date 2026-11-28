@@ -52,7 +52,9 @@ function literalShape(node, type, checker) {
   if (kind === ts.SyntaxKind.NumericLiteral && type.flags & ts.TypeFlags.Number) return 'number';
   if ((kind === ts.SyntaxKind.TrueKeyword || kind === ts.SyntaxKind.FalseKeyword)
       && type.flags & ts.TypeFlags.Boolean) return 'bool';
-  if (kind === ts.SyntaxKind.StringLiteral && type.flags & ts.TypeFlags.String) return 'text';
+  if (kind === ts.SyntaxKind.StringLiteral
+      && (type.flags & ts.TypeFlags.StringLike
+        || type.isUnion() && type.types.every(member => member.flags & ts.TypeFlags.StringLike))) return 'text';
   if ((kind === ts.SyntaxKind.StringLiteral || kind === ts.SyntaxKind.NullKeyword)
       && type.isUnion() && type.types.length === 2
       && type.types.some(member => member.flags & ts.TypeFlags.Null)

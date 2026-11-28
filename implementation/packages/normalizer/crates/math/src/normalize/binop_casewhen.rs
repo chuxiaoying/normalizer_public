@@ -53,10 +53,58 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         return expr.clone();
     }
 
+    if matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
+        if let Some(candidate) = reduce_text_comparison(expr, *op, left, right, ctx) {
+            return candidate;
+        }
+    }
+
     if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) || op.comparison().is_some() {
         return reduce_integer_case(expr, *op, left, right, ctx).unwrap_or_else(|| expr.clone());
     }
     expr.clone()
+}
+
+/// Compare a fully acquired, total selection of text literals with one text
+/// constant. Only the Boolean partition remains; no effect is re-evaluated.
+fn reduce_text_comparison(
+    original: &Expr,
+    op: BinOpKind,
+    left: &Expr,
+    right: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<Expr> {
+    let (choice, fixed) = if left.as_case_when().is_some() {
+        (left, right)
+    } else {
+        (right, left)
+    };
+    let (arms, fallback) = choice.as_total_case_when()?;
+    if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g)) {
+        return None;
+    }
+    let fixed = fixed.as_lit()?.text_units()?;
+    let compared = |value: &Expr| {
+        let equal = value.as_lit()?.text_units()? == fixed;
+        Some(if op == BinOpKind::Eq { equal } else { !equal })
+    };
+    let fallback = compared(fallback)?;
+    let branches = arms
+        .iter()
+        .map(|(guard, value)| Some((guard.clone(), b::lit_bool(compared(value)?))))
+        .collect::<Option<Vec<_>>>()?;
+    if !super::consume_candidate_budget(choice.size(), choice.size()) {
+        return None;
+    }
+    let candidate = match branches.as_slice() {
+        [(_, result)] if result.as_bool() == Some(fallback) => b::lit_bool(fallback),
+        [(guard, _)] if fallback => b::not(guard.clone()),
+        [(guard, _)] => guard.clone(),
+        _ => b::case_when(branches, b::lit_bool(fallback)),
+    };
+    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 /// A rejected candidate never escapes this local phase. Its guards and first-match

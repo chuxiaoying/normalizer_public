@@ -1,0 +1,198 @@
+//! Language-neutral contracts for executable IR, not rendered PERS.
+use std::collections::BTreeMap;
+
+/// An admitted invocation's positional signature. A front end supplies the
+/// evaluated type contract; source-language type syntax does not cross here.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Signature<T> {
+    pub parameters: Vec<Parameter<T>>,
+    pub returns: T,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Parameter<T> {
+    pub name: String,
+    pub ty: T,
+}
+
+impl<T> Signature<T> {
+    pub fn parameter_names(&self) -> impl Iterator<Item = &str> {
+        self.parameters
+            .iter()
+            .map(|parameter| parameter.name.as_str())
+    }
+}
+
+/// A checked function body and the source location used for diagnostics.
+/// The stored body is executable data, never a source-language declaration.
+#[derive(Debug)]
+pub struct Function<T, Body> {
+    pub signature: Signature<T>,
+    pub source_path: String,
+    pub body: Body,
+}
+
+/// The linked, typed functions needed by an admitted invocation.
+#[derive(Debug)]
+pub struct Program<T, Body> {
+    pub functions: std::collections::BTreeMap<String, Function<T, Body>>,
+}
+
+type Result<T> = std::result::Result<T, String>;
+
+fn fail(reason: impl Into<String>) -> String {
+    reason.into()
+}
+fn need(valid: bool, reason: &str) -> Result<()> {
+    if valid {
+        Ok(())
+    } else {
+        Err(reason.to_owned())
+    }
+}
+fn identifier(name: &str) -> bool {
+    !name.is_empty()
+        && name.bytes().enumerate().all(|(i, byte)| {
+            byte == b'_' || byte.is_ascii_alphabetic() || (i > 0 && byte.is_ascii_digit())
+        })
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ValueType {
+    Unit,
+    Task(Box<ValueType>),
+    Bool,
+    Integer,
+    Decimal,
+    CalendarDate,
+    Ref,
+    UnknownInput,
+    Text,
+    Seq(Box<ValueType>),
+    Record(BTreeMap<String, ValueType>),
+    Vector(Box<ValueType>),
+    OrderedTextMap,
+    LocalTextMap,
+    LocalRelation,
+}
+impl ValueType {
+    pub fn parse_wire(s: &str) -> Result<Self> {
+        need(
+            s.chars().filter(|c| *c == '<').count() <= 4096,
+            "structural type exceeds 4096 composite constructors",
+        )?;
+        if let Some(ty) = structural_type(s)? {
+            return Ok(ty);
+        }
+        Ok(match s {
+            "unit" => Self::Unit,
+            "bool" => Self::Bool,
+            "number" => Self::Integer,
+            "decimal" => Self::Decimal,
+            "date" => Self::CalendarDate,
+            "seq<ref?>" => Self::Seq(Box::new(Self::Ref)),
+            "seq<number>" => Self::Seq(Box::new(Self::Integer)),
+            "seq<seq<number>>" => Self::Seq(Box::new(Self::Seq(Box::new(Self::Integer)))),
+            "ref?" => Self::Ref,
+            "unknown" | "ts_unknown_input" => Self::UnknownInput,
+            "text?" => Self::Text,
+            "map<text,text>" => Self::OrderedTextMap,
+            _ => return Err(fail(format!("unsupported type {s}"))),
+        })
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum ValueBoundary {
+    ImmutablePort,
+    State,
+}
+
+impl ValueType {
+    fn value_allowed(&self, boundary: ValueBoundary) -> bool {
+        let state = boundary == ValueBoundary::State;
+        match self {
+            Self::Bool | Self::Integer | Self::Text => true,
+            Self::OrderedTextMap | Self::Ref => state,
+            Self::Vector(t) => t.value_allowed(boundary),
+            Self::Record(fields) => fields.values().all(|field| field.value_allowed(boundary)),
+            Self::Unit
+            | Self::Task(_)
+            | Self::UnknownInput
+            | Self::Decimal
+            | Self::CalendarDate
+            | Self::LocalTextMap
+            | Self::LocalRelation
+            | Self::Seq(_) => false,
+        }
+    }
+
+    pub fn state_value(&self) -> bool {
+        self.value_allowed(ValueBoundary::State)
+    }
+
+    // External immutable values carry no identity, callbacks, or heap mutation.
+    // They are typed response data, not guessed library implementations.
+    pub fn port_value(&self) -> bool {
+        self.value_allowed(ValueBoundary::ImmutablePort)
+    }
+}
+
+pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
+    identifier(name) && typ.state_value()
+}
+
+// Structural types are declarations, never external classes or executable code.
+fn structural_type(s: &str) -> Result<Option<ValueType>> {
+    if let Some(t) = s.strip_prefix("vector<").and_then(|s| s.strip_suffix('>')) {
+        let t = ValueType::parse_wire(t)?;
+        need(t.state_value(), "vector element must be a state value")?;
+        return Ok(Some(ValueType::Vector(Box::new(t))));
+    }
+    if let Some(t) = s.strip_prefix("record<").and_then(|s| s.strip_suffix('>')) {
+        let mut fields = BTreeMap::new();
+        let mut start = 0;
+        let mut depth = 0usize;
+        let mut declarations = Vec::new();
+        for (index, c) in t.char_indices() {
+            match c {
+                '<' => depth += 1,
+                '>' => {
+                    depth = depth
+                        .checked_sub(1)
+                        .ok_or_else(|| fail("unbalanced record field type"))?;
+                }
+                ',' if depth == 0 => {
+                    declarations.push(&t[start..index]);
+                    start = index + 1;
+                }
+                _ => {}
+            }
+        }
+        need(depth == 0, "unbalanced record field type")?;
+        if !t.is_empty() {
+            declarations.push(&t[start..]);
+        }
+        for p in declarations {
+            let (name, typ) = p
+                .split_once(':')
+                .ok_or_else(|| fail("record field needs name:type"))?;
+            let typ = ValueType::parse_wire(typ)?;
+            need(
+                valid_record_field(name, &typ) && fields.insert(name.into(), typ).is_none(),
+                "invalid/duplicate record field",
+            )?;
+        }
+        return Ok(Some(ValueType::Record(fields)));
+    }
+    Ok(None)
+}
+
+/// A resolved nonlocal control transfer within an executable region.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RegionExit {
+    Switch,
+    SinglePassLoop,
+    LoopBreak,
+    LoopNext,
+}

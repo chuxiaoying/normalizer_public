@@ -1,0 +1,72 @@
+//! Filesystem transport for the private typed carrier; no source interpretation.
+use normalizer_engine::kernel_input::{fail, need, Loaded, Project};
+use std::{
+    io::Read,
+    path::{Path, PathBuf},
+};
+type Result<T> = std::result::Result<T, String>;
+
+fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
+    need(
+        !Path::new(relative).is_absolute(),
+        "source must be relative",
+    )?;
+    let p = root
+        .join(relative)
+        .canonicalize()
+        .map_err(|e| fail(e.to_string()))?;
+    need(p.starts_with(root), "source escapes project")?;
+    Ok(p)
+}
+// A project carries complete source-defined semantics, including unused
+// declarations. The entry closure remains lazy; input size is a resource guard.
+const MAX_PROJECT_FILE_BYTES: u64 = 32 * 1024 * 1024;
+fn read(path: &Path) -> Result<String> {
+    let file = std::fs::File::open(path).map_err(|e| fail(e.to_string()))?;
+    let metadata = file.metadata().map_err(|e| fail(e.to_string()))?;
+    need(metadata.is_file(), "project input must be a regular file")?;
+    need(
+        metadata.len() <= MAX_PROJECT_FILE_BYTES,
+        "file exceeds 32 MiB",
+    )?;
+    // Check the actual snapshot too; the observed length can change while
+    // reading. Never pass a truncated prefix off as the complete source.
+    let mut bytes = Vec::new();
+    file.take(MAX_PROJECT_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|e| fail(e.to_string()))?;
+    need(
+        bytes.len() as u64 <= MAX_PROJECT_FILE_BYTES,
+        "file exceeds 32 MiB",
+    )?;
+    String::from_utf8(bytes).map_err(|e| fail(e.to_string()))
+}
+pub(super) fn read_project(path: &Path) -> Result<Loaded> {
+    let path = path.canonicalize().map_err(|e| fail(e.to_string()))?;
+    let root = path.parent().ok_or_else(|| fail("missing project root"))?;
+    let project: Project =
+        serde_json::from_str(&read(&path)?).map_err(|error| fail(error.to_string()))?;
+    // Function and port excerpts frequently reference the same source.
+    // Validate them against one adjacent snapshot without retaining all
+    // source files or bypassing path admission for each origin.
+    let mut origin_path = None;
+    let mut original = String::new();
+    for origin in project
+        .functions
+        .values()
+        .map(|f| &f.origin)
+        .chain(project.ports.values().map(|p| &p.origin))
+    {
+        let path = local_path(root, &origin.path)?;
+        if origin_path.as_ref() != Some(&path) {
+            drop(std::mem::take(&mut original));
+            original = read(&path)?;
+            origin_path = Some(path);
+        }
+        need(
+            !origin.excerpt.trim().is_empty() && original.contains(&origin.excerpt),
+            "origin excerpt missing or changed",
+        )?;
+    }
+    Loaded::from_carrier(project)
+}

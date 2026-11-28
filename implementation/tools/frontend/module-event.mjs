@@ -2,10 +2,10 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, unwrapParens } from './ir.mjs';
+import { definedModuleExport, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './ir.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
-import { isOfficialNamespaceImport } from './standard-library.mjs';
+import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
 
 function fail(message) {
   throw new Error(`SCENARIO_MODULE_INPUT: ${message}`);
@@ -63,6 +63,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     allowOfficial: sf.statements.some(isOfficialNamespaceImport),
   });
   const symbol = node => checker.getSymbolAtLocation(node)?.valueDeclaration;
+  function formalDomain(declaration, ordinary) {
+    const declared = checker.getTypeAtLocation(declaration.type);
+    const alternatives = declared.isUnion() ? declared.types : [declared];
+    for (const [flag, domain] of [[ts.TypeFlags.StringLike, 'text'],
+      [ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.NumberLike, 'number']]) {
+      if (alternatives.every(type => (type.flags & flag) !== 0)) return domain;
+    }
+    return ordinary;
+  }
+  const lowerOfficial = standardCalls(checker, fail);
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
   const typedIRReads = new Set();
   const inputs = new Map(), ports = new Map(), stateDeclarations = new Map();
@@ -129,7 +139,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       states[root] = {kind: 'state', ...stateBinding(declaration, root, modulePath, checker)};
       continue;
     }
-    if (synchronous) fail('synchronous state event does not admit a port without a closed synchronous contract');
     if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword) || !declaration.type ||
         !ts.isTypeReferenceNode(declaration.type) || declaration.type.typeArguments?.length || declaration.initializer) {
       fail('@N external requires a declared receiver with a closed interface');
@@ -149,7 +158,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       ports.set(path, {
         id: 'port_' + ports.size, endpoint: modulePath + '#' + path, declaration, method, excerpt: method.getText(sf),
         params: closedFormals(method.parameters, 'external port').map(({name, type}) => ({name, type})),
-        returns: hostType(promiseValue(method.type)), throws: rejectionNames(method, checker, sf),
+        returns: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'void' : hostType(promiseValue(method.type)),
+        effect: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'sync' : 'async-barrier',
+        throws: rejectionNames(method, checker, sf),
       });
     }
   }
@@ -167,12 +178,25 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (!slot || declaration !== slot.declaration) fail('unbound local ' + n.text);
       if (slot.recordFields) fail('local record reference cannot escape its synchronous scope: ' + n.text);
       if (slot.assignedByDirective) typedIRReads.add(n.getStart(sf));
-      return variable(n.text);
+      return variable(slot.transport ?? n.text);
+    }
+    if (synchronous && ts.isCallExpression(n)) {
+      const official = lowerOfficial(n, arg => lowerValue(arg, scope));
+      if (official?.name === 'currentTimeMillis' && !official.args.length) return {op: 'source.clock'};
+      const resolved = localHelperCall(n, scope, false);
+      if (resolved) return resolved;
     }
     const number = exactIntegerLiteral(n, sf);
     if (number !== undefined) return { op: 'const', type: 'number', value: number };
     if (n.kind === ts.SyntaxKind.FalseKeyword || n.kind === ts.SyntaxKind.TrueKeyword)
       return { op: 'const', type: 'bool', value: n.kind === ts.SyntaxKind.TrueKeyword };
+    if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
+      return {op: 'const', type: 'text?', value: textWireValue(n.text)};
+    }
+    if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken
+        && checker.getTypeAtLocation(n.operand).flags & ts.TypeFlags.BooleanLike) {
+      return {op: 'not', value: lowerValue(n.operand, scope)};
+    }
     if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken) {
       fail('optional access needs a checked nullish branch before field observation');
     }
@@ -205,6 +229,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       return { op: 'if', cond, then, else: otherwise };
     }
     if (ts.isBinaryExpression(n)) {
+      const operator = n.operatorToken.kind;
+      const compare = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(operator);
+      if (compare && [n.left, n.right].every(child => checker.getTypeAtLocation(child).flags & ts.TypeFlags.StringLike)) {
+        const equal = {op: 'value.text_equal', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+        return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
+      }
+      if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(operator)
+          && [n.left, n.right].every(child => checker.getTypeAtLocation(child).flags & ts.TypeFlags.BooleanLike)) {
+        return {op: operator === ts.SyntaxKind.AmpersandAmpersandToken ? 'and' : 'or',
+          left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+      }
       const op = new Map([
         [ts.SyntaxKind.GreaterThanToken, 'gt'],
         [ts.SyntaxKind.EqualsEqualsEqualsToken, 'eq'],
@@ -212,16 +247,62 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       ]).get(n.operatorToken.kind);
       if (op) return { op, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope) };
     }
+    fail('unlowered event value: ' + ts.SyntaxKind[n.kind]);
   }
   const directives = localDirectives(sf, fn.body);
-  function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set()) {
+  const active = new Set([fn]);
+  const helperKeys = new Map(), helpers = new Map();
+  const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
+  function externalCall(call) {
+    if (!ts.isCallExpression(call) || call.questionDotToken || call.typeArguments?.length
+        || call.arguments.some(ts.isSpreadElement)) return;
+    const callee = unwrapParens(call.expression);
+    if (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken || !ts.isIdentifier(callee.expression)) return;
+    const port = ports.get(callee.expression.text + '.' + callee.name.text);
+    if (port && symbol(callee.expression) === port.declaration
+        && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
+  }
+  function localHelperCall(call, scope, discard) {
+    if (call.questionDotToken || call.typeArguments?.length || call.arguments.some(ts.isSpreadElement)) return;
+    const target = unwrapParens(call.expression);
+    const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
+    if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
+        || helper.typeParameters?.length || helper.asteriskToken || !helper.type
+        || helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
+    if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
+    const returns = formalDomain(helper, hostType(helper.type));
+    if ((returns === 'void') !== discard || !['number', 'bool', 'text', 'void'].includes(returns)) return;
+    const params = closedFormals(helper.parameters, 'local helper');
+    if (params.length !== call.arguments.length) fail('local helper argument count does not match');
+    const args = call.arguments.map(argument => lowerValue(argument, scope));
+    let key = helperKeys.get(helper);
+    if (!key) {
+      localDirectives(sf, helper.body).requireConsumed();
+      key = 'event_helper_' + helperKeys.size;
+      helperKeys.set(helper, key);
+      const frame = new Map();
+      const formals = params.map(param => {
+        const name = local();
+        frame.set(param.name, {declaration: param.declaration, transport: name});
+        return {name, type: formalDomain(param.declaration, param.type)};
+      });
+      active.add(helper);
+      const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements, returns);
+      active.delete(helper);
+      if (returns === 'void') body.push(voidReturn());
+      helpers.set(key, {formals, returns, steps: body, excerpt: helper.getText(sf)});
+    }
+    return {op: 'invoke', function: key, args};
+  }
+  function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
+      statements = block.statements, returns = 'void') {
     const scope = new Map(enclosing);
     const steps = [];
     const locals = new Map();
     let before = block.getFirstToken(sf).end;
     let uninitialized;
-    for (let index = 0; index <= block.statements.length; index++) {
-      const st = block.statements[index];
+    for (let index = 0; index <= statements.length; index++) {
+      const st = statements[index];
       const end = st ? st.getStart(sf) : block.end - 1;
       for (const {text, line} of directives.after(before, end)) {
         const binding = /^([A-Za-z_$][\w$]*)\s*(\+=|=(?!=))/.exec(text);
@@ -273,7 +354,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               callee.questionDotToken || call.questionDotToken) fail('await requires a direct closed external call');
           const external = callee.expression.text + '.' + callee.name.text;
           const port = ports.get(external);
-          if (!port || symbol(callee.expression) !== port.declaration ||
+          if (!port || port.effect !== 'async-barrier' || symbol(callee.expression) !== port.declaration ||
               !checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) {
             fail('awaited call has no bound @N external receiver: ' + external);
           }
@@ -333,6 +414,72 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push({ op: 'write_state', target, value });
         continue;
       }
+      if (synchronous && ts.isReturnStatement(st)) {
+        if (returns === 'void' ? Boolean(st.expression) : !st.expression)
+          fail('return does not match the checked helper signature');
+        steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
+        continue;
+      }
+      const throwsLiteral = statement => ts.isThrowStatement(statement) && ts.isStringLiteral(unwrapParens(statement.expression));
+      const literalThrow = statement => ({op: 'throw_value', value: lowerValue(statement.expression, scope)});
+      if (synchronous && throwsLiteral(st)) {
+        steps.push(literalThrow(st));
+        continue;
+      }
+      if (synchronous && ts.isIfStatement(st) && !st.elseStatement && throwsLiteral(st.thenStatement)
+          && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
+        steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [literalThrow(st.thenStatement)], no: []});
+        continue;
+      }
+      if (synchronous && ts.isIfStatement(st) && !st.elseStatement
+          && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression
+          && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
+        const condition = {op: 'not', value: lowerValue(st.expression, scope)};
+        // The opposite arm reaches the end of this void function. Keep the
+        // following statements in the admitted branch without moving effects.
+        const suffix = sequence(block, caught, caughtTypes, scope, outstanding, statements.slice(index + 1), returns);
+        steps.push({op: 'guarded', condition, body: suffix});
+        break;
+      }
+      if (synchronous && ts.isExpressionStatement(st)) {
+        const expr = unwrapParens(st.expression);
+        const detached = ts.isVoidExpression(expr);
+        const call = detached ? unwrapParens(expr.expression) : expr;
+        if (ts.isCallExpression(call) && !call.questionDotToken && !call.typeArguments?.length
+            && !call.arguments.some(ts.isSpreadElement)) {
+          const port = externalCall(call);
+          if (port && !detached && port.effect === 'sync' && !port.params.length && !port.throws.length) {
+            steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf), condition: null});
+            continue;
+          }
+          const target = unwrapParens(call.expression);
+          const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
+          if (helper && ts.isFunctionDeclaration(helper) && helper.getSourceFile() === sf && helper.body
+              && !helper.typeParameters?.length && !helper.asteriskToken && !active.has(helper)) {
+            const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
+            const params = closedFormals(helper.parameters, 'local helper');
+            if (params.length !== call.arguments.length) fail('local helper argument count does not match');
+            if (asynchronous && detached && helper.body.statements.length === 1 && !params.length) {
+              const first = helper.body.statements[0];
+              const awaited = ts.isExpressionStatement(first) && ts.isAwaitExpression(first.expression)
+                ? unwrapParens(first.expression.expression) : undefined;
+              const target = awaited && externalCall(awaited);
+              if (target?.effect === 'async-barrier' && target.returns === 'void' && !target.throws.length) {
+                promiseValue(helper.type, ts.SyntaxKind.VoidKeyword);
+                steps.push({op: 'start_detached', port: target.id, site: 'detached_' + st.getStart(sf),
+                  args: awaited.arguments.map(arg => lowerValue(arg, new Map()))});
+                continue;
+              }
+            }
+            if (!asynchronous && !detached && helper.type?.kind === ts.SyntaxKind.VoidKeyword) {
+              const lowered = localHelperCall(call, scope, true);
+              if (!lowered) fail('local void helper has no closed executable signature');
+              steps.push({op: 'invoke_discard', call: lowered});
+              continue;
+            }
+          }
+        }
+      }
       if (!synchronous && ts.isTryStatement(st) && st.catchClause && !st.finallyBlock) {
         const raised = new Set();
         const body = sequence(st.tryBlock, caught, caughtTypes, scope, raised);
@@ -370,7 +517,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // actual lexical scope may bypass this one TS diagnostic. All other
   // failures, including those on unreachable source branches, still reject.
   assertTypeScript(sf, checker, errors.filter(d => d.code !== 2454 || d.file !== sf || !typedIRReads.has(d.start)), fail);
-  steps.push({ op: 'return', value: { op: 'const', type: 'unit', value: null } });
+  steps.push(voidReturn());
   let environment = states;
   if (synchronous) {
     environment = Object.create(null);
@@ -394,12 +541,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       for (const item of Object.values(node)) retainAccesses(item);
     };
     retainAccesses(steps);
+    for (const helper of helpers.values()) retainAccesses(helper.steps);
   }
   return {
     function: modulePath + '#' + entryName,
     types,
     environment,
     parameters,
+    helpers,
+    synchronous,
     ports: [...ports.values()].map(({declaration: _d, method: _m, ...port}) => port),
     steps,
   };

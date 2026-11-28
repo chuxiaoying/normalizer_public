@@ -6,3 +6,6 @@ description = "Typed local IR supplied by preprocessing and consumed by the norm
 
 [dependencies]
 num-bigint = "0.4"
+math = { path = "../math" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

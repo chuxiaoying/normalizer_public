@@ -1,0 +1,34 @@
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Click.ts#onClick, returns: void }
+  P:
+    parameters:
+      fail: { position: 0, type: bool }
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: { count: number }
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 2
+      when: NOT (fail)
+  R: void
+  S:
+  - write:
+      target: counter.count
+      value: '1'
+  - write:
+      target: counter.count
+      value: '2'
+      when: NOT (fail)
+  - write:
+      target: counter.count
+      value: '4'
+      when: NOT (fail)
+  throws:
+  - when: fail
+    payload: '"stopped"'

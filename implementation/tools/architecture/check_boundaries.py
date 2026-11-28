@@ -1,0 +1,102 @@
+#!/usr/bin/env python3
+"""Fail on reversed dependencies across the CLI, frontends, shared IR or executor."""
+
+from collections import deque
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[3]
+MANIFEST = ROOT / "implementation/packages/normalizer/Cargo.toml"
+ROLES = {
+    "pipeline": "cli",
+    "java-frontend": "frontend",
+    "normalizer-engine": "engine",
+    "simulator-parser": "parser",
+    "normalizer-ir": "ir",
+    "math": "algebra",
+}
+ALLOWED = {
+    "cli": {"frontend", "engine", "ir", "algebra", "parser"},
+    "frontend": {"parser", "ir", "algebra"},
+    "parser": {"ir", "algebra"},
+    "engine": {"ir", "algebra"},
+    "ir": {"algebra"},
+    "algebra": set(),
+}
+IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]""")
+
+
+def cargo_violations(packages):
+    names = {package["name"] for package in packages}
+    for name in sorted(names ^ ROLES.keys()):
+        yield f"missing or unclassified workspace package: {name}"
+    graph = {
+        package["name"]: {dep["name"] for dep in package["dependencies"]} & names
+        for package in packages
+    }
+    if "simulator-parser" in graph.get("pipeline", set()):
+        yield "CLI must go through java-frontend instead of depending directly on simulator-parser"
+    for start in sorted(names & ROLES.keys()):
+        pending = deque([(start,)])
+        seen = {start}
+        while pending:
+            chain = pending.popleft()
+            for child in sorted(graph[chain[-1]]):
+                if child not in ROLES:
+                    continue
+                full_path = (*chain, child)
+                if ROLES[child] not in ALLOWED[ROLES[start]]:
+                    yield "forbidden workspace dependency: " + " -> ".join(full_path)
+                if child not in seen:
+                    seen.add(child)
+                    pending.append(full_path)
+
+
+def typescript_violations(tools):
+    frontend = (tools / "frontend").resolve()
+    scenarios = (tools / "scenarios").resolve()
+    diagnostics = (tools / "diagnostics").resolve()
+    for directory in (frontend, scenarios):
+        for file in sorted(directory.rglob("*.mjs")):
+            if "node_modules" in file.relative_to(directory).parts:
+                continue
+            for source in IMPORT.findall(file.read_text(encoding="utf-8")):
+                if source.startswith("."):
+                    target = (file.parent / source).resolve()
+                    if not any(target.is_relative_to(p) for p in (frontend, scenarios, diagnostics)):
+                        yield f"frontend cannot depend on CLI or engine transport: {file.name} -> {source}"
+                elif source in {"child_process", "node:child_process", "vm", "node:vm"}:
+                    yield f"frontend cannot execute source or launch the engine: {file.name} -> {source}"
+
+
+def self_test():
+    graph = [{"name": name, "dependencies": []} for name in ROLES]
+    assert not list(cargo_violations(graph))
+    engine = next(item for item in graph if item["name"] == "normalizer-engine")
+    algebra = next(item for item in graph if item["name"] == "math")
+    engine["dependencies"] = [{"name": "math"}]
+    algebra["dependencies"] = [{"name": "simulator-parser"}]
+    assert any("normalizer-engine -> math -> simulator-parser" in e for e in cargo_violations(graph))
+
+
+def main():
+    self_test()
+    data = json.loads(subprocess.check_output([
+        "cargo", "metadata", "--locked", "--format-version", "1", "--no-deps",
+        "--manifest-path", str(MANIFEST),
+    ]))
+    problems = list(cargo_violations(data["packages"]))
+    problems.extend(typescript_violations(ROOT / "implementation/tools"))
+    for message in problems:
+        print(message, file=sys.stderr)
+    if problems:
+        return 1
+    print("Checked CLI, frontend, shared IR and engine dependency directions")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

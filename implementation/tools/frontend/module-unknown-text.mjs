@@ -105,5 +105,26 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     }
   };
   const flow = sequence([...fn.body.statements], 0);
-  if (flow?.kind === 'if') return {params, flow, exceptions};
+  if (flow?.kind === 'if') {
+    const variable = name => ({op: 'var', name});
+    const constant = value => ({op: 'const', type: 'text?', value});
+    const text = (node, narrowed) => {
+      if (node.kind === 'binding') return narrowed.get(node.name) ?? variable(node.name);
+      if (node.kind === 'literal') return constant(node.value);
+      return {op: 'value.text_concat', left: text(node.left, narrowed), right: text(node.right, narrowed)};
+    };
+    const statements = (node, narrowed) => {
+      if (node.kind === 'return') return [{op: 'return', value: text(node.value, narrowed)}];
+      if (node.kind === 'throw') return [{op: 'throw', class: node.type, payload: constant(node.message)}];
+      const input = variable(node.condition.name);
+      const native = node.condition.kind === 'type';
+      const test = native ? {op: 'wide_text_test', value: input}
+        : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
+      const taken = new Map(narrowed);
+      taken.set(node.condition.name, native ? {op: 'wide_text_projection', value: input}
+        : constant(node.condition.literal));
+      return [{op: 'branch', condition: test, yes: statements(node.then, taken), no: statements(node.otherwise, narrowed)}];
+    };
+    return {params, steps: statements(flow, new Map()), exceptions};
+  }
 }
