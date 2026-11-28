@@ -444,3 +444,32 @@ fn nonliteral_post_condition_and_slot_update_are_not_executed_at_handoff() {
         }}] if name == "count"
     ));
 }
+
+#[test]
+fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
+    let lowered = lower(
+        "class Entry {
+            static int run() {
+                int remaining = 0;
+                while (remaining > 0) { remaining = remaining - 1; }
+                return remaining;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the source loop must stay executable");
+    };
+    let [Action::Let { .. }, Action::BoundedLoop {
+        max_iterations: 0,
+        setup,
+        condition,
+        update,
+        body,
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("a zero-iteration candidate must retain the original pre-test and body");
+    };
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(condition, Node::Gt { .. }));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "remaining"));
+}

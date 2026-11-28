@@ -852,13 +852,27 @@ impl Engine<'_> {
             if self.action_path.as_bool() == Some(false) {
                 break;
             }
-            let condition = self.action_value(condition, &mut frame)?;
-            need(condition.ty() == Ty::Bool, "loop guard needs a Boolean")?;
-            let predicate = self.condition_under_path(condition.scalar()?, &self.action_path);
+            let Some((test, live)) =
+                self.node_operand(condition, &mut frame, self.action_path.clone())?
+            else {
+                // The original pre-test itself completed abruptly.
+                break;
+            };
+            need(test.ty() == Ty::Bool, "loop guard needs a Boolean")?;
+            let predicate = self.condition_under_path(test.scalar()?, &live);
             if predicate.as_bool() == Some(false) {
                 break;
             }
             if predicate.as_bool() != Some(true) || iteration == max_iterations {
+                if max_iterations == 0 {
+                    return Err(crate::preprocess::required(
+                        "NORM-LOOP",
+                        self.selected_entry.id,
+                        "the native pre-test may enter the loop without a proved finite bound",
+                        "保留循环并补齐有限边界或等价语义，不得截断。",
+                    )
+                    .into());
+                }
                 return Err(format!(
                     "[NORM-ANALYSIS-INCOMPLETE] fixed loop proof did not discharge at {}",
                     self.selected_entry.id

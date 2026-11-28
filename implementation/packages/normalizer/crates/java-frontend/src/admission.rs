@@ -1989,6 +1989,10 @@ fn statements(
                 statements(body, at, calls, catch_admission)?;
                 expr(cond, at, calls)?;
             }
+            S::While { cond, body } if local_pre_test_operand(cond) => {
+                expr(cond, at, calls)?;
+                statements(body, at, calls, catch_admission)?;
+            }
             S::While { .. } | S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))
             }
@@ -2076,6 +2080,33 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
 
 fn inline_int_array_initializer(e: &E) -> bool {
     matches!(e, E::ArrayInitializer { element_type, .. } if java_int(element_type))
+}
+
+// This zero-iteration proof slice covers source local expressions. Call-
+// dependent first tests still require their own termination contract.
+pub(crate) fn local_pre_test_operand(value: &E) -> bool {
+    match value {
+        E::Ident(_) | E::Lit(_) => true,
+        E::UnaryOp {
+            op: U::Neg | U::Not,
+            operand,
+        } => local_pre_test_operand(operand),
+        E::BinOp { left, right, .. } => {
+            local_pre_test_operand(left) && local_pre_test_operand(right)
+        }
+        E::ArrayAccess { target, index } => {
+            local_pre_test_operand(target) && local_pre_test_operand(index)
+        }
+        E::Cast { operand, .. } => local_pre_test_operand(operand),
+        E::Ternary {
+            cond,
+            then_expr,
+            else_expr,
+        } => [cond, then_expr, else_expr]
+            .into_iter()
+            .all(|item| local_pre_test_operand(item)),
+        _ => false,
+    }
 }
 
 /// A direct unary update of a declared lexical slot; the engine applies it.

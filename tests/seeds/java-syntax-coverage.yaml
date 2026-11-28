@@ -432,8 +432,16 @@ families:
       enhanced-for:
         focus: 数组和可迭代对象的增强 for、取值顺序和终止条件
         gap: review
-      while-and-do:
-        focus: 前置判断及更一般的后置判断边界
+      while-known-zero-iterations:
+        focus: 前置判断在执行循环体之前按当前局部值求值，证明为假时零次执行
+        seed: loop-constant-bound
+        evidence:
+          - [SmallLoop.total, pre-condition-known-false-from-an-acquired-local, pers]
+          - [SmallLoop.total, pre-condition-parent-guard-prevents-even-the-first-pass, pers]
+          - [SmallLoop.total, pre-condition-a-failing-first-condition-is-not-a-loop-body, pers]
+          - [SmallLoop.total, pre-condition-possible-first-pass-is-not-silently-skipped, reject]
+      other-pre-and-post-test-bounds:
+        focus: 更一般的原生前置和后置判断的有界证明
         gap: review
       single-pass-post-test:
         focus: 后置条件为假时先执行循环体，保留作用域和各层跳转的真实目标
