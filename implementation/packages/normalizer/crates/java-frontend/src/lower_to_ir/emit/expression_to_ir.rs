@@ -453,7 +453,40 @@ impl Lowering<'_> {
                     ));
                 }
                 let (left, right) = (Box::new(left), Box::new(right));
+                let boolean_as_text = |cond| {
+                    Box::new(Node::If {
+                        cond,
+                        then: Box::new(Self::constant(Text, b::lit_str("true")).1),
+                        otherwise: Box::new(Self::constant(Text, b::lit_str("false")).1),
+                    })
+                };
+                let concat = |left, right, nullable| {
+                    (
+                        Text,
+                        if nullable {
+                            Node::TextConcatDisplayingNull { left, right }
+                        } else {
+                            Node::TextConcat { left, right }
+                        },
+                    )
+                };
                 match (*op, lhs, rhs) {
+                    (B::Add, Text | Domain::NullableText, Bool) => {
+                        concat(left, boolean_as_text(right), lhs == Domain::NullableText)
+                    }
+                    (B::Add, Bool, Text | Domain::NullableText) => {
+                        concat(boolean_as_text(left), right, rhs == Domain::NullableText)
+                    }
+                    (B::Add, Domain::NullableText, Domain::NullReference) => concat(
+                        left,
+                        Box::new(Self::constant(Text, b::lit_str("null")).1),
+                        true,
+                    ),
+                    (B::Add, Domain::NullReference, Domain::NullableText) => concat(
+                        Box::new(Self::constant(Text, b::lit_str("null")).1),
+                        right,
+                        true,
+                    ),
                     (B::Add, Text, Domain::NullReference) => (
                         Text,
                         Node::TextConcat {

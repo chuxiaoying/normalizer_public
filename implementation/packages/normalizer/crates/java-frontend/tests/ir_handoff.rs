@@ -473,3 +473,31 @@ fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
     assert!(matches!(condition, Node::Gt { .. }));
     assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "remaining"));
 }
+
+#[test]
+fn native_boolean_text_append_preserves_the_source_operand_in_ir() {
+    let lowered = lower(
+        r#"class Entry {
+            static String run(boolean ready) {
+                return "ready=" + ready;
+            }
+        }"#,
+    );
+    let body = &lowered.functions[&lowered.entry].body;
+    let value = match body {
+        Node::Action { steps, .. } => {
+            let [Action::Return { value }] = steps.as_slice() else {
+                panic!("only the original source return should remain");
+            };
+            value
+        }
+        value => value,
+    };
+    let Node::TextConcat { left, right } = value else {
+        panic!("the frontend must preserve the concatenation operation");
+    };
+    assert!(matches!(left.as_ref(), Node::Const(_)));
+    assert!(matches!(right.as_ref(), Node::If {cond, then, otherwise}
+        if matches!(cond.as_ref(), Node::Var {name} if name=="ready")
+        && matches!(then.as_ref(), Node::Const(_)) && matches!(otherwise.as_ref(), Node::Const(_))));
+}
