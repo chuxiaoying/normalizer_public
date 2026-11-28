@@ -1,0 +1,9 @@
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+  R: '5 == x * 2 + y * 3'

@@ -1,6 +1,6 @@
-//! A full-rank conjunction of affine equalities on exact integer inputs has
-//! at most one solution. Eliminate over the integers, then check divisibility
-//! during substitution. Partial values and word arithmetic stay opaque.
+//! Eliminate affine equalities on exact integers without assuming that a
+//! system must have full rank to be inconsistent. When every variable is
+//! determined, back-substitution checks integer rather than rational solutions.
 use crate::{builder as b, BinOpKind, Expr, SortContext, SymVarOrigin};
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
@@ -316,12 +316,17 @@ pub(super) fn solve(conjuncts: &[Expr]) -> Option<Expr> {
         variables.extend(equation.coefficients.keys().cloned());
         equations.push(equation);
     }
-    solve_full_rank(&equations, variables).or_else(|| remove_repeated_classes(equations, conjuncts))
+    solve_affine_system(&equations, variables)
+        .or_else(|| remove_repeated_classes(equations, conjuncts))
 }
 
-fn solve_full_rank(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr> {
+fn solve_affine_system(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr> {
     let n = variables.len();
-    if n > equations.len() || equations.iter().all(|eq| eq.coefficients.len() < 2) {
+    if equations.iter().all(|eq| eq.coefficients.len() < 2) {
+        return None;
+    }
+    let cells = equations.len().saturating_mul(n.saturating_add(1));
+    if !super::consume_proof_budget(cells, cells) {
         return None;
     }
     let variables: Vec<_> = variables.into_iter().collect();
@@ -339,11 +344,18 @@ fn solve_full_rank(equations: &[Equation], variables: BTreeSet<String>) -> Optio
     // Fraction-free Gaussian elimination (Bareiss). Every intermediate
     // division is exact, including when the matrix needs a row exchange.
     let mut previous = BigInt::one();
+    let mut rank = 0;
     for col in 0..n {
-        let pivot = (col..rows.len()).find(|&r| !rows[r][col].is_zero())?;
-        rows.swap(col, pivot);
-        let (leading, tail) = rows.split_at_mut(col + 1);
-        let pivot = &leading[col];
+        let Some(pivot) = (rank..rows.len()).find(|&r| !rows[r][col].is_zero()) else {
+            continue;
+        };
+        let updates = (rows.len() - rank - 1).saturating_mul(n - col);
+        if !super::consume_proof_budget(updates, cells) {
+            return None;
+        }
+        rows.swap(rank, pivot);
+        let (leading, tail) = rows.split_at_mut(rank + 1);
+        let pivot = &leading[rank];
         for row in tail {
             for c in col + 1..=n {
                 row[c] = (&pivot[col] * &row[c] - &row[col] * &pivot[c]) / &previous;
@@ -351,11 +363,16 @@ fn solve_full_rank(equations: &[Equation], variables: BTreeSet<String>) -> Optio
             row[col] = BigInt::zero();
         }
         previous = pivot[col].clone();
+        rank += 1;
     }
-    // The n pivot columns are zero in every remaining row. Any nonzero
-    // right-hand side in that tail is an inconsistent original constraint.
-    if rows[n..].iter().any(|row| !row[n].is_zero()) {
+    // Every coefficient in the trailing rows is now zero, including on
+    // skipped free columns. A nonzero right-hand side proves inconsistency
+    // even when the system does not determine all variables.
+    if rows[rank..].iter().any(|row| !row[n].is_zero()) {
         return Some(b::lit_bool(false));
+    }
+    if rank < n {
+        return None;
     }
     let mut solution = vec![BigInt::zero(); n];
     for col in (0..n).rev() {
