@@ -20,6 +20,7 @@ impl Arithmetic {
 #[derive(Clone, Copy)]
 pub(super) struct SelectedEntry<'a> {
     pub(super) id: &'a str,
+    pub(super) signature: &'a normalizer_ir::executable::Signature<Ty>,
 }
 
 pub(super) struct Engine<'a> {
@@ -32,7 +33,8 @@ pub(super) struct Engine<'a> {
     pub(super) node_depth: usize,
     pub(super) max_node_depth: usize,
     pub(super) project: &'a Project,
-    pub(super) executable: Option<&'a ExecutableProgram<'a>>,
+    // Executing without an admitted program and entry binding is not a mode.
+    pub(super) executable: &'a ExecutableProgram<'a>,
     pub(super) closure_captures: BTreeMap<i64, (String, Vec<Value>)>,
     pub(super) lexical_cells: BTreeSet<i64>,
     pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
@@ -40,7 +42,7 @@ pub(super) struct Engine<'a> {
     pub(super) active: BTreeSet<String>,
     pub(super) steps: usize,
     pub(super) selected_entry: SelectedEntry<'a>,
-    pub(super) entry_context: Option<&'a business_entry::EntryContext>,
+    pub(super) entry_context: &'a business_entry::EntryContext,
     pub(super) state_roots: BTreeMap<String, i64>,
     pub(super) checked_ports: BTreeMap<String, actions::CheckedPort>,
     pub(super) pending_completions: BTreeMap<u64, std::sync::Arc<port_completion::PortSpec>>,
@@ -119,10 +121,7 @@ impl<'a> Engine<'a> {
         } else {
             BTreeMap::new()
         };
-        let captured = self.entry_context.map_or_else(
-            BTreeMap::new,
-            business_entry::EntryContext::captured_parameters,
-        );
+        let captured = self.entry_context.captured_parameters();
         ExecutionOrder {
             definitions: &self.temporal_definitions,
             captured,
@@ -486,20 +485,16 @@ impl<'a> Engine<'a> {
             let input = acquired.scalar()?;
             let binding = math::domains::composite::input_name(&input)
                 .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
-            let id = self.selected_entry.id;
             need(
                 acquired.ty() == Ty::Vector(Box::new(Ty::Integer))
                     && self
-                        .executable
-                        .and_then(|program| program.functions.get(id))
-                        .and_then(|function| {
-                            function
-                                .signature
-                                .parameters
-                                .iter()
-                                .find(|param| param.name == binding)
-                        })
-                        .is_some_and(|param| param.ty == Ty::Vector(Box::new(Ty::Integer))),
+                        .selected_entry
+                        .signature
+                        .parameters
+                        .iter()
+                        .any(|param| {
+                            param.name == binding && param.ty == Ty::Vector(Box::new(Ty::Integer))
+                        }),
                 "length requires a declared non-null readonly numeric Vector",
             )?;
             Ok(Value::Term(
@@ -575,9 +570,7 @@ impl<'a> Engine<'a> {
         };
         let (target, mut values) = self.closure_captures[&id].clone();
         values.extend(actuals);
-        let program = self
-            .executable
-            .ok_or_else(|| fail("closure requires checked functions"))?;
+        let program = self.executable;
         let (name, function) = program
             .functions
             .get_key_value(&target)
@@ -1284,9 +1277,7 @@ impl<'a> Engine<'a> {
                     arguments.push(value);
                 }
                 let choices = self.executable_object_accesses(receiver, path)?;
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("virtual dispatch needs a checked program"))?;
+                let program = self.executable;
                 let mut results = Vec::new();
                 for (guard, reference) in choices {
                     let nominal =
@@ -1329,9 +1320,7 @@ impl<'a> Engine<'a> {
                 arguments,
                 defaults,
             } => {
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("invocation requires checked functions"))?;
+                let program = self.executable;
                 let (name, function) = program
                     .functions
                     .get_key_value(function)
@@ -1382,9 +1371,7 @@ impl<'a> Engine<'a> {
                 self.call_optional_closure(value.scalar()?, arguments, fallback, returns, env, path)
             }
             Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("invocation requires an admitted executable program"))?;
+                let program = self.executable;
                 let (name, function) = program
                     .functions
                     .get_key_value(function)
@@ -1458,9 +1445,7 @@ impl<'a> Engine<'a> {
                     declaration.effect == "sync",
                     "expected a synchronous external call",
                 )?;
-                let rooted = self
-                    .entry_context
-                    .and_then(|context| context.bound_external_location(contract));
+                let rooted = self.entry_context.bound_external_location(contract);
                 let resolved = rooted
                     .or_else(|| {
                         declaration
@@ -1782,9 +1767,7 @@ impl<'a> Engine<'a> {
                 initializer,
                 args,
             } => {
-                let checked = self
-                    .executable
-                    .ok_or_else(|| fail("construction requires a linked initializer"))?;
+                let checked = self.executable;
                 let (name, function) = checked
                     .functions
                     .get_key_value(initializer)
@@ -1968,9 +1951,7 @@ impl<'a> Engine<'a> {
                 captures,
                 arity,
             } => {
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("closure requires checked functions"))?;
+                let program = self.executable;
                 let target = program
                     .functions
                     .get(function)
@@ -2022,9 +2003,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
                 let (target, captured) = self.closure_captures[&id].clone();
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("closure requires checked functions"))?;
+                let program = self.executable;
                 let (name, function) = program
                     .functions
                     .get_key_value(&target)

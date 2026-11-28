@@ -105,13 +105,11 @@ impl Engine<'_> {
                     "member choice needs an acquired non-null source array",
                 )?;
                 let verified = self
-                    .executable
-                    .and_then(|program| program.functions.get(self.selected_entry.id))
-                    .is_some_and(|function| {
-                        function.signature.parameters.iter().any(|param| {
-                            &param.name == name && param.ty == Ty::Seq(Box::new(Ty::Integer))
-                        })
-                    })
+                    .selected_entry
+                    .signature
+                    .parameters
+                    .iter()
+                    .any(|param| &param.name == name && param.ty == Ty::Seq(Box::new(Ty::Integer)))
                     && !self.source_array_may_have_writes(name, &path);
                 need(
                     verified,
@@ -162,9 +160,7 @@ impl Engine<'_> {
         else {
             return Err(fail("record choice needs its acquired array"));
         };
-        let context = self
-            .entry_context
-            .ok_or_else(|| fail("choice needs an acquired entry"))?;
+        let context = self.entry_context;
         need(
             context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
                 && b::path_implies(&path, &b::not(null.clone()))

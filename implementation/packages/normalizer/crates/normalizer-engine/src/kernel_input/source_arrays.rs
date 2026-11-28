@@ -289,17 +289,13 @@ impl Engine<'_> {
         if left == right {
             return true;
         }
-        if let Some(program) = self.executable {
-            let signature = &program.functions[self.selected_entry.id].signature;
-            let array = |name: &str| {
-                signature
-                    .parameters
-                    .iter()
-                    .any(|p| p.name == name && p.ty == Ty::Seq(Box::new(Ty::Integer)))
-            };
-            return array(left) && array(right);
-        }
-        false
+        let parameters = &self.selected_entry.signature.parameters;
+        let array = |name: &str| {
+            parameters
+                .iter()
+                .any(|p| p.name == name && p.ty == Ty::Seq(Box::new(Ty::Integer)))
+        };
+        array(left) && array(right)
     }
 
     pub(super) fn source_array_may_have_writes(&self, root: &str, path: &Expr) -> bool {
@@ -450,31 +446,24 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        let may_alias_state = if let Some(program) = self.executable {
-            let signature = &program.functions[self.selected_entry.id].signature;
-            let parameters = signature
-                .parameters
-                .iter()
-                .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer));
-            need(
-                parameters.clone().any(|p| p.name == root)
-                    || self
-                        .entry_context
-                        .is_some_and(|ctx| ctx.is_bound_state_array(&root)),
-                "borrowed array mutation needs a declared entry binding",
-            )?;
-            let state_arrays = self.entry_context.map_or(0, |ctx| {
-                ctx.environment
-                    .values()
-                    .filter(|state| {
-                        state.kind == "state" && state.ty.as_deref() == Some("number[]")
-                    })
-                    .count()
-            });
-            state_arrays != 0 && state_arrays + parameters.count() > 1
-        } else {
-            false
-        };
+        let parameters = self
+            .selected_entry
+            .signature
+            .parameters
+            .iter()
+            .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer));
+        need(
+            parameters.clone().any(|p| p.name == root)
+                || self.entry_context.is_bound_state_array(&root),
+            "borrowed array mutation needs a declared entry binding",
+        )?;
+        let state_arrays = self
+            .entry_context
+            .environment
+            .values()
+            .filter(|state| state.kind == "state" && state.ty.as_deref() == Some("number[]"))
+            .count();
+        let may_alias_state = state_arrays != 0 && state_arrays + parameters.count() > 1;
         let index = index_value(index)?;
         let value = rhs.scalar()?;
         let path = self.normal_path(path);

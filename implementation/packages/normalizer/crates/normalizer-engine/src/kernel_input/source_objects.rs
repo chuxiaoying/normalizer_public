@@ -190,9 +190,7 @@ impl Engine<'_> {
         origin: Origin,
         fields: &BTreeMap<String, String>,
     ) -> Result<()> {
-        let context = self
-            .entry_context
-            .ok_or_else(|| fail("borrowed object layout requires a checked entry"))?;
+        let context = self.entry_context;
         let mut installed = BTreeMap::new();
         for (field, domain) in fields {
             let scalar = match domain.as_str() {
@@ -300,7 +298,7 @@ impl Engine<'_> {
         };
         let fields = self
             .entry_context
-            .and_then(|context| context.nominal_fields(&nominal))
+            .nominal_fields(&nominal)
             .ok_or_else(|| fail("child has no checked nominal layout"))?
             .clone();
         let child = self.heap.new_path_object().id();
@@ -731,7 +729,7 @@ impl Engine<'_> {
         }
         let metadata = self
             .entry_context
-            .and_then(|context| context.nominal_fields(context.return_type()))
+            .nominal_fields(self.entry_context.return_type())
             .ok_or_else(|| fail("record result lacks its declared shape"))?
             .clone();
         let projected = fields

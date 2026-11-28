@@ -189,8 +189,7 @@ impl<'a> Engine<'a> {
     }
 
     pub(super) fn declared_relation_input(&self, name: &str, primitive_type: &str) -> bool {
-        self.entry_context
-            .is_some_and(|entry| entry.ir_relation_input(name, primitive_type))
+        self.entry_context.ir_relation_input(name, primitive_type)
     }
 
     fn acquire_table_snapshot(&mut self, table: &str, path: &Expr) -> TableSource {
