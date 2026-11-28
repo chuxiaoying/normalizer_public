@@ -1,0 +1,10 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'NOT (first)'}
+    - {type: java.lang.IllegalArgumentException, when: first, payload: '"alpha"'}

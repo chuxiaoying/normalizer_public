@@ -995,7 +995,11 @@ fn closed_terminal_block(body: &[S]) -> bool {
                 ..
             }
             | S::Throw(_)
-            | S::Return(_) => true,
+            | S::Return(_)
+            | S::Assign {
+                target: E::FieldAccess { .. } | E::ArrayAccess { .. },
+                ..
+            } => true,
             S::Block(body) => body.iter().all(isolated),
             S::If {
                 then_block,
@@ -1010,7 +1014,35 @@ fn closed_terminal_block(body: &[S]) -> bool {
             _ => false,
         }
     }
-    matches!(body.split_last(), Some((S::Return(_) | S::Throw(_), prefix)) if prefix.iter().all(isolated))
+    let Some((last, prefix)) = body.split_last() else {
+        return false;
+    };
+    prefix.iter().all(isolated)
+        && match last {
+            S::Return(_) | S::Throw(_) => true,
+            S::Block(body) => closed_terminal_block(body),
+            S::If {
+                then_block,
+                else_block: Some(other),
+                ..
+            } => closed_terminal_block(then_block) && closed_terminal_block(other),
+            // With no resource setup and no continuing handler, a nested
+            // protected region cannot fall through. A finally can preserve
+            // or replace its completion, not turn it into fallthrough.
+            // Its independent admission and IR slots are checked as usual.
+            S::Try {
+                resource: None,
+                body,
+                catches,
+                ..
+            } => {
+                closed_terminal_block(body)
+                    && catches
+                        .iter()
+                        .all(|handler| closed_terminal_block(handler.body()))
+            }
+            _ => false,
+        }
 }
 
 pub(crate) fn rethrows_caught_value(handler: &simulator_parser::ast::CatchClause) -> bool {

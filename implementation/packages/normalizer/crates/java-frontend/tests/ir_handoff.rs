@@ -276,3 +276,42 @@ fn borrowed_identity_is_written_by_the_ir_not_replaced_in_the_frontend() {
     assert_eq!(field, "current");
     assert_eq!(input, "input");
 }
+
+#[test]
+fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
+    let lowered = lower(
+        r#"class Entry {
+            static native void finish();
+            static int run(boolean fail) {
+                try {
+                    try {
+                        if (fail) throw new RuntimeException("original");
+                        return 7;
+                    } catch (RuntimeException seen) { throw seen; }
+                } finally {
+                    finish();
+                }
+            }
+        }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected executable protected region");
+    };
+    let [Action::Unwind { protected, cleanup }] = steps.as_slice() else {
+        panic!("outer cleanup must remain in the handoff");
+    };
+    let [Action::Handle { body, handlers }] = protected.as_slice() else {
+        panic!("nested handler must stay inside the protected region");
+    };
+    assert!(matches!(
+        body.as_slice(),
+        [Action::Branch { .. }, Action::Return { .. }]
+    ));
+    let [handler] = handlers.as_slice() else {
+        panic!("expected one catch");
+    };
+    assert!(matches!(handler.body.as_slice(), [Action::Rethrow]));
+    assert!(
+        matches!(cleanup.as_slice(), [Action::Discard { value: Node::UnavailableCall { target, .. } }] if target == "Entry.finish")
+    );
+}

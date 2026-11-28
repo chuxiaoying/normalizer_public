@@ -148,3 +148,13 @@ R: |-
 `finally` 中的无参抛出和普通语句一样按已声明的异常类型执行。把末尾的 `throw new RemoteError()` 换成 `throw new java.lang.ArithmeticException()`，最终只报告该原生异常的完整类型名；之前的调用和写入不变。若改为仅当 `accountId == 0` 才抛出 `RemoteError`，只在该条件下覆盖待完成值，其余路径保留原 try/catch 的结果。若构造的是普通类 `Ordinary` 而非异常类，则入口拒绝，不发布 PERS。
 
 **判别例。** 同一段 finally 在正常待返回和异常待抛出的路径都写一次状态；只有 finally 自己返回的条件域覆盖原完成。
+
+### 重抛读取的是已捕获的异常
+
+`catch (... seen) { throw seen; }` 不构造新异常。按布尔输入抛出携带 `"original"` 的 `RuntimeException` 时，捕获后重抛保留类型、载荷和发生条件；另一臂仍返回 7。多重 catch 若接到两个互斥路径的 `IllegalArgumentException("alpha")` 和数组越界，重抛沿实际捕获的那一条发布：前者保留 `"alpha"`，后者不生成载荷。用父类 `RuntimeException` 捕获子类也不重定异常类型。若外层 `finally` 写一次 `attempts = 9`，在正常和异常路径都写一次；正常仍返回 7，失败仍保留原子类和 `"original"`。
+
+若只捕获 `IllegalArgumentException`，数组越界从原位置逃出，不经过处理器。两种写法的完整 PERS 相同，是不同执行路由得出的同一结果，不是把未匹配异常当成处理器重抛。
+
+把内部 try/catch 放进外部 try 后，外部处理器只接到内部没消化的异常。若内部重抛原子类，外层匹配处理器可把失败域改为返回 3；没有外层处理器时仍抛原子类和载荷。若内部处理器直接返回 4，外层不再收到该失败。每种写法的外层 finally 均写一次 9。两臂都返回的原生 if 和末尾已经结束的词法块也不会因为包上一层 finally 就凭空多出继续路径。
+
+**退出前已经写入的堆位置不能回滚。** 先在 try 中写 `attempts = 2`，再按条件抛原异常或返回 7，finally 独立写 9，两次 S 都保留且顺序固定。若 try 先写入参数数组的第零项再返回 7，空数组进入越界处理器并返回 9，且没有数组写入；非空只写一次。两条路径最后共同写 `attempts = 10`，不复制或提前执行 finally。

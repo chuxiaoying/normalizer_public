@@ -448,8 +448,13 @@ families:
           - [FinallyService.INSTANCE.read, legal-specific-handler-before-base-keeps-first-match, pers]
           - [FinallyService.INSTANCE.read, conditional-finally-return-only-overrides-its-domain, pers]
       rethrow:
-        focus: 精确重抛及当前异常对象身份，不改成新异常
-        gap: review
+        focus: 精确重抛保留实际捕获的类型、载荷与路径，不创建新异常
+        seed: control-try-catch-finally
+        evidence:
+          - [FinallyService.INSTANCE.read, rethrow-preserves-the-original-payload-and-normal-return, pers]
+          - [FinallyService.INSTANCE.read, multi-catch-rethrow-preserves-each-actual-type-and-payload, pers]
+          - [FinallyService.INSTANCE.read, rethrow-through-supertype-still-runs-the-shared-finally, pers]
+          - [FinallyService.INSTANCE.read, an-unmatched-exception-keeps-its-own-completion-beside-a-rethrow, pers]
       single-resource-close:
         focus: 一项原生资源在成功和失败路径都先关闭，再进入 finally
         seed: control-try-catch-finally
