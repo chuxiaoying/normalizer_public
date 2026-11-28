@@ -1,7 +1,7 @@
 // The typed standalone syntactic and type-checking gate shared by .ts shapes.
 import ts from 'typescript';
 import {basename, dirname} from 'node:path';
-import {definedModuleExport, parseSourceModule} from './ir.mjs';
+import {definedModuleExport, parseSourceModule} from './source-syntax.mjs';
 import {localDirectives} from './local-directives.mjs';
 import {rejectAny, rejectCompilerDiagnostic, rejectDirective} from './ts-diagnostics.mjs';
 import {isOfficialModuleImport, isOfficialNamespaceImport, invalidOfficialImport, officialModulePath, officialDeclaration} from './standard-library.mjs';

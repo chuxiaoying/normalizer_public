@@ -4,7 +4,7 @@
 
 | 交接 | 看哪里 | 保留的工程信息 |
 |---|---|---|
-| Java 源码 → 入口和闭合调用 | `crates/simulator-parser/src/`、`crates/java-frontend/src/normalized.rs`、`crates/java-frontend/src/java/source_entry.rs` | 解析时保留所属类型、源码位置和参数签名。解析失败沿用原文件及可用行列；部分静态绑定诊断只给出入口或方法身份和失败原因，不保证每条都有源码行列。 |
+| Java 源码 → 入口和闭合调用 | `crates/simulator-parser/src/`、`crates/java-frontend/src/admission.rs`、`crates/java-frontend/src/lower_to_ir/entry_binding.rs` | 解析时保留所属类型、源码位置和参数签名。解析失败沿用原文件及可用行列；部分静态绑定诊断只给出入口或方法身份和失败原因，不保证每条都有源码行列。 |
 | 独立模块 / 前端 VO 场景 → 内部工程数据 | [TypeScript 适配](../tools/frontend/README.md)、`tools/scenarios/module-project.mjs` | 从已准备的严格 `.ts` 封装有类型的 `normalizer.kernel-input/1` JSON。CLI 不读取原始组件或改写对照；这类材料由预处理侧保留供审查。 |
 | 内部工程数据 → 内核输入 | `crates/normalizer-engine/src/kernel_input.rs`、`crates/normalizer-ir/src/carrier.rs` | 核对载体、声明绑定和表达式类型；这些节点与诊断属于内部交接，不是最终 PERS。 |
 

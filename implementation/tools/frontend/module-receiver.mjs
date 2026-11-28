@@ -2,7 +2,7 @@
 // Preserve which literal provided `this`; never detach the method or infer
 // the receiver from a matching property name on a different declaration.
 import ts from 'typescript';
-import { unwrapParens } from './ir.mjs';
+import { unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 
 function objectLiteral(declaration) {

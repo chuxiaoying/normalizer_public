@@ -5,5 +5,5 @@ edition.workspace = true
 
 [dependencies]
 normalizer-ir = { path = "../normalizer-ir" }
-math = { path = "../math" }
+num-bigint = "0.4"
 simulator-parser = { path = "../simulator-parser" }

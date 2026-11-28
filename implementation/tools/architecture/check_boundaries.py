@@ -37,6 +37,11 @@ def cargo_violations(packages):
         package["name"]: {dep["name"] for dep in package["dependencies"]} & names
         for package in packages
     }
+    # A frontend can depend on the IR's restricted literal constructors,
+    # not directly on the symbolic expression and simplification library.
+    for frontend in ("java-frontend", "simulator-parser"):
+        if "math" in graph.get(frontend, set()):
+            yield f"{frontend} must encode literals through IR, not import symbolic algebra"
     if "simulator-parser" in graph.get("pipeline", set()):
         yield "CLI must go through java-frontend instead of depending directly on simulator-parser"
     for start in sorted(names & ROLES.keys()):

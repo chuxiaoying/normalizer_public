@@ -1,0 +1,1150 @@
+//! Translate source expressions into IR operands without acquiring values.
+use super::*;
+
+impl Lowering<'_> {
+    pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
+        use Domain::{Bool, Integer, Text};
+        Some(match expression {
+            J::Ident(name) if scope.contains_key(name) => {
+                if scope[name] == Domain::LocalTextMap {
+                    return self.refuse(
+                        "NORM-PROJECT",
+                        "local map carrier can only be used through declared map operators",
+                    );
+                }
+                (scope[name], Node::Var { name: name.clone() })
+            }
+            J::Ident(_) | J::FieldAccess { .. }
+                if self.bound_assembly(expression, scope).is_some() =>
+            {
+                let slot = self.bound_assembly(expression, scope)?;
+                (
+                    slot.domain,
+                    Node::AssemblyReference {
+                        identity: slot.identity.clone(),
+                        nominal: slot.nominal.clone(),
+                    },
+                )
+            }
+            J::Ident(name)
+                if name == "this"
+                    && self.instance
+                    && self.owner.full_name() == self.entry_owner =>
+            {
+                let idx = self
+                    .program
+                    .classes()
+                    .iter()
+                    .position(|class| class.full_name() == self.entry_owner)?;
+                (
+                    Domain::Object(idx),
+                    Node::EntryReceiverReference {
+                        nominal: self.entry_owner.clone(),
+                    },
+                )
+            }
+            J::Ident(field) if self.receiver_layout.is_some() => {
+                let domain = self.layout_field(self.receiver_layout?, field)?;
+                (
+                    domain,
+                    Node::ObjectField {
+                        object: Box::new(Node::Var {
+                            name: "this".into(),
+                        }),
+                        field: field.clone(),
+                        returns: domain.ty(),
+                    },
+                )
+            }
+            J::Ident(_) | J::FieldAccess { .. }
+                if self.entry_field(expression, scope).is_some() =>
+            {
+                let name = self.entry_field(expression, scope)?;
+                (
+                    self.state_domains[&name],
+                    Node::ReadState { path: vec![name] },
+                )
+            }
+            J::ArrayInitializer {
+                element_type: JavaType::Primitive(kind),
+                elements,
+            } if matches!(kind.as_str(), "int" | "byte" | "short" | "char" | "long") => {
+                let domain = self.local_domain(&JavaType::Array(Box::new(JavaType::Primitive(
+                    kind.clone(),
+                ))))?;
+                self.allocates_array = true;
+                let values = elements
+                    .iter()
+                    .map(|element| {
+                        let (Integer, value) = self.expression(element, scope)? else {
+                            return None;
+                        };
+                        Some(value)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                (domain, Node::NewIntegerArray { values })
+            }
+            J::ArrayAllocation {
+                element_type: JavaType::Primitive(kind),
+                length,
+            } if matches!(kind.as_str(), "int" | "byte" | "short" | "char" | "long") => {
+                let domain = self.local_domain(&JavaType::Array(Box::new(JavaType::Primitive(
+                    kind.clone(),
+                ))))?;
+                self.allocates_array = true;
+                let (Integer, length) = self.expression(length, scope)? else {
+                    return None;
+                };
+                (
+                    domain,
+                    Node::ZeroIntegerArray {
+                        length: Box::new(length),
+                        negative_length: "java.lang.NegativeArraySizeException".into(),
+                    },
+                )
+            }
+            J::ArrayAccess { target, index } => {
+                let (domain, array) = self.expression(target, scope)?;
+                let (Integer, index) = self.expression(index, scope)? else {
+                    return None;
+                };
+                if let Domain::Rows(layout) = domain {
+                    return Some((
+                        Domain::OrderedRow(layout),
+                        Node::OrderedRowIndex {
+                            rows: Box::new(array),
+                            index: Box::new(index),
+                        },
+                    ));
+                }
+                if domain != Domain::Array {
+                    return None;
+                }
+                (
+                    Integer,
+                    Node::ArrayRead {
+                        array: Box::new(array),
+                        index: Box::new(index),
+                        out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
+                    },
+                )
+            }
+            J::FieldAccess { target, field }
+                if field == "length"
+                    && matches!(
+                        target.as_ref(),
+                        J::ArrayInitializer {
+                            element_type: JavaType::Array(_),
+                            ..
+                        }
+                    ) =>
+            {
+                let J::ArrayInitializer { elements, .. } = target.as_ref() else {
+                    unreachable!();
+                };
+                let rows = elements
+                    .iter()
+                    .map(|row| {
+                        let (Domain::Array, body) = self.expression(row, scope)? else {
+                            return None;
+                        };
+                        if !matches!(
+                            body,
+                            Node::NewIntegerArray { .. } | Node::ZeroIntegerArray { .. }
+                        ) {
+                            return None;
+                        }
+                        Some(body)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                (Integer, Node::InlineMatrixLength { rows })
+            }
+            J::FieldAccess { target, field } => {
+                let (shape, object) = self.expression(target, scope)?;
+                if field == "length"
+                    && matches!(
+                        shape,
+                        Domain::Array | Domain::NonIntArray(_) | Domain::RecordArray(_)
+                    )
+                {
+                    return Some((
+                        Integer,
+                        Node::ArrayLength {
+                            array: Box::new(object),
+                        },
+                    ));
+                }
+                if let Domain::GenericTextProduct(layout) = shape {
+                    let declaration = self.program.classes().get(layout)?;
+                    if !declaration.fields().iter().any(|f| f.name() == field) {
+                        return None;
+                    }
+                    return Some((
+                        Domain::NullableText,
+                        Node::ObjectField {
+                            object: Box::new(object),
+                            field: field.clone(),
+                            returns: Ty::Text,
+                        },
+                    ));
+                }
+                if let Domain::ProjectedRecord(layout) = shape {
+                    let record = self.program.classes().get(layout)?;
+                    let field_info = record
+                        .fields()
+                        .iter()
+                        .find(|f| !f.is_static() && f.name() == field)?;
+                    let domain = self.field_domain(record, field_info)?;
+                    if !matches!(
+                        domain,
+                        Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                    ) {
+                        return None;
+                    }
+                    return Some((
+                        domain,
+                        Node::Field {
+                            value: Box::new(object),
+                            name: field.clone(),
+                        },
+                    ));
+                }
+                let layout = match shape {
+                    Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
+                    _ => return None,
+                };
+                let domain = self.field_domain(
+                    self.program.classes().get(layout)?,
+                    self.program.classes()[layout]
+                        .fields()
+                        .iter()
+                        .find(|declared| declared.name() == field)?,
+                )?;
+                if matches!(shape, Domain::OrderedRow(_)) {
+                    return Some((
+                        domain,
+                        Node::OrderedRowField {
+                            row: Box::new(object),
+                            field: field.clone(),
+                            returns: domain.ty(),
+                        },
+                    ));
+                }
+                let domain =
+                    if domain == Domain::Text && !self.program.classes()[layout].is_record() {
+                        Domain::NullableText
+                    } else {
+                        domain
+                    };
+                (
+                    domain,
+                    Node::ObjectField {
+                        object: Box::new(object),
+                        field: field.clone(),
+                        returns: domain.ty(),
+                    },
+                )
+            }
+            J::New {
+                java_type: java_type @ JavaType::Generic(..),
+                args,
+            } => {
+                let domain = self.local_domain(java_type)?;
+                let proof =
+                    crate::admission::generic_product::instantiated(self.program, java_type)?;
+                if proof.arity() != args.len() {
+                    return None;
+                }
+                let arguments = args
+                    .iter()
+                    .map(|arg| self.destination_expression(arg, scope, Domain::NullableText))
+                    .collect::<Option<Vec<_>>>()?;
+                (
+                    domain,
+                    Node::ConstructRecord {
+                        nominal: proof.name(),
+                        arguments,
+                        field_arguments: proof
+                            .bindings()
+                            .iter()
+                            .map(|(field, index)| ((*field).to_owned(), *index))
+                            .collect(),
+                    },
+                )
+            }
+            J::New { java_type, args } => {
+                let Domain::Object(layout) = self.local_domain(java_type)? else {
+                    return None;
+                };
+                return self.construct(layout, args, scope);
+            }
+            J::Lit(JavaLit::Null) => {
+                self.explicit_null_reference = true;
+                Self::constant(Domain::NullReference, b::lit_null())
+            }
+            J::Lit(JavaLit::Int(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
+            J::Lit(JavaLit::Decimal {
+                digits,
+                radix,
+                power,
+                ..
+            }) => Self::constant(
+                Domain::NativeDecimal,
+                b::from_radix_digits(digits, *radix, *power)?,
+            ),
+            J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
+            J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
+            J::Lit(JavaLit::Bool(value)) => Self::constant(Bool, b::lit_bool(*value)),
+            J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
+            J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
+
+            J::UnaryOp {
+                op: U::Neg,
+                operand,
+            } => {
+                let (domain, value) = self.expression(operand, scope)?;
+                let value = Box::new(value);
+                match domain {
+                    Integer => (Integer, Node::Neg { value }),
+                    Domain::NativeDecimal => (domain, Node::ExactDecimalNegation { value }),
+                    _ => return None,
+                }
+            }
+            J::UnaryOp {
+                op: U::Not,
+                operand,
+            } => {
+                let (Bool, value) = self.expression(operand, scope)? else {
+                    return None;
+                };
+                (
+                    Bool,
+                    Node::Not {
+                        value: Box::new(value),
+                    },
+                )
+            }
+            J::InstanceOf {
+                value,
+                target,
+                binding: None,
+            } => {
+                let (domain, value) = self.expression(value, scope)?;
+                let value = Box::new(value);
+                if crate::admission::platform_string_type(self.program, target)
+                    && matches!(
+                        domain,
+                        Domain::Text | Domain::WideValue | Domain::NullReference
+                    )
+                {
+                    (Bool, Node::WideTextTest { value })
+                } else if crate::admission::root_object_type(self.program, target)
+                    && matches!(
+                        domain,
+                        Domain::Text
+                            | Domain::WideValue
+                            | Domain::NullReference
+                            | Domain::Object(_)
+                    )
+                {
+                    (Bool, Node::ReferencePresent { value })
+                } else if matches!(
+                    domain,
+                    Domain::Object(_) | Domain::NullReference | Domain::KnownWideReference
+                ) {
+                    let JavaType::Class(name) = target else {
+                        return None;
+                    };
+                    self.program.find_class(name)?;
+                    let accepted = self
+                        .program
+                        .classes()
+                        .iter()
+                        .filter(|owner| {
+                            owner.full_name() == *name
+                                || crate::admission::implements_specialization(
+                                    self.program,
+                                    owner,
+                                    target,
+                                )
+                        })
+                        .map(|owner| owner.full_name())
+                        .collect();
+                    (Bool, Node::NominalTypeTest { value, accepted })
+                } else {
+                    return None;
+                }
+            }
+            J::Cast {
+                target_type: JavaType::Primitive(target),
+                operand,
+            } if target == "long" => {
+                let (Integer, operand) = self.expression(operand, scope)? else {
+                    return None;
+                };
+                (Integer, operand)
+            }
+            J::Ternary {
+                cond,
+                then_expr,
+                else_expr,
+            } => {
+                let (Bool, cond) = self.expression(cond, scope)? else {
+                    return None;
+                };
+                let (yes_type, yes) = self.expression(then_expr, scope)?;
+                let (no_type, no) = self.expression(else_expr, scope)?;
+                let domain = if yes_type == no_type {
+                    yes_type
+                } else if yes_type == Domain::NullReference && matches!(no_type, Domain::Object(_))
+                {
+                    no_type
+                } else if no_type == Domain::NullReference && matches!(yes_type, Domain::Object(_))
+                {
+                    yes_type
+                } else if matches!(
+                    (yes_type, no_type),
+                    (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text)
+                ) {
+                    Domain::NullableText
+                } else {
+                    Self::native_number_join(yes_type, no_type)?
+                };
+                (
+                    domain,
+                    Node::If {
+                        cond: Box::new(cond),
+                        then: Box::new(Self::assignment(self.program, (yes_type, yes), domain)?),
+                        otherwise: Box::new(Self::assignment(self.program, (no_type, no), domain)?),
+                    },
+                )
+            }
+            J::BinOp { op, left, right } => {
+                let (lhs, left) = self.expression(left, scope)?;
+                let (rhs, right) = self.expression(right, scope)?;
+                if let Some(domain) = Self::native_number_join(lhs, rhs) {
+                    use ExactDecimalOperator as O;
+                    let op = match op {
+                        B::Add => O::Add,
+                        B::Sub => O::Sub,
+                        B::Mul => O::Mul,
+                        B::Eq => O::Eq,
+                        B::Ne => O::Ne,
+                        B::Lt => O::Lt,
+                        B::Le => O::Le,
+                        B::Gt => O::Gt,
+                        B::Ge => O::Ge,
+                        _ => return None,
+                    };
+                    let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
+                    let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
+                    return Some((
+                        if op.result() == Ty::Bool {
+                            Bool
+                        } else {
+                            domain
+                        },
+                        Node::ExactDecimalBinary {
+                            operator: op,
+                            left,
+                            right,
+                        },
+                    ));
+                }
+                let (left, right) = (Box::new(left), Box::new(right));
+                match (*op, lhs, rhs) {
+                    (B::Add, Text, Domain::NullReference) => (
+                        Text,
+                        Node::TextConcat {
+                            left,
+                            right: Box::new(Self::constant(Text, b::lit_str("null")).1),
+                        },
+                    ),
+                    (B::Add, Domain::NullReference, Text) => (
+                        Text,
+                        Node::TextConcat {
+                            left: Box::new(Self::constant(Text, b::lit_str("null")).1),
+                            right,
+                        },
+                    ),
+                    (B::Add, Text | Domain::NullableText, Text | Domain::NullableText)
+                        if lhs == Domain::NullableText || rhs == Domain::NullableText =>
+                    {
+                        (Text, Node::TextConcatDisplayingNull { left, right })
+                    }
+                    (B::Add, Text, Text) => (Text, Node::TextConcat { left, right }),
+                    (B::Add, Integer, Integer) => (Integer, Node::Add { left, right }),
+                    (B::Sub, Integer, Integer) => (Integer, Node::Sub { left, right }),
+                    (B::Mul, Integer, Integer) => (Integer, Node::Mul { left, right }),
+                    (B::Div | B::Mod, Integer, Integer) => (
+                        Integer,
+                        Node::IntegerQuotient {
+                            left,
+                            right,
+                            remainder: *op == B::Mod,
+                            zero_exception: "java.lang.ArithmeticException".into(),
+                        },
+                    ),
+                    (B::Gt, Integer, Integer) => (Bool, Node::Gt { left, right }),
+                    (B::Lt, Integer, Integer) => (Bool, Node::Lt { left, right }),
+                    (B::Ge, Integer, Integer) => (Bool, Node::Ge { left, right }),
+                    (B::Le, Integer, Integer) => (Bool, Node::Le { left, right }),
+                    (B::Eq | B::Ne, Domain::ProjectedRecord(_), _)
+                    | (B::Eq | B::Ne, _, Domain::ProjectedRecord(_)) => {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "member choice record has content but no Java reference identity",
+                        );
+                    }
+                    (B::Eq | B::Ne, Domain::Array, Domain::NullReference) => (
+                        Bool,
+                        Node::ArrayNullTest {
+                            array: left,
+                            present: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, Domain::NullReference, Domain::Array) => (
+                        Bool,
+                        Node::ArrayNullTest {
+                            array: right,
+                            present: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, Domain::Array, Domain::Array) => {
+                        let test = Node::ArrayEqual { left, right };
+                        (
+                            Bool,
+                            if *op == B::Eq {
+                                test
+                            } else {
+                                Node::Not {
+                                    value: Box::new(test),
+                                }
+                            },
+                        )
+                    }
+                    (B::Eq | B::Ne, Domain::OrderedRow(_), Domain::NullReference) => (
+                        Bool,
+                        Node::OrderedRowPresent {
+                            row: left,
+                            present: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, Domain::NullReference, Domain::OrderedRow(_)) => (
+                        Bool,
+                        Node::OrderedRowPresent {
+                            row: right,
+                            present: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, Text | Domain::NullableText, Domain::NullReference) => (
+                        Bool,
+                        Node::TextNullTest {
+                            value: left,
+                            different: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, Domain::NullReference, Text | Domain::NullableText) => (
+                        Bool,
+                        Node::TextNullTest {
+                            value: right,
+                            different: *op == B::Ne,
+                        },
+                    ),
+                    (B::Eq | B::Ne, a, z)
+                        if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
+                            || matches!(z, Domain::WideValue | Domain::KnownWideReference))
+                            && matches!(
+                                a,
+                                Domain::WideValue
+                                    | Domain::KnownWideReference
+                                    | Domain::Object(_)
+                                    | Domain::NullReference
+                            )
+                            && matches!(
+                                z,
+                                Domain::WideValue
+                                    | Domain::KnownWideReference
+                                    | Domain::Object(_)
+                                    | Domain::NullReference
+                            ) =>
+                    {
+                        (
+                            Bool,
+                            Node::LocalReferenceEqual {
+                                left,
+                                right,
+                                different: *op == B::Ne,
+                            },
+                        )
+                    }
+                    (B::Eq | B::Ne, a, z)
+                        if matches!(
+                            a,
+                            Domain::Object(_) | Domain::Interface(_) | Domain::NullReference
+                        ) && matches!(
+                            z,
+                            Domain::Object(_) | Domain::Interface(_) | Domain::NullReference
+                        ) && (a == z
+                            || a == Domain::NullReference
+                            || z == Domain::NullReference) =>
+                    {
+                        (
+                            Bool,
+                            Node::LocalReferenceEqual {
+                                left,
+                                right,
+                                different: *op == B::Ne,
+                            },
+                        )
+                    }
+                    (B::Eq, a, z) if a == z && matches!(a, Integer | Bool) => {
+                        (Bool, Node::Eq { left, right })
+                    }
+                    (B::Ne, a, z) if a == z && matches!(a, Integer | Bool) => (
+                        Bool,
+                        Node::Not {
+                            value: Box::new(Node::Eq { left, right }),
+                        },
+                    ),
+                    (B::And, Bool, Bool) => (
+                        Bool,
+                        Node::If {
+                            cond: left,
+                            then: right,
+                            otherwise: Box::new(Self::constant(Bool, b::lit_bool(false)).1),
+                        },
+                    ),
+                    (B::Or, Bool, Bool) => (
+                        Bool,
+                        Node::If {
+                            cond: left,
+                            then: Box::new(Self::constant(Bool, b::lit_bool(true)).1),
+                            otherwise: right,
+                        },
+                    ),
+                    _ => return None,
+                }
+            }
+            J::MethodCall {
+                target: Some(target),
+                method,
+                args,
+            } if matches!(target.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::text_bindings::clock_intrinsic(
+                    self.program,
+                    self.owner,
+                    &format!("N.{method}"),
+                    args.len(),
+                ) =>
+            {
+                (Integer, Node::ReadClock)
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::decimal_bindings::decimal_intrinsic(
+                    self.program,
+                    self.owner,
+                    &format!("N.{method}"),
+                )
+                .is_some() =>
+            {
+                use crate::decimal_bindings::{decimal_intrinsic, round_mode, DecimalIntrinsic};
+                match (
+                    decimal_intrinsic(self.program, self.owner, &format!("N.{method}"))?,
+                    args.as_slice(),
+                ) {
+                    (DecimalIntrinsic::Multiply, [left, right]) => {
+                        let (Domain::Decimal, left) = self.expression(left, scope)? else {
+                            return None;
+                        };
+                        let (Domain::Decimal, right) = self.expression(right, scope)? else {
+                            return None;
+                        };
+                        (
+                            Domain::Decimal,
+                            Node::DecimalProduct {
+                                left: Box::new(left),
+                                right: Box::new(right),
+                            },
+                        )
+                    }
+                    (DecimalIntrinsic::Round, [value, scale, mode]) => {
+                        let mode = round_mode(mode)?;
+                        let (Domain::Decimal, value) = self.expression(value, scope)? else {
+                            return None;
+                        };
+                        let (Integer, scale) = self.expression(scale, scope)? else {
+                            return None;
+                        };
+                        (
+                            Domain::Decimal,
+                            Node::DecimalRound {
+                                value: Box::new(value),
+                                scale: Box::new(scale),
+                                mode,
+                            },
+                        )
+                    }
+                    _ => return None,
+                }
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(), J::Ident(name) if name == "N" && !scope.contains_key(name))
+                && crate::text_bindings::source_intrinsic(
+                    self.program,
+                    self.owner,
+                    &format!("N.{method}"),
+                    args.len(),
+                )
+                .is_some() =>
+            {
+                use crate::text_bindings::SourceIntrinsic;
+                let (domain, value) = self.expression(args.first()?, scope)?;
+                if !matches!(domain, Text | Domain::NullableText | Domain::NullReference) {
+                    return None;
+                }
+                match crate::text_bindings::source_intrinsic(
+                    self.program,
+                    self.owner,
+                    &format!("N.{method}"),
+                    args.len(),
+                )? {
+                    SourceIntrinsic::Trim => (
+                        if domain == Text {
+                            Text
+                        } else {
+                            Domain::NullableText
+                        },
+                        Node::TrimText {
+                            value: Box::new(value),
+                        },
+                    ),
+                    SourceIntrinsic::DefaultIfBlank => {
+                        let (Text, fallback) = self.expression(args.get(1)?, scope)? else {
+                            return None;
+                        };
+                        (
+                            Text,
+                            Node::DefaultTextIfBlank {
+                                value: Box::new(value),
+                                fallback: Box::new(fallback),
+                            },
+                        )
+                    }
+                }
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if !self.instance
+                && matches!(receiver.as_ref(),J::Ident(name)
+                    if !scope.contains_key(name) && self.owner.fields().iter().any(|f|f.is_static() && f.name()==name)) =>
+            {
+                let J::Ident(field) = receiver.as_ref() else {
+                    unreachable!()
+                };
+                return self.static_receiver_call(self.owner, field, method, args, scope);
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if !self.instance
+                && matches!(receiver.as_ref(),J::FieldAccess {target,field}
+                    if matches!(target.as_ref(),J::Ident(holder) if !scope.contains_key(holder)
+                        && self.program.find_class(holder).is_some_and(|c|c.fields().iter().any(|f|f.is_static()&&f.name()==field)))) =>
+            {
+                let J::FieldAccess { target, field } = receiver.as_ref() else {
+                    unreachable!()
+                };
+                let J::Ident(holder) = target.as_ref() else {
+                    unreachable!()
+                };
+                return self.static_receiver_call(
+                    self.program.find_class(holder)?,
+                    field,
+                    method,
+                    args,
+                    scope,
+                );
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if self.bound_assembly(receiver, scope).is_some() => {
+                let (domain, value) = self.expression(receiver, scope)?;
+                return match domain {
+                    Domain::Object(layout) => self.local_call(layout, value, method, args, scope),
+                    Domain::Interface(layout) => {
+                        self.virtual_call(Domain::Interface(layout), value, method, args, scope)
+                    }
+                    _ => None,
+                };
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if method == "equals" && args.len() == 1 => {
+                let (Text, left) = self.expression(receiver, scope)? else {
+                    return None;
+                };
+                let (Text, right) = self.expression(&args[0], scope)? else {
+                    return None;
+                };
+                (
+                    Bool,
+                    Node::TextEqual {
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    },
+                )
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if self.instance
+                && !matches!(receiver.as_ref(), J::Ident(name) if scope.contains_key(name))
+                && crate::admission::source_ports::receiver(receiver).is_some_and(|field| {
+                    self.owner.fields().iter().any(|declared| {
+                        declared.name() == field
+                            && crate::admission::source_ports::marked(self.owner, declared)
+                    })
+                }) =>
+            {
+                let field = crate::admission::source_ports::receiver(receiver)?;
+                let contract = format!("{}.{field}.{method}", self.owner.full_name());
+                let declared = self.evidence.ports.get(&contract)?;
+                let returns = Domain::declared(&declared.returns, self.program).or_else(|| {
+                    self.declared_row_owner(&declared.returns)
+                        .map(Domain::ProjectedRecord)
+                })?;
+                if !matches!(
+                    returns,
+                    Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_)
+                ) || declared.params.len() != args.len()
+                {
+                    return None;
+                }
+                let mut record_arguments = BTreeMap::new();
+                let args = args
+                    .iter()
+                    .zip(&declared.params)
+                    .enumerate()
+                    .map(|(index, (arg, (ty, _)))| {
+                        let domain = self.local_domain(ty)?;
+                        if let Domain::Object(layout) = domain {
+                            let class = self.program.classes().get(layout)?;
+                            if !class.is_record() {
+                                return None;
+                            }
+                            record_arguments.insert(index, class.full_name());
+                        } else if !matches!(domain, Integer | Bool | Text) {
+                            return None;
+                        }
+                        self.destination_expression(arg, scope, domain)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
+                if self
+                    .used_ports
+                    .get(&contract)
+                    .is_some_and(|(_, prior)| prior != &endpoint)
+                {
+                    return None;
+                }
+                self.used_ports
+                    .insert(contract.clone(), (returns, endpoint.clone()));
+                (
+                    returns,
+                    Node::ExternalCall {
+                        contract,
+                        endpoint,
+                        args,
+                        record_arguments,
+                    },
+                )
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(), J::Ident(name)
+                    if !scope.contains_key(name) && name != "this"
+                        && !self.owner.fields().iter().any(|field| field.name()==name)
+                        && self.program.find_class(name).is_some()) =>
+            {
+                let J::Ident(name) = receiver.as_ref() else {
+                    return None;
+                };
+                let owner = self.program.find_class(name)?;
+                return self.static_call(owner, method, args, scope);
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::OpenInterface(_)))) =>
+            {
+                let (Domain::OpenInterface(layout), acquired) = self.expression(receiver, scope)?
+                else {
+                    return None;
+                };
+                let interface = self.program.classes().get(layout)?;
+                let (_, _, declaration) = crate::admission::interface_member(
+                    self.program,
+                    interface,
+                    method,
+                    args.len(),
+                )?;
+                let returns = self.local_domain(declaration.return_type())?;
+                let operands = std::iter::once(Some(acquired))
+                    .chain(args.iter().zip(declaration.params()).map(|(arg, (ty, _))| {
+                        self.destination_expression(arg, scope, self.local_domain(ty)?)
+                    }))
+                    .collect::<Option<Vec<_>>>()?;
+                (
+                    returns,
+                    Node::UnavailableCall {
+                        location: self.entry_locator.into(),
+                        target: format!("{}.{}", interface.full_name(), method),
+                        returns: returns.ty(),
+                        operands,
+                    },
+                )
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::Interface(_) | Domain::SpecializedInterface(_,_)))) =>
+            {
+                let (domain, receiver) = self.expression(receiver, scope)?;
+                return self.virtual_call(domain, receiver, method, args, scope);
+            }
+            J::MethodCall {
+                target: Some(qualifier),
+                method,
+                args,
+            } if self.receiver_layout.is_some()
+                && crate::admission::interface_super_qualifier(qualifier).is_some() =>
+            {
+                let (target, signature) = crate::admission::interface_super_method(
+                    self.program,
+                    self.owner,
+                    crate::admission::interface_super_qualifier(qualifier)?,
+                    method,
+                    args.len(),
+                )?;
+                let values = args
+                    .iter()
+                    .zip(signature.params())
+                    .map(|(arg, (ty, _))| {
+                        self.destination_expression(arg, scope, self.local_domain(ty)?)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let (function, returns) =
+                    self.lower_receiver_callable(self.receiver_layout?, &target)?;
+                let args = std::iter::once(Node::Var {
+                    name: "this".into(),
+                })
+                .chain(values)
+                .collect();
+                (returns, Node::InvokeObject { function, args })
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if args.is_empty()
+                && matches!(receiver.as_ref(),J::Ident(name)
+                    if matches!(scope.get(name),Some(Domain::Object(layout)|Domain::ProjectedRecord(layout))
+                        if self.program.classes()[*layout].is_record()
+                        && self.program.classes()[*layout].fields().iter().any(|f|f.name()==method)
+                        && !self.program.classes()[*layout].methods().iter().any(|m|m.name()==method && m.arity()==0))) =>
+            {
+                let (kind, value) = self.expression(receiver, scope)?;
+                let (layout, projected) = match kind {
+                    Domain::Object(i) => (i, false),
+                    Domain::ProjectedRecord(i) => (i, true),
+                    _ => return None,
+                };
+                let declaration = self.program.classes().get(layout)?;
+                let component = declaration.fields().iter().find(|f| f.name() == method)?;
+                let domain = self.field_domain(declaration, component)?;
+                let value = Box::new(value);
+                if projected {
+                    (
+                        domain,
+                        Node::Field {
+                            value,
+                            name: method.clone(),
+                        },
+                    )
+                } else {
+                    (
+                        domain,
+                        Node::ObjectField {
+                            object: value,
+                            field: method.clone(),
+                            returns: domain.ty(),
+                        },
+                    )
+                }
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if args.is_empty()
+                && matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::ProjectedRecord(_)))) =>
+            {
+                let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
+                else {
+                    return None;
+                };
+                let owner = self.program.classes().get(layout)?;
+                let (_, declaration) = crate::admission::named_method_for_arity(owner, method, 0)?;
+                let [S::Return(Some(result))] = declaration.body()? else {
+                    return None;
+                };
+                let field = match result {
+                    J::Ident(name) => name,
+                    J::FieldAccess { target, field } if matches!(target.as_ref(),J::Ident(name) if name=="this") => {
+                        field
+                    }
+                    _ => return None,
+                };
+                let domain = self.layout_field(layout, field)?;
+                (
+                    domain,
+                    Node::Field {
+                        value: Box::new(value),
+                        name: field.clone(),
+                    },
+                )
+            }
+            J::MethodCall {
+                target: Some(receiver),
+                method,
+                args,
+            } if matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::Object(_))))
+                || matches!(receiver.as_ref(), J::New { .. }) =>
+            {
+                let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
+                    return None;
+                };
+                return self.local_call(layout, receiver, method, args, scope);
+            }
+            J::MethodCall {
+                target,
+                method,
+                args,
+            } if self.owner.is_interface()
+                && self.receiver_layout.is_some()
+                && (target.is_none()
+                    || matches!(target.as_deref(),Some(J::Ident(name)) if name=="this")) =>
+            {
+                let (_, _, signature) = crate::admission::interface_member(
+                    self.program,
+                    self.owner,
+                    method,
+                    args.len(),
+                )?;
+                let shape = self.receiver_layout?;
+                let actual = self.program.classes().get(shape)?;
+                let target =
+                    crate::admission::selected_interface_method(self.program, actual, signature)?;
+                let values = args
+                    .iter()
+                    .zip(signature.params())
+                    .map(|(arg, (ty, _))| {
+                        self.destination_expression(arg, scope, self.local_domain(ty)?)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let (function, returns) = self.lower_receiver_callable(shape, &target)?;
+                let args = std::iter::once(Node::Var {
+                    name: "this".into(),
+                })
+                .chain(values)
+                .collect();
+                (returns, Node::InvokeObject { function, args })
+            }
+            J::MethodCall {
+                target: None,
+                method,
+                args,
+            } if self.receiver_layout.is_some() => {
+                return self.local_call(
+                    self.receiver_layout?,
+                    Node::Var {
+                        name: "this".into(),
+                    },
+                    method,
+                    args,
+                    scope,
+                );
+            }
+            J::MethodCall {
+                target,
+                method,
+                args,
+            } if target.is_none()
+                || (self.instance
+                    && matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
+            {
+                let owner = self.owner;
+                let mut candidates = owner.methods().iter().enumerate().filter(|(_, candidate)| {
+                    candidate.name() == method && candidate.params().len() == args.len()
+                });
+                let (index, chosen) = candidates.next()?;
+                if candidates.next().is_some() {
+                    return None;
+                }
+                let args = args
+                    .iter()
+                    .zip(chosen.params())
+                    .map(|(arg, (ty, name))| {
+                        self.destination_expression(
+                            arg,
+                            scope,
+                            self.formal_domain(owner, chosen, ty, name)?,
+                        )
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let key = crate::admission::method_key(owner, index, chosen);
+                if chosen.is_native() && chosen.is_static() {
+                    let returns = self.local_domain(chosen.return_type())?;
+                    return Some((
+                        returns,
+                        Node::UnavailableCall {
+                            location: self.entry_locator.into(),
+                            target: key,
+                            returns: returns.ty(),
+                            operands: args,
+                        },
+                    ));
+                }
+                let returns = self.function(chosen, &key)?;
+                (
+                    returns,
+                    Node::Invoke {
+                        function: key,
+                        args,
+                    },
+                )
+            }
+            _ => return None,
+        })
+    }
+}

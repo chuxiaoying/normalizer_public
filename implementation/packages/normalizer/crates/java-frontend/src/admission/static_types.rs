@@ -94,7 +94,7 @@ impl Kind {
 // This is only Java compile-time admission. Business execution never
 // transforms a literal through either IEEE representation.
 fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -> bool {
-    use math::Integer;
+    use num_bigint::BigInt as Integer;
     let value = Integer::parse_bytes(digits.as_bytes(), radix)
         .expect("source parser has checked the numeric token");
     let zero = Integer::from(0);
@@ -172,7 +172,7 @@ struct Admission<'a> {
     id: &'a str,
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
-    assembly: Option<&'a crate::java::SourceReceiver>,
+    assembly: Option<&'a crate::lower_to_ir::SourceReceiver>,
 }
 
 impl Admission<'_> {
@@ -289,7 +289,7 @@ impl Admission<'_> {
                 _ => None,
             };
             if let Some((root, field)) = root {
-                if let Some((_, method, _)) = crate::java::inert_instance_method(
+                if let Some((_, method, _)) = crate::lower_to_ir::inert_instance_method(
                     self.program,
                     self.class,
                     root,
@@ -376,7 +376,7 @@ impl Admission<'_> {
             } => {
                 if let Some(E::Ident(receiver)) = target.as_deref() {
                     if self.binding(receiver, scope).is_none()
-                        && crate::normalized_text::clock_intrinsic(
+                        && crate::text_bindings::clock_intrinsic(
                             self.program,
                             self.class,
                             &format!("{receiver}.{method}"),
@@ -568,7 +568,7 @@ impl Admission<'_> {
                     }
                     if self.binding(receiver, scope).is_none() {
                         let callee = format!("{receiver}.{method}");
-                        if crate::normalized_text::clock_intrinsic(
+                        if crate::text_bindings::clock_intrinsic(
                             self.program,
                             self.class,
                             &callee,
@@ -576,7 +576,7 @@ impl Admission<'_> {
                         ) {
                             return Ok(Kind::Number);
                         }
-                        use crate::normalized_decimal::{
+                        use crate::decimal_bindings::{
                             decimal_intrinsic, round_mode, DecimalIntrinsic,
                         };
                         if let Some(intrinsic) =
@@ -603,7 +603,7 @@ impl Admission<'_> {
                             }
                             return Ok(Kind::DecimalCarrier);
                         }
-                        if crate::normalized_text::source_intrinsic(
+                        if crate::text_bindings::source_intrinsic(
                             self.program,
                             self.class,
                             &callee,
@@ -1500,7 +1500,7 @@ pub(super) fn validate(
     body: &[S],
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
-    assembly: Option<&crate::java::SourceReceiver>,
+    assembly: Option<&crate::lower_to_ir::SourceReceiver>,
 ) -> Result<(), String> {
     let mut scope = method
         .params()

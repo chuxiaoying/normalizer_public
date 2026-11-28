@@ -1,7 +1,7 @@
 // Closed lowering for a local listener slot and typed synchronous calls.
 // A registration writes the lexical callback; dispatch evaluates its body.
 import ts from 'typescript';
-import { exactIntegerLiteral, textWireValue, unwrapParens } from './ir.mjs';
+import { exactIntegerLiteral, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { failTypedModule, typedParameterNames } from './typed-module.mjs';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 

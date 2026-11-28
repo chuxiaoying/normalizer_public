@@ -2,7 +2,7 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './ir.mjs';
+import { definedModuleExport, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';

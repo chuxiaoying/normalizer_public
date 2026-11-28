@@ -1,7 +1,7 @@
 // Shared module front end for a typed, nonescaping tuple and its observations.
 // The emitted plan keeps source branches and literal slots; the kernel executes it.
 import ts from 'typescript';
-import { exactIntegerLiteral, unwrapParens as unwrap } from './ir.mjs';
+import { exactIntegerLiteral, unwrapParens as unwrap } from './source-syntax.mjs';
 import {failTypedModule, typedParameterNames, typedIdentifier} from './typed-module.mjs';
 
 const n = (op, fields) => ({op, ...fields});

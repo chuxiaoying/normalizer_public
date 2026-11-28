@@ -1,7 +1,7 @@
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
-import {isLocalExportList, textWireValue, unwrapParens} from './ir.mjs';
+import {isLocalExportList, textWireValue, unwrapParens} from './source-syntax.mjs';
 
 export function unknownValueModule(sf, fn, allowTypeImports) {
   return sf.statements.every(statement => statement === fn

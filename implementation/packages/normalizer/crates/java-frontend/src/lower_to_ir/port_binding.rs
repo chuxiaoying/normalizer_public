@@ -1,10 +1,10 @@
 //! Java admission binds source declarations into checked immutable port types.
 use super::*;
-use crate::normalized::source_ports::SourcePort;
+use crate::admission::source_ports::SourcePort;
 
 fn scalar_domain(ty: &JavaType) -> Option<Ty> {
     match ty {
-        t if crate::normalized::integral(t) => Some(Ty::Integer),
+        t if crate::admission::integral(t) => Some(Ty::Integer),
         JavaType::Primitive(n) if n == "boolean" => Some(Ty::Bool),
         JavaType::Class(n) if matches!(n.as_str(), "String" | "java.lang.String") => Some(Ty::Text),
         _ => None,
@@ -27,7 +27,7 @@ fn domain(ty: &JavaType, program: &JavaProgram) -> Result<Ty> {
                     && class
                         .methods()
                         .iter()
-                        .all(|method| crate::normalized::plain_source_data_method(class, method)),
+                        .all(|method| crate::admission::plain_source_data_method(class, method)),
                 "port data needs source-declared fields and closed accessors",
             )?;
             let fields = class

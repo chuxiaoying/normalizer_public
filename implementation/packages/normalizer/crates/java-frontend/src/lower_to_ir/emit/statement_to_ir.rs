@@ -1,0 +1,1357 @@
+//! Translate source statements into scoped IR actions.
+use super::*;
+
+impl Lowering<'_> {
+    pub(super) fn statements(
+        &mut self,
+        statements: &[S],
+        scope: &mut Scope,
+        returns: Domain,
+        key: &str,
+    ) -> Option<(Vec<Action>, bool)> {
+        let constructor =
+            crate::admission::method_for_key(self.owner, key).is_some_and(|m| m.is_constructor());
+        let mut steps = Vec::with_capacity(statements.len());
+        let mut exits = false;
+        for (index, statement) in statements.iter().enumerate() {
+            if exits {
+                return None;
+            }
+            let (step, terminal) = match statement {
+                S::VarDecl {
+                    java_type,
+                    name,
+                    initializer: None,
+                    ..
+                } => {
+                    use normalizer_ir::local::LocalIr;
+                    let next = statements.get(index + 1);
+                    let pending = if crate::admission::exact_decimal_type(java_type) {
+                        statements[index+1..].iter().take_while(|statement|matches!(statement,
+                            S::LocalIr(_) | S::VarDecl{initializer:None,..})).find(|statement|
+                                matches!(statement,S::LocalIr(LocalIr::Decimal(operation)) if &operation.binding==name))
+                    } else {
+                        None
+                    };
+                    let Some(S::LocalIr(instruction)) = pending.or(next) else {
+                        return None;
+                    };
+                    let expected = match instruction {
+                        LocalIr::LocalMapEmpty { .. }
+                            if (matches!(java_type,JavaType::Class(name)
+                            if self.program.find_class(name).is_some_and(|owner|!owner.is_interface()))
+                                || declared_map(java_type)) =>
+                        {
+                            Domain::LocalTextMap
+                        }
+                        LocalIr::LocalMapGet { .. }
+                            if crate::admission::platform_string_type(self.program, java_type) =>
+                        {
+                            Domain::NullableText
+                        }
+                        LocalIr::Relation(query)
+                            if matches!(
+                                query.operation,
+                                normalizer_ir::local::relation::Operation::OnRows(
+                                    normalizer_ir::local::relation::RowOperation::Project(_)
+                                )
+                            ) =>
+                        {
+                            self.projected_row_domain(java_type)?
+                        }
+                        LocalIr::Relation(query)
+                            if matches!(
+                                query.operation,
+                                normalizer_ir::local::relation::Operation::OnRows(
+                                    normalizer_ir::local::relation::RowOperation::FirstRow
+                                )
+                            ) =>
+                        {
+                            Domain::Object(self.declared_row_owner(java_type)?)
+                        }
+                        _ => self
+                            .local_domain(java_type)
+                            .or_else(|| self.projected_row_domain(java_type))?,
+                    };
+                    let (destination, result_type) = match instruction {
+                        LocalIr::LocalMapEmpty { binding } => (binding, Domain::LocalTextMap),
+                        LocalIr::LocalMapGet { binding, .. } => (binding, Domain::NullableText),
+                        LocalIr::IntegerRange(range) if !range.accumulate => {
+                            (&range.binding, Domain::Integer)
+                        }
+                        LocalIr::Relation(query) if !query.accumulate => {
+                            use normalizer_ir::local::relation::{Operation, RowOperation};
+                            let output = match query.operation {
+                                Operation::OnRows(RowOperation::Project(_))
+                                    if matches!(expected, Domain::Rows(_)) =>
+                                {
+                                    expected
+                                }
+                                Operation::OnRows(RowOperation::EagerPath { .. }) => Domain::Array,
+                                Operation::OnRows(RowOperation::FirstRow) => match expected {
+                                    Domain::Object(layout) => Domain::OrderedRow(layout),
+                                    _ => return None,
+                                },
+                                _ => Domain::Integer,
+                            };
+                            (&query.binding, output)
+                        }
+                        LocalIr::ProjectedUnionCount { binding, .. } => (binding, Domain::Integer),
+                        LocalIr::MemberChoice { binding, .. } => (
+                            binding,
+                            match expected {
+                                Domain::Object(layout) => Domain::ProjectedRecord(layout),
+                                _ => Domain::Integer,
+                            },
+                        ),
+                        LocalIr::SqlWrite(statement) => (&statement.binding, Domain::Integer),
+                        LocalIr::Decimal(operation) => (&operation.binding, Domain::Decimal),
+                        _ => return None,
+                    };
+                    let matches = expected == result_type
+                        || matches!((expected,result_type),(Domain::Object(a),Domain::OrderedRow(b)) if a==b)
+                        || matches!((expected,result_type),(Domain::Object(a),Domain::ProjectedRecord(b)) if a==b);
+                    if !matches
+                        || destination != name
+                        || scope.insert(name.clone(), result_type).is_some()
+                    {
+                        return None;
+                    }
+                    continue;
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
+                    if scope.get(binding) != Some(&Domain::LocalTextMap)
+                        || !matches!(
+                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+                    {
+                        return None;
+                    }
+                    (
+                        Action::LocalMapEmpty {
+                            binding: binding.clone(),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapPut {
+                    binding,
+                    key,
+                    value,
+                }) => {
+                    if scope.get(binding) != Some(&Domain::LocalTextMap)
+                        || !Self::map_text(value, scope)
+                    {
+                        return None;
+                    }
+                    (
+                        Action::LocalMapPut {
+                            binding: binding.clone(),
+                            key: key.clone(),
+                            value: value.clone(),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::LocalMapGet {
+                    binding,
+                    source,
+                    key,
+                    fallback,
+                }) => {
+                    if returns != Domain::NullableText {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "local map text result must declare a nullable return",
+                        );
+                    }
+                    if scope.get(source) != Some(&Domain::LocalTextMap)
+                        || !Self::map_text(fallback, scope)
+                        || scope.get(binding) != Some(&Domain::NullableText)
+                        || !matches!(index.checked_sub(1).and_then(|i|statements.get(i)),
+                            Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+                    {
+                        return None;
+                    }
+                    (
+                        Action::LocalMapGet {
+                            binding: binding.clone(),
+                            source: source.clone(),
+                            key: key.clone(),
+                            fallback: fallback.clone(),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::MemberChoice {
+                    binding,
+                    members,
+                    empty,
+                }) => {
+                    use normalizer_ir::local::MemberChoiceFallback;
+                    if let Some(Domain::ProjectedRecord(layout)) = scope.get(binding).copied() {
+                        let MemberChoiceFallback::Local(empty) = empty else {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                "record choice needs a same-type record parameter fallback",
+                            );
+                        };
+                        if scope.get(members) != Some(&Domain::RecordArray(layout))
+                            || scope.get(empty) != Some(&Domain::Object(layout))
+                        {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                "record choice needs a same-type record parameter fallback",
+                            );
+                        }
+                        let shape = self.row_layout(layout)?;
+                        let owner = self.program.classes().get(layout)?;
+                        self.uses_member_choice = true;
+                        steps.push(Action::ChooseRecordMember {
+                            binding: binding.clone(),
+                            members: members.clone(),
+                            empty: empty.clone(),
+                            nominal: owner.full_name(),
+                            layout: shape.fields,
+                        });
+                        continue;
+                    }
+                    if scope.get(members) != Some(&Domain::Array) {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "member choice requires a direct integer source array",
+                        );
+                    }
+                    if scope.get(binding) != Some(&Domain::Integer)
+                        || matches!(empty, MemberChoiceFallback::Local(name) if scope.get(name)!=Some(&Domain::Integer))
+                        || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
+                            Some(S::VarDecl {name, initializer: None,..}) if name == binding)
+                    {
+                        return None;
+                    }
+                    self.uses_member_choice = true;
+                    (
+                        Action::ChooseIntegerMember {
+                            binding: binding.clone(),
+                            members: members.clone(),
+                            empty: empty.clone(),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::SqlWrite(statement)) => {
+                    use normalizer_ir::local::ScalarOperand;
+                    if scope.get(&statement.binding) != Some(&Domain::Integer)
+                        || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
+                            Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
+                        || !((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str())) || self.evidence.exception_parents.contains_key(&statement.exception))
+                        || statement.operands().any(|(_,value)| {
+                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
+                        }) {
+                        return None;
+                    }
+                    (
+                        Action::WriteSql {
+                            statement: Box::new(statement.clone()),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::Decimal(operation)) => {
+                    if scope.get(&operation.binding) != Some(&Domain::Decimal) {
+                        return None;
+                    }
+                    (
+                        Action::LocalDecimal {
+                            operation: Box::new(operation.clone()),
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::IntegerRange(range)) => {
+                    if scope.get(&range.binding) != Some(&Domain::Integer) {
+                        return None;
+                    }
+                    let fresh = matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
+                        Some(S::VarDecl {name, initializer: None,..}) if *name==range.binding);
+                    (
+                        Action::LocalRange {
+                            range: Box::new(range.clone()),
+                            fresh,
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::Relation(query)) => {
+                    use normalizer_ir::local::relation::{Operation, RowOperation};
+                    let destination = scope.get(&query.binding).copied()?;
+                    let source = scope.get(&query.source).copied();
+                    if let (
+                        Operation::OnRows(RowOperation::EagerPath { link, leaf }),
+                        Domain::Array,
+                        Some(Domain::RecordArray(row)),
+                    ) = (&query.operation, destination, source)
+                    {
+                        if !query.clauses.is_empty() {
+                            return None;
+                        }
+                        let row = self.program.classes().get(row)?;
+                        let member = row.fields().iter().find(|f| f.name() == link)?;
+                        let child = self
+                            .program
+                            .classes()
+                            .get(self.declared_row_owner(member.java_type())?)?;
+                        if !child
+                            .fields()
+                            .iter()
+                            .any(|f| f.name() == leaf && crate::admission::integral(f.java_type()))
+                        {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                "eager projection leaf must be a declared integer",
+                            );
+                        }
+                        steps.push(Action::ProjectEagerIntegerField {
+                            binding: query.binding.clone(),
+                            source: query.source.clone(),
+                            link: link.clone(),
+                            leaf: leaf.clone(),
+                            optional: crate::admission::source_nullable_field(row, member),
+                        });
+                        continue;
+                    }
+                    let source_layout = if let Some(Domain::RecordArray(row)) = source {
+                        Some(Box::new(self.row_layout(row)?))
+                    } else {
+                        None
+                    };
+                    let layout = match (&query.operation, destination, source) {
+                        (
+                            Operation::OnRows(
+                                RowOperation::Count { .. }
+                                | RowOperation::CountProjection { .. }
+                                | RowOperation::Sum(_),
+                            ),
+                            Domain::Integer,
+                            Some(Domain::RecordArray(_)),
+                        ) => None,
+                        (
+                            Operation::OnRows(RowOperation::Project(_)),
+                            Domain::Rows(layout),
+                            Some(Domain::RecordArray(_)),
+                        ) => Some(Box::new(self.row_layout(layout)?)),
+
+                        (
+                            Operation::OnRows(RowOperation::FirstRow),
+                            Domain::OrderedRow(layout),
+                            Some(Domain::Rows(_)),
+                        ) => Some(Box::new(self.row_layout(layout)?)),
+
+                        (
+                            Operation::NestedSum { .. },
+                            Domain::Integer,
+                            Some(Domain::NestedArray),
+                        ) if self.entry_target == key => None,
+
+                        (
+                            Operation::OnRows(RowOperation::Project(_)),
+                            Domain::Rows(layout),
+                            None | Some(Domain::Rows(_)),
+                        ) => Some(Box::new(self.row_layout(layout)?)),
+                        (
+                            Operation::OnRows(
+                                RowOperation::Count { .. }
+                                | RowOperation::CountProjection { .. }
+                                | RowOperation::Sum(_)
+                                | RowOperation::GroupCount { .. }
+                                | RowOperation::FirstValue { .. },
+                            ),
+                            Domain::Integer,
+                            Some(Domain::Rows(_)),
+                        ) => None,
+                        (
+                            Operation::JoinCount { source, .. },
+                            Domain::Integer,
+                            Some(Domain::Rows(_)),
+                        ) if matches!(scope.get(source), Some(Domain::Rows(_))) => None,
+                        (
+                            Operation::FirstArray { .. }
+                            | Operation::OnRows(
+                                RowOperation::Count { .. }
+                                | RowOperation::CountProjection { .. }
+                                | RowOperation::Sum(_),
+                            ),
+                            Domain::Integer,
+                            Some(Domain::Array),
+                        ) => {
+                            self.uses_borrowed_array_query = true;
+                            None
+                        }
+                        (Operation::JoinCount { .. }, _, _) => {
+                            return self
+                                .refuse("NORM-PROJECT", "join requires two typed table bindings")
+                        }
+                        _ => return None,
+                    };
+                    (
+                        Action::CheckedRelation {
+                            query: Box::new(query.clone()),
+                            layout,
+                            source_layout,
+                        },
+                        false,
+                    )
+                }
+                S::LocalIr(normalizer_ir::local::LocalIr::ProjectedUnionCount {
+                    binding,
+                    first,
+                    remaining,
+                }) => {
+                    if scope.get(binding) != Some(&Domain::Integer)
+                        || std::iter::once(first)
+                            .chain(remaining)
+                            .any(|(source, _)| !matches!(scope.get(source), Some(Domain::Rows(_))))
+                    {
+                        return self.refuse(
+                            "NORM-PROJECT",
+                            "projected union needs a declared table row source",
+                        );
+                    }
+                    (
+                        Action::ProjectedUnionCount {
+                            binding: binding.clone(),
+                            first: first.clone(),
+                            remaining: remaining.clone(),
+                        },
+                        false,
+                    )
+                }
+
+                S::VarDecl {
+                    java_type,
+                    name,
+                    initializer: Some(initializer),
+                    ..
+                } => {
+                    let shape = self.local_domain(java_type).map(|shape| {
+                        if shape == Domain::Text
+                            && matches!(
+                                returns,
+                                Domain::Bool | Domain::Integer | Domain::NullableText
+                            )
+                            && Self::assigns_source_local(&statements[index + 1..], name)
+                        {
+                            Domain::NullableText
+                        } else {
+                            shape
+                        }
+                    });
+                    let open_alias = match (shape, initializer) {
+                        (Some(Domain::Interface(wanted)), J::Ident(source))
+                            if scope.get(source) == Some(&Domain::OpenInterface(wanted)) =>
+                        {
+                            Some(wanted)
+                        }
+                        _ => None,
+                    };
+                    let (expected, value) = if let Some(layout) = open_alias {
+                        (
+                            Domain::OpenInterface(layout),
+                            self.expression(initializer, scope)?.1,
+                        )
+                    } else if let Some(
+                        shape @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)),
+                    ) = shape
+                    {
+                        (
+                            shape,
+                            self.destination_expression(initializer, scope, shape)?,
+                        )
+                    } else {
+                        let (actual, value) = self.expression(initializer, scope)?;
+                        if shape == Some(Domain::WideValue)
+                            && matches!(
+                                actual,
+                                Domain::Object(_)
+                                    | Domain::NullReference
+                                    | Domain::KnownWideReference
+                            )
+                        {
+                            (
+                                Domain::KnownWideReference,
+                                Self::assignment(self.program, (actual, value), Domain::WideValue)?,
+                            )
+                        } else if let Domain::ProjectedRecord(layout) = actual {
+                            if self.declared_row_owner(java_type) != Some(layout) {
+                                return None;
+                            }
+                            (actual, value)
+                        } else if actual == Domain::NullableText && shape == Some(Domain::Text) {
+                            (actual, value)
+                        } else {
+                            let expected = shape?;
+                            (expected, self.bound_assignment((actual, value), expected)?)
+                        }
+                    };
+                    if scope.insert(name.clone(), expected).is_some() {
+                        return None;
+                    }
+                    (
+                        Action::Let {
+                            name: name.clone(),
+                            value,
+                        },
+                        false,
+                    )
+                }
+                S::Assign { target, value, .. } => {
+                    if let J::Ident(name) = target {
+                        if let Some(expected) = scope.get(name).copied() {
+                            let value = self.destination_expression(value, scope, expected)?;
+                            steps.push(Action::AssignLocal {
+                                name: name.clone(),
+                                value,
+                            });
+                            continue;
+                        }
+                    }
+                    if let J::ArrayAccess { target, index } = target {
+                        if !(matches!(target.as_ref(), J::Ident(name) if scope.get(name)==Some(&Domain::Array))
+                            || self
+                                .entry_field(target, scope)
+                                .is_some_and(|name| self.state_domains[&name] == Domain::Array))
+                            || !matches!(index.as_ref(), J::Lit(JavaLit::Int(_) | JavaLit::Char(_)))
+                        {
+                            return None;
+                        }
+                        let (_, array) = self.expression(target, scope)?;
+                        let (Domain::Integer, index) = self.expression(index, scope)? else {
+                            return None;
+                        };
+                        let (Domain::Integer, value) = self.expression(value, scope)? else {
+                            return None;
+                        };
+                        self.stores_array = true;
+                        steps.push(Action::StoreArray {
+                            array,
+                            index,
+                            value,
+                            out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
+                        });
+                        continue;
+                    }
+                    if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
+                        let expected = self.layout_field(layout, field)?;
+                        if matches!(expected, Domain::Object(_)) && !constructor {
+                            self.stores_reference = true;
+                        }
+                        let value = Self::assignment(
+                            self.program,
+                            self.expression(value, scope)?,
+                            expected,
+                        )?;
+                        steps.push(Action::StoreObjectField {
+                            object: Node::Var {
+                                name: "this".into(),
+                            },
+                            field: field.clone(),
+                            value,
+                        });
+                        continue;
+                    }
+                    if self.entry_field(target, scope).is_none() {
+                        let J::FieldAccess { target, field } = target else {
+                            return None;
+                        };
+                        // In this profile a receiver read is a local identity
+                        // acquisition, so a compound RHS cannot replay effects.
+                        if !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
+                            || self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
+                            && self.entry_field(target, scope).is_none()
+                        {
+                            return None;
+                        }
+                        let (shape, object) = self.expression(target, scope)?;
+                        if matches!(shape, Domain::ProjectedRecord(_)) {
+                            return self.refuse(
+                                "NORM-SOURCE-TYPE",
+                                format!(
+                                "field {field} of the acquired immutable record is not writable"
+                            ),
+                            );
+                        }
+                        let Domain::Object(layout) = shape else {
+                            return None;
+                        };
+                        let expected = self.layout_field(layout, field)?;
+                        if matches!(expected, Domain::Object(_))
+                            && !(constructor
+                                && matches!(target.as_ref(),J::Ident(name) if name=="this"))
+                        {
+                            self.stores_reference = true;
+                        }
+                        let value = Self::assignment(
+                            self.program,
+                            self.expression(value, scope)?,
+                            expected,
+                        )?;
+                        steps.push(Action::StoreObjectField {
+                            object,
+                            field: field.clone(),
+                            value,
+                        });
+                        continue;
+                    }
+                    let field = self.entry_field(target, scope)?;
+                    let expected = self.state_domains[&field];
+                    if !matches!(
+                        expected,
+                        Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                    ) {
+                        return None;
+                    }
+                    let value = self
+                        .destination_expression(value, scope, expected)
+                        .or_else(|| {
+                            self.refuse(
+                                "NORM-PROJECT",
+                                "entry scalar state assignment type mismatch",
+                            )
+                        })?;
+                    (
+                        Action::WriteState {
+                            target: vec![field],
+                            value,
+                            condition: None,
+                        },
+                        false,
+                    )
+                }
+                S::ExprStmt(expression @ J::MethodCall { .. }) => {
+                    let (_, value) = self.expression(expression, scope)?;
+                    (Action::Discard { value }, false)
+                }
+                S::ThisConstructor(args) if self.receiver_layout.is_some() => {
+                    let (_, constructor) =
+                        crate::admission::constructor_for_arity(self.owner, args.len())?;
+                    let (target, _) =
+                        crate::admission::constructor_for_arity(self.owner, args.len())?;
+                    let lowered = args
+                        .iter()
+                        .zip(constructor.params())
+                        .map(|(arg, (t, _))| {
+                            self.destination_expression(arg, scope, self.local_domain(t)?)
+                        })
+                        .collect::<Option<Vec<_>>>()?;
+                    let function = self.ir_function_key(&target);
+                    if self.function(constructor, &target)? != Domain::Unit {
+                        return None;
+                    }
+                    let args = std::iter::once(Node::Var {
+                        name: "this".into(),
+                    })
+                    .chain(lowered)
+                    .collect();
+                    (
+                        Action::Discard {
+                            value: Node::InvokeObject { function, args },
+                        },
+                        false,
+                    )
+                }
+                S::ObjectSuperConstructor if self.receiver_layout.is_some() => {
+                    (Action::Scope { body: Vec::new() }, false)
+                }
+                S::Return(None) if returns == Domain::Unit => (unit_return(), true),
+                S::Return(Some(expression)) => {
+                    let value = self.return_value(expression, scope, returns)?;
+                    (Action::Return { value }, true)
+                }
+                S::SwitchBreak | S::DoBreak | S::DoContinue | S::LoopBreak | S::LoopContinue => {
+                    use normalizer_ir::executable::RegionExit;
+                    let target = match statement {
+                        S::SwitchBreak => RegionExit::Switch,
+                        S::DoBreak | S::LoopBreak => RegionExit::LoopBreak,
+                        S::DoContinue | S::LoopContinue => RegionExit::LoopNext,
+                        _ => unreachable!(),
+                    };
+                    (Action::LeaveRegion { target }, true)
+                }
+                S::DoWhile { cond, body } => {
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+                        return None;
+                    };
+                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    (Action::PostTestLoop { body, condition }, false)
+                }
+                S::Switch {
+                    selector,
+                    cases,
+                    default,
+                    fall_through,
+                } => {
+                    let (domain, selector) =
+                        if let Some((name, op)) = crate::admission::switch_local_update(selector) {
+                            if scope.get(name) != Some(&Domain::Integer) {
+                                return None;
+                            }
+                            (
+                                Domain::Integer,
+                                Node::UpdateIntegerLocal {
+                                    name: name.into(),
+                                    delta: if matches!(op, U::PreInc | U::PostInc) {
+                                        1
+                                    } else {
+                                        -1
+                                    },
+                                    yields_new: matches!(op, U::PreInc | U::PreDec),
+                                },
+                            )
+                        } else {
+                            self.expression(selector, scope)?
+                        };
+                    if !matches!(
+                        domain,
+                        Domain::Integer | Domain::Text | Domain::NullableText
+                    ) {
+                        return None;
+                    }
+                    let mut source_groups = cases
+                        .iter()
+                        .map(|(labels, body)| (Some(labels.as_slice()), body.as_slice()))
+                        .collect::<Vec<_>>();
+                    if let Some(flow) = fall_through {
+                        if let Some(position) = flow.default_position {
+                            source_groups.insert(position, (None, default));
+                        }
+                    } else if !default.is_empty() {
+                        source_groups.push((None, default));
+                    }
+                    let has_default = source_groups.iter().any(|(labels, _)| labels.is_none());
+                    let mut groups = Vec::with_capacity(source_groups.len());
+                    let mut completion = Vec::with_capacity(source_groups.len());
+                    for (index, (source_labels, body)) in source_groups.into_iter().enumerate() {
+                        let mut labels = Vec::new();
+                        let mut text_labels = Vec::new();
+                        for label in source_labels.unwrap_or_default() {
+                            match (domain, label) {
+                                (Domain::Integer, J::Lit(JavaLit::Int(n))) => {
+                                    labels.push(i64::from(*n))
+                                }
+                                (Domain::Integer, J::Lit(JavaLit::Char(n))) => {
+                                    labels.push(i64::from(*n))
+                                }
+                                (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Str(s))) => {
+                                    text_labels.push(b::lit_str(s).admit(Ty::Text))
+                                }
+                                (
+                                    Domain::Text | Domain::NullableText,
+                                    J::Lit(JavaLit::StrUnits(s)),
+                                ) => text_labels.push(b::text_units(s.clone()).admit(Ty::Text)),
+                                _ => return None,
+                            }
+                        }
+                        // A top-level separator exits this dispatch, not the
+                        // method. Nested breaks require an explicit region.
+                        let (body, breaks) = match body.split_last() {
+                            Some((S::SwitchBreak, before)) => (before, true),
+                            _ => (body, false),
+                        };
+                        let (body, exits) =
+                            self.statements(body, &mut scope.clone(), returns, key)?;
+                        let falls_through = !breaks
+                            && fall_through
+                                .as_ref()
+                                .is_some_and(|flow| flow.continues[index]);
+                        groups.push(DispatchGroup {
+                            labels,
+                            text_labels,
+                            fallback: source_labels.is_none(),
+                            falls_through,
+                            body,
+                        });
+                        completion
+                            .push(exits && !Self::leaves_current_switch(&groups.last()?.body));
+                    }
+                    let mut next_exits = false;
+                    let mut all_exit = has_default;
+                    for (group, exits) in groups.iter().zip(completion).rev() {
+                        next_exits = exits || (group.falls_through && next_exits);
+                        all_exit &= next_exits;
+                    }
+                    (Action::Dispatch { selector, groups }, all_exit)
+                }
+                S::Block(body) => {
+                    let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    (Action::Scope { body }, exits)
+                }
+                S::For { cond, body, .. }
+                    if crate::admission::fixed_for::FixedFieldFor::from_for(statement)
+                        .is_some() =>
+                {
+                    let proof = crate::admission::fixed_for::FixedFieldFor::from_for(statement)?;
+                    if !body.iter().all(|statement| matches!(statement,
+                        S::Assign {target:J::Ident(name),..} if !proof.receivers.contains(&name.as_str()))) {
+                        return None;
+                    }
+                    let reference = |name: &str| Some(Node::Var { name: name.into() });
+                    let (Domain::Integer, initial) = self.expression(proof.initial_value, scope)?
+                    else {
+                        return None;
+                    };
+                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, scope)? else {
+                        return None;
+                    };
+                    let setup = vec![
+                        Action::RequirePrivateAlias {
+                            references: proof
+                                .receivers
+                                .into_iter()
+                                .map(reference)
+                                .collect::<Option<Vec<_>>>()?,
+                        },
+                        Action::StoreObjectField {
+                            object: reference(proof.receivers[0])?,
+                            field: proof.field.into(),
+                            value: initial,
+                        },
+                    ];
+                    let update = vec![Action::StoreObjectField {
+                        object: reference(proof.receivers[2])?,
+                        field: proof.field.into(),
+                        value: Node::Add {
+                            left: Box::new(Node::ObjectField {
+                                object: Box::new(reference(proof.receivers[2])?),
+                                field: proof.field.into(),
+                                returns: Ty::Integer,
+                            }),
+                            right: Box::new(
+                                Self::constant(
+                                    Domain::Integer,
+                                    b::lit_int(i64::try_from(proof.step).ok()?),
+                                )
+                                .1,
+                            ),
+                        },
+                    }];
+                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    (
+                        Action::BoundedLoop {
+                            max_iterations: usize::try_from(proof.count).ok()?,
+                            setup,
+                            condition,
+                            update,
+                            body,
+                        },
+                        false,
+                    )
+                }
+                S::For { .. }
+                    if crate::admission::fixed_for::RectangularCounter::from_for(statement)
+                        .is_some() =>
+                {
+                    let proof =
+                        crate::admission::fixed_for::RectangularCounter::from_for(statement)?;
+                    if scope.get(proof.target) != Some(&Domain::Integer) {
+                        return None;
+                    }
+                    let bounds = proof
+                        .bounds
+                        .iter()
+                        .map(|(name, inclusive)| {
+                            (scope.get(*name) == Some(&Domain::Integer)).then_some((
+                                Node::Var {
+                                    name: (*name).into(),
+                                },
+                                *inclusive,
+                            ))
+                        })
+                        .collect::<Option<Vec<_>>>()?;
+                    let initial = Box::new(Node::Var {
+                        name: proof.target.into(),
+                    });
+                    (
+                        Action::AssignLocal {
+                            name: proof.target.into(),
+                            value: Node::RectangularCount {
+                                initial,
+                                increment: proof.increment,
+                                bounds,
+                            },
+                        },
+                        false,
+                    )
+                }
+                S::ForEach {
+                    var_type,
+                    var_name,
+                    iterable,
+                    body,
+                } if crate::admission::integral(var_type) => {
+                    let (total, offset) = crate::admission::array_sum(var_name, body)?;
+                    if scope.get(total) != Some(&Domain::Integer) {
+                        return None;
+                    }
+                    let (Domain::Array, array) = self.expression(iterable, scope)? else {
+                        return None;
+                    };
+                    (
+                        Action::AssignLocal {
+                            name: total.into(),
+                            value: Node::SumAcquiredIntegerArray {
+                                array: Box::new(array),
+                                initial: Box::new(Node::Var { name: total.into() }),
+                                offset,
+                            },
+                        },
+                        false,
+                    )
+                }
+                S::For {
+                    init, cond, body, ..
+                } if crate::admission::fixed_for::BoundedControlFor::from_for(statement)
+                    .is_some() =>
+                {
+                    let proof =
+                        crate::admission::fixed_for::BoundedControlFor::from_for(statement)?;
+                    let mut lexical = scope.clone();
+                    let init = match init.as_deref()? {
+                        S::Block(initial) => initial.as_slice(),
+                        initial => std::slice::from_ref(initial),
+                    };
+                    let setup = self.statements(init, &mut lexical, returns, key)?.0;
+                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, &lexical)?
+                    else {
+                        return None;
+                    };
+                    let update = vec![Action::AssignLocal {
+                        name: proof.counter.into(),
+                        value: Node::Add {
+                            left: Box::new(Node::Var {
+                                name: proof.counter.into(),
+                            }),
+                            right: Box::new(Self::constant(Domain::Integer, b::lit_int(1)).1),
+                        },
+                    }];
+                    let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                    if Self::assigns_slot(&body, proof.counter) {
+                        return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
+                    }
+                    (
+                        Action::ClosedInductionLoop {
+                            max_iterations: proof.candidate_limit,
+                            setup,
+                            condition,
+                            update,
+                            body,
+                        },
+                        false,
+                    )
+                }
+                S::For {
+                    init,
+                    cond,
+                    update,
+                    body,
+                } => {
+                    use crate::admission::fixed_for::FixedFor;
+                    let header =
+                        FixedFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref())?;
+                    let count = usize::try_from(header.count).ok()?;
+                    let mut lexical = scope.clone();
+                    let setup = if header.assigns_outer {
+                        if lexical.get(header.counter) != Some(&Domain::Integer) {
+                            return None;
+                        }
+                        vec![Action::AssignLocal {
+                            name: header.counter.into(),
+                            value: Self::constant(
+                                Domain::Integer,
+                                b::lit_int(i64::try_from(header.start).ok()?),
+                            )
+                            .1,
+                        }]
+                    } else {
+                        let init = match init.as_deref()? {
+                            S::Block(init) => init.as_slice(),
+                            declaration => std::slice::from_ref(declaration),
+                        };
+                        self.statements(init, &mut lexical, returns, key)?.0
+                    };
+                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, &lexical)?
+                    else {
+                        return None;
+                    };
+                    let update = vec![Action::AssignLocal {
+                        name: header.counter.into(),
+                        value: Node::Add {
+                            left: Box::new(Node::Var {
+                                name: header.counter.into(),
+                            }),
+                            right: Box::new(
+                                Self::constant(
+                                    Domain::Integer,
+                                    b::lit_int(i64::try_from(header.step).ok()?),
+                                )
+                                .1,
+                            ),
+                        },
+                    }];
+                    let forward =
+                        Self::forward_counter_writes(body, header.counter, header.step, None);
+                    let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                    if Self::assigns_slot(&body, header.counter) && !forward {
+                        return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
+                    }
+                    (
+                        Action::BoundedLoop {
+                            max_iterations: count,
+                            setup,
+                            condition,
+                            update,
+                            body,
+                        },
+                        false,
+                    )
+                }
+                S::Try {
+                    resource,
+                    body,
+                    catches,
+                    finally_block,
+                } => {
+                    let mut lexical = scope.clone();
+                    let resource_plan = if let Some(r) = resource.as_deref() {
+                        let (binding, close) =
+                            crate::admission::closed_resource_binding(self.program, r)?;
+                        let setup = self
+                            .statements(std::slice::from_ref(r), &mut lexical, returns, key)?
+                            .0;
+                        let Domain::Object(layout) = lexical.get(binding).copied()? else {
+                            return None;
+                        };
+                        let (function, returned) = self.lower_receiver_callable(layout, &close)?;
+                        if returned != Domain::Unit {
+                            return None;
+                        }
+                        let release = Node::InvokeObject {
+                            function,
+                            args: vec![Node::Var {
+                                name: binding.into(),
+                            }],
+                        };
+                        let ignore = catches
+                            .iter()
+                            .filter(|c| !crate::admission::rethrows_caught_value(c))
+                            .flat_map(|c| c.exception_classes().iter())
+                            .map(|name| self.evidence.exception_bindings.get(key)?.get(name))
+                            .collect::<Option<Vec<_>>>()?;
+                        let known = self
+                            .evidence
+                            .exception_parents
+                            .keys()
+                            .cloned()
+                            .chain(crate::admission::builtin_exception_names().map(str::to_owned))
+                            .filter(|class| {
+                                ignore.iter().any(|parent| {
+                                    crate::admission::subtype(
+                                        class,
+                                        parent,
+                                        &self.evidence.exception_parents,
+                                    )
+                                })
+                            })
+                            .collect();
+                        Some((setup, release, known))
+                    } else {
+                        None
+                    };
+                    let (mut protected, mut exits) =
+                        self.statements(body, &mut lexical, returns, key)?;
+                    if let Some((setup, release, ignored_primary)) = resource_plan {
+                        protected = vec![Action::ResourceScope {
+                            setup,
+                            body: protected,
+                            release,
+                            ignored_primary,
+                        }];
+                    }
+                    if Self::has_local_assignment(&protected) {
+                        return None;
+                    }
+                    if !catches.is_empty() {
+                        let mut handlers = Vec::with_capacity(catches.len());
+                        for catch in catches {
+                            let declared = catch
+                                .exception_classes()
+                                .iter()
+                                .map(|name| self.evidence.exception_bindings.get(key)?.get(name))
+                                .collect::<Option<Vec<_>>>()?;
+                            let hierarchy = &self.evidence.exception_parents;
+                            let classes = hierarchy
+                                .keys()
+                                .cloned()
+                                .chain(
+                                    crate::admission::builtin_exception_names().map(str::to_owned),
+                                )
+                                .chain(declared.iter().map(|name| (*name).clone()))
+                                .filter(|name| {
+                                    declared.iter().any(|caught| {
+                                        crate::admission::subtype(name, caught, hierarchy)
+                                    })
+                                })
+                                .collect::<BTreeSet<_>>()
+                                .into_iter()
+                                .collect();
+                            let (steps, terminates) =
+                                if crate::admission::rethrows_caught_value(catch) {
+                                    (vec![Action::Rethrow], true)
+                                } else {
+                                    let mut lexical = scope.clone();
+                                    lexical.remove(catch.var_name());
+                                    self.statements(catch.body(), &mut lexical, returns, key)?
+                                };
+                            if Self::has_local_assignment(&steps) {
+                                return None;
+                            }
+                            handlers.push(HandlerArm {
+                                classes,
+                                body: steps,
+                            });
+                            exits &= terminates;
+                        }
+                        protected = vec![Action::Handle {
+                            body: protected,
+                            handlers,
+                        }];
+                    }
+                    if let Some(cleanup) = finally_block {
+                        let (cleanup, cleanup_exit) =
+                            self.statements(cleanup, &mut scope.clone(), returns, key)?;
+                        // Pending exits carry heap effects; crossing this
+                        // region with assigned lexical locals needs per-exit frames.
+                        if Self::has_local_assignment(&cleanup) {
+                            return None;
+                        }
+                        (Action::Unwind { protected, cleanup }, exits || cleanup_exit)
+                    } else {
+                        let [handle]: [Action; 1] = protected.try_into().ok()?;
+                        (handle, exits)
+                    }
+                }
+                S::Throw(expression) => {
+                    use crate::admission::NativeThrowMessage;
+                    let (class, payload) = if let Some((class, payload)) =
+                        crate::admission::native_literal_throw(expression)
+                    {
+                        (class.to_owned(), payload)
+                    } else if matches!(expression, J::Lit(JavaLit::Null)) {
+                        (
+                            "java.lang.NullPointerException".into(),
+                            NativeThrowMessage::Absent,
+                        )
+                    } else {
+                        let raw = crate::admission::type_only_throw_name(statement)?;
+                        (
+                            self.evidence.exception_bindings.get(key)?.get(raw)?.clone(),
+                            NativeThrowMessage::Absent,
+                        )
+                    };
+                    let payload = match payload {
+                        NativeThrowMessage::Absent => None,
+                        NativeThrowMessage::Null => Some(b::lit_null()),
+                        NativeThrowMessage::Text(text) => Some(b::lit_str(text)),
+                        NativeThrowMessage::TextUnits(units) => Some(b::text_units(units.to_vec())),
+                    };
+                    let payload = payload.map(|value| Node::Const(value.admit(Ty::Text)));
+                    (Action::Throw { class, payload }, true)
+                }
+                S::If {
+                    cond,
+                    then_block,
+                    else_block,
+                } if cond.direct_type_pattern().is_some() => {
+                    let pattern = cond.direct_type_pattern()?;
+                    if !crate::admission::platform_string_type(self.program, pattern.target)
+                        || scope.contains_key(pattern.name)
+                    {
+                        return None;
+                    }
+                    let (domain, operand) = self.expression(pattern.operand, scope)?;
+                    if !matches!(
+                        domain,
+                        Domain::WideValue
+                            | Domain::KnownWideReference
+                            | Domain::Text
+                            | Domain::NullReference
+                    ) {
+                        return None;
+                    }
+                    let captured = format!("<pattern:{}>", self.next_pattern);
+                    self.next_pattern += 1;
+                    steps.push(Action::Let {
+                        name: captured.clone(),
+                        value: operand,
+                    });
+                    let mut matching = scope.clone();
+                    matching.insert(pattern.name.into(), Domain::Text);
+                    let narrowed = Action::Let {
+                        name: pattern.name.into(),
+                        value: Node::WideTextProjection {
+                            value: Box::new(Node::Var {
+                                name: captured.clone(),
+                            }),
+                        },
+                    };
+                    let no_block = else_block.as_deref().unwrap_or_default();
+                    let ((mut yes, yes_exit), (mut no, no_exit)) = if pattern.matched_when_true {
+                        (
+                            self.statements(then_block, &mut matching, returns, key)?,
+                            self.statements(no_block, &mut scope.clone(), returns, key)?,
+                        )
+                    } else {
+                        (
+                            self.statements(then_block, &mut scope.clone(), returns, key)?,
+                            self.statements(no_block, &mut matching, returns, key)?,
+                        )
+                    };
+                    if pattern.matched_when_true {
+                        yes.insert(0, narrowed);
+                    } else {
+                        no.insert(0, narrowed);
+                    }
+                    let condition = Node::WideTextTest {
+                        value: Box::new(Node::Var { name: captured }),
+                    };
+                    let condition = if pattern.matched_when_true {
+                        condition
+                    } else {
+                        Node::Not {
+                            value: Box::new(condition),
+                        }
+                    };
+                    let export = if S::pattern_in_continuation(
+                        pattern.matched_when_true,
+                        then_block,
+                        else_block.as_deref(),
+                    ) {
+                        scope.insert(pattern.name.into(), Domain::Text);
+                        Some((pattern.name.into(), pattern.matched_when_true))
+                    } else {
+                        None
+                    };
+                    (
+                        Action::PatternBranch {
+                            condition,
+                            yes,
+                            no,
+                            export,
+                        },
+                        yes_exit && no_exit,
+                    )
+                }
+                S::If {
+                    cond,
+                    then_block,
+                    else_block,
+                } => {
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+                        return None;
+                    };
+                    let (yes, yes_exit) =
+                        self.statements(then_block, &mut scope.clone(), returns, key)?;
+                    let (no, no_exit) = self.statements(
+                        else_block.as_deref().unwrap_or_default(),
+                        &mut scope.clone(),
+                        returns,
+                        key,
+                    )?;
+                    (Action::Branch { condition, yes, no }, yes_exit && no_exit)
+                }
+                _ => return None,
+            };
+            steps.push(step);
+            exits = terminal;
+        }
+        Some((steps, exits))
+    }
+
+    fn leaves_current_switch(steps: &[Action]) -> bool {
+        steps.iter().any(|step| match step {
+            Action::LeaveRegion {
+                target: normalizer_ir::executable::RegionExit::Switch,
+            } => true,
+            Action::Scope { body } | Action::PostTestLoop { body, .. } => {
+                Self::leaves_current_switch(body)
+            }
+            Action::Branch { yes, no, .. } => {
+                Self::leaves_current_switch(yes) || Self::leaves_current_switch(no)
+            }
+            Action::Handle { body, handlers } => {
+                Self::leaves_current_switch(body)
+                    || handlers
+                        .iter()
+                        .any(|handler| Self::leaves_current_switch(&handler.body))
+            }
+            Action::Unwind { protected, cleanup } => {
+                Self::leaves_current_switch(protected) || Self::leaves_current_switch(cleanup)
+            }
+            _ => false,
+        })
+    }
+
+    pub(super) fn has_local_assignment(steps: &[Action]) -> bool {
+        Self::any_slot_assignment(steps, None)
+    }
+
+    pub(super) fn assigns_slot(steps: &[Action], name: &str) -> bool {
+        Self::any_slot_assignment(steps, Some(name))
+    }
+
+    fn any_slot_assignment(steps: &[Action], slot: Option<&str>) -> bool {
+        let assigns = |body: &[Action]| Self::any_slot_assignment(body, slot);
+        steps.iter().any(|step| match step {
+            Action::AssignLocal { name, .. } => slot.is_none_or(|slot| slot == name),
+            Action::LocalMapPut { binding, .. } => slot.is_none_or(|slot| slot == binding),
+            Action::ChooseRecordMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
+            Action::ChooseIntegerMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
+            Action::WriteSql { statement } => slot.is_none_or(|slot| slot == statement.binding),
+            Action::ProjectEagerIntegerField { binding, .. } => {
+                slot.is_none_or(|slot| slot == binding)
+            }
+            Action::CheckedRelation { query, .. } => slot.is_none_or(|slot| slot == query.binding),
+            Action::ProjectedUnionCount { binding, .. } => slot.is_none_or(|slot| slot == binding),
+            Action::LocalIr { query } => slot.is_none_or(|slot| slot == query.binding),
+            Action::LocalDecimal { operation } => slot.is_none_or(|slot| slot == operation.binding),
+            Action::LocalRange { range, fresh } => {
+                !fresh && slot.is_none_or(|slot| slot == range.binding)
+            }
+            Action::Scope { body } | Action::PostTestLoop { body, .. } => assigns(body),
+            Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
+                assigns(yes) || assigns(no)
+            }
+            Action::Dispatch { selector, groups } => {
+                matches!(selector, Node::UpdateIntegerLocal {name,..}
+                if slot.is_none_or(|slot|slot==name))
+                    || groups.iter().any(|group| assigns(&group.body))
+            }
+            Action::BoundedLoop {
+                setup,
+                update,
+                body,
+                ..
+            }
+            | Action::ClosedInductionLoop {
+                setup,
+                update,
+                body,
+                ..
+            } => assigns(setup) || assigns(update) || assigns(body),
+            Action::ResourceScope { setup, body, .. } => assigns(setup) || assigns(body),
+            Action::Unwind { protected, cleanup } => assigns(protected) || assigns(cleanup),
+            Action::Handle { body, handlers } => {
+                assigns(body) || handlers.iter().any(|handler| assigns(&handler.body))
+            }
+            _ => false,
+        })
+    }
+}

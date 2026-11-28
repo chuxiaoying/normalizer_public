@@ -4,7 +4,7 @@ import { readSourceText } from './source-text.mjs';
 // or invent declaration stubs for a missing import.
 import { dirname, posix } from 'node:path';
 import ts from 'typescript';
-import { isLocalExportList, parseSourceModule } from './ir.mjs';
+import { isLocalExportList, parseSourceModule } from './source-syntax.mjs';
 import { analysisCompilerOptions, assertTypeScript, checkExplicitAny, checkTypeScriptDirectives, isCompilerLibrary } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { rejectCompilerDiagnostic } from './ts-diagnostics.mjs';

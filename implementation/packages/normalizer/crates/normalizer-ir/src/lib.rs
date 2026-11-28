@@ -4,3 +4,4 @@ pub mod diagnostic;
 pub mod exception_catalog;
 pub mod executable;
 pub mod local;
+pub mod source_literals;

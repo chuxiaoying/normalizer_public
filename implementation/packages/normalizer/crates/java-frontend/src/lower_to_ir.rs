@@ -1,11 +1,11 @@
 //! Link, admit and lower Java; execution is owned by normalizer-engine.
-use math::{builder as b, Expr};
 use normalizer_ir::carrier::{
-    Action, AdmittedConstant, DispatchGroup, ExactDecimalOperator, Function, HandlerArm,
-    LoweredEntry, Node, Origin, Parameter, Port,
+    Action, DispatchGroup, ExactDecimalOperator, Function, HandlerArm, LoweredEntry, Node, Origin,
+    Parameter, Port,
 };
 use normalizer_ir::diagnostic::required;
 use normalizer_ir::executable::ValueType as Ty;
+use normalizer_ir::source_literals::{self as b, LiteralOperand};
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as J, JavaLit, JavaMethod, JavaProgram, JavaStatement as S, JavaType,
     JavaUnaryOp as U,
@@ -36,10 +36,10 @@ fn need(ok: bool, detail: &str) -> Result<()> {
     }
 }
 type Result<T> = std::result::Result<T, String>;
-mod java_lowering;
-mod java_port_contracts;
-mod source_entry;
-pub(crate) use source_entry::{
+mod emit;
+mod entry_binding;
+mod port_binding;
+pub(crate) use entry_binding::{
     assembly_allocation as inert_data_allocation, inert_instance_method, inert_singleton,
     SourceReceiver,
 };
@@ -51,7 +51,7 @@ pub fn lower_linked_source(
     root: &Path,
     locator: &str,
 ) -> Result<LoweredEntry> {
-    let resolved = source_entry::SourceEntry::resolve(&program, root, locator)?;
+    let resolved = entry_binding::SourceEntry::resolve(&program, root, locator)?;
     let target = resolved.target.clone();
     admit_source(program, &target, resolved)
 }
@@ -59,22 +59,22 @@ pub fn lower_linked_source(
 fn admit_source(
     program: JavaProgram,
     entry: &str,
-    source_entry: source_entry::SourceEntry,
+    source_entry: entry_binding::SourceEntry,
 ) -> Result<LoweredEntry> {
     let receiver = source_entry.receiver.as_ref();
-    let crate::normalized::SourceEvidence {
+    let crate::admission::SourceEvidence {
         layouts: source_layouts,
         exception_parents: source_exception_parents,
         exception_bindings: source_exception_bindings,
         ports: source_ports,
         nullable_entry_parameters: source_nullable_entry_parameters,
-    } = crate::normalized::validate_with_receiver(
+    } = crate::admission::validate_with_receiver(
         &program,
         entry,
         receiver,
         Some(source_entry.locator.as_str()),
     )?;
-    let ports = java_port_contracts::contracts(&program, &source_ports)?;
+    let ports = port_binding::contracts(&program, &source_ports)?;
     // A Java throws clause binds the exception declaration. A class
     // may contain a field named payload, but that alone does not say
     // what an external transport supplies on this particular call.
@@ -90,14 +90,13 @@ fn admit_source(
         .filter(|(_, ty)| ty.as_str() != "seq<number>")
         .map(|(field, ty)| (field.clone(), ty.clone()))
         .collect();
-    let evidence = java_lowering::Evidence {
+    let evidence = emit::Evidence {
         ports: source_ports,
         exception_bindings: source_exception_bindings,
         nullable_parameters: source_nullable_entry_parameters,
         exception_parents: &source_exception_parents,
     };
-    let (functions, context) =
-        java_lowering::closed_scalar_graph(&program, &source_entry, &evidence)?;
+    let (functions, context) = emit::closed_scalar_graph(&program, &source_entry, &evidence)?;
     Ok(LoweredEntry {
         entry: entry.to_owned(),
         functions,

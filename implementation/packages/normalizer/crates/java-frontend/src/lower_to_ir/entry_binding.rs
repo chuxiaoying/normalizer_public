@@ -96,13 +96,13 @@ impl SourceReceiver {
         let dependency = program
             .find_class(target)
             .ok_or("missing statically assembled dependency")?;
-        let (key, setter) = crate::normalized::named_method_for_arity(holder, method, 1)
+        let (key, setter) = crate::admission::named_method_for_arity(holder, method, 1)
             .filter(|(_, setter)| {
                 !setter.is_static()
-                    && crate::normalized::instance_member_visible(root, holder, setter)
+                    && crate::admission::instance_member_visible(root, holder, setter)
                     && setter.throws().is_empty()
                     && setter.annotations().is_empty()
-                    && crate::normalized::plain_source_data_method(holder, setter)
+                    && crate::admission::plain_source_data_method(holder, setter)
             })
             .ok_or("static assembly setter must resolve to one visible direct field assignment")?;
         let Some([JavaStatement::Assign { target: field, .. }]) = setter.body() else {
@@ -156,9 +156,9 @@ impl SourceReceiver {
             return Err("unsupported receiver assembly class".into());
         }
         let constructor = if class.methods().iter().any(|method| method.is_constructor()) {
-            let (_, selected) = crate::normalized::constructor_for_arity(class, args.len())
+            let (_, selected) = crate::admission::constructor_for_arity(class, args.len())
                 .ok_or("receiver assembly requires a unique constructor of the invoked arity")?;
-            if !crate::normalized::instance_member_visible(caller, class, selected) {
+            if !crate::admission::instance_member_visible(caller, class, selected) {
                 return Err(
                     "receiver constructor is not accessible from the assembly class".into(),
                 );
@@ -215,7 +215,7 @@ impl SourceReceiver {
                     .ok_or(
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
-                if crate::normalized::source_ports::marked(class, declaration) {
+                if crate::admission::source_ports::marked(class, declaration) {
                     if !matches!(checked_args[index], AssemblyArgument::Object(_)) {
                         return Err(
                             "external receiver field must be bound to a declared port object"
@@ -223,7 +223,7 @@ impl SourceReceiver {
                         );
                     }
                     attached_ports.insert(field.as_str());
-                } else if !crate::normalized::entry_state(class, declaration) {
+                } else if !crate::admission::entry_state(class, declaration) {
                     let AssemblyArgument::Object(dependency) = checked_args[index] else {
                         return Err(
                             "receiver constructor writes a field outside its entry contract".into(),
@@ -247,7 +247,7 @@ impl SourceReceiver {
         }
         if class.fields().iter().any(|f| {
             !f.is_static()
-                && crate::normalized::source_ports::marked(class, f)
+                && crate::admission::source_ports::marked(class, f)
                 && !attached_ports.contains(f.name())
         }) {
             return Err("external receiver field must have a proven binding".into());
@@ -316,7 +316,7 @@ impl SourceReceiver {
                     .iter()
                     .find(|f| !f.is_static() && !f.is_final() && f.name() == field)
                     .ok_or("invalid static assembly field assignment")?;
-                if !crate::normalized::source_member_visible(
+                if !crate::admission::source_member_visible(
                     root,
                     declaration,
                     member.is_public(),
@@ -324,7 +324,7 @@ impl SourceReceiver {
                 ) {
                     return Err("static assembly cannot write a field that is not visible from the assembly class".into());
                 }
-                if receiver == &self.field && !crate::normalized::entry_state(declaration, member) {
+                if receiver == &self.field && !crate::admission::entry_state(declaration, member) {
                     return Err(
                         "static assembly may only write declared state on the entry receiver"
                             .into(),
@@ -417,7 +417,7 @@ pub(crate) fn inert_instance_method<'a>(
     if class
         .fields()
         .iter()
-        .any(|f| !f.is_static() && !crate::normalized::source_ports::marked(class, f))
+        .any(|f| !f.is_static() && !crate::admission::source_ports::marked(class, f))
     {
         return None;
     }
@@ -430,12 +430,12 @@ pub(crate) fn inert_instance_method<'a>(
     (candidates.next().is_none()
         && !method.is_static()
         && method.body().is_some()
-        && crate::normalized::instance_member_visible(caller, class, method))
+        && crate::admission::instance_member_visible(caller, class, method))
     .then(|| {
         (
             class,
             method,
-            crate::normalized::method_key(class, index, method),
+            crate::admission::method_key(class, index, method),
         )
     })
 }
@@ -484,8 +484,8 @@ fn allocated_dependency<'a>(
     (class.fields().is_empty()
         && assembly_allocation(program, actual, arg)
         && (declared == actual
-            || crate::normalized::specialized_interface(program, declared).is_some()
-                && crate::normalized::implements_specialization(program, class, declared)))
+            || crate::admission::specialized_interface(program, declared).is_some()
+                && crate::admission::implements_specialization(program, class, declared)))
     .then_some(class)
 }
 
@@ -598,9 +598,9 @@ impl SourceEntry {
             for port in declaration
                 .fields()
                 .iter()
-                .filter(|field| crate::normalized::source_ports::marked(declaration, field))
+                .filter(|field| crate::admission::source_ports::marked(declaration, field))
             {
-                crate::normalized::source_ports::endpoint_declaration(program, port)?;
+                crate::admission::source_ports::endpoint_declaration(program, port)?;
             }
             let mut receiver = SourceReceiver {
                 owner: root_name.clone(),
@@ -652,7 +652,7 @@ impl SourceEntry {
             ));
         }
         if receiver.is_some()
-            && !crate::normalized::instance_member_visible(class, target_class, method)
+            && !crate::admission::instance_member_visible(class, target_class, method)
         {
             let reason = if target_class.package() == class.package() {
                 "private receiver entry is not accessible from the assembly class"
@@ -684,7 +684,7 @@ impl SourceEntry {
             locator: locator.into(),
             canonical_function: format!("{file}#{canonical_root}.{method_name}{signature}"),
             project_root: root.to_path_buf(),
-            target: crate::normalized::method_key(target_class, index, method),
+            target: crate::admission::method_key(target_class, index, method),
             receiver,
         })
     }

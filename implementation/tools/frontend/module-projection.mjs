@@ -1,7 +1,7 @@
 // Prepared module declarations supply the public identity of a component prop
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
-import { definedModuleExport, isLocalExportList, lowerExpression, parseSourceModule } from './ir.mjs';
+import { definedModuleExport, isLocalExportList, lowerExpression, parseSourceModule } from './source-syntax.mjs';
 import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';

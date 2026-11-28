@@ -30,10 +30,8 @@ fn error(code: &str, at: &str) -> String {
     };
     crate::preprocess::required(code, at, "输入不满足当前规范 Java 合同。", action)
 }
-// Only a pure literal constructor initializer is admitted here. The same
-// typed checker is used by layout admission and the object allocator.
-pub(crate) fn closed_field_initializer(t: &JavaType, e: &E) -> Option<math::Expr> {
-    use math::builder as b;
+// Static source assignment legality. The proved number does not leave admission.
+pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
     fn integer(e: &E) -> Option<(i128, bool)> {
         match e {
             E::Lit(JavaLit::Int(value)) => Some((i128::from(*value), false)),
@@ -48,7 +46,9 @@ pub(crate) fn closed_field_initializer(t: &JavaType, e: &E) -> Option<math::Expr
     }
     match (t, e) {
         (JavaType::Primitive(ty), e) if integral(t) => {
-            let (value, long) = integer(e)?;
+            let Some((value, long)) = integer(e) else {
+                return false;
+            };
             let fits = match ty.as_str() {
                 "byte" => !long && i8::try_from(value).is_ok(),
                 "short" => !long && i16::try_from(value).is_ok(),
@@ -57,23 +57,21 @@ pub(crate) fn closed_field_initializer(t: &JavaType, e: &E) -> Option<math::Expr
                 "long" => i64::try_from(value).is_ok(),
                 _ => false,
             };
-            fits.then(|| b::lit_integer(value))
+            fits
         }
-        (JavaType::Primitive(ty), E::Lit(JavaLit::Bool(value))) if ty == "boolean" => {
-            Some(b::lit_bool(*value))
-        }
-        (JavaType::Class(ty), E::Lit(JavaLit::Str(value)))
+        (JavaType::Primitive(ty), E::Lit(JavaLit::Bool(_))) if ty == "boolean" => true,
+        (JavaType::Class(ty), E::Lit(JavaLit::Str(_)))
             if matches!(ty.as_str(), "String" | "java.lang.String") =>
         {
-            Some(b::lit_str(value))
+            true
         }
-        (JavaType::Class(ty), E::Lit(JavaLit::StrUnits(units)))
+        (JavaType::Class(ty), E::Lit(JavaLit::StrUnits(_)))
             if matches!(ty.as_str(), "String" | "java.lang.String") =>
         {
-            Some(b::lit(math::Lit::from_text_units(units.clone())))
+            true
         }
-        (JavaType::Class(_), E::Lit(JavaLit::Null)) => Some(b::lit_null()),
-        _ => None,
+        (JavaType::Class(_), E::Lit(JavaLit::Null)) => true,
+        _ => false,
     }
 }
 
@@ -627,7 +625,7 @@ pub(crate) fn closed_resource_binding<'a>(
 /// business numeric domain and the existing Object carrier remains opaque.
 pub(crate) fn source_layouts(
     program: &JavaProgram,
-    receiver: Option<&crate::java::SourceReceiver>,
+    receiver: Option<&crate::lower_to_ir::SourceReceiver>,
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
@@ -662,7 +660,7 @@ pub(crate) fn source_layouts(
             }) {
                 continue;
             }
-            if crate::java::inert_singleton(program, class, field) {
+            if crate::lower_to_ir::inert_singleton(program, class, field) {
                 continue;
             }
             if source_ports::marked(class, field) {
@@ -681,9 +679,9 @@ pub(crate) fn source_layouts(
                     // This only certifies assembly before the selected entry.
                     // Execution still reads the acquired E snapshot, not the
                     // values produced by this original constructor.
-                    crate::java::inert_data_allocation(program, field.java_type(), value)
+                    crate::lower_to_ir::inert_data_allocation(program, field.java_type(), value)
                 } else {
-                    closed_field_initializer(field.java_type(), value).is_some()
+                    accepts_field_initializer(field.java_type(), value)
                 }
             });
             if field.is_static()
@@ -756,7 +754,7 @@ fn validate_official_namespace(program: &JavaProgram) -> Result<(), String> {
     if counterfeit_namespace
         || program.classes().iter().any(|class| {
             class.imports_normalizer_intrinsics()
-                && crate::normalized_text::namespace_declared_in_unit(program, class)
+                && crate::text_bindings::namespace_declared_in_unit(program, class)
         })
     {
         return Err(error("NORM-INTRINSIC-SHADOW", N_IMPORT));
@@ -1223,7 +1221,7 @@ fn same_parameters(left: &JavaMethod, right: &JavaMethod) -> bool {
 pub(crate) fn validate_with_receiver(
     program: &JavaProgram,
     entry: &str,
-    receiver: Option<&crate::java::SourceReceiver>,
+    receiver: Option<&crate::lower_to_ir::SourceReceiver>,
     locator: Option<&str>,
 ) -> Result<SourceEvidence, String> {
     validate_official_namespace(program)?;
@@ -1439,7 +1437,7 @@ pub(crate) fn validate_with_receiver(
                     let target = program
                         .find_class(&root)
                         .and_then(|root| {
-                            crate::java::inert_instance_method(
+                            crate::lower_to_ir::inert_instance_method(
                                 program, owner, root, &field, &member, arity,
                             )
                         })
@@ -1489,11 +1487,11 @@ pub(crate) fn validate_with_receiver(
                 .params()
                 .iter()
                 .any(|(_, parameter)| parameter == &target_owner)
-                && (crate::normalized_text::source_intrinsic(program, owner, &target, arity)
+                && (crate::text_bindings::source_intrinsic(program, owner, &target, arity)
                     .is_some()
-                    || crate::normalized_decimal::decimal_intrinsic(program, owner, &target)
+                    || crate::decimal_bindings::decimal_intrinsic(program, owner, &target)
                         .is_some()
-                    || crate::normalized_text::clock_intrinsic(program, owner, &target, arity))
+                    || crate::text_bindings::clock_intrinsic(program, owner, &target, arity))
             {
                 continue;
             }
@@ -1542,7 +1540,7 @@ pub(crate) fn validate_with_receiver(
                     targets.push(key);
                     continue;
                 }
-                if let Some((_, _, key)) = crate::java::inert_instance_method(
+                if let Some((_, _, key)) = crate::lower_to_ir::inert_instance_method(
                     program,
                     owner,
                     owner,

@@ -10,7 +10,7 @@ pub(crate) fn decimal_intrinsic(
     class: &simulator_parser::JavaClass,
     target: &str,
 ) -> Option<DecimalIntrinsic> {
-    if !crate::normalized_text::bound_receiver(program, class, "N") {
+    if !crate::text_bindings::bound_receiver(program, class, "N") {
         return None;
     }
     match target {
@@ -22,8 +22,8 @@ pub(crate) fn decimal_intrinsic(
 
 pub(crate) fn round_mode(
     mode: &simulator_parser::JavaExpr,
-) -> Option<math::domains::decimal::Mode> {
-    use math::domains::decimal::Mode;
+) -> Option<normalizer_ir::source_literals::DecimalRounding> {
+    use normalizer_ir::source_literals::DecimalRounding as Mode;
     use simulator_parser::JavaExpr as E;
     let E::FieldAccess { target, field } = mode else {
         return None;

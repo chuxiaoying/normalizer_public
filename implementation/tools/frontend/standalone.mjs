@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, staticMemberName, textWireValue, unwrapParens as unwrap } from './ir.mjs';
+import { definedModuleExport, isLocalExportList, lowerExpression, staticMemberName, textWireValue, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener } from './module-listener.mjs';
@@ -240,7 +240,7 @@ function compile(source, file, entry, physicalPath, linked) {
     const {fn, fields, assembly} = closedReceiver(sf, entry, fail, {linked: true});
     const formals = namedParameters(fn.parameters);
     if (formals.error) fail(formals.error);
-    return compileScalar(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, linked});
+    return lowerScalarBody(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, linked});
   }
   if (linked) {
     const sf = linked.ast;
@@ -248,7 +248,7 @@ function compile(source, file, entry, physicalPath, linked) {
     const formals = namedParameters(fn.parameters);
     if (formals.error) fail(formals.error);
     return compileUnknownValue(sf, fn, file, entry, linked.checker, true)
-      ?? compileScalar(sf, fn, file, entry, formals.names, {linked});
+      ?? lowerScalarBody(sf, fn, file, entry, formals.names, {linked});
   }
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
@@ -282,10 +282,10 @@ function compile(source, file, entry, physicalPath, linked) {
     const returns = isListener ? 'void' : 'number';
     return projectInput(file, entry, params, returns, false, returns, shape.result, shape.excerpt, shape);
   }
-  return compileScalar(sf, fn, file, entry, formals.names, {typeChecker: checker, officialChecker: usesStandard ? checker : undefined});
+  return lowerScalarBody(sf, fn, file, entry, formals.names, {typeChecker: checker, officialChecker: usesStandard ? checker : undefined});
 }
 
-function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
+function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
   // Nonstandard imports, top-level initialization and other module state
   // require a separate certified linked graph or receiver assembly.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
@@ -409,7 +409,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   // source order. A read refers to its acquired slot, never a copied expression.
   const initializerValues = new Map(), startup = [];
   for (const initializer of receiverAssembly) {
-    const value = expression(lowerExpression(initializer, sf, lowerCall), new Map());
+    const value = emitOperand(lowerExpression(initializer, sf, lowerCall), new Map());
     if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
     if (requiresAcquisition(value.node)) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED',
       'object receiver initialization requires source-ordered acquisition');
@@ -417,8 +417,8 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     startup.push({op: 'let', name, value: value.node});
     initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
   }
-  function expression(expr, lexical = names, entryScope = lexical === names) {
-    const lowerChild = child => expression(child, lexical, entryScope);
+  function emitOperand(expr, lexical = names, entryScope = lexical === names) {
+    const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'unavailable-call') {
       const operands = expr.operands.map(lowerChild);
       return {type: expr.type, node: internal('source.unavailable_call', {
@@ -458,7 +458,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
         key = 'helper_' + helpers.size;
         helpers.set(declaration, key);
         active.add(declaration);
-        const result = expression(lowerExpression(statement.expression, origin.ast, lowerCall), scope);
+        const result = emitOperand(lowerExpression(statement.expression, origin.ast, lowerCall), scope);
         active.delete(declaration);
         if (result.type !== returned) fail('linked helper result is outside the declared value domain: ' + label);
         const sourceFile = key + '.ts';
@@ -578,7 +578,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
           else noScope = nonnull;
         }
       }
-      const yes = expression(expr.whenTrue, yesScope, entryScope), no = expression(expr.whenFalse, noScope, entryScope);
+      const yes = emitOperand(expr.whenTrue, yesScope, entryScope), no = emitOperand(expr.whenFalse, noScope, entryScope);
       const joined = yes.type === no.type ? yes.type
         : [yes.type, no.type].every(isTextDomain) ? 'text?' : undefined;
       if (test.type !== 'bool' || !joined) fail('conditional requires a Boolean and two matching business value types');
@@ -589,7 +589,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
   const returnValue = (node, scope) => {
     if (orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
-    const value = expression(lowerExpression(node, sf, lowerCall), scope, true);
+    const value = emitOperand(lowerExpression(node, sf, lowerCall), scope, true);
     if (value.type !== returns && !(isTextDomain(value.type) && isTextDomain(returns)))
       fail('returned expression disagrees with the declared scalar type');
     return value.node;
@@ -604,7 +604,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
         for (const local of statement.declarationList.declarations) {
           if (!ts.isIdentifier(local.name) || !local.initializer)
             fail('scalar local requires a named initializer');
-          const value = expression(lowerExpression(local.initializer, sf, lowerCall), scope, true);
+          const value = emitOperand(lowerExpression(local.initializer, sf, lowerCall), scope, true);
           if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
           const name = `<bound:${localSequence++}>`;
           steps.push({op: 'let', name, value: value.node});
@@ -613,10 +613,10 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope)});
       } else if (ts.isExpressionStatement(statement)) {
-        const value = expression(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        const value = emitOperand(lowerExpression(statement.expression, sf, lowerCall), scope, true);
         steps.push({op: 'discard', value: value.node});
       } else if (ts.isIfStatement(statement)) {
-        const cond = expression(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        const cond = emitOperand(lowerExpression(statement.expression, sf, lowerCall), scope, true);
         if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
         const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope));
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
