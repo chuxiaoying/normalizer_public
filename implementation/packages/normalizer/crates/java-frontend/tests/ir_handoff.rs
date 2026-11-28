@@ -243,3 +243,36 @@ fn local_array_allocation_does_not_replace_the_bound_relation_input() {
     assert_eq!(query.binding, "answer");
     assert_eq!(returned, "answer");
 }
+
+#[test]
+fn borrowed_identity_is_written_by_the_ir_not_replaced_in_the_frontend() {
+    let lowered = lower(
+        "class Offset { int value; }
+        class Link { Offset current; }
+        class Entry {
+            static int run(Offset input) {
+                Link link = new Link();
+                link.current = input;
+                return link.current.value;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a local object, a store and a subsequent read");
+    };
+    let [Action::Let {
+        name,
+        value: Node::NewObject { .. },
+    }, Action::StoreObjectField {
+        object: Node::Var { name: receiver },
+        field,
+        value: Node::Var { name: input },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("the reference store must remain in executable IR");
+    };
+    assert_eq!(name, "link");
+    assert_eq!(receiver, "link");
+    assert_eq!(field, "current");
+    assert_eq!(input, "input");
+}

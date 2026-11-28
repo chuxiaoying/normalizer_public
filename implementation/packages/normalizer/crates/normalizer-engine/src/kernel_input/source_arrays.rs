@@ -450,24 +450,40 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        if let Some(program) = self.executable {
+        let may_alias_state = if let Some(program) = self.executable {
             let signature = &program.functions[self.selected_entry.id].signature;
+            let parameters = signature
+                .parameters
+                .iter()
+                .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer));
             need(
-                signature
-                    .parameters
-                    .iter()
-                    .any(|p| p.name == root && p.ty == Ty::Seq(Box::new(Ty::Integer)))
+                parameters.clone().any(|p| p.name == root)
                     || self
                         .entry_context
                         .is_some_and(|ctx| ctx.is_bound_state_array(&root)),
                 "borrowed array mutation needs a declared entry binding",
             )?;
-        }
+            let state_arrays = self.entry_context.map_or(0, |ctx| {
+                ctx.environment
+                    .values()
+                    .filter(|state| {
+                        state.kind == "state" && state.ty.as_deref() == Some("number[]")
+                    })
+                    .count()
+            });
+            state_arrays != 0 && state_arrays + parameters.count() > 1
+        } else {
+            false
+        };
         let index = index_value(index)?;
         let value = rhs.scalar()?;
         let path = self.normal_path(path);
         let guard = self.check_source_bounds(&root, index, &path, bounds);
         if guard.as_bool() != Some(false) {
+            need(
+                !may_alias_state,
+                "borrowed array write cannot establish aliases across entry state and array inputs",
+            )?;
             let identity = self.source_array_reference(&root);
             self.realtime_store.store_guarded(
                 guard.clone(),

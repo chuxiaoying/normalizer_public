@@ -1,0 +1,11 @@
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  types:
+    Node: {fields: {next: Node, value: number}}
+  entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: Node}
+      local: {position: 1, type: bool}
+  R: '7'
