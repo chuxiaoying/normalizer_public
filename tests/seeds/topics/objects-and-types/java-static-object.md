@@ -110,3 +110,7 @@ R: |-
 `new Amount(1).plus(unavailable())` 若构造器先抛异常，就没有继续求值方法实参，也没有调用 plus。若构造成功且随后真正进入无源码的实例方法，则报告该实际调用，不能因知道接收者类型而编出方法体。两种情况不共享诊断。
 
 对闭合的被动 record，直接构造后调用生成的 accessor 仍取得对应位置的分量。构造实参如果先抛异常，就没有可供读取的记录，不返回字段默认值。
+
+**显式 record accessor 不是隐式字段读取。** `record Amount(int primary)` 中若写了 `public int primary() { return this.primary + 1; }`，`new Amount(value).primary()` 仍先构造实参和记录，再执行实际方法体，结果为 `value + 1`。同一记录里未覆盖的另一分量仍走生成的 accessor；同名但参数数不同的普通实例方法不是该 accessor。方法内若读取时钟或直接抛出未检查异常，保留这次读取或抛出，不因方法同名而把它省略，也不把私有字段开放给记录外的普通调用方。
+
+根据 [Java 语言规范 §8.10.3](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3)，显式 accessor 必须是公有、非静态、非泛型的无参方法，不能声明 throws，且返回类型必须与分量声明绑定到同一类型。`String` 和未被遮蔽的 `java.lang.String` 是同一种类型；`int` 与 `long` 不因归一化后都代表业务数值就可以互换。

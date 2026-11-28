@@ -279,6 +279,17 @@ families:
         seed: java-invalid-declaration
         evidence:
           - [TicketCode.Nested.readNested, original, pers]
+      record-accessor-declarations:
+        focus: record 生成与显式访问器分别绑定，字段可见性、真实方法体及合法签名不互相代替
+        seed: java-static-object
+        evidence:
+          - [Calculator.summarize, fresh-receiver-generated-record-accessor-uses-the-actual-positional-field, pers]
+          - [Calculator.summarize, explicit-record-accessor-is-an-ordinary-instance-body, pers]
+          - [Calculator.summarize, explicit-record-accessor-keeps-the-clock-read-even-when-value-is-unchanged, pers]
+          - [Calculator.summarize, explicit-record-accessor-matches-the-linked-native-text-type, pers]
+          - [Calculator.summarize, explicit-record-does-not-admit-a-nonpublic-accessor, reject]
+          - [Calculator.summarize, explicit-record-does-not-admit-a-different-accessor-return-type, reject]
+          - [Calculator.summarize, explicit-record-component-field-remains-private-to-the-owner, reject]
       branch-local-scope:
         focus: 不同块中的局部名称及其作用域
         seed: java-lexical-declaration-scope
