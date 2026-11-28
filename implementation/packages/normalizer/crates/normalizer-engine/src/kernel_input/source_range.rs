@@ -2,7 +2,7 @@
 //! scope, and the index exists only in the relation's predicates and projection.
 use super::*;
 use math::domains::relation::positional::{
-    count, integer_polynomial, interval_sum, sum_polynomial,
+    count_with_acquired_length, integer_polynomial, interval_sum, sum_polynomial,
 };
 use normalizer_ir::local::relation::{
     IntegerBound, IntegerRange, Op, RangeOperation, RangeScope, Scalar,
@@ -52,16 +52,16 @@ fn expression(
         }
         Scalar::IntegerBound(IntegerBound::Length, args) => {
             let value = expression(&args[0], env, position, active)?;
-            let length = match value {
-                Value::Sequence { name, null, .. } => {
-                    need(
-                        b::path_implies(active, &math::normalize(b::not(null))),
-                        "length requires an acquired non-null sequence",
-                    )?;
-                    super::source_arrays::borrowed_array_length(&name)
-                }
-                Value::LocalIntArray(array) => array.length_expr(),
-                _ => return Err(fail("length requires an acquired non-null sequence")),
+            let length = if let Some(length) = value.materialized_array_length() {
+                length
+            } else if let Value::Sequence { name, null, .. } = value {
+                need(
+                    b::path_implies(active, &math::normalize(b::not(null))),
+                    "length requires an acquired non-null sequence",
+                )?;
+                super::source_arrays::borrowed_array_length(&name)
+            } else {
+                return Err(fail("length requires an acquired non-null sequence"));
             };
             (Ty::Integer, length)
         }
@@ -142,13 +142,18 @@ struct Position<'a, 'p> {
 
 impl Position<'_, '_> {
     fn read(&self, source: &str, index: &Scalar, fields: &[String], env: &Env) -> Result<Value> {
-        let Some(Value::Sequence {
-            item, name, null, ..
-        }) = env.get(source)
-        else {
-            return Err(fail(format!(
-                "index projection needs an acquired sequence: {source}"
-            )));
+        let (item, name, null, projected_field) = match env.get(source) {
+            Some(Value::Sequence {
+                item, name, null, ..
+            }) => (item, name, null.clone(), None),
+            Some(Value::EagerIntProjection { source, field }) => {
+                (&Ty::Integer, source, b::lit_bool(false), Some(field))
+            }
+            _ => {
+                return Err(fail(format!(
+                    "index projection needs an acquired sequence: {source}"
+                )))
+            }
         };
         let length = super::source_arrays::borrowed_array_length(name);
         let mut endpoints = env.clone();
@@ -190,7 +195,7 @@ impl Position<'_, '_> {
             "index projection cannot prove a non-null sequence",
         )?;
         need(
-            !self.engine.source_array_may_have_writes(name, &nonempty),
+            projected_field.is_some() || !self.engine.source_array_may_have_writes(name, &nonempty),
             "index projection requires an unchanged acquired sequence",
         )?;
         need(
@@ -201,9 +206,16 @@ impl Position<'_, '_> {
         )?;
         let index = integer(expression(index, env, None, &nonempty)?)?;
         if fields.is_empty() && *item == Ty::Integer {
+            let array = match projected_field {
+                Some(field) => RelationExpr::RecordProjection {
+                    source: name.clone(),
+                    field: field.clone(),
+                },
+                None => RelationExpr::base(name, "value"),
+            };
             return Ok(Value::Term(
                 Ty::Integer,
-                r::relation_nth_value(RelationExpr::base(name, "value"), index),
+                r::relation_nth_value(array, index),
             ));
         }
         let [field] = fields else {
@@ -231,6 +243,11 @@ fn slope(expr: &Scalar, alias: &str) -> Option<i64> {
     match expr {
         Scalar::Path(path) if path.len() == 1 && path[0] == alias => Some(1),
         Scalar::Path(_) | Scalar::Integer(_) => Some(0),
+        Scalar::IntegerBound(_, args)
+            if args.iter().all(|value| slope(value, alias) == Some(0)) =>
+        {
+            Some(0)
+        }
         Scalar::Binary(Op::Add, a, b) => slope(a, alias)?.checked_add(slope(b, alias)?),
         Scalar::Binary(Op::Sub, a, b) => slope(a, alias)?.checked_sub(slope(b, alias)?),
         Scalar::Binary(Op::Mul, a, b) if slope(a, alias)? == 0 && slope(b, alias)? == 0 => Some(0),
@@ -339,7 +356,15 @@ impl Engine<'_> {
         let lower = integer(expression(&range.lower, env, None, path)?)?;
         let upper = integer(expression(&range.upper, env, None, path)?)?;
         let value = match &range.select {
-            RangeOperation::Count => count(lower, upper),
+            RangeOperation::Count => {
+                // A successful bound read already proved the sequence live.
+                // Carry that fact here, not as a global assumption about
+                // COALESCE(SUM(...), 0) or a nullable source.
+                let acquired_length =
+                    matches!(&range.upper, Scalar::IntegerBound(IntegerBound::Length, _))
+                        || self.source_relations.acquired_lengths.contains(&upper);
+                count_with_acquired_length(lower, upper, acquired_length)
+            }
             RangeOperation::FilteredCount(scope) => {
                 let (domain, _, _, _) = indexed_domain(self, scope, env, &lower, &upper, path)?;
                 r::relation_sum(domain, b::lit_int(1))

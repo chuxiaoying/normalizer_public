@@ -159,6 +159,14 @@ fn known_nonnegative(value: &Expr, active: &Expr) -> bool {
 }
 
 pub fn count(lower: Expr, upper: Expr) -> Expr {
+    count_with_acquired_length(lower, upper, false)
+}
+
+pub fn count_with_acquired_length(
+    lower: Expr,
+    upper: Expr,
+    upper_is_acquired_length: bool,
+) -> Expr {
     // A zero-based integer interval ending at a proven nonnegative
     // value contains exactly that many integers (RA-11). In particular,
     // do not introduce a second clamp around a closed MAX.
@@ -166,7 +174,7 @@ pub fn count(lower: Expr, upper: Expr) -> Expr {
         .as_lit()
         .and_then(Lit::as_integer)
         .is_some_and(|n| n == 0.into())
-        && known_nonnegative(&upper, &b::lit_bool(true))
+        && (upper_is_acquired_length || known_nonnegative(&upper, &b::lit_bool(true)))
     {
         return upper;
     }

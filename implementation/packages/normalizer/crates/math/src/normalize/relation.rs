@@ -62,6 +62,91 @@ fn rewrite_zero_sum(expr: &Expr) -> Option<Expr> {
     (value.as_lit() == Some(&crate::Lit::Int(0))).then(|| builder::lit_int(0))
 }
 
+/// A full, proved ordered projection reads each source position once.
+/// SUM over that footprint may use its original row binder, even if the
+/// source used reverse positions. Reject predicates that still observe a
+/// position (rather than its acquired scalar value).
+fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
+    use crate::domains::relation::{positional::range_bounds, relation_sum};
+    use crate::expr::RelationAggregateKind::{Count, NthValue, Sum};
+    let (Sum, domain, Some(selected), None) = expr.as_relation_aggregate()? else {
+        return None;
+    };
+    let (NthValue, RelationExpr::RecordProjection { source, field }, Some(index), None) =
+        selected.as_relation_aggregate()?
+    else {
+        return None;
+    };
+    let mut filters = Vec::new();
+    let mut positions = domain;
+    while let RelationExpr::Select { input, predicate } = positions {
+        filters.push(predicate);
+        positions = input;
+    }
+    let RelationExpr::Vector { value, alias } = positions else {
+        return None;
+    };
+    let (None, length) = range_bounds(value)? else {
+        return None;
+    };
+    let (
+        Count,
+        RelationExpr::Base {
+            name,
+            alias: binding,
+            snapshot: None,
+        },
+        None,
+        None,
+    ) = length.as_relation_aggregate()?
+    else {
+        return None;
+    };
+    if name != source || binding != "value" {
+        return None;
+    }
+    let position = builder::row_value(alias);
+    if index != &position
+        && index
+            != &crate::normalize(builder::sub(
+                builder::sub(length.clone(), builder::lit_int(1)),
+                position,
+            ))
+    {
+        return None;
+    }
+
+    fn rebind(predicate: &Expr, index_read: &Expr, row_read: &Expr) -> Option<Expr> {
+        if predicate == index_read {
+            return Some(row_read.clone());
+        }
+        if predicate.as_lit().is_some()
+            || matches!(
+                predicate.as_sym_var(),
+                Some(crate::SymVarOrigin::Parameter { .. })
+            )
+        {
+            return Some(predicate.clone());
+        }
+        if let Some(test) = predicate.as_not() {
+            return Some(builder::not(rebind(test, index_read, row_read)?));
+        }
+        let (op, left, right) = predicate.as_binop()?;
+        Some(builder::binop_public(
+            op,
+            rebind(left, index_read, row_read)?,
+            rebind(right, index_read, row_read)?,
+        ))
+    }
+
+    let row = builder::row_value(format!("r.{field}"));
+    let mut input = RelationExpr::base(source, "r");
+    for predicate in filters.into_iter().rev() {
+        input = RelationExpr::select(rebind(predicate, selected, &row)?, input);
+    }
+    Some(relation_sum(input, row))
+}
+
 /// The zero/null ordered-row observation has one representative: FIRST of
 /// that same row. NthValue's constructor requires OrderedList semantics at
 /// its host; this rewrite neither invents order nor changes the relation.
@@ -102,6 +187,7 @@ pub(crate) fn simplify(expr: &Expr) -> Expr {
     let output = rewrite_count_zero_comparison(expr)
         .or_else(|| rewrite_empty_aggregate(expr))
         .or_else(|| rewrite_zero_sum(expr))
+        .or_else(|| rewrite_full_projected_sum(expr))
         .or_else(|| rewrite_index_zero_as_first(expr))
         .unwrap_or_else(|| expr.clone());
     if let Some((input_size, start)) = profile {

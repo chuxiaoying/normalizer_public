@@ -78,6 +78,19 @@ enum Value {
 }
 
 impl Value {
+    /// Dense values already materialized on this execution path share a
+    /// length observation; a borrowed nullable source still needs its guard.
+    fn materialized_array_length(&self) -> Option<Expr> {
+        match self {
+            Self::LocalIntArray(array) => Some(array.length_expr()),
+            Self::EagerIntProjection { source, .. } => {
+                Some(source_arrays::borrowed_array_length(source))
+            }
+            Self::Rows(rows) => Some(rows.length_expr()),
+            _ => None,
+        }
+    }
+
     fn ty(&self) -> Ty {
         match self {
             Self::Term(t, _) => t.clone(),
