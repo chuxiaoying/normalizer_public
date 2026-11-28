@@ -22,14 +22,32 @@ function readSources(root, directory, relative = 'src') {
   });
 }
 
+// Maven parent descriptors are real project inputs, not source or test metadata.
+function readParentPoms(root, directory, relative) {
+  const files = readdirSync(join(root, directory, relative), { withFileTypes: true });
+  assert.ok(files.length > 0, directory + ': empty Maven descriptor directory ' + relative);
+  return files.flatMap(item => {
+    const path = posix.join(relative, item.name);
+    if (item.isDirectory() && caseName.test(item.name)) return readParentPoms(root, directory, path);
+    assert.ok(item.isFile() && item.name === 'pom.xml', directory + ': unexpected Maven descriptor ' + path);
+    return [path];
+  });
+}
+
 function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const file = directory + '/case.yaml';
   const children = readdirSync(join(root, directory), { withFileTypes: true });
-  const manifests = children.filter(item => item.isFile() && ['package.json', 'pom.xml'].includes(item.name))
-    .map(item => item.name).sort();
-  assert.ok(children.length === 2 + manifests.length && children.some(item => item.name === 'case.yaml' && item.isFile()) &&
+  const rootManifests = children.filter(item => item.isFile() && ['package.json', 'pom.xml'].includes(item.name))
+    .map(item => item.name);
+  const hasMaven = language === 'java' && rootManifests.includes('pom.xml');
+  const mavenDirectories = children.filter(item => item.name !== 'src' && hasMaven &&
+    item.isDirectory() && caseName.test(item.name));
+  assert.ok(children.length === 2 + rootManifests.length + mavenDirectories.length &&
+    children.some(item => item.name === 'case.yaml' && item.isFile()) &&
     children.some(item => item.name === 'src' && item.isDirectory()),
     directory + ': expected case.yaml, src and optional input manifests');
+  const manifests = rootManifests.concat(mavenDirectories.flatMap(item =>
+    readParentPoms(root, directory, item.name))).sort();
   const fixture = YAML.parse(readFileSync(join(root, file), 'utf8'));
   const { entry: locator, expected, reject } = fixture;
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),

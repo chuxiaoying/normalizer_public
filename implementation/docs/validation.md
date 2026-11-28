@@ -66,4 +66,4 @@ GitHub Actions 在 push 和 PR 上也运行格式与架构检查。要在仓库�
 )
 ```
 
-命令保存的是完整正式回归产生的原始覆盖证据。原始报告若没有分支计数，不能把区域命中当成分支已测；只使用同一提交、同一批正式用例的测量。覆盖分母、例外及保留规则见[仓库整理原则](repository-hygiene.md)。
+命令保存的是完整正式回归产生的原始覆盖证据。需要同时采集 Rust 分支计数时，选用支持 `-Z coverage-options=branch` 的固定工具链及其匹配的 LLVM 工具，并在上述采集过程中将 `RUSTFLAGS` 改为 `-C instrument-coverage -Z coverage-options=branch`。用导出的 `totals.branches.count` 核对分支确实插桩；分母为零表示本次未测到分支，不能用行或区域命中替代。对比两轮覆盖时记录实际工具链、插桩选项、提交及正式用例范围。覆盖分母、例外及保留规则见[仓库整理原则](repository-hygiene.md)。

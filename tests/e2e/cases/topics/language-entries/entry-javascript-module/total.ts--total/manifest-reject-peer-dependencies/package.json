@@ -1,0 +1,6 @@
+{
+  "name": "analysis",
+  "peerDependencies": {
+    "unused-helper": "1"
+  }
+}

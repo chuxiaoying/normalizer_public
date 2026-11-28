@@ -14,6 +14,12 @@ pub(super) struct Rows {
     ordering: Vec<Expr>,
 }
 
+impl Rows {
+    pub(super) fn length_expr(&self) -> Expr {
+        r::relation_sum(self.input.clone(), b::lit_int(1))
+    }
+}
+
 /// A selected row has already passed the same ordering admission as FIRST.
 pub(super) struct OrderedRows {
     input: RelationExpr,
@@ -1159,7 +1165,7 @@ impl<'a> Engine<'a> {
         index: i32,
         path: Expr,
     ) -> Result<Value> {
-        let mut keys = rows.ordering.into_iter();
+        let mut keys = rows.ordering.iter().cloned();
         let first_key = keys
             .next()
             .ok_or_else(|| fail("indexed table array requires declared order"))?;
@@ -1174,7 +1180,7 @@ impl<'a> Engine<'a> {
         } else if index == 0 {
             b::not(r::relation_exists(rows.input.clone()))
         } else {
-            let length = r::relation_sum(rows.input.clone(), b::lit_int(1));
+            let length = rows.length_expr();
             b::le(length, b::lit_int(i64::from(index)))
         };
         self.throw_source_on_path(

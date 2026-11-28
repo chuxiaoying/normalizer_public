@@ -1,0 +1,6 @@
+{
+  "name": "analysis",
+  "dependencies": {
+    "unused-helper": "1"
+  }
+}

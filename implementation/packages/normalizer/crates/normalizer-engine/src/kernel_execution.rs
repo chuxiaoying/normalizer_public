@@ -1598,6 +1598,9 @@ impl<'a> Engine<'a> {
                 };
                 let length = match array {
                     Value::LocalIntArray(array) => array.length_expr(),
+                    // A materialized relation array has one position per
+                    // retained row, even if all projected fields are NULL.
+                    Value::Rows(rows) => rows.length_expr(),
                     Value::Sequence {
                         item: Ty::Integer | Ty::Ref,
                         name,
@@ -1607,7 +1610,7 @@ impl<'a> Engine<'a> {
                         self.source_nonnull_array_path(active, null);
                         source_arrays::borrowed_array_length(&name)
                     }
-                    _ => return Err(fail("length requires an acquired dense numeric array")),
+                    _ => return Err(fail("length requires an acquired dense array")),
                 };
                 Ok(Value::Term(
                     Ty::Integer,
