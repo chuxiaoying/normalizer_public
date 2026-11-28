@@ -1,0 +1,11 @@
+entry: src/CanonicalFailure.java#CanonicalFailure.validate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
+  P:
+    parameters:
+      message: {position: 0, type: 'text'}
+      ready: {position: 1, type: 'bool'}
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: 'NOT (ready)', payload: '"cannot-build"'}
+    - {type: java.lang.RuntimeException, when: ready, payload: 'message + "!"'}

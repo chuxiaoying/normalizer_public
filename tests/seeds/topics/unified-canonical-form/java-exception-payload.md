@@ -92,3 +92,18 @@ throws:
 ## 外部异常不能借另一条回执提供载荷
 
 外部异常若有业务可观察的载荷，按 [PERS-03](../../../../design/chapters/07-PERS登场.md#pers-03-完成与完整等价) 和 [PERS-07](../../../../design/chapters/07-PERS登场.md#pers-07-完成的互补只在已取得域内成立)，只能从那次调用真实取得的对应异常完成观察；不能从普通 Java 字段名猜测外部载荷合同。本例不另定载荷声明或投影语法。
+
+## 原生异常的消息是实际取得的文本
+
+```java
+class CanonicalFailure {
+    static int validate(int code, String message) {
+        if (code == 0) throw new RuntimeException(message);
+        return code;
+    }
+}
+```
+
+**原样通过。** 正常完成域的 R 是 `code`。异常仅在 `code == 0` 发生，类型为 `java.lang.RuntimeException`，载荷为 P 中实际取得的 `message`，不是变量名对应的字面量。把构造参数写成 `"bad: " + message`，载荷就保留该文本拼接。若消息由另一个方法取得，而该方法先抛出不同异常，就只保留实际发生的内层异常；外层构造还没有执行。捕获后原样重抛时，必须保留已取得的原始消息。
+
+明确为 `String` 的可空消息仍选中原生文本构造，空值是 null，不是文字 `"null"`；`(String) null` 也是明确的选择。裸 `null` 不能被分析器擅自当成文本重载，工程自己声明的同名 `String` 也不替代平台类型。

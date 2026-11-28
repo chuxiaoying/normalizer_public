@@ -1,0 +1,3 @@
+entry: src/CanonicalFailure.java#CanonicalFailure.validate
+reject:
+  fragments: ['[NORM-EXPLICIT-THROW]']

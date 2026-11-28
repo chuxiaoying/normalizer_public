@@ -1,7 +1,7 @@
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
-import {isLocalExportList, textWireValue, unwrapParens} from './source-syntax.mjs';
+import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, textWireValue, unwrapParens} from './source-syntax.mjs';
 
 export function unknownValueModule(sf, fn, allowTypeImports) {
   return sf.statements.every(statement => statement === fn
@@ -27,11 +27,6 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const bindings = new Map(fn.parameters.map((param, i) => [checker.getSymbolAtLocation(param.name), params[i]]));
   const bound = node => node && ts.isIdentifier(node) && bindings.get(checker.getSymbolAtLocation(node));
   const literal = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
-  const native = node => {
-    if (!ts.isIdentifier(node)) return false;
-    const declarations = checker.getSymbolAtLocation(node)?.declarations;
-    return declarations?.length > 0 && declarations.every(d => d.getSourceFile().hasNoDefaultLib);
-  };
   const guardDepth = depth => {
     if (depth > 96) throw new Error('[NORM-ANALYSIS-INCOMPLETE] native text decision nesting budget exceeded at ' + location);
   };
@@ -47,7 +42,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const callee = unwrapParens(node.expression);
       // Builtin String preserves an already proved native text value.
       // An assertion or an unproved input is never accepted in value().
-      if (ts.isIdentifier(callee) && callee.text === 'String' && native(callee))
+      if (ts.isIdentifier(callee) && callee.text === 'String' && nativeCoreIdentifier(callee, checker))
         return value(node.arguments[0], depth + 1);
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
@@ -95,13 +90,12 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (result) return {kind: 'return', value: result};
     }
     if (ts.isThrowStatement(first)) {
-      const thrown = unwrapParens(first.expression);
-      if (!ts.isNewExpression(thrown) || !native(thrown.expression) || thrown.typeArguments?.length
-          || thrown.arguments?.length !== 1 || !literal(unwrapParens(thrown.arguments[0]))) return;
-      const type = thrown.expression.text;
-      if (type !== 'Error' && type !== 'TypeError') return;
-      exceptions[type] = 'text';
-      return {kind: 'throw', type, message: textWireValue(unwrapParens(thrown.arguments[0]).text)};
+      const thrown = nativeTextErrorConstructor(first.expression, checker);
+      if (!thrown) return;
+      const message = value(thrown.message, depth + 1);
+      if (!message) return;
+      exceptions[thrown.name] = 'text';
+      return {kind: 'throw', type: thrown.name, message};
     }
   };
   const flow = sequence([...fn.body.statements], 0);
@@ -115,7 +109,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     };
     const statements = (node, narrowed) => {
       if (node.kind === 'return') return [{op: 'return', value: text(node.value, narrowed)}];
-      if (node.kind === 'throw') return [{op: 'throw', class: node.type, payload: constant(node.message)}];
+      if (node.kind === 'throw') return [{op: 'throw', class: node.type, payload: text(node.message, narrowed)}];
       const input = variable(node.condition.name);
       const native = node.condition.kind === 'type';
       const test = native ? {op: 'wide_text_test', value: input}

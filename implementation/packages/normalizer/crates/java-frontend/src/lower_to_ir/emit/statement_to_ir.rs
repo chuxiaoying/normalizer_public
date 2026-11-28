@@ -1153,30 +1153,35 @@ impl Lowering<'_> {
                     }
                 }
                 S::Throw(expression) => {
-                    use crate::admission::NativeThrowMessage;
-                    let (class, payload) = if let Some((class, payload)) =
-                        crate::admission::native_literal_throw(expression)
+                    let (class, payload) = if let Some((class, message)) =
+                        crate::admission::native_throw_source(self.program, expression)
                     {
+                        let payload = match message {
+                            None => None,
+                            Some(value)
+                                if crate::admission::native_throw_text_null(
+                                    self.program,
+                                    value,
+                                ) =>
+                            {
+                                Some(Node::Const(b::lit_null().admit(Ty::Text)))
+                            }
+                            Some(value) => Some(self.destination_expression(
+                                value,
+                                scope,
+                                Domain::NullableText,
+                            )?),
+                        };
                         (class.to_owned(), payload)
                     } else if matches!(expression, J::Lit(JavaLit::Null)) {
-                        (
-                            "java.lang.NullPointerException".into(),
-                            NativeThrowMessage::Absent,
-                        )
+                        ("java.lang.NullPointerException".into(), None)
                     } else {
                         let raw = crate::admission::type_only_throw_name(statement)?;
                         (
                             self.evidence.exception_bindings.get(key)?.get(raw)?.clone(),
-                            NativeThrowMessage::Absent,
+                            None,
                         )
                     };
-                    let payload = match payload {
-                        NativeThrowMessage::Absent => None,
-                        NativeThrowMessage::Null => Some(b::lit_null()),
-                        NativeThrowMessage::Text(text) => Some(b::lit_str(text)),
-                        NativeThrowMessage::TextUnits(units) => Some(b::text_units(units.to_vec())),
-                    };
-                    let payload = payload.map(|value| Node::Const(value.admit(Ty::Text)));
                     (Action::Throw { class, payload }, true)
                 }
                 S::If {

@@ -286,3 +286,14 @@ R: |-
 **可空文本原样交付。** TypeScript 已明确声明为 `string | null` 时，若加法至少有一个确定的文本操作数，原生运算显示的是文字 `"null"`，不是结果里的空值，也不等于空字符串。`"[" + null + "]"` 得 `"[null]"`；若模板里的值在 `""` 与 null 间选择，则这两个分支分别得到 `"[]"` 与 `"[null]"`。模板每个插入项只取得一次，仍按原顺序求值。
 
 单项模板 `` `${label}` `` 与 `label + ""` 都先保留真正的 null 显示，然后才可删掉空文本恒等元。R 是 `CASE WHEN label == null THEN "null" ELSE label END`。对非空文本前缀，`prefix + label` 保留该前缀在左，倒写则保留在右；不能借用数值加法的交换方式，也不把两个不保证是字符串的值强行当成文本拼接。
+
+### 纯净 TypeScript 的原生异常消息
+
+```ts
+export function total(code: number, message: string): number {
+  if (code === 0) throw new Error(message);
+  return code;
+}
+```
+
+**原样通过。** R 仍是 `code`，只在正常完成时成立。`code == 0` 的完成是原生 `Error`，载荷是那次实际取得的 `message`。若源码传入 `"bad:" + message`，载荷保留按源顺序取得的文本拼接；传入常量文本则保留常量本身。不把工程内同名声明误认成平台构造器。

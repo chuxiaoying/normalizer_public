@@ -1510,7 +1510,23 @@ impl Admission<'_> {
                     if let Some(body) = finally_block { self.block(body, &mut scope.clone())?; }
                 }
                 S::Block(body) => self.block(body, &mut scope.clone())?,
-                S::Throw(value) | S::ExprStmt(value) => { self.expression(value, scope)?; }
+                S::Throw(value) => {
+                    if let Some((_, message)) = super::native_throw_source(self.program, value) {
+                        if let Some(message) = message {
+                            if !super::native_throw_text_null(self.program, message)
+                                && (self.expression(message, scope)? != Kind::Text
+                                    || self.declared_type(message, scope).is_some_and(|ty|
+                                        matches!(ty, JavaType::Class(_)) && !super::platform_string_type(self.program, &ty)))
+                            {
+                                return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                                    "native exception payload requires the checked String overload, not a cause or another type"));
+                            }
+                        }
+                    } else {
+                        self.expression(value, scope)?;
+                    }
+                }
+                S::ExprStmt(value) => { self.expression(value, scope)?; }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
                 S::For { init: Some(init), cond, update: Some(update), body } => {

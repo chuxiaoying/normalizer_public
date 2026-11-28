@@ -1579,25 +1579,24 @@ impl Engine<'_> {
                         self.project.type_only_exception(class) || native_text,
                         "throw requires a declared exception class",
                     )?;
-                    let payload = payload
-                        .as_ref()
-                        .map(|payload| self.action_value(payload, env)?.scalar())
-                        .transpose()?;
-                    need(
-                        payload.as_ref().is_none_or(|value| {
-                            (crate::exception_catalog::native_text_exception_type(class)
-                                || native_text)
-                                && matches!(
-                                    value.as_lit(),
-                                    Some(
-                                        math::Lit::Null
-                                            | math::Lit::Str(_)
-                                            | math::Lit::StrUnits(_)
-                                    )
-                                )
-                        }),
-                        "throw payload requires a declared native text constructor",
-                    )?;
+                    let payload = match payload {
+                        None => None,
+                        Some(payload) => {
+                            need(
+                                crate::exception_catalog::native_text_exception_type(class)
+                                    || native_text,
+                                "throw payload requires a declared native text constructor",
+                            )?;
+                            let observed = self.action_value(payload, env)?;
+                            need(
+                                observed.ty() == Ty::Text,
+                                "throw payload must be acquired text",
+                            )?;
+                            Some(realtime_state::ExceptionPayload::NativeText(
+                                observed.scalar()?,
+                            ))
+                        }
+                    };
                     let guard = self.normalize_execution_value(b::and(
                         self.action_path.clone(),
                         self.realtime_completion.continuing_guard(),
