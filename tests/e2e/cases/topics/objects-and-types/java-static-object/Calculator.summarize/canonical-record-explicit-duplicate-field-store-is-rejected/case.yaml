@@ -1,0 +1,3 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[NORM-RECORD-CONSTRUCTOR]"]

@@ -1,0 +1,10 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 2'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: 'value < 0', payload: '"invalid"'}

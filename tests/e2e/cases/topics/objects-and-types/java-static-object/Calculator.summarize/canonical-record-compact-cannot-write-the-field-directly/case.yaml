@@ -1,0 +1,3 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD]"]

@@ -290,6 +290,16 @@ families:
           - [Calculator.summarize, explicit-record-does-not-admit-a-nonpublic-accessor, reject]
           - [Calculator.summarize, explicit-record-does-not-admit-a-different-accessor-return-type, reject]
           - [Calculator.summarize, explicit-record-component-field-remains-private-to-the-owner, reject]
+      record-canonical-constructors:
+        focus: 显式普通构造与紧凑构造保持参数求值、分量存储和构造失败的先后顺序
+        seed: java-static-object
+        evidence:
+          - [Calculator.summarize, canonical-record-explicit-initializes-from-the-original-operand, pers]
+          - [Calculator.summarize, canonical-record-compact-writes-the-final-parameter-value, pers]
+          - [Calculator.summarize, canonical-record-compact-preserves-exception-before-component-stores, pers]
+          - [Calculator.summarize, canonical-record-explicit-paths-both-initialize-the-field, pers]
+          - [Calculator.summarize, canonical-record-explicit-constructor-missing-a-field-path-is-rejected, reject]
+          - [Calculator.summarize, canonical-record-compact-cannot-write-the-field-directly, reject]
       branch-local-scope:
         focus: 不同块中的局部名称及其作用域
         seed: java-lexical-declaration-scope

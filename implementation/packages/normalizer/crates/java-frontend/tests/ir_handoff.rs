@@ -614,3 +614,41 @@ fn declared_record_accessor_is_not_replaced_with_its_component_in_ir() {
     assert!(matches!(operation, Node::Add { left, .. }
         if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "primary")));
 }
+
+#[test]
+fn compact_record_updates_parameter_before_its_implicit_component_store() {
+    let lowered = lower(
+        "class Entry { static int run(int value) { return new Amount(value).primary(); } }
+        record Amount(int primary) { Amount { primary = primary + 1; } }",
+    );
+    let body = &lowered.functions[&lowered.entry].body;
+    let value = match body {
+        Node::Action { steps, .. } => {
+            let [Action::Return { value }] = steps.as_slice() else {
+                panic!("expected the original source return");
+            };
+            value
+        }
+        value => value,
+    };
+    let Node::ObjectField { object, field, .. } = value else {
+        panic!("the generated accessor must read the actual component");
+    };
+    assert_eq!(field, "primary");
+    let Node::Construct {
+        initializer, args, ..
+    } = object.as_ref()
+    else {
+        panic!("compact construction must keep its executable body");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "value"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected an executable constructor");
+    };
+    assert!(matches!(steps.as_slice(),
+        [Action::AssignLocal { name: parameter, value: Node::Add { left, .. } },
+         Action::StoreObjectField { field, value: Node::Var { name }, .. },
+         Action::Return { .. }]
+        if parameter == "primary" && field == "primary" && name == "primary"
+            && matches!(left.as_ref(), Node::Var { name } if name == "primary")));
+}

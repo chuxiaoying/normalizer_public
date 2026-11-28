@@ -707,11 +707,10 @@ impl<'a> Parser<'a> {
             if class.fields.len() != component_count
                 || !class.static_initializers.is_empty()
                 || !class.inner_classes.is_empty()
-                || class.methods.iter().any(|method| method.is_constructor)
             {
                 return Err(self.err_at(
                     body_at,
-                    "[JAVA-RECORD] this record form permits declared methods and implicit canonical construction",
+                    "[JAVA-RECORD] this record form does not admit explicit fields, initialization blocks, or nested types",
                 ));
             }
             for method in &class.methods {
@@ -820,6 +819,51 @@ pub(super) fn is_reserved_identifier(name: &str) -> bool {
             | "false"
             | "null"
     )
+}
+
+// Syntax check for the compact form's implicit final stores. The early
+// construction checker validates the parameter expressions and all paths.
+fn compact_record_body(body: &[JavaStatement]) -> bool {
+    body.iter().all(|statement| match statement {
+        JavaStatement::Assign {
+            target: JavaExpr::Ident(_),
+            ..
+        }
+        | JavaStatement::VarDecl { .. }
+        | JavaStatement::Throw(_) => true,
+        JavaStatement::If {
+            then_block,
+            else_block,
+            ..
+        } => {
+            compact_record_body(then_block)
+                && else_block
+                    .as_ref()
+                    .is_none_or(|body| compact_record_body(body))
+        }
+        JavaStatement::Block(body) => compact_record_body(body),
+        _ => false,
+    })
+}
+
+// This is the syntactic abrupt-completion rule, not a proof that a test
+// will be true. An always-throwing compact constructor has no implicit stores.
+fn compact_can_complete(body: &[JavaStatement]) -> bool {
+    body.iter().all(|statement| match statement {
+        JavaStatement::Throw(_) => false,
+        JavaStatement::If {
+            then_block,
+            else_block,
+            ..
+        } => {
+            compact_can_complete(then_block)
+                || else_block
+                    .as_ref()
+                    .is_none_or(|body| compact_can_complete(body))
+        }
+        JavaStatement::Block(body) => compact_can_complete(body),
+        _ => true,
+    })
 }
 
 fn parse_class_body(
@@ -991,7 +1035,8 @@ fn parse_class_body(
                 .rsplit('.')
                 .next()
                 .unwrap_or(&class.simple_name);
-            if p.peek() == Some(b'(') && first == constructor_simple_name {
+            let compact = class.is_record && p.peek() == Some(b'{');
+            if (p.peek() == Some(b'(') || compact) && first == constructor_simple_name {
                 if class.is_interface() {
                     return Err(p.err_at(
                         save,
@@ -1007,11 +1052,22 @@ fn parse_class_body(
                 if is_static || is_final || native_modifier_conflict {
                     return Err(p.err("[JAVA-CONSTRUCTOR] invalid constructor modifier"));
                 }
-                let (params, param_annotations) = parse_params(&mut p)?;
+                let (params, param_annotations) = if compact {
+                    (
+                        class
+                            .fields
+                            .iter()
+                            .map(|field| (field.java_type.clone(), field.name.clone()))
+                            .collect(),
+                        std::collections::BTreeMap::new(),
+                    )
+                } else {
+                    parse_params(&mut p)?
+                };
                 p.skip_ws();
                 let throws = parse_throws(&mut p)?;
                 p.skip_ws();
-                let body = if p.peek() == Some(b'{') {
+                let mut body = if p.peek() == Some(b'{') {
                     let body_at = p.pos + 1;
                     let text = p.skip_balanced_braces()?;
                     Some(
@@ -1028,6 +1084,26 @@ fn parse_class_body(
                 } else {
                     return Err(p.err("[JAVA-CONSTRUCTOR] expected constructor body"));
                 };
+                if compact {
+                    let statements = body.as_mut().expect("constructor body was parsed");
+                    if !compact_record_body(statements) {
+                        return Err(p.err_at(save,
+                            "[JAVA-RECORD] compact construction cannot assign a component field or return explicitly; keep only the admitted parameter program"));
+                    }
+                    // Java assigns the final components from the resulting
+                    // parameter slots, in header order, after the compact body.
+                    // These are executable stores; the frontend runs none.
+                    if compact_can_complete(statements) {
+                        statements.extend(params.iter().map(|(_, name)| JavaStatement::Assign {
+                            target: JavaExpr::FieldAccess {
+                                target: Box::new(JavaExpr::Ident("this".into())),
+                                field: name.clone(),
+                            },
+                            value: JavaExpr::Ident(name.clone()),
+                            is_compound: false,
+                        }));
+                    }
+                }
                 class.methods.push(JavaMethod {
                     type_parameters: Vec::new(),
                     throws,
