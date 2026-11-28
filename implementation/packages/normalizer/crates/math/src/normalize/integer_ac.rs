@@ -60,6 +60,10 @@ pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool 
             left,
             right,
         } => total_with_temporals(left, ctx) && total_with_temporals(right, ctx),
+        ExprKind::UnaryOp {
+            op: crate::UnaryOpKind::Neg,
+            operand,
+        } => total_with_temporals(operand, ctx),
         // A numeric result annotation does not prove totality. In particular,
         // E/T and CASE values may exist only on an acquisition/completion domain.
         // Word and IEEE operations retain their own explicit operator contracts.
