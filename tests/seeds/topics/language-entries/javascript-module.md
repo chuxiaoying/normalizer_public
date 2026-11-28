@@ -282,3 +282,7 @@ R: |-
 纯净 TypeScript 原样交付。已声明为 `boolean` 的 `enabled` 放在 `"done:" + enabled` 的右边，结果是 `CASE WHEN enabled THEN "done:true" ELSE "done:false" END`；写成 `enabled + ":done"` 则得到不同的两条文本。这里是把已经取得的布尔值显示为文本，不是把布尔转成数值参与加法，也不是将任意对象转成文本。
 
 模板 `` `[${enabled}|${"ready"}]` `` 同样是原生文本表达式，依次取插值并保留头部、中段和尾部，输出 `CASE WHEN enabled THEN "[true|ready]" ELSE "[false|ready]" END`。插入项里的条件照常执行，例如 `!` 作用在明确的布尔值上。源码转义应先还原成实际文本码元；静态段里的高代理项与紧随其后的低代理项可以组成一个码点。若某次取值不能正常完成，不取得后续插入项。
+
+**可空文本原样交付。** TypeScript 已明确声明为 `string | null` 时，若加法至少有一个确定的文本操作数，原生运算显示的是文字 `"null"`，不是结果里的空值，也不等于空字符串。`"[" + null + "]"` 得 `"[null]"`；若模板里的值在 `""` 与 null 间选择，则这两个分支分别得到 `"[]"` 与 `"[null]"`。模板每个插入项只取得一次，仍按原顺序求值。
+
+单项模板 `` `${label}` `` 与 `label + ""` 都先保留真正的 null 显示，然后才可删掉空文本恒等元。R 是 `CASE WHEN label == null THEN "null" ELSE label END`。对非空文本前缀，`prefix + label` 保留该前缀在左，倒写则保留在右；不能借用数值加法的交换方式，也不把两个不保证是字符串的值强行当成文本拼接。

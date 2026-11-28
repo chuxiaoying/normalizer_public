@@ -230,3 +230,18 @@ test('native template keeps each nested expression once, in its source position'
   assert.deepEqual(flag.else, {op: 'const', type: 'text?', value: 'false'});
   assert.equal(tail.value, ']');
 });
+
+test('nullable template operands are handed off once in their acquired order', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, [
+    'export function run(nullable: string | null, raw: string): string {',
+    '  return `${nullable}${raw.trim()}`;',
+    '}',
+  ].join('\n'));
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(body.op, 'value.text_concat');
+  assert.deepEqual(body.left, {op: 'text_concat_displaying_null',
+    left: {op: 'const', type: 'text?', value: ''}, right: {op: 'var', name: 'nullable'}});
+  assert.equal(body.right.op, 'source.unavailable_call');
+  assert.equal(body.right.target, 'raw.trim');
+});

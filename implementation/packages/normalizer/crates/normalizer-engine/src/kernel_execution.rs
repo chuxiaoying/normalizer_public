@@ -714,7 +714,7 @@ impl<'a> Engine<'a> {
                 )?;
                 Ok(Value::Term(
                     Ty::Text,
-                    self.normalize_execution_value(b::add(a, z)),
+                    self.normalize_execution_value(math::domains::text::concat_acquired(a, z)),
                 ))
             }
             Node::AssertPresentText { value } => {
@@ -803,7 +803,7 @@ impl<'a> Engine<'a> {
                 };
                 Ok(Value::Term(
                     Ty::Text,
-                    self.normalize_execution_value(b::add(
+                    self.normalize_execution_value(math::domains::text::concat_acquired(
                         to_text(left.scalar()?),
                         to_text(right.scalar()?),
                     )),

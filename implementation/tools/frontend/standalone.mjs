@@ -386,9 +386,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const acquisitionName = () => `<bound:${localSequence++}>`;
   const variable = name => internal('var', {name});
   const slot = op => internal('const', {type: 'text?', value: textWireValue(op)});
-  const concatText = (left, right) => internal('value.text_concat', {left, right});
+  const concatText = (left, right, displaysNull = false) =>
+    internal(displaysNull ? 'text_concat_displaying_null' : 'value.text_concat', {left, right});
   const asConcatOperand = ({type, node}) => {
-    if (type === 'text') return node;
+    if (isTextDomain(type)) return node;
     if (type === 'bool') return internal('if', {cond: node, then: slot('true'), else: slot('false')});
     return undefined;
   };
@@ -764,9 +765,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       let node = expr.head ? slot(expr.head) : undefined;
       const append = next => { node = node === undefined ? next : concatText(node, next); };
       for (const {value, tail} of expr.spans) {
-        const piece = asConcatOperand(lowerChild(value));
+        const acquired = lowerChild(value);
+        const piece = asConcatOperand(acquired);
         if (piece === undefined) fail('template interpolation needs a checked text or Boolean value');
-        append(piece);
+        append(acquired.type === 'text?' ? concatText(slot(''), piece, true) : piece);
         if (tail) append(slot(tail));
       }
       return {type: 'text', node};
@@ -808,7 +810,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       // order. The exact-number path below never handles coercion.
       if (operator === 'add' && (left.type === 'text' || right.type === 'text')) {
         const lhs = asConcatOperand(left), rhs = asConcatOperand(right);
-        if (lhs !== undefined && rhs !== undefined) return {type: 'text', node: concatText(lhs, rhs)};
+        if (lhs !== undefined && rhs !== undefined) return {
+          type: 'text', node: concatText(lhs, rhs, left.type === 'text?' || right.type === 'text?'),
+        };
       }
       // Negating an ordered comparison is valid on exact business numbers,
       // not on unrestricted JS values (which may include NaN or coercion).
