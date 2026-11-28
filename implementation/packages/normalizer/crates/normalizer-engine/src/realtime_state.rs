@@ -127,7 +127,7 @@ impl TerminalAlternatives {
                 return Some(canonicalize_realtime_case(expression));
             }
         }
-        Self::strip_suffix_acquired_tags(&mut returns, &last.0);
+        Self::strip_redundant_normal_guards(&mut returns, &last.0);
         let expression = math::normalize(b::normal_return_case_when(returns, last));
         Some(canonicalize_realtime_case(expression))
     }
@@ -155,13 +155,13 @@ impl TerminalAlternatives {
                 return Some(canonicalize_realtime_case(expression));
             }
         }
-        Self::strip_suffix_acquired_tags(&mut returns, &last_guard);
+        Self::strip_redundant_normal_guards(&mut returns, &last_guard);
         Some(canonicalize_realtime_case(math::normalize(b::case_when(
             returns, fallback,
         ))))
     }
 
-    fn strip_suffix_acquired_tags(returns: &mut [(Expr, Expr)], last_guard: &Expr) {
+    fn strip_redundant_normal_guards(returns: &mut [(Expr, Expr)], last_guard: &Expr) {
         // On R's normal domain, reaching a later CASE branch excludes all
         // earlier normal outcomes and every throw. An occurrence tag shared
         // by all remaining normal alternatives need not be checked again.
@@ -171,15 +171,60 @@ impl TerminalAlternatives {
             .map(|(guard, _)| guard.clone())
             .chain(std::iter::once(last_guard.clone()))
             .collect();
+        // A shared conjunct is unnecessary for a partition made from
+        // already-acquired total Boolean inputs. Do not drop the guard of a
+        // nullable field or a receipt used inside the remaining predicate.
+        fn total_input_predicate(expr: &Expr) -> bool {
+            use math::BinOpKind::{And, Eq, Ne, Or};
+            expr.as_bool().is_some()
+                || matches!(expr.as_sym_var(),
+                    Some(math::SymVarOrigin::Parameter { name, primitive_type })
+                    if primitive_type == "boolean" && !name.contains('.'))
+                || matches!(expr.as_unary_op(), Some((math::UnaryOpKind::Not, value))
+                    if total_input_predicate(value))
+                || expr.as_binop().is_some_and(|(op, left, right)| {
+                    matches!(op, And | Or | Eq | Ne)
+                        && total_input_predicate(left)
+                        && total_input_predicate(right)
+                })
+        }
+        let mut common = std::collections::HashSet::new();
+        last_guard.for_each_conjunct(|term| {
+            common.insert(term.clone());
+        });
+        for guard in &normal_guards[..normal_guards.len() - 1] {
+            if common.is_empty() {
+                break;
+            }
+            let mut shared = std::collections::HashSet::new();
+            guard.for_each_conjunct(|term| {
+                if common.contains(term) {
+                    shared.insert(term.clone());
+                }
+            });
+            common = shared;
+        }
+        if !normal_guards.iter().all(|guard| {
+            let mut total = true;
+            guard.for_each_conjunct(|term| {
+                total &= common.contains(term) || total_input_predicate(term)
+            });
+            total
+        }) {
+            common.clear();
+        }
         for (i, (guard, _)) in returns.iter_mut().enumerate() {
             let mut terms = Vec::new();
             guard.for_each_conjunct(|term| {
                 let scoped = (i > 0 && math::domains::completion::throw_tag(term).is_some())
                     || math::domains::source_type_guard::is_positive_text_guard(term);
-                let redundant = scoped
-                    && normal_guards[i..]
-                        .iter()
-                        .all(|alternative| b::path_implies(alternative, term));
+                // A common conjunct is already true everywhere R is
+                // defined, including when it excludes an earlier throw.
+                let redundant = common.contains(term)
+                    || (scoped
+                        && normal_guards[i..]
+                            .iter()
+                            .all(|alternative| b::path_implies(alternative, term)));
                 if !redundant {
                     terms.push(term.clone());
                 }
@@ -394,7 +439,16 @@ impl Completion {
     /// Continue the current execution only on alternatives that still fall
     /// through. Existing returns and throws remain terminal.
     pub(crate) fn replace_continue(&self, replacement: Completion) -> Self {
-        let replacement = replacement.alternatives();
+        self.replace_continue_with_alternatives(replacement.alternatives())
+    }
+
+    /// Join a region's separate outcomes into the caller before folding
+    /// returns. An outcome on the caller's already-abrupt paths must not
+    /// survive as a dead arm hidden inside the caller's normal result.
+    pub(crate) fn replace_continue_with_alternatives(
+        &self,
+        replacement: Vec<CompletionAlternative>,
+    ) -> Self {
         let mut alternatives = Vec::new();
         for current in self.clone().alternatives() {
             if matches!(current.outcome, CompletionOutcome::Continue) {

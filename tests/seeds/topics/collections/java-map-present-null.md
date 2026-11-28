@@ -82,3 +82,5 @@ R: CASE WHEN cleared THEN null ELSE fallback END
 不能仅凭载体类名判定映射语义。未给出关系声明的载体、非文本键或非文本值都不能直接沿用此局部扩展。
 
 若把工程内声明的 `CaptionMap` 换成宿主的 `java.util.HashMap<String,String>`，即使仍保留关系指令，也因不符合[引用白名单](../../../../design/chapters/04-AI救赎.md#ai-01-可达类型要闭合)在入口拒绝。缺键和已存 null 的对照仍以工程内载体为准。
+
+**提前离开 switch 保留当时的映射。** 在 `switch (1)` 的 `case 1` 中先执行 `if (cleared) break;`，再用局部关系指令令 `main → null` 并离开 switch。若这之前没写过 main，cleared 为真时缺键并返回 fallback；若之前已写入 `"pending"`，就在该域返回已存值。只有未提前离开的一支才写入 null，不能因为后续两支都会合就把这次写入扩到早退路径。switch 的 default 没被选中，不改映射。
