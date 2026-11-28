@@ -2157,19 +2157,39 @@ impl<'a> Engine<'a> {
         right: Value,
         path: &Expr,
     ) -> Result<Value> {
-        if op == Arithmetic::Add
-            && (matches!(left, Value::IntegerFloor { .. })
-                || matches!(right, Value::IntegerFloor { .. }))
-        {
+        let left_certified = matches!(left, Value::IntegerFloor { .. });
+        let right_certified = matches!(right, Value::IntegerFloor { .. });
+        if left_certified || right_certified {
             let domain = self.normal_path(path.clone());
-            if let (Some(left_floor), Some(right_floor)) = (
-                left.certified_integer_floor(&domain),
-                right.certified_integer_floor(&domain),
-            ) {
-                let value = self.normalize_execution_value(b::add(left.scalar()?, right.scalar()?));
+            let literal = |value: &Value| value.scalar().ok()?.as_lit()?.as_integer();
+            let left_floor = left.certified_integer_floor(&domain);
+            let lower = match op {
+                Arithmetic::Add => left_floor
+                    .zip(right.certified_integer_floor(&domain))
+                    .map(|(left, right)| left + right),
+                // A lower bound on the subtrahend is not enough. A literal's
+                // exact value is both its lower and upper bound.
+                Arithmetic::Sub => left_floor
+                    .zip(literal(&right))
+                    .map(|(left, right)| left - right),
+                Arithmetic::Mul => {
+                    let nonnegative = |term| literal(term).filter(|value| value >= &0.into());
+                    left_floor
+                        .zip(nonnegative(&right))
+                        .or_else(|| {
+                            right
+                                .certified_integer_floor(&domain)
+                                .zip(nonnegative(&left))
+                        })
+                        .map(|(floor, factor)| floor * factor)
+                }
+            };
+            if let Some(lower) = lower {
+                let value =
+                    self.normalize_execution_value(op.build(left.scalar()?, right.scalar()?));
                 return Ok(Value::IntegerFloor {
                     value,
-                    lower: left_floor + right_floor,
+                    lower,
                     domain,
                 });
             }
@@ -2262,7 +2282,7 @@ fn compare_integer_floor(
         match op {
             BinOpKind::Lt if lower >= bound => Some(false),
             BinOpKind::Le | BinOpKind::Eq if lower > bound => Some(false),
-            BinOpKind::Gt | BinOpKind::Ne if lower > bound => Some(true),
+            BinOpKind::Gt if lower > bound => Some(true),
             BinOpKind::Ge if lower >= bound => Some(true),
             _ => None,
         }
