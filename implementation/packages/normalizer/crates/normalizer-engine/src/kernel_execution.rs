@@ -1591,24 +1591,19 @@ impl<'a> Engine<'a> {
                 let Some((array, active)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
-                let length = match array {
-                    Value::LocalIntArray(array) => array.length_expr(),
-                    // A materialized relation array has one position per
-                    // retained row, even if all projected fields are NULL.
-                    Value::Rows(rows) => rows.length_expr(),
-                    Value::EagerIntProjection { source, .. } => {
-                        source_arrays::borrowed_array_length(&source)
-                    }
-                    Value::Sequence {
-                        item: Ty::Integer | Ty::Ref,
-                        name,
-                        null,
-                        ..
-                    } => {
-                        self.source_nonnull_array_path(active, null);
-                        source_arrays::borrowed_array_length(&name)
-                    }
-                    _ => return Err(fail("length requires an acquired dense array")),
+                let length = if let Some(length) = array.materialized_array_length() {
+                    length
+                } else if let Value::Sequence {
+                    item: Ty::Integer | Ty::Ref,
+                    name,
+                    null,
+                    ..
+                } = array
+                {
+                    self.source_nonnull_array_path(active, null);
+                    source_arrays::borrowed_array_length(&name)
+                } else {
+                    return Err(fail("length requires an acquired dense array"));
                 };
                 Ok(Value::Term(
                     Ty::Integer,

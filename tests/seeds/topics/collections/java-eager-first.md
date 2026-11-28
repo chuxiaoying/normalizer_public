@@ -83,3 +83,7 @@ throws:
 **下标来自调用方时，仍在取完整投影之后检查边界。** 增加 `int offset` 入参并返回 `ids[offset]`，正常结果是 `(SELECT r.ticket.id FROM rows AS r)[offset]`。只有投影成功后，`offset < 0 OR offset >= LENGTH(rows)` 才产生越界；可空 ticket 导致的前序 NPE 不归到越界。交给局部 `index = offset` 也不会换掉已取得的下标。普通的下标算式仍由内核求值，例如 `1 + 2` 索引的是原顺序里第四项。
 
 `ids.length` 恰等于成功投影的原数组长度，既不去重也不跳过行；返回长度也不能省略整批投影的空值检查。若每行 ticket 明确非空，先在源码中用 `offset < 0 || offset >= ids.length` 返回 25，再读下标，就不再有越界路径。反过来，仅在 `offset >= 0 && offset < ids.length` 时读取，否则返回 25，同样定形为 `CASE WHEN offset > -1 AND offset < LENGTH(rows) THEN (SELECT r.ticket.id FROM rows AS r)[offset] ELSE 25 END`。
+
+**整数区间使用同一份已物化长度。** 对已投影的 ids，`count from [0, length(ids))` 与直接读 `ids.length` 相同。只换局部别名或把同一长度取两次 min，不增加观察。若区间是 `[1, length(ids))`，或者等价地从零数到 `length(ids) - 1`，空和单项数组都得 0，其余才得 `LENGTH(rows) - 1`，所以两个写法定为 `CASE WHEN 2 > LENGTH(rows) THEN 0 ELSE LENGTH(rows) - 1 END`。分量可空产生的前序 NPE 继续独立保留。
+
+**已物化序列可以按实证安全的位置再读取。** `sum from [0, length(ids)) as i yield ids[i]` 对已取得的全部值求和。每一原始行恰贡献自己的 `ticket.id`；按 `length(ids) - 1 - i` 倒序穷尽同一批位置时，精确整数和不变。这两种和值都可定为 `COALESCE(SUM(SELECT r.ticket.id FROM rows AS r), 0)`，不会省掉更早物化时的空引用异常。若筛选的是该位置的取得值，比如 `ids[i] > 0`，可一起换回原行字段；若条件是 `i > 0`，它本身看位置，就不能丢掉位置关系。按正序或逆序取 `first` 也保留实际的顺序，两者不合并。若用 `i + 1` 读完整长度且没有缩小上界，无法证明最后一次索引合法，应报告不满足关系交付合同，不产生部分结果。

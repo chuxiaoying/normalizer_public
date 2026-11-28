@@ -1,0 +1,12 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: |-
+    COALESCE(FIRST((SELECT r.ticket.id FROM rows AS r)[LENGTH(rows) - 1 - i] FROM indices(LENGTH(rows)) AS i WHERE 0 < (SELECT r.ticket.id FROM rows AS r)[LENGTH(rows) - 1 - i] ORDER BY i), -1)

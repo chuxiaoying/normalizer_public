@@ -644,14 +644,24 @@ impl EntryContext {
             .iter()
             .filter_map(|(name, p)| {
                 let record = self.types.get(p.ty.strip_suffix("[]")?)?;
-                Some((
-                    name.clone(),
-                    record
-                        .fields
-                        .keys()
-                        .cloned()
-                        .collect::<std::collections::BTreeSet<_>>(),
-                ))
+                let paths = record
+                    .fields
+                    .iter()
+                    .flat_map(|(member, ty)| {
+                        // A full materialized eager projection may display its
+                        // original two-segment field path in a pure aggregate.
+                        // Only the declared record field can supply that binder.
+                        let nested = self.types.get(ty.trim_end_matches('?'));
+                        std::iter::once(member.clone()).chain(nested.into_iter().flat_map(
+                            move |decl| {
+                                decl.fields
+                                    .keys()
+                                    .map(move |leaf| format!("{member}.{leaf}"))
+                            },
+                        ))
+                    })
+                    .collect::<std::collections::BTreeSet<_>>();
+                Some((name.clone(), paths))
             })
             .collect::<BTreeMap<_, _>>();
         let identities = self.source_identity_names(result);

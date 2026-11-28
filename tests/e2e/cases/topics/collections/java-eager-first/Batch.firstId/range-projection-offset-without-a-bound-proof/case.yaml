@@ -1,0 +1,3 @@
+entry: src/Batch.java#Batch.firstId
+reject:
+  fragments: ["[NORM-PROJECT]", "index projection cannot prove its subscript stays within the sequence"]
