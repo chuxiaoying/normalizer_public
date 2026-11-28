@@ -679,3 +679,27 @@ fn native_throw_keeps_its_message_operand_for_the_engine_to_acquire() {
         }] if class == "java.lang.IllegalArgumentException" && target == "Entry.loadMessage"
     ));
 }
+
+#[test]
+fn native_eager_boolean_keeps_both_operands_and_the_acquisition_mode() {
+    use normalizer_ir::carrier::EagerBooleanOperator;
+    let lowered = lower(
+        "class Entry {
+            static native boolean takeRight();
+            static boolean run() { return false & takeRight(); }
+        }",
+    );
+    let Node::EagerBoolean {
+        operator,
+        left,
+        right,
+    } = &lowered.functions[&lowered.entry].body
+    else {
+        panic!("native eager Boolean operation lost its IR evaluation mode");
+    };
+    assert_eq!(*operator, EagerBooleanOperator::And);
+    assert!(matches!(left.as_ref(), Node::Const(value) if value.value.as_bool() == Some(false)));
+    assert!(
+        matches!(right.as_ref(), Node::UnavailableCall { target, .. } if target == "Entry.takeRight")
+    );
+}

@@ -822,6 +822,14 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
                         "the calendar-date carrier is a business value; no Java binary operation is admitted for it"));
                 }
+                if matches!(op, B::EagerAnd | B::EagerOr | B::EagerXor) {
+                    return if left == Kind::Bool && right == Kind::Bool {
+                        Ok(Kind::Bool)
+                    } else {
+                        Err(self.diagnostic("NORM-SOURCE-TYPE",
+                            "eager Java logic needs Boolean operands; integer bit operations need an explicit word-domain contract"))
+                    };
+                }
                 let carrier = left == Kind::DecimalCarrier || right == Kind::DecimalCarrier;
                 let text_concat = *op == B::Add && (left == Kind::Text || right == Kind::Text);
                 if carrier

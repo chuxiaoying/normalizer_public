@@ -641,6 +641,22 @@ impl Lowering<'_> {
                             value: Box::new(Node::Eq { left, right }),
                         },
                     ),
+                    (B::EagerAnd | B::EagerOr | B::EagerXor, Bool, Bool) => {
+                        use normalizer_ir::carrier::EagerBooleanOperator as Op;
+                        let operator = match op {
+                            B::EagerAnd => Op::And,
+                            B::EagerOr => Op::Or,
+                            _ => Op::Xor,
+                        };
+                        (
+                            Bool,
+                            Node::EagerBoolean {
+                                operator,
+                                left,
+                                right,
+                            },
+                        )
+                    }
                     (B::And, Bool, Bool) => (
                         Bool,
                         Node::If {

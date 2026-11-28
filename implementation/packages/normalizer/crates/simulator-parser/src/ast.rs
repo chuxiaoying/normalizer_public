@@ -692,7 +692,10 @@ pub enum JavaBinOp {
     // 逻辑
     And,
     Or,
-    // 位运算
+    // 单字符语法先保留；具体类型在源语言准入时解析。
+    EagerAnd,
+    EagerOr,
+    EagerXor,
 }
 
 /// Java 一元运算符。

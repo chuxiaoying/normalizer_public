@@ -1091,9 +1091,9 @@ impl<'a> Parser<'a> {
             }
             if self.starts_with("<<")
                 || self.starts_with(">>")
-                || matches!(self.peek(), Some(b'^'))
-                || (self.peek() == Some(b'|') && !self.starts_with("||"))
-                || (self.peek() == Some(b'&') && !self.starts_with("&&"))
+                || self.starts_with("&=")
+                || self.starts_with("|=")
+                || self.starts_with("^=")
             {
                 return Err(self.raw_bitwise_error());
             }
@@ -1144,6 +1144,9 @@ impl<'a> Parser<'a> {
         }
         // 单字节运算符
         match self.peek() {
+            Some(b'&') => Some((JavaBinOp::EagerAnd, 7, 1)),
+            Some(b'^') => Some((JavaBinOp::EagerXor, 6, 1)),
+            Some(b'|') => Some((JavaBinOp::EagerOr, 5, 1)),
             Some(b'<') => Some((JavaBinOp::Lt, 9, 1)),
             Some(b'>') => Some((JavaBinOp::Gt, 9, 1)),
             Some(b'+') => Some((JavaBinOp::Add, 11, 1)),

@@ -85,3 +85,17 @@ R: CASE WHEN active THEN $e_0 > 0 ELSE false END
 派生对照先主动调用再判断，故 active 为 false 时两者都返回 false，但只有对照会调用端口。
 
 另一条等价对照写成 `!(!active || probe.read(value) <= 0)`。未激活时不读取端口；激活时只调用一次，返回值和调用取得域都与原例一样。
+
+## Java 的 `&`、`|`、`^` 在布尔输入上不短路
+
+```java
+import normalizer.intrinsics.N;
+
+class Guard {
+    static boolean allowed(int cut) {
+        return false & (N.currentTimeMillis() > cut);
+    }
+}
+```
+
+**原样通过。** 这不是 `&&`。两边都是布尔值时，Java 先取得左侧，再取得右侧；这里 R 可以化成 false，但 E 仍记录实取的时钟。反过来 `true | condition` 也会取得右侧。异或是在两边已取得后比较是否不同。若左侧先抛异常，右侧未执行；若右侧抛异常，先前已发生的观察仍保留。不能从业务 `number` 猜测整数位宽，也不能把整数位掩码当作布尔运算。
