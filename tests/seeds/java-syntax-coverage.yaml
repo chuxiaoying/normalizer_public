@@ -219,9 +219,29 @@ families:
         seed: canonical-text-order
         evidence:
           - [CanonicalLabel.charCode, original, pers]
-      numeric-lexemes:
-        focus: 各种进制、分隔符、指数和后缀
-        gap: review
+      integral-lexemes:
+        focus: 整数字面量的进制、分隔符、后缀和源码符号位
+        seed: java-static
+        evidence:
+          - [HelloWorld.addOne, binary-int-literal-is-exact, pers]
+          - [HelloWorld.addOne, hex-long-literal-preserves-the-sign-bit, pers]
+          - [HelloWorld.addOne, numeric-lexeme-octal-separator-after-leading-zero, pers]
+          - [HelloWorld.addOne, numeric-lexeme-several-underscores-between-decimal-digits, pers]
+          - [HelloWorld.addOne, numeric-lexeme-signed-binary-width-before-business-promotion, pers]
+          - [HelloWorld.addOne, numeric-lexeme-lower-case-long-suffix-follows-a-complete-binary-literal, pers]
+          - [HelloWorld.addOne, numeric-lexeme-reject-underscore-next-to-integer-suffix, reject]
+          - [HelloWorld.addOne, numeric-lexeme-reject-underscore-next-to-binary-prefix, reject]
+          - [HelloWorld.addOne, numeric-lexeme-reject-digit-outside-binary-radix, reject]
+      floating-lexemes:
+        focus: 十进制和十六进制有效数字、指数及后缀先按源码规则识别
+        seed: number-business-unbounded
+        evidence:
+          - [Balance.addFee, native-number-leading-point-is-exact, pers]
+          - [Balance.addFee, native-float-suffix-is-typed-but-not-rounded, pers]
+          - [Balance.addFee, numeric-lexeme-hex-floating-separator-and-upper-case-exponent, pers]
+          - [Balance.addFee, numeric-lexeme-decimal-digit-separators-in-significand-and-exponent, pers]
+          - [Balance.addFee, numeric-lexeme-reject-underscore-next-to-exponent-marker, reject]
+          - [Balance.addFee, reject-missing-hex-exponent, reject]
       text-block:
         focus: Java 文本块先统一物理换行，再去偶然缩进，最后解释转义，保留确切文本
         seed: java-text-block-literal

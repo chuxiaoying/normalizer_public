@@ -1,0 +1,6 @@
+entry: src/Balance.java#Balance.addFee
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "Balance.java"
