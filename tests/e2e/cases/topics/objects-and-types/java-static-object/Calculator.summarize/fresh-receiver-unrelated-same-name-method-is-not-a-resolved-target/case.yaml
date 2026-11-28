@@ -1,0 +1,5 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - Amount.read

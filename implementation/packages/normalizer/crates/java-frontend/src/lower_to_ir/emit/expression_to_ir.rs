@@ -1001,11 +1001,17 @@ impl Lowering<'_> {
                 method,
                 args,
             } if args.is_empty()
-                && matches!(receiver.as_ref(),J::Ident(name)
-                    if matches!(scope.get(name),Some(Domain::Object(layout)|Domain::ProjectedRecord(layout))
-                        if self.program.classes()[*layout].is_record()
-                        && self.program.classes()[*layout].fields().iter().any(|f|f.name()==method)
-                        && !self.program.classes()[*layout].methods().iter().any(|m|m.name()==method && m.arity()==0))) =>
+                && {
+                    let layout = match receiver.as_ref() {
+                        J::Ident(name) => scope.get(name).copied(),
+                        J::New { java_type, .. } => self.local_domain(java_type),
+                        _ => None,
+                    };
+                    matches!(layout, Some(Domain::Object(layout) | Domain::ProjectedRecord(layout))
+                    if self.program.classes()[layout].is_record()
+                        && !self.program.classes()[layout].methods().iter().any(|m| m.name() == method && m.arity() == 0)
+                        && crate::admission::source_record_accessor(&self.program.classes()[layout], method, 0).is_some())
+                } =>
             {
                 let (kind, value) = self.expression(receiver, scope)?;
                 let (layout, projected) = match kind {

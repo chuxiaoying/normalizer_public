@@ -1429,6 +1429,36 @@ pub(crate) fn validate_with_receiver(
                     continue;
                 }
                 SourceCall::Method { owner, member } => (owner, member),
+                SourceCall::FreshReceiver {
+                    owner: name,
+                    member,
+                } => {
+                    if program.find_class(&name).is_some_and(|class| {
+                        class.is_record()
+                            && !class
+                                .methods()
+                                .iter()
+                                .any(|m| m.name() == member && m.arity() == arity)
+                            && source_record_accessor(class, &member, arity).is_some()
+                    }) {
+                        continue;
+                    }
+                    let target = program
+                        .find_class(&name)
+                        .filter(|class| !class.is_interface())
+                        .and_then(|class| named_method_for_arity(class, &member, arity))
+                        .filter(|(_, method)| !method.is_static() && !method.is_constructor())
+                        .ok_or_else(|| {
+                            error(
+                                "NORM-UNBOUND-CALL",
+                                &format!("{id} -> {name}.{member}/{arity}"),
+                            )
+                        })?;
+                    if target.1.body().is_some() {
+                        targets.push(target.0);
+                    }
+                    continue;
+                }
                 SourceCall::Implicit { member } => {
                     if owner.is_interface() && !m.is_static() {
                         interface_member(program, owner, &member, arity).ok_or_else(|| {
@@ -1639,6 +1669,10 @@ pub(crate) fn validate_with_receiver(
 enum SourceCall {
     Resolved(String),
     Method {
+        owner: String,
+        member: String,
+    },
+    FreshReceiver {
         owner: String,
         member: String,
     },
@@ -2209,6 +2243,18 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         } => {
             let call = match target {
                 Some(t) => match t.as_ref() {
+                    E::New {
+                        java_type: JavaType::Class(owner),
+                        ..
+                    } => {
+                        // Record the real receiver's constructor/argument
+                        // edges before the method and its own argument edges.
+                        expr(t, at, calls)?;
+                        SourceCall::FreshReceiver {
+                            owner: owner.clone(),
+                            member: method.clone(),
+                        }
+                    }
                     E::FieldAccess { target, field } => {
                         let E::Ident(owner) = target.as_ref() else {
                             return Err(error("NORM-CALL-TARGET", at));
