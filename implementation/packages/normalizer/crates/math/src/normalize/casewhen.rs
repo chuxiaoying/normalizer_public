@@ -181,6 +181,133 @@ fn factor_short_circuit_null_test(branches: &[(Expr, Expr)]) -> Option<Vec<(Expr
     None
 }
 
+/// Project a CASE of already computed results onto one acquired reference's
+/// null partition. On the null side every guard before the first match
+/// must reduce to a Boolean constant without inspecting the protected value.
+/// On the non-null side prove an unconditional fallback before publishing a
+/// total CASE. Neither proof changes the executor's observation order.
+fn factor_acquired_null_partition(
+    expr: &Expr,
+    branches: &[(Expr, Expr)],
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
+    use crate::{
+        builder as b,
+        BinOpKind::{And, Eq, Ne, Or},
+    };
+
+    fn observed_null_test(guard: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+        let (op, lhs, rhs) = guard.as_binop()?;
+        if matches!(op, Eq | Ne)
+            && ((lhs.as_heap_ref().is_some()
+                && rhs.is_null()
+                && super::boolean_casewhen::total_value_with_context(lhs, ctx))
+                || (rhs.as_heap_ref().is_some()
+                    && lhs.is_null()
+                    && super::boolean_casewhen::total_value_with_context(rhs, ctx)))
+        {
+            return Some(b::binop_public(Eq, lhs.clone(), rhs.clone()));
+        }
+        matches!(op, And | Or)
+            .then(|| find_test(lhs, ctx).or_else(|| find_test(rhs, ctx)))
+            .flatten()
+    }
+
+    fn find_test(guard: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+        if let Some(([(test, _)], _)) = guard.as_total_case_when() {
+            return observed_null_test(test, ctx);
+        }
+        if let Some(inner) = guard.as_not() {
+            return find_test(inner, ctx);
+        }
+        observed_null_test(guard, ctx)
+    }
+
+    fn null_cell(guard: &Expr, is_null: &Expr) -> Expr {
+        if guard == is_null {
+            return b::lit_bool(true);
+        }
+        if guard.is_comparison_complement(is_null) {
+            return b::lit_bool(false);
+        }
+        if let Some((on_null, _)) = null_boolean_arms(guard, is_null) {
+            return null_cell(on_null, is_null);
+        }
+        if let Some((op @ (And | Or), first, second)) = guard.as_binop() {
+            let first = null_cell(first, is_null);
+            if (op == And && first.as_bool() == Some(false))
+                || (op == Or && first.as_bool() == Some(true))
+            {
+                return first;
+            }
+            return b::binop_public(op, first, null_cell(second, is_null));
+        }
+        if let Some(inner) = guard.as_not() {
+            return b::not(null_cell(inner, is_null));
+        }
+        guard.clone()
+    }
+
+    if branches.len() < 3
+        || branches.first()?.0.size() > 24
+        || !branches.iter().all(|(_, result)| result.as_lit().is_some())
+    {
+        return None;
+    }
+    let is_null = find_test(&branches.first()?.0, ctx)?;
+    // Already exposed as the first arm: the generic first-match rules
+    // normalize the suffix without introducing the same partition again.
+    if branches.first()?.0 == is_null {
+        return None;
+    }
+
+    let mut on_null = None;
+    let mut on_present = Vec::new();
+    let mut present_is_closed = false;
+    for (guard, value) in branches {
+        if on_null.is_none() {
+            let guard = crate::normalize_with(null_cell(guard, &is_null), ctx);
+            match guard.as_bool()? {
+                true => on_null = Some(value.clone()),
+                false => (),
+            }
+        }
+        if !present_is_closed {
+            let guard = crate::normalize_with(restrict_nonnull_guard(guard, &is_null), ctx);
+            present_is_closed = guard.as_bool() == Some(true);
+            if guard.as_bool() != Some(false) {
+                on_present.push((guard, value.clone()));
+            }
+        }
+        if present_is_closed && on_null.is_some() {
+            break;
+        }
+    }
+    let on_null = on_null?;
+    let (last, earlier) = on_present.split_last()?;
+    let present = if last.0.as_bool() == Some(true) {
+        b::case_when(earlier.to_vec(), last.1.clone())
+    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) {
+        total
+    } else if b::conditions_cover_all(
+        &on_present
+            .iter()
+            .map(|(g, _)| g.clone())
+            .collect::<Vec<_>>(),
+    ) || super::integer_ranges::exhaustive_acquired_suffix(&on_present)
+    {
+        b::case_when(earlier.to_vec(), last.1.clone())
+    } else {
+        // A partial observation does not acquire a new default.
+        return None;
+    };
+    let present = crate::normalize_with(present, ctx);
+    let candidate = b::case_when(vec![(is_null, on_null)], present);
+    crate::canonical_order_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
 /// A shared final non-null guard is a partition of the whole CASE when
 /// every preceding total predicate already requires that same non-null
 /// reference. Only then may the null branch become the first test.
@@ -277,6 +404,9 @@ fn simplify_impl(
         return Expr::new(ExprKind::CaseWhen { branches: guarded });
     }
     if let Some(guarded) = factor_total_nonnull_tail(expr, ctx) {
+        return guarded;
+    }
+    if let Some(guarded) = factor_acquired_null_partition(expr, branches_ref, ctx) {
         return guarded;
     }
 
