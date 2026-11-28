@@ -1301,12 +1301,40 @@ impl Engine<'_> {
                         *binding = local[name].clone();
                     }
                 }
-                Action::SinglePassLoop { body } => {
-                    self.action_region(
-                        realtime_state::RegionExit::SinglePassLoop,
-                        env,
-                        |engine, scope| engine.action_steps(body, scope, returns),
-                    )?;
+                Action::PostTestLoop { body, condition } => {
+                    use realtime_state::RegionExit;
+                    let entry_path = self.action_path.clone();
+                    self.action_region(RegionExit::LoopBreak, env, |engine, frame| {
+                        let mut iteration = frame.clone();
+                        engine.action_steps(body, &mut iteration, returns)?;
+                        for (name, slot) in frame.iter_mut() {
+                            *slot = iteration[name].clone();
+                        }
+                        engine.realtime_completion = std::mem::replace(
+                            &mut engine.realtime_completion,
+                            Completion::Continue,
+                        )
+                        .finish_region(RegionExit::LoopNext);
+                        let continuing = engine.realtime_completion.continuing_guard();
+                        let path = math::normalize(b::and(entry_path, continuing));
+                        if let Some((test, active)) = engine.node_operand(condition, frame, path)? {
+                            need(test.ty() == Ty::Bool, "post-test loop requires a Boolean")?;
+                            if engine
+                                .condition_under_path(test.scalar()?, &active)
+                                .as_bool()
+                                != Some(false)
+                            {
+                                return Err(crate::preprocess::required(
+                                    "NORM-LOOP",
+                                    engine.selected_entry.id,
+                                    "post-test loop may continue without a supported finite bound",
+                                    "保留循环并补齐有限边界或等价语义。",
+                                )
+                                .into());
+                            }
+                        }
+                        Ok(())
+                    })?;
                 }
                 Action::LeaveRegion { target } => {
                     self.realtime_completion = self

@@ -399,11 +399,13 @@ pub enum Node {
     },
     ConstructRecord {
         nominal: String,
-        fields: Vec<(String, Node)>,
+        arguments: Vec<Node>,
+        field_arguments: Vec<(String, usize)>,
     },
     NewObject {
         nominal: String,
         fields: BTreeMap<String, AdmittedConstant>,
+        initializers: Vec<(String, Node)>,
     },
     Construct {
         nominal: String,
@@ -720,8 +722,9 @@ pub enum Action {
         body: Vec<Action>,
     },
     #[serde(skip_deserializing)]
-    SinglePassLoop {
+    PostTestLoop {
         body: Vec<Action>,
+        condition: Node,
     },
     #[serde(skip_deserializing)]
     LeaveRegion {

@@ -705,8 +705,42 @@ impl<'a> Lowering<'a> {
                     }
                 }
                 statements => {
-                    let (mut steps, exits) =
-                        self.statements(statements, &mut scope.clone(), returns, key)?;
+                    let mut lexical = scope.clone();
+                    let mut steps = Vec::new();
+                    let mut remaining = statements;
+                    if method.is_constructor()
+                        && !statements
+                            .iter()
+                            .any(|step| matches!(step, S::ThisConstructor(_)))
+                    {
+                        // A delegating constructor does not initialize fields a
+                        // second time. At the terminal constructor, preserve
+                        // any prologue before explicit super().
+                        if let Some(super_at) = statements
+                            .iter()
+                            .position(|step| matches!(step, S::ObjectSuperConstructor))
+                        {
+                            let (start, end) = statements.split_at(super_at + 1);
+                            let (prologue, exits) =
+                                self.statements(start, &mut lexical, returns, key)?;
+                            if exits {
+                                return None;
+                            }
+                            steps.extend(prologue);
+                            remaining = end;
+                        }
+                        steps.extend(self.instance_initializers(self.owner)?.into_iter().map(
+                            |(field, value)| Action::StoreObjectField {
+                                object: Node::Var {
+                                    name: "this".into(),
+                                },
+                                field,
+                                value,
+                            },
+                        ));
+                    }
+                    let (body, exits) = self.statements(remaining, &mut lexical, returns, key)?;
+                    steps.extend(body);
                     if !exits {
                         if returns != Domain::Unit {
                             return None;
@@ -1070,6 +1104,27 @@ impl<'a> Lowering<'a> {
         ))
     }
 
+    // Static validation has already proved the initializer's legal type and
+    // range. Emit its operation, not the value used in that proof.
+    fn instance_initializers(
+        &mut self,
+        owner: &'a simulator_parser::JavaClass,
+    ) -> Option<Vec<(String, Node)>> {
+        owner
+            .fields()
+            .iter()
+            .filter_map(|field| field.initializer().map(|init| (field, init)))
+            .map(|(field, init)| {
+                let domain = self.field_domain(owner, field)?;
+                let value = self.expression(init, &Scope::new())?;
+                Some((
+                    field.name().into(),
+                    Self::assignment(self.program, value, domain)?,
+                ))
+            })
+            .collect()
+    }
+
     fn construct(
         &mut self,
         layout: usize,
@@ -1081,7 +1136,7 @@ impl<'a> Lowering<'a> {
             if source_args.len() != owner.fields().len() {
                 return None;
             }
-            let fields = source_args
+            let arguments = source_args
                 .iter()
                 .zip(owner.fields())
                 .map(|(argument, field)| {
@@ -1092,17 +1147,20 @@ impl<'a> Lowering<'a> {
                     ) {
                         return None;
                     }
-                    Some((
-                        field.name().into(),
-                        self.destination_expression(argument, scope, expected)?,
-                    ))
+                    self.destination_expression(argument, scope, expected)
                 })
                 .collect::<Option<Vec<_>>>()?;
             return Some((
                 Domain::Object(layout),
                 Node::ConstructRecord {
                     nominal: owner.full_name(),
-                    fields,
+                    arguments,
+                    field_arguments: owner
+                        .fields()
+                        .iter()
+                        .enumerate()
+                        .map(|(index, field)| (field.name().into(), index))
+                        .collect(),
                 },
             ));
         }
@@ -1117,17 +1175,11 @@ impl<'a> Lowering<'a> {
                     Domain::Text | Domain::NullableText | Domain::Object(_) => b::lit_null(),
                     _ => return None,
                 };
-                let value = match field.initializer() {
-                    Some(value) => {
-                        crate::normalized::closed_field_initializer(field.java_type(), value)?
-                    }
-                    None => default,
-                };
                 Some((
                     field.name().to_owned(),
                     AdmittedConstant {
                         ty: domain.ty(),
-                        value,
+                        value: default,
                     },
                 ))
             })
@@ -1139,6 +1191,7 @@ impl<'a> Lowering<'a> {
                 Node::NewObject {
                     nominal: owner.full_name(),
                     fields,
+                    initializers: self.instance_initializers(owner)?,
                 },
             ));
         }
@@ -1957,23 +2010,22 @@ impl<'a> Lowering<'a> {
                     let value = self.return_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
                 }
-                S::SwitchBreak | S::DoOnceExit | S::LoopBreak | S::LoopContinue => {
+                S::SwitchBreak | S::DoBreak | S::DoContinue | S::LoopBreak | S::LoopContinue => {
                     use normalizer_ir::executable::RegionExit;
                     let target = match statement {
                         S::SwitchBreak => RegionExit::Switch,
-                        S::DoOnceExit => RegionExit::SinglePassLoop,
-                        S::LoopBreak => RegionExit::LoopBreak,
-                        S::LoopContinue => RegionExit::LoopNext,
+                        S::DoBreak | S::LoopBreak => RegionExit::LoopBreak,
+                        S::DoContinue | S::LoopContinue => RegionExit::LoopNext,
                         _ => unreachable!(),
                     };
                     (Action::LeaveRegion { target }, true)
                 }
-                S::DoWhile {
-                    cond: J::Lit(JavaLit::Bool(false)),
-                    body,
-                } => {
+                S::DoWhile { cond, body } => {
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+                        return None;
+                    };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    (Action::SinglePassLoop { body }, false)
+                    (Action::PostTestLoop { body, condition }, false)
                 }
                 S::Switch {
                     selector,
@@ -2586,7 +2638,7 @@ impl<'a> Lowering<'a> {
             Action::LeaveRegion {
                 target: normalizer_ir::executable::RegionExit::Switch,
             } => true,
-            Action::Scope { body } | Action::SinglePassLoop { body } => {
+            Action::Scope { body } | Action::PostTestLoop { body, .. } => {
                 Self::leaves_current_switch(body)
             }
             Action::Branch { yes, no, .. } => {
@@ -2631,7 +2683,7 @@ impl<'a> Lowering<'a> {
             Action::LocalRange { range, fresh } => {
                 !fresh && slot.is_none_or(|slot| slot == range.binding)
             }
-            Action::Scope { body } | Action::SinglePassLoop { body } => assigns(body),
+            Action::Scope { body } | Action::PostTestLoop { body, .. } => assigns(body),
             Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
                 assigns(yes) || assigns(no)
             }
@@ -3166,26 +3218,20 @@ impl<'a> Lowering<'a> {
                 if proof.arity() != args.len() {
                     return None;
                 }
-                let mut order = proof.bindings().to_vec();
-                order.sort_unstable_by_key(|(_, index)| *index);
-                let fields = order
-                    .into_iter()
-                    .map(|(field, index)| {
-                        Some((
-                            field.to_owned(),
-                            self.destination_expression(
-                                args.get(index)?,
-                                scope,
-                                Domain::NullableText,
-                            )?,
-                        ))
-                    })
+                let arguments = args
+                    .iter()
+                    .map(|arg| self.destination_expression(arg, scope, Domain::NullableText))
                     .collect::<Option<Vec<_>>>()?;
                 (
                     domain,
                     Node::ConstructRecord {
                         nominal: proof.name(),
-                        fields,
+                        arguments,
+                        field_arguments: proof
+                            .bindings()
+                            .iter()
+                            .map(|(field, index)| ((*field).to_owned(), *index))
+                            .collect(),
                     },
                 )
             }

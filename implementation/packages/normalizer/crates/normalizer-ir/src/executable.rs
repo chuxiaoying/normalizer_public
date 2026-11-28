@@ -192,7 +192,6 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum RegionExit {
     Switch,
-    SinglePassLoop,
     LoopBreak,
     LoopNext,
 }

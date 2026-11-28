@@ -429,7 +429,8 @@ pub enum JavaStatement {
     SwitchBreak,
     /// Transfer out of a proved single-pass post-test loop body. Its pure
     /// false condition makes local break and continue equally terminal.
-    DoOnceExit,
+    DoBreak,
+    DoContinue,
 
     /// 代码块
     Block(Vec<JavaStatement>),

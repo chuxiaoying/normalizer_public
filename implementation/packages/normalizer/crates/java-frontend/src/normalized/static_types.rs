@@ -1468,7 +1468,7 @@ impl Admission<'_> {
                     self.expression(cond, scope)?;
                     self.block(body, &mut scope.clone())?;
                 }
-                S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::DoOnceExit => {}
+                S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::DoBreak | S::DoContinue => {}
                 S::While { .. } | S::For { .. } | S::LocalIr(_) => {}
             }
         }

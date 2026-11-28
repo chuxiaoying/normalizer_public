@@ -768,7 +768,8 @@ fn walk(
             | LoopBreak
             | LoopContinue
             | SwitchBreak
-            | DoOnceExit
+            | DoBreak
+            | DoContinue
             | ObjectSuperConstructor => {}
         }
     }

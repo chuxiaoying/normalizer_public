@@ -543,9 +543,7 @@ impl<'a> Parser<'a> {
         let cond = self.parse_expression()?;
         self.require_delimiter(b')', "expected ')' after do-while condition")?;
         self.require_delimiter(b';', "expected ';' after do-while condition")?;
-        if matches!(cond, JavaExpr::Lit(JavaLit::Bool(false))) {
-            bind_do_once_exits(&mut body);
-        }
+        bind_post_test_exits(&mut body);
         Ok(JavaStatement::DoWhile { cond, body })
     }
 
@@ -1942,27 +1940,28 @@ fn bind_switch_breaks(body: &mut [JavaStatement]) {
 
 // A nested switch already owns its own breaks; a continue still targets
 // this loop. Nested loops own both transfers and are not traversed.
-fn bind_do_once_exits(body: &mut [JavaStatement]) {
+fn bind_post_test_exits(body: &mut [JavaStatement]) {
     use JavaStatement::*;
     for statement in body {
         match statement {
-            LoopBreak | LoopContinue => *statement = DoOnceExit,
-            Block(body) => bind_do_once_exits(body),
+            LoopBreak => *statement = DoBreak,
+            LoopContinue => *statement = DoContinue,
+            Block(body) => bind_post_test_exits(body),
             If {
                 then_block,
                 else_block,
                 ..
             } => {
-                bind_do_once_exits(then_block);
+                bind_post_test_exits(then_block);
                 if let Some(body) = else_block {
-                    bind_do_once_exits(body);
+                    bind_post_test_exits(body);
                 }
             }
             Switch { cases, default, .. } => {
                 for (_, body) in cases {
-                    bind_do_once_exits(body);
+                    bind_post_test_exits(body);
                 }
-                bind_do_once_exits(default);
+                bind_post_test_exits(default);
             }
             Try {
                 body,
@@ -1970,12 +1969,12 @@ fn bind_do_once_exits(body: &mut [JavaStatement]) {
                 finally_block,
                 ..
             } => {
-                bind_do_once_exits(body);
+                bind_post_test_exits(body);
                 for catch in catches {
-                    bind_do_once_exits(&mut catch.body);
+                    bind_post_test_exits(&mut catch.body);
                 }
                 if let Some(body) = finally_block {
-                    bind_do_once_exits(body);
+                    bind_post_test_exits(body);
                 }
             }
             _ => {}

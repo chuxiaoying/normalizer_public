@@ -1363,33 +1363,72 @@ impl<'a> Engine<'a> {
             Node::AssemblyReference { identity, nominal } => {
                 self.executable_assembly_object(identity, nominal)
             }
-            Node::ConstructRecord { nominal, fields } => {
+            Node::ConstructRecord {
+                nominal,
+                arguments,
+                field_arguments,
+            } => {
                 let id = self.heap.new_path_object().id();
                 self.register_executable_allocation(id, nominal);
                 let mut path = path;
-                let mut layout = BTreeMap::new();
-                for (field, initializer) in fields {
-                    let Some((value, active)) = self.node_operand(initializer, env, path)? else {
+                let mut acquired = Vec::with_capacity(arguments.len());
+                for argument in arguments {
+                    let Some((value, active)) = self.node_operand(argument, env, path)? else {
                         return Ok(Value::Term(Ty::Ref, b::lit_null()));
                     };
                     path = active;
                     let ty = value.ty();
                     need(
                         matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
-                        "record constructor fields require closed scalar values",
+                        "record argument requires a closed scalar value",
                     )?;
-                    let value = value.scalar()?;
+                    acquired.push(AdmittedConstant {
+                        ty,
+                        value: value.scalar()?,
+                    });
+                }
+                let mut layout = BTreeMap::new();
+                for (field, argument) in field_arguments {
+                    let value = acquired
+                        .get(*argument)
+                        .ok_or_else(|| fail("record field has no argument slot"))?;
                     need(
-                        layout
-                            .insert(field.clone(), AdmittedConstant { ty, value })
-                            .is_none(),
+                        layout.insert(field.clone(), value.clone()).is_none(),
                         "record constructor repeats a field",
                     )?;
                 }
                 self.local_object_layouts.insert(id, layout);
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
-            Node::NewObject { nominal, fields } => self.allocate_executable_object(nominal, fields),
+            Node::NewObject {
+                nominal,
+                fields,
+                initializers,
+            } => {
+                let reference = self.allocate_executable_object(nominal, fields)?;
+                let id = reference
+                    .scalar()?
+                    .as_heap_ref()
+                    .ok_or_else(|| fail("allocated object has no identity"))?;
+                let mut path = path;
+                for (field, operand) in initializers {
+                    let Some((value, active)) = self.node_operand(operand, env, path)? else {
+                        return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                    };
+                    path = active;
+                    let slot = self
+                        .local_object_layouts
+                        .get_mut(&id)
+                        .and_then(|layout| layout.get_mut(field))
+                        .ok_or_else(|| fail("initializer lacks a declared object field"))?;
+                    need(
+                        value.ty() == slot.ty,
+                        "initializer disagrees with its field type",
+                    )?;
+                    slot.value = value.scalar()?;
+                }
+                Ok(reference)
+            }
             Node::Construct {
                 nominal,
                 fields,

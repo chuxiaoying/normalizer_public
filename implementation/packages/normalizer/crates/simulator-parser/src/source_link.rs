@@ -720,7 +720,8 @@ impl Names<'_> {
                 | LoopBreak
                 | LoopContinue
                 | SwitchBreak
-                | DoOnceExit
+                | DoBreak
+                | DoContinue
                 | ObjectSuperConstructor => {}
             }
         }
