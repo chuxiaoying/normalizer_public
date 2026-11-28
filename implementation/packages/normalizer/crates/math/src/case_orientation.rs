@@ -157,6 +157,7 @@ pub(crate) fn canonicalize_terminal_extremum(
 pub(crate) fn canonicalize_terminal_completion(
     expression: &Expr,
     context: &dyn SortContext,
+    parent: Option<&Expr>,
 ) -> Option<Expr> {
     let (arms, fallback) = expression.as_total_case_when()?;
     let ((condition, result), earlier) = arms.split_last()?;
@@ -168,12 +169,26 @@ pub(crate) fn canonicalize_terminal_completion(
     let Some(SymVarOrigin::External { binding_id, .. }) = receipt.as_sym_var() else {
         return None;
     };
-    if context.total_failure_classes(*binding_id).as_deref() != Some(classes.as_slice()) {
+    if earlier
+        .iter()
+        .any(|(guard, _)| guard.may_observe_sql_unknown())
+    {
         return None;
     }
-    let suffix =
-        crate::builder::case_when(vec![(condition.clone(), result.clone())], fallback.clone());
-    let selected = canonicalize_binary_case(&suffix, context, None)?;
+    use crate::builder as b;
+    let remaining = earlier.iter().fold(
+        parent.cloned().unwrap_or_else(|| b::lit_bool(true)),
+        |remaining, (guard, _)| b::and(remaining, b::not(guard.clone())),
+    );
+    if context
+        .acquired_failure_classes(*binding_id, Some(&remaining))
+        .as_deref()
+        != Some(classes.as_slice())
+    {
+        return None;
+    }
+    let suffix = b::case_when(vec![(condition.clone(), result.clone())], fallback.clone());
+    let selected = canonicalize_binary_case(&suffix, context, Some(&remaining))?;
     let ([(condition, result)], fallback) = selected.as_total_case_when()? else {
         return None;
     };
@@ -220,7 +235,11 @@ pub(crate) fn canonicalize_binary_case(
     let failed = condition.as_not().unwrap_or(condition);
     if let Some((receipt, classes)) = completion::failure_partition(failed) {
         if let Some(SymVarOrigin::External { binding_id, .. }) = receipt.as_sym_var() {
-            if context.total_failure_classes(*binding_id).as_deref() == Some(classes.as_slice()) {
+            if context
+                .acquired_failure_classes(*binding_id, parent)
+                .as_deref()
+                == Some(classes.as_slice())
+            {
                 let (success, failure) = if condition.as_not().is_some() {
                     (yes, no)
                 } else {

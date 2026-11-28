@@ -42,7 +42,9 @@ pub(crate) fn simplify(
         }
         return expr.clone();
     }
-    if let Some(value) = crate::case_orientation::canonicalize_terminal_completion(expr, ctx) {
+    if let Some(value) =
+        crate::case_orientation::canonicalize_terminal_completion(expr, ctx, parent)
+    {
         return value;
     }
     if let Some(value) = crate::case_orientation::canonicalize_terminal_extremum(expr, ctx) {

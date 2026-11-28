@@ -87,8 +87,8 @@ impl math::SortContext for ExecutionOrder<'_> {
         (!self.observations.is_empty()).then_some(&self.observations)
     }
 
-    fn total_failure_classes(&self, receipt: u64) -> Option<Vec<&str>> {
-        self.effects.total_failure_classes(receipt)
+    fn acquired_failure_classes(&self, receipt: u64, domain: Option<&Expr>) -> Option<Vec<&str>> {
+        self.effects.failure_classes_on_path(receipt, domain)
     }
 
     fn is_total_integer_relation_observation(&self, value: &Expr) -> bool {

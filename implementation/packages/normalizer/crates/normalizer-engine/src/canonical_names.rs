@@ -24,7 +24,11 @@ impl math::SortContext for CanonicalNames<'_> {
         self.external
     }
 
-    fn total_failure_classes(&self, receipt: u64) -> Option<Vec<&str>> {
+    fn acquired_failure_classes(
+        &self,
+        receipt: u64,
+        _domain: Option<&math::Expr>,
+    ) -> Option<Vec<&str>> {
         self.completion_classes?.get(&receipt).cloned()
     }
 

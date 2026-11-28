@@ -121,3 +121,5 @@ R: |-
 **同名接收者对照**　显式写 `this.riskClient` 仍调用已标注的字段。给入口增加同名普通形参后，裸 `riskClient.fetchScore(...)` 指向形参，不会继承字段的 external 合同。若该实参没有可归约的实际实现，则到内核时 Panic，不产出 S 或 PERS；改成 `this.riskClient` 才明确使用注入端口。
 
 当入口仅在 `enabled` 时执行 `client.read(input) * 0`，原调用和它可能抛出的异常都受这个守卫保护。成功域的乘积化成 0，不等于删除调用；未发起调用的路径仍返回自己原有的值 1。把 0 放在乘号左边也不能跳过真正的调用和它的失败。
+
+**把已取得的值交给下一次调用。** 先把成功分数存入局部变量，捕获 `Timeout` 时改为 `-1`，再调用 `publish(score)`。第二条 S 的实参同样遵循 [PERS-07](../../../../design/chapters/07-PERS登场.md#pers-07-完成的互补只在已取得域内成立)：它是 `CASE WHEN completion.is_return($e_0) THEN $e_0 ELSE -1 END`。只有 catch 覆盖该回执上全部声明故障时，才可用成功标签替换所有失败标签。若首调只在 `enabled` 时发生，实参先以 `WHEN NOT (enabled) THEN 0` 表达未调用路径；其余路径才读这一次已取得的回执。两条 S 保持顺序，第二次调用自身的结果是 R。
