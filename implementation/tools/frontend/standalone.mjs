@@ -386,8 +386,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const acquisitionName = () => `<bound:${localSequence++}>`;
   const variable = name => internal('var', {name});
   const slot = op => internal('const', {type: 'text?', value: textWireValue(op)});
+  const concatText = (left, right) => internal('value.text_concat', {left, right});
+  const asConcatOperand = ({type, node}) => {
+    if (type === 'text') return node;
+    if (type === 'bool') return internal('if', {cond: node, then: slot('true'), else: slot('false')});
+    return undefined;
+  };
   let deferredAwait = false;
   const lowerCall = (node, lower) => {
+    if (ts.isTemplateExpression(node)) return {op: 'text-template', head: node.head.text,
+      spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
     if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) && node.type.getText() === 'const')
       return lower(node.expression);
     if (ts.isIdentifier(node) && node.text === 'undefined'
@@ -752,6 +760,17 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         return {type: 'text', node: internal('value.text_default_if_blank', {value: args[0].node, fallback: args[1].node})};
       fail('unsupported official @normalizer/stdlib text signature');
     }
+    if (expr.op === 'text-template') {
+      let node = expr.head ? slot(expr.head) : undefined;
+      const append = next => { node = node === undefined ? next : concatText(node, next); };
+      for (const {value, tail} of expr.spans) {
+        const piece = asConcatOperand(lowerChild(value));
+        if (piece === undefined) fail('template interpolation needs a checked text or Boolean value');
+        append(piece);
+        if (tail) append(slot(tail));
+      }
+      return {type: 'text', node};
+    }
     if (expr.op === 'boolean-not') {
       const operand = lowerChild(expr.operand);
       if (operand.type !== 'bool') fail('logical negation in a standalone value requires a Boolean');
@@ -787,8 +806,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
       // Native text concatenation uses the two acquired values in source
       // order. The exact-number path below never handles coercion.
-      if (operator === 'add' && left.type === 'text' && right.type === 'text') {
-        return {type: 'text', node: internal('value.text_concat', {left: left.node, right: right.node})};
+      if (operator === 'add' && (left.type === 'text' || right.type === 'text')) {
+        const lhs = asConcatOperand(left), rhs = asConcatOperand(right);
+        if (lhs !== undefined && rhs !== undefined) return {type: 'text', node: concatText(lhs, rhs)};
       }
       // Negating an ordered comparison is valid on exact business numbers,
       // not on unrestricted JS values (which may include NaN or coercion).
