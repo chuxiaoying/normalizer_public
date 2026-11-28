@@ -476,8 +476,15 @@ impl Lowering<'_> {
                                 Domain::KnownWideReference,
                                 Self::assignment(self.program, (actual, value), Domain::WideValue)?,
                             )
-                        } else if let Domain::ProjectedRecord(layout) = actual {
+                        } else if let Domain::ProjectedRecord(layout) | Domain::OrderedRow(layout) =
+                            actual
+                        {
                             if self.declared_row_owner(java_type) != Some(layout) {
+                                return None;
+                            }
+                            (actual, value)
+                        } else if matches!(actual, Domain::Rows(_)) {
+                            if self.projected_row_domain(java_type) != Some(actual) {
                                 return None;
                             }
                             (actual, value)

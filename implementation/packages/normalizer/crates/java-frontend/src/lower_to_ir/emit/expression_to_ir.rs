@@ -162,7 +162,10 @@ impl Lowering<'_> {
                 if field == "length"
                     && matches!(
                         shape,
-                        Domain::Array | Domain::NonIntArray(_) | Domain::RecordArray(_)
+                        Domain::Array
+                            | Domain::NonIntArray(_)
+                            | Domain::RecordArray(_)
+                            | Domain::Rows(_)
                     )
                 {
                     return Some((

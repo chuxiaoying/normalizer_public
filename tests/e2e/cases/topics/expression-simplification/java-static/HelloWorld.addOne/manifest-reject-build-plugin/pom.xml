@@ -1,0 +1,7 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>example</groupId>
+  <version>1</version>
+  <artifactId>analysis</artifactId>
+  <build><plugins><plugin><groupId>example</groupId><artifactId>build-helper</artifactId><version>1</version><dependencies><dependency><groupId>example</groupId><artifactId>unused</artifactId><version>1</version></dependency></dependencies></plugin></plugins></build>
+</project>

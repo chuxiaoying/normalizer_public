@@ -315,3 +315,30 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
         matches!(cleanup.as_slice(), [Action::Discard { value: Node::UnavailableCall { target, .. } }] if target == "Entry.finish")
     );
 }
+
+#[test]
+fn materialized_row_count_is_an_engine_array_length_observation() {
+    let lowered = lower(
+        "class Row { int id; }
+        class Entry {
+            static int run(int accountId) {
+                Row[] rows;
+                /* @normalizer-ir
+                   rows = from bill as b where b.account_id == accountId yield { id: b.id }
+                */
+                return rows.length;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected relation acquisition followed by length");
+    };
+    let [Action::CheckedRelation { query, .. }, Action::Return {
+        value: Node::ArrayLength { array },
+    }] = steps.as_slice()
+    else {
+        panic!("the frontend must not replace length with a second query");
+    };
+    assert_eq!(query.binding, "rows");
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+}

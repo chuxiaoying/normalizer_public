@@ -1,0 +1,6 @@
+{
+  "name": "analysis",
+  "optionalDependencies": {
+    "unused-helper": "1"
+  }
+}

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { loadFixtureEntries } from './harness/fixtures.mjs';
 import { loadJavaSyntaxCoverage } from './harness/java-syntax-coverage.mjs';
 import { assertPers } from './harness/pers-schema.mjs';
@@ -22,7 +22,11 @@ for (const { seedId, entry, scene, language, cases } of entries) {
       const project = mkdtempSync(join(tmpdir(), 'normalizer-example-'));
       t.after(() => rmSync(project, { recursive: true, force: true }));
       cpSync(join(root, fixture.directory, 'src'), join(project, 'src'), { recursive: true });
-      for (const name of fixture.manifests) cpSync(join(root, fixture.directory, name), join(project, name));
+      for (const name of fixture.manifests) {
+        const destination = join(project, name);
+        mkdirSync(dirname(destination), { recursive: true });
+        cpSync(join(root, fixture.directory, name), destination);
+      }
       const locator = fixture.entry;
       const args = scene ? ['scenario', scene, project, '--entry', locator]
         : language === 'typescript' ? ['module', project, '--entry', locator]

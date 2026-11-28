@@ -1,0 +1,6 @@
+{
+  "name": "analysis",
+  "bundledDependencies": [
+    "unused-helper"
+  ]
+}
