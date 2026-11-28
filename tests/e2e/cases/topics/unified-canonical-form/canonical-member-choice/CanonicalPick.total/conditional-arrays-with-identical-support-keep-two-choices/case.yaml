@@ -1,0 +1,12 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+      preferLeft: {position: 2, type: bool}
+  R: |-
+    CHOOSE([2, 7] DEFAULT backup AS member0 YIELD
+      CHOOSE([2, 7] DEFAULT backup AS member1 YIELD member0 + member1))

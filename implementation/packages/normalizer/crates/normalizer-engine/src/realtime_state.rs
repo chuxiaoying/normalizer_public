@@ -66,16 +66,6 @@ pub(crate) enum TerminalOutcome {
 pub(crate) struct TerminalAlternatives(Vec<TerminalAlternative>);
 
 impl TerminalAlternatives {
-    pub(crate) fn is_always_throwing(&self) -> bool {
-        // The completion proof already rejects an empty domain.
-        self.0.iter().all(|a| {
-            matches!(
-                a.outcome,
-                TerminalOutcome::Throw { .. } | TerminalOutcome::ThrowValue(_)
-            )
-        })
-    }
-
     pub(crate) fn as_slice(&self) -> &[TerminalAlternative] {
         &self.0
     }

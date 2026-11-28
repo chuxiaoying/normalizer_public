@@ -204,7 +204,6 @@ impl Lowering<'_> {
                         }
                         let shape = self.row_layout(layout)?;
                         let owner = self.program.classes().get(layout)?;
-                        self.uses_member_choice = true;
                         steps.push(Action::ChooseRecordMember {
                             binding: binding.clone(),
                             members: members.clone(),
@@ -227,7 +226,6 @@ impl Lowering<'_> {
                     {
                         return None;
                     }
-                    self.uses_member_choice = true;
                     (
                         Action::ChooseIntegerMember {
                             binding: binding.clone(),

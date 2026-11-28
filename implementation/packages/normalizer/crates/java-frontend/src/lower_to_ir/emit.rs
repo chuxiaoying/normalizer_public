@@ -169,7 +169,6 @@ struct Lowering<'a> {
     wrapper_receiver: Option<String>,
     explicit_null_reference: bool,
     next_pattern: usize,
-    uses_member_choice: bool,
     uses_borrowed_array_query: bool,
     allocates_array: bool,
     stores_array: bool,
@@ -273,7 +272,6 @@ fn lower_graph<'a>(
         wrapper_receiver: None,
         explicit_null_reference: false,
         next_pattern: 0,
-        uses_member_choice: false,
         uses_borrowed_array_query: false,
         allocates_array: false,
         stores_array: false,
@@ -401,12 +399,7 @@ fn lower_graph<'a>(
         return None;
     }
 
-    // The shared choice contract accepts current local values or an unchanged
-    // symbolic input sequence. An unmodeled borrowed store is not a snapshot.
     if lowering.uses_borrowed_array_query && lowering.allocates_array {
-        return None;
-    }
-    if lowering.uses_member_choice && lowering.stores_array {
         return None;
     }
     if domain == Domain::WideValue
