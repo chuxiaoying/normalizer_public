@@ -9,8 +9,6 @@ impl Lowering<'_> {
         returns: Domain,
         key: &str,
     ) -> Option<(Vec<Action>, bool)> {
-        let constructor =
-            crate::admission::method_for_key(self.owner, key).is_some_and(|m| m.is_constructor());
         let mut steps = Vec::with_capacity(statements.len());
         let mut exits = false;
         for (index, statement) in statements.iter().enumerate() {
@@ -528,7 +526,6 @@ impl Lowering<'_> {
                         let (Domain::Integer, value) = self.expression(value, scope)? else {
                             return None;
                         };
-                        self.stores_array = true;
                         steps.push(Action::StoreArray {
                             array,
                             index,
@@ -539,9 +536,6 @@ impl Lowering<'_> {
                     }
                     if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
                         let expected = self.layout_field(layout, field)?;
-                        if matches!(expected, Domain::Object(_)) && !constructor {
-                            self.stores_reference = true;
-                        }
                         let value = Self::assignment(
                             self.program,
                             self.expression(value, scope)?,
@@ -581,12 +575,6 @@ impl Lowering<'_> {
                             return None;
                         };
                         let expected = self.layout_field(layout, field)?;
-                        if matches!(expected, Domain::Object(_))
-                            && !(constructor
-                                && matches!(target.as_ref(),J::Ident(name) if name=="this"))
-                        {
-                            self.stores_reference = true;
-                        }
                         let value = Self::assignment(
                             self.program,
                             self.expression(value, scope)?,

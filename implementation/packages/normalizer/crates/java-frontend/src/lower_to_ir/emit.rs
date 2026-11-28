@@ -169,8 +169,6 @@ struct Lowering<'a> {
     wrapper_receiver: Option<String>,
     explicit_null_reference: bool,
     next_pattern: usize,
-    stores_array: bool,
-    stores_reference: bool,
     source: &'a str,
     root: &'a Path,
     visiting: BTreeSet<String>,
@@ -270,8 +268,6 @@ fn lower_graph<'a>(
         wrapper_receiver: None,
         explicit_null_reference: false,
         next_pattern: 0,
-        stores_array: false,
-        stores_reference: false,
         source,
         root: &entry.project_root,
         visiting: BTreeSet::new(),
@@ -359,36 +355,6 @@ fn lower_graph<'a>(
         return None;
     }
     let domain = lowering.function(entry_method, &entry.target)?;
-    if lowering.stores_reference
-        && (entry_method.params().iter().any(|(ty, _)| {
-            matches!(
-                lowering.local_domain(ty),
-                Some(Domain::Object(_) | Domain::WideValue | Domain::RecordArray(_))
-            )
-        }) || lowering
-            .state_domains
-            .values()
-            .any(|ty| matches!(ty, Domain::Object(_)))
-            || !lowering.assembly.is_empty())
-    {
-        return None;
-    }
-
-    if lowering.stores_array {
-        let state_arrays = lowering
-            .state_domains
-            .values()
-            .filter(|d| **d == Domain::Array)
-            .count();
-        let parameters = entry_method
-            .params()
-            .iter()
-            .filter(|(ty, _)| lowering.local_domain(ty) == Some(Domain::Array))
-            .count();
-        if state_arrays != 0 && state_arrays + parameters > 1 {
-            return None;
-        }
-    }
     if matches!(domain, Domain::Object(_))
         && (lowering.explicit_null_reference || !evidence.nullable_parameters.is_empty())
     {

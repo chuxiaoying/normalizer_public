@@ -1209,6 +1209,15 @@ impl Engine<'_> {
                             );
                             continue;
                         }
+                        // A local graph may contain borrowed identities, but
+                        // changing a borrowed object's reference field requires
+                        // a separate public observation contract.
+                        if runtime_type == Ty::Ref {
+                            need(
+                                self.source_objects.allocation_owner(&reference).is_some(),
+                                "reference field writes require an invocation-local receiver",
+                            )?;
+                        }
                         let id = reference.as_heap_ref().unwrap();
                         let layout =
                             self.local_object_layouts[&id].get(field).ok_or_else(|| {

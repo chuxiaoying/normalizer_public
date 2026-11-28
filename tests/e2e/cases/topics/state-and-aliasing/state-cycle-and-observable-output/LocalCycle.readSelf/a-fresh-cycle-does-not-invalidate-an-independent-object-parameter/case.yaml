@@ -1,0 +1,10 @@
+entry: src/LocalCycle.java#LocalCycle.readSelf
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offset: {fields: {value: number}}
+  entry: {function: src/LocalCycle.java#LocalCycle.readSelf, returns: number}
+  P:
+    parameters:
+      adjustment: {position: 0, type: Offset}
+  R: '7 + adjustment.value'
