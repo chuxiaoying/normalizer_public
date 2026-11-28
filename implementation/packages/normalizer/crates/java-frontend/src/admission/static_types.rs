@@ -402,6 +402,57 @@ impl Admission<'_> {
         }
     }
 
+    fn inferred_local_type(&self, expr: &E, actual: Kind, scope: &Scope) -> Option<JavaType> {
+        let primitive = |name: &str| JavaType::Primitive(name.into());
+        if matches!(actual, Kind::Null | Kind::Unresolved) {
+            return None;
+        }
+        if let Some(ty) = self.declared_type(expr, scope) {
+            return (!ty.is_inferred_local() && ty != JavaType::Void).then_some(ty);
+        }
+        match (actual, expr) {
+            (_, E::Lit(JavaLit::Char(_))) => Some(primitive("char")),
+            (Kind::Number, E::Lit(_) | E::BinOp { .. } | E::UnaryOp { op: U::Neg, .. }) => {
+                Some(primitive(
+                    if matches!(self.integer_width(expr, scope)?, IntegerWidth::Long) {
+                        "long"
+                    } else {
+                        "int"
+                    },
+                ))
+            }
+            (Kind::Bool, _) => Some(primitive("boolean")),
+            (Kind::Text, _) => Some(JavaType::Class("java.lang.String".into())),
+            (Kind::Float, _) => Some(primitive("float")),
+            (Kind::Double, _) => Some(primitive("double")),
+            (
+                _,
+                E::Ternary {
+                    then_expr,
+                    else_expr,
+                    ..
+                },
+            ) => {
+                let infer = |arm: &E| {
+                    self.inferred_local_type(arm, self.expression(arm, scope).ok()?, scope)
+                };
+                let left = infer(then_expr)?;
+                let right = infer(else_expr)?;
+                if left == right {
+                    Some(left)
+                } else if matches!((&left, &right),
+                    (JavaType::Primitive(a), JavaType::Primitive(b))
+                      if (a == "int" && b == "long") || (a == "long" && b == "int"))
+                {
+                    Some(primitive("long"))
+                } else {
+                    None
+                }
+            }
+            _ => None,
+        }
+    }
+
     fn instanceof_type(&self, value: &E, target: &JavaType, scope: &Scope) -> Result<Kind, String> {
         let kind = self.expression(value, scope)?;
         if super::platform_string_type(self.program, target) {
@@ -1272,6 +1323,26 @@ impl Admission<'_> {
                 }
             }
             match statement {
+                S::VarDecl { java_type, name, initializer, is_final, nullable, .. }
+                    if java_type.is_inferred_local() => {
+                    self.check_local_name(name, scope)?;
+                    let value = initializer.as_ref()
+                        .ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE", "var requires an initializer"))?;
+                    if uses_inferred_name(value, name) {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "var initializer cannot use its own binding"));
+                    }
+                    let actual = self.expression(value, scope)?;
+                    let ty = self.inferred_local_type(value, actual, scope).ok_or_else(||
+                        self.diagnostic("NORM-SOURCE-TYPE", "var initializer has no supported standalone source type"))?;
+                    if *nullable && matches!(ty, JavaType::Primitive(_)) {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "nullable local requires a reference type"));
+                    }
+                    scope.insert(name.clone(), Binding {
+                        ty,
+                        initialized_final: *is_final,
+                        initialized_local: true,
+                    });
+                }
                 S::VarDecl { java_type, name, initializer, is_final, .. } => {
                     self.check_local_name(name, scope)?;
                     if let Some(value) = initializer {
@@ -1473,6 +1544,45 @@ impl Admission<'_> {
             }
         }
         Ok(())
+    }
+}
+
+fn uses_inferred_name(expr: &E, name: &str) -> bool {
+    let used = |expr: &E| uses_inferred_name(expr, name);
+    match expr {
+        E::Ident(source) => source == name,
+        E::FieldAccess { target, .. }
+        | E::UnaryOp {
+            operand: target, ..
+        }
+        | E::Cast {
+            operand: target, ..
+        }
+        | E::InstanceOf { value: target, .. }
+        | E::ArrayAllocation { length: target, .. } => used(target),
+        E::BinOp { left, right, .. }
+        | E::Assign {
+            target: left,
+            value: right,
+            ..
+        }
+        | E::ArrayAccess {
+            target: left,
+            index: right,
+        } => used(left) || used(right),
+        E::MethodCall { target, args, .. } => {
+            target.as_deref().is_some_and(used) || args.iter().any(used)
+        }
+        E::New { args, .. } | E::ArrayInitializer { elements: args, .. } => args.iter().any(used),
+        E::Ternary {
+            cond,
+            then_expr,
+            else_expr,
+            ..
+        } => used(cond) || used(then_expr) || used(else_expr),
+        E::LocalLambda { value, .. } => used(value),
+        E::LocalBoundMethodReference { receiver, .. } => receiver == name,
+        E::Lit(_) => false,
     }
 }
 

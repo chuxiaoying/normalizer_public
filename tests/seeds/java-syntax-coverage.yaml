@@ -263,6 +263,17 @@ families:
   declarations-and-binding:
     title: 声明、作用域与绑定
     leaves:
+      inferred-local-type:
+        focus: var 依据独立初始化式确定源码类型，保持数组分量、原生宽度和 final
+        seed: java-static
+        evidence:
+          - [HelloWorld.addOne, native-var-infers-int-without-changing-an-unknown-operand, pers]
+          - [HelloWorld.addOne, native-var-keeps-the-inferred-long-source-type, pers]
+          - [HelloWorld.addOne, native-var-preserves-the-inferred-array-element-type, pers]
+          - [HelloWorld.addOne, native-var-binds-an-inferred-local-object-to-its-actual-class, pers]
+          - [HelloWorld.addOne, native-var-reject-null-without-a-standalone-type, reject]
+          - [HelloWorld.addOne, native-var-reject-reference-to-the-binding-in-its-initializer, reject]
+          - [HelloWorld.addOne, native-var-reject-write-to-initialized-final, reject]
       nested-static-class:
         focus: 嵌套类型的入口和封闭名称
         seed: java-invalid-declaration
