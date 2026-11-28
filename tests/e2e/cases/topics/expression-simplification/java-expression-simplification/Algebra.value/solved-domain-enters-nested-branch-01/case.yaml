@@ -1,0 +1,27 @@
+entry: src/Algebra.java#Algebra.value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.value
+    returns: number
+  P:
+    parameters:
+      p:
+        position: 0
+        type: bool
+      q:
+        position: 1
+        type: bool
+      w:
+        position: 2
+        type: number
+      x:
+        position: 3
+        type: number
+      y:
+        position: 4
+        type: number
+      z:
+        position: 5
+        type: number
+  R: "CASE WHEN p THEN 24 ELSE -33 END"

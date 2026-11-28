@@ -1,0 +1,45 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.holds
+    returns: bool
+  P:
+    parameters:
+      v00:
+        position: 0
+        type: number
+      v01:
+        position: 1
+        type: number
+      v02:
+        position: 2
+        type: number
+      v03:
+        position: 3
+        type: number
+      v04:
+        position: 4
+        type: number
+      v05:
+        position: 5
+        type: number
+      v06:
+        position: 6
+        type: number
+      v07:
+        position: 7
+        type: number
+      v08:
+        position: 8
+        type: number
+      v09:
+        position: 9
+        type: number
+      v10:
+        position: 10
+        type: number
+      v11:
+        position: 11
+        type: number
+  R: "v00 == 7 AND v01 == 6 AND v02 == 29 AND v03 == 10 AND v04 == -27 AND v05 == -14 AND v06 == 14 AND v07 == 2 AND v08 == 21 AND v09 == 20 AND v10 == 8 AND v11 == -29"

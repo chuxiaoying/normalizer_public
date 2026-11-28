@@ -1,0 +1,18 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.holds
+    returns: bool
+  P:
+    parameters:
+      g:
+        position: 0
+        type: bool
+      p:
+        position: 1
+        type: bool
+      r:
+        position: 2
+        type: bool
+  R: "p AND r OR g AND NOT (p)"

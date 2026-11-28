@@ -239,6 +239,8 @@ seeds:
   java-expression-simplification:
     source:
       - Adjustment.adjust
+      - Algebra.value
+      - Algebra.holds
   java-static:
     source:
       - HelloWorld.addOne

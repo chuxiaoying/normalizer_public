@@ -85,3 +85,30 @@ R: |-
 | `base * x + base * y` | `base * (x + y)` | 两笔乘积使用同一个已取得的整数 base。 |
 | `6 * x - 6 * y` | `6 * (x - y)` | 两项的系数绝对值相同，提出 6 后保留相减的方向。 |
 | `base * x + y` | `y + base * x` | 第二项直接计入 y。取 base = 2、x = 0、y = 3，结果是 3，错误地提出 base 会得到 6。 |
+
+### 从算术结果和判断结果分别派生
+
+[Algebra.value 的返回值用例](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value)和 [Algebra.holds 的判断用例](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds)都从原生 Java 静态函数进入。每个变体保留自己的源码、实际参数和完整 PERS。原生算术、判断与三元分支可以直接交给内核。
+
+**返回值原例。** 第一项和第二项各扣了同一笔 `2 * y`，两者相减后只依赖 x。P 仍保留 x 和 y。[源码和完整断言](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/original)
+
+```diff
+- (12 * x - 2 * y) - (9 * x - 2 * y)
++ x * 3
+```
+
+**判断原例。** 平方差展开后两侧都有 `y * y`，剩下的判断是负的 676 是否小于零。它在整个业务整数域都成立。[源码和完整断言](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/original)
+
+```diff
+- (y + 26) * (y - 26) < y * y
++ true
+```
+
+| 把哪一处变难 | 如何独立推导预期 |
+| --- | --- |
+| 高次乘积、公共因子与抵消 | 在精确整数环中展开并归并同次项。例如平方和乘积减去两个平方，可逐项验证是否恒为零。换一个乘数，剩下的项必须保留。 |
+| 未知数多于独立方程 | 自由变量可以保留。若两个约束相减得到 `2*y = -1`，仍能判整组无整数解。 |
+| 多个平方项同时约束一个判断 | 正系数平方和为零意味着每个平方项都为零。乘积的平方为零，则至少一个因子为零。 |
+| 联立方程、布尔选择和首命中叠加 | 在命中臂回代整数解，再算该臂的业务值。只有当它和另一臂确实同值时才消去判断，其他分支仍按自己的输入取值。 |
+
+**规模变体。** [十二元联立](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/system-12)从十二个独立整数等式做可逆行变换，唯一解必须全部找回。[十二次二项式](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/binomial-12)把乘积减去按二项式系数写出的同一多项式，结果应为零。

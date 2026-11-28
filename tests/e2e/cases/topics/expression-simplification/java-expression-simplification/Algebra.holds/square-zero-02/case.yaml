@@ -1,0 +1,12 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.holds
+    returns: bool
+  P:
+    parameters:
+      w:
+        position: 0
+        type: number
+  R: "w == -11"

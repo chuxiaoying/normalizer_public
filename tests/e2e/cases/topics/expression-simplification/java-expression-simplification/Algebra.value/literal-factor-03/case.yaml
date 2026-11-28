@@ -1,0 +1,15 @@
+entry: src/Algebra.java#Algebra.value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.value
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+      y:
+        position: 1
+        type: number
+  R: "4 * (x - y)"
