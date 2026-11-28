@@ -1459,17 +1459,17 @@ impl Admission<'_> {
                     loop_scope.insert(var_name.clone(), Binding::plain(var_type.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
-                // Structural admission rejects raw while and incomplete for
-                // headers; directives and empty returns have no bindings here.
+                // Incomplete for headers have no certified structure;
+                // directives and empty returns have no source bindings here.
                 S::LocalIr(_) if self.class.fields().iter().any(|f| self.unmodeled_receiver_field(f)) =>
                     return Err(self.diagnostic("NORM-ENTRY-STATE",
                         "cannot prove plain receiver fields are unused by local semantic directives")),
-                S::DoWhile { cond, body } => {
-                    self.expression(cond, scope)?;
+                S::While { cond, body } | S::DoWhile { cond, body } => {
+                    self.condition(self.expression(cond, scope)?, "loop condition")?;
                     self.block(body, &mut scope.clone())?;
                 }
                 S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::DoBreak | S::DoContinue => {}
-                S::While { .. } | S::For { .. } | S::LocalIr(_) => {}
+                S::For { .. } | S::LocalIr(_) => {}
             }
         }
         Ok(())

@@ -680,6 +680,24 @@ impl Lowering<'_> {
                     };
                     (Action::LeaveRegion { target }, true)
                 }
+                S::While { cond, body } if crate::admission::local_pre_test_operand(cond) => {
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+                        return None;
+                    };
+                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    // Start with the zero-iteration candidate, preserving the
+                    // source body so nothing is folded away in this adapter.
+                    (
+                        Action::BoundedLoop {
+                            max_iterations: 0,
+                            setup: Vec::new(),
+                            condition,
+                            update: Vec::new(),
+                            body,
+                        },
+                        false,
+                    )
+                }
                 S::DoWhile { cond, body } => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
                         return None;
