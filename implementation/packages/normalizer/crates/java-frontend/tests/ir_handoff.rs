@@ -522,3 +522,23 @@ fn local_var_inference_keeps_the_initializer_as_an_executable_expression() {
          && matches!(left.as_ref(), Node::Var { name } if name == "value")
     ));
 }
+
+#[test]
+fn blank_final_field_is_initialized_by_an_executable_constructor_store() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) { return new Amount(value).value; }
+        }
+        class Amount {
+            final int value;
+            Amount(int value) { this.value = value; }
+        }",
+    );
+    assert!(lowered
+        .functions
+        .values()
+        .any(|function| matches!(&function.body,
+        Node::Action { steps, .. } if steps.iter().any(|step| matches!(step,
+            Action::StoreObjectField { field, value: Node::Var { name }, .. }
+            if field == "value" && name == "value")))));
+}

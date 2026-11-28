@@ -1141,23 +1141,23 @@ impl Admission<'_> {
                     let in_own_constructor = self.method.is_constructor()
                         && declaration.full_name() == self.class.full_name()
                         && matches!(value.as_ref(), E::Ident(name) if name == "this");
-                    if !in_own_constructor {
-                        if declaration.fields().iter().any(|f| {
+                    if !in_own_constructor
+                        && declaration.fields().iter().any(|f| {
                             f.name() == field && super::source_ports::marked(declaration, f)
-                        }) {
-                            return Err(self.diagnostic("NORM-EXTERNAL-FIELD",
+                        })
+                    {
+                        return Err(self.diagnostic("NORM-EXTERNAL-FIELD",
                                 &format!("external receiver {field} cannot be reassigned after its certified assembly")));
-                        }
-                        if declaration
-                            .fields()
-                            .iter()
-                            .any(|f| f.name() == field && f.is_final())
-                        {
-                            return Err(self.diagnostic(
-                                "NORM-SOURCE-TYPE",
-                                &format!("cannot update final field {field}"),
-                            ));
-                        }
+                    }
+                    if declaration.fields().iter().any(|f| {
+                        f.name() == field
+                            && f.is_final()
+                            && (!in_own_constructor || f.has_initializer())
+                    }) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("cannot update final field {field}"),
+                        ));
                     }
                 }
             }
@@ -1171,6 +1171,18 @@ impl Admission<'_> {
             {
                 return Err(self.diagnostic("NORM-EXTERNAL-FIELD",
                     &format!("external receiver {name} cannot be reassigned after its certified assembly")));
+            }
+            if !scope.contains_key(name)
+                && self.class.fields().iter().any(|field| {
+                    field.name() == name
+                        && field.is_final()
+                        && (!self.method.is_constructor() || field.has_initializer())
+                })
+            {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("cannot update final field {name}"),
+                ));
             }
             if scope
                 .get(name)
