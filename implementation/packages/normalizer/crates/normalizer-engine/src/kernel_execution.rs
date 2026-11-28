@@ -683,12 +683,31 @@ impl<'a> Engine<'a> {
                     left.ty() == Ty::Text && right.ty() == Ty::Text,
                     "text concatenation needs native text values",
                 )?;
-                let to_text = |value: Expr| {
-                    if value.is_null() {
-                        return b::lit_str("null");
+                fn display_closed_text(value: &Expr) -> Option<Expr> {
+                    if let Some(literal) = value.as_lit() {
+                        return if value.is_null() {
+                            Some(b::lit_str("null"))
+                        } else {
+                            literal.is_text().then(|| value.clone())
+                        };
                     }
-                    if value.as_lit().is_some_and(math::Lit::is_text)
-                        || matches!(value.as_sym_var(),
+                    let (arms, fallback) = value.as_total_case_when()?;
+                    let displayed = arms
+                        .iter()
+                        .map(|(guard, arm)| Some((guard.clone(), display_closed_text(arm)?)))
+                        .collect::<Option<Vec<_>>>()?;
+                    Some(b::case_when(displayed, display_closed_text(fallback)?))
+                }
+                let to_text = |value: Expr| {
+                    // The operands are already acquired. For closed choices
+                    // display each arm in place instead of comparing the whole
+                    // CASE with null and leaving an impossible null result.
+                    if value.size() <= 2048 && value.depth() <= 48 {
+                        if let Some(displayed) = display_closed_text(&value) {
+                            return displayed;
+                        }
+                    }
+                    if matches!(value.as_sym_var(),
                         Some(SymVarOrigin::Parameter{primitive_type,..}|SymVarOrigin::External{primitive_type,..})
                             if primitive_type=="text")
                     {

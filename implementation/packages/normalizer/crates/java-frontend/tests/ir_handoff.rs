@@ -169,3 +169,77 @@ fn fresh_object_field_initializer_is_an_ir_operation_not_a_folded_default() {
     assert_eq!(field, "n");
     assert!(matches!(value.as_ref(), Node::Neg { .. }));
 }
+
+#[test]
+fn nullable_local_retains_the_store_and_ordered_concatenation_in_ir() {
+    let lowered = lower(
+        r#"import normalizer.intrinsics.N;
+        class Entry {
+            static String run(boolean show) {
+                @N.Nullable String prefix = null;
+                if (show) prefix = "X";
+                return prefix + "!";
+            }
+        }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local slot and conditional write");
+    };
+    let [Action::Let {
+        name,
+        value: Node::Const(init),
+    }, Action::Branch {
+        condition: Node::Var { name: guard },
+        yes,
+        no,
+    }, Action::Return {
+        value: Node::TextConcatDisplayingNull { left, right },
+    }] = steps.as_slice()
+    else {
+        panic!("expected a nullable initialization, branch and ordered concatenation");
+    };
+    assert_eq!(name, "prefix");
+    assert!(init.value.is_null());
+    assert_eq!(guard, "show");
+    assert!(no.is_empty());
+    assert!(
+        matches!(yes.as_slice(), [Action::AssignLocal { name, value: Node::Const(_) }] if name == "prefix")
+    );
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "prefix"));
+    assert!(
+        matches!(right.as_ref(), Node::Const(c) if c.value.as_lit().is_some_and(|v| v.text_units() == Some(vec![33])))
+    );
+}
+
+#[test]
+fn local_array_allocation_does_not_replace_the_bound_relation_input() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int[] values) {
+                int[] hints = {5};
+                int fallback = hints[0];
+                int answer;
+                /* @normalizer-ir answer = first from values else fallback */
+                return answer;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected executable allocation and relation");
+    };
+    let [Action::Let {
+        name: array,
+        value: Node::NewIntegerArray { values },
+    }, Action::Let { name: fallback, .. }, Action::CheckedRelation { query, .. }, Action::Return {
+        value: Node::Var { name: returned },
+    }] = steps.as_slice()
+    else {
+        panic!("expected allocation and element read before the borrowed relation");
+    };
+    assert_eq!(array, "hints");
+    assert_eq!(values.len(), 1);
+    assert_eq!(fallback, "fallback");
+    assert_eq!(query.source, "values");
+    assert_eq!(query.binding, "answer");
+    assert_eq!(returned, "answer");
+}

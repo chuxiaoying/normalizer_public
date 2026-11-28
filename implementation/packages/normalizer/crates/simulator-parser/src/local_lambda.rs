@@ -248,6 +248,7 @@ fn lower(
                 name: snapshot.clone(),
                 initializer: Some(JavaExpr::Ident(receiver.clone())),
                 is_final: true,
+                nullable: false,
             });
             lowered.push(JavaStatement::If {
                 cond: JavaExpr::BinOp {
@@ -418,6 +419,7 @@ fn initialize_captured_blanks(
             java_type,
             name,
             initializer: None,
+            nullable,
             ..
         } = &body[index]
         else {
@@ -428,7 +430,7 @@ fn initialize_captured_blanks(
             index += 1;
             continue;
         }
-        let (ty, name) = (java_type.clone(), name.clone());
+        let (ty, name, nullable) = (java_type.clone(), name.clone(), *nullable);
         let mut found = None;
         for (i, stmt) in body.iter_mut().enumerate().skip(index + 1) {
             let mut mentioned = false;
@@ -482,6 +484,7 @@ fn initialize_captured_blanks(
             name,
             initializer: Some(value),
             is_final: false,
+            nullable,
         };
         body.remove(index);
     }
