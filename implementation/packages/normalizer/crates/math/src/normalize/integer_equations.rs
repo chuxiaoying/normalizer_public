@@ -160,8 +160,9 @@ impl Equation {
     }
 }
 
-/// MA-02: isolate a single acquired integer in an affine comparison.
-pub(super) fn isolate_single_subject(expr: &Expr) -> Option<Expr> {
+/// MA-02: isolate an acquired integer or the difference of two acquired
+/// integers when coefficients prove exactly that same ordered difference.
+pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
     let (op, left, right) = expr.as_binop()?;
     let mut op = op.comparison()?;
     let affine_work = |operand: &Expr| {
@@ -190,10 +191,16 @@ pub(super) fn isolate_single_subject(expr: &Expr) -> Option<Expr> {
             &affine.constant, &BigInt::zero()
         )));
     }
-    if affine.coefficients.len() != 1 {
-        return None;
-    }
-    let (name, mut coefficient) = affine.coefficients.into_iter().next()?;
+    let mut coefficients = affine.coefficients.into_iter();
+    let (name, mut coefficient) = coefficients.next()?;
+    let difference_right = if let Some((other, opposite)) = coefficients.next() {
+        if coefficient != -opposite || coefficients.next().is_some() {
+            return None;
+        }
+        Some(b::param(other, crate::ScalarSymbolType::Integer))
+    } else {
+        None
+    };
     let mut bound = -affine.constant;
     if coefficient.is_negative() {
         coefficient = -coefficient;
@@ -216,12 +223,57 @@ pub(super) fn isolate_single_subject(expr: &Expr) -> Option<Expr> {
         Gt => (Gt, floor),
         Ge => (Gt, ceil - 1),
     };
+    let paired = difference_right.is_some();
+    let right = match difference_right {
+        None => b::lit_integer(endpoint),
+        Some(other) if endpoint.is_zero() => other,
+        Some(other) if endpoint.is_positive() => b::add(other, b::lit_integer(endpoint)),
+        Some(other) => b::sub(other, b::lit_integer(-endpoint)),
+    };
     let result = b::binop_public(
         direction.into(),
         b::param(name, crate::ScalarSymbolType::Integer),
-        b::lit_integer(endpoint),
+        right,
     );
-    (result != *expr).then_some(result)
+    // A two-input comparison can already be compact. Do not reorient it
+    // at an equal cost here; the shared comparer owns those choices.
+    (result != *expr
+        && (!paired
+            || crate::canonical_order::canonical_cost_compare(
+                &result,
+                expr,
+                &crate::DefaultSortContext,
+            )
+            .is_lt()))
+    .then_some(result)
+}
+
+/// For coverage proofs only: express comparisons of the same two input
+/// values in the common coordinate x - y. Published source expressions keep
+/// their own typed structure and may use different strict orientations.
+pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Expr, BigInt)> {
+    let (op, left, right) = expr.as_binop()?;
+    let mut op = op.comparison()?;
+    let mut affine = Equation::default();
+    affine.accumulate(left, &BigInt::one())?;
+    affine.accumulate(right, &-BigInt::one())?;
+    let mut terms = affine
+        .coefficients
+        .into_iter()
+        .filter(|(_, value)| !value.is_zero());
+    let (left, coefficient) = terms.next()?;
+    let (right, opposite) = terms.next()?;
+    if terms.next().is_some() || coefficient != -opposite || !coefficient.abs().is_one() {
+        return None;
+    }
+    let bound = if coefficient.is_negative() {
+        op = op.swapped();
+        affine.constant
+    } else {
+        -affine.constant
+    };
+    let input = |name| b::param(name, crate::ScalarSymbolType::Integer);
+    Some((op.into(), b::sub(input(left), input(right)), bound))
 }
 
 // Divide both sides by a nonzero common factor and fix the leading

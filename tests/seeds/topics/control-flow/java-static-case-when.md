@@ -62,6 +62,8 @@ R: |-
 
 三个 `return` 按源码分支顺序进入 `R`；局部变量 `adjusted` 和 `gap` 的取值已代入对应的判断和结果。
 
+若等号分支也返回原来的 `value`，它与负差分支合并：对已取得的整数，`value + 1 <= limit` 等价于 `limit > value`。此时更短的完整二分是 `CASE WHEN limit > value THEN value ELSE value + 1 END`。若等号分支返回独立的 fallback，仍必须保留等号臂。
+
 **PERS 验收要点**
 
 - 把分支归约为输入之间的直接关系，同时保留产生不同结果的条件；消去中间计算不能抹掉业务分界。
