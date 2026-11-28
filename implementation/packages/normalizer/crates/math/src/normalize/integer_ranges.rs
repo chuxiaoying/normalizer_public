@@ -243,6 +243,53 @@ pub(super) fn paired_guard_implies(left: &Expr, right: &Expr) -> bool {
     })
 }
 
+/// A conjunction on an acquired difference can fix exactly one point
+/// without fixing either input separately. Preserve the pair as an equality.
+pub(super) fn collapse_paired_intersection(left: &Expr, right: &Expr) -> Option<Expr> {
+    if left.size().saturating_add(right.size()) > 64 {
+        return None;
+    }
+    let difference = super::integer_equations::exact_difference_comparison;
+    let (a, subject, m) = difference(left)?;
+    let (b, other, n) = difference(right)?;
+    if subject != other {
+        return None;
+    }
+    let (a, b) = (
+        a.comparison_test::<BigInt>()?,
+        b.comparison_test::<BigInt>()?,
+    );
+    let mut point = None;
+    for (lo, hi) in cells(vec![m.clone(), &m + 1, n.clone(), &n + 1]) {
+        let probe = cell_representative(&lo, &hi);
+        if a(&probe, &m) && b(&probe, &n) {
+            let (Some(lo), Some(hi)) = (lo, hi) else {
+                return None;
+            };
+            if lo != hi || point.replace(lo).is_some() {
+                return None;
+            }
+        }
+    }
+    let Some(point) = point else {
+        return Some(crate::builder::lit_bool(false));
+    };
+    let (B::Sub, first, second) = subject.as_binop()? else {
+        return None;
+    };
+    let zero = BigInt::from(0);
+    let rhs = match point.cmp(&zero) {
+        std::cmp::Ordering::Equal => second.clone(),
+        std::cmp::Ordering::Greater => {
+            crate::builder::add(second.clone(), crate::builder::lit_integer(point))
+        }
+        std::cmp::Ordering::Less => {
+            crate::builder::sub(second.clone(), crate::builder::lit_integer(-point))
+        }
+    };
+    Some(crate::builder::eq(first.clone(), rhs))
+}
+
 /// Strict integer boundaries can be complementary at adjacent endpoints.
 /// This proof never uses a displayed LENGTH/name as a type certificate.
 pub(super) fn complementary_guards(left: &Expr, right: &Expr) -> bool {

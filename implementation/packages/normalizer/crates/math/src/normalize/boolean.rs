@@ -383,6 +383,32 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         out.push(item.clone());
     }
 
+    // Exact lattice cells can reduce two bounds to one equality without
+    // assigning either input. Keep the other acquired facts unchanged.
+    if out.iter().map(Expr::size).sum::<usize>() <= 64 {
+        for i in 0..out.len() {
+            for j in i + 1..out.len() {
+                let Some(replacement) =
+                    super::integer_ranges::collapse_paired_intersection(&out[i], &out[j])
+                else {
+                    continue;
+                };
+                let pair = builder::and(out[i].clone(), out[j].clone());
+                if crate::canonical_order::canonical_cost_compare(&replacement, &pair, ctx).is_lt()
+                {
+                    let mut narrowed: Vec<_> = out
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| *index != i && *index != j)
+                        .map(|(_, expr)| expr.clone())
+                        .collect();
+                    narrowed.push(replacement);
+                    return Some(rebuild_and(&narrowed));
+                }
+            }
+        }
+    }
+
     // Narrow RCL cardinality absorption:
     //   Count(R) > 0  <=>  Exists(R)
     //
