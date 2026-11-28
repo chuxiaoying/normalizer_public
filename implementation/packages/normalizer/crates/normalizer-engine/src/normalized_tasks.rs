@@ -4,7 +4,7 @@ pub(super) use normalizer_ir::carrier::expression_is_closed;
 use realtime_state::Completion;
 
 impl Engine<'_> {
-    fn task_outcome(&self, bind: u64) -> Result<Completion> {
+    fn settled_task_observation(&self, bind: u64) -> Result<(Completion, Expr)> {
         let spec = self
             .pending_completions
             .get(&bind)
@@ -14,7 +14,10 @@ impl Engine<'_> {
         for (class, guard, payload) in spec.throw_variants(&response) {
             outcome = outcome.replace_continue_with_throw(guard, class, payload);
         }
-        Ok(outcome.replace_continue(Completion::Return(spec.tagged_value(&response)?)))
+        // A declared port has one normal completion (void included) and
+        // the declared exceptional alternatives. Only the normal continuation
+        // can acquire this projection; the same receipt supplies both views.
+        Ok((outcome, spec.tagged_value(&response)?))
     }
 
     pub(super) fn task_invoke(
@@ -58,23 +61,8 @@ impl Engine<'_> {
         let Some(SymVarOrigin::Temporal { binding_id, .. }) = handle.as_sym_var() else {
             return Err(fail("task identity is not closed at this operation"));
         };
-        let outcome = self.task_outcome(*binding_id)?;
-        let terminal = outcome
-            .terminal_alternatives()
-            .expect("invariant: a declared task completion must cover every outcome");
-        self.realtime_completion = self
-            .realtime_completion
-            .replace_continue(outcome.resume_after_normal_return());
-        match terminal.normal_return_value() {
-            Some(value) => Self::bind_local(env, name, Value::Term(*ty, value)),
-            None => {
-                assert!(
-                    terminal.is_always_throwing(),
-                    "invariant: terminal task lost its return"
-                );
-                // A throwing wait does not acquire the local, not even as null.
-                Ok(())
-            }
-        }
+        let (completion, value) = self.settled_task_observation(*binding_id)?;
+        self.realtime_completion = self.realtime_completion.replace_continue(completion);
+        Self::bind_local(env, name, Value::Term(*ty, value))
     }
 }

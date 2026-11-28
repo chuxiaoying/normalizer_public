@@ -228,9 +228,22 @@ impl Engine<'_> {
                 None => {
                     let a =
                         self.snapshot_local_choice(yes, &b::and(path.clone(), guard.clone()))?;
-                    let b = self
+                    let other = self
                         .snapshot_local_choice(no, &b::and(path.clone(), b::not(guard.clone())))?;
-                    need(a == b, "conditional local array choice needs a closed candidate snapshot for each path")?;
+                    // Choice observes possible values, not array identity, order,
+                    // multiplicity or probability. The underlying arrays keep
+                    // their own identities for all other source operations.
+                    let constant_support = |values: &[Expr]| {
+                        values
+                            .iter()
+                            .map(|value| value.as_lit()?.as_integer())
+                            .collect::<Option<BTreeSet<_>>>()
+                    };
+                    let same_support = a == other
+                        || constant_support(&a).is_some_and(|support| {
+                            constant_support(&other).is_some_and(|other| support == other)
+                        });
+                    need(same_support, "conditional local array choice needs a closed candidate snapshot for each path")?;
                     Ok(a)
                 }
             };

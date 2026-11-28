@@ -125,17 +125,6 @@ fn read_action_return<'de, D: serde::Deserializer<'de>>(
     parse_ir_type(&String::deserialize(reader)?).map_err(serde::de::Error::custom)
 }
 
-fn read_rounding<'de, D: serde::Deserializer<'de>>(
-    reader: D,
-) -> std::result::Result<math::domains::decimal::Mode, D::Error> {
-    use math::domains::decimal::Mode;
-    match String::deserialize(reader)?.as_str() {
-        "half_up" => Ok(Mode::HalfUp),
-        "half_even" => Ok(Mode::HalfEven),
-        _ => Err(serde::de::Error::custom("unbound decimal rounding mode")),
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
 pub enum ExactDecimalOperator {
     Add,
@@ -329,10 +318,10 @@ pub enum Node {
         left: Box<Node>,
         right: Box<Node>,
     },
+    #[serde(skip_deserializing)]
     DecimalRound {
         value: Box<Node>,
         scale: Box<Node>,
-        #[serde(deserialize_with = "read_rounding")]
         mode: math::domains::decimal::Mode,
     },
     AffineRecurrence {
