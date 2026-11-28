@@ -1,7 +1,7 @@
+import { readSourceText } from './source-text.mjs';
 // Compile only a proven graph of project-owned, executable TypeScript modules.
 // The host does not resolve arbitrary packages, run decorators/initializers,
 // or invent declaration stubs for a missing import.
-import { readFileSync } from 'node:fs';
 import { dirname, posix } from 'node:path';
 import ts from 'typescript';
 import { isLocalExportList, parseSourceModule } from './ir.mjs';
@@ -36,7 +36,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     if (paths.has(input.path)) fail('ambiguous project module alias: ' + input.name);
     if (modules.size >= 128) throw new Error('[NORM-ANALYSIS-INCOMPLETE] project module graph budget exceeded at ' + input.name);
     paths.set(input.path, input.name);
-    const source = readFileSync(input.path, 'utf8');
+    const source = readSourceText(input.path, input.name);
     const ast = parseSourceModule(input.declared, source, message => fail(input.name + ': ' + message), ts.ScriptKind.TS, input.name);
     localDirectives(ast, ast).requireConsumed(line =>
       fail(`${input.name}:${line}: linked scalar modules do not admit @normalizer-ir directives`));
@@ -123,5 +123,5 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     }
   }
 
-  return {ast: modules.get(entry.declared).ast, helper, checker, hasOfficial};
+  return {ast: modules.get(entry.declared).ast, helper, checker, hasOfficial, sourceLabel: ast => modules.get(ast.fileName)?.name};
 }

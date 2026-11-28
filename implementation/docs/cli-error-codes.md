@@ -11,6 +11,7 @@
 | `NORM-TEMP-IO` | ENVIRONMENT | adapter | 无法准备内部临时分析工程 | 检查 TMPDIR、临时目录权限和可用空间 | 工程接口 |
 | `NORM-RESULT-TRANSPORT` | ENVIRONMENT | transport | 结果通道或内核子进程传输失败 | 核对输出接收端、进程状态和可用资源；不要读取不完整结果 | 工程接口 |
 | `NORM-INTERRUPTED` | INTERRUPTED | transport | 分析进程被中断 | 核对信号或外部超时；只能在完整成功后读取结果 | 工程接口 |
+| `NORM-BUDGET-CONFIG` | ENVIRONMENT | bootstrap | 显式分析预算配置无效 | 把诊断所列的环境变量设为有效的非负整数，或取消设置以使用默认值 | 工程接口 |
 | `NORM-ENGINE-FAILURE` | ENGINE_FAILURE | internal | 引擎或 CLI 出现未归类故障 | 提交版本、入口、最小工程和诊断；不要改写输入来掩盖问题 | CF-02 |
 | `NORM-INPUT-MANIFEST` | INPUT | manifest | 依赖清单无法读取、解析或未满足零包依赖 | 查看清单位置和具体条目；按真实合同闭合交付物 | AI-11 |
 | `NORM-SOURCE` | INPUT | load | 分析工程根目录无效 | 传分析工程根目录，入口仍使用工程相对路径 | AI-03 |

@@ -1,7 +1,8 @@
+import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
 import { DiagnosticFailure, reportFailure } from '../diagnostics/internal.mjs';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { invokeKernel } from './invoke-kernel.mjs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -359,11 +360,30 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   let linkedCallBudget = 8_192;
   const checker = officialChecker ?? (linked?.hasOfficial ? linked.checker : undefined);
   const lowerOfficial = checker && standardCalls(checker, fail);
+  // An unavailable call is an execution boundary even when a helper ignores
+  // the value. Record this separately from pure substitution.
+  const acquired = new WeakMap();
+  function requiresAcquisition(node) {
+    if (node === null || typeof node !== 'object') return false;
+    if (acquired.has(node)) return acquired.get(node);
+    const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
+      || Object.values(node).some(requiresAcquisition);
+    acquired.set(node, needed);
+    return needed;
+  }
+  const usedNames = new Set(params.map(param => param.name));
+  let argumentSerial = 0;
+  function nextArgument() {
+    let name;
+    do { name = '__linked_arg_' + argumentSerial++; } while (usedNames.has(name));
+    usedNames.add(name);
+    return name;
+  }
   const lowerCall = (node, lower) => {
     const official = lowerOfficial?.(node, lower);
     if (official !== undefined) return official;
     if (!ts.isCallExpression(node)) return;
-    if (!linked && bindings && !node.questionDotToken && !node.arguments.some(ts.isSpreadElement)) {
+    if (bindings && !node.questionDotToken && !node.arguments.some(ts.isSpreadElement)) {
       const callee = unwrap(node.expression);
       const prop = ts.isPropertyAccessExpression(callee) ? callee.name
         : ts.isElementAccessExpression(callee) && ts.isStringLiteral(callee.argumentExpression)
@@ -386,9 +406,11 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
           ts.isVariableDeclaration(decl) && ts.isSourceFile(decl.parent.parent.parent)
           && libraryDeclaration(decl));
         if (type) {
-          const at = sf.getLineAndCharacterOfPosition(node.getStart(sf));
-          return {op: 'unavailable-call', type, location: `${file}:${at.line + 1}:${at.character + 1}`,
-            target: callee.getText(sf), operands: [...(!receiver || global ? [] : [lower(receiver)]), ...node.arguments.map(lower)]};
+          const source = node.getSourceFile();
+          const label = linked?.sourceLabel(source) ?? file;
+          const at = source.getLineAndCharacterOfPosition(node.getStart(source));
+          return {op: 'unavailable-call', type, location: `${label}:${at.line + 1}:${at.character + 1}`,
+            target: callee.getText(source), operands: [...(!receiver || global ? [] : [lower(receiver)]), ...node.arguments.map(lower)]};
         }
       }
     }
@@ -404,6 +426,8 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   for (const initializer of receiverAssembly) {
     const value = expression(lowerExpression(initializer, sf, lowerCall), new Map());
     if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
+    if (requiresAcquisition(value.node)) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED',
+      'object receiver initialization requires source-ordered acquisition');
     initializerValues.set(initializer, value);
   }
   function expression(expr, lexical = names, entryScope = lexical === names) {
@@ -428,11 +452,20 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       const formals = namedParameters(declaration.parameters);
       if (formals.error || declaration.parameters.length !== expr.args.length) fail('linked helper has wrong arity: ' + label);
       const scope = new Map();
+      const actuals = expr.args.map(evaluate);
+      const ordered = actuals.some(actual => requiresAcquisition(actual.node));
+      const locals = [];
       for (const [i, param] of declaration.parameters.entries()) {
         const expected = parameter(declaredParameter(param.type, bindings));
-        const actual = evaluate(expr.args[i]);
+        const actual = actuals[i];
         if (!expected || actual.type !== expected) fail('linked helper argument is outside the declared value domain: ' + label);
-        scope.set(param.name.text, actual);
+        if (ordered) {
+          const name = nextArgument();
+          locals.push({name, value: actual.node});
+          scope.set(param.name.text, {name, type: actual.type});
+        } else {
+          scope.set(param.name.text, actual);
+        }
       }
       const [statement, ...rest] = declaration.body.statements;
       if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression) {
@@ -443,6 +476,10 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       active.delete(declaration);
       const returned = parameter(declaredParameter(declaration.type, bindings));
       if (!returned || result.type !== returned) fail('linked helper result is outside the declared value domain: ' + label);
+      const returns = returned === 'text' ? 'text?' : returned;
+      for (const local of locals.reverse()) {
+        result.node = internal('source.scoped_value', {...local, returns, body: result.node});
+      }
       return result;
     }
     if (expr.op === 'var') {
@@ -637,7 +674,7 @@ try {
   const sourceEntry = resolveProjectSource(file);
   const { declared, name, path } = sourceEntry;
   if (!path.endsWith('.ts') || path.endsWith('.d.ts')) fail('standalone .ts entry must resolve to an executable .ts source file');
-  const source = readFileSync(path, 'utf8');
+  const source = readSourceText(path, name);
   const rootReceiver = entry.includes('.');
   const linked = rootReceiver || hasProjectImports(source, declared)
     ? checkedProjectModules(sourceEntry, resolveProjectSource, fail, {rootReceiver}) : undefined;

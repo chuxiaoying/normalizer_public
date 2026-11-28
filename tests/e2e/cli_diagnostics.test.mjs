@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, openSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,10 +8,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-function run(args, env = {}) {
+function run(args, env = {}, stdio) {
   const result = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
     cwd: root, env: { ...process.env, ...env }, encoding: 'utf8',
-    timeout: 120_000, maxBuffer: 4 * 1024 * 1024,
+    stdio, timeout: 120_000, maxBuffer: 4 * 1024 * 1024,
   });
   if (result.error) throw result.error;
   assert.equal(result.signal, null);
@@ -138,4 +138,75 @@ test('checked-in error documentation matches the live CLI catalog', () => {
   const result = run(['errors']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, readFileSync(join(root, 'implementation/docs/cli-error-codes.md'), 'utf8'));
+});
+
+test('invalid UTF-8 is rejected before every TypeScript source path parses it', t => {
+  const invalid = Buffer.concat([Buffer.from('export function run(): string { return "'), Buffer.from([0xff]), Buffer.from('"; }')]);
+  const path = project(t, {
+    'invalid.ts': invalid,
+    'linked.ts': 'import { run as imported } from "./invalid.js"; export function run(): string { return imported(); }',
+    'page.ts': Buffer.concat([Buffer.from('/** @N componentProp Card#total.title */\n'), invalid]),
+    'valid.ts': 'export function run(): string { return "\uFFFD"; }',
+  });
+  for (const [args, location] of [
+    [['module', path, '--entry', 'src/invalid.ts#run'], 'src/invalid.ts'],
+    [['module', path, '--entry', 'src/linked.ts#run'], 'src/invalid.ts'],
+    [['scenario', 'frontend-vo-consumption', path, '--entry', 'src/page.ts#run'], 'src/page.ts'],
+  ]) {
+    const diagnostic = failure(run([json, ...args]), 'SOURCE-DECODE-FAILED', 'INPUT');
+    assert.equal(diagnostic.location, location);
+  }
+  const legitimate = run([json, 'module', path, '--entry', 'src/valid.ts#run']);
+  assert.equal(legitimate.status, 0, legitimate.stderr);
+  assert.match(legitimate.stdout, /\uFFFD/);
+});
+
+test('a result-sink failure emits only one structured diagnostic', {skip: process.platform !== 'linux'}, t => {
+  const path = project(t, {'Entry.java': 'class Entry { static int run() { return 1; } }'});
+  const full = openSync('/dev/full', 'w');
+  t.after(() => closeSync(full));
+  const result = run([json, 'source', path, 'src/Entry.java#Entry.run'], {
+    NORMALIZER_DEBUG_CATEGORIES: 'kernel_execution.node',
+  }, ['ignore', full, 'pipe']);
+  const diagnostic = failure({...result, stdout: ''}, 'NORM-RESULT-TRANSPORT', 'ENVIRONMENT');
+  assert.match(diagnostic.details[0], /unable to write PERS/);
+});
+
+test('an unknown scenario is rejected as usage before input or toolchain work', () => {
+  const result = run([json, 'scenario', 'frontend-vo-consumptin', '/missing-root', '--entry', 'src/page.ts#run'],
+    {CARGO: '/nonexistent-cargo'});
+  const diagnostic = failure(result, 'NORM-USAGE', 'USAGE', 2);
+  assert.match(diagnostic.details[0], /frontend-vo-consumptin/);
+});
+
+test('invalid budgets do not fall back; valid budget exhaustion stays distinct', t => {
+  const path = project(t, {'Entry.java': 'class Entry { static int run(int x) { return x + 1; } }'});
+  const args = [json, 'source', path, 'src/Entry.java#Entry.run'];
+  for (const key of ['NORMALIZER_MATH_MAX_STEPS', 'NORMALIZER_MATH_MAX_CANDIDATE_NODES', 'NORMALIZER_MATH_MAX_PROOF_NODES']) {
+    const diagnostic = failure(run(args, {[key]: 'typo'}), 'NORM-BUDGET-CONFIG', 'ENVIRONMENT');
+    assert.match(diagnostic.details[0], new RegExp(key));
+  }
+  failure(run(args, {NORMALIZER_MATH_MAX_STEPS: '1'}), 'NORM-ANALYSIS-INCOMPLETE', 'ANALYSIS_INCOMPLETE');
+});
+
+test('linked helper arguments acquire in source order even when unused', t => {
+  const path = project(t, {
+    'helper.ts': 'export function ignore(first: string, second: string): string { return "fixed"; }\n'
+      + 'export function inside(raw: string): string { return raw.trim(); }',
+    'reached.ts': 'import { ignore } from "./helper.js";\n'
+      + 'export function run(raw: string, flag: boolean): string { return ignore(flag ? raw : raw.trim(), raw.toUpperCase()); }',
+    'dead.ts': 'import { ignore } from "./helper.js";\n'
+      + 'export function run(raw: string): string { return ignore(true ? raw : raw.trim(), raw); }',
+    'callee.ts': 'import { inside } from "./helper.js";\n'
+      + 'export function run(raw: string): string { return inside(raw); }',
+  });
+  const call = file => run([json, 'module', path, '--entry', 'src/' + file + '.ts#run']);
+  const reached = failure(call('reached'), 'NORM-OUT-OF-SOURCE', 'ABORT');
+  assert.equal(reached.target, 'raw.trim');
+  assert.match(reached.location, /^src\/reached\.ts:2:/);
+  const callee = failure(call('callee'), 'NORM-OUT-OF-SOURCE', 'ABORT');
+  assert.match(callee.location, /^src\/helper\.ts:2:/);
+  const dead = call('dead');
+  assert.equal(dead.status, 0, dead.stderr);
+  assert.match(dead.stdout, /^R: .*fixed/m);
 });

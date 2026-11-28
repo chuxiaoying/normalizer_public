@@ -364,6 +364,15 @@ enum Node {
         returns: Ty,
         operands: Vec<Node>,
     },
+    /// A source-order argument acquisition before an inlined helper body.
+    #[serde(rename = "source.scoped_value")]
+    ScopedValue {
+        name: String,
+        value: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
+        returns: Ty,
+        body: Box<Node>,
+    },
     #[serde(rename = "source.clock")]
     ReadClock,
     #[serde(rename = "source.state_value")]

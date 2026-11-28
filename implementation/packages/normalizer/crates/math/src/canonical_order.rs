@@ -1283,10 +1283,7 @@ pub fn canonical_let_plan(
     }
     candidates.sort_by(|(_, a), (_, b)| a.cmp(b));
     let mut selected = vec![false; candidates.len()];
-    let budget = std::env::var("NORMALIZER_MATH_MAX_CANDIDATE_NODES")
-        .ok()
-        .and_then(|raw| raw.parse().ok())
-        .unwrap_or(4_000_000);
+    let budget = crate::normalize::env_budget("NORMALIZER_MATH_MAX_CANDIDATE_NODES", 4_000_000);
     let mut search = LetSearch {
         value,
         ctx,

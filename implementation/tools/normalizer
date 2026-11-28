@@ -107,6 +107,14 @@ require_args() {
   if [[ "$1" != "$2" ]]; then early_error NORM-USAGE 2 "expected $1 arguments, got $2"; fi
 }
 
+known_scene() {
+  local name mode
+  while IFS='|' read -r name mode; do
+    if [[ "$name" == "$1" ]]; then return 0; fi
+  done < "$ROOT/tools/scenarios/registry.tsv"
+  return 1
+}
+
 command=${1:-help}
 case "$command" in
   help|-h|--help) usage; exit 0 ;;
@@ -118,6 +126,7 @@ case "$command" in
   scenario)
     require_args 5 "$#"
     [[ "$4" == --entry && -n "$5" ]] || early_error NORM-USAGE 2 'expected --entry path.ts#export'
+    known_scene "$2" || early_error NORM-USAGE 2 "unknown frontend scenario: $2"
     ;;
   test)
     require_args 2 "$#"
@@ -172,14 +181,16 @@ if run_analysis "$@" >"$scratch/result" 2>"$scratch/diagnostic"; then
   if [[ ! -s "$scratch/result" ]]; then
     printf '[NORM-ENGINE-FAILURE] analysis returned success without PERS\n' >"$scratch/diagnostic"
   else
+    cat "$scratch/result" 2>"$scratch/transport" ||
+      early_error NORM-RESULT-TRANSPORT 1 "unable to write PERS to stdout: $(cat "$scratch/transport")"
     cat "$scratch/diagnostic" >&2
-    cat "$scratch/result" || early_error NORM-RESULT-TRANSPORT 1 'unable to write PERS to stdout'
     exit 0
   fi
 else
   status=$?
-  if [[ "$status" -gt 128 && ! -s "$scratch/diagnostic" ]]; then
-    printf '[NORM-INTERRUPTED] process exit status %s\n' "$status" >"$scratch/diagnostic"
+  if [[ "$status" -gt 128 ]]; then
+    { printf '[NORM-INTERRUPTED] process exit status %s\n' "$status"; cat "$scratch/diagnostic"; } >"$scratch/interrupted"
+    mv "$scratch/interrupted" "$scratch/diagnostic"
   fi
 fi
 

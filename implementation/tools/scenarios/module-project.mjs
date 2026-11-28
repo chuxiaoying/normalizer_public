@@ -1,6 +1,7 @@
+import { readSourceText } from '../frontend/source-text.mjs';
 // Compile a synchronous component projection to the shared symbolic kernel.
 // Each binding denotes a read of a plain field during this render observation.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { eventContract } from '../frontend/module-event-project.mjs';
 import { readModuleProjection } from '../frontend/module-projection.mjs';
@@ -129,11 +130,11 @@ function projectionContract(modulePath, moduleText, name) {
 export function buildModuleProject({ scene, root, file, name, directory }) {
   const build = {event: eventContract, projection: projectionContract}[frontendScenario(scene)];
   const isTypeScript = path => extname(path) === '.ts' && !path.endsWith('.d.ts');
-  if (!build) throw new Error('SCENARIO_MODULE_INPUT: unknown frontend scenario: ' + scene);
+  if (!build) throw new Error('invariant: dispatched scenario has no adapter: ' + scene);
   if (!isTypeScript(file)) throw new Error('SCENARIO_MODULE_INPUT: scenario requires a prepared executable .ts entry');
   const module = projectSources(root)(file);
   if (!isTypeScript(module.path)) throw new Error('SCENARIO_MODULE_INPUT: scenario entry must resolve to an executable .ts file');
-  const moduleText = readFileSync(module.path, 'utf8');
+  const moduleText = readSourceText(module.path, module.name);
   const project = build(module.name, moduleText, name, module.declared);
   const [entry] = project.entries;
   writeFileSync(join(directory, 'Normalized.java'), project.source_text);

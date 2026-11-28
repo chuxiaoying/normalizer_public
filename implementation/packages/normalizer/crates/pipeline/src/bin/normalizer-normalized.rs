@@ -17,6 +17,15 @@ fn source_request(error: String, locator: &str) -> String {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
+    if matches!(
+        args.first().map(String::as_str),
+        Some(
+            "--source" | "--project" | "--check-input-manifests" | "--validate-standalone-closure"
+        )
+    ) {
+        math::normalize::validate_budget_environment()
+            .map_err(|detail| format!("[NORM-BUDGET-CONFIG] {detail}"))?;
+    }
     if args.as_slice() == ["--validate-standalone-closure"] {
         use std::io::Read;
         let mut input = Vec::new();

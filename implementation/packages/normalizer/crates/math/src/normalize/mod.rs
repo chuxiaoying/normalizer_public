@@ -122,10 +122,39 @@ impl NormalizeBudget {
     }
 }
 
-fn env_budget(name: &str, default: usize) -> usize {
-    std::env::var(name)
-        .ok()
-        .and_then(|value| value.parse::<usize>().ok())
+const BUDGET_VARIABLES: [&str; 3] = [
+    "NORMALIZER_MATH_MAX_STEPS",
+    "NORMALIZER_MATH_MAX_CANDIDATE_NODES",
+    "NORMALIZER_MATH_MAX_PROOF_NODES",
+];
+
+fn configured_budget(name: &str) -> Result<Option<usize>, String> {
+    match std::env::var(name) {
+        Err(std::env::VarError::NotPresent) => Ok(None),
+        Ok(value) => value
+            .parse::<usize>()
+            .map(Some)
+            .map_err(|_| budget_error(name)),
+        Err(std::env::VarError::NotUnicode(_)) => Err(budget_error(name)),
+    }
+}
+
+fn budget_error(name: &str) -> String {
+    format!(
+        "{name} must be a nonnegative integer in the supported range; unset it to use the default"
+    )
+}
+
+pub fn validate_budget_environment() -> Result<(), String> {
+    for name in BUDGET_VARIABLES {
+        configured_budget(name)?;
+    }
+    Ok(())
+}
+
+pub(crate) fn env_budget(name: &str, default: usize) -> usize {
+    configured_budget(name)
+        .unwrap_or_else(|error| panic!("{error}"))
         .unwrap_or(default)
 }
 

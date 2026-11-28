@@ -271,6 +271,29 @@ impl<'a> Engine<'a> {
                 }
                 crate::preprocess::out_of_source(location, target)
             }
+            Node::ScopedValue {
+                name,
+                value,
+                returns,
+                body,
+            } => {
+                // Non-acquired on an inactive path, never a business result.
+                let inactive = || Ok(Value::Term(returns.clone(), b::lit_null()));
+                if path.as_bool() == Some(false) {
+                    return inactive();
+                }
+                let value = self.node(value, env, path.clone())?;
+                let path = self.normal_path(path);
+                if path.as_bool() == Some(false) {
+                    return inactive();
+                }
+                let mut scope = env.clone();
+                assert!(
+                    scope.insert(name.clone(), value).is_none(),
+                    "invariant: generated helper argument collided with its caller"
+                );
+                self.node(body, &mut scope, path)
+            }
             Node::ReadClock => Ok(self.observe_clock(path)),
             Node::ReadState { path: fields } => self.read_adapter_state(fields, &path),
             Node::ObserveTuple(observation) => {

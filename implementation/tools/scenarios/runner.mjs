@@ -11,7 +11,7 @@ let directory;
 try {
   const fail = message => { throw new Error('SCENARIO_MODULE_INPUT: ' + message); };
   if (entryFlag !== '--entry' || !entry || extra.length) {
-    fail('expected --entry path.ts#export');
+    throw new Error('invariant: invalid arguments passed to scenario runner');
   }
   const {file, name} = entryLocator(entry, fail);
   directory = mkdtempSync(join(tmpdir(), 'normalizer-scenario-'));
@@ -19,7 +19,7 @@ try {
   process.exitCode = invokeKernel(kernel, ['--project', project.projectPath, project.entry]);
 } catch (error) {
   reportFailure(error);
-  process.exitCode = 2;
+  process.exitCode = 1;
 } finally {
   if (directory) rmSync(directory, { recursive: true, force: true });
 }
