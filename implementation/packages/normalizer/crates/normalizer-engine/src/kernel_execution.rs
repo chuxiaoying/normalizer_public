@@ -1611,6 +1611,9 @@ impl<'a> Engine<'a> {
                     // A materialized relation array has one position per
                     // retained row, even if all projected fields are NULL.
                     Value::Rows(rows) => rows.length_expr(),
+                    Value::EagerIntProjection { source, .. } => {
+                        source_arrays::borrowed_array_length(&source)
+                    }
                     Value::Sequence {
                         item: Ty::Integer | Ty::Ref,
                         name,
