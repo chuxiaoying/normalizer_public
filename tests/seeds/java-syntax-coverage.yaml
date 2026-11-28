@@ -425,6 +425,9 @@ families:
           - [PostTest.run, finally-runs-before-a-pending-loop-exit, pers]
           - [PostTest.run, nested-post-test-loop-does-not-consume-the-outer-exit, pers]
           - [PostTest.run, original, pers]
+          - [PostTest.run, post-condition-uses-post-body-induction-state-for-the-test, pers]
+          - [PostTest.run, post-condition-return-bypasses-test-on-its-own-path, pers]
+          - [PostTest.run, post-condition-unproved-second-pass-still-rejects, reject]
           - [PostTest.run, return-stops-the-loop-and-the-method, pers]
           - [PostTest.run, switch-break-stays-in-the-loop-but-continue-leaves-it, pers]
   exceptions-and-resources:

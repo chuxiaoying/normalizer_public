@@ -417,3 +417,30 @@ fn ordered_row_subscript_keeps_the_actual_bound_symbol_in_ir() {
         && matches!(index.as_ref(), Node::Var {name} if name == "offset")
     ));
 }
+
+#[test]
+fn nonliteral_post_condition_and_slot_update_are_not_executed_at_handoff() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) {
+                int count = 0;
+                do { value = value + count; count++; } while (count < 1);
+                return value;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("post-test loop must stay executable");
+    };
+    let [Action::Let { .. }, Action::PostTestLoop { body, condition }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("the frontend must preserve the loop and following return");
+    };
+    assert!(!matches!(condition, Node::Const(_)));
+    assert!(matches!(body.as_slice(),
+        [Action::AssignLocal { .. }, Action::Discard { value: Node::UpdateIntegerLocal {
+            name, delta: 1, yields_new: false,
+        }}] if name == "count"
+    ));
+}

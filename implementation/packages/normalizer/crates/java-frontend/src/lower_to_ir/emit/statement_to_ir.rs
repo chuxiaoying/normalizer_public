@@ -619,6 +619,17 @@ impl Lowering<'_> {
                         false,
                     )
                 }
+                S::ExprStmt(expression)
+                    if crate::admission::source_local_update(expression).is_some() =>
+                {
+                    let (name, op) = crate::admission::source_local_update(expression)?;
+                    (
+                        Action::Discard {
+                            value: Self::update_integer_slot(scope, name, op)?,
+                        },
+                        false,
+                    )
+                }
                 S::ExprStmt(expression @ J::MethodCall { .. }) => {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
@@ -683,22 +694,8 @@ impl Lowering<'_> {
                     fall_through,
                 } => {
                     let (domain, selector) =
-                        if let Some((name, op)) = crate::admission::switch_local_update(selector) {
-                            if scope.get(name) != Some(&Domain::Integer) {
-                                return None;
-                            }
-                            (
-                                Domain::Integer,
-                                Node::UpdateIntegerLocal {
-                                    name: name.into(),
-                                    delta: if matches!(op, U::PreInc | U::PostInc) {
-                                        1
-                                    } else {
-                                        -1
-                                    },
-                                    yields_new: matches!(op, U::PreInc | U::PreDec),
-                                },
-                            )
+                        if let Some((name, op)) = crate::admission::source_local_update(selector) {
+                            (Domain::Integer, Self::update_integer_slot(scope, name, op)?)
                         } else {
                             self.expression(selector, scope)?
                         };
@@ -1266,6 +1263,18 @@ impl Lowering<'_> {
         Some((steps, exits))
     }
 
+    fn update_integer_slot(scope: &Scope, name: &str, op: U) -> Option<Node> {
+        (scope.get(name) == Some(&Domain::Integer)).then(|| Node::UpdateIntegerLocal {
+            name: name.into(),
+            delta: if matches!(op, U::PreInc | U::PostInc) {
+                1
+            } else {
+                -1
+            },
+            yields_new: matches!(op, U::PreInc | U::PreDec),
+        })
+    }
+
     fn leaves_current_switch(steps: &[Action]) -> bool {
         steps.iter().any(|step| match step {
             Action::LeaveRegion {
@@ -1310,7 +1319,11 @@ impl Lowering<'_> {
     fn any_slot_assignment(steps: &[Action], slot: Option<&str>) -> bool {
         let assigns = |body: &[Action]| Self::any_slot_assignment(body, slot);
         steps.iter().any(|step| match step {
-            Action::AssignLocal { name, .. } => slot.is_none_or(|slot| slot == name),
+            Action::AssignLocal { name, .. }
+            | Action::Discard {
+                value: Node::UpdateIntegerLocal { name, .. },
+            } => slot.is_none_or(|slot| slot == name),
+
             Action::LocalMapPut { binding, .. } => slot.is_none_or(|slot| slot == binding),
             Action::ChooseRecordMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
             Action::ChooseIntegerMember { binding, .. } => slot.is_none_or(|slot| slot == binding),

@@ -1364,7 +1364,7 @@ impl Admission<'_> {
                     if let Some(body) = else_block { self.block(body, &mut no)?; }
                 }
                 S::Switch { selector, cases, default, .. } => {
-                    let (actual, width, target) = if let Some((name, _)) = super::switch_local_update(selector) {
+                    let (actual, width, target) = if let Some((name, _)) = super::source_local_update(selector) {
                         let binding = scope.get(name).filter(|binding| {
                             matches!(&binding.ty, JavaType::Primitive(ty) if ty == "int")
                                 && binding.initialized_local
