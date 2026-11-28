@@ -1693,42 +1693,39 @@ enum SourceCall {
     Constructor(String),
 }
 
-/// Direct Java payload is the explicit String constructor argument, not an
-/// observed exception object or a guessed call to getMessage().
-pub(crate) enum NativeThrowMessage<'a> {
-    Absent,
-    Null,
-    Text(&'a str),
-    TextUnits(&'a [u16]),
-}
-
-pub(crate) fn native_literal_throw(e: &E) -> Option<(&'static str, NativeThrowMessage<'_>)> {
+/// Bind only the declared Java platform exceptions. The argument is
+/// a source acquisition, never a guessed call to RuntimeException.getMessage().
+pub(crate) fn native_throw_source<'a>(
+    program: &JavaProgram,
+    e: &'a E,
+) -> Option<(&'static str, Option<&'a E>)> {
     let E::New {
-        java_type: JavaType::Class(class),
+        java_type: JavaType::Class(owner),
         args,
     } = e
     else {
         return None;
     };
-    let class = builtin_exception_name(class)?;
-    // Only these certified native constructors are lowered here. An
-    // application exception with the same simple name is not a builtin.
+    if program.find_class(owner).is_some() {
+        return None;
+    }
+    let class = builtin_exception_name(owner)?;
     if !native_text_exception_type(class) {
         return None;
     }
-    let message = match args.as_slice() {
-        [] => NativeThrowMessage::Absent,
-        [E::Lit(JavaLit::Str(text))] => NativeThrowMessage::Text(text),
-        [E::Lit(JavaLit::StrUnits(units))] => NativeThrowMessage::TextUnits(units),
-        [E::Cast {
-            target_type: JavaType::Class(ty),
-            operand,
-        }] if ty == "java.lang.String" && matches!(operand.as_ref(), E::Lit(JavaLit::Null)) => {
-            NativeThrowMessage::Null
-        }
-        _ => return None,
-    };
-    Some((class, message))
+    match args.as_slice() {
+        [] => Some((class, None)),
+        // Bare null would not select the String overload unambiguously.
+        [value] if !matches!(value, E::Lit(JavaLit::Null)) => Some((class, Some(value))),
+        _ => None,
+    }
+}
+
+/// A typed String cast of null selects the native text constructor. It
+/// does not require the engine to attempt a reference downcast.
+pub(crate) fn native_throw_text_null(program: &JavaProgram, value: &E) -> bool {
+    matches!(value, E::Cast { target_type, operand }
+        if platform_string_type(program, target_type) && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
 }
 
 /// Per-method exception classes for catches and terminal finally throws.
@@ -1957,9 +1954,14 @@ fn statements(
                 ..
             } => expr(value, at, calls)?,
             S::Throw(E::Lit(JavaLit::Null)) => (),
-            S::Throw(e) if native_literal_throw(e).is_some() => (),
             S::Throw(e) => {
-                if let Some(class) = type_only_throw_name(stmt) {
+                if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
+                    if let Some(message) = message {
+                        if !native_throw_text_null(catch_admission.program, message) {
+                            expr(message, at, calls)?;
+                        }
+                    }
+                } else if let Some(class) = type_only_throw_name(stmt) {
                     catch_admission.bind_type_only_throw(at, class)?;
                 } else {
                     expr(e, at, calls)?;

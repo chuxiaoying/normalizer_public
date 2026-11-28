@@ -1,0 +1,9 @@
+entry: src/CanonicalFailure.java#CanonicalFailure.validate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalFailure.java#CanonicalFailure.validate, returns: number}
+  P:
+    parameters:
+      message: {position: 0, type: 'text'}
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: 'true', payload: message}

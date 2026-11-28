@@ -428,25 +428,26 @@ pub(super) fn observations(
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
             TerminalOutcome::Throw { class, payload } => {
-                if let Some(value) = payload {
-                    need(
-                        (crate::exception_catalog::native_text_exception_type(class)
-                            && matches!(
-                                value.as_lit(),
-                                Some(math::Lit::Null | math::Lit::Str(_) | math::Lit::StrUnits(_))
-                            ))
-                            || (matches!(class.as_str(), "Error" | "TypeError")
-                                && project.exceptions.get(class).is_some_and(|ty| ty == "text")
-                                && value.as_lit().is_some_and(math::Lit::is_text))
-                            || external_payloads
+                if let Some(payload) = payload {
+                    use realtime_state::ExceptionPayload;
+                    let value = payload.value();
+                    let valid = match payload {
+                        ExceptionPayload::NativeText(_) => {
+                            crate::exception_catalog::native_text_exception_type(class)
+                                || (matches!(class.as_str(), "Error" | "TypeError")
+                                    && project.exceptions.get(class).is_some_and(|ty| ty == "text"))
+                        }
+                        ExceptionPayload::External(_) => {
+                            external_payloads
                                 .iter()
                                 .any(|(declared, observed, domain)| {
                                     declared == class
                                         && observed == value
                                         && b::path_implies(&alternative.guard, domain)
-                                }),
-                        "exception payload outside closed typed entry",
-                    )?;
+                                })
+                        }
+                    };
+                    need(valid, "exception payload outside closed typed entry")?;
                     validate_ids(value, &issued, None)?;
                 } else {
                     need(
@@ -454,8 +455,9 @@ pub(super) fn observations(
                         "undeclared type-only exception",
                     )?;
                 }
+                let payload = payload.as_ref().map(|typed| typed.value().clone());
                 if let Some((_, _, guard)) = exceptions.iter_mut().find(|(name, existing, _)| {
-                    name.as_deref() == Some(class) && *existing == *payload
+                    name.as_deref() == Some(class) && *existing == payload
                 }) {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {

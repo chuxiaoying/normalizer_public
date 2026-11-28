@@ -12,7 +12,11 @@ impl Engine<'_> {
         let response = b::external_completion(bind);
         let mut outcome = Completion::Continue;
         for (class, guard, payload) in spec.throw_variants(&response) {
-            outcome = outcome.replace_continue_with_throw(guard, class, payload);
+            outcome = outcome.replace_continue_with_throw(
+                guard,
+                class,
+                payload.map(realtime_state::ExceptionPayload::External),
+            );
         }
         // A declared port has one normal completion (void included) and
         // the declared exceptional alternatives. Only the normal continuation

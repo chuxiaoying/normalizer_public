@@ -245,3 +245,25 @@ test('nullable template operands are handed off once in their acquired order', t
   assert.equal(body.right.op, 'source.unavailable_call');
   assert.equal(body.right.target, 'raw.trim');
 });
+
+test('checked TypeScript throw keeps the original message expression in shared IR', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(invalid: boolean, reason: string): number {
+    if (invalid) throw new TypeError("bad:" + reason);
+    return 7;
+  }`);
+  const lowered = lowerModule(root, file + '#run');
+  assert.deepEqual(lowered.project.exceptions, { TypeError: 'text' });
+  const body = bodyOf(lowered);
+  assert.equal(body.op, 'action');
+  assert.deepEqual(body.steps.map(action => action.op), ['branch', 'return']);
+  const [branch] = body.steps;
+  assert.deepEqual(branch.condition, { op: 'var', name: 'invalid' });
+  assert.deepEqual(branch.no, []);
+  const [rejection] = branch.yes;
+  assert.equal(rejection.op, 'throw');
+  assert.equal(rejection.class, 'TypeError');
+  assert.equal(rejection.payload.op, 'value.text_concat');
+  assert.deepEqual(rejection.payload.left, { op: 'const', type: 'text?', value: 'bad:' });
+  assert.deepEqual(rejection.payload.right, { op: 'var', name: 'reason' });
+});

@@ -1018,7 +1018,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 value: Node::Const(_),
             } => {}
             Action::Throw {
-                payload: Some(Node::Const(_)),
+                payload: Some(_),
                 class,
             } if matches!(class.as_str(), "Error" | "TypeError") => {}
             Action::Guarded { body, .. } => validate_sync_scope(body)?,

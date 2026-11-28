@@ -89,6 +89,23 @@ export function exactIntegerLiteral(node, sf) {
   return (negative ? -value : value).toString();
 }
 
+// A source class or local binding with the same spelling is not a
+// platform constructor. The checked project owns declaration provenance.
+export function nativeCoreIdentifier(node, checker) {
+  if (!ts.isIdentifier(node) || !checker) return false;
+  const declarations = checker.getSymbolAtLocation(node)?.declarations;
+  return declarations?.length > 0 && declarations.every(declaration => declaration.getSourceFile().hasNoDefaultLib);
+}
+
+export function nativeTextErrorConstructor(expression, checker) {
+  if (!expression) return;
+  const thrown = unwrapParens(expression);
+  if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)
+      || thrown.typeArguments?.length || thrown.arguments?.length !== 1) return;
+  const name = thrown.expression.text;
+  if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
+}
+
 // JSON text consumed by the Rust bridge must be Unicode scalar text.
 // Carry ill-formed source strings as their exact UTF-16 code units instead.
 export function textWireValue(text) {

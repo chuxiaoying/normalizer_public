@@ -652,3 +652,30 @@ fn compact_record_updates_parameter_before_its_implicit_component_store() {
         if parameter == "primary" && field == "primary" && name == "primary"
             && matches!(left.as_ref(), Node::Var { name } if name == "primary")));
 }
+
+#[test]
+fn native_throw_keeps_its_message_operand_for_the_engine_to_acquire() {
+    let lowered = lower(
+        "class Entry {
+            static native String loadMessage();
+            static int run(boolean invalid) {
+                if (invalid) throw new IllegalArgumentException(loadMessage());
+                return 7;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the throw must survive as an action");
+    };
+    let [Action::Branch { yes, no, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected a branch followed by a normal return: {steps:?}");
+    };
+    assert!(no.is_empty());
+    assert!(matches!(
+        yes.as_slice(),
+        [Action::Throw {
+            class,
+            payload: Some(Node::UnavailableCall { target, .. })
+        }] if class == "java.lang.IllegalArgumentException" && target == "Entry.loadMessage"
+    ));
+}

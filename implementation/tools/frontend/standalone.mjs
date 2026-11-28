@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, staticMemberName, textWireValue, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener } from './module-listener.mjs';
@@ -898,6 +898,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       fail('returned expression disagrees with the declared scalar type');
     return value.node;
   };
+  const exceptions = {};
   const expressionFor = (source, scope) => emitOperand(lowerExpression(source, sf, lowerCall), scope, true);
   function statements(source, scope) {
     const steps = [];
@@ -950,6 +951,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         }
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope)});
+      } else if (ts.isThrowStatement(statement)) {
+        const thrown = nativeTextErrorConstructor(statement.expression, bindings);
+        if (!thrown) fail('native error needs its checked platform constructor and a text argument');
+        const payload = expressionFor(thrown.message, scope);
+        if (payload.type !== 'text') fail('native error message must be checked text');
+        exceptions[thrown.name] = 'text';
+        steps.push({op: 'throw', class: thrown.name, payload: payload.node});
       } else if (ts.isExpressionStatement(statement)) {
         const value = emitOperand(lowerExpression(statement.expression, sf, lowerCall), scope, true);
         steps.push({op: 'discard', value: value.node});
@@ -1012,7 +1020,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const types = Object.fromEntries(Array.from(boundRecords.values(), record => [record.name, {
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
   }]));
-  return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {types, helperBodies, helperSources});
+  return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {
+    types, helperBodies, helperSources, ...(Object.keys(exceptions).length && {exceptions}),
+  });
 }
 
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {

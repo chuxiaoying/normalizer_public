@@ -1,0 +1,14 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/total.ts#total, returns: number }
+  P:
+    parameters:
+      code: { position: 0, type: number }
+      message: { position: 1, type: text }
+  R: code
+  throws:
+    - type: Error
+      when: 'code == 0'
+      payload: 'message'
+      payload_type: text

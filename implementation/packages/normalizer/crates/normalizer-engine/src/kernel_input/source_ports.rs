@@ -32,7 +32,10 @@ impl Engine<'_> {
                 self.realtime_throws.push(condition.clone());
                 alternatives.push(realtime_state::CompletionAlternative {
                     guard: condition,
-                    outcome: realtime_state::CompletionOutcome::Throw { class, payload },
+                    outcome: realtime_state::CompletionOutcome::Throw {
+                        class,
+                        payload: payload.map(realtime_state::ExceptionPayload::External),
+                    },
                 });
             }
             alternatives.push(realtime_state::CompletionAlternative {
