@@ -100,3 +100,7 @@ class Quote {
 ```
 
 每个可继续到 Lambda 的路径都给 `offset` 赋值恰好一次，所以 `active` 为真时返回 2，否则返回 3。删除 `else` 会留下未赋值路径；在一条路径赋值两次则不再有效 final。直线的先声明后赋值也成立，赋值时间不因捕获而提早。这些前提来自 [JLS §4.12.4](https://docs.oracle.com/javase/specs/jls/se25/html/jls-4.html#jls-4.12.4) 和[确定赋值规则](https://docs.oracle.com/javase/specs/jls/se25/html/jls-16.html)。本例不把一个方法内重名声明或任意控制流都当成已经证明。
+
+**确定赋值同样可以取得对象身份。** `Receiver receiver; receiver = new Receiver();` 与在同一执行点直接初始化的捕获含义相同。经别名写入后，Lambda 仍读同一对象的最新字段。若按两条路径分别赋为对象或 null，创建 Lambda 不检查接收者；只有真的调用，且当时所捕获的是 null，才会抛空指针异常。捕获后重新赋值仍不属于有效 final。
+
+若在赋值前的条件或某臂的右侧读了尚未赋值的变量，拒绝；不得靠 Lambda 之后才执行来掩盖先前的非法读取。反过来，用真正的时钟读值来选择初始值是合法的：读取恰好一次，发生在源程序给变量赋值的位置，不在创建或调用 Lambda 时补做。

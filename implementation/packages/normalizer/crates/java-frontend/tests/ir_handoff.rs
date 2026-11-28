@@ -703,3 +703,44 @@ fn native_eager_boolean_keeps_both_operands_and_the_acquisition_mode() {
         matches!(right.as_ref(), Node::UnavailableCall { target, .. } if target == "Entry.takeRight")
     );
 }
+
+#[test]
+fn closure_capture_keeps_the_original_blank_slot_initializer_in_ir() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+        interface Reader { int get(); }
+        class Entry {
+            static int run(int threshold) {
+                int offset;
+                if (N.currentTimeMillis() > threshold) { offset = 2; }
+                else { offset = 3; }
+                Reader reader = () -> offset;
+                return reader.get();
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the caller should acquire its local before invoking a closure");
+    };
+    let [Action::Let {
+        name,
+        value: Node::If {
+            cond,
+            then,
+            otherwise,
+        },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected a conditional initializer and the later return: {steps:?}");
+    };
+    assert_eq!(name, "offset");
+    assert!(
+        matches!(cond.as_ref(), Node::Gt { left, .. } if matches!(left.as_ref(), Node::ReadClock))
+    );
+    assert!(
+        matches!(then.as_ref(), Node::Const(n) if n.value.as_lit().unwrap().as_integer().unwrap().to_string() == "2")
+    );
+    assert!(
+        matches!(otherwise.as_ref(), Node::Const(n) if n.value.as_lit().unwrap().as_integer().unwrap().to_string() == "3")
+    );
+}

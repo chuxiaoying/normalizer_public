@@ -1,0 +1,7 @@
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "captured blank local is not definitely assigned in both if arms"

@@ -1,0 +1,17 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      threshold: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN threshold < $a_0 THEN 2
+      ELSE 3
+    END
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
