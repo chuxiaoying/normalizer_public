@@ -1,0 +1,8 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      shortSide: {position: 0, type: bool}
+  R: 'CASE WHEN shortSide THEN 7 ELSE 4 END'
