@@ -550,7 +550,7 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
     Some(method_key(class, index, method))
 }
 
-fn resource_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
+fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
     if field.has_initializer() {
         return false;
     }
@@ -569,27 +569,19 @@ fn resource_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaFi
     constructor.body().is_some_and(|body| {
         let mut count = 0;
         for stmt in body {
-            let S::Assign {
-                target:
-                    E::FieldAccess {
-                        target,
-                        field: assigned,
-                    },
-                value: E::Ident(parameter),
-                is_compound: false,
-            } = stmt
-            else {
+            let S::Assign { target, value: E::Ident(parameter), is_compound: false } = stmt else {
                 return false;
             };
-            if !matches!(target.as_ref(), E::Ident(name) if name == "this")
-                || !constructor.params().iter().any(|(ty, name)| {
-                    name == parameter
-                        && class
-                            .fields()
-                            .iter()
-                            .any(|f| f.name() == assigned && f.java_type() == ty)
-                })
-            {
+            let assigned = match target {
+                E::FieldAccess { target, field }
+                    if matches!(target.as_ref(), E::Ident(name) if name == "this") => field,
+                E::Ident(name) if !constructor.params().iter().any(|(_, parameter)| parameter == name) =>
+                    name,
+                _ => return false,
+            };
+            if !constructor.params().iter().any(|(ty, name)| {
+                name == parameter && class.fields().iter().any(|f| f.name() == assigned && f.java_type() == ty)
+            }) {
                 return false;
             }
             count += usize::from(assigned == field.name());
@@ -689,8 +681,8 @@ pub(crate) fn source_layouts(
                 || field.is_final()
                     && !class.is_record()
                     && !wired
-                    && !(closed_resource_close(program, class).is_some()
-                        && resource_blank_final(class, field))
+                    && !field.has_initializer()
+                    && !straight_line_blank_final(class, field)
                 || !initializer_ok
                 || !annotation_ok
             {
