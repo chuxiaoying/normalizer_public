@@ -401,7 +401,7 @@ impl Engine<'_> {
         let (taken, yes_frame) = arm(yes, condition.clone())?;
         let (other, no_frame) = arm(no, b::not(condition.clone()))?;
         let observes_locals = |condition: Expr, completion: &Completion| {
-            completion.may_resume_with_locals()
+            (self.retain_abrupt_frame || completion.may_resume_with_locals())
                 && math::normalize(b::and(path.clone(), condition)).as_bool() != Some(false)
         };
         let yes_keeps_locals = observes_locals(condition.clone(), &taken);
@@ -419,7 +419,7 @@ impl Engine<'_> {
                 (_, true) => no.clone(),
                 _ => continue,
             };
-            *slot = if parent.has_pending_region_exit() && value != *slot {
+            *slot = if self.preserve_exited_slots(&parent) && value != *slot {
                 self.choose(parent.continuing_guard(), value, slot.clone())?
             } else {
                 value
@@ -477,7 +477,7 @@ impl Engine<'_> {
             let value = region
                 .remove(name)
                 .ok_or_else(|| fail("region lost an outer slot"))?;
-            *slot = if parent.has_pending_region_exit() && value != *slot {
+            *slot = if self.preserve_exited_slots(&parent) && value != *slot {
                 self.choose(parent.continuing_guard(), value, slot.clone())?
             } else {
                 value
@@ -674,6 +674,45 @@ impl Engine<'_> {
         Ok(())
     }
 
+    pub(super) fn preserve_exited_slots(&self, completion: &Completion) -> bool {
+        if self.retain_abrupt_frame {
+            !matches!(completion, Completion::Continue)
+        } else {
+            completion.has_pending_region_exit()
+        }
+    }
+
+    fn action_steps_with_live_frames(
+        &mut self,
+        actions: &[Action],
+        frame: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        let before = std::mem::replace(&mut self.retain_abrupt_frame, true);
+        let result = self.action_steps(actions, frame, returns);
+        self.retain_abrupt_frame = before;
+        result
+    }
+
+    // Observe only preexisting slots; declarations inside a protected block
+    // remain out of scope for the handler, cleanup and subsequent code.
+    fn merge_frame_slots(&mut self, outer: &mut Env, inner: &Env, guard: &Expr) -> Result<()> {
+        if guard.as_bool() == Some(false) {
+            return Ok(());
+        }
+        for (name, slot) in outer {
+            let value = &inner[name];
+            if slot != value {
+                *slot = if guard.as_bool() == Some(true) {
+                    value.clone()
+                } else {
+                    self.choose(guard.clone(), value.clone(), slot.clone())?
+                };
+            }
+        }
+        Ok(())
+    }
+
     /// Complete the protected region only after its single shared cleanup.
     /// Cleanup has the same live input domain as the protected work, including
     /// paths with a pending return or throw. Its abrupt completion wins.
@@ -688,11 +727,15 @@ impl Engine<'_> {
         let base = self.action_path.clone();
         let previously_thrown = self.realtime_throws.len();
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
-        self.action_steps(protected, &mut env.clone(), returns)?;
+        let mut protected_frame = env.clone();
+        self.action_steps_with_live_frames(protected, &mut protected_frame, returns)?;
         let pending = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         self.realtime_throws.truncate(previously_thrown);
         self.action_path = base.clone();
-        self.action_steps(cleanup, &mut env.clone(), returns)?;
+        let mut cleanup_frame = env.clone();
+        self.merge_frame_slots(&mut cleanup_frame, &protected_frame, &b::lit_bool(true))?;
+        self.action_steps_with_live_frames(cleanup, &mut cleanup_frame, returns)?;
+        self.merge_frame_slots(env, &cleanup_frame, &parent.continuing_guard())?;
         let finished = self.realtime_completion.replace_continue(pending);
         self.realtime_throws.truncate(previously_thrown);
         for alt in finished.clone().alternatives() {
@@ -717,7 +760,7 @@ impl Engine<'_> {
         &mut self,
         body: &[Action],
         handlers: impl IntoIterator<Item = (&'b [String], &'b [Action])>,
-        env: &Env,
+        env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
         use realtime_state::CompletionOutcome;
@@ -725,7 +768,10 @@ impl Engine<'_> {
         let before = self.realtime_throws.len();
         let start_effects = self.realtime_effects.events().len();
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
-        self.action_steps(body, &mut env.clone(), returns)?;
+        let mut protected_frame = env.clone();
+        self.action_steps_with_live_frames(body, &mut protected_frame, returns)?;
+        let mut finished_frame = env.clone();
+        self.merge_frame_slots(&mut finished_frame, &protected_frame, &b::lit_bool(true))?;
         let mut pending = self.realtime_completion.clone().alternatives();
         let mut exits = Vec::new();
         for (classes, handler) in handlers {
@@ -751,7 +797,10 @@ impl Engine<'_> {
             self.realtime_completion = Completion::Continue;
             self.action_path = math::normalize(b::and(path.clone(), guard.clone()));
             let enclosing = self.caught_exceptions.replace(caught);
-            self.action_steps(handler, &mut env.clone(), returns)?;
+            let mut handler_frame = env.clone();
+            self.merge_frame_slots(&mut handler_frame, &protected_frame, &b::lit_bool(true))?;
+            self.action_steps_with_live_frames(handler, &mut handler_frame, returns)?;
+            self.merge_frame_slots(&mut finished_frame, &handler_frame, &guard)?;
             self.caught_exceptions = enclosing;
             for mut alt in self.realtime_completion.clone().alternatives() {
                 alt.guard = math::normalize(b::and(guard.clone(), alt.guard));
@@ -771,6 +820,7 @@ impl Engine<'_> {
                 }
             }
         }
+        self.merge_frame_slots(env, &finished_frame, &parent.continuing_guard())?;
         self.action_path = path;
         self.realtime_completion = parent.replace_continue(Completion::from_alternatives(exits));
         self.realtime_effects.merge_writes_since(start_effects);
@@ -1459,7 +1509,7 @@ impl Engine<'_> {
                         slot.ty() == acquired.ty(),
                         "assignment value does not match the frame slot type",
                     )?;
-                    *slot = if self.realtime_completion.has_pending_region_exit() {
+                    *slot = if self.preserve_exited_slots(&self.realtime_completion) {
                         self.choose(
                             self.realtime_completion.continuing_guard(),
                             acquired,

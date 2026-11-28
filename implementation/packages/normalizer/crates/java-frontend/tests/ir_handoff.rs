@@ -342,3 +342,46 @@ fn materialized_row_count_is_an_engine_array_length_observation() {
     assert_eq!(query.binding, "rows");
     assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
 }
+
+#[test]
+fn protected_local_writes_remain_in_their_own_ir_regions() {
+    let lowered = lower(
+        r#"class Entry {
+            static int run(boolean fail) {
+                int x = 1;
+                try {
+                    if (fail) { x = 2; throw new IllegalArgumentException(); }
+                    x = 4;
+                } catch (IllegalArgumentException caught) {
+                    x = x + 7;
+                } finally {
+                    x = x * 2;
+                }
+                return x;
+            }
+        }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected local frame operations in executable IR");
+    };
+    let [Action::Let { name, .. }, Action::Unwind { protected, cleanup }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("declaration, cleanup and subsequent source return must remain ordered");
+    };
+    assert_eq!(name, "x");
+    let [Action::Handle { body, handlers }] = protected.as_slice() else {
+        panic!("catch must surround the original protected operations");
+    };
+    assert!(matches!(body.as_slice(),
+        [Action::Branch { yes, no, .. }, Action::AssignLocal { name, .. }]
+        if name == "x" && no.is_empty() && matches!(yes.as_slice(),
+            [Action::AssignLocal { name, .. }, Action::Throw { .. }] if name == "x")
+    ));
+    assert!(
+        matches!(handlers.as_slice(), [handler] if matches!(handler.body.as_slice(),
+            [Action::AssignLocal { name, .. }] if name == "x"
+        ))
+    );
+    assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "x"));
+}

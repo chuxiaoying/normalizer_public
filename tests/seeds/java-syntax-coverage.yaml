@@ -435,6 +435,15 @@ families:
         seed: control-try-catch-finally
         evidence:
           - [FinallyService.INSTANCE.read, original, pers]
+      local-frame-through-exception-and-cleanup:
+        focus: 抛出时的局部值、处理器后继续执行、已求值的返回与清理重新返回的区别
+        seed: control-try-catch-finally
+        evidence:
+          - [FinallyService.INSTANCE.read, native-local-frame-two-handlers-read-separate-throw-frames, pers]
+          - [FinallyService.INSTANCE.read, native-local-frame-failed-right-hand-side-does-not-write-the-slot, pers]
+          - [FinallyService.INSTANCE.read, native-local-frame-outer-handler-reads-the-slot-after-inner-finally, pers]
+          - [FinallyService.INSTANCE.read, native-local-frame-pending-return-keeps-the-value-read-before-finally, pers]
+          - [FinallyService.INSTANCE.read, native-local-frame-finally-uses-local-state-of-each-pending-return, pers]
       multi-catch:
         focus: 一个处理器接收多种原有异常，保留实际匹配者
         seed: control-try-catch-finally
