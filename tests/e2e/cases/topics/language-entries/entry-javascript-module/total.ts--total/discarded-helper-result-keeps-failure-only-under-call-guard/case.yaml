@@ -1,0 +1,13 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      enabled: {position: 1, type: bool}
+  R: 'value'
+  throws:
+    - type: TypeError
+      when: 'enabled AND value == 0'
+      payload: '"zero"'

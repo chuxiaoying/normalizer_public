@@ -1,0 +1,8 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      ok: {position: 0, type: bool}
+  R: 'CASE WHEN ok THEN 3 ELSE 4 END'

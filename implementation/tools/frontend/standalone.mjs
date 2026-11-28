@@ -354,12 +354,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   // Effect classification guards the existing closed initializer subset.
   // It never evaluates an argument or a function body.
   const helpers = new Map(), helperBodies = new Map(), helperSources = new Map();
+  const exceptions = {};
   const acquired = new WeakMap();
   function requiresAcquisition(node) {
     if (node === null || typeof node !== 'object') return false;
     if (acquired.has(node)) return acquired.get(node);
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
-      || node.op === 'invoke' && requiresAcquisition(helperBodies.get(node.function)?.body)
+      || node.op === 'throw'
+      || (node.op === 'invoke' || node.op === 'invoke_arguments')
+        && requiresAcquisition(helperBodies.get(node.function)?.body)
       || Object.values(node).some(requiresAcquisition);
     acquired.set(node, needed);
     return needed;
@@ -667,16 +670,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         scope.set(param.name.text, {name, type});
       }
       if (key === undefined) {
-        const [statement, ...rest] = declaration.body.statements;
-        if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression)
-          fail('local scalar helper needs one return expression');
         key = 'helper_' + helpers.size;
         helpers.set(declaration, key);
         active.add(declaration);
         try {
-          const body = returned === 'callable?'
-            ? lowerNullableCallable(statement.expression, scope, ast)
-            : emitOperand(lowerExpression(statement.expression, ast, lowerCall), scope).node;
+          const body = lowerHelperBody(declaration, ast, scope, returned);
           const sourceFile = key + '.ts';
           helperSources.set(sourceFile, ast.text);
           helperBodies.set(key, {params: formals, returns: wire(returned),
@@ -717,20 +715,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (!returned) fail('linked helper result is outside the declared value domain: ' + label);
       let key = helpers.get(declaration);
       if (key === undefined) {
-        const [statement, ...rest] = declaration.body.statements;
-        if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression) {
-          fail('linked helper requires one closed pure return expression: ' + label);
-        }
         key = 'helper_' + helpers.size;
         helpers.set(declaration, key);
         active.add(declaration);
-        const result = emitOperand(lowerExpression(statement.expression, origin.ast, lowerCall), scope);
-        active.delete(declaration);
-        if (result.type !== returned) fail('linked helper result is outside the declared value domain: ' + label);
-        const sourceFile = key + '.ts';
-        helperSources.set(sourceFile, origin.ast.text);
-        helperBodies.set(key, {params: formalBindings, returns: returned === 'text' ? 'text?' : returned,
-          origin: {path: sourceFile, excerpt: declaration.getText(origin.ast)}, body: result.node});
+        try {
+          const body = lowerHelperBody(declaration, origin.ast, scope, returned);
+          const sourceFile = key + '.ts';
+          helperSources.set(sourceFile, origin.ast.text);
+          helperBodies.set(key, {params: formalBindings, returns: wire(returned),
+            origin: {path: sourceFile, excerpt: declaration.getText(origin.ast)}, body});
+        } finally { active.delete(declaration); }
       }
       return {type: returned, node: internal('invoke', {function: key, args: actuals.map(actual => actual.node)})};
     }
@@ -890,17 +884,33 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     fail('unsupported standalone scalar operation ' + expr.op);
   }
-  const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
-  const returnValue = (node, scope) => {
-    if (orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
-    const value = emitOperand(lowerExpression(node, sf, lowerCall), scope, true);
-    if (value.type !== returns && !(isTextDomain(value.type) && isTextDomain(returns)))
+  function returnValue(node, scope, target) {
+    if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
+    const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
+    if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       fail('returned expression disagrees with the declared scalar type');
     return value.node;
-  };
-  const exceptions = {};
-  const expressionFor = (source, scope) => emitOperand(lowerExpression(source, sf, lowerCall), scope, true);
-  function statements(source, scope) {
+  }
+
+  // Functions remain separate IR frames. Their return and abrupt completion
+  // are interpreted by the engine only when a reached call acquires them.
+  function lowerHelperBody(declaration, ast, scope, returns) {
+    const [first, ...remaining] = declaration.body.statements;
+    const terminal = first && !remaining.length && ts.isReturnStatement(first) &&
+      first.expression;
+    if (returns === 'callable?') {
+      if (!terminal) fail('callable helper requires one returned closure expression');
+      return lowerNullableCallable(terminal, scope, ast);
+    }
+    const target = {ast, returns, entryScope: false};
+    if (terminal) return returnValue(terminal, scope, target);
+    return internal('action', {returns: wire(returns),
+      steps: statements(declaration.body.statements, scope, target)});
+  }
+
+  function statements(source, scope, target) {
+    const {ast, entryScope} = target;
+    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
     const steps = [];
     for (const statement of source) {
       if (ts.isVariableStatement(statement)) {
@@ -908,7 +918,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           fail('scalar blocks require lexical locals');
         for (const local of statement.declarationList.declarations) {
           if (ts.isObjectBindingPattern(local.name) && local.initializer) {
-            const captured = expressionFor(local.initializer, scope);
+            const captured = expressionFor(local.initializer);
             const name = acquisitionName(), acquired = variable(name);
             steps.push({op: 'let', name, value: captured.node});
             for (const member of local.name.elements) {
@@ -924,7 +934,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
                 const read = acquisitionName(), fieldValue = variable(read);
                 steps.push({op: 'let', name: read, value});
                 value = internal('if', {cond: internal('value.is_undefined', {value: fieldValue}),
-                  then: expressionFor(member.initializer, scope).node, else: fieldValue});
+                  then: expressionFor(member.initializer).node, else: fieldValue});
               }
               steps.push({op: 'let', name: localName, value});
               scope.set(member.name.text, {name: localName, type});
@@ -935,7 +945,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
             const arrow = unwrap(local.initializer);
             if (arrow.parameters.length)
               fail('local arrow requires a closed zero-argument scalar expression');
-            const {returned, node} = lowerClosedArrow(arrow, scope, sf, true);
+            const {returned, node} = lowerClosedArrow(arrow, scope, ast, entryScope);
             const name = acquisitionName();
             steps.push({op: 'let', name, value: node});
             scope.set(local.name.text, {name, type: 'local-closure', closureReturn: returned});
@@ -943,31 +953,31 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           }
           if (!ts.isIdentifier(local.name) || !local.initializer)
             fail('scalar local requires a named initializer');
-          const value = emitOperand(lowerExpression(local.initializer, sf, lowerCall), scope, true);
+          const value = expressionFor(local.initializer);
           if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
           scope.set(local.name.text, {name, type: value.type});
         }
       } else if (ts.isReturnStatement(statement) && statement.expression) {
-        steps.push({op: 'return', value: returnValue(statement.expression, scope)});
+        steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
       } else if (ts.isThrowStatement(statement)) {
         const thrown = nativeTextErrorConstructor(statement.expression, bindings);
         if (!thrown) fail('native error needs its checked platform constructor and a text argument');
-        const payload = expressionFor(thrown.message, scope);
+        const payload = expressionFor(thrown.message);
         if (payload.type !== 'text') fail('native error message must be checked text');
         exceptions[thrown.name] = 'text';
         steps.push({op: 'throw', class: thrown.name, payload: payload.node});
       } else if (ts.isExpressionStatement(statement)) {
-        const value = emitOperand(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        const value = expressionFor(statement.expression);
         steps.push({op: 'discard', value: value.node});
       } else if (ts.isIfStatement(statement)) {
-        const cond = emitOperand(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        const cond = expressionFor(statement.expression);
         if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
-        const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope));
+        const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope), target);
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
       } else if (ts.isSwitchStatement(statement)) {
-        const selector = expressionFor(statement.expression, scope);
+        const selector = expressionFor(statement.expression);
         if (!['number', 'bool', 'text', 'text?'].includes(selector.type)) fail('switch selector needs a supported scalar type');
         const name = acquisitionName(), acquired = variable(name);
         steps.push({op: 'let', name, value: selector.node});
@@ -975,11 +985,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const arm = clause => {
           if (!clause) return [];
           if (!ts.isReturnStatement(clause.statements.at(-1))) fail('switch clause requires a returning body');
-          return statements(clause.statements, new Map(scope));
+          return statements(clause.statements, new Map(scope), target);
         };
         let chain = arm(cases.find(ts.isDefaultClause));
         for (const clause of cases.filter(ts.isCaseClause).reverse()) {
-          const label = expressionFor(clause.expression, scope);
+          const label = expressionFor(clause.expression);
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
           if (!text && selector.type !== label.type) fail('switch label disagrees with its selector type');
           const condition = internal(text ? 'value.text_equal' : 'eq', {left: acquired, right: label.node});
@@ -987,20 +997,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         }
         steps.push(...chain);
       } else if (ts.isBlock(statement)) {
-        steps.push({op: 'scope', body: statements(statement.statements, new Map(scope))});
+        steps.push({op: 'scope', body: statements(statement.statements, new Map(scope), target)});
       } else {
         fail('unsupported statement in scalar module: ' + ts.SyntaxKind[statement.kind]);
       }
     }
     return steps;
   }
+  const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
+  const entryTarget = {ast: sf, returns, orderedMap, entryScope: true};
   const [first, ...remaining] = fn.body.statements;
   const steps = first && !remaining.length && ts.isReturnStatement(first) && first.expression
-    ? undefined : statements(fn.body.statements, new Map(names));
+    ? undefined : statements(fn.body.statements, new Map(names), entryTarget);
   const body = steps || startup.length
     ? {op: 'action', returns: returns === 'text' ? 'text?' : returns,
-      steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names)}])]}
-    : returnValue(first.expression, names);
+      steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names, entryTarget)}])]}
+    : returnValue(first.expression, names, entryTarget);
   if (asynchronous && !deferredAwait)
     fail('async entry requires a defined completion contract: ' + entry);
   if (linked) {
