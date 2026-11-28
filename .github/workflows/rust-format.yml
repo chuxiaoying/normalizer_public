@@ -1,4 +1,4 @@
-name: Rust formatting
+name: Rust formatting and architecture
 
 on: [push, pull_request]
 
@@ -19,3 +19,11 @@ jobs:
         run: implementation/tools/rust-format --check
       - name: Check three-module dependency directions
         run: python3 implementation/tools/architecture/check_boundaries.py
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install locked TypeScript compiler dependencies
+        working-directory: implementation/tools/frontend
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check compiler-to-IR handoff without running the engine
+        run: bash implementation/tools/architecture/check_ir_handoff.sh

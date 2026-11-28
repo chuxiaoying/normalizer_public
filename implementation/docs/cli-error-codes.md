@@ -77,7 +77,7 @@
 | `NORM-BUSINESS-IDENTITY` | OUTPUT_UNSUPPORTED | output | PERS 的业务绑定身份冲突 | 核对真实来源、取得身份和命名空间 | PERS-04,PERS-08 |
 | `NORM-BUSINESS-TYPE` | OUTPUT_UNSUPPORTED | output | 业务结果类型缺少受支持的规范表示 | 核对业务类型合同，不擅自替换为其他值域 | BF-03 |
 | `NORM-INVARIANT` | ENGINE_FAILURE | internal | 内核结构不满足自身不变量 | 提交诊断和最小工程；不可继续下游处理 | CF-02 |
-| `NORM-PROJECT` | PREPROCESS_REQUIRED | carrier | 内核输入装载或验证失败 | 查详细原因和原入口；若内部载体有误则报适配器缺陷，不修改临时 Java | AI-11 |
+| `NORM-PROJECT` | PREPROCESS_REQUIRED | carrier | 内核输入装载或验证失败 | 保留原入口和最小分析工程；按证据区分输入准入与编译器 IR 交接故障 | AI-11 |
 | `NORM-STANDALONE-CLOSURE` | ENGINE_FAILURE | carrier | 内部独立模块调用信封校验失败 | 提交原 TypeScript 输入和诊断，勿改内部信封 | 工程接口 |
 | `NORM-TS-SYNTAX` | PREPROCESS_REQUIRED | admission | TypeScript 解析器拒绝输入的语法 | 按位置和 TS 编号核对原句；合法输入被误拒时保留源码并报告 | AI-11 |
 | `NORM-TS-TYPECHECK` | PREPROCESS_REQUIRED | admission | TypeScript 静态检查未通过 | 按位置和 TS 编号核对类型、闭合声明或赋值；不要放宽检查或加载宿主库 | AI-01,AI-11 |

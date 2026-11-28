@@ -1,6 +1,6 @@
 # 贡献指南
 
-业务含义、预处理边界、统一 IR 和最终 PERS 由[设计区](../../design/README.md)记录。修改实现时，先按[实现入口](../README.md)定位负责该转换的模块，再运行对应构建或 CLI 检查。公共用法变化时同步更新[使用区](../../usage/README.md)。
+业务含义、预处理边界、统一 IR 和最终 PERS 由[设计区](../../design/README.md)记录。修改实现时，先按[三模块开发规范](architecture-three-modules.md)确定责任层，再从[实现入口](../README.md)定位代码并运行对应检查。公共用法变化时同步更新[使用区](../../usage/README.md)。
 
 提交遵守[全仓约定](../../AGENTS.md)。设计裁决后，验收用例从其输入和观察范围独立推导，放在[测试区](../../tests/README.md)。
 

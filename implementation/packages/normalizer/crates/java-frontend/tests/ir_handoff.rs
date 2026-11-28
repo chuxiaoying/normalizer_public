@@ -1,0 +1,171 @@
+//! Inspect the actual public Java lowering handoff, without linking or running the engine.
+use normalizer_ir::carrier::{Action, LoweredEntry, Node};
+use normalizer_ir::executable::RegionExit;
+use std::{
+    fs,
+    path::PathBuf,
+    sync::atomic::{AtomicUsize, Ordering},
+};
+
+struct Project(PathBuf);
+
+impl Drop for Project {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn lower(source: &str) -> LoweredEntry {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let project = Project(std::env::temp_dir().join(format!(
+        "normalizer-java-handoff-{}-{}",
+        std::process::id(),
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    )));
+    fs::create_dir_all(project.0.join("src")).unwrap();
+    fs::write(project.0.join("src/Entry.java"), source).unwrap();
+    java_frontend::lower(&project.0, "src/Entry.java#Entry.run").expect("Java must deliver IR")
+}
+
+#[test]
+fn literal_condition_preserves_both_arms_and_the_unavailable_call() {
+    let lowered = lower(
+        "class Entry {
+            static native int read();
+            static int run() { return false ? read() : 7; }
+        }",
+    );
+    let Node::If {
+        cond,
+        then,
+        otherwise,
+    } = &lowered.functions[&lowered.entry].body
+    else {
+        panic!("Java compiler folded the source conditional before handoff");
+    };
+    assert!(matches!(cond.as_ref(), Node::Const(c) if c.value.as_bool() == Some(false)));
+    assert!(
+        matches!(then.as_ref(), Node::UnavailableCall { location, target, operands, .. }
+        if location.contains("Entry.run") && target == "Entry.read" && operands.is_empty())
+    );
+    assert!(
+        matches!(otherwise.as_ref(), Node::Const(c) if c.value.as_lit().unwrap().as_integer().unwrap().to_string() == "7")
+    );
+}
+
+#[test]
+fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
+    let lowered = lower(
+        "class Pair<T> {
+            final T first;
+            final T second;
+            Pair(T a, T b) { this.first = a; this.second = a; }
+        }
+        class Entry {
+            static native String first();
+            static native String second();
+            static String run() {
+                Pair<String> p = new Pair<String>(first(), second());
+                return p.second;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("constructor acquisition disappeared from Java IR");
+    };
+    let [Action::Let {
+        value:
+            Node::ConstructRecord {
+                arguments,
+                field_arguments,
+                ..
+            },
+        ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected object construction and return in Java IR");
+    };
+    let targets = arguments
+        .iter()
+        .map(|operand| match operand {
+            Node::UnavailableCall { target, .. } => target.as_str(),
+            _ => panic!("constructor argument was replaced: {operand:?}"),
+        })
+        .collect::<Vec<_>>();
+    assert_eq!(targets, ["Entry.first", "Entry.second"]);
+    assert_eq!(
+        field_arguments,
+        &[("first".into(), 0), ("second".into(), 0)]
+    );
+}
+
+#[test]
+fn post_test_loop_keeps_its_guard_and_continue_transfer() {
+    let lowered = lower(
+        "class Entry {
+            static int run() {
+                int result = 0;
+                do { result = 7; continue; } while (false);
+                return result;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected executable actions");
+    };
+    let [Action::Let { .. }, Action::PostTestLoop { body, condition }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("post-test loop must keep its guard");
+    };
+    assert!(matches!(condition, Node::Const(c) if c.value.as_bool() == Some(false)));
+    assert!(matches!(
+        body.as_slice(),
+        [
+            Action::AssignLocal { .. },
+            Action::LeaveRegion {
+                target: RegionExit::LoopNext
+            }
+        ]
+    ));
+}
+
+#[test]
+fn fresh_object_field_initializer_is_an_ir_operation_not_a_folded_default() {
+    let lowered = lower(
+        "class Boxed { int n = -(-2); }
+        class Entry {
+            static int run() { Boxed box = new Boxed(); return box.n; }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected object acquisition before the field read");
+    };
+    let [Action::Let {
+        value:
+            Node::NewObject {
+                fields,
+                initializers,
+                ..
+            },
+        ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected fresh object and a return");
+    };
+    assert_eq!(
+        fields["n"]
+            .value
+            .as_lit()
+            .unwrap()
+            .as_integer()
+            .unwrap()
+            .to_string(),
+        "0"
+    );
+    let [(field, Node::Neg { value })] = initializers.as_slice() else {
+        panic!("expected the field initializer as executable IR");
+    };
+    assert_eq!(field, "n");
+    assert!(matches!(value.as_ref(), Node::Neg { .. }));
+}

@@ -8,6 +8,8 @@ implementation/tools/normalizer test business-examples
 
 这是正式业务回归，也是唯一的业务覆盖率入口。它按[正式清单](e2e/catalog.yaml)执行种子的原例和变体。`pending` 表示尚未派生，不是执行时跳过。构建与采集覆盖的命令见[验证入口](../implementation/docs/validation.md)。
 
+编译器前端的 [IR 交接门禁](../implementation/docs/validation.md#三模块架构门禁)是单独的工程检查，不计入种子、业务用例或覆盖率。
+
 ## 定向复现
 
 正式入口会准备前端依赖和内核后运行完整清单，不接收筛选参数。若只需重复某个用例，可在已有一次正式引导运行的检出里使用 Node 的名称筛选；测试体仍调用同一生产 CLI：

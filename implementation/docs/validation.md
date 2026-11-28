@@ -12,6 +12,18 @@ git diff --check
 
 检查已暂存的改动时再跑 `git diff --cached --check`。架构指标及报告的判读见[架构健康](architecture-health.md)。用[入门示例](../../usage/getting-started.md)验真 CLI 用法；完整行为验收和定向复现命令集中在[测试区](../../tests/README.md)。
 
+## 三模块架构门禁
+
+从仓库根目录运行。首次跑 TypeScript 检查需要 Node.js 24 及锁定依赖：
+
+```sh
+npm --prefix implementation/tools/frontend ci --ignore-scripts --no-audit --no-fund
+python3 -B implementation/tools/architecture/check_boundaries.py
+bash implementation/tools/architecture/check_ir_handoff.sh
+```
+
+GitHub Actions 的 `rustfmt` 检查在 push 和 PR 上运行两道架构门禁。前者核对依赖方向，后者检查前端实际产生的 IR，不启动符号执行引擎。这不是业务回归或覆盖率入口；适用的改动和评审要求见[三模块开发规范](architecture-three-modules.md#改降解规则时怎么验收)。
+
 ## Rust 格式门禁
 
 新克隆后在仓库根目录执行一次（已有自定义 Git hooks 时，先把
@@ -29,8 +41,7 @@ git config --local core.hooksPath .githooks
 
 `git push` 前，hook 用固定版本的 rustfmt 检查每个待推送引用指向的提交中全部 Rust 文件。
 它不读取未提交的文件，也不会修改工作区。检查失败时，格式化、提交修正后再推。
-GitHub Actions 在 push 和 PR 上也运行同一检查；如果要挡住绕过本地 hook 的主干合并，
-在 GitHub 将 `rustfmt` 设为主干必过检查。
+GitHub Actions 在 push 和 PR 上也运行格式与架构检查。要在仓库设置中阻止未通过即合入，应将现有的 `rustfmt` 检查设为主干必过；工作流文件本身不设置主干保护。
 
 ## 采集实际覆盖
 
