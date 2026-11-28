@@ -541,7 +541,8 @@ fn simplify_once_memo(
             let value = if selected.as_ref().and_then(Expr::as_bool) == Some(false) {
                 value.clone()
             } else {
-                recurse(value, selected.as_ref())
+                let specialized = integer_equations::value_at_guard(value, &guard, ctx);
+                recurse(specialized.as_ref().unwrap_or(value), selected.as_ref())
             };
             rewritten.push((guard, value));
             remaining = later;
@@ -621,11 +622,13 @@ fn simplify_self(
     let e = integer_ac::simplify(&e, ctx);
     let e = decimal_ac::simplify(&e, ctx);
     let e = integer_polynomial::simplify(&e, ctx);
+    let e = integer_polynomial::comparison::simplify(&e, ctx).unwrap_or(e);
     let e = integer_ranges::strict_endpoint(&e).unwrap_or(e);
     let e = crate::canonical_order::orient_ordered_expression(&e, ctx);
     let e = integer_equations::isolate_affine_subject(&e).unwrap_or(e);
     let e = integer_equations::isolate_offset(&e, ctx).unwrap_or(e);
     let e = boolean::simplify(&e, ctx);
+    let e = boolean_domains::remove_redundant_operand(&e, ctx).unwrap_or(e);
     let e = integer_ranges::canonical_guard(&e, parent, ctx).unwrap_or(e);
     let e = binop_casewhen::simplify(&e, ctx);
     // A total Boolean value can have a cheaper scalar expression with

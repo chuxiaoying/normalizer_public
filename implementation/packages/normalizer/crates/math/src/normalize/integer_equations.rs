@@ -1,6 +1,6 @@
-//! Eliminate affine equalities on exact integers without assuming that a
-//! system must have full rank to be inconsistent. When every variable is
-//! determined, back-substitution checks integer rather than rational solutions.
+//! Eliminate affine equalities over exact integer inputs. A contradictory row
+//! or indivisible lattice constraint proves failure even with free variables.
+//! Full-rank systems additionally determine a point by back-substitution.
 use crate::{builder as b, BinOpKind, Expr, SortContext, SymVarOrigin};
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
@@ -124,6 +124,8 @@ impl Equation {
     fn accumulate(&mut self, value: &Expr, factor: &BigInt) -> Option<()> {
         if let Some(n) = value.as_lit().and_then(crate::Lit::as_integer) {
             self.constant += factor * n;
+        } else if let Some((crate::UnaryOpKind::Neg, inner)) = value.as_unary_op() {
+            self.accumulate(inner, &-factor)?;
         } else if let Some(name) = direct_integer_input(value) {
             *self.coefficients.entry(name.to_owned()).or_default() += factor;
         } else {
@@ -190,6 +192,12 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
             .comparison_test::<BigInt>()?(
             &affine.constant, &BigInt::zero()
         )));
+    }
+    if matches!(op, Eq | Ne) && affine.coefficients.len() > 1 {
+        let divisor = affine.coefficients.values().fold(BigInt::zero(), gcd);
+        if !(&affine.constant % divisor).is_zero() {
+            return Some(b::lit_bool(matches!(op, Ne)));
+        }
     }
     let mut coefficients = affine.coefficients.into_iter();
     let (name, mut coefficient) = coefficients.next()?;
@@ -276,6 +284,60 @@ pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Exp
     Some((op.into(), b::sub(input(left), input(right)), bound))
 }
 
+fn gcd(mut a: BigInt, n: &BigInt) -> BigInt {
+    let mut b = n.abs();
+    while !b.is_zero() {
+        (a, b) = (b.clone(), a % b);
+    }
+    a
+}
+
+// Evaluate a pure ring result in its own selected arm. Bind only direct
+// entry parameters from necessary equalities; scoped reads remain untouched.
+pub(super) fn value_at_guard(value: &Expr, guard: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    if !super::integer_ac::total_with_temporals(value, ctx) || value.size() < 2 {
+        return None;
+    }
+    fn facts<'a>(g: &'a Expr, out: &mut BTreeMap<&'a str, Expr>) {
+        if let Some((op, l, r)) = g.as_binop() {
+            if op == BinOpKind::And {
+                facts(l, out);
+                facts(r, out);
+            }
+            if op == BinOpKind::Eq {
+                for (a, b) in [(l, r), (r, l)] {
+                    if let Some(name) = direct_integer_input(a) {
+                        if b.as_lit().and_then(crate::Lit::as_integer).is_some() {
+                            out.insert(name, b.clone());
+                        }
+                    }
+                }
+            }
+        }
+    }
+    let mut known = BTreeMap::new();
+    facts(guard, &mut known);
+    if !value.vars().iter().any(|k| known.contains_key(k.as_str())) {
+        return None;
+    }
+    fn apply(v: &Expr, known: &BTreeMap<&str, Expr>) -> Expr {
+        if let Some(found) = direct_integer_input(v).and_then(|k| known.get(k)) {
+            return found.clone();
+        }
+        if let Some((op, l, r)) = v.as_binop() {
+            return b::binop_public(op, apply(l, known), apply(r, known));
+        }
+        if let Some((crate::UnaryOpKind::Neg, x)) = v.as_unary_op() {
+            return b::neg(apply(x, known));
+        }
+        v.clone()
+    }
+    let candidate = crate::normalize_with(apply(value, &known), ctx);
+    crate::canonical_order::canonical_cost_compare(&candidate, value, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
 // Divide both sides by a nonzero common factor and fix the leading
 // sign. This identifies equal integer solution sets without selecting
 // particular values for free inputs.
@@ -283,7 +345,7 @@ fn primitive(mut equation: Equation) -> Equation {
     let factor = equation
         .coefficients
         .values()
-        .fold(equation.constant.abs(), coefficient_gcd);
+        .fold(equation.constant.abs(), gcd);
     if !factor.is_zero() && !factor.is_one() {
         equation.constant /= &factor;
         for coefficient in equation.coefficients.values_mut() {
@@ -303,16 +365,6 @@ fn primitive(mut equation: Equation) -> Equation {
         }
     }
     equation
-}
-
-fn coefficient_gcd(mut factor: BigInt, coefficient: &BigInt) -> BigInt {
-    let mut term = coefficient.abs();
-    while !term.is_zero() {
-        let remainder = &factor % &term;
-        factor = term;
-        term = remainder;
-    }
-    factor
 }
 
 fn predicate(equation: &Equation) -> Option<Expr> {
@@ -373,11 +425,10 @@ pub(super) fn solve(conjuncts: &[Expr]) -> Option<Expr> {
         variables.extend(equation.coefficients.keys().cloned());
         equations.push(equation);
     }
-    solve_affine_system(&equations, variables)
-        .or_else(|| remove_repeated_classes(equations, conjuncts))
+    eliminate(&equations, variables).or_else(|| remove_repeated_classes(equations, conjuncts))
 }
 
-fn solve_affine_system(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr> {
+fn eliminate(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr> {
     let n = variables.len();
     if equations.iter().all(|eq| eq.coefficients.len() < 2) {
         return None;
@@ -398,73 +449,58 @@ fn solve_affine_system(equations: &[Equation], variables: BTreeSet<String>) -> O
         })
         .collect();
 
-    // Fraction-free Gaussian elimination (Bareiss). Every intermediate
-    // division is exact, including when the matrix needs a row exchange.
-    let mut previous = BigInt::one();
+    // Scan free columns as well. A rank-deficient system can still
+    // contradict itself over the rationals or on the integer lattice.
     let mut rank = 0;
     for col in 0..n {
         let Some(pivot) = (rank..rows.len()).find(|&r| !rows[r][col].is_zero()) else {
             continue;
         };
-        let updates = (rows.len() - rank - 1).saturating_mul(n - col);
-        if !super::consume_proof_budget(updates, cells) {
-            return None;
-        }
         rows.swap(rank, pivot);
         let (leading, tail) = rows.split_at_mut(rank + 1);
         let pivot = &leading[rank];
         for row in tail {
-            for c in col + 1..=n {
-                row[c] = (&pivot[col] * &row[c] - &row[col] * &pivot[c]) / &previous;
+            if row[col].is_zero() {
+                continue;
             }
-            row[col] = BigInt::zero();
-        }
-        previous = pivot[col].clone();
-        rank += 1;
-    }
-    // Every coefficient in the trailing rows is now zero, including on
-    // skipped free columns. A nonzero right-hand side proves inconsistency
-    // even when the system does not determine all variables.
-    if rows[rank..].iter().any(|row| !row[n].is_zero()) {
-        return Some(b::lit_bool(false));
-    }
-    if rank < n {
-        // Clear each pivot above as well as below. A necessary integer
-        // constraint can be hidden in a leading row until the later
-        // pivot is removed. We do not choose values for free inputs.
-        for pivot_row in (0..rank).rev() {
-            let (leading, other) = rows.split_at_mut(pivot_row);
-            let pivot = &other[0];
-            let column = pivot[..n].iter().position(|value| !value.is_zero())?;
-            if !super::consume_proof_budget(n, n) {
+            if !super::consume_proof_budget(n + 1, n + 1) {
                 return None;
             }
-            let divisor = pivot[..n].iter().fold(BigInt::zero(), coefficient_gcd);
-            if !(&pivot[n] % &divisor).is_zero() {
-                return Some(b::lit_bool(false));
+            let divisor = gcd(pivot[col].abs(), &row[col]);
+            let a = &pivot[col] / &divisor;
+            let b = &row[col] / divisor;
+            for c in col + 1..=n {
+                row[c] = &a * &row[c] - &b * &pivot[c];
             }
-            for row in leading {
-                if row[column].is_zero() {
-                    continue;
+            row[col] = BigInt::zero();
+            let divisor = row[..n].iter().fold(BigInt::zero(), gcd);
+            if divisor.is_zero() {
+                if !row[n].is_zero() {
+                    return Some(b::lit_bool(false));
                 }
-                let width = n.saturating_add(1);
-                if !super::consume_proof_budget(width, width) {
-                    return None;
+            } else {
+                if !(&row[n] % &divisor).is_zero() {
+                    return Some(b::lit_bool(false));
                 }
-                let scale = row[column].clone();
-                for (value, pivot_value) in row.iter_mut().zip(pivot) {
-                    *value = &*value * &pivot[column] - &scale * pivot_value;
-                }
-                // Remove a common factor without changing the equation.
-                let factor = row.iter().fold(BigInt::zero(), coefficient_gcd);
-                if !factor.is_zero() && !factor.is_one() {
-                    for value in row {
-                        *value /= &factor;
+                if !divisor.is_one() {
+                    for cell in &mut row[col + 1..] {
+                        *cell /= &divisor;
                     }
                 }
             }
         }
-        // Passing these necessary tests is not a constructive proof.
+        rank += 1;
+        if rank == rows.len() {
+            break;
+        }
+    }
+    if rows[rank..]
+        .iter()
+        .any(|row| row[..n].iter().all(Zero::is_zero) && !row[n].is_zero())
+    {
+        return Some(b::lit_bool(false));
+    }
+    if rank < n {
         return None;
     }
     let mut solution = vec![BigInt::zero(); n];

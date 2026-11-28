@@ -1,6 +1,7 @@
 //! Ring laws for already acquired, total mathematical integers (MA-01).
 //! Keep products factored for the first candidate. A temporary distributed
 //! form can expose cancellations, but is never published at a higher cost.
+pub(super) mod comparison;
 use super::integer_ac::total_with_temporals;
 use crate::{
     builder as b, canonical_order_compare, BinOpKind as B, Expr, SortContext, UnaryOpKind,

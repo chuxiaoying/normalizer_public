@@ -41,6 +41,67 @@ pub(super) fn is_closed_boolean(expr: &Expr) -> bool {
     boolean(expr, &mut |_| Truth::zero(), &Truth::zero()).is_some()
 }
 
+/// For a closed Boolean formula, try removing one connective at a time.
+/// Verify a replacement on the truth set of the entire expression, so a
+/// term implied by its siblings can disappear without assuming independent
+/// observations are the same input.
+pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    let (Op::Or | Op::And, left, right) = expr.as_binop()? else {
+        return None;
+    };
+    if expr.size() < 9 || left.vars().is_disjoint(right.vars()) || !is_closed_boolean(expr) {
+        return None;
+    }
+    let names = expr.vars();
+    // Overlapping operands and a negation are prerequisites for this search.
+    let mut negated = false;
+    expr.walk_pruned(&mut |n| {
+        negated |= n.as_not().is_some();
+        !negated
+    });
+    if !negated {
+        return None;
+    }
+    let rows = 1usize.checked_shl(names.len().try_into().ok()?)?;
+    let work = rows.saturating_mul(expr.size());
+    if !super::consume_proof_budget(work, expr.size()) {
+        return None;
+    }
+    let all = (Truth::one() << rows) - Truth::one();
+    let vars: BTreeMap<_, _> = names
+        .iter()
+        .enumerate()
+        .map(|(bit, name)| {
+            let mut mask = Truth::zero();
+            for row in 0..rows {
+                if row & (1usize << bit) != 0 {
+                    mask.set_bit(row as u64, true);
+                }
+            }
+            (name.as_str(), mask)
+        })
+        .collect();
+    let eval = |e: &Expr| boolean(e, &mut |name| vars[name].clone(), &all);
+    let desired = eval(expr)?;
+    fn visit(e: &Expr, offer: &mut dyn FnMut(Expr)) {
+        if let Some((op @ (Op::And | Op::Or), l, r)) = e.as_binop() {
+            offer(l.clone());
+            offer(r.clone());
+            visit(l, &mut |v| offer(b::binop_public(op, v, r.clone())));
+            visit(r, &mut |v| offer(b::binop_public(op, l.clone(), v)));
+        }
+    }
+    let mut best = expr.clone();
+    visit(expr, &mut |candidate| {
+        if eval(&candidate).as_ref() == Some(&desired)
+            && crate::canonical_order_compare(&candidate, &best, ctx).is_lt()
+        {
+            best = candidate;
+        }
+    });
+    (best != *expr).then_some(best)
+}
+
 fn closed_result(value: &Expr) -> bool {
     if let Some((arms, fallback)) = value.as_total_case_when() {
         // CF-11 owns a full Boolean partition, not only its outer arm.
