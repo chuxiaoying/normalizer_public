@@ -1,0 +1,7 @@
+entry: src/total.ts#total
+reject:
+  kind: ABORT
+  location: src/total.ts
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - text.trim

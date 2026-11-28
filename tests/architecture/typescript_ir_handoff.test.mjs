@@ -148,3 +148,50 @@ test('VO keeps task start order and two waits on the same task handle', t => {
   assert.deepEqual(writeFirst.value, { op: 'var', name: first.name });
   assert.deepEqual(writeSecond.value, { op: 'var', name: second.name });
 });
+
+test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
+    return (arg: number) => seed - arg;
+  }
+  export function run(seed: number, value: number): number {
+    return select(seed)?.(value) ?? 2;
+  }`);
+  const handoff = lowerModule(root, file + '#run');
+  const body = bodyOf(handoff);
+  assert.equal(body.op, 'optional_closure');
+  assert.equal(body.callee.op, 'invoke_arguments');
+  assert.deepEqual(body.callee.arguments, [{kind: 'value', value: {op: 'var', name: 'seed'}}]);
+  assert.deepEqual(body.arguments, [{kind: 'value', value: {op: 'var', name: 'value'}}]);
+  assert.deepEqual(body.fallback, {op: 'const', type: 'number', value: '2'});
+  const select = handoff.project.functions[body.callee.function];
+  assert.equal(select.body.op, 'allocate_closure');
+  assert.equal(select.body.arity, 1);
+  assert.deepEqual(select.body.captures, [{op: 'var', name: select.params[0].name}]);
+  const closure = handoff.project.functions[select.body.function];
+  const [capture, argument] = closure.params;
+  assert.equal(closure.params.length, 2);
+  assert.notEqual(capture.name, argument.name);
+  assert.equal(closure.body.op, 'sub');
+  assert.deepEqual(closure.body.left, {op: 'var', name: capture.name});
+  assert.deepEqual(closure.body.right, {op: 'var', name: argument.name});
+});
+
+test('a conditionally returned callback preserves its source selection in IR', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function select(enabled: boolean, seed: number): ((arg: number) => number) | null {
+    return enabled ? (arg: number) => seed - arg : null;
+  }
+  export function run(enabled: boolean, seed: number, value: number): number {
+    return select(enabled, seed)?.(value) ?? 2;
+  }`);
+  const handoff = lowerModule(root, file + '#run');
+  const consumer = bodyOf(handoff);
+  assert.equal(consumer.op, 'optional_closure');
+  const producer = handoff.project.functions[consumer.callee.function];
+  assert.equal(producer.body.op, 'if');
+  assert.deepEqual(producer.body.cond, {op: 'var', name: producer.params[0].name});
+  assert.equal(producer.body.then.op, 'allocate_closure');
+  assert.deepEqual(producer.body.else, {op: 'const', type: 'ref?', value: null});
+  assert.deepEqual(consumer.arguments, [{kind: 'value', value: {op: 'var', name: 'value'}}]);
+});

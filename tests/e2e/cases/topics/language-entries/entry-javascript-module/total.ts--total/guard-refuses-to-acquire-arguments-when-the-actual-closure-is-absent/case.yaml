@@ -1,0 +1,9 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      text: {position: 1, type: text}
+  R: CASE WHEN enabled THEN 7 ELSE 2 END

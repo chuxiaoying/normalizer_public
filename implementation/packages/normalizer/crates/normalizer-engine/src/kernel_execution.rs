@@ -502,6 +502,84 @@ impl<'a> Engine<'a> {
         }
     }
 
+    fn call_optional_closure(
+        &mut self,
+        reference: Expr,
+        arguments: &[normalizer_ir::carrier::CallPart],
+        fallback: &Node,
+        returns: &Ty,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Value> {
+        let path = self.normal_path(path);
+        if path.as_bool() == Some(false) {
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        }
+        if let Some(([(guard, present), rest @ ..], default)) = reference.as_total_case_when() {
+            self.budget()?;
+            // Observe an acquired reference selection. The factory and earlier
+            // acquisitions have already run, and the original guard is not
+            // re-evaluated. Only the actual arm can acquire call arguments.
+            let guard = self.condition_under_path(guard.clone(), &path);
+            let alternate = || {
+                if rest.is_empty() {
+                    default.clone()
+                } else {
+                    b::case_when(rest.to_vec(), default.clone())
+                }
+            };
+            if let Some(taken) = guard.as_bool() {
+                self.branch_collapses += 1;
+                let selected = if taken { present.clone() } else { alternate() };
+                return self
+                    .call_optional_closure(selected, arguments, fallback, returns, env, path);
+            }
+            self.branch_splits += 1;
+            let mut observe = |reference, path: Expr| -> Result<Option<Value>> {
+                let path = self.normal_path(path);
+                if path.as_bool() == Some(false) {
+                    return Ok(None);
+                }
+                let value = self.call_optional_closure(
+                    reference,
+                    arguments,
+                    fallback,
+                    returns,
+                    &mut env.clone(),
+                    path.clone(),
+                )?;
+                Ok((self.normal_path(path).as_bool() != Some(false)).then_some(value))
+            };
+            let yes = observe(present.clone(), b::and(path.clone(), guard.clone()))?;
+            let no = observe(alternate(), b::and(path, b::not(guard.clone())))?;
+            return match (yes, no) {
+                (Some(yes), Some(no)) => self.choose(guard, yes, no),
+                (Some(value), None) | (None, Some(value)) => Ok(value),
+                (None, None) => Ok(Value::Term(returns.clone(), b::lit_null())),
+            };
+        }
+        let Some(id) = self.closed_callback_id(Value::Term(Ty::Ref, reference))? else {
+            return self.node(fallback, env, path);
+        };
+        let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        };
+        let (target, mut values) = self.closure_captures[&id].clone();
+        values.extend(actuals);
+        let program = self
+            .executable
+            .ok_or_else(|| fail("closure requires checked functions"))?;
+        let (name, function) = program
+            .functions
+            .get_key_value(&target)
+            .ok_or_else(|| fail("unknown closed callback target"))?;
+        need(
+            function.signature.returns == *returns,
+            "optional callback return disagrees with its binding",
+        )?;
+        self.execute_call_frame(name, function, values, path)
+    }
+
     fn call_arguments(
         &mut self,
         parts: &[normalizer_ir::carrier::CallPart],
@@ -1287,26 +1365,11 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(callee, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let Some(id) = self.closed_callback_id(value)? else {
-                    return self.node(fallback, env, path);
-                };
-                let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
-                };
-                let (target, mut values) = self.closure_captures[&id].clone();
-                values.extend(actuals);
-                let program = self
-                    .executable
-                    .ok_or_else(|| fail("closure requires checked functions"))?;
-                let (name, function) = program
-                    .functions
-                    .get_key_value(&target)
-                    .ok_or_else(|| fail("unknown closed callback target"))?;
                 need(
-                    function.signature.returns == *returns,
-                    "optional callback return disagrees with its binding",
+                    value.ty() == Ty::Ref,
+                    "callback requires an acquired reference",
                 )?;
-                self.execute_call_frame(name, function, values, path)
+                self.call_optional_closure(value.scalar()?, arguments, fallback, returns, env, path)
             }
             Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
                 let program = self
@@ -1886,7 +1949,11 @@ impl<'a> Engine<'a> {
                         .read_with_initial(&cell, "$value", &path, b::lit_null()),
                 ))
             }
-            Node::AllocateClosure { function, captures } => {
+            Node::AllocateClosure {
+                function,
+                captures,
+                arity,
+            } => {
                 let program = self
                     .executable
                     .ok_or_else(|| fail("closure requires checked functions"))?;
@@ -1895,8 +1962,8 @@ impl<'a> Engine<'a> {
                     .get(function)
                     .ok_or_else(|| fail("unbound closure function"))?;
                 need(
-                    captures.len() == target.signature.parameters.len(),
-                    "closure capture arity does not match its function",
+                    captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
+                    "closure captures and invocation arity do not match its function",
                 )?;
                 let mut acquired = Vec::with_capacity(captures.len());
                 let mut path = path;

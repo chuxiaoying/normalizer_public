@@ -478,6 +478,9 @@ pub enum Node {
     AllocateClosure {
         function: String,
         captures: Vec<Node>,
+        /// Number of invocation slots after the captured prefix.
+        #[serde(default)]
+        arity: usize,
     },
     SameClosure {
         left: Box<Node>,

@@ -519,6 +519,61 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     startup.push({op: 'let', name, value: value.node});
     initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
   }
+  // Describe the actual closure: captured slots first, then invocation
+  // arguments. The engine acquires, allocates and calls it, not this adapter.
+  function lowerClosedArrow(arrow, lexical, ast, entryScope = false) {
+    const returned = scalarAt(arrow.body);
+    const scalarDomains = ['number', 'bool', 'text', 'text?'];
+    if (ts.isBlock(arrow.body) || !scalarDomains.includes(returned)
+        || arrow.typeParameters?.length
+        || arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword))
+      fail('local arrow requires a closed scalar expression');
+    const scoped = new Map(lexical), captures = new Map();
+    for (const binding of lexical.values()) {
+      if (scalarDomains.includes(binding.type)) captures.set(binding.name, binding.type);
+    }
+    if (entryScope) {
+      for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
+    }
+    const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
+    for (const formal of arrow.parameters) {
+      const type = scalarAt(formal.name);
+      if (!ts.isIdentifier(formal.name) || formal.name.text === 'this'
+          || formal.initializer || formal.questionToken || formal.dotDotDotToken
+          || !scalarDomains.includes(type))
+        fail('closed arrow needs explicit scalar positional parameters');
+      const name = acquisitionName();
+      params.push({name, type: wire(type)});
+      scoped.set(formal.name.text, {name, type});
+    }
+    const value = emitOperand(lowerExpression(arrow.body, ast, lowerCall), scoped, entryScope);
+    const key = 'arrow_' + helperBodies.size;
+    const sourceFile = key + '.ts';
+    helperSources.set(sourceFile, ast.text);
+    helperBodies.set(key, {params, returns: wire(returned),
+      origin: {path: sourceFile, excerpt: arrow.getText(ast)}, body: value.node});
+    return {returned, node: internal('allocate_closure', {
+      function: key, captures: [...captures.keys()].map(variable),
+      ...(arrow.parameters.length ? {arity: arrow.parameters.length} : {}),
+    })};
+  }
+  function lowerNullableCallable(expression, lexical, ast) {
+    const source = unwrap(expression);
+    if (source.kind === ts.SyntaxKind.NullKeyword) return internal('const', {type: 'ref?', value: null});
+    if (ts.isArrowFunction(source)) return lowerClosedArrow(source, lexical, ast).node;
+    if (ts.isConditionalExpression(source)) {
+      const condition = emitOperand(lowerExpression(source.condition, ast, lowerCall), lexical);
+      if (condition.type !== 'bool') fail('callable selection needs a Boolean guard');
+      return internal('if', {
+        cond: condition.node,
+        then: lowerNullableCallable(source.whenTrue, lexical, ast),
+        else: lowerNullableCallable(source.whenFalse, lexical, ast),
+      });
+    }
+    const bound = emitOperand(lowerExpression(source, ast, lowerCall), lexical);
+    if (bound.type !== 'callable?') fail('returned callable needs a checked nullable closure');
+    return bound.node;
+  }
   function emitOperand(expr, lexical = names, entryScope = lexical === names) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'undefined') return {type: 'undefined', node: internal('value.undefined')};
@@ -561,7 +616,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const argumentsFor = args => args.map(arg => ({kind: arg.kind, value: lowerChild(arg.value).node}));
     if (expr.op === 'optional-call-fallback') {
       const callee = lowerChild(expr.callee);
-      if (callee.type !== 'callable?') fail('optional call needs an acquired nullable callable');
+      if (!['callable?', 'local-closure'].includes(callee.type)) fail('optional call needs an acquired callable');
       return {type: expr.type, node: internal('optional_closure', {
         callee: callee.node, arguments: argumentsFor(expr.args), fallback: lowerChild(expr.otherwise).node, returns: wire(expr.type),
       })};
@@ -610,8 +665,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         helpers.set(declaration, key);
         active.add(declaration);
         try {
-          const body = returned === 'callable?' && unwrap(statement.expression).kind === ts.SyntaxKind.NullKeyword
-            ? internal('const', {type: 'ref?', value: null})
+          const body = returned === 'callable?'
+            ? lowerNullableCallable(statement.expression, scope, ast)
             : emitOperand(lowerExpression(statement.expression, ast, lowerCall), scope).node;
           const sourceFile = key + '.ts';
           helperSources.set(sourceFile, ast.text);
@@ -852,22 +907,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
             continue;
           }
           if (ts.isIdentifier(local.name) && local.initializer && ts.isArrowFunction(unwrap(local.initializer))) {
-            const arrow = unwrap(local.initializer), returned = scalarAt(arrow.body);
-            if (arrow.parameters.length || ts.isBlock(arrow.body) || !returned
-                || arrow.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
+            const arrow = unwrap(local.initializer);
+            if (arrow.parameters.length)
               fail('local arrow requires a closed zero-argument scalar expression');
-            const value = expressionFor(arrow.body, scope);
-            const captures = new Map();
-            for (const binding of scope.values()) if (['number','bool','text','text?'].includes(binding.type)) captures.set(binding.name, binding.type);
-            for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
-            const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
-            const key = 'arrow_' + helperBodies.size;
-            const sourceFile = key + '.ts';
-            helperSources.set(sourceFile, sf.text);
-            helperBodies.set(key, {params, returns: wire(returned),
-              origin: {path: sourceFile, excerpt: arrow.getText(sf)}, body: value.node});
+            const {returned, node} = lowerClosedArrow(arrow, scope, sf, true);
             const name = acquisitionName();
-            steps.push({op: 'let', name, value: internal('allocate_closure', {function: key, captures: params.map(param => variable(param.name))})});
+            steps.push({op: 'let', name, value: node});
             scope.set(local.name.text, {name, type: 'local-closure', closureReturn: returned});
             continue;
           }
