@@ -45,6 +45,7 @@ const BINARY = new Map([
   [ts.SyntaxKind.GreaterThanEqualsToken, '>='], [ts.SyntaxKind.LessThanEqualsToken, '<='],
   [ts.SyntaxKind.EqualsEqualsEqualsToken, '==='], [ts.SyntaxKind.ExclamationEqualsEqualsToken, '!=='],
   [ts.SyntaxKind.AmpersandAmpersandToken, '&&'], [ts.SyntaxKind.BarBarToken, '||'],
+  [ts.SyntaxKind.QuestionQuestionToken, '??'],
 ]);
 
 export function unwrapParens(node) {

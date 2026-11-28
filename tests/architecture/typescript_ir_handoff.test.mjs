@@ -110,3 +110,41 @@ test('VO production keeps an external call, its wait and the dependent write in 
   assert.deepEqual(write.target, ['view', 'total']);
   assert.deepEqual(write.value, { op: 'var', name: wait.name });
 });
+
+test('optional invocation retains the callable acquisition, lazy argument and fallback', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function select(): ((value: string) => number) | null { return null; }
+  export function run(text: string): number { return select()?.(text.trim()) ?? 2; }`);
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(body.op, 'optional_closure');
+  assert.equal(body.callee.op, 'invoke_arguments');
+  assert.equal(body.arguments.length, 1);
+  assert.equal(body.arguments[0].value.op, 'source.unavailable_call');
+  assert.equal(body.arguments[0].value.target, 'text.trim');
+  assert.deepEqual(body.fallback, { op: 'const', type: 'number', value: '2' });
+});
+
+test('VO keeps task start order and two waits on the same task handle', t => {
+  const file = 'src/Page.ts';
+  const root = project(t, file, `interface Counter { read(): Promise<number>; }
+  /** @N external */
+  declare const counter: Counter;
+  /** @N entryState */
+  const view = { first: 0, second: 0 };
+  export async function load(): Promise<void> {
+    const pending = counter.read();
+    const first = await pending;
+    view.first = first;
+    const second = await pending;
+    view.second = second;
+  }`);
+  const body = bodyOf(lowerScenario({ scene: 'frontend-vo-production', root, file, name: 'load' }));
+  const [call, first, writeFirst, second, writeSecond] = body.steps;
+  assert.deepEqual(body.steps.slice(0, 5).map(step => step.op),
+    ['task_invoke', 'task_wait', 'write_state', 'task_wait', 'write_state']);
+  assert.equal(body.steps.filter(step => step.op === 'task_invoke').length, 1);
+  assert.deepEqual(first.task, { op: 'var', name: call.name });
+  assert.deepEqual(second.task, first.task);
+  assert.deepEqual(writeFirst.value, { op: 'var', name: first.name });
+  assert.deepEqual(writeSecond.value, { op: 'var', name: second.name });
+});
