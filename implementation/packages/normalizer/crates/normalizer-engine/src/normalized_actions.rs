@@ -233,14 +233,7 @@ impl Engine<'_> {
             need(v.ty() == expected, "port argument type mismatch")?;
             values.push(v.scalar()?);
         }
-        Ok(self.normalize_acquired_port_arguments(values))
-    }
-
-    pub(super) fn normalize_acquired_port_arguments(&self, arguments: Vec<Expr>) -> Vec<Expr> {
-        arguments
-            .into_iter()
-            .map(|value| self.normalize_execution_value(value))
-            .collect()
+        Ok(values)
     }
 
     fn call_closed_sync(&mut self, port: Option<&str>, target: &str, site: &str) -> Result<()> {
@@ -1490,9 +1483,11 @@ impl Engine<'_> {
                             && !completion.throwing(),
                         "detached action requires a declared nonthrowing void async port",
                     )?;
+                    let guard = self.normal_path(self.action_path.clone());
+                    let args = self.normalize_acquired_port_arguments(args, &guard);
                     let binding = self.fresh_binding();
                     self.realtime_effects.record_port(
-                        self.action_path.clone(),
+                        guard,
                         port,
                         site,
                         args,

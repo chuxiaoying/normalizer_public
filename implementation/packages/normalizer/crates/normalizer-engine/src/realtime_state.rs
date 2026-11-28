@@ -1011,9 +1011,20 @@ impl EffectSequence {
                         && domain.as_bool() != Some(false)
                         && b::path_implies(domain, &event.guard)
                 });
-            acquired
-                .then(|| Self::event_failure_contract(event).map(|(_, classes)| classes))
-                .flatten()
+            if !acquired {
+                return None;
+            }
+            let (_, mut classes) = Self::event_failure_contract(event)?;
+            if let Some(domain) = domain.filter(|domain| !domain.may_observe_sql_unknown()) {
+                // A declared failure still exists on the original call. It
+                // is excluded only from this later observation's live domain.
+                classes.retain(|class| {
+                    let failed =
+                        math::domains::completion::is_throw(receipt.response().clone(), class);
+                    !b::path_implies(domain, &b::not(failed))
+                });
+            }
+            Some(classes)
         })
     }
 

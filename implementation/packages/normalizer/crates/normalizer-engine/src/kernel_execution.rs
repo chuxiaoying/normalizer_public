@@ -72,6 +72,7 @@ pub(super) struct ExecutionOrder<'a> {
     observations: BTreeMap<u64, math::ObservationIdentity>,
     heap_bindings: BTreeMap<i64, math::HeapBindingIdentity>,
     effects: &'a realtime_state::EffectSequence,
+    effect_domain: Option<&'a Expr>,
     acquired_lengths: &'a std::collections::HashSet<Expr>,
 }
 
@@ -88,7 +89,16 @@ impl math::SortContext for ExecutionOrder<'_> {
     }
 
     fn acquired_failure_classes(&self, receipt: u64, domain: Option<&Expr>) -> Option<Vec<&str>> {
-        self.effects.failure_classes_on_path(receipt, domain)
+        match (self.effect_domain, domain) {
+            (Some(effect), Some(local)) => {
+                let reachable = b::and(effect.clone(), local.clone());
+                self.effects
+                    .failure_classes_on_path(receipt, Some(&reachable))
+            }
+            (effect, local) => self
+                .effects
+                .failure_classes_on_path(receipt, effect.or(local)),
+        }
     }
 
     fn is_total_integer_relation_observation(&self, value: &Expr) -> bool {
@@ -100,6 +110,76 @@ impl math::SortContext for ExecutionOrder<'_> {
             && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
                 if receipt.binding_id() == binding && !completion.throwing()))
     }
+}
+
+/// A branch is reduced only inside its existing lazy evaluation domain.
+fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
+    if depth == 0 || value.may_observe_sql_unknown() {
+        return value.clone();
+    }
+    if b::path_implies(domain, value) {
+        return b::lit_bool(true);
+    }
+    if b::path_implies(domain, &b::not(value.clone())) {
+        return b::lit_bool(false);
+    }
+    if let Some(([(condition, yes)], no)) = value.as_total_case_when() {
+        let yes_path = b::and(domain.clone(), condition.clone());
+        let no_path = b::and(domain.clone(), b::not(condition.clone()));
+        let yes = specialize_effect_guard(yes, &yes_path, depth - 1);
+        let no = specialize_effect_guard(no, &no_path, depth - 1);
+        return match (yes.as_bool(), no.as_bool()) {
+            (Some(true), Some(false)) => condition.clone(),
+            (Some(false), Some(true)) => b::not(condition.clone()),
+            (Some(a), Some(z)) if a == z => b::lit_bool(a),
+            _ => b::case_when(vec![(condition.clone(), yes)], no),
+        };
+    }
+    if let Some((op @ (BinOpKind::And | BinOpKind::Or), lhs, rhs)) = value.as_binop() {
+        let lhs = specialize_effect_guard(lhs, domain, depth - 1);
+        let proceed_on_true = op == BinOpKind::And;
+        if let Some(literal) = lhs.as_bool() {
+            return if proceed_on_true == literal {
+                specialize_effect_guard(rhs, domain, depth - 1)
+            } else {
+                lhs
+            };
+        }
+        let reached = if proceed_on_true {
+            lhs.clone()
+        } else {
+            b::not(lhs.clone())
+        };
+        let active = b::and(domain.clone(), reached);
+        let rhs = specialize_effect_guard(rhs, &active, depth - 1);
+        return b::binop_public(op, lhs, rhs);
+    }
+    value.clone()
+}
+
+fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
+    let Some((arms, fallback)) = value.as_total_case_when() else {
+        return value;
+    };
+    if domain.may_observe_sql_unknown()
+        || arms.iter().any(|(test, _)| test.may_observe_sql_unknown())
+    {
+        return value;
+    }
+    let mut remaining = domain.clone();
+    let mut reachable = Vec::new();
+    for (test, selected) in arms {
+        let test = specialize_effect_guard(test, &remaining, 8);
+        match test.as_bool() {
+            Some(false) => continue,
+            Some(true) => return b::case_when(reachable, selected.clone()),
+            None => {
+                remaining = b::and(remaining, b::not(test.clone()));
+                reachable.push((test, selected.clone()));
+            }
+        }
+    }
+    b::case_when(reachable, fallback.clone())
 }
 
 impl<'a> Engine<'a> {
@@ -128,6 +208,7 @@ impl<'a> Engine<'a> {
             observations,
             heap_bindings,
             effects: &self.realtime_effects,
+            effect_domain: None,
             acquired_lengths: &self.source_relations.acquired_lengths,
         }
     }
@@ -144,6 +225,32 @@ impl<'a> Engine<'a> {
         } else {
             math::normalize_with(value, &order)
         }
+    }
+
+    /// An effect argument exists only at the occurrence's live action.
+    /// Remove strictly unreachable first-match arms in that exact domain,
+    /// then apply the ordinary shared comparator to the already acquired value.
+    pub(super) fn normalize_acquired_port_arguments(
+        &self,
+        values: Vec<Expr>,
+        domain: &Expr,
+    ) -> Vec<Expr> {
+        if domain.as_bool() == Some(false) {
+            return values;
+        }
+        let unconditional = domain.as_bool() == Some(true);
+        values
+            .into_iter()
+            .map(|value| {
+                if unconditional || value.as_lit().is_some() || value.as_sym_var().is_some() {
+                    return self.normalize_execution_value(value);
+                }
+                let value = project_port_argument(value, domain);
+                let mut order = self.execution_order(value.has_heap_ref());
+                order.effect_domain = Some(domain);
+                math::normalize_with(value, &order)
+            })
+            .collect()
     }
 
     fn order_execution_comparison(&self, op: BinOpKind, left: Expr, right: Expr) -> Expr {
