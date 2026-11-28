@@ -542,3 +542,36 @@ fn blank_final_field_is_initialized_by_an_executable_constructor_store() {
             Action::StoreObjectField { field, value: Node::Var { name }, .. }
             if field == "value" && name == "value")))));
 }
+
+#[test]
+fn fresh_receiver_construction_precedes_the_original_method_arguments_in_ir() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int seed, int other) { return new Amount(seed).plus(other); }
+        }
+        class Amount {
+            final int value;
+            Amount(int seed) { this.value = seed; }
+            int plus(int other) { return value + other; }
+        }",
+    );
+    let body = &lowered.functions[&lowered.entry].body;
+    let value = match body {
+        Node::Action { steps, .. } => {
+            let [Action::Return { value }] = steps.as_slice() else {
+                panic!("expected the original source return");
+            };
+            value
+        }
+        value => value,
+    };
+    let Node::InvokeObject { function, args } = value else {
+        panic!("method invocation must remain in executable IR");
+    };
+    assert!(function.contains("Amount.plus"));
+    assert!(matches!(args.as_slice(),
+        [Node::Construct { nominal, args, .. }, Node::Var { name }]
+        if nominal == "Amount" && name == "other"
+         && matches!(args.as_slice(), [Node::Var { name }] if name == "seed")
+    ));
+}
