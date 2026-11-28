@@ -710,8 +710,9 @@ impl<'a> Engine<'a> {
                 ))
             }
             Node::TextConcat { left, right } => {
-                let left = self.node(left, env, path.clone())?;
-                let right = self.node(right, env, path)?;
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 need(
