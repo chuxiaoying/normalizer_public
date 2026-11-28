@@ -36,6 +36,7 @@ pub(super) struct Engine<'a> {
     pub(super) closure_captures: BTreeMap<i64, (String, Vec<Value>)>,
     pub(super) lexical_cells: BTreeSet<i64>,
     pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
+    pub(super) data_record_ids: BTreeSet<i64>,
     pub(super) active: BTreeSet<String>,
     pub(super) steps: usize,
     pub(super) selected_entry: SelectedEntry<'a>,
@@ -406,6 +407,140 @@ impl<'a> Engine<'a> {
         Ok(Value::Term(Ty::Integer, result))
     }
 
+    fn data_record_id(&self, value: &Value) -> Result<i64> {
+        let id = value
+            .scalar()?
+            .as_heap_ref()
+            .ok_or_else(|| fail("data record identity is not acquired"))?;
+        need(
+            self.data_record_ids.contains(&id),
+            "expected a private data-record allocation",
+        )?;
+        Ok(id)
+    }
+
+    fn read_data_field(&mut self, record: Value, name: &str, path: Expr) -> Result<Value> {
+        let choices = self.local_object_choices(record, path.clone())?;
+        let mut values = Vec::new();
+        for (guard, reference) in choices {
+            let id = self.data_record_id(&Value::Term(Ty::Ref, reference))?;
+            let value = self.local_object_layouts[&id].get(name).map_or_else(
+                || Value::Term(Ty::Unit, b::lit_null()),
+                |field| Value::Term(field.ty.clone(), field.value.clone()),
+            );
+            values.push((guard, value));
+        }
+        let Some((_, mut value)) = values.pop() else {
+            return Ok(Value::Term(Ty::Unit, b::lit_null()));
+        };
+        for (guard, alternative) in values.into_iter().rev() {
+            let condition = self.condition_under_path(guard, &path);
+            value = self.choose(condition, alternative, value)?;
+        }
+        Ok(value)
+    }
+
+    fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
+        if let Value::Term(Ty::Record(fields), expr) = &acquired {
+            if let Some(input) = math::domains::composite::input_name(expr) {
+                if let Some(domain) = self
+                    .project
+                    .entry_contexts
+                    .get(self.selected_entry.id)
+                    .and_then(|entry| entry.source_parameter_field_type(input, name))
+                {
+                    // A checked scalar leaf of P has a public
+                    // parameter path, as in the Java source route.
+                    let sort = match (fields.get(name), domain) {
+                        (Some(Ty::Integer), "number") => Some(ScalarSymbolType::Integer),
+                        (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
+                        (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
+                        (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
+                        (Some(record @ Ty::Record(_)), _) => {
+                            return Ok(Value::Term(
+                                record.clone(),
+                                math::domains::composite::input(&format!("{input}.{name}")),
+                            ))
+                        }
+                        _ => None,
+                    };
+                    if let Some(sort) = sort {
+                        return Ok(Value::Term(
+                            fields[name].clone(),
+                            b::param(&format!("{input}.{name}"), sort),
+                        ));
+                    }
+                }
+            }
+        }
+        if name == "length" && matches!(&acquired, Value::Term(Ty::Vector(_), _)) {
+            let input = acquired.scalar()?;
+            let binding = math::domains::composite::input_name(&input)
+                .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
+            let id = self.selected_entry.id;
+            need(
+                acquired.ty() == Ty::Vector(Box::new(Ty::Integer))
+                    && self
+                        .executable
+                        .and_then(|program| program.functions.get(id))
+                        .and_then(|function| {
+                            function
+                                .signature
+                                .parameters
+                                .iter()
+                                .find(|param| param.name == binding)
+                        })
+                        .is_some_and(|param| param.ty == Ty::Vector(Box::new(Ty::Integer))),
+                "length requires a declared non-null readonly numeric Vector",
+            )?;
+            Ok(Value::Term(
+                Ty::Integer,
+                math::domains::composite::certified_vector_length(input),
+            ))
+        } else {
+            values::field(acquired, name)
+        }
+    }
+
+    fn call_arguments(
+        &mut self,
+        parts: &[normalizer_ir::carrier::CallPart],
+        env: &mut Env,
+        mut path: Expr,
+    ) -> Result<Option<(Vec<Value>, Expr)>> {
+        use normalizer_ir::carrier::CallPart;
+        let mut values = Vec::new();
+        for part in parts {
+            let (node, spread) = match part {
+                CallPart::Value { value } => (value, false),
+                CallPart::Spread { value } => (value, true),
+            };
+            let Some((value, live)) = self.node_operand(node, env, path)? else {
+                return Ok(None);
+            };
+            path = live;
+            if spread {
+                need(
+                    value.ty() == Ty::Vector(Box::new(Ty::Integer)),
+                    "spread requires an acquired numeric tuple",
+                )?;
+                let array = value.scalar()?;
+                let items = array
+                    .as_array_lit()
+                    .ok_or_else(|| fail("spread needs exact tuple slots"))?;
+                values.extend(
+                    items
+                        .iter()
+                        .cloned()
+                        .map(|item| Value::Term(Ty::Integer, item)),
+                );
+            } else {
+                values.push(value);
+            }
+        }
+        Ok(Some((values, path)))
+    }
+
     fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         self.budget()?;
         self.node_visits += 1;
@@ -743,66 +878,108 @@ impl<'a> Engine<'a> {
                 }
                 values::number_vector(values)
             }
-            Node::Field { value, name } => {
-                let acquired = self.node(value, env, path)?;
-                if let Value::Term(Ty::Record(fields), expr) = &acquired {
-                    if let Some(input) = math::domains::composite::input_name(expr) {
-                        if let Some(domain) = self
-                            .project
-                            .entry_contexts
-                            .get(self.selected_entry.id)
-                            .and_then(|entry| entry.source_parameter_field_type(input, name))
-                        {
-                            // A checked scalar leaf of P has a public
-                            // parameter path, as in the Java source route.
-                            let sort = match (fields.get(name), domain) {
-                                (Some(Ty::Integer), "number") => Some(ScalarSymbolType::Integer),
-                                (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
-                                (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
-                                (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
-                                (Some(record @ Ty::Record(_)), _) => {
-                                    return Ok(Value::Term(
-                                        record.clone(),
-                                        math::domains::composite::input(&format!("{input}.{name}")),
-                                    ))
-                                }
-                                _ => None,
+            Node::Undefined => Ok(Value::Term(Ty::Unit, b::lit_null())),
+            Node::IsUndefined { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                Ok(Value::Term(Ty::Bool, b::lit_bool(value.ty() == Ty::Unit)))
+            }
+            Node::DataRecord { parts } => {
+                use normalizer_ir::carrier::DataPart;
+                let mut fields = BTreeMap::new();
+                let mut active = path;
+                for part in parts {
+                    match part {
+                        DataPart::Field { name, value } => {
+                            let Some((value, path)) = self.node_operand(value, env, active)? else {
+                                return Ok(Value::Term(Ty::Ref, b::lit_null()));
                             };
-                            if let Some(sort) = sort {
-                                return Ok(Value::Term(
-                                    fields[name].clone(),
-                                    b::param(&format!("{input}.{name}"), sort),
-                                ));
+                            active = path;
+                            fields.insert(
+                                name.clone(),
+                                AdmittedConstant {
+                                    ty: value.ty(),
+                                    value: value.scalar()?,
+                                },
+                            );
+                        }
+                        DataPart::Spread { value } => {
+                            let Some((source, path)) = self.node_operand(value, env, active)?
+                            else {
+                                return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                            };
+                            active = path;
+                            match source.ty() {
+                                Ty::Record(members) => {
+                                    for name in members.keys() {
+                                        let value =
+                                            self.read_checked_field(source.clone(), name)?;
+                                        fields.insert(
+                                            name.clone(),
+                                            AdmittedConstant {
+                                                ty: value.ty(),
+                                                value: value.scalar()?,
+                                            },
+                                        );
+                                    }
+                                }
+                                Ty::Ref => {
+                                    let id = self.data_record_id(&source)?;
+                                    fields.extend(self.local_object_layouts[&id].clone());
+                                }
+                                _ => return Err(fail("spread requires a checked data record")),
                             }
                         }
                     }
                 }
-                if name == "length" && matches!(&acquired, Value::Term(Ty::Vector(_), _)) {
-                    let input = acquired.scalar()?;
-                    let binding = math::domains::composite::input_name(&input)
-                        .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
-                    let id = self.selected_entry.id;
+                let id = self.heap.new_path_object().id();
+                self.local_object_layouts.insert(id, fields);
+                self.data_record_ids.insert(id);
+                self.register_executable_allocation(id, "<structural-data-record>");
+                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+            }
+            Node::FieldAt { value, key } | Node::DeleteDataField { value, key } => {
+                let Some((record, key, path)) = self.node_pair(value, key, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                let key = data_key(&key)?;
+                if matches!(n, Node::DeleteDataField { .. }) {
+                    let id = self.data_record_id(&record)?;
                     need(
-                        acquired.ty() == Ty::Vector(Box::new(Ty::Integer))
-                            && self
-                                .executable
-                                .and_then(|program| program.functions.get(id))
-                                .and_then(|function| {
-                                    function
-                                        .signature
-                                        .parameters
-                                        .iter()
-                                        .find(|param| param.name == binding)
-                                })
-                                .is_some_and(|param| param.ty == Ty::Vector(Box::new(Ty::Integer))),
-                        "length requires a declared non-null readonly numeric Vector",
+                        path.as_bool() == Some(true),
+                        "guarded record deletion requires a guarded heap layout",
                     )?;
-                    Ok(Value::Term(
-                        Ty::Integer,
-                        math::domains::composite::certified_vector_length(input),
-                    ))
+                    self.local_object_layouts
+                        .get_mut(&id)
+                        .expect("admitted data record")
+                        .remove(&key);
+                    Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
+                } else if matches!(record.ty(), Ty::Record(_)) {
+                    self.read_checked_field(record, &key)
                 } else {
-                    values::field(acquired, name)
+                    self.read_data_field(record, &key, path)
+                }
+            }
+            Node::HasDataField { key, value } => {
+                let Some((key, record, _)) = self.node_pair(key, value, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                let key = data_key(&key)?;
+                let id = self.data_record_id(&record)?;
+                Ok(Value::Term(
+                    Ty::Bool,
+                    b::lit_bool(self.local_object_layouts[&id].contains_key(&key)),
+                ))
+            }
+            Node::Field { value, name } => {
+                let Some((acquired, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                if acquired.ty() == Ty::Ref {
+                    self.read_data_field(acquired, name, active)
+                } else {
+                    self.read_checked_field(acquired, name)
                 }
             }
             Node::Settled { returns, steps } => {
@@ -1039,6 +1216,78 @@ impl<'a> Engine<'a> {
                     value = self.choose(guard, other, value)?;
                 }
                 Ok(value)
+            }
+            Node::InvokeArguments {
+                function,
+                arguments,
+                defaults,
+            } => {
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("invocation requires checked functions"))?;
+                let (name, function) = program
+                    .functions
+                    .get_key_value(function)
+                    .ok_or_else(|| fail("unknown executable call target"))?;
+                let returns = &function.signature.returns;
+                let Some((mut values, mut path)) = self.call_arguments(arguments, env, path)?
+                else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let formals = &function.signature.parameters;
+                need(
+                    values.len() <= formals.len(),
+                    "too many executable arguments",
+                )?;
+                values.resize(formals.len(), Value::Term(Ty::Unit, b::lit_null()));
+                let mut defaults_scope = Env::new();
+                for (index, (value, formal)) in values.iter_mut().zip(formals).enumerate() {
+                    if value.ty() == Ty::Unit {
+                        let initializer = defaults
+                            .iter()
+                            .find(|(slot, _)| *slot == index)
+                            .ok_or_else(|| fail("missing argument without a default"))?;
+                        let Some((acquired, live)) =
+                            self.node_operand(&initializer.1, &mut defaults_scope, path)?
+                        else {
+                            return Ok(Value::Term(returns.clone(), b::lit_null()));
+                        };
+                        path = live;
+                        *value = acquired;
+                    }
+                    Self::bind_local(&mut defaults_scope, &formal.name, value.clone())?;
+                }
+                self.execute_call_frame(name, function, values, path)
+            }
+            Node::OptionalClosure {
+                callee,
+                arguments,
+                fallback,
+                returns,
+            } => {
+                let Some((value, path)) = self.node_operand(callee, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let Some(id) = self.closed_callback_id(value)? else {
+                    return self.node(fallback, env, path);
+                };
+                let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let (target, mut values) = self.closure_captures[&id].clone();
+                values.extend(actuals);
+                let program = self
+                    .executable
+                    .ok_or_else(|| fail("closure requires checked functions"))?;
+                let (name, function) = program
+                    .functions
+                    .get_key_value(&target)
+                    .ok_or_else(|| fail("unknown closed callback target"))?;
+                need(
+                    function.signature.returns == *returns,
+                    "optional callback return disagrees with its binding",
+                )?;
+                self.execute_call_frame(name, function, values, path)
             }
             Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
                 let program = self
@@ -1681,8 +1930,8 @@ impl<'a> Engine<'a> {
                     .get_key_value(&target)
                     .ok_or_else(|| fail("unknown closed callback target"))?;
                 need(
-                    function.signature.returns == Ty::Text,
-                    "callback expected a textual return",
+                    function.signature.returns == *returns,
+                    "callback result disagrees with its call site",
                 )?;
                 self.execute_call_frame(name, function, captured, path)
             }
@@ -2164,5 +2413,13 @@ impl Engine<'_> {
         let result = self.node_inner(n, env, path);
         self.node_depth -= 1;
         result
+    }
+}
+
+fn data_key(value: &Value) -> Result<String> {
+    let scalar = value.scalar()?;
+    match scalar.as_lit() {
+        Some(math::Lit::Str(key)) if value.ty() == Ty::Text => Ok(key.clone()),
+        _ => Err(fail("data property key must be an acquired text literal")),
     }
 }

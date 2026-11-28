@@ -259,6 +259,7 @@ impl Loaded {
             closure_captures: BTreeMap::new(),
             lexical_cells: BTreeSet::new(),
             local_object_layouts: BTreeMap::new(),
+            data_record_ids: BTreeSet::new(),
             active: BTreeSet::new(),
             steps: 0,
             selected_entry,

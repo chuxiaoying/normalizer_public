@@ -3,4 +3,4 @@ expected:
   schema: normalizer.pers/1
   entry: {function: src/main.ts#controller.read, returns: number}
   P: {parameters: {value: {position: 0, type: number}}}
-  R: 7 + value
+  R: value + 7

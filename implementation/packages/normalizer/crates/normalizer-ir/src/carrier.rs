@@ -88,7 +88,7 @@ impl TryFrom<WireConstant> for AdmittedConstant {
     fn try_from(raw: WireConstant) -> Result<Self> {
         let ty = parse_ir_type(&raw.typ)?;
         let value = match (&ty, raw.value) {
-            (Ty::Unit, serde_json::Value::Null) => b::lit_null(),
+            (Ty::Unit | Ty::Ref, serde_json::Value::Null) => b::lit_null(),
             (Ty::Bool, serde_json::Value::Bool(value)) => b::lit_bool(value),
             (Ty::Integer, serde_json::Value::Number(value)) => {
                 b::lit_int(value.as_i64().ok_or("integer range")?)
@@ -220,6 +220,32 @@ pub enum Node {
     },
     #[serde(rename = "value.observe_tuple")]
     ObserveTuple(Observation),
+    #[serde(rename = "value.data_record")]
+    DataRecord {
+        parts: Vec<DataPart>,
+    },
+    #[serde(rename = "value.field_at")]
+    FieldAt {
+        value: Box<Node>,
+        key: Box<Node>,
+    },
+    #[serde(rename = "value.has_data_field")]
+    HasDataField {
+        key: Box<Node>,
+        value: Box<Node>,
+    },
+    #[serde(rename = "value.delete_data_field")]
+    DeleteDataField {
+        value: Box<Node>,
+        key: Box<Node>,
+    },
+    #[serde(rename = "value.undefined")]
+    Undefined,
+    #[serde(rename = "value.is_undefined")]
+    IsUndefined {
+        value: Box<Node>,
+    },
+
     #[serde(rename = "value.text_equal")]
     TextEqual {
         left: Box<Node>,
@@ -347,6 +373,18 @@ pub enum Node {
     InvokeObject {
         function: String,
         args: Vec<Node>,
+    },
+    InvokeArguments {
+        function: String,
+        arguments: Vec<CallPart>,
+        defaults: Vec<(usize, Node)>,
+    },
+    OptionalClosure {
+        callee: Box<Node>,
+        arguments: Vec<CallPart>,
+        fallback: Box<Node>,
+        #[serde(deserialize_with = "read_action_return")]
+        returns: Ty,
     },
     Invoke {
         function: String,
@@ -600,6 +638,20 @@ impl Port {
         }
     }
 }
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum DataPart {
+    Field { name: String, value: Node },
+    Spread { value: Node },
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum CallPart {
+    Value { value: Node },
+    Spread { value: Node },
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
@@ -999,6 +1051,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                     | Node::InvokeObject { .. }
                     | Node::InvokeVirtual { .. }
                     | Node::ExternalCall { .. }
+                    | Node::DeleteDataField { .. }
                     | Node::UpdateIntegerLocal { .. },
             }
             | Action::StartDetached { .. }
@@ -1051,9 +1104,9 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
     Ok(())
 }
 
-fn validate_settled_scope(mut steps: &[Action]) -> Result<()> {
-    while let Some((action, tail)) = steps.split_first() {
-        steps = tail;
+fn validate_settled_scope(steps: &[Action]) -> Result<()> {
+    let mut tasks = BTreeMap::new();
+    for action in steps {
         match action {
             Action::ReadInput { .. } | Action::Rethrow | Action::LocalIr { .. } => {}
             Action::CallSync { condition, .. }
@@ -1076,23 +1129,24 @@ fn validate_settled_scope(mut steps: &[Action]) -> Result<()> {
                 validate_settled_scope(handler)?;
             }
             Action::TaskInvoke { name, args, .. } if args.iter().all(expression_is_closed) => {
-                let Some((
-                    Action::TaskWait {
-                        task: Node::Var { name: awaited },
-                        ..
-                    },
-                    tail,
-                )) = steps.split_first()
-                else {
-                    return Err("entry contains an outstanding task".into());
-                };
-                if name != awaited {
-                    return Err("wait does not belong to the preceding invocation".into());
+                if tasks.insert(name, false).is_some() {
+                    return Err("task binding is not unique".into());
                 }
-                steps = tail;
+            }
+            Action::TaskWait {
+                task: Node::Var { name },
+                ..
+            } => {
+                let waited = tasks
+                    .get_mut(name)
+                    .ok_or("wait requires a locally started task")?;
+                *waited = true;
             }
             _ => return Err("unclosed operation in settled entry".into()),
         }
+    }
+    if tasks.values().any(|waited| !*waited) {
+        return Err("entry contains an outstanding task".into());
     }
     Ok(())
 }

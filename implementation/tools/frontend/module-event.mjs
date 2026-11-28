@@ -176,6 +176,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (inputs.get(n.text) === declaration && declaration) return variable(n.text);
       const slot = scope.get(n.text);
       if (!slot || declaration !== slot.declaration) fail('unbound local ' + n.text);
+      if (slot.task) fail('task binding must be consumed by await: ' + n.text);
       if (slot.recordFields) fail('local record reference cannot escape its synchronous scope: ' + n.text);
       if (slot.assignedByDirective) typedIRReads.add(n.getStart(sf));
       return variable(slot.transport ?? n.text);
@@ -348,25 +349,38 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           scope.set(name, {declaration: dec, recordFields});
           continue;
         }
-        if (ts.isAwaitExpression(init) && ts.isCallExpression(init.expression)) {
-          const call = init.expression, callee = call.expression;
-          if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression) ||
-              callee.questionDotToken || call.questionDotToken) fail('await requires a direct closed external call');
-          const external = callee.expression.text + '.' + callee.name.text;
-          const port = ports.get(external);
-          if (!port || port.effect !== 'async-barrier' || symbol(callee.expression) !== port.declaration ||
-              !checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) {
-            fail('awaited call has no bound @N external receiver: ' + external);
-          }
-          const args = call.arguments.map((arg) => lowerValue(arg, scope));
-          const task = local();
-          steps.push(
-            { op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task },
-            { op: 'task_wait', name, task: variable(task) },
-          );
+        const wait = ts.isAwaitExpression(init);
+        const argument = wait ? unwrapParens(init.expression) : init;
+        if (wait && ts.isIdentifier(argument)) {
+          const pending = scope.get(argument.text);
+          if (!pending?.task || pending.declaration !== symbol(argument)) fail('await requires a bound external task');
+          steps.push({op: 'task_wait', name, task: variable(pending.task)});
           scope.set(name, {declaration: dec});
-          for (const error of port.throws) outstanding.add(error);
+          for (const error of pending.throws) outstanding.add(error);
           continue;
+        }
+        if (!synchronous && ts.isCallExpression(argument)) {
+          const callee = argument.expression;
+          const external = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
+            && !callee.questionDotToken && !argument.questionDotToken
+            && callee.expression.text + '.' + callee.name.text;
+          const port = external && ports.get(external);
+          if (port?.effect === 'async-barrier' && symbol(callee.expression) === port.declaration &&
+              checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) {
+            const args = argument.arguments.map(arg => lowerValue(arg, scope));
+            const task = local();
+            steps.push({op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task});
+            if (wait) {
+              steps.push({op: 'task_wait', name, task: variable(task)});
+              scope.set(name, {declaration: dec});
+              for (const error of port.throws) outstanding.add(error);
+            } else {
+              if (writable || port.throws.length) fail('deferred external task needs an immutable nonthrowing binding');
+              scope.set(name, {declaration: dec, task, throws: port.throws});
+            }
+            continue;
+          }
+          if (wait) fail('awaited call has no bound @N external receiver');
         }
         steps.push({ op: 'let', name, value: lowerValue(init, scope) });
         scope.set(name, {declaration: dec});
@@ -375,7 +389,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (
         ts.isExpressionStatement(st) &&
         ts.isBinaryExpression(st.expression) &&
-        [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken].includes(st.expression.operatorToken.kind) &&
+        [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
+          ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind) &&
         staticMemberName(st.expression.left) !== undefined
       ) {
         const target = [];
@@ -384,9 +399,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           target.unshift(name);
           root = unwrapParens(root.expression);
         }
+        const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken]
+          .includes(st.expression.operatorToken.kind);
         const assignedValue = () => {
           const {left, right, operatorToken} = st.expression;
-          if (operatorToken.kind === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
+          if (logical || operatorToken.kind === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
           if (![left, right].every(value => checker.getTypeAtLocation(value).flags & ts.TypeFlags.NumberLike)) {
             fail('numeric compound assignment requires two checked numeric operands');
           }
@@ -397,7 +414,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
           if (slot?.recordFields && symbol(root) === slot.declaration) {
-            if (target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
+            if (logical || target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
             const value = assignedValue();
             const key = local();
             steps.push({op: 'let', name: key, value});
@@ -411,7 +428,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         target.unshift(root.text);
         const value = assignedValue();
-        steps.push({ op: 'write_state', target, value });
+        if (logical) {
+          const type = checker.getTypeAtLocation(st.expression.left);
+          const nullable = type.isUnion() && type.types.some(t => t.flags & ts.TypeFlags.Null);
+          if (!(type.types ?? [type]).every(t =>
+            t.flags & (ts.TypeFlags.Null | ts.TypeFlags.StringLike))) fail('logical state assignment needs text or nullable text');
+          const key = local(), acquired = variable(key);
+          const eq = value => ({op: 'value.text_equal', left: acquired, right: {op: 'const', type: 'text?', value}});
+          const condition = st.expression.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken
+            ? eq(null) : nullable ? {op: 'or', left: eq(null), right: eq('')} : eq('');
+          steps.push({op: 'let', name: key, value: {op: 'source.state_value', path: target}},
+            {op: 'guarded', condition, body: [{op: 'write_state', target, value}]});
+        } else steps.push({ op: 'write_state', target, value });
         continue;
       }
       if (synchronous && ts.isReturnStatement(st)) {

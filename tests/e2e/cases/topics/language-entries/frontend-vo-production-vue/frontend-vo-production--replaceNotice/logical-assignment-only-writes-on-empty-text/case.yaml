@@ -9,5 +9,5 @@ expected:
       source: src/Panel.ts#state
       fields: {notice: text}
   S:
-    - write: {target: state.notice, value: '"fallback"', when: 'state.notice == ""'}
+    - write: {target: state.notice, value: '"fallback"', when: '"" == state.notice'}
   R: void

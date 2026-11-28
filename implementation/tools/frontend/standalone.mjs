@@ -256,7 +256,8 @@ function compile(source, file, entry, physicalPath, linked) {
   const isListener = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
   const isStateEvent = isListener && fn.body.statements.some(st => ts.isExpressionStatement(st)
     && ts.isBinaryExpression(st.expression)
-    && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken].includes(st.expression.operatorToken.kind)
+    && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
+      ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind)
     && staticMemberName(st.expression.left) !== undefined);
   if (isStateEvent) {
     const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf});
@@ -285,12 +286,19 @@ function compile(source, file, entry, physicalPath, linked) {
   return lowerScalarBody(sf, fn, file, entry, formals.names, {typeChecker: checker, officialChecker: usesStandard ? checker : undefined});
 }
 
+function inertSourceClass(node) {
+  return ts.isClassDeclaration(node) && node.name && !node.heritageClauses?.length
+    && !node.modifiers?.length && node.members.every(member =>
+      ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
+      && !member.modifiers?.length && (!member.initializer || ts.isLiteralExpression(member.initializer)));
+}
+
 function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
   // Nonstandard imports, top-level initialization and other module state
   // require a separate certified linked graph or receiver assembly.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
       !ts.isTypeAliasDeclaration(node) && !ts.isInterfaceDeclaration(node) && !isOfficialNamespaceImport(node)
-      && !isLocalExportList(node))) {
+      && !isLocalExportList(node) && !inertSourceClass(node))) {
     fail('standalone scalar modules require closed function declarations');
   }
   if (fn.asteriskToken) fail('generator entry requires a closed completion contract: ' + entry);
@@ -356,8 +364,88 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     acquired.set(node, needed);
     return needed;
   }
+  function scalarAt(node) {
+    return scalarType(bindings?.getTypeAtLocation(node));
+  }
+  function scalarType(type) {
+    if (!type) return;
+    if (type.flags & ts.TypeFlags.NumberLike) return 'number';
+    if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
+    if (type.flags & ts.TypeFlags.StringLike) return 'text';
+    return parameter(resolvedParameter(type, bindings));
+  }
+  const wire = type => type === 'text' || type === 'text?' ? 'text?' : type === 'callable?' ? 'ref?' : type;
+  function helperResult(declaration) {
+    const type = scalarAt(declaration.type);
+    if (type) return type;
+    const checked = declaration.type && bindings?.getTypeAtLocation(declaration.type);
+    if (checked?.isUnion() && checked.types.some(t => t.flags & ts.TypeFlags.Null)
+        && checked.types.filter(t => !(t.flags & ts.TypeFlags.Null))
+          .every(t => bindings.getSignaturesOfType(t, ts.SignatureKind.Call).length === 1)) return 'callable?';
+  }
+  const acquisitionName = () => `<bound:${localSequence++}>`;
+  const variable = name => internal('var', {name});
+  const slot = op => internal('const', {type: 'text?', value: textWireValue(op)});
   let deferredAwait = false;
   const lowerCall = (node, lower) => {
+    if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) && node.type.getText() === 'const')
+      return lower(node.expression);
+    if (ts.isIdentifier(node) && node.text === 'undefined'
+        && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
+      return {op: 'undefined'};
+    if (ts.isObjectLiteralExpression(node)) {
+      return {op: 'make-record', parts: node.properties.map(prop => {
+        if (ts.isSpreadAssignment(prop)) return {kind: 'spread', value: lower(prop.expression)};
+        if (!ts.isPropertyAssignment(prop) ||
+            !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || prop.name.text === '__proto__')
+          fail('local record needs plain source fields');
+        return {kind: 'field', name: prop.name.text, value: lower(prop.initializer)};
+      })};
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InKeyword)
+      return {op: 'has-field', key: lower(node.left), record: lower(node.right)};
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.InstanceOfKeyword
+        && ts.isIdentifier(node.right)) {
+      const decl = bindings?.getSymbolAtLocation(node.right)?.valueDeclaration;
+      if (decl && inertSourceClass(decl)) return {op: 'nominal-test', name: node.right.text, value: lower(node.left)};
+    }
+    if (ts.isDeleteExpression(node)) {
+      const member = unwrap(node.expression);
+      const key = staticMemberName(member);
+      if (key !== undefined && ts.isIdentifier(member.expression))
+        return {op: 'delete-field', record: lower(member.expression), key};
+    }
+    if (ts.isPropertyAccessExpression(node) && !node.questionDotToken
+        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword && scalarAt(node)) {
+      return {op: 'typed-field', record: lower(node.expression), key: {op: 'literal', type: 'string', value: textWireValue(node.name.text)},
+        type: scalarAt(node), name: node.name.text};
+    }
+    if (ts.isElementAccessExpression(node) && !node.questionDotToken
+        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword && scalarAt(node))
+      return {op: 'typed-field', record: lower(node.expression), key: lower(node.argumentExpression), type: scalarAt(node)};
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
+      const optional = unwrap(node.left);
+      if (ts.isCallExpression(optional) && optional.questionDotToken && scalarAt(node)) {
+        const callee = bindings.getNonNullableType(bindings.getTypeAtLocation(optional.expression));
+        const [signature, ...others] = bindings.getSignaturesOfType(callee, ts.SignatureKind.Call);
+        if (!signature || others.length || !['number', 'bool', 'text'].includes(scalarType(bindings.getReturnTypeOfSignature(signature))))
+          fail('optional invocation fallback needs a non-null scalar result on its callable arm');
+        return {op: 'optional-call-fallback', callee: lower(optional.expression),
+          args: optional.arguments.map(a => ts.isSpreadElement(a)
+            ? {kind: 'spread', value: lower(a.expression)} : {kind: 'value', value: lower(a)}),
+          otherwise: lower(node.right), type: scalarAt(node)};
+      }
+      const member = unwrap(node.left);
+      if (ts.isPropertyAccessExpression(member) && member.questionDotToken && scalarAt(node)) {
+        const owner = bindings.getNonNullableType(bindings.getTypeAtLocation(member.expression));
+        const field = bindings.getPropertyOfType(owner, member.name.text);
+        if (!field || field.flags & ts.SymbolFlags.Optional
+          || !['number', 'bool', 'text'].includes(scalarType(bindings.getTypeOfSymbolAtLocation(field, member))))
+          fail('optional access fallback needs a defined non-null field on its present arm');
+        return {op: 'optional-field-fallback', record: lower(member.expression), key: member.name.text,
+          otherwise: lower(node.right), type: scalarAt(node)};
+      }
+    }
     const official = lowerOfficial?.(node, lower);
     if (official !== undefined) return official;
     const awaited = ts.isAwaitExpression(node);
@@ -400,25 +488,139 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       }
     }
     if (awaited) fail('await requires a defined completion contract');
+    const callee = unwrap(node.expression);
+    if (!node.questionDotToken && !node.typeArguments?.length && ts.isIdentifier(callee)) {
+      const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
+      const args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
+        : {kind: 'value', value: lower(a)});
+      if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
+          && ts.isArrowFunction(unwrap(declaration.initializer)))
+        return {op: 'closure-call', name: callee.text, args};
+      if (declaration && ts.isFunctionDeclaration(declaration) && declaration.body
+          && declaration.getSourceFile() === sf)
+        return {op: 'source-call', declaration, ast: sf, label: file, args};
+    }
     if (!linked) return;
-    const bound = !node.questionDotToken && !node.typeArguments?.length && linked.helper(unwrap(node.expression));
+    const bound = !node.questionDotToken && !node.typeArguments?.length && linked.helper(callee);
     if (!bound) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());
     return {op: 'linked-call', ...bound, args: node.arguments.map(lower)};
+
   };
   // Keep each admitted receiver initializer, including unused fields, in
   // source order. A read refers to its acquired slot, never a copied expression.
   const initializerValues = new Map(), startup = [];
+  let localSequence = 0;
   for (const initializer of receiverAssembly) {
     const value = emitOperand(lowerExpression(initializer, sf, lowerCall), new Map());
     if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
     if (requiresAcquisition(value.node)) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED',
       'object receiver initialization requires source-ordered acquisition');
-    const name = `<bound:${startup.length}>`;
+    const name = acquisitionName();
     startup.push({op: 'let', name, value: value.node});
     initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
   }
   function emitOperand(expr, lexical = names, entryScope = lexical === names) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
+    if (expr.op === 'undefined') return {type: 'undefined', node: internal('value.undefined')};
+    if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
+      parts: expr.parts.map(part => ({...part, value: lowerChild(part.value).node})),
+    })};
+    if (expr.op === 'typed-field') {
+      const record = lowerChild(expr.record);
+      const key = lowerChild(expr.key);
+      if (key.type !== 'text') fail('computed data member needs an acquired text key');
+      return {type: expr.type, node: expr.name === undefined
+        ? internal('value.field_at', {value: record.node, key: key.node})
+        : internal('value.field', {value: record.node, name: expr.name})};
+    }
+    if (expr.op === 'has-field' || expr.op === 'delete-field') {
+      const record = lowerChild(expr.record);
+      if (record.type !== 'data-record') fail('key observations require a private data record');
+      return {type: 'bool', node: internal(expr.op === 'has-field' ? 'value.has_data_field' : 'value.delete_data_field', {
+        value: record.node, key: expr.op === 'has-field' ? lowerChild(expr.key).node : slot(expr.key),
+      })};
+    }
+    if (expr.op === 'nominal-test') {
+      const record = lowerChild(expr.value);
+      if (record.type !== 'data-record') fail('nominal membership needs an acquired object reference');
+      return {type: 'bool', node: internal('nominal_type_test', {value: record.node, accepted: [expr.name]})};
+    }
+    if (expr.op === 'optional-field-fallback') {
+      const record = lowerChild(expr.record);
+      if (record.type !== 'data-record?') fail('optional field requires a checked nullable data record');
+      const fallback = lowerChild(expr.otherwise);
+      const name = acquisitionName(), acquired = variable(name);
+      // Preserve the receiver acquisition and both lazy arms.
+      return {type: expr.type, node: internal('action', {
+        returns: expr.type, steps: [{op: 'let', name, value: record.node}, {op: 'return', value:
+          internal('if', {cond: internal('reference_present', {value: acquired}),
+            then: internal('value.field', {value: acquired, name: expr.key}), else: fallback.node}),
+        }],
+      })};
+    }
+    const argumentsFor = args => args.map(arg => ({kind: arg.kind, value: lowerChild(arg.value).node}));
+    if (expr.op === 'optional-call-fallback') {
+      const callee = lowerChild(expr.callee);
+      if (callee.type !== 'callable?') fail('optional call needs an acquired nullable callable');
+      return {type: expr.type, node: internal('optional_closure', {
+        callee: callee.node, arguments: argumentsFor(expr.args), fallback: lowerChild(expr.otherwise).node, returns: wire(expr.type),
+      })};
+    }
+    if (expr.op === 'closure-call') {
+      const binding = lexical.get(expr.name);
+      if (!binding?.closureReturn || expr.args.length) fail('closed local arrow call requires its acquired zero-argument closure');
+      return {type: binding.closureReturn, node: internal('invoke_closure', {
+        callee: variable(binding.name), missing: 'TypeError', returns: wire(binding.closureReturn),
+      })};
+    }
+    if (expr.op === 'source-call') {
+      const {declaration, ast, label} = expr;
+      if (active.has(declaration) || --linkedCallBudget < 0) fail('local helper needs a closed finite call graph');
+      if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
+        fail('local helper needs a synchronous completion contract');
+      const args = argumentsFor(expr.args);
+      const returned = helperResult(declaration);
+      if (!returned) fail('unsupported local helper result');
+      let key = helpers.get(declaration);
+      const defaults = [], formals = [];
+      const scope = new Map();
+      for (let i = 0; i < declaration.parameters.length; i++) {
+        const param = declaration.parameters[i];
+        const type = scalarAt(param.type);
+        if (!type || !ts.isIdentifier(param.name) || param.questionToken || param.dotDotDotToken)
+          fail('local helper needs named scalar parameters');
+        const name = 'arg_' + i;
+        if (param.initializer) {
+          active.add(declaration);
+          let lowered;
+          try { lowered = emitOperand(lowerExpression(param.initializer, ast, lowerCall), scope); }
+          finally { active.delete(declaration); }
+          if (lowered.type !== type && !(isTextDomain(lowered.type) && isTextDomain(type)))
+            fail('default argument needs its checked parameter type');
+          defaults.push([i, lowered.node]);
+        }
+        formals.push({name, type: wire(type)});
+        scope.set(param.name.text, {name, type});
+      }
+      if (key === undefined) {
+        const [statement, ...rest] = declaration.body.statements;
+        if (rest.length || !statement || !ts.isReturnStatement(statement) || !statement.expression)
+          fail('local scalar helper needs one return expression');
+        key = 'helper_' + helpers.size;
+        helpers.set(declaration, key);
+        active.add(declaration);
+        try {
+          const body = returned === 'callable?' && unwrap(statement.expression).kind === ts.SyntaxKind.NullKeyword
+            ? internal('const', {type: 'ref?', value: null})
+            : emitOperand(lowerExpression(statement.expression, ast, lowerCall), scope).node;
+          const sourceFile = key + '.ts';
+          helperSources.set(sourceFile, ast.text);
+          helperBodies.set(key, {params: formals, returns: wire(returned),
+            origin: {path: sourceFile, excerpt: declaration.getText(ast)}, body});
+        } finally { active.delete(declaration); }
+      }
+      return {type: returned, node: internal('invoke_arguments', {function: key, arguments: args, defaults})};
+    }
     if (expr.op === 'unavailable-call') {
       const operands = expr.operands.map(lowerChild);
       return {type: expr.type, node: internal('source.unavailable_call', {
@@ -500,8 +702,24 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (operand.type !== 'bool') fail('logical negation in a standalone value requires a Boolean');
       return {type: 'bool', node: internal('not', {value: operand.node})};
     }
-    if (expr.op === 'binary' && (expr.operator === '&&' || expr.operator === '||')) {
+    if (expr.op === 'binary' && ['??', '||', '&&'].includes(expr.operator)) {
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      if (expr.operator !== '&&' && isTextDomain(left.type) && isTextDomain(right.type)) {
+        // Keep the left operand as one acquisition. The engine chooses
+        // whether to evaluate the fallback and returns the selected value.
+        const name = acquisitionName();
+        const acquired = internal('var', {name});
+        const eq = value => internal('value.text_equal', {left: acquired,
+          right: internal('const', {type: 'text?', value})});
+        const cond = expr.operator === '??' ? eq(null)
+          : left.type === 'text?' ? internal('if', {cond: eq(null), then: internal('const', {type: 'bool', value: true}), else: eq('')})
+          : eq('');
+        return {type: right.type, node: internal('action', {returns: 'text?', steps: [
+          {op: 'let', name, value: left.node},
+          {op: 'return', value: internal('if', {cond, then: right.node, else: acquired})},
+        ]})};
+      }
+      if (expr.operator === '??') fail('nullish fallback requires supported nullable operands');
       if (left.type !== 'bool' || right.type !== 'bool') fail('short circuit needs two declared Boolean values');
       const and = expr.operator === '&&';
       const literal = internal('const', {type: 'bool', value: !and});
@@ -579,6 +797,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         }
       }
       const yes = emitOperand(expr.whenTrue, yesScope, entryScope), no = emitOperand(expr.whenFalse, noScope, entryScope);
+      const isNull = operand => operand.op === 'literal' && operand.type === 'null';
+      if (test.type === 'bool' && (yes.type === 'data-record' && isNull(expr.whenFalse)
+          || no.type === 'data-record' && isNull(expr.whenTrue))) {
+        const absent = internal('const', {type: 'ref?', value: null});
+        return {type: 'data-record?', node: internal('if', {cond: test.node,
+          then: isNull(expr.whenTrue) ? absent : yes.node, else: isNull(expr.whenFalse) ? absent : no.node})};
+      }
       const joined = yes.type === no.type ? yes.type
         : [yes.type, no.type].every(isTextDomain) ? 'text?' : undefined;
       if (test.type !== 'bool' || !joined) fail('conditional requires a Boolean and two matching business value types');
@@ -594,7 +819,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       fail('returned expression disagrees with the declared scalar type');
     return value.node;
   };
-  let localSequence = startup.length;
+  const expressionFor = (source, scope) => emitOperand(lowerExpression(source, sf, lowerCall), scope, true);
   function statements(source, scope) {
     const steps = [];
     for (const statement of source) {
@@ -602,11 +827,55 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (!(statement.declarationList.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let)))
           fail('scalar blocks require lexical locals');
         for (const local of statement.declarationList.declarations) {
+          if (ts.isObjectBindingPattern(local.name) && local.initializer) {
+            const captured = expressionFor(local.initializer, scope);
+            const name = acquisitionName(), acquired = variable(name);
+            steps.push({op: 'let', name, value: captured.node});
+            for (const member of local.name.elements) {
+              if (member.dotDotDotToken || !ts.isIdentifier(member.name)
+                  || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
+                fail('record destructure requires explicit named fields');
+              const type = scalarAt(member.name);
+              if (!type) fail('destructured field needs a supported scalar type');
+              const field = (member.propertyName ?? member.name).text;
+              const localName = acquisitionName();
+              let value = internal('value.field', {value: acquired, name: field});
+              if (member.initializer) {
+                const read = acquisitionName(), fieldValue = variable(read);
+                steps.push({op: 'let', name: read, value});
+                value = internal('if', {cond: internal('value.is_undefined', {value: fieldValue}),
+                  then: expressionFor(member.initializer, scope).node, else: fieldValue});
+              }
+              steps.push({op: 'let', name: localName, value});
+              scope.set(member.name.text, {name: localName, type});
+            }
+            continue;
+          }
+          if (ts.isIdentifier(local.name) && local.initializer && ts.isArrowFunction(unwrap(local.initializer))) {
+            const arrow = unwrap(local.initializer), returned = scalarAt(arrow.body);
+            if (arrow.parameters.length || ts.isBlock(arrow.body) || !returned
+                || arrow.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
+              fail('local arrow requires a closed zero-argument scalar expression');
+            const value = expressionFor(arrow.body, scope);
+            const captures = new Map();
+            for (const binding of scope.values()) if (['number','bool','text','text?'].includes(binding.type)) captures.set(binding.name, binding.type);
+            for (const binding of initializerValues.values()) captures.set(binding.node.name, binding.type);
+            const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
+            const key = 'arrow_' + helperBodies.size;
+            const sourceFile = key + '.ts';
+            helperSources.set(sourceFile, sf.text);
+            helperBodies.set(key, {params, returns: wire(returned),
+              origin: {path: sourceFile, excerpt: arrow.getText(sf)}, body: value.node});
+            const name = acquisitionName();
+            steps.push({op: 'let', name, value: internal('allocate_closure', {function: key, captures: params.map(param => variable(param.name))})});
+            scope.set(local.name.text, {name, type: 'local-closure', closureReturn: returned});
+            continue;
+          }
           if (!ts.isIdentifier(local.name) || !local.initializer)
             fail('scalar local requires a named initializer');
           const value = emitOperand(lowerExpression(local.initializer, sf, lowerCall), scope, true);
           if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
-          const name = `<bound:${localSequence++}>`;
+          const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});
           scope.set(local.name.text, {name, type: value.type});
         }
@@ -620,6 +889,26 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
         const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope));
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
+      } else if (ts.isSwitchStatement(statement)) {
+        const selector = expressionFor(statement.expression, scope);
+        if (!['number', 'bool', 'text', 'text?'].includes(selector.type)) fail('switch selector needs a supported scalar type');
+        const name = acquisitionName(), acquired = variable(name);
+        steps.push({op: 'let', name, value: selector.node});
+        const cases = [...statement.caseBlock.clauses];
+        const arm = clause => {
+          if (!clause) return [];
+          if (!ts.isReturnStatement(clause.statements.at(-1))) fail('switch clause requires a returning body');
+          return statements(clause.statements, new Map(scope));
+        };
+        let chain = arm(cases.find(ts.isDefaultClause));
+        for (const clause of cases.filter(ts.isCaseClause).reverse()) {
+          const label = expressionFor(clause.expression, scope);
+          const text = isTextDomain(selector.type) && isTextDomain(label.type);
+          if (!text && selector.type !== label.type) fail('switch label disagrees with its selector type');
+          const condition = internal(text ? 'value.text_equal' : 'eq', {left: acquired, right: label.node});
+          chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
+        }
+        steps.push(...chain);
       } else if (ts.isBlock(statement)) {
         steps.push({op: 'scope', body: statements(statement.statements, new Map(scope))});
       } else {
