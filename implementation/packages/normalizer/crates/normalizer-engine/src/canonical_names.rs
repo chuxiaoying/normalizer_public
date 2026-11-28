@@ -8,6 +8,7 @@ pub(crate) struct CanonicalNames<'a> {
     pub(crate) external: Option<&'a BTreeMap<u64, math::ObservationIdentity>>,
     pub(crate) completion_classes: Option<&'a BTreeMap<u64, Vec<&'a str>>>,
     pub(crate) total_temporals: Option<&'a BTreeSet<u64>>,
+    pub(crate) acquired_lengths: Option<&'a std::collections::HashSet<math::Expr>>,
     pub(crate) temporals: Option<&'a BTreeMap<u64, usize>>,
 }
 
@@ -25,6 +26,11 @@ impl math::SortContext for CanonicalNames<'_> {
 
     fn total_failure_classes(&self, receipt: u64) -> Option<Vec<&str>> {
         self.completion_classes?.get(&receipt).cloned()
+    }
+
+    fn is_total_integer_relation_observation(&self, value: &math::Expr) -> bool {
+        self.acquired_lengths
+            .is_some_and(|values| values.contains(value))
     }
 
     fn temporal_is_total(&self, id: u64) -> bool {

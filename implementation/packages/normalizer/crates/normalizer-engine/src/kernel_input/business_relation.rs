@@ -34,6 +34,7 @@ pub(super) struct Relations {
     pub(super) tables: BTreeMap<String, BTreeMap<String, String>>,
     physically_read: BTreeSet<String>,
     pub(super) first_rows: BTreeMap<i64, OrderedRows>,
+    pub(super) acquired_lengths: std::collections::HashSet<Expr>,
 }
 
 /// Here the producer has proved a closed exact-integer sum with the
@@ -961,6 +962,17 @@ impl<'a> Engine<'a> {
                         query_row_matches(&rows.fields, Some(&layout.fields)),
                         "row projection does not match checked fields and types",
                     )?;
+                }
+                if checked_layout.is_some()
+                    && !rows.ordering.is_empty()
+                    && guard.as_bool() == Some(true)
+                    && self.closed_count_source(&rows.input)
+                {
+                    // This is the length of a materialized, acquired native
+                    // array, not a lazy or conditionally observed query.
+                    self.source_relations
+                        .acquired_lengths
+                        .insert(math::normalize(rows.length_expr()));
                 }
                 env.insert(query.binding.clone(), Value::Rows(Box::new(rows)));
                 return Ok(());

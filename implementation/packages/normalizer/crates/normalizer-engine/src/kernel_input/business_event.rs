@@ -505,6 +505,7 @@ pub(super) fn observations(
         completion_classes: Some(&completion_classes),
         external: Some(ctx.observation_identities()),
         total_temporals: None,
+        acquired_lengths: Some(&result.acquired_lengths),
         temporals: None,
     };
     for (_, _, guard) in &mut exceptions {
@@ -540,6 +541,7 @@ pub(super) fn observations(
             completion_classes: None,
             external: Some(identities),
             total_temporals: None,
+            acquired_lengths: Some(&result.acquired_lengths),
             temporals: None,
         };
         exceptions.sort_by_cached_key(|(name, payload, cond)| {
@@ -609,6 +611,7 @@ pub(super) fn observations(
             && temporal_names.is_empty()
             && !reads_total_integer_field
             && !returned.has_heap_ref()
+            && result.acquired_lengths.is_empty()
         {
             returned
         } else {
@@ -622,6 +625,7 @@ pub(super) fn observations(
                     completion_classes: Some(&completion_classes),
                     external: Some(observation_identities),
                     total_temporals: Some(&publication.total),
+                    acquired_lengths: Some(&result.acquired_lengths),
                     temporals: Some(temporal_names),
                 },
             )

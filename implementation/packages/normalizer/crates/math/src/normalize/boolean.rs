@@ -68,7 +68,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
             op: UnaryOpKind::Not,
             operand,
         } => negate_complete_boolean_case(operand, expr, ctx)
-            .or_else(|| simplify_not(operand))
+            .or_else(|| simplify_not(operand, ctx))
             .unwrap_or_else(|| expr.clone()),
         _ => expr.clone(),
     }
@@ -92,7 +92,11 @@ fn boolean_literal_equality(op: BinOpKind, left: &Expr, right: &Expr) -> Option<
 ///
 /// 合法性依赖布尔代数分配律；返回的新 OR 会被 fixpoint 调用 normalize 继续化简，
 /// 所以本函数只负责结构变换，不做具体 AND 化简。
-fn simplify_or_under_and_context(or_expr: &Expr, context: &[Expr]) -> Option<Expr> {
+fn simplify_or_under_and_context(
+    or_expr: &Expr,
+    context: &[Expr],
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
     if context.is_empty() {
         return None;
     }
@@ -106,7 +110,7 @@ fn simplify_or_under_and_context(or_expr: &Expr, context: &[Expr]) -> Option<Exp
         if expr_is_true_under_and_context(&disjunct, context) {
             return Some(builder::lit_bool(true));
         }
-        if expr_is_false_under_and_context(&disjunct, context) {
+        if expr_is_false_under_and_context(&disjunct, context, ctx) {
             changed = true;
             continue;
         }
@@ -148,10 +152,15 @@ fn expr_is_true_under_and_context(expr: &Expr, context: &[Expr]) -> bool {
             .any(|d| expr_is_true_under_and_context(d, context))
 }
 
-fn expr_is_false_under_and_context(expr: &Expr, context: &[Expr]) -> bool {
+fn expr_is_false_under_and_context(
+    expr: &Expr,
+    context: &[Expr],
+    ctx: &dyn crate::SortContext,
+) -> bool {
     if context.iter().any(|c| {
         !profile_pair_can_skip_proof_check(c, expr)
             && (is_complement(c, expr)
+                || is_acquired_numeric_complement(c, expr, ctx)
                 || different_throw_tags(c, expr)
                 || empty_input_implies_empty_selection(c, &builder::not(expr.clone())))
     }) {
@@ -175,14 +184,14 @@ fn expr_is_false_under_and_context(expr: &Expr, context: &[Expr]) -> bool {
     if conjuncts.len() > 1 {
         return conjuncts
             .iter()
-            .any(|c| expr_is_false_under_and_context(c, context));
+            .any(|c| expr_is_false_under_and_context(c, context, ctx));
     }
 
     let disjuncts = flatten_or(expr);
     disjuncts.len() > 1
         && disjuncts
             .iter()
-            .all(|d| expr_is_false_under_and_context(d, context))
+            .all(|d| expr_is_false_under_and_context(d, context, ctx))
 }
 
 // The caller has at least two surviving disjuncts.
@@ -302,9 +311,9 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         }
         // The context proof checks direct complements and exact Count/Exists
         // contradictions on this same pair before checking nested conditions.
-        if expr_is_false_under_and_context(item, &out)
+        if expr_is_false_under_and_context(item, &out, ctx)
             || out.iter().any(|existing| {
-                expr_is_false_under_and_context(existing, std::slice::from_ref(item))
+                expr_is_false_under_and_context(existing, std::slice::from_ref(item), ctx)
             })
         {
             return Some(builder::lit_bool(false));
@@ -534,7 +543,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
                 .filter(|(j, _)| *j != idx)
                 .map(|(_, e)| e.clone())
                 .collect();
-            if let Some(simplified) = simplify_or_under_and_context(item, &context) {
+            if let Some(simplified) = simplify_or_under_and_context(item, &context, ctx) {
                 context_changed = true;
                 if !matches!(simplified.kind(), ExprKind::Lit(Lit::Bool(true))) {
                     context_simplified.push(simplified);
@@ -666,10 +675,10 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
             continue;
         }
         // 互补检测：x || NOT(x) → true.
-        if out
-            .iter()
-            .any(|e| !profile_pair_can_skip_proof_check(e, item) && is_complement(e, item))
-        {
+        if out.iter().any(|e| {
+            !profile_pair_can_skip_proof_check(e, item)
+                && (is_complement(e, item) || is_acquired_numeric_complement(e, item, ctx))
+        }) {
             return Some(builder::lit_bool(true));
         }
         // Primitive predicate null-behavior absorption:
@@ -825,7 +834,7 @@ fn negate_complete_boolean_case(
         .then_some(candidate)
 }
 
-fn simplify_not(operand: &Expr) -> Option<Expr> {
+fn simplify_not(operand: &Expr, ctx: &dyn crate::sort_context::SortContext) -> Option<Expr> {
     // not(not(x)) => x
     if let ExprKind::UnaryOp {
         op: UnaryOpKind::Not,
@@ -839,6 +848,9 @@ fn simplify_not(operand: &Expr) -> Option<Expr> {
     }
     if let Some(inverse) = operand.comparison_complement_operator() {
         let (_, left, right) = operand.as_binop().expect("comparison contract");
+        return Some(builder::binop_public(inverse, left.clone(), right.clone()));
+    }
+    if let Some((inverse, left, right)) = inverse_acquired_comparison(operand, ctx) {
         return Some(builder::binop_public(inverse, left.clone(), right.clone()));
     }
     // A matching binary root always flattens to at least two terms.
@@ -1317,6 +1329,33 @@ fn absorb_two_ordered_comparisons(a: &Expr, b: &Expr) -> Option<Expr> {
         _ => return None,
     };
     Some(builder::binop_public(*op_a, left_a.clone(), rhs))
+}
+
+fn inverse_acquired_comparison<'a>(
+    expression: &'a Expr,
+    ctx: &dyn crate::SortContext,
+) -> Option<(BinOpKind, &'a Expr, &'a Expr)> {
+    let (op, left, right) = expression.as_binop()?;
+    let left_acquired = ctx.is_total_integer_relation_observation(left);
+    let right_acquired = ctx.is_total_integer_relation_observation(right);
+    if !(left_acquired || right_acquired)
+        || !(left_acquired || left.has_exact_numeric_order())
+        || !(right_acquired || right.has_exact_numeric_order())
+    {
+        return None;
+    }
+    Some((op.complemented_comparison()?, left, right))
+}
+
+fn is_acquired_numeric_complement(a: &Expr, b: &Expr, ctx: &dyn crate::SortContext) -> bool {
+    let Some((inverse, left, right)) = inverse_acquired_comparison(a, ctx) else {
+        return false;
+    };
+    let Some((op, b_left, b_right)) = b.as_binop() else {
+        return false;
+    };
+    (inverse == op && left == b_left && right == b_right)
+        || (inverse.swapped_comparison() == Some(op) && left == b_right && right == b_left)
 }
 
 fn is_complement(a: &Expr, b: &Expr) -> bool {

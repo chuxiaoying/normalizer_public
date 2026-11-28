@@ -39,6 +39,7 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                 && ctx.is_total_receipt_value(*binding_id)
         }
         ExprKind::HeapRef(id) => ctx.heap_binding_identity(*id).is_some(),
+        ExprKind::RelationAggregate { .. } => ctx.is_total_integer_relation_observation(expr),
         ExprKind::UnaryOp { operand, .. } => total_value_with_context(operand, ctx),
         ExprKind::BinOp { left, right, .. } => {
             total_value_with_context(left, ctx) && total_value_with_context(right, ctx)
@@ -62,8 +63,8 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         return expr.clone();
     };
     if !total_value_with_context(expr, ctx)
-        || !arms.iter().all(|(_, value)| is_boolean_expr(value))
-        || !is_boolean_expr(fallback)
+        || !arms.iter().all(|(_, value)| is_boolean_expr_in(value, ctx))
+        || !is_boolean_expr_in(fallback, ctx)
     {
         return expr.clone();
     }
@@ -104,8 +105,22 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
 }
 
 pub(crate) fn is_boolean_expr(expr: &Expr) -> bool {
+    is_boolean_expr_in(expr, &crate::DefaultSortContext)
+}
+
+fn is_boolean_expr_in(expr: &Expr, ctx: &dyn crate::SortContext) -> bool {
     if expr.contains_relation_aggregate() {
-        return false;
+        let mut acquired = true;
+        expr.walk_pruned(&mut |node| {
+            if matches!(node.kind(), ExprKind::RelationAggregate { .. }) {
+                acquired &= ctx.is_total_integer_relation_observation(node);
+                return false;
+            }
+            acquired
+        });
+        if !acquired {
+            return false;
+        }
     }
     match expr.kind() {
         ExprKind::Lit(Lit::Bool(_)) => true,
@@ -125,7 +140,8 @@ pub(crate) fn is_boolean_expr(expr: &Expr) -> bool {
         // CASE selecting one of them must remain a CASE so branch selection
         // does not become eager AND/OR evaluation on an unselected relation.
         ExprKind::CaseWhen { .. } => expr.as_total_case_when().is_some_and(|(arms, fallback)| {
-            arms.iter().all(|(_, value)| is_boolean_expr(value)) && is_boolean_expr(fallback)
+            arms.iter().all(|(_, value)| is_boolean_expr_in(value, ctx))
+                && is_boolean_expr_in(fallback, ctx)
         }),
         _ => false,
     }

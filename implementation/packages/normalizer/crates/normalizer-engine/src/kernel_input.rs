@@ -383,6 +383,7 @@ impl Loaded {
             source_record_return,
             entry_signature: signature,
             source_tables: e.source_relations.tables,
+            acquired_lengths: e.source_relations.acquired_lengths,
             realtime_effects: e.realtime_effects,
             terminal,
         })

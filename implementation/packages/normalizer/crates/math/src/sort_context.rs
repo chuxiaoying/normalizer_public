@@ -59,6 +59,12 @@ pub trait SortContext {
         false
     }
 
+    /// The runtime has already acquired this exact relation observation
+    /// on every path in this comparison context.
+    fn is_total_integer_relation_observation(&self, _value: &crate::Expr) -> bool {
+        false
+    }
+
     /// Published ordinals, which do not by themselves prove availability.
     fn temporal_aliases(&self) -> Option<&std::collections::BTreeMap<u64, usize>> {
         None
