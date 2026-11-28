@@ -508,7 +508,11 @@ impl Engine<'_> {
         bounds: &str,
     ) -> Result<Value> {
         if let Value::Rows(rows) = array {
-            return self.index_ordered_table_array(*rows, exact_java_int(index)?, path);
+            need(
+                index.ty() == Ty::Integer,
+                "ordered row index must be an exact integer",
+            )?;
+            return self.index_ordered_table_array(*rows, index.scalar()?, path);
         }
         if let Value::EagerIntProjection { source, field } = array {
             let index = index_value(index)?;

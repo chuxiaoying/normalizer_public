@@ -26,7 +26,7 @@ pub(super) struct OrderedRows {
     fields: BTreeMap<String, Value>,
     first_key: Expr,
     remaining_keys: Vec<Expr>,
-    index: Option<i32>,
+    index: Option<Expr>,
 }
 
 #[derive(Default)]
@@ -1162,7 +1162,7 @@ impl<'a> Engine<'a> {
     pub(super) fn index_ordered_table_array(
         &mut self,
         rows: Rows,
-        index: i32,
+        index: Expr,
         path: Expr,
     ) -> Result<Value> {
         let mut keys = rows.ordering.iter().cloned();
@@ -1175,14 +1175,35 @@ impl<'a> Engine<'a> {
             name == alias && self.source_relations.tables.contains_key(name),
             "indexed table array requires an acquired physical table",
         )?;
-        let outside = if index < 0 {
-            b::lit_bool(true)
-        } else if index == 0 {
-            b::not(r::relation_exists(rows.input.clone()))
-        } else {
-            let length = rows.length_expr();
-            b::le(length, b::lit_int(i64::from(index)))
+        let constant = index
+            .as_lit()
+            .and_then(math::Lit::as_integer)
+            .map(|value| value.cmp(&0.into()));
+        let outside = match constant {
+            Some(std::cmp::Ordering::Less) => b::lit_bool(true),
+            Some(std::cmp::Ordering::Equal) => b::not(r::relation_exists(rows.input.clone())),
+            _ => {
+                let upper = b::le(rows.length_expr(), index.clone());
+                if constant.is_some() {
+                    upper
+                } else {
+                    let negative = b::lt(index.clone(), b::lit_int(0));
+                    // Source guards can express these same bounds as a lazy
+                    // disjunction. Preserve the acquisition domain when using
+                    // that spelling as proof, without touching the original read.
+                    let lazy_outside = b::case_when(
+                        vec![(b::not(negative.clone()), upper.clone())],
+                        b::lit_bool(true),
+                    );
+                    if let Some(known) = self.condition_under_path(lazy_outside, &path).as_bool() {
+                        b::lit_bool(known)
+                    } else {
+                        b::or(negative, upper)
+                    }
+                }
+            }
         };
+        let outside = self.condition_under_path(outside, &path);
         self.throw_source_on_path(
             b::and(path, outside),
             "java.lang.ArrayIndexOutOfBoundsException",
@@ -1195,7 +1216,7 @@ impl<'a> Engine<'a> {
                 fields: rows.fields,
                 first_key,
                 remaining_keys: keys.collect(),
-                index: Some(index.max(0)),
+                index: Some(index),
             },
         );
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
@@ -1252,11 +1273,14 @@ impl<'a> Engine<'a> {
             row.first_key.clone(),
             row.remaining_keys.iter().cloned(),
         );
-        let selected = match row.index {
-            None | Some(0) => r::relation_first_value(ordered, select, b::lit_null()),
+        let selected = match row.index.as_ref() {
+            None => r::relation_first_value(ordered, select, b::lit_null()),
+            Some(index) if index.as_lit() == Some(&math::Lit::Int(0)) => {
+                r::relation_first_value(ordered, select, b::lit_null())
+            }
             Some(index) => r::relation_nth_value(
                 RelationExpr::project(select, "value", ordered),
-                b::lit_int(i64::from(index)),
+                index.clone(),
             ),
         };
         Ok(Some(Value::Term(ty, selected)))
