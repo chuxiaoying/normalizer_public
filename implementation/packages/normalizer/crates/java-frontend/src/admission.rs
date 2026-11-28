@@ -2229,6 +2229,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             expr(target, at, calls)?;
             expr(index, at, calls)?;
         }
+        e if source_local_update(e).is_some() => (),
         E::UnaryOp {
             op: U::Not | U::Neg,
             operand,
