@@ -41,6 +41,7 @@ impl Engine<'_> {
             self.action_path.clone(),
             self.realtime_completion.continuing_guard(),
         ));
+        let args = self.normalize_acquired_port_arguments(args, &guard);
         self.realtime_effects.record_port(
             guard,
             port,

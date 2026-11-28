@@ -12,7 +12,7 @@ impl Engine<'_> {
         // Source arguments are snapshots, acquired in their source order.
         // Canonicalize the values with the receipt contracts already in the
         // ledger, before registering this new occurrence.
-        let values = self.normalize_acquired_port_arguments(values);
+        let values = self.normalize_acquired_port_arguments(values, &guard);
         let bind = self.fresh_binding();
         let spec = &self.checked_ports[id].completion;
         let receipt = realtime_state::EffectReceipt::tagged(bind);
