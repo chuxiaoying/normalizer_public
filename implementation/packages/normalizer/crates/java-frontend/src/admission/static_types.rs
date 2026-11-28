@@ -1272,7 +1272,7 @@ impl Admission<'_> {
                 }
             }
             match statement {
-                S::VarDecl { java_type, name, initializer, is_final } => {
+                S::VarDecl { java_type, name, initializer, is_final, .. } => {
                     self.check_local_name(name, scope)?;
                     if let Some(value) = initializer {
                         if super::host_collection_allocation(java_type, value) {

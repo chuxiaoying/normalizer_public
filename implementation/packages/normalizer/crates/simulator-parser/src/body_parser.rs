@@ -704,6 +704,7 @@ impl<'a> Parser<'a> {
                 name,
                 initializer: Some(initializer),
                 is_final: true,
+                nullable: false,
             }))
         } else {
             None
@@ -956,12 +957,19 @@ impl<'a> Parser<'a> {
             let ty2 = parse_array_type_suffix(self, base_ty.clone())
                 .ok_or_else(|| self.err("expected ']' in array declarator"))?;
             self.skip_ws();
+            if nullable_count == 1 && matches!(ty2, JavaType::Primitive(_)) {
+                return Err(self.err_at(
+                    annotation_at,
+                    "[JAVA-LOCAL-ANNOTATION] nullable local requires a reference type",
+                ));
+            }
             let i2 = self.parse_optional_initializer(&ty2)?;
             extras.push(JavaStatement::VarDecl {
                 name: n2,
                 java_type: ty2,
                 initializer: i2,
                 is_final,
+                nullable: nullable_count == 1,
             });
             self.skip_ws();
         }
@@ -972,6 +980,7 @@ impl<'a> Parser<'a> {
             java_type: ty,
             initializer: init,
             is_final,
+            nullable: nullable_count == 1,
         };
         Ok(Some((main, extras)))
     }

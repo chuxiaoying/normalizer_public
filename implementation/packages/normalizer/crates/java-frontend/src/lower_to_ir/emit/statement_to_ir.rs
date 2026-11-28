@@ -379,10 +379,7 @@ impl Lowering<'_> {
                             ),
                             Domain::Integer,
                             Some(Domain::Array),
-                        ) => {
-                            self.uses_borrowed_array_query = true;
-                            None
-                        }
+                        ) => None,
                         (Operation::JoinCount { .. }, _, _) => {
                             return self
                                 .refuse("NORM-PROJECT", "join requires two typed table bindings")
@@ -427,15 +424,19 @@ impl Lowering<'_> {
                     java_type,
                     name,
                     initializer: Some(initializer),
+                    nullable,
                     ..
                 } => {
                     let shape = self.local_domain(java_type).map(|shape| {
                         if shape == Domain::Text
-                            && matches!(
-                                returns,
-                                Domain::Bool | Domain::Integer | Domain::NullableText
-                            )
-                            && Self::assigns_source_local(&statements[index + 1..], name)
+                            && (*nullable
+                                || (matches!(
+                                    returns,
+                                    Domain::Bool | Domain::Integer | Domain::NullableText
+                                ) && Self::assigns_source_local(
+                                    &statements[index + 1..],
+                                    name,
+                                )))
                         {
                             Domain::NullableText
                         } else {

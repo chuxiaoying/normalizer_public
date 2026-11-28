@@ -169,8 +169,6 @@ struct Lowering<'a> {
     wrapper_receiver: Option<String>,
     explicit_null_reference: bool,
     next_pattern: usize,
-    uses_borrowed_array_query: bool,
-    allocates_array: bool,
     stores_array: bool,
     stores_reference: bool,
     source: &'a str,
@@ -272,8 +270,6 @@ fn lower_graph<'a>(
         wrapper_receiver: None,
         explicit_null_reference: false,
         next_pattern: 0,
-        uses_borrowed_array_query: false,
-        allocates_array: false,
         stores_array: false,
         stores_reference: false,
         source,
@@ -399,9 +395,6 @@ fn lower_graph<'a>(
         return None;
     }
 
-    if lowering.uses_borrowed_array_query && lowering.allocates_array {
-        return None;
-    }
     if domain == Domain::WideValue
         && (!matches!(
             lowering.functions.get(&entry.target)?.body,

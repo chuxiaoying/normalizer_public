@@ -40,6 +40,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         }
     }
 
+    if *op == BinOpKind::Add {
+        if let Some(candidate) = reduce_text_concatenation(expr, left, right, ctx) {
+            return candidate;
+        }
+    }
+
     if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) || op.comparison().is_some() {
         return reduce_integer_case(expr, *op, left, right, ctx).unwrap_or_else(|| expr.clone());
     }
@@ -85,6 +91,53 @@ fn reduce_same_partition(
     let candidate = b::case_when(
         vec![(guard.clone(), run(left_yes, right_yes))],
         run(left_no, right_no),
+    );
+    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
+/// A constant suffix or prefix can be folded with each literal of a total,
+/// acquired text choice. Keep the original concatenation operand order.
+fn reduce_text_concatenation(
+    original: &Expr,
+    left: &Expr,
+    right: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<Expr> {
+    let (choice, fixed, choice_on_left) = if left.as_case_when().is_some() {
+        (left, right, true)
+    } else {
+        (right, left, false)
+    };
+    let (arms, fallback) = choice.as_total_case_when()?;
+    if choice.size() > 2048
+        || choice.depth() > 48
+        || !fixed.as_lit().is_some_and(crate::Lit::is_text)
+        || !fallback.as_lit().is_some_and(crate::Lit::is_text)
+        || !arms.iter().all(|(guard, value)| {
+            acquired_guard(guard) && value.as_lit().is_some_and(crate::Lit::is_text)
+        })
+    {
+        return None;
+    }
+    let nodes = choice.size().saturating_add(arms.len()).saturating_add(1);
+    if !super::consume_candidate_budget(nodes, nodes) {
+        return None;
+    }
+    let run = |value: &Expr| {
+        let (a, b) = if choice_on_left {
+            (value, fixed)
+        } else {
+            (fixed, value)
+        };
+        super::constant::fold(&b::add(a.clone(), b.clone()))
+    };
+    let candidate = b::case_when(
+        arms.iter()
+            .map(|(guard, value)| (guard.clone(), run(value)))
+            .collect(),
+        run(fallback),
     );
     crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
         .is_lt()

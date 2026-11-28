@@ -77,3 +77,5 @@ throws:
 先把 `values[0]` 读入局部，再返回它和 `threshold` 中较大的值。空数组连比较都不能执行，仍在第一次读取处抛出越界，不能返回 threshold。单元素分别为 2、3、4 且 threshold 为 3 时，正常结果依次为 3、3、4。两值相等时两臂都是同一个数，可统一为 `CASE WHEN threshold > FIRST(value FROM values) THEN threshold ELSE FIRST(value FROM values) END`，不因源码把哪一臂放前面而改变。只把首项表达成 FIRST，不增加 E 或 S。
 
 若已经取得同一数组的长度，`values.length == 0 || values.length < limit` 在 `limit` 为任意正整数时，只需要长度小于上界这一条判断；交换两个判断也一样。上界超过 Java 的长整数仍按精确业务数处理。若第二个判断读的是未证明与它相同的另一数组，就不能删掉第一个判断。
+
+**借用输入与其他局部数组互不替代。** 从借用的 `values` 取首项，空时可以用就地分配的 `{3, 8}` 的第 1 项作缺省，所得是 8。取首项后再把结果存进另一份局部数组并原位读回，仍观察原来取得的首项或缺省，不把本地数组误认为查询来源。若在取首项之前的另一条路径实际分配负长度数组，保留 `NegativeArraySizeException`，那条路径不执行查询也没有 R。

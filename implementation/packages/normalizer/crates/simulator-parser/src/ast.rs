@@ -344,6 +344,7 @@ pub enum JavaStatement {
         name: String,
         initializer: Option<JavaExpr>,
         is_final: bool,
+        nullable: bool,
     },
 
     /// 赋值：`x = expr;` / `obj.field = expr;` / `arr[i] = expr;`

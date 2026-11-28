@@ -72,7 +72,6 @@ impl Lowering<'_> {
                 let domain = self.local_domain(&JavaType::Array(Box::new(JavaType::Primitive(
                     kind.clone(),
                 ))))?;
-                self.allocates_array = true;
                 let values = elements
                     .iter()
                     .map(|element| {
@@ -91,7 +90,6 @@ impl Lowering<'_> {
                 let domain = self.local_domain(&JavaType::Array(Box::new(JavaType::Primitive(
                     kind.clone(),
                 ))))?;
-                self.allocates_array = true;
                 let (Integer, length) = self.expression(length, scope)? else {
                     return None;
                 };
