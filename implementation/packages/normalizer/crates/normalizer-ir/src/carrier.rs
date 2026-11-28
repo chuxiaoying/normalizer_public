@@ -714,12 +714,12 @@ pub enum Action {
         key: String,
         fallback: crate::local::MapText,
     },
+    #[serde(skip_deserializing)]
     LocalDecimal {
-        #[serde(rename = "source", deserialize_with = "read_decimal_action")]
         operation: Box<crate::local::decimal::Assignment>,
     },
+    #[serde(skip_deserializing)]
     LocalRange {
-        #[serde(rename = "source", deserialize_with = "read_range_action")]
         range: Box<crate::local::relation::IntegerRange>,
         fresh: bool,
     },
@@ -748,7 +748,6 @@ pub enum Action {
         port: Option<String>,
         target: String,
         site: String,
-        condition: Option<Node>,
     },
     Guarded {
         condition: Node,
@@ -937,40 +936,6 @@ where
     )
 }
 
-fn read_range_action<'de, D>(
-    decoder: D,
-) -> std::result::Result<Box<crate::local::relation::IntegerRange>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    use crate::local::LocalIr;
-    read_local_action(
-        decoder,
-        "expected a typed integer range @normalizer-ir query",
-        |local| match local {
-            LocalIr::IntegerRange(range) => Some(Box::new(range)),
-            _ => None,
-        },
-    )
-}
-
-fn read_decimal_action<'de, D>(
-    decoder: D,
-) -> std::result::Result<Box<crate::local::decimal::Assignment>, D::Error>
-where
-    D: serde::Deserializer<'de>,
-{
-    use crate::local::LocalIr;
-    read_local_action(
-        decoder,
-        "expected typed decimal @normalizer-ir instruction",
-        |local| match local {
-            LocalIr::Decimal(operation) => Some(Box::new(operation)),
-            _ => None,
-        },
-    )
-}
-
 pub fn expression_is_closed(node: &Node) -> bool {
     match node {
         Node::Const(_)
@@ -1035,8 +1000,6 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
         match action {
             Action::ReadInput { .. }
             | Action::LocalIr { .. }
-            | Action::LocalRange { .. }
-            | Action::LocalDecimal { .. }
             | Action::CallSync { .. }
             | Action::InvokeDiscard {
                 call: Node::Invoke { .. },
@@ -1109,8 +1072,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     for action in steps {
         match action {
             Action::ReadInput { .. } | Action::Rethrow | Action::LocalIr { .. } => {}
-            Action::CallSync { condition, .. }
-                if condition.as_ref().is_none_or(expression_is_closed) => {}
+            Action::CallSync { .. } => {}
             Action::WriteState {
                 value, condition, ..
             } if expression_is_closed(value)

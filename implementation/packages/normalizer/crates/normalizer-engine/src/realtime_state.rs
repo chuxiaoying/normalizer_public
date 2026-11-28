@@ -332,11 +332,6 @@ impl Completion {
             .then_some(TerminalAlternatives(alternatives))
     }
 
-    pub(crate) fn is_always_throwing(&self) -> bool {
-        self.terminal_alternatives()
-            .is_some_and(|alternatives| alternatives.is_always_throwing())
-    }
-
     pub(crate) fn alternatives(self) -> Vec<CompletionAlternative> {
         match self {
             Self::Continue => vec![CompletionAlternative {
@@ -952,27 +947,6 @@ impl SymbolicStore {
         });
     }
 
-    pub(crate) fn read_on_path(&self, reference: &Expr, field: &str, path: &Expr) -> Option<Expr> {
-        let (mut branches, fallback) = self.reaching_writes(field, path, |candidate| {
-            (candidate == reference).then(|| b::lit_bool(true))
-        });
-        let fallback = match fallback {
-            Some(value) => value,
-            None => {
-                // Only a complete set of writes can supply a value if the
-                // object has no initial field on this path.
-                let oldest = branches.last()?.1.clone();
-                let covered = coverage(branches.iter().map(|(guard, _)| guard));
-                if !b::path_implies(path, &covered) {
-                    return None;
-                }
-                branches.pop();
-                oldest
-            }
-        };
-        Some(Self::apply_writes(branches, fallback))
-    }
-
     // A declared initial value exists even when no write reaches the read.
     pub(crate) fn read_with_initial(
         &self,
@@ -1032,20 +1006,6 @@ impl SymbolicStore {
             .into_iter()
             .rev()
             .fold(initial, |old, (guard, value)| join_value(guard, value, old))
-    }
-
-    pub(crate) fn suffix_from(&self, start: usize) -> Self {
-        Self {
-            entries: self.entries.iter().skip(start).cloned().collect(),
-        }
-    }
-
-    pub(crate) fn append(&mut self, suffix: Self) {
-        self.entries.extend(suffix.entries);
-    }
-
-    pub(crate) fn len(&self) -> usize {
-        self.entries.len()
     }
 
     pub(crate) fn entries(&self) -> &[StoreEntry] {

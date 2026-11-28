@@ -160,7 +160,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       fail('local name shadows declared listener host');
     }
     sink.push({op: 'call_sync', port: contract?.port ?? null, target: contract?.port ? contract.endpoint : target,
-      site: 'sync_call_' + serial++, condition: null});
+      site: 'sync_call_' + serial++});
   }
   function lowerObserved(st, sink) {
     const expr = statementExpression(st);

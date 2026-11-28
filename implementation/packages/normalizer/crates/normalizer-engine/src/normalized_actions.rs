@@ -236,26 +236,8 @@ impl Engine<'_> {
         Ok(values)
     }
 
-    fn call_closed_sync(
-        &mut self,
-        port: Option<&str>,
-        target: &str,
-        site: &str,
-        condition: Option<&Node>,
-        env: &mut Env,
-    ) -> Result<()> {
-        let mut guard = self.action_path.clone();
-        if let Some(condition) = condition {
-            let condition = self.action_value(condition, env)?;
-            need(
-                condition.ty() == Ty::Bool,
-                "sync call requires a Boolean guard",
-            )?;
-            guard = math::normalize(b::and(guard, condition.scalar()?));
-        }
-        if guard.as_bool() == Some(false) {
-            return Ok(());
-        }
+    fn call_closed_sync(&mut self, port: Option<&str>, target: &str, site: &str) -> Result<()> {
+        let guard = self.action_path.clone();
         let entry = self.selected_entry.id;
         let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
         let contract = self
@@ -1258,13 +1240,8 @@ impl Engine<'_> {
                     }
                 }
                 Action::ReadInput { name, input } => self.read_host_input(env, name, input)?,
-                Action::CallSync {
-                    port,
-                    target,
-                    site,
-                    condition,
-                } => {
-                    self.call_closed_sync(port.as_deref(), target, site, condition.as_ref(), env)?;
+                Action::CallSync { port, target, site } => {
+                    self.call_closed_sync(port.as_deref(), target, site)?;
                 }
                 Action::Guarded { condition, body } => {
                     self.action_branch(condition, body, &[], env, returns, None)?;
