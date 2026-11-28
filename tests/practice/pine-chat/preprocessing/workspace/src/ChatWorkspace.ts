@@ -1,15 +1,23 @@
 // Preprocessed candidate for the workspace's original App.vue instance.
 // The browser-backed paths below deliberately preserve source constructs that
 // the current scenario adapter does not yet admit. See the handoff README.
+// Opaque identity of the original host response, not a copy of its body or status.
 interface FetchResponse {
+  readonly responseIdentity: unique symbol
   readonly ok: boolean
-  json(): Promise<unknown>
 }
 interface BrowserHttp {
+  // The browser performs GET /api/view with the form-encoded user query.
   /** @N rejects ExternalFailure */
-  get(url: string): Promise<FetchResponse>
+  getView(query: { readonly user: string }): Promise<FetchResponse>
+  // The browser performs POST /api/command with a UTF-8 form body.
+  // Form encoding is part of this transport contract, not server-side JSON.
   /** @N rejects ExternalFailure */
-  post(url: string, method: 'POST', body: URLSearchParams): Promise<FetchResponse>
+  postCommand(fields: Readonly<Record<string, string>>): Promise<FetchResponse>
+  // Await body consumption on this exact response; this does not issue another request.
+  // The host preserves the original rejection (including an observed Error.message).
+  /** @N rejects ExternalFailure */
+  readJson(response: FetchResponse): Promise<unknown>
 }
 /** @N external */
 declare const http: BrowserHttp
@@ -91,9 +99,33 @@ let disposed = false
 /** @N entryState */
 let timer: number | undefined
 
-// The template ref points at the original thread element, not a new element.
-// This browser binding is outside the currently runnable input set.
-declare const thread: { value: HTMLElement | undefined }
+interface PageVisibility {
+  // Synchronously observe document.visibilityState === 'visible' at this call site.
+  isVisible(): boolean
+}
+/** @N external */
+declare const pageVisibility: PageVisibility
+
+interface PollTimerHost {
+  // Register this very callback for repeated host dispatch; do not run it here.
+  setInterval(callback: () => void, milliseconds: number): number
+  clearInterval(timerId: number): void
+}
+/** @N external */
+declare const pollTimerHost: PollTimerHost
+
+// Opaque identity of the element bound to ref="thread" in this page instance.
+interface ThreadViewport {
+  readonly viewportIdentity: unique symbol
+}
+interface ThreadLayoutHost {
+  // Observe the actual ref in the post-render watcher, not at component creation.
+  currentThread(): ThreadViewport | undefined
+  scrollHeight(viewport: ThreadViewport): number
+  setScrollTop(viewport: ThreadViewport, top: number): void
+}
+/** @N external */
+declare const threadLayoutHost: ThreadLayoutHost
 const room = { get value() { return data.value.rooms.find(r => r.id === activeId.value) } }
 const self = { get value() { return data.value.people.find(p => p.id === account.value) } }
 const rooms = { get value() { return roomList(data.value.rooms, filter.value, query.value) } }
@@ -113,7 +145,7 @@ const actionLabels: Partial<Record<Action,string>> = {
   leave:'已退出群聊', promote:'已设为管理员', demote:'已撤销管理员',
 }
 async function reply<T>(response: FetchResponse): Promise<T> {
-  const raw: unknown = await response.json()
+  const raw: unknown = await http.readJson(response)
   if (!response.ok) {
     const message = typeof raw === 'object' && raw !== null && 'message' in raw ? raw.message : undefined
     throw new Error(typeof message === 'string' ? message : '请求未完成')
@@ -125,10 +157,10 @@ async function refresh(quiet = false) {
   const stamp = ++revision
   fetching = true
   try {
-    const next = await reply<Snapshot>(await http.get('/api/view?' + new URLSearchParams({user: account.value})))
+    const next = await reply<Snapshot>(await http.getView({user: account.value}))
     if (stamp !== revision || disposed) return
     data.value = next
-    if (room.value?.unread && page.value === 'chats' && document.visibilityState === 'visible') {
+    if (room.value?.unread && page.value === 'chats' && pageVisibility.isVisible()) {
       await command('read', {room: room.value.id}, true)
     } else if (activeId.value && !room.value) {
       activeId.value = ''
@@ -149,7 +181,7 @@ async function command(action: Action, args: Record<string,string> = {}, quiet =
   busy.value = true
   if (!quiet) { problem.value = ''; notice.value = '' }
   try {
-    const response = await http.post('/api/command', 'POST', new URLSearchParams({...args, user: account.value, action}))
+    const response = await http.postCommand({...args, user: account.value, action})
     const next = await reply<{room:string, view:Snapshot}>(response)
     if (revision !== stamp || disposed) return false
     data.value = next.view
@@ -242,18 +274,19 @@ declare const renderedFilter: 'all' | 'unread' | 'mentions'
 
 // Host ingress contracts. Template modifiers own the event preprocessing.
 export function onPollTick(): void {
-  if (document.visibilityState === 'visible') void refresh(true)
+  if (pageVisibility.isVisible()) void refresh(true)
 }
 export function onMount(): void {
   void refresh()
-  timer = window.setInterval(onPollTick, 1600)
+  timer = pollTimerHost.setInterval(onPollTick, 1600)
 }
 export function onUnmount(): void {
   disposed = true
-  if (timer !== undefined) window.clearInterval(timer)
+  if (timer !== undefined) pollTimerHost.clearInterval(timer)
 }
 export function onThreadLayoutChanged(): void {
-  if (thread.value) thread.value.scrollTop = thread.value.scrollHeight
+  const viewport = threadLayoutHost.currentThread()
+  if (viewport) threadLayoutHost.setScrollTop(viewport, threadLayoutHost.scrollHeight(viewport))
 }
 export function onReconnectClick(): Promise<void> { return refresh() }
 export function onAccountValueChanged(value: string): void { account.value = value }

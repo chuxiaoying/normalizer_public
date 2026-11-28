@@ -158,50 +158,67 @@
 
 ```diff
 +interface FetchResponse {
++  readonly responseIdentity: unique symbol
 +  readonly ok: boolean
-+  json(): Promise<unknown>
 +}
 +interface BrowserHttp {
 +  /** @N rejects ExternalFailure */
-+  get(url: string): Promise<FetchResponse>
++  getView(query: { readonly user: string }): Promise<FetchResponse>
 +  /** @N rejects ExternalFailure */
-+  post(url: string, method: 'POST', body: URLSearchParams): Promise<FetchResponse>
++  postCommand(fields: Readonly<Record<string, string>>): Promise<FetchResponse>
++  /** @N rejects ExternalFailure */
++  readJson(response: FetchResponse): Promise<unknown>
 +}
 +/** @N external */
 +declare const http: BrowserHttp
 -    const next = await reply<Snapshot>(await fetch('/api/view?' + new URLSearchParams({user: account.value})))
-+    const next = await reply<Snapshot>(await http.get('/api/view?' + new URLSearchParams({user: account.value})))
++    const next = await reply<Snapshot>(await http.getView({user: account.value}))
 -    const response = await fetch('/api/command', {
 -      method:'POST',
 -      body:new URLSearchParams({...args, user: account.value, action})
 -    })
-+    const response = await http.post('/api/command', 'POST', new URLSearchParams({...args, user: account.value, action}))
++    const response = await http.postCommand({...args, user: account.value, action})
      const next = await reply<{room:string, view:Snapshot}>(response)
+@@ reply<T> @@
+-  const raw: unknown = await response.json()
++  const raw: unknown = await http.readJson(response)
 ```
 
-**为什么改：** 浏览器 Fetch 的实际实现不在分析工程里，GET、POST、表单编码与失败有原页面和 [Java HTTP 处理器](../backend/src/practice/chat/ChatServer.java)作为证据。网络拒绝不同于后端返回非 2xx；后者仍先读 JSON，再按 `ok` 和原错误字段处置。没有把 JSON 解析报错合并成网络失败，没有把 `response.json()` 记为第二次 HTTP 请求。原始 `unknown` 窄化、版本比较、卸载门控和 `finally` 清理都保留。正式 CLI 首先拒绝 `'POST'` 的字面量类型，不能据此说后续边界已能运行。
+**为什么改：** 浏览器 Fetch 的实际实现不在分析工程里，GET、POST、表单编码与失败有原页面和 [Java HTTP 处理器](../backend/src/practice/chat/ChatServer.java)作为证据。网络拒绝不同于后端返回非 2xx；后者仍先读 JSON，再按 `ok` 和原错误字段处置。没有把 JSON 解析报错合并成网络失败，没有把 `response.json()` 记为第二次 HTTP 请求。原始 `unknown` 窄化、版本比较、卸载门控和 `finally` 清理都保留。用原始的有序字段和实际 UTF-8 表单合同交付，不把浏览器对象本身传进去。原服务端的 Content-Type、编码后字节上限与字段优先级不变。响应体读操作显式接收原响应，不能仅凭相同的 HTTP 状态或 URL 找回它。宿主必须原样传递读取失败，包括原程序会读的错误文案。这个宽类型失败值和同一回执的关联尚未通过正式 CLI 验证；下文的差异表不将其列为已交付 PERS。
 
-### 7. 拆生命周期，不把循环裁成一次
+### 7. 保留浏览器观察时点、定时派发和滚动
 
 ```diff
 -onMounted(() => {
 +export function onPollTick(): void {
-+  if (document.visibilityState === 'visible') void refresh(true)
++  if (pageVisibility.isVisible()) void refresh(true)
 +}
 +export function onMount(): void {
    void refresh()
 -  timer = window.setInterval(() => { if (document.visibilityState === 'visible') void refresh(true) }, 1600)
 -})
 -onUnmounted(() => { disposed = true; if (timer !== undefined) window.clearInterval(timer) })
-+  timer = window.setInterval(onPollTick, 1600)
++  timer = pollTimerHost.setInterval(onPollTick, 1600)
 +}
 +export function onUnmount(): void {
 +  disposed = true
-+  if (timer !== undefined) window.clearInterval(timer)
++  if (timer !== undefined) pollTimerHost.clearInterval(timer)
 +}
 ```
 
-**为什么改：** Vue 原本注册的函数不是标准入口，要分别显式化挂载、定时器回调、卸载。定时器注册和取消没有被删除；后台不可见时仍不请求，不人为限定轮询总次数。原 Vue watcher 的 `flush:'post'` 仍是宿主条件：候选只交出滚动回调体 `onThreadLayoutChanged`，没有交出或验证整套 DOM 调度。
+可见性由浏览器在原读点提供：每次定时派发先读一次；刷新等待回执后，只在原有未读、有会话的条件下再读。不能把它提前变为 `refresh` 的参数，也不能拿注册时的状态替代下一次触发时的状态。定时器合同是注册这一个回调并返回句柄，不在注册处模拟执行；卸载先置 `disposed`，再取消原句柄。
+
+```diff
+-watch(() => [room.value?.id, room.value?.messages.length], () => {
+-  if (thread.value) thread.value.scrollTop = thread.value.scrollHeight
+-}, {flush:'post'})
++export function onThreadLayoutChanged(): void {
++  const viewport = threadLayoutHost.currentThread()
++  if (viewport) threadLayoutHost.setScrollTop(viewport, threadLayoutHost.scrollHeight(viewport))
++}
+```
+
+观察从原 watcher 接手时开始，触发仍由会话 ID 或消息数变化并完成渲染后的原宿主绑定确定。一次同步回调内，读、写指向同一模板 ref；没有元素时不读高度、不写滚动位置。PERS 还须验证回调注册和绑定身份，不能因为接口已能编译就假定场景适配器能表达这些行为。
 
 ### 8. 解开 computed 包装，禁用按钮仍用原守卫
 
@@ -221,4 +238,4 @@
 
 - 不提前把会话搜索、排序、未读合计、权限守卫转换成不同算法；保留 `model.ts` 的原方法体。候选将相关本地源码并入同一个输入文件是打包选择，不是设计规定，也不是把本地函数标成外部。
 - 不把模板行替成首行，不把时间格式改为 UTC，不把没挂载的属性替成空值。不把候选稿中未覆盖的列表、宿主调度和 DOM 规则标为完成。
-- 不修改原 Vue/Java 应用、正式回归或内核。通过与拒绝的复现命令见[交付索引](README.md)。
+- 不修改原 Vue/Java 应用、正式回归或内核。本轮实际通过的切片、仍拒绝的整页入口和复现命令见[验收结果](README.md#验收结果与未交付范围)。

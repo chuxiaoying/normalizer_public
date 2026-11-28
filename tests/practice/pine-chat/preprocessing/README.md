@@ -41,7 +41,7 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 | 同一个搜索框的占位文案，两页均挂载 | 消费 `searchPlaceholder()` | 无 P、无 S。读同一个 `page.value`，返回对应文案。不读取或清洗搜索文字。 |
 | 群设置按钮；处在会话页且选中的会话是群聊 | 生产 `onGroupSettingsClick()` / 消费 `groupExpanded()` | 前者无 P，读取并翻转 `panel.value`，R 为 `void`；后者无 P、无 S，读同一槽并返回模板实际绑定的布尔值（宿主序列化为 DOM 属性之前）。没有按钮时两者都不在调用域，不能用 `false` 代替没有观察。 |
 
-定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。源码保留原页签联合类型；当前场景适配器的状态装载只接受有限几种字段类型，不能把 `'chats' | 'contacts'` 当作普通 `string` 交付来迁就它。群设置生产端应对原有布尔值做取反；当前场景适配器生成的写操作未携带这项值，不能以常量写入替代。表中是从原件推导的预期，不是手填的 CLI 产物。
+定向查验用 `root=tests/practice/pine-chat/preprocessing/navigation` 和 `--entry 'src/Navigation.ts#<导出名>'` 或 `--entry 'src/GroupPanel.ts#<导出名>'`。源码保留原页签联合类型；生产仍拒绝该联合类型，消费仍拒绝这一比较表达式，不能把 `'chats' | 'contacts'` 当作普通 `string` 交付来迁就它。群设置的生产和消费均已通过正式 CLI 定向验证：生产写入 `NOT panel.value`，消费读回同一字段。
 
 ## 工作台生产预处理稿
 
@@ -55,7 +55,7 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 
 **按键宿主边界。** `ComposerKeyInput` 是原事件传给应用的三个字段，不引用 DOM 类型。`composerKeyDispatch` 只表达原事件的同步动作，绑定同一事件，不增加 P 或模拟一个新的 DOM 对象。记录的是尝试取消默认行为，不承诺宿主原本不可取消的动作也会被取消。`send` 仍是源码可见的本地函数，不标成 external，也不改成 await。
 
-**HTTP 边界。** `http.get`、`http.post` 分别定位真实的 `GET /api/view?user=…` 和 `POST /api/command`。POST 的 `URLSearchParams` 保持原字段共存和编码合同。网络拒绝有真实依据，声明为 `ExternalFailure`；HTTP 非 2xx 仍先收到响应，按原程序等待 `json()`、再检查 `ok` 和失败消息。响应体读取可独立失败，并属于同一个响应，不得当成第二个 HTTP 请求，也不能合并两个 await 以消除可能发生的交错。保留宽类型 `unknown` 检查和原捕获行为，不编造后端成功数据。
+**HTTP 边界。** `http.getView`、`http.postCommand` 分别定位真实的 `GET /api/view?user=…` 和 `POST /api/command`。交付给 HTTP 宿主的参数，是原调用当时的有序文本字段：`getView` 对 `user` 生成原查询串；`postCommand` 按原合并顺序编码表单，后写的 `user` 和 `action` 仍覆盖前面的同名字段。宿主按原 `URLSearchParams` 合同使用 UTF-8 表单编码（空格为 `+`，字面量 `+` 编为 `%2B`），POST 保留原 Content-Type 和按编码后字节计算的服务端限制。不能把表单改成 JSON。网络拒绝有真实依据，声明为 `ExternalFailure`；HTTP 非 2xx 仍先收到响应，按原程序等待 `json()`、再检查 `ok` 和失败消息。`http.readJson(response)` 在原来的第二个等待点读取同一次响应；它可独立失败，不得当成第二个 HTTP 请求，也不能合并两个 await 以消除可能发生的交错。保留宽类型 `unknown` 检查和原捕获行为，不编造后端成功数据。
 
 ## 工作台消费预处理稿
 
@@ -81,16 +81,19 @@ implementation/tools/normalizer scenario frontend-vo-consumption "$root" --entry
 
 不同工程的同名字段回指同一原件绑定，但 CLI 会输出各自源码定位，**不要把不同根产物中的 E 标识自动合并**。可串看的是同根同绑定，例如写、读 `draft.value` 的一对。
 
-## 当前实现缺口
+## 验收结果与未交付范围
 
-已拆出清楚的待处理项；不能把候选稿的宿主依赖算成工具缺口。未改内核或正式回归。
+基于统一 IR 主干 `647674ed` 定向检查 19 个场景入口：**10 个生成 PERS，9 个返回诊断且没有 PERS**。这是实战目录内的定向执行，不是全量回归。整页稿通过无 DOM 的 `tsc --strict --noEmit --target ES2022 --lib ES2022`，但还不是正式 CLI 可接受的整页分析工程。
 
-| 根目录 / 入口 | 首个拒绝及含义 |
-| --- | --- |
-| `analysis` / 生产 `onCloseNotice` | 内部值装载报 `missing field value`；原赋值是两次写空字符串。不能为测试通过改写成空参数或布尔清除。 |
-| `analysis` / 消费 `accountDisabled`、`noticeRole` | 前者拒绝二元投影；后者拒绝字符串 truthiness 的三元守卫。两者都保留原表达式。 |
-| `workspace` / 整页 | 已去掉键盘事件类型，但仍直接引用 `URLSearchParams`、`HTMLElement`、`document` 和 `window`。新 TS 准入不会装载这些 DOM 声明；HTTP 编码、滚动、可见性和定时器还要按真实语义交付。 |
-| `workspace` / 生产 `composerKey` | 单独隔离三个输入字段和取消默认动作的同步端口，可通过无 DOM 的严格 TS 编译；当前生产适配器拒绝同步端口。整条路径还依赖真实的本地 `send`，因此没有完整 PERS。不能为了绕开工具而删取消动作，或把发送改为黑盒。 |
-| `workspace` / 生产 `send` 与消费 `sendDisabled` | 两边要保留同一个发送守卫。原生 `.trim()` 还没完成等价交付：现有 `N.trim` 对仅含一个不换行空格（U+00A0）的草稿会改变是否允许发送。不能只按名字替换，也不能用 UTF-16 的 `.length` 代替裁剪后的码点数。 |
+| 输入根 | 已生成 PERS | 当前首个拒绝 |
+| --- | --- | --- |
+| `analysis` | 8/8：搜索值、草稿值的生产和消费；欢迎标题、关提示、账号禁用、提示角色。关提示的 S 先写 `problem.value` 再写 `notice.value`，两个值都是空字符串。 | 无。 |
+| `navigation` | 2/5：群面板切换和属性读回。 | 两个切页入口先拒绝 `'chats' \| 'contacts'` 联合类型；搜索占位文案先拒绝投影里的比较表达式。 |
+| `workspace` 生产 | 0/4：`composerKey`、`send`、`onMount`、`onThreadLayoutChanged`。 | 先在 HTTP 端口声明拒绝对象形参 `{ readonly user: string }`。这四个入口尚未走到其各自的执行体，不能把同步端口、回调或异常语义说成这次已复现的首因。 |
+| `workspace` 消费 | 0/2：`sendDisabled`、`noticeRole`。 | 适配器不能跳过模块的可执行初始化。独立切片里的 `noticeRole` 已通过，不能用它替代整页观察。 |
 
-运行拒绝复现时，把上面命令末尾的场景、根和导出名替换为表中入口；`workspace` 使用 `src/ChatWorkspace.ts#…`。本轮不运行或改动正式回归。
+要重放，把命令里的分析根和 `src/文件.ts#导出名` 替换为对应入口即可。可在命令首部加 `--diagnostic-format=json`；上述拒绝的错误码均为 `NORM-SCENARIO-INPUT`。
+
+**预处理本身还缺的表达。** 发送和禁用都保留原先的 trim 后码点计数，现有 `N.trim` 对仅含 U+00A0 的草稿不等价；不能偷换成 UTF-16 `.length`。会话排序、locale 比较、模板逐行投影和宿主时区的格式化没有交付为可执行分析入口。没有把本地集合判断伪装成外部调用，也没有把未挂载的属性补成空值。HTTP 源码显式分开请求与读取同一响应体；读取失败传递原错误内容和完成身份，仍待 PERS 验证。
+
+**宿主对照（不是 PERS）。** 以同一份表单字段分别运行原脚本和候选：成功、HTTP 非 2xx、JSON 读取失败、网络拒绝四条路径一致。含空格、字面量 `+`、中文的草稿发出的 UTF-8 表单一致，原后写的账号与动作仍覆盖同名字段；网络拒绝没有读响应体，JSON 失败没有继续读 HTTP 状态，两个失败分支保留原错误文案。
