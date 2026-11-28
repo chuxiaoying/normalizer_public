@@ -1,0 +1,42 @@
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_92367d4d6cb686 72-78
+  s_47ae65fe8e6220::t_71ff10aadecdfa 69-71,79
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/factor-signed-coefficients/case.yaml
+  s_47ae65fe8e6220::t_92367d4d6cb686 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/factor-signed-coefficients/src/Adjustment.java
+  s_47ae65fe8e6220::t_92367d4d6cb686 1-5
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_47ae65fe8e6220::t_404516623ea278 63-66
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_797bd4744b045f 1-254
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_47ae65fe8e6220::t_2f8f3f330f3113 25,618
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/cancel-distributed-adjustment/case.yaml
+  s_47ae65fe8e6220::t_ae661208658373 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/cancel-distributed-adjustment/src/Adjustment.java
+  s_47ae65fe8e6220::t_c46497ded9bd93 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/factor-shared-adjustment/case.yaml
+  s_47ae65fe8e6220::t_ac4dd9f19c0c44 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/factor-shared-adjustment/src/Adjustment.java
+  s_47ae65fe8e6220::t_986a4c30291f65 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/retain-distinct-adjustment/case.yaml
+  s_47ae65fe8e6220::t_26014febfe2331 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/retain-distinct-adjustment/src/Adjustment.java
+  s_47ae65fe8e6220::t_33d6687ae01a0b 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0a456a724ac276962a8ab704b9ef8b63e0ab7b36",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
