@@ -1,0 +1,5 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <artifactId>analysis</artifactId>
+  <parent><groupId>example</groupId><artifactId>middle</artifactId><version>1</version><relativePath>parent/pom.xml</relativePath></parent>
+</project>
