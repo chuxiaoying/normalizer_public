@@ -1,5 +1,5 @@
 //! Resolve public source entry identity before the execution key is selected.
-use super::Result;
+type Result<T> = std::result::Result<T, String>;
 use simulator_parser::{
     JavaClass, JavaExpr, JavaField, JavaLit, JavaProgram, JavaStatement, JavaType,
 };
@@ -7,12 +7,12 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
 #[derive(Debug)]
-pub(super) struct SourceEntry {
-    pub(super) locator: String,
-    pub(super) canonical_function: String,
-    pub(super) project_root: PathBuf,
-    pub(super) target: String,
-    pub(super) receiver: Option<SourceReceiver>,
+pub(crate) struct SourceEntry {
+    pub(crate) locator: String,
+    pub(crate) canonical_function: String,
+    pub(crate) project_root: PathBuf,
+    pub(crate) target: String,
+    pub(crate) receiver: Option<SourceReceiver>,
 }
 
 #[derive(Debug)]
@@ -508,7 +508,7 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
 }
 
 impl SourceEntry {
-    pub(super) fn resolve(program: &JavaProgram, root: &Path, locator: &str) -> Result<Self> {
+    pub(crate) fn resolve(program: &JavaProgram, root: &Path, locator: &str) -> Result<Self> {
         let diagnostic_location = locator
             .split_once('#')
             .map_or(locator, |(_, invocation)| invocation);

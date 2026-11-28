@@ -37,12 +37,8 @@ fn need(ok: bool, detail: &str) -> Result<()> {
 }
 type Result<T> = std::result::Result<T, String>;
 mod emit;
-mod entry_binding;
+use crate::admission::entry_binding;
 mod port_binding;
-pub(crate) use entry_binding::{
-    assembly_allocation as inert_data_allocation, inert_instance_method, inert_singleton,
-    SourceReceiver,
-};
 
 /// Closed source entrance: consume the exact AST validated by the source
 /// capability gate. No YAML roundtrip, native stand-in or general executor.

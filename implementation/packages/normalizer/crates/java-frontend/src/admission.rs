@@ -6,6 +6,7 @@ pub(crate) use normalizer_ir::exception_catalog::{
     RUNTIME_EXCEPTION,
 };
 pub(crate) mod affine_recursion;
+pub(crate) mod entry_binding;
 mod external_polling;
 pub(crate) mod fixed_for;
 pub(crate) mod generic_product;
@@ -625,7 +626,7 @@ pub(crate) fn closed_resource_binding<'a>(
 /// business numeric domain and the existing Object carrier remains opaque.
 pub(crate) fn source_layouts(
     program: &JavaProgram,
-    receiver: Option<&crate::lower_to_ir::SourceReceiver>,
+    receiver: Option<&entry_binding::SourceReceiver>,
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
@@ -660,7 +661,7 @@ pub(crate) fn source_layouts(
             }) {
                 continue;
             }
-            if crate::lower_to_ir::inert_singleton(program, class, field) {
+            if entry_binding::inert_singleton(program, class, field) {
                 continue;
             }
             if source_ports::marked(class, field) {
@@ -679,7 +680,7 @@ pub(crate) fn source_layouts(
                     // This only certifies assembly before the selected entry.
                     // Execution still reads the acquired E snapshot, not the
                     // values produced by this original constructor.
-                    crate::lower_to_ir::inert_data_allocation(program, field.java_type(), value)
+                    entry_binding::assembly_allocation(program, field.java_type(), value)
                 } else {
                     accepts_field_initializer(field.java_type(), value)
                 }
@@ -1221,7 +1222,7 @@ fn same_parameters(left: &JavaMethod, right: &JavaMethod) -> bool {
 pub(crate) fn validate_with_receiver(
     program: &JavaProgram,
     entry: &str,
-    receiver: Option<&crate::lower_to_ir::SourceReceiver>,
+    receiver: Option<&entry_binding::SourceReceiver>,
     locator: Option<&str>,
 ) -> Result<SourceEvidence, String> {
     validate_official_namespace(program)?;
@@ -1437,7 +1438,7 @@ pub(crate) fn validate_with_receiver(
                     let target = program
                         .find_class(&root)
                         .and_then(|root| {
-                            crate::lower_to_ir::inert_instance_method(
+                            entry_binding::inert_instance_method(
                                 program, owner, root, &field, &member, arity,
                             )
                         })
@@ -1540,7 +1541,7 @@ pub(crate) fn validate_with_receiver(
                     targets.push(key);
                     continue;
                 }
-                if let Some((_, _, key)) = crate::lower_to_ir::inert_instance_method(
+                if let Some((_, _, key)) = entry_binding::inert_instance_method(
                     program,
                     owner,
                     owner,

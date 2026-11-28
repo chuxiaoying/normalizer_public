@@ -172,7 +172,7 @@ struct Admission<'a> {
     id: &'a str,
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
-    assembly: Option<&'a crate::lower_to_ir::SourceReceiver>,
+    assembly: Option<&'a super::entry_binding::SourceReceiver>,
 }
 
 impl Admission<'_> {
@@ -289,7 +289,7 @@ impl Admission<'_> {
                 _ => None,
             };
             if let Some((root, field)) = root {
-                if let Some((_, method, _)) = crate::lower_to_ir::inert_instance_method(
+                if let Some((_, method, _)) = super::entry_binding::inert_instance_method(
                     self.program,
                     self.class,
                     root,
@@ -1500,7 +1500,7 @@ pub(super) fn validate(
     body: &[S],
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
-    assembly: Option<&crate::lower_to_ir::SourceReceiver>,
+    assembly: Option<&super::entry_binding::SourceReceiver>,
 ) -> Result<(), String> {
     let mut scope = method
         .params()

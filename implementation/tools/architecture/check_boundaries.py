@@ -86,8 +86,18 @@ def typescript_violations(tools):
                     target = (file.parent / source).resolve()
                     if not any(target.is_relative_to(p) for p in (frontend, scenarios, diagnostics)):
                         yield f"frontend cannot depend on CLI or engine transport: {file.name} -> {source}"
-                elif source in {"child_process", "node:child_process", "vm", "node:vm"}:
+                elif source.removeprefix("node:") in {"child_process", "vm", "worker_threads", "module"}:
                     yield f"frontend cannot execute source or launch the engine: {file.name} -> {source}"
+
+
+def rust_source_violations():
+    # Source admission should not even name the downstream emitter. This
+    # catches a reversal before shared helper calls become a new evaluator.
+    frontend = MANIFEST.parent / "crates/java-frontend/src"
+    for file in [frontend / "admission.rs", *sorted((frontend / "admission").rglob("*.rs"))]:
+        source = file.read_text(encoding="utf-8")
+        if re.search(r"\b(?:crate|super)\s*::\s*lower_to_ir\b", source):
+            yield f"static admission cannot depend on IR lowering: {file.relative_to(frontend)}"
 
 
 def self_test():
@@ -108,6 +118,7 @@ def main():
     ]))
     problems = list(cargo_violations(data["packages"]))
     problems.extend(typescript_violations(ROOT / "implementation/tools"))
+    problems.extend(rust_source_violations())
     for message in problems:
         print(message, file=sys.stderr)
     if problems:
