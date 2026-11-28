@@ -1813,13 +1813,11 @@ impl<'a> Engine<'a> {
                 let Value::Rows(rows) = rows else {
                     return Err(fail("row indexing requires a bound relation"));
                 };
-                let index = index
-                    .scalar()?
-                    .as_lit()
-                    .and_then(math::Lit::as_integer)
-                    .and_then(|integer| i32::try_from(integer).ok())
-                    .ok_or_else(|| fail("ordered row index needs a checked literal"))?;
-                self.index_ordered_table_array(*rows, index, path)
+                need(
+                    index.ty() == Ty::Integer,
+                    "ordered row index must be an exact integer",
+                )?;
+                self.index_ordered_table_array(*rows, index.scalar()?, path)
             }
             Node::OrderedRowPresent { row, present } => {
                 let Some((row, path)) = self.node_operand(row, env, path)? else {

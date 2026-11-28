@@ -385,3 +385,35 @@ fn protected_local_writes_remain_in_their_own_ir_regions() {
     );
     assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "x"));
 }
+
+#[test]
+fn ordered_row_subscript_keeps_the_actual_bound_symbol_in_ir() {
+    let lowered = lower(
+        "class Row { int id; }
+        class Entry {
+            static int run(int accountId, int offset) {
+                Row[] rows;
+                /* @normalizer-ir
+                   rows = from bill as b where b.account_id == accountId
+                          order by b.id yield { id: b.id }
+                */
+                return rows[offset].id;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("ordered rows must be acquired before indexing");
+    };
+    let [Action::CheckedRelation { query, .. }, Action::Return {
+        value: Node::OrderedRowField { row, field, .. },
+    }] = steps.as_slice()
+    else {
+        panic!("the frontend must not replace indexing with an executed query");
+    };
+    assert_eq!(query.binding, "rows");
+    assert_eq!(field, "id");
+    assert!(matches!(row.as_ref(), Node::OrderedRowIndex {rows, index}
+        if matches!(rows.as_ref(), Node::Var {name} if name == "rows")
+        && matches!(index.as_ref(), Node::Var {name} if name == "offset")
+    ));
+}
