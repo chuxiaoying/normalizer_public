@@ -112,3 +112,7 @@ R: |-
 | 联立方程、布尔选择和首命中叠加 | 在命中臂回代整数解，再算该臂的业务值。只有当它和另一臂确实同值时才消去判断，其他分支仍按自己的输入取值。 |
 
 **规模变体。** [十二元联立](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/system-12)从十二个独立整数等式做可逆行变换，唯一解必须全部找回。[十二次二项式](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/binomial-12)把乘积减去按二项式系数写出的同一多项式，结果应为零。
+
+**只改一个整数的对照。** 两个条件都能单独成立。把第二个条件代回第一个，[和为 1](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-indivisible)要求 `2*x == -1`，整个判断化为 false。[和为 2](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-divisible)时 `x = -1, y = 2, z = 0` 就能成立，`y`、`z` 仍可取其他满足该和的值。
+
+[自由变量的奇偶冲突](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/conflicting-free-parity)更进一步。第一行要求 `y + z` 为偶数，第二行要求同一个和为奇数。每一行都存在整数解，两行却没有共同整数解。

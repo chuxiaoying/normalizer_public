@@ -408,9 +408,8 @@ fn remove_repeated_classes(equations: Vec<Equation>, conjuncts: &[Expr]) -> Opti
         .reduce(b::and)
 }
 
-pub(super) fn solve(conjuncts: &[Expr]) -> Option<Expr> {
-    // Keep online elimination bounded. Larger or underdetermined systems
-    // retain their exact predicates; the budget never changes their meaning.
+pub(super) fn solve(original: &Expr, conjuncts: &[Expr], ctx: &dyn SortContext) -> Option<Expr> {
+    // Elimination uses only direct, already acquired integer parameters.
     // The caller flattens a binary AND, providing at least two conjuncts.
     let mut equations = Vec::new();
     let mut variables = BTreeSet::new();
@@ -425,10 +424,16 @@ pub(super) fn solve(conjuncts: &[Expr]) -> Option<Expr> {
         variables.extend(equation.coefficients.keys().cloned());
         equations.push(equation);
     }
-    eliminate(&equations, variables).or_else(|| remove_repeated_classes(equations, conjuncts))
+    eliminate(&equations, variables, original, ctx)
+        .or_else(|| remove_repeated_classes(equations, conjuncts))
 }
 
-fn eliminate(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr> {
+fn eliminate(
+    equations: &[Equation],
+    variables: BTreeSet<String>,
+    original: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<Expr> {
     let n = variables.len();
     if equations.iter().all(|eq| eq.coefficients.len() < 2) {
         return None;
@@ -466,27 +471,8 @@ fn eliminate(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr
             if !super::consume_proof_budget(n + 1, n + 1) {
                 return None;
             }
-            let divisor = gcd(pivot[col].abs(), &row[col]);
-            let a = &pivot[col] / &divisor;
-            let b = &row[col] / divisor;
-            for c in col + 1..=n {
-                row[c] = &a * &row[c] - &b * &pivot[c];
-            }
-            row[col] = BigInt::zero();
-            let divisor = row[..n].iter().fold(BigInt::zero(), gcd);
-            if divisor.is_zero() {
-                if !row[n].is_zero() {
-                    return Some(b::lit_bool(false));
-                }
-            } else {
-                if !(&row[n] % &divisor).is_zero() {
-                    return Some(b::lit_bool(false));
-                }
-                if !divisor.is_one() {
-                    for cell in &mut row[col + 1..] {
-                        *cell /= &divisor;
-                    }
-                }
+            if !cancel_column(row, pivot, col) {
+                return Some(b::lit_bool(false));
             }
         }
         rank += 1;
@@ -501,7 +487,7 @@ fn eliminate(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr
         return Some(b::lit_bool(false));
     }
     if rank < n {
-        return None;
+        return solve_with_free_inputs(&mut rows[..rank], &variables, original, ctx);
     }
     let mut solution = vec![BigInt::zero(); n];
     for col in (0..n).rev() {
@@ -522,4 +508,121 @@ fn eliminate(equations: &[Equation], variables: BTreeSet<String>) -> Option<Expr
             )
         })
         .reduce(b::and)
+}
+
+fn solve_with_free_inputs(
+    active: &mut [Vec<BigInt>],
+    variables: &[String],
+    original: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<Expr> {
+    let n = variables.len();
+    // Clear pivot variables above their leading row as well. This can
+    // determine individual inputs without fixing the free coordinates.
+    for index in (1..active.len()).rev() {
+        let (above, tail) = active.split_at_mut(index);
+        let pivot = &tail[0];
+        let col = pivot[..n].iter().position(|x| !x.is_zero())?;
+        for row in above.iter_mut().filter(|r| !r[col].is_zero()) {
+            if !super::consume_proof_budget(n + 1, n + 1) {
+                return None;
+            }
+            if !cancel_column(row, pivot, col) {
+                return Some(b::lit_bool(false));
+            }
+        }
+    }
+    let candidate = active
+        .iter()
+        .map(|row| {
+            let coefficients = variables
+                .iter()
+                .zip(row)
+                .filter(|(_, k)| !k.is_zero())
+                .map(|(v, k)| (v.clone(), k.clone()))
+                .collect();
+            predicate(&primitive(Equation {
+                coefficients,
+                constant: -&row[n],
+            }))
+        })
+        .collect::<Option<Vec<_>>>()?
+        .into_iter()
+        .reduce(b::and)?;
+    if !admits_integer_point(active, n)? {
+        return Some(b::lit_bool(false));
+    }
+    crate::canonical_order::canonical_cost_compare(&candidate, original, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
+// Keep the pivot equation and replace the other row by an equivalent
+// integer constraint. Dividing by its content also detects impossible rows.
+fn cancel_column(row: &mut [BigInt], pivot: &[BigInt], col: usize) -> bool {
+    let divisor = gcd(pivot[col].abs(), &row[col]);
+    let a = &pivot[col] / &divisor;
+    let b = &row[col] / divisor;
+    for (value, other) in row.iter_mut().zip(pivot) {
+        *value = &a * &*value - &b * other;
+    }
+    let (rhs, coefficients) = row.split_last_mut().expect("augmented matrix row");
+    let divisor = coefficients.iter().fold(BigInt::zero(), gcd);
+    if divisor.is_zero() {
+        return rhs.is_zero();
+    }
+    if !(&*rhs % &divisor).is_zero() {
+        return false;
+    }
+    if !divisor.is_one() {
+        *rhs /= &divisor;
+        for k in coefficients {
+            *k /= &divisor;
+        }
+    }
+    true
+}
+
+// Free variables can be coupled by divisibility constraints in different
+// rows. Reparameterize their integer coordinates with reversible column
+// operations. Each row then fixes one coordinate and leaves the others free.
+fn admits_integer_point(rows: &mut [Vec<BigInt>], n: usize) -> Option<bool> {
+    if rows.iter().all(|row| row[n].is_zero()) {
+        return Some(true);
+    }
+    for col in 0..rows.len() {
+        let active = &mut rows[col..];
+        // The input consists of independent rows. Previous substitutions
+        // preserve their rank on the remaining coordinates.
+        let pivot = (col..n).find(|&i| !active[0][i].is_zero())?;
+        for row in active.iter_mut() {
+            row.swap(col, pivot);
+        }
+        for other in col + 1..n {
+            while !active[0][other].is_zero() {
+                if !super::consume_proof_budget(active.len(), n + 1) {
+                    return None;
+                }
+                let quotient = &active[0][other] / &active[0][col];
+                let swap = !(&active[0][other] % &active[0][col]).is_zero();
+                for row in active.iter_mut() {
+                    let reduced = &row[other] - &quotient * &row[col];
+                    row[other] = reduced;
+                    if swap {
+                        row.swap(col, other);
+                    }
+                }
+            }
+        }
+        let (pivot, tail) = active.split_first_mut()?;
+        if !(&pivot[n] % &pivot[col]).is_zero() {
+            return Some(false);
+        }
+        let fixed = &pivot[n] / &pivot[col];
+        for row in tail {
+            let contribution = &row[col] * &fixed;
+            row[n] -= contribution;
+        }
+    }
+    Some(true)
 }

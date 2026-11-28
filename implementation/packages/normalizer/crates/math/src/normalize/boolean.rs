@@ -292,7 +292,7 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
 
 fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -> Option<Expr> {
     let flat = flatten_and(expr);
-    if let Some(solved) = super::integer_equations::solve(&flat) {
+    if let Some(solved) = super::integer_equations::solve(expr, &flat, ctx) {
         return Some(solved);
     }
     let mut out: Vec<Expr> = Vec::with_capacity(flat.len());
