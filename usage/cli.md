@@ -60,6 +60,6 @@ TypeScript 用仓库固定的严格编译配置做静态校验，并检查 Norma
 | `NORM-ADAPTER-UNSUPPORTED` | 适配没能构建执行表示。合规输入请保留并报告，不能据此断言代码已经执行到了该处。 |
 | `NORM-BUDGET-CONFIG` | 把诊断指出的显式预算环境变量设为有效的非负整数，或取消设置；填错不会自动改用默认预算。 |
 | `NORM-ANALYSIS-INCOMPLETE` | 分析未完成。记录入口、规模和预算；不要截断输入。 |
-| 结果、进程或引擎故障 | 保存诊断与原入口报修；若提到内部载体，提交原 TypeScript 而不是临时 Java。 |
+| 结果、进程或引擎故障 | 保存诊断、原入口和最小分析工程，提交复现。 |
 
 自动化可把 `--diagnostic-format=json` 放在命令前。失败时读取 stderr 的一个 `normalizer.diagnostic/1` 对象，按 `code`、`kind`、`stage` 和可用的 `location` 决策，不匹配英文描述。用法错误退出 2，分析未成功退出 1。进程被外部终止时可能来不及返回诊断，仍不能接受 stdout。更多见[诊断架构](../implementation/docs/cli-diagnostics.md)。

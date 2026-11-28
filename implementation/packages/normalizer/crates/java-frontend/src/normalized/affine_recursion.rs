@@ -6,7 +6,8 @@ use simulator_parser::{JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement 
 pub(crate) struct AffineRecurrence {
     pub boundary: i128,
     pub base: i128,
-    pub slope: i128,
+    pub step: i128,
+    pub increment: i128,
 }
 
 pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
@@ -84,7 +85,6 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
     if i128::try_from(explicit.len()).ok()? + 1 != step {
         return None;
     }
-    let slope = increment / step;
     let mut covered = std::collections::BTreeSet::new();
     for statement in explicit {
         let S::If {
@@ -110,7 +110,8 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
         if point <= boundary
             || point >= boundary + step
             || !covered.insert(point)
-            || literal(value)? != base + (point - boundary) * slope
+            || (literal(value)? - base).checked_mul(step)?
+                != (point - boundary).checked_mul(increment)?
         {
             return None;
         }
@@ -118,6 +119,7 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
     Some(AffineRecurrence {
         boundary,
         base,
-        slope,
+        step,
+        increment,
     })
 }

@@ -330,7 +330,7 @@ impl Loaded {
             } else if context.is_open_reference(&p.name) && p.ty == Ty::UnknownInput {
                 Value::Term(
                     Ty::UnknownInput,
-                    b::param(&p.name, ScalarSymbolType::OpenJavaReference),
+                    b::param(&p.name, ScalarSymbolType::OpaqueReference),
                 )
             } else if nullable && p.ty == Ty::Text {
                 Value::Term(Ty::Text, b::param(&p.name, ScalarSymbolType::NullableText))

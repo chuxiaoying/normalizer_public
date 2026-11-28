@@ -61,14 +61,12 @@ export function compileTypedTuple(checker, sf, fn) {
   function simpleBool(expr, scope) {
     return lowerBool(expr, scope) ?? fail('unsupported tuple helper Boolean expression');
   }
-  function exactBool(expr) {
-    if (expr?.op === 'const' && expr.type === 'bool') return expr.value;
-    if (expr?.op === 'not') {
-      const operand = exactBool(expr.value);
-      if (operand !== undefined) return !operand;
-    }
-  }
-  const scope = new Map(helperParams.map((name, i) => [name, simpleBool(call.arguments[i], inputScope)]));
+  // Acquire arguments in source order in the engine, even when a helper
+  // formal is unused. The tuple plan refers only to those acquired slots.
+  const argumentsSetup = helperParams.map((name, i) => ({
+    op: 'let', name: `<bound:${i}>`, value: simpleBool(call.arguments[i], inputScope),
+  }));
+  const scope = new Map(helperParams.map((name, i) => [name, variable(argumentsSetup[i].name)]));
   function slot(expr) {
     expr = unwrap(expr);
     if (builtinUndefined(expr)) return {kind: 'undefined'};
@@ -97,22 +95,16 @@ export function compileTypedTuple(checker, sf, fn) {
     const [head, ...tail] = statements;
     // Falling off a selected block completes that block normally. Only
     // an exhausted outer function has no continuation.
-    if (!head) return after?.();
+    if (!head) return after?.() ?? {kind: 'no_result'};
+    const next = () => plan(tail, after);
+    if (ts.isBlock(head)) return plan([...head.statements], next);
     if (ts.isIfStatement(head)) {
-      const cond = head.elseStatement ? lowerBool(head.expression, scope) : simpleBool(head.expression, scope);
-      const known = exactBool(cond);
-      const next = () => plan(tail, after);
-      if (known !== undefined) {
-        // The closed TypeScript source was checked before picking a reachable arm.
-        const picked = known ? head.thenStatement : head.elseStatement;
-        if (!picked) return next();
-        return plan(ts.isBlock(picked) ? [...picked.statements] : [picked], next);
-      }
-      if (!head.elseStatement) {
-        return {kind: 'branch', cond, yes: tupleReturn(head.thenStatement), no: next()};
-      }
+      const cond = simpleBool(head.expression, scope);
+      const arm = statement => !statement ? next()
+        : plan(ts.isBlock(statement) ? [...statement.statements] : [statement], next);
+      return {kind: 'branch', cond, yes: arm(head.thenStatement), no: arm(head.elseStatement)};
     }
-    return tupleReturn(head);
+    return tupleReturn(head) ?? fail('expected a tuple-producing source statement');
   }
 
   const positions = new Map();
@@ -188,7 +180,10 @@ export function compileTypedTuple(checker, sf, fn) {
     }
   }
   const body = numeric(ret.expression);
-  return {params, excerpt: fn.getText(sf), result: n('value.observe_tuple', {
-    tuple: direct ? {kind: 'literal', items: call.elements.map(slot)} : plan([...helper.body.statements]), observations: [...observed.values()], body,
-  })};
+  const tuple = direct ? {kind: 'literal', items: call.elements.map(slot)} : plan([...helper.body.statements]);
+  if (!tuple) fail('tuple helper requires a tuple result');
+  const observation = n('value.observe_tuple', {tuple, observations: [...observed.values()], body});
+  return {params, excerpt: fn.getText(sf), result: argumentsSetup.length ? n('action', {
+    returns: 'number', steps: [...argumentsSetup, {op: 'return', value: observation}],
+  }) : observation};
 }

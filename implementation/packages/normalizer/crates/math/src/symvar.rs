@@ -12,7 +12,7 @@ pub enum ScalarSymbolType {
     Text,
     NullableText,
     UntrustedSourceValue,
-    OpenJavaReference,
+    OpaqueReference,
 }
 
 impl ScalarSymbolType {
@@ -24,7 +24,7 @@ impl ScalarSymbolType {
             Self::Text => "text",
             Self::NullableText => "text?",
             Self::UntrustedSourceValue => "ts_unknown",
-            Self::OpenJavaReference => "java_reference",
+            Self::OpaqueReference => "opaque_reference",
             Self::CalendarDate => "date",
         }
     }

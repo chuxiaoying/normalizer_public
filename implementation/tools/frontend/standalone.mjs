@@ -111,9 +111,6 @@ function declaredOrderedMap(node, checker) {
 const internal = (op, fields) => ({op, ...fields});
 const fail = failTypedModule;
 
-// In this bounded source prefix, the entry immediately evaluates a normal
-// invocation on an ordinary caller-supplied parameter. This is actual call
-// evidence, not an invented port or a synthetic scalar result for the kernel.
 function namedParameters(parameters) {
   const names = new Set();
   for (const param of parameters) {
@@ -129,34 +126,22 @@ function libraryDeclaration(declaration) {
   return file?.isDeclarationFile && isCompilerLibrary(file.fileName, dirname(file.fileName));
 }
 
-function leadingParameterCall(fn, params, checker) {
-  const first = fn.body.statements[0];
-  if (!first || !checker) return;
-  // A declaration, return, or expression statement first evaluates its
-  // initializer/operand. Once its definite call reaches an unknown body,
-  // later statements and the const/let spelling do not affect that diagnosis.
-  const top = ts.isVariableStatement(first) ? first.declarationList.declarations[0]?.initializer
-    : ts.isReturnStatement(first) || ts.isExpressionStatement(first) ? first.expression : undefined;
-  if (!top) return;
-  const expression = unwrap(top);
-  const awaited = ts.isAwaitExpression(expression);
-  const call = awaited ? unwrap(expression.expression) : expression;
-  if (!ts.isCallExpression(call) || call.arguments.length) return;
-  if (!awaited && ts.isReturnStatement(first) && fn.body.statements.length === 1
-      && libraryDeclaration(checker.getResolvedSignature(call)?.getDeclaration())) return;
-  const callee = unwrap(call.expression);
-  if (!ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.name)) return;
-  const receiver = unwrap(callee.expression);
-  if (!ts.isIdentifier(receiver) || !params.has(receiver.text)) return;
-  const formal = fn.parameters.find(parameter => ts.isIdentifier(parameter.name) && parameter.name.text === receiver.text);
-  if (!formal || checker.getSymbolAtLocation(receiver) !== checker.getSymbolAtLocation(formal.name)) return;
-  const nonnull = node => {
-    const type = checker.getTypeAtLocation(node);
-    return !(type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never))
-      && checker.getNonNullableType(type) === type;
-  };
-  if (callee.questionDotToken && !nonnull(receiver) || call.questionDotToken && !nonnull(callee)) return;
-  return {receiver: receiver.text, member: callee.name.text, awaited};
+// A strongly typed project interface may describe a caller-supplied callable
+// without supplying its implementation. Preserve its receiver as an opaque
+// input, not as an external port or a source body.
+function callableInput(parameter, checker) {
+  if (!checker) return false;
+  const type = checker.getTypeAtLocation(parameter.name);
+  if (!(type.flags & ts.TypeFlags.Object)) return false;
+  const members = checker.getPropertiesOfType(type);
+  let hasCall = false;
+  for (const member of members) {
+    const memberType = checker.getTypeOfSymbolAtLocation(member, parameter.name);
+    const signatures = checker.getSignaturesOfType(memberType, ts.SignatureKind.Call);
+    if (signatures.length) hasCall = true;
+    else if (!resolvedParameter(memberType, checker)) return false;
+  }
+  return hasCall;
 }
 
 function mapEntries(node, names, fail) {
@@ -310,19 +295,12 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
   }
   if (fn.asteriskToken) fail('generator entry requires a closed completion contract: ' + entry);
   const bindings = linked?.checker ?? typeChecker;
-  const call = leadingParameterCall(fn, formals, bindings);
-  if (call) {
-    const phase = call.awaited ? 'await' : 'call';
-    throw new DiagnosticFailure('NORM-OUT-OF-SOURCE',
-      'Panic: not-support; unsupported non-external call without source',
-      {location: file + '#' + entry + ':' + phase, target: call.receiver + '.' + call.member});
-  }
-  if (fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
-    fail('async entry requires a closed completion contract: ' + entry);
-  }
+  const asynchronous = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   const declaredReturn = fn.type;
-  const orderedMap = declaredOrderedMap(declaredReturn, bindings);
-  const returnDomain = orderedMap ? readonlyMap : declaredParameter(declaredReturn, bindings);
+  const returnType = declaredReturn && bindings?.getTypeAtLocation(declaredReturn);
+  const orderedMap = !asynchronous && declaredOrderedMap(declaredReturn, bindings);
+  const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
+    asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
   if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) fail('expected declared business scalar or non-null readonly Vector return type');
   if (orderedMap && sf.statements.some(declaration => declaration.name?.text === 'Map')) {
     fail('readonly Map requires an unshadowed built-in Map');
@@ -342,7 +320,14 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       if (typeof field !== 'string') bindRecord(field);
     }
   };
+  const unavailableReceivers = new Map();
   const params = fn.parameters.map((param, position) => {
+    if (formals.has(param.name.text) && callableInput(param, bindings)) {
+      const name = param.name.text;
+      unavailableReceivers.set(bindings.getSymbolAtLocation(param.name), name);
+      names.set(name, {name, type: 'opaque-callable'});
+      return {publicName: name, name, domain: 'unknown', position, openReference: true};
+    }
     const domain = declaredParameter(param.type, bindings);
     const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
     if ((!parameter(domain) || domain === 'unknown') && !record)
@@ -371,61 +356,71 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     acquired.set(node, needed);
     return needed;
   }
+  let deferredAwait = false;
   const lowerCall = (node, lower) => {
     const official = lowerOfficial?.(node, lower);
     if (official !== undefined) return official;
-    if (!ts.isCallExpression(node)) return;
-    if (bindings && !node.questionDotToken && !node.arguments.some(ts.isSpreadElement)) {
-      const callee = unwrap(node.expression);
+    const awaited = ts.isAwaitExpression(node);
+    const call = awaited ? unwrap(node.expression) : node;
+    if (!ts.isCallExpression(call)) return;
+    if (bindings && !call.arguments.some(ts.isSpreadElement)) {
+      const callee = unwrap(call.expression);
       const prop = ts.isPropertyAccessExpression(callee) ? callee.name
         : ts.isElementAccessExpression(callee) && ts.isStringLiteral(callee.argumentExpression)
           ? callee.argumentExpression : undefined;
-      const target = prop && callee.expression;
-      const signature = (target || ts.isIdentifier(callee)) && bindings.getResolvedSignature(node);
+      const receiver = prop && unwrap(callee.expression);
+      const owner = receiver && ts.isIdentifier(receiver) && bindings.getSymbolAtLocation(receiver);
+      const parameterReceiver = owner && unavailableReceivers.has(owner);
+      const signature = (receiver || ts.isIdentifier(callee)) && bindings.getResolvedSignature(call);
       const declaration = signature?.getDeclaration();
-      // Only a real compiler-library declaration without a body. Do not
-      // confuse a project method with an unavailable host operation.
-      if (libraryDeclaration(declaration)) {
-        const tsType = bindings.getTypeAtLocation(node);
-        const type = tsType.flags & ts.TypeFlags.StringLike ? 'text'
-          : tsType.flags & ts.TypeFlags.NumberLike ? 'number'
-          : tsType.flags & ts.TypeFlags.BooleanLike ? 'bool' : undefined;
-        // Evaluating a primitive receiver is part of evaluation order.
+      const nonnull = expression => {
+        const type = bindings.getTypeAtLocation(expression);
+        return !(type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Never))
+          && bindings.getNonNullableType(type) === type;
+      };
+      const directDispatch = (!callee.questionDotToken || nonnull(receiver))
+        && (!call.questionDotToken || nonnull(callee));
+      const opaqueMethod = parameterReceiver && declaration && !declaration.body;
+      if (directDispatch && (opaqueMethod || libraryDeclaration(declaration))) {
+        const resolved = resolvedParameter(bindings.getTypeAtLocation(node), bindings);
+        const type = parameter(resolved);
         // A compiler global namespace is a binding, not a receiver value.
-        const receiver = target && unwrap(target);
-        const owner = receiver && ts.isIdentifier(receiver) && bindings.getSymbolAtLocation(receiver);
         const global = owner?.declarations?.some(decl =>
           ts.isVariableDeclaration(decl) && ts.isSourceFile(decl.parent.parent.parent)
           && libraryDeclaration(decl));
-        if (type) {
+        if (type && ['number', 'bool', 'text', 'text?'].includes(type)) {
+          if (awaited) deferredAwait = true;
           const source = node.getSourceFile();
           const label = linked?.sourceLabel(source) ?? file;
           const at = source.getLineAndCharacterOfPosition(node.getStart(source));
-          return {op: 'unavailable-call', type, location: `${label}:${at.line + 1}:${at.character + 1}`,
-            target: callee.getText(source), operands: [...(!receiver || global ? [] : [lower(receiver)]), ...node.arguments.map(lower)]};
+          const atEntry = opaqueMethod ? label + '#' + entry + (awaited ? ':await' : ':call') : label;
+          return {op: 'unavailable-call', type, location: `${atEntry}:${at.line + 1}:${at.character + 1}`,
+            target: opaqueMethod ? receiver.text + '.' + prop.text : callee.getText(source), operands: [...(!receiver || global ? [] : [lower(receiver)]), ...call.arguments.map(lower)]};
         }
       }
     }
+    if (awaited) fail('await requires a defined completion contract');
     if (!linked) return;
     const bound = !node.questionDotToken && !node.typeArguments?.length && linked.helper(unwrap(node.expression));
     if (!bound) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());
     return {op: 'linked-call', ...bound, args: node.arguments.map(lower)};
   };
-  // Lower all module-startup expressions, including fields unused by the
-  // selected method. The linked scalar rules admit only closed, pure
-  // computations here, so reading their acquired value may reuse that IR.
-  const initializerValues = new Map();
+  // Keep each admitted receiver initializer, including unused fields, in
+  // source order. A read refers to its acquired slot, never a copied expression.
+  const initializerValues = new Map(), startup = [];
   for (const initializer of receiverAssembly) {
     const value = expression(lowerExpression(initializer, sf, lowerCall), new Map());
     if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
     if (requiresAcquisition(value.node)) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED',
       'object receiver initialization requires source-ordered acquisition');
-    initializerValues.set(initializer, value);
+    const name = `<bound:${startup.length}>`;
+    startup.push({op: 'let', name, value: value.node});
+    initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
   }
   function expression(expr, lexical = names, entryScope = lexical === names) {
-    const evaluate = child => expression(child, lexical, entryScope);
+    const lowerChild = child => expression(child, lexical, entryScope);
     if (expr.op === 'unavailable-call') {
-      const operands = expr.operands.map(evaluate);
+      const operands = expr.operands.map(lowerChild);
       return {type: expr.type, node: internal('source.unavailable_call', {
         location: expr.location, target: expr.target, returns: expr.type === 'text' ? 'text?' : expr.type,
         operands: operands.map(value => value.node),
@@ -443,7 +438,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       }
       const formals = namedParameters(declaration.parameters);
       if (formals.error || declaration.parameters.length !== expr.args.length) fail('linked helper has wrong arity: ' + label);
-      const actuals = expr.args.map(evaluate);
+      const actuals = expr.args.map(lowerChild);
       const scope = new Map();
       const formalBindings = declaration.parameters.map((param, index) => {
         const type = parameter(declaredParameter(param.type, bindings));
@@ -492,7 +487,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
         // argument. Don't lower observations through that pure path.
         return {type: 'number', node: internal('source.clock')};
       }
-      const args = expr.args.map(evaluate);
+      const args = expr.args.map(lowerChild);
       if (expr.name === 'trim' && args.length === 1 && ['text', 'text?'].includes(args[0].type))
         return {type: args[0].type, node: internal('value.text_trim', {value: args[0].node})};
       if (expr.name === 'defaultIfBlank' && args.length === 2 && ['text', 'text?'].includes(args[0].type)
@@ -501,12 +496,12 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
       fail('unsupported official @normalizer/stdlib text signature');
     }
     if (expr.op === 'boolean-not') {
-      const operand = evaluate(expr.operand);
+      const operand = lowerChild(expr.operand);
       if (operand.type !== 'bool') fail('logical negation in a standalone value requires a Boolean');
       return {type: 'bool', node: internal('not', {value: operand.node})};
     }
     if (expr.op === 'binary' && (expr.operator === '&&' || expr.operator === '||')) {
-      const left = evaluate(expr.left), right = evaluate(expr.right);
+      const left = lowerChild(expr.left), right = lowerChild(expr.right);
       if (left.type !== 'bool' || right.type !== 'bool') fail('short circuit needs two declared Boolean values');
       const and = expr.operator === '&&';
       const literal = internal('const', {type: 'bool', value: !and});
@@ -516,7 +511,7 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     }
     if (expr.op === 'binary' && Object.hasOwn(numericOperators, expr.operator)) {
       const [type, operator, negate] = numericOperators[expr.operator];
-      const left = evaluate(expr.left), right = evaluate(expr.right);
+      const left = lowerChild(expr.left), right = lowerChild(expr.right);
       // Native text concatenation uses the two acquired values in source
       // order. The exact-number path below never handles coercion.
       if (operator === 'add' && left.type === 'text' && right.type === 'text') {
@@ -562,12 +557,12 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');
-      const items = expr.items.map(evaluate);
+      const items = expr.items.map(lowerChild);
       if (items.some(item => item.type !== 'number')) fail('readonly Vector literal requires a closed list of numbers');
       return {type: 'number[]', node: internal('value.number_vector', {items: items.map(item => item.node)})};
     }
     if (expr.op === 'select') {
-      const test = evaluate(expr.condition);
+      const test = lowerChild(expr.condition);
       let yesScope = lexical, noScope = lexical;
       const condition = expr.condition;
       if (condition.op === 'binary' && ['===', '!=='].includes(condition.operator)) {
@@ -591,12 +586,57 @@ function compileScalar(sf, fn, file, entry, formals, {receiverFields, receiverAs
     }
     fail('unsupported standalone scalar operation ' + expr.op);
   }
-  const [last, ...remaining] = fn.body.statements;
-  if (remaining.length || !last || !ts.isReturnStatement(last) || !last.expression) fail('expected one closed return expression');
   const returns = orderedMap ? 'map<text,text>' : parameter(returnDomain);
-  const body = orderedMap
-    ? internal('value.ordered_text_map', {entries: mapEntries(last.expression, names, fail)})
-    : expression(lowerExpression(last.expression, sf, lowerCall)).node;
+  const returnValue = (node, scope) => {
+    if (orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
+    const value = expression(lowerExpression(node, sf, lowerCall), scope, true);
+    if (value.type !== returns && !(isTextDomain(value.type) && isTextDomain(returns)))
+      fail('returned expression disagrees with the declared scalar type');
+    return value.node;
+  };
+  let localSequence = startup.length;
+  function statements(source, scope) {
+    const steps = [];
+    for (const statement of source) {
+      if (ts.isVariableStatement(statement)) {
+        if (!(statement.declarationList.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let)))
+          fail('scalar blocks require lexical locals');
+        for (const local of statement.declarationList.declarations) {
+          if (!ts.isIdentifier(local.name) || !local.initializer)
+            fail('scalar local requires a named initializer');
+          const value = expression(lowerExpression(local.initializer, sf, lowerCall), scope, true);
+          if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
+          const name = `<bound:${localSequence++}>`;
+          steps.push({op: 'let', name, value: value.node});
+          scope.set(local.name.text, {name, type: value.type});
+        }
+      } else if (ts.isReturnStatement(statement) && statement.expression) {
+        steps.push({op: 'return', value: returnValue(statement.expression, scope)});
+      } else if (ts.isExpressionStatement(statement)) {
+        const value = expression(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        steps.push({op: 'discard', value: value.node});
+      } else if (ts.isIfStatement(statement)) {
+        const cond = expression(lowerExpression(statement.expression, sf, lowerCall), scope, true);
+        if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
+        const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope));
+        steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
+      } else if (ts.isBlock(statement)) {
+        steps.push({op: 'scope', body: statements(statement.statements, new Map(scope))});
+      } else {
+        fail('unsupported statement in scalar module: ' + ts.SyntaxKind[statement.kind]);
+      }
+    }
+    return steps;
+  }
+  const [first, ...remaining] = fn.body.statements;
+  const steps = first && !remaining.length && ts.isReturnStatement(first) && first.expression
+    ? undefined : statements(fn.body.statements, new Map(names));
+  const body = steps || startup.length
+    ? {op: 'action', returns: returns === 'text' ? 'text?' : returns,
+      steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names)}])]}
+    : returnValue(first.expression, names);
+  if (asynchronous && !deferredAwait)
+    fail('async entry requires a defined completion contract: ' + entry);
   if (linked) {
     // Bound the number of serialized operations across all function bodies.
     const outstanding = [body, ...helperBodies.values()];
@@ -627,6 +667,7 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
     ...(typed.exceptions && {exceptions: typed.exceptions}),
     entry_contexts: {[binding]: {
       function: file + '#' + entry, returns,
+      ...(params.some(param => param.openReference) && {open_references: params.filter(param => param.openReference).map(param => param.name)}),
       ...(typed.externalResults && {external_results: typed.externalResults}),
       ...(typed.environment && {environment: typed.environment}),
       ...(typed.filterStateToObserved && {filter_state_to_observed: true}),

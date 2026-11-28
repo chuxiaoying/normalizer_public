@@ -256,17 +256,18 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     {op: 'allocate_closure', function: callbackTarget, captures: captureArgs},
     ...Array.from(cells.values(), variable),
   ]}});
-  function numericTruth(node) {
+  function numericTruthOperand(node) {
     node = unwrapParens(node);
-    if (ts.isPrefixUnaryExpression(node)
+    while (ts.isPrefixUnaryExpression(node)
         && (node.operator === ts.SyntaxKind.PlusToken || node.operator === ts.SyntaxKind.MinusToken)) {
-      return numericTruth(node.operand); // the sign does not change whether the exact value is zero
+      node = unwrapParens(node.operand);
     }
-    if (!ts.isNumericLiteral(node)) fail('listener dispatch condition must be a closed Boolean');
+    if (!ts.isNumericLiteral(node)) fail('listener dispatch condition must have a declared Boolean or exact numeric literal');
     const spelling = node.getText().replaceAll('_', '');
-    if (/^0[xob]/i.test(spelling)) return /[1-9a-f]/i.test(spelling.slice(2));
-    // No Number conversion: exponent digits do not make a zero significand nonzero.
-    return /[1-9]/.test(spelling.split(/[eE]/, 1)[0]);
+    const radix = ({x: 16, o: 8, b: 2})[spelling.slice(0, 2).toLowerCase()[1]];
+    const prefixed = /^0[xob]/i.test(spelling);
+    const digits = prefixed ? spelling.slice(2) : spelling.split(/[eE]/, 1)[0].replace('.', '');
+    return {op: 'value.exact_numeric_truth', radix: prefixed ? radix : 10, digits};
   }
   function gate(node) {
     node = unwrapParens(node);
@@ -293,7 +294,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       const operand = gate(node.operand);
       return {op: 'not', value: operand};
     }
-    return value('bool', numericTruth(node));
+    return numericTruthOperand(node);
   }
   function dispatch(st, sink) {
     const raw = callExpression(st);

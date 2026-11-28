@@ -847,8 +847,8 @@ impl Engine<'_> {
         Ok(())
     }
 
-    /// The frontend certificate bounds work and certifies a scalar induction:
-    /// the condition and body still run normally. A failed test or break parks
+    /// An admitted scalar induction is only a candidate: its condition, body
+    /// and completion proof run here. A failed test or break parks
     /// a completed frame; only the continuing frame reaches the update.
     fn action_induction_loop(
         &mut self,
@@ -891,7 +891,12 @@ impl Engine<'_> {
                 break;
             }
             if n == max_iterations {
-                return Err(format!("[NORM-ANALYSIS-INCOMPLETE] finite induction certificate did not discharge at {}",self.selected_entry.id).into());
+                return Err(crate::preprocess::required(
+                    "NORM-LOOP",
+                    self.selected_entry.id,
+                    "a live induction path has no proved termination within the supported finite prefix",
+                    "保留原循环及效果，补齐可验证的有限边界或等价语义；不得截断。",
+                ).into());
             }
             self.action_path = live.clone();
             let mut iteration = frame.clone();

@@ -682,7 +682,8 @@ impl<'a> Lowering<'a> {
                 value: Box::new(Node::Var { name: name.clone() }),
                 boundary: proof.boundary,
                 base: proof.base,
-                slope: proof.slope,
+                step: proof.step,
+                increment: proof.increment,
             }
         } else {
             match method.body()? {
@@ -2236,7 +2237,7 @@ impl<'a> Lowering<'a> {
                     }
                     (
                         Action::ClosedInductionLoop {
-                            max_iterations: proof.iterations.len(),
+                            max_iterations: proof.candidate_limit,
                             setup,
                             condition,
                             update,

@@ -1,37 +1,107 @@
 //! Shape-preserving, nonescaping tuple construction and scoped projection.
 use super::*;
-use normalizer_ir::carrier::Plan;
+use normalizer_ir::carrier::{
+    expression_is_closed, Observation, Plan, ScalarField, Slot, TupleBinding,
+};
 
 impl Engine<'_> {
     pub(super) fn observe_tuple(
         &mut self,
+        observation: &Observation,
+        env: &Env,
+        path: Expr,
+    ) -> Result<Value> {
+        need(
+            expression_is_closed(&observation.body),
+            "tuple observation requires a pure scalar body",
+        )?;
+        self.tuple_plan(&observation.tuple, observation, env, path)
+    }
+
+    fn tuple_plan(
+        &mut self,
         plan: &Plan,
-        body: &Node,
+        observation: &Observation,
         env: &Env,
         path: Expr,
     ) -> Result<Value> {
         self.budget()?;
         match plan {
+            Plan::NoResult => Err(fail("reachable tuple helper completed without a tuple")),
             Plan::Branch { cond, yes, no } => {
+                need(
+                    expression_is_closed(cond),
+                    "tuple branch requires a pure condition",
+                )?;
                 let value = self.node(cond, &mut env.clone(), path.clone())?;
                 need(value.ty() == Ty::Bool, "tuple branch requires Boolean")?;
                 let condition = self.condition_under_path(value.scalar()?, &path);
                 if let Some(taken) = condition.as_bool() {
-                    return self.observe_tuple(if taken { yes } else { no }, body, env, path);
+                    return self.tuple_plan(if taken { yes } else { no }, observation, env, path);
                 }
-                let a =
-                    self.observe_tuple(yes, body, env, b::and(path.clone(), condition.clone()))?;
-                let z =
-                    self.observe_tuple(no, body, env, b::and(path, b::not(condition.clone())))?;
+                let a = self.tuple_plan(
+                    yes,
+                    observation,
+                    env,
+                    b::and(path.clone(), condition.clone()),
+                )?;
+                let z = self.tuple_plan(
+                    no,
+                    observation,
+                    env,
+                    b::and(path, b::not(condition.clone())),
+                )?;
                 self.choose(condition, a, z)
             }
-            Plan::Literal(fields) => {
+            Plan::Literal { items } => {
                 let mut scope = env.clone();
-                for (name, ty, value) in fields {
-                    Self::bind_local(&mut scope, name, Value::Term(ty.clone(), value.clone()))?;
+                for (name, ty, value) in observe_slots(items, &observation.observations)? {
+                    Self::bind_local(&mut scope, &name, Value::Term(ty, value))?;
                 }
-                self.node(body, &mut scope, path)
+                self.node(&observation.body, &mut scope, path)
             }
         }
     }
+}
+
+fn observe_slots(items: &[Slot], observations: &[TupleBinding]) -> Result<Vec<(String, Ty, Expr)>> {
+    observations
+        .iter()
+        .map(|binding| {
+            let field = match binding {
+                TupleBinding::IsUndefined { name, index } => {
+                    let flag = matches!(items.get(*index), None | Some(Slot::Undefined));
+                    (name, Ty::Bool, b::lit_bool(flag))
+                }
+                TupleBinding::SlotTruth { name, index } => {
+                    let flag = match items.get(*index) {
+                        None | Some(Slot::Undefined) => false,
+                        Some(Slot::Text { value }) => !value.is_empty(),
+                        Some(Slot::Record { .. }) => true,
+                    };
+                    (name, Ty::Bool, b::lit_bool(flag))
+                }
+                TupleBinding::OptionalFlag { name, index, field } => {
+                    let flag = match items.get(*index) {
+                        None | Some(Slot::Undefined) => false,
+                        Some(Slot::Record { fields }) => match fields.get(field) {
+                            None => false,
+                            Some(ScalarField::Flag(value)) => *value,
+                            Some(ScalarField::Text(_)) => {
+                                return Err("optional tuple property is not Boolean".into())
+                            }
+                        },
+                        _ => return Err("optional tuple receiver is not a record".to_owned()),
+                    };
+                    (name, Ty::Bool, b::lit_bool(flag))
+                }
+                TupleBinding::RestLength { name, from } => {
+                    let count = i64::try_from(items.get(*from..).unwrap_or_default().len())
+                        .map_err(|_| "tuple length range".to_owned())?;
+                    (name, Ty::Integer, b::lit_int(count))
+                }
+            };
+            Ok((field.0.clone(), field.1, field.2))
+        })
+        .collect()
 }

@@ -429,22 +429,34 @@ impl<'a> Engine<'a> {
                 operands,
             } => {
                 let unreachable = || Ok(Value::Term(returns.clone(), b::lit_null()));
-                if path.as_bool() == Some(false) {
+                let mut active = self.node_live_path(path);
+                if active.as_bool() == Some(false) {
                     return unreachable();
                 }
                 for operand in operands {
-                    self.node(operand, env, path.clone())?;
-                    if self.normal_path(path.clone()).as_bool() == Some(false) {
+                    let Some((_, continuing)) = self.node_operand(operand, env, active)? else {
                         return unreachable();
-                    }
+                    };
+                    active = continuing;
                 }
                 crate::preprocess::out_of_source(location, target)
             }
             Node::ReadClock => Ok(self.observe_clock(path)),
-            Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
-            Node::ObserveTuple(observation) => {
-                self.observe_tuple(&observation.tuple, &observation.body, env, path)
+            Node::ExactNumericTruth { radix, digits } => {
+                need(
+                    matches!(radix, 2 | 8 | 10 | 16)
+                        && !digits.is_empty()
+                        && digits.chars().all(|digit| digit.is_digit(*radix)),
+                    "exact numeric truth requires a checked significand",
+                )?;
+                Ok(Value::Term(
+                    Ty::Bool,
+                    b::lit_bool(digits.bytes().any(|digit| digit != b'0')),
+                ))
             }
+
+            Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
+            Node::ObserveTuple(observation) => self.observe_tuple(observation, env, path),
             Node::OrderedTextMap { entries } => {
                 let acquired = entries.iter().map(|entry| {
                     let value = match &entry.source {
@@ -879,7 +891,8 @@ impl<'a> Engine<'a> {
                 value,
                 boundary,
                 base,
-                slope,
+                step,
+                increment,
             } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
@@ -888,6 +901,11 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer",
                 )?;
+                need(
+                    *step > 0 && increment % step == 0,
+                    "invalid affine induction contract",
+                )?;
+                let slope = increment / step;
                 let input = value.scalar()?;
                 let boundary = b::lit_integer(*boundary);
                 let base = b::lit_integer(*base);
@@ -895,7 +913,7 @@ impl<'a> Engine<'a> {
                     base.clone(),
                     b::mul(
                         b::sub(input.clone(), boundary.clone()),
-                        b::lit_integer(*slope),
+                        b::lit_integer(slope),
                     ),
                 ));
                 let positive = self.condition_under_path(b::gt(input, boundary), &path);
@@ -1832,7 +1850,7 @@ impl<'a> Engine<'a> {
             (b::lit_bool(false), reference)
         } else if value.ty() == Ty::Text {
             (b::ne(reference.clone(), b::lit_null()), reference)
-        } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "java_reference")
+        } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "opaque_reference")
             || math::domains::source_type_guard::is_native_unknown_parameter(&reference)
         {
             use math::domains::source_type_guard::{certified_text, is_native_text};

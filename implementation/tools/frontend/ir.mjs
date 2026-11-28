@@ -151,11 +151,6 @@ function expr(node, sf, specialized) {
   }
   if (ts.isArrayLiteralExpression(node)) return { op: 'array', items: node.elements.map(lower) };
   if (ts.isConditionalExpression(node)) {
-    // Strict checking has already inspected the source. A literal guard
-    // cannot execute its other arm; don't require an execution lowering for it.
-    const condition = unwrapParens(node.condition);
-    if (condition.kind === ts.SyntaxKind.TrueKeyword) return lower(node.whenTrue);
-    if (condition.kind === ts.SyntaxKind.FalseKeyword) return lower(node.whenFalse);
     return { op: 'select', condition: lower(node.condition), whenTrue: lower(node.whenTrue), whenFalse: lower(node.whenFalse) };
   }
   return { op: 'opaque', text: node.getText(sf) };

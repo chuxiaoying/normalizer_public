@@ -74,6 +74,56 @@ test('a Java business throw succeeds, unlike a reachable call without source', t
   assert.match(unblocked.stdout, /^R: '7'$/m);
 });
 
+test('TypeScript unavailable calls keep both arms in IR and abort only when reached', t => {
+  const path = project(t, { 'Entry.ts': `export function reached(source: { read: () => number }, take: boolean): number {
+    return take ? source.read() : 7;
+  }
+  export function dead(text: string): string {
+    return false ? text.trim() : text;
+  }` });
+  const command = name => {
+    const profile = join(path, name + '.profile');
+    const result = run([json, 'module', path, '--entry', 'src/Entry.ts#' + name], {
+      NORMALIZER_PROFILE_LOG: profile, NORMALIZER_DEBUG_CATEGORIES: 'kernel_execution.stage,kernel_execution.node',
+    });
+    return {result, profile: readFileSync(profile, 'utf8')};
+  };
+  const reached = command('reached');
+  const diagnostic = failure(reached.result, 'NORM-OUT-OF-SOURCE', 'ABORT');
+  assert.equal(diagnostic.stage, 'execution');
+  assert.equal(diagnostic.target, 'source.read');
+  assert.match(reached.profile, /status=begin_entry_execute/);
+  assert.match(reached.profile, /node=UnavailableCall/);
+  assert.doesNotMatch(reached.profile, /status=completed_entry_execute/);
+  const dead = command('dead');
+  assert.equal(dead.result.status, 0, dead.result.stderr);
+  assert.match(dead.result.stdout, /^R: text$/m);
+  assert.match(dead.profile, /node=If [^\n]*UnavailableCall/);
+  assert.doesNotMatch(dead.profile, /node=UnavailableCall/);
+  assert.match(dead.profile, /status=completed_entry_execute/);
+});
+
+test('Java loop completion is decided by the engine, not by inspecting source branches', t => {
+  const path = project(t, { 'Entry.java': `class Entry {
+    static int run(int limit) {
+        int total = 0;
+        for (int i = 0; i < limit; i++) {
+            if (i < 0) break;
+            total = total + i;
+        }
+        return total;
+    }
+  }` });
+  const profile = join(path, 'loop.profile');
+  const diagnostic = failure(run([json, 'source', path, 'src/Entry.java#Entry.run'], {
+    NORMALIZER_PROFILE_LOG: profile, NORMALIZER_DEBUG_CATEGORIES: 'kernel_execution.stage',
+  }), 'NORM-LOOP', 'PREPROCESS_REQUIRED');
+  assert.equal(diagnostic.stage, 'execution');
+  const trace = readFileSync(profile, 'utf8');
+  assert.match(trace, /status=begin_entry_execute/);
+  assert.doesNotMatch(trace, /status=completed_entry_execute/);
+});
+
 test('a missing TypeScript file reports a typed location', t => {
   const path = project(t, {});
   const diagnostic = failure(run([json, 'module', path, '--entry', 'src/missing.ts#run']),

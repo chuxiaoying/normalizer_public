@@ -180,67 +180,35 @@ impl<'a> FixedFor<'a> {
     }
 }
 
-/// A finite sequence of native loop prefixes. The header admits only one
-/// monotone integer induction; each body control decision is evaluated on
-/// its concrete counter value, without treating break/continue as both
-/// fallthrough and exit. Unknown header bounds still require a proved break.
+/// A bounded scalar induction candidate. Validation checks the shape of both
+/// source arms; only the IR engine determines whether and when a break runs.
 pub(crate) struct BoundedControlFor<'a> {
     pub counter: &'a str,
-    pub bound: Option<&'a str>,
-    pub inclusive: bool,
-    pub iterations: Vec<(i128, Vec<&'a S>)>,
+    pub candidate_limit: usize,
 }
 
 const PREFIX_LIMIT: usize = 256;
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Transfer {
-    Fallthrough,
-    Next,
-    Exit,
-}
-
-fn inductive_guard(expr: &E, counter: &str, index: i128) -> Option<bool> {
+fn is_induction_guard(expr: &E, counter: &str) -> bool {
     use simulator_parser::JavaLit;
-    let value = |expr: &E| {
-        if is_counter(expr, counter) {
-            Some(index)
-        } else {
-            literal(expr)
-        }
-    };
+    let scalar = |expr| is_counter(expr, counter) || literal(expr).is_some();
     match expr {
-        E::Lit(JavaLit::Bool(b)) => Some(*b),
+        E::Lit(JavaLit::Bool(_)) => true,
         E::UnaryOp {
             op: U::Not,
             operand,
-        } => Some(!inductive_guard(operand, counter, index)?),
+        } => is_induction_guard(operand, counter),
         E::BinOp {
-            op: op @ (B::And | B::Or),
+            op: B::And | B::Or,
             left,
             right,
-        } => {
-            let left = inductive_guard(left, counter, index)?;
-            let right = inductive_guard(right, counter, index)?;
-            Some(if *op == B::And {
-                left && right
-            } else {
-                left || right
-            })
-        }
-        E::BinOp { op, left, right } => {
-            let (left, right) = (value(left)?, value(right)?);
-            Some(match op {
-                B::Eq => left == right,
-                B::Ne => left != right,
-                B::Lt => left < right,
-                B::Le => left <= right,
-                B::Gt => left > right,
-                B::Ge => left >= right,
-                _ => return None,
-            })
-        }
-        _ => None,
+        } => is_induction_guard(left, counter) && is_induction_guard(right, counter),
+        E::BinOp {
+            op: B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge,
+            left,
+            right,
+        } => scalar(left.as_ref()) && scalar(right.as_ref()),
+        _ => false,
     }
 }
 
@@ -257,9 +225,7 @@ fn closed_integer_value(expr: &E) -> bool {
         }
 }
 
-/// Check every source path, not only the paths visited during a prefix. No
-/// unknown expression can execute a call, create an abrupt operation, or
-/// mutate the bound regardless of which header domain is selected.
+/// Check the full source shape without evaluating a branch, transfer or write.
 fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option<bool> {
     let mut has_transfer = false;
     for statement in body {
@@ -271,7 +237,9 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
                 then_block,
                 else_block,
             } => {
-                inductive_guard(cond, counter, 0)?;
+                if !is_induction_guard(cond, counter) {
+                    return None;
+                }
                 closed_loop_control(then_block, counter, bound)?
                     | closed_loop_control(
                         else_block.as_deref().unwrap_or_default(),
@@ -290,43 +258,6 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
         };
     }
     Some(has_transfer)
-}
-
-fn loop_prefix<'a>(
-    body: &'a [S],
-    counter: &str,
-    index: i128,
-    statements: &mut Vec<&'a S>,
-) -> Transfer {
-    for statement in body {
-        let outcome = match statement {
-            S::LoopBreak => Transfer::Exit,
-            S::LoopContinue => Transfer::Next,
-            S::Block(body) => loop_prefix(body, counter, index, statements),
-            S::If {
-                cond,
-                then_block,
-                else_block,
-            } => {
-                let selected =
-                    if inductive_guard(cond, counter, index).expect("closed induction guard") {
-                        then_block
-                    } else {
-                        else_block.as_deref().unwrap_or_default()
-                    };
-                loop_prefix(selected, counter, index, statements)
-            }
-            S::Assign { .. } => {
-                statements.push(statement);
-                Transfer::Fallthrough
-            }
-            _ => unreachable!("closed native loop prefix"),
-        };
-        if outcome != Transfer::Fallthrough {
-            return outcome;
-        }
-    }
-    Transfer::Fallthrough
 }
 
 impl<'a> BoundedControlFor<'a> {
@@ -363,38 +294,40 @@ impl<'a> BoundedControlFor<'a> {
         if !closed_loop_control(body, counter, bound)? {
             return None;
         }
-        let mut iterations = Vec::new();
-        let mut work = 0usize;
-        for offset in 0..=PREFIX_LIMIT {
-            let index = start + offset as i128;
-            if literal_end.is_some_and(|end| index > end || (index == end && !inclusive)) {
-                return Some(Self {
-                    counter,
-                    bound,
-                    inclusive,
-                    iterations,
-                });
-            }
-            if offset == PREFIX_LIMIT || !fits(index) {
-                return None;
-            }
-            let mut statements = Vec::new();
-            let transfer = loop_prefix(body, counter, index, &mut statements);
-            work = work.checked_add(statements.len())?;
-            if work > 4096 {
-                return None;
-            }
-            iterations.push((index, statements));
-            if transfer == Transfer::Exit {
-                return Some(Self {
-                    counter,
-                    bound,
-                    inclusive,
-                    iterations,
-                });
-            }
+        fn mentions_break(body: &[S]) -> bool {
+            body.iter().any(|statement| match statement {
+                S::LoopBreak => true,
+                S::Block(body) => mentions_break(body),
+                S::If {
+                    then_block,
+                    else_block,
+                    ..
+                } => {
+                    mentions_break(then_block)
+                        || mentions_break(else_block.as_deref().unwrap_or_default())
+                }
+                _ => false,
+            })
         }
-        None
+        if literal_end.is_none() && !mentions_break(body) {
+            return None;
+        }
+        // A literal header can bound a candidate without examining its body.
+        // An input-dependent header still has to discharge every live path in
+        // the executor. The cap is not a successful truncated loop.
+        let literal_count = literal_end
+            .and_then(|end| usize::try_from((end - start + i128::from(inclusive)).max(0)).ok())
+            .unwrap_or(PREFIX_LIMIT);
+        let host_end = if host == "int" {
+            i128::from(i32::MAX)
+        } else {
+            i128::from(i64::MAX)
+        };
+        let host_limit = usize::try_from(host_end - start + 1).unwrap_or(PREFIX_LIMIT);
+        Some(Self {
+            counter,
+            candidate_limit: literal_count.min(host_limit).min(PREFIX_LIMIT),
+        })
     }
 }
 

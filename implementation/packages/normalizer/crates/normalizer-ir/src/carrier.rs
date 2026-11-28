@@ -209,6 +209,11 @@ pub enum Node {
     },
     #[serde(rename = "source.clock")]
     ReadClock,
+    #[serde(rename = "value.exact_numeric_truth")]
+    ExactNumericTruth {
+        radix: u32,
+        digits: String,
+    },
     #[serde(rename = "source.state_value")]
     ReadState {
         path: Vec<String>,
@@ -308,7 +313,8 @@ pub enum Node {
         value: Box<Node>,
         boundary: i128,
         base: i128,
-        slope: i128,
+        step: i128,
+        increment: i128,
     },
     RectangularCount {
         initial: Box<Node>,
@@ -912,7 +918,10 @@ where
 
 pub fn expression_is_closed(node: &Node) -> bool {
     match node {
-        Node::Const(_) | Node::Var { .. } | Node::ReadState { .. } => true,
+        Node::Const(_)
+        | Node::Var { .. }
+        | Node::ReadState { .. }
+        | Node::ExactNumericTruth { .. } => true,
         Node::Field { value, .. } | Node::Not { value } | Node::Neg { value } => {
             expression_is_closed(value)
         }
@@ -1087,20 +1096,21 @@ fn validate_settled_scope(mut steps: &[Action]) -> Result<()> {
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-enum WirePlan {
+pub enum Plan {
+    NoResult,
     Literal {
         items: Vec<Slot>,
     },
     Branch {
         cond: Box<Node>,
-        yes: Box<WirePlan>,
-        no: Box<WirePlan>,
+        yes: Box<Plan>,
+        no: Box<Plan>,
     },
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-enum Slot {
+pub enum Slot {
     Undefined,
     Text {
         value: String,
@@ -1112,14 +1122,14 @@ enum Slot {
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
-enum ScalarField {
+pub enum ScalarField {
     Flag(bool),
     Text(String),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
-enum Binding {
+pub enum TupleBinding {
     IsUndefined {
         name: String,
         index: usize,
@@ -1139,102 +1149,12 @@ enum Binding {
     },
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct WireObservation {
-    tuple: WirePlan,
-    observations: Vec<Binding>,
-    body: Box<Node>,
-}
-
 #[derive(Clone, Debug, Deserialize, PartialEq)]
-#[serde(try_from = "WireObservation")]
+#[serde(deny_unknown_fields)]
 pub struct Observation {
     pub tuple: Plan,
+    pub observations: Vec<TupleBinding>,
     pub body: Box<Node>,
-}
-
-#[derive(Clone, Debug, PartialEq)]
-pub enum Plan {
-    Literal(Vec<(String, Ty, Expr)>),
-    Branch {
-        cond: Box<Node>,
-        yes: Box<Plan>,
-        no: Box<Plan>,
-    },
-}
-
-fn admit_plan(plan: WirePlan, observations: &[Binding]) -> Result<Plan> {
-    Ok(match plan {
-        WirePlan::Branch { cond, yes, no } => {
-            if !expression_is_closed(&cond) {
-                return Err("tuple branch requires a pure condition".into());
-            }
-            Plan::Branch {
-                cond,
-                yes: Box::new(admit_plan(*yes, observations)?),
-                no: Box::new(admit_plan(*no, observations)?),
-            }
-        }
-        WirePlan::Literal { items } => {
-            let fields = observations
-                .iter()
-                .map(|binding| {
-                    let field = match binding {
-                        Binding::IsUndefined { name, index } => {
-                            let flag = matches!(items.get(*index), None | Some(Slot::Undefined));
-                            (name, Ty::Bool, b::lit_bool(flag))
-                        }
-                        Binding::SlotTruth { name, index } => {
-                            let flag = match items.get(*index) {
-                                None | Some(Slot::Undefined) => false,
-                                Some(Slot::Text { value }) => !value.is_empty(),
-                                Some(Slot::Record { .. }) => true,
-                            };
-                            (name, Ty::Bool, b::lit_bool(flag))
-                        }
-                        Binding::OptionalFlag { name, index, field } => {
-                            let flag = match items.get(*index) {
-                                None | Some(Slot::Undefined) => false,
-                                Some(Slot::Record { fields }) => match fields.get(field) {
-                                    None => false,
-                                    Some(ScalarField::Flag(value)) => *value,
-                                    Some(ScalarField::Text(_)) => {
-                                        return Err("optional tuple property is not Boolean".into())
-                                    }
-                                },
-                                _ => {
-                                    return Err("optional tuple receiver is not a record".to_owned())
-                                }
-                            };
-                            (name, Ty::Bool, b::lit_bool(flag))
-                        }
-                        Binding::RestLength { name, from } => {
-                            let count = i64::try_from(items.get(*from..).unwrap_or_default().len())
-                                .map_err(|_| "tuple length range".to_owned())?;
-                            (name, Ty::Integer, b::lit_int(count))
-                        }
-                    };
-                    Ok((field.0.clone(), field.1, field.2))
-                })
-                .collect::<Result<_>>()?;
-            Plan::Literal(fields)
-        }
-    })
-}
-
-impl TryFrom<WireObservation> for Observation {
-    type Error = String;
-
-    fn try_from(raw: WireObservation) -> Result<Self> {
-        if !expression_is_closed(&raw.body) {
-            return Err("tuple observation requires a pure scalar body".into());
-        }
-        Ok(Self {
-            tuple: admit_plan(raw.tuple, &raw.observations)?,
-            body: raw.body,
-        })
-    }
 }
 
 #[derive(Clone, Deserialize)]
@@ -1255,7 +1175,7 @@ pub struct EntryContext {
     pub filter_state_to_observed: bool,
     #[serde(skip)]
     pub executable_layouts: BTreeMap<String, Vec<String>>,
-    #[serde(skip)]
+    #[serde(default)]
     pub open_references: BTreeSet<String>,
     #[serde(skip)]
     pub bound_port_locations: BTreeMap<String, String>,

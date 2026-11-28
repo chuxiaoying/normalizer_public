@@ -164,7 +164,7 @@ impl SourceObjects {
 
     fn is_open_parameter(value: &Expr) -> bool {
         matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { primitive_type, .. })
-            if primitive_type == "java_reference")
+            if primitive_type == "opaque_reference")
     }
 
     pub(super) fn has_complete_identity_partition(&self, value: &Expr) -> bool {

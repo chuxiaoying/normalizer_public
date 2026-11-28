@@ -55,6 +55,15 @@ def cargo_violations(packages):
                     pending.append(full_path)
 
 
+# These are structural tripwires, not a replacement for reviewing IR lowering
+# or executing the phase-sensitive CLI tests.
+FORBIDDEN_TS_EXECUTION = (
+    re.compile(r"\b(?:eval|Function|require)\s*\("),
+    re.compile(r"\bimport\s*\("),
+    re.compile(r"""['"]NORM-OUT-OF-SOURCE['"]"""),
+)
+
+
 def typescript_violations(tools):
     frontend = (tools / "frontend").resolve()
     scenarios = (tools / "scenarios").resolve()
@@ -63,7 +72,11 @@ def typescript_violations(tools):
         for file in sorted(directory.rglob("*.mjs")):
             if "node_modules" in file.relative_to(directory).parts:
                 continue
-            for source in IMPORT.findall(file.read_text(encoding="utf-8")):
+            text = file.read_text(encoding="utf-8")
+            for pattern in FORBIDDEN_TS_EXECUTION:
+                if pattern.search(text):
+                    yield f"frontend execution capability or verdict: {file.name}: {pattern.pattern}"
+            for source in IMPORT.findall(text):
                 if source.startswith("."):
                     target = (file.parent / source).resolve()
                     if not any(target.is_relative_to(p) for p in (frontend, scenarios, diagnostics)):

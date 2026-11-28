@@ -773,7 +773,7 @@ impl EntryContext {
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
                                 matches!(args, [value] if matches!(value.as_sym_var(),
                                     Some(SymVarOrigin::Parameter { name, primitive_type })
-                                    if (primitive_type == "java_reference" || math::domains::source_type_guard::is_native_unknown_parameter(value))
+                                    if (primitive_type == "opaque_reference" || math::domains::source_type_guard::is_native_unknown_parameter(value))
                                          && self.parameter_type(name) == Some("unknown"))),
                             _ => false,
                         }),
