@@ -1,6 +1,26 @@
-//! Pure Java-compatible text content operations. Call constructors are typed here.
+//! Pure text content operations after native or standard source binding.
+
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, Expr, Lit, Primitive};
+
+/// Identity of native text concatenation after both operands have been
+/// acquired and, if necessary, their source spelling of null established.
+pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
+    fn empty(value: &Expr) -> bool {
+        match value.as_lit() {
+            Some(Lit::Str(text)) => text.is_empty(),
+            Some(Lit::StrUnits(units)) => units.is_empty(),
+            _ => false,
+        }
+    }
+    if empty(&left) {
+        right
+    } else if empty(&right) {
+        left
+    } else {
+        b::add(left, right)
+    }
+}
 
 pub const TRIM_KEY: &str = "normalized.text.trim_utf16";
 pub const DEFAULT_IF_BLANK_KEY: &str = "normalized.text.default_if_blank";
