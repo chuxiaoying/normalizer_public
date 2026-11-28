@@ -297,3 +297,16 @@ export function total(code: number, message: string): number {
 ```
 
 **原样通过。** R 仍是 `code`，只在正常完成时成立。`code == 0` 的完成是原生 `Error`，载荷是那次实际取得的 `message`。若源码传入 `"bad:" + message`，载荷保留按源顺序取得的文本拼接；传入常量文本则保留常量本身。不把工程内同名声明误认成平台构造器。
+
+### 原生表达式语句只丢掉值，不跳过求值
+
+```ts
+export function total(value: number): number {
+    value + 1;
+    return value;
+}
+```
+
+**原样通过。** 无论是算术、读局部变量还是可空文本模板，作为语句写出的表达式按原本规则求值；只有最后的值不成为 R。因而 `false && text.trim() === "available"` 不会碰不可读的库调用，但直接写 `text.trim() + "!"` 就必须能取得调用值。该调用落在真实可达路径且没有可见合同，即使结果不被使用，也必须诚实拒绝而不是偷偷删除。
+
+**本地函数保留自己的执行帧。** 若 `requirePass(value)` 在零值处抛出原生 `TypeError("zero")`，调用方即使写的是丢弃结果的 `requirePass(value) + 1;`，仍会保留该异常；若调用在 `enabled` 分支里，异常还受 `enabled` 保护。成功时只继续调用方的后续语句。辅助函数里的局部变量、分支及返回不被替换成调用方的表达式；默认参数也必须先取得，若默认值的调用先失败则不进入函数体。

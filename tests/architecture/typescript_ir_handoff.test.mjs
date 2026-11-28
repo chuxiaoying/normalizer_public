@@ -267,3 +267,42 @@ test('checked TypeScript throw keeps the original message expression in shared I
   assert.deepEqual(rejection.payload.left, { op: 'const', type: 'text?', value: 'bad:' });
   assert.deepEqual(rejection.payload.right, { op: 'var', name: 'reason' });
 });
+
+test('a discarded scalar expression keeps the reached call and its operator in IR', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(text: string): string {
+    text.trim() + "!";
+    return text;
+  }`);
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(body.op, 'action');
+  assert.deepEqual(body.steps.map(action => action.op), ['discard', 'return']);
+  const [discard] = body.steps;
+  assert.equal(discard.value.op, 'value.text_concat');
+  assert.equal(discard.value.left.op, 'source.unavailable_call');
+  assert.equal(discard.value.left.target, 'text.trim');
+});
+
+test('local helper retains its own branch, message operand, and return in a separate IR frame', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function checked(value: number, reason: string): number {
+    if (value === 0) throw new TypeError(reason);
+    return value;
+  }
+  export function run(value: number, reason: string): number {
+    checked(value, reason) + 1;
+    return value;
+  }`);
+  const lowered = lowerModule(root, file + '#run');
+  const body = bodyOf(lowered);
+  const [discard] = body.steps;
+  assert.equal(discard.op, 'discard');
+  assert.equal(discard.value.left.op, 'invoke_arguments');
+  const invoked = lowered.project.functions[discard.value.left.function];
+  assert.equal(invoked.body.op, 'action');
+  assert.deepEqual(invoked.body.steps.map(item => item.op), ['branch', 'return']);
+  const [branch] = invoked.body.steps;
+  assert.equal(branch.yes[0].op, 'throw');
+  assert.deepEqual(branch.yes[0].payload, { op: 'var', name: invoked.params[1].name });
+  assert.deepEqual(invoked.body.steps[1].value, { op: 'var', name: invoked.params[0].name });
+});

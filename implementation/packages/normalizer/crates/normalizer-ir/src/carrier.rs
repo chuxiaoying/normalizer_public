@@ -978,7 +978,9 @@ impl<'de> Deserialize<'de> for SettledSteps {
 }
 
 /// Synchronous scopes may compute values, call checked functions, update the
-/// symbolic store and finish abruptly. They never create host task handles.
+/// symbolic store and finish abruptly. As with Let and Return, Discard
+/// may acquire any checked expression before dropping its value. These
+/// scopes never create host task handles.
 pub fn read_sync_steps<'de, D: serde::Deserializer<'de>>(
     reader: D,
 ) -> std::result::Result<Vec<Action>, D::Error> {
@@ -1000,15 +1002,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::StoreCell { .. }
             | Action::StoreObjectField { .. }
             | Action::StoreArray { .. }
-            | Action::Discard {
-                value:
-                    Node::Invoke { .. }
-                    | Node::InvokeObject { .. }
-                    | Node::InvokeVirtual { .. }
-                    | Node::ExternalCall { .. }
-                    | Node::DeleteDataField { .. }
-                    | Node::UpdateIntegerLocal { .. },
-            }
+            | Action::Discard { .. }
             | Action::StartDetached { .. }
             | Action::Let { .. }
             | Action::AssignLocal { .. }
