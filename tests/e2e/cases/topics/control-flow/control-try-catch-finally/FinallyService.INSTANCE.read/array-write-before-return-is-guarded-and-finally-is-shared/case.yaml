@@ -1,0 +1,18 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      next: {position: 1, type: number}
+  E:
+    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+  S:
+    - write: {target: 'values[0]', value: next, when: '0 < LENGTH(values)'}
+    - write: {target: attempts, value: '10'}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 9
+      ELSE 7
+    END

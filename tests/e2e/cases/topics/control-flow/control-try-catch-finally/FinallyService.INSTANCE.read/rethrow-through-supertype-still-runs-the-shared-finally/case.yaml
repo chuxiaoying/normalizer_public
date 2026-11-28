@@ -1,0 +1,14 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      fail: {position: 0, type: bool}
+  E:
+    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+  S:
+    - write: {target: attempts, value: '9'}
+  R: '7'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: fail, payload: '"original"'}

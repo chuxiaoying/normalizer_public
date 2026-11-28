@@ -1,0 +1,10 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      fail: {position: 0, type: bool}
+  R: '7'
+  throws:
+    - {type: java.lang.RuntimeException, when: fail, payload: '"original"'}
