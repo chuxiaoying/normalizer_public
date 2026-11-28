@@ -75,3 +75,7 @@ throws:
 本例目标为 `int[]`。只把 `ticket.id` 改成字符串而不改变目标时，投影和目标类型不相容，按静态校验拒绝；不能因为某项最终没被返回而忽略类型冲突。这不是说所有投影都只能产生整数。
 
 **负下标也得等投影完成。** 把最后一行改为 `return ids[-1];`，输入及投影不变。若任一行的 ticket 为空，先抛 NPE；其余输入（包括空数组）才在下标处抛 `ArrayIndexOutOfBoundsException`。全部路径都失败，没有 R。若输入合同进一步保证 ticket 非空，并不捕获下标异常，那么 `return ids[1 - 3];` 的所有路径都抛下标异常：引擎先取得实际下标值，不把这段普通算术从交接的 IR 里抹掉。
+
+**捕获下标越界不捕获前序的投影异常。** 若用 `try { return ids[-1]; } catch (ArrayIndexOutOfBoundsException e) { return -1; }` 替换最后一行，先完整投影的次序不变。没有 ticket 缺失时下标异常被捕获，R 是 `-1`；有缺失时投影先抛 NPE，不进入该 try。R 不能再含一个以投影失败为条件的 null 分支。
+
+同一个 try 即使再写一条 `catch (NullPointerException e)`，也接不到在 try 之前已经发生的 NPE。若再加参数 `selected`，在投影结束后仅当它为真才进入 try，正常域为 `CASE WHEN selected THEN -1 ELSE 7 END`（未选择时返回 7）；投影失败仍不取该结果。若该 try 的 finally 在 `replace` 为真时返回 8，则正常域为 `CASE WHEN replace THEN 8 ELSE -1 END`；finally 同样不会因更早的投影失败而凭空执行。

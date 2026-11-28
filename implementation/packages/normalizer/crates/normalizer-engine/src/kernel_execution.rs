@@ -2444,9 +2444,17 @@ impl Engine<'_> {
     pub(super) fn throw_source_on_path(&mut self, path: Expr, exception: &str) {
         let path = self.normalize_execution_value(self.normal_path(path));
         if path.as_bool() != Some(false) {
-            self.realtime_completion =
-                self.realtime_completion
-                    .replace_continue_with_throw(path.clone(), exception, None);
+            // Completion is relative to the current action frame; paths
+            // excluded before entering it do not become synthetic fallthrough.
+            // Keep the absolute guard separately for observed exceptions.
+            let guard = if b::path_implies(&self.action_path, &path) {
+                b::lit_bool(true)
+            } else {
+                path.clone()
+            };
+            self.realtime_completion = self
+                .realtime_completion
+                .replace_continue_with_throw(guard, exception, None);
             self.realtime_throws.push(path);
         }
     }

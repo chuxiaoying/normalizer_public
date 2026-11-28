@@ -822,7 +822,7 @@ impl Engine<'_> {
         }
         self.merge_frame_slots(env, &finished_frame, &parent.continuing_guard())?;
         self.action_path = path;
-        self.realtime_completion = parent.replace_continue(Completion::from_alternatives(exits));
+        self.realtime_completion = parent.replace_continue_with_alternatives(exits);
         self.realtime_effects.merge_writes_since(start_effects);
         Ok(())
     }
