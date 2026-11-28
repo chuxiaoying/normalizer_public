@@ -1505,7 +1505,9 @@ pub(crate) fn validate_with_receiver(
                     let class = program
                         .find_class(&owner)
                         .ok_or_else(|| error("NORM-UNBOUND-CALL", &owner))?;
-                    if class.is_record() {
+                    if class.is_record()
+                        && !class.methods().iter().any(|method| method.is_constructor())
+                    {
                         if arity != class.fields().len() {
                             return Err(error(
                                 "NORM-RECORD-CONSTRUCTOR",

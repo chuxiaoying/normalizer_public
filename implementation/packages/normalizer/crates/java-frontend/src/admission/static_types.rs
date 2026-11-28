@@ -1616,6 +1616,107 @@ fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bool) -> bool
     }
 }
 
+/// Certify the final record component stores without using a constructor
+/// result, running a call, or treating host field defaults as initialized.
+fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[S]) -> bool {
+    use std::collections::BTreeSet;
+
+    fn available(value: &E, bindings: &BTreeSet<String>) -> bool {
+        match value {
+            E::Ternary {
+                cond,
+                then_expr,
+                else_expr,
+                ..
+            } => {
+                available(cond, bindings)
+                    && available(then_expr, bindings)
+                    && available(else_expr, bindings)
+            }
+            _ => early_construction_expr(value, &|name| bindings.contains(name)),
+        }
+    }
+
+    fn walk(
+        body: &[S],
+        fields: &BTreeSet<String>,
+        mut bindings: BTreeSet<String>,
+        mut assigned: BTreeSet<String>,
+    ) -> Result<Option<BTreeSet<String>>, ()> {
+        for statement in body {
+            match statement {
+                S::VarDecl {
+                    name,
+                    initializer: Some(value),
+                    ..
+                } if available(value, &bindings) => {
+                    if !bindings.insert(name.clone()) {
+                        return Err(());
+                    }
+                }
+                S::Assign {
+                    target,
+                    value,
+                    is_compound,
+                } if available(value, &bindings) => match target {
+                    E::Ident(name) if bindings.contains(name) => {}
+                    E::FieldAccess { target, field }
+                        if !is_compound
+                            && matches!(target.as_ref(), E::Ident(name) if name == "this")
+                            && fields.contains(field)
+                            && assigned.insert(field.clone()) => {}
+                    _ => return Err(()),
+                },
+                S::If {
+                    cond,
+                    then_block,
+                    else_block,
+                } if available(cond, &bindings) => {
+                    let yes = walk(then_block, fields, bindings.clone(), assigned.clone())?;
+                    let no = walk(
+                        else_block.as_deref().unwrap_or(&[]),
+                        fields,
+                        bindings.clone(),
+                        assigned,
+                    )?;
+                    assigned = match (yes, no) {
+                        (Some(yes), Some(no)) if yes == no => yes,
+                        (Some(value), None) | (None, Some(value)) => value,
+                        (None, None) => return Ok(None),
+                        _ => return Err(()),
+                    };
+                }
+                S::Block(block) => {
+                    let Some(remaining) = walk(block, fields, bindings.clone(), assigned)? else {
+                        return Ok(None);
+                    };
+                    assigned = remaining;
+                }
+                S::Throw(E::New { args, .. })
+                    if args.iter().all(|value| available(value, &bindings)) =>
+                {
+                    return Ok(None);
+                }
+                _ => return Err(()),
+            }
+        }
+        Ok(Some(assigned))
+    }
+
+    let fields = class
+        .fields()
+        .iter()
+        .map(|field| field.name().to_owned())
+        .collect();
+    let bindings = method
+        .params()
+        .iter()
+        .map(|(_, name)| name.clone())
+        .collect();
+    walk(body, &fields, bindings, BTreeSet::new())
+        .is_ok_and(|assigned| assigned.is_none_or(|assigned| assigned == fields))
+}
+
 pub(super) fn validate(
     program: &JavaProgram,
     class: &JavaClass,
@@ -1626,6 +1727,17 @@ pub(super) fn validate(
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
 ) -> Result<(), String> {
+    if class.is_record()
+        && method.is_constructor()
+        && !proved_canonical_record_body(class, method, body)
+    {
+        return Err(crate::preprocess::required(
+            "NORM-RECORD-CONSTRUCTOR",
+            id,
+            "canonical record construction needs exactly one component assignment on each normal path with no unproved receiver read",
+            "保留原构造顺序和分量赋值；无法证明完成时不要假定默认值或跳过构造。",
+        ));
+    }
     let mut scope = method
         .params()
         .iter()

@@ -114,3 +114,7 @@ R: |-
 **显式 record accessor 不是隐式字段读取。** `record Amount(int primary)` 中若写了 `public int primary() { return this.primary + 1; }`，`new Amount(value).primary()` 仍先构造实参和记录，再执行实际方法体，结果为 `value + 1`。同一记录里未覆盖的另一分量仍走生成的 accessor；同名但参数数不同的普通实例方法不是该 accessor。方法内若读取时钟或直接抛出未检查异常，保留这次读取或抛出，不因方法同名而把它省略，也不把私有字段开放给记录外的普通调用方。
 
 根据 [Java 语言规范 §8.10.3](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.3)，显式 accessor 必须是公有、非静态、非泛型的无参方法，不能声明 throws，且返回类型必须与分量声明绑定到同一类型。`String` 和未被遮蔽的 `java.lang.String` 是同一种类型；`int` 与 `long` 不因归一化后都代表业务数值就可以互换。
+
+**record 的两种显式规范构造。** 普通形式 `Amount(int primary) { this.primary = primary + 1; }` 直接写分量；紧凑形式 `Amount { primary += 1; }` 先改的是构造器参数，正常完成后才按声明顺序把最终参数写入分量。两者对 `new Amount(value).primary()` 都得到 `value + 1`，原生代码原样交付。紧凑构造在 `primary < 0` 时若先抛异常，该路径没有隐式分量写入，也不会进入 accessor；条件分支在正常完成的各条路径仍须各初始化一次。分支把负值置零时，按 [CF-04 的整数两臂](../../../../design/chapters/08-统一定形.md#cf-04-完整二分-case)定形为 `CASE WHEN value > 0 THEN value ELSE 0 END`。
+
+[JLS §8.10.4](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.4) 区分显式普通形式和紧凑形式。普通规范构造的参数名、类型与分量对应且不能声明 throws；紧凑构造不能写 `this.primary` 或显式 return。缺失或重复初始化不能拿默认的 0 冒充完成的记录。

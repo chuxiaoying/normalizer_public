@@ -274,6 +274,28 @@ impl JavaProgram {
                 }
             }
             if class.is_record {
+                let mut constructors = class.methods.iter().filter(|m| m.is_constructor);
+                if let Some(method) = constructors.next() {
+                    if constructors.next().is_some()
+                        || method.is_private
+                        || (class.is_public && !method.is_public)
+                        || !method.throws.is_empty()
+                        || method.params.len() != class.fields.len()
+                        || !method
+                            .params
+                            .iter()
+                            .zip(&class.fields)
+                            .all(|((ty, name), field)| {
+                                name == &field.name
+                                    && scope.same_accessor_type(&field.java_type, ty, &types)
+                            })
+                    {
+                        return Err(format!(
+                            "{}: [JAVA-RECORD-CONSTRUCTOR] {owner} needs one matching canonical constructor without throws",
+                            class.source_file
+                        ));
+                    }
+                }
                 for method in class.methods.iter().filter(|m| m.params.is_empty()) {
                     if let Some(field) = class.fields.iter().find(|field| field.name == method.name)
                     {
