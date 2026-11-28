@@ -161,6 +161,14 @@ impl ExactDecimalOperator {
     }
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum EagerBooleanOperator {
+    And,
+    Or,
+    Xor,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
@@ -491,6 +499,13 @@ pub enum Node {
         missing: String,
         #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
+    },
+    /// Unlike a short-circuit guard, both operands of this typed Boolean
+    /// value are acquired in sequence unless the first completes abruptly.
+    EagerBoolean {
+        operator: EagerBooleanOperator,
+        left: Box<Node>,
+        right: Box<Node>,
     },
     And {
         left: Box<Node>,
@@ -939,6 +954,7 @@ pub fn expression_is_closed(node: &Node) -> bool {
         }
         Node::And { left, right }
         | Node::Or { left, right }
+        | Node::EagerBoolean { left, right, .. }
         | Node::Add { left, right }
         | Node::Sub { left, right }
         | Node::Mul { left, right }

@@ -1,0 +1,13 @@
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      cut: {position: 0, type: number}
+  R: 'false'
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number

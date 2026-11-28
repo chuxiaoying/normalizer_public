@@ -2144,6 +2144,27 @@ impl<'a> Engine<'a> {
                 let no = self.node(otherwise, &mut env.clone(), b::and(path, b::not(c.clone())))?;
                 self.choose(c, yes, no)
             }
+            Node::EagerBoolean {
+                operator,
+                left,
+                right,
+            } => {
+                use normalizer_ir::carrier::EagerBooleanOperator as Op;
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Bool && right.ty() == Ty::Bool,
+                    "eager Boolean operation requires two Boolean operands",
+                )?;
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                let value = match operator {
+                    Op::And => b::and(left, right),
+                    Op::Or => b::or(left, right),
+                    Op::Xor => b::not(b::eq(left, right)),
+                };
+                Ok(Value::Term(Ty::Bool, self.normalize_execution_value(value)))
+            }
             Node::And { left, right } | Node::Or { left, right } => {
                 need(
                     tasks::expression_is_closed(left) && tasks::expression_is_closed(right),

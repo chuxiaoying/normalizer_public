@@ -2177,6 +2177,9 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                 | B::Ge
                 | B::And
                 | B::Or
+                | B::EagerAnd
+                | B::EagerOr
+                | B::EagerXor
                 | B::Add
                 | B::Sub
                 | B::Mul

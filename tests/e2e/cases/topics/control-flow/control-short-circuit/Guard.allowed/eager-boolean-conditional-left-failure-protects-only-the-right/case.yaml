@@ -1,0 +1,19 @@
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      cut: {position: 1, type: number}
+  R: 'false'
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'NOT (flag)'
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'flag'
+      payload: '"left"'
