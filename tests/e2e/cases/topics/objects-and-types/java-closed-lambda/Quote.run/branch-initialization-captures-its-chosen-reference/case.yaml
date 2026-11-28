@@ -1,0 +1,12 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+      delta: {position: 1, type: number}
+  R: 'delta'
+  throws:
+    - type: java.lang.NullPointerException
+      when: 'NOT (first)'

@@ -426,7 +426,11 @@ fn initialize_captured_blanks(
             index += 1;
             continue;
         };
-        if !captures.contains(name) || declarations.get(name) != Some(&1) || !scalar(java_type) {
+        // Structural initialization uses the same source slot for both
+        // scalar and nominal candidates. The later SAM binder still checks
+        // that a nominal capture is the visible receiver of its own method.
+        let capture_type = scalar(java_type) || matches!(java_type, JavaType::Class(_));
+        if !captures.contains(name) || declarations.get(name) != Some(&1) || !capture_type {
             index += 1;
             continue;
         }
