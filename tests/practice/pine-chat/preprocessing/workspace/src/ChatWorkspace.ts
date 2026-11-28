@@ -1,5 +1,4 @@
-// Review draft for one original App.vue instance, not a deliverable CLI input.
-// See REVIEW.md for the blocked original operations and the admitted slices.
+// Preprocessing example for one App.vue instance, not a standalone CLI input.
 import type { Action, Contact, Member, Message, Room, Snapshot } from './model.js'
 import { roomList, unreadLabel } from './model.js'
 // Opaque identity of the original host response, not a copy of its body or status.
