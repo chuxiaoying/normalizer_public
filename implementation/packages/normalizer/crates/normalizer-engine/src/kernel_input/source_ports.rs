@@ -9,6 +9,10 @@ impl Engine<'_> {
         values: Vec<Expr>,
         guard: Expr,
     ) -> Result<Value> {
+        // Source arguments are snapshots, acquired in their source order.
+        // Canonicalize the values with the receipt contracts already in the
+        // ledger, before registering this new occurrence.
+        let values = self.normalize_acquired_port_arguments(values);
         let bind = self.fresh_binding();
         let spec = &self.checked_ports[id].completion;
         let receipt = realtime_state::EffectReceipt::tagged(bind);

@@ -233,7 +233,14 @@ impl Engine<'_> {
             need(v.ty() == expected, "port argument type mismatch")?;
             values.push(v.scalar()?);
         }
-        Ok(values)
+        Ok(self.normalize_acquired_port_arguments(values))
+    }
+
+    pub(super) fn normalize_acquired_port_arguments(&self, arguments: Vec<Expr>) -> Vec<Expr> {
+        arguments
+            .into_iter()
+            .map(|value| self.normalize_execution_value(value))
+            .collect()
     }
 
     fn call_closed_sync(&mut self, port: Option<&str>, target: &str, site: &str) -> Result<()> {

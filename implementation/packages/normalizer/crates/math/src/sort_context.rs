@@ -47,9 +47,14 @@ pub trait SortContext {
         None
     }
 
-    /// Sorted exact failure tags of a closed completion acquired on every path.
-    /// The caller may not infer this from a catch type or from a label.
-    fn total_failure_classes(&self, _receipt: u64) -> Option<Vec<&str>> {
+    /// Sorted exact failure tags of this completion, but only if its
+    /// occurrence has already been acquired in the requested domain.
+    /// A catch type or a label cannot establish that acquisition.
+    fn acquired_failure_classes(
+        &self,
+        _receipt: u64,
+        _domain: Option<&crate::Expr>,
+    ) -> Option<Vec<&str>> {
         None
     }
 
