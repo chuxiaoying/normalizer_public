@@ -695,18 +695,7 @@ impl<'a> Parser<'a> {
             is_record,
         };
 
-        if is_record {
-            let mut body = Parser::new(body_text, &self.file);
-            body.skip_ws();
-            if body.peek().is_some() {
-                return Err(self.err_at(
-                    body_at,
-                    "[JAVA-RECORD] only an empty passive record body is supported",
-                ));
-            }
-            return Ok(class);
-        }
-
+        let component_count = class.fields.len();
         parse_class_body(
             body_text,
             &mut class,
@@ -714,6 +703,40 @@ impl<'a> Parser<'a> {
             self.surrogates.subspan(body_at),
         )
         .map_err(|error| self.rebase_slice(body_at, error))?;
+        if is_record {
+            if class.fields.len() != component_count
+                || !class.static_initializers.is_empty()
+                || !class.inner_classes.is_empty()
+                || class.methods.iter().any(|method| method.is_constructor)
+            {
+                return Err(self.err_at(
+                    body_at,
+                    "[JAVA-RECORD] this record form permits declared methods and implicit canonical construction",
+                ));
+            }
+            for method in &class.methods {
+                if method.is_native {
+                    return Err(self.err_at(
+                        body_at,
+                        "[JAVA-RECORD] a record cannot declare a native method",
+                    ));
+                }
+                if method.params.is_empty()
+                    && class.fields.iter().any(|field| field.name == method.name)
+                    && (!method.is_public
+                        || method.is_private
+                        || method.is_static
+                        || !method.type_parameters.is_empty()
+                        || !method.throws.is_empty()
+                        || method.body.is_none())
+                {
+                    return Err(self.err_at(
+                        body_at,
+                        "[JAVA-RECORD-ACCESSOR] expected a public instance accessor with no throws or type parameters",
+                    ));
+                }
+            }
+        }
 
         Ok(class)
     }

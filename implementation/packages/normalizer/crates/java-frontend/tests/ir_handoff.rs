@@ -575,3 +575,42 @@ fn fresh_receiver_construction_precedes_the_original_method_arguments_in_ir() {
          && matches!(args.as_slice(), [Node::Var { name }] if name == "seed")
     ));
 }
+
+#[test]
+fn declared_record_accessor_is_not_replaced_with_its_component_in_ir() {
+    let lowered = lower(
+        "class Entry { static int run(int value) { return new Amount(value).primary(); } }
+        record Amount(int primary) { public int primary() { return this.primary + 1; } }",
+    );
+    let body = &lowered.functions[&lowered.entry].body;
+    let value = match body {
+        Node::Action { steps, .. } => {
+            let [Action::Return { value }] = steps.as_slice() else {
+                panic!("expected the original source return");
+            };
+            value
+        }
+        value => value,
+    };
+    let Node::InvokeObject { function, args } = value else {
+        panic!("declared accessor must reach the engine as an instance call");
+    };
+    assert!(function.contains("Amount.primary"));
+    assert!(matches!(args.as_slice(),
+        [Node::ConstructRecord { nominal, arguments, field_arguments }]
+        if nominal == "Amount" && field_arguments == &[("primary".to_string(), 0)]
+            && matches!(arguments.as_slice(), [Node::Var { name }] if name == "value")
+    ));
+    let accessor = &lowered.functions[function].body;
+    let operation = match accessor {
+        Node::Action { steps, .. } => {
+            let [Action::Return { value }] = steps.as_slice() else {
+                panic!("expected the declared accessor return");
+            };
+            value
+        }
+        value => value,
+    };
+    assert!(matches!(operation, Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "primary")));
+}

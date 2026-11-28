@@ -570,9 +570,11 @@ impl Admission<'_> {
                 }
                 if let Some(target_type) = self.declared_type(target, scope) {
                     if let Some(declaration) = self.source_class(&target_type) {
-                        if declaration.is_record() {
+                        if declaration.is_record()
+                            && declaration.full_name() != self.class.full_name()
+                        {
                             return Err(self.diagnostic("NORM-RECORD-ACCESS",
-                                "a passive record component is private; direct Java field access is not supported"));
+                                "a record component is private; direct access outside the owner is not supported"));
                         }
                         if let Some(member) = declaration
                             .fields()

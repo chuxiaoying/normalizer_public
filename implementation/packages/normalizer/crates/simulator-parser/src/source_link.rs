@@ -273,6 +273,20 @@ impl JavaProgram {
                     scope.block(body, &method_types, &mut values);
                 }
             }
+            if class.is_record {
+                for method in class.methods.iter().filter(|m| m.params.is_empty()) {
+                    if let Some(field) = class.fields.iter().find(|field| field.name == method.name)
+                    {
+                        if !scope.same_accessor_type(&field.java_type, &method.return_type, &types)
+                        {
+                            return Err(format!(
+                                "{}: [JAVA-RECORD-ACCESSOR] {}.{} must return its declared component type",
+                                class.source_file, owner, method.name
+                            ));
+                        }
+                    }
+                }
+            }
             if let Some(message) = issue.into_inner() {
                 return Err(format!("{}: {message}", class.source_file));
             }
@@ -458,6 +472,33 @@ impl Names<'_> {
             }
             JavaType::Array(item) => self.ty(item, types),
             JavaType::Primitive(_) | JavaType::Void => {}
+        }
+    }
+
+    /// Compare linked types, including an unshadowed implicit java.lang
+    /// name in the unnamed-package carrier, which retains its short spelling.
+    fn same_accessor_type(
+        &self,
+        component: &JavaType,
+        output: &JavaType,
+        types: &BTreeSet<String>,
+    ) -> bool {
+        if component == output {
+            return true;
+        }
+        match (component, output) {
+            (JavaType::Array(left), JavaType::Array(right)) => {
+                self.same_accessor_type(left, right, types)
+            }
+            (JavaType::Class(left), JavaType::Class(right)) => [(left, right), (right, left)]
+                .into_iter()
+                .any(|(short, qualified)| {
+                    implicit_java_type(qualified)
+                        && qualified.strip_prefix("java.lang.") == Some(short)
+                        && !types.contains(short)
+                        && self.declared_name(short).is_none()
+                }),
+            _ => false,
         }
     }
 
