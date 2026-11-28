@@ -69,3 +69,7 @@ export function run(event: KeyboardEvent): boolean { return event.key === "Enter
 ```
 
 这里的同名声明完全在交付源码里，不是对 DOM 库的引用，准入不看拼写。入口以事件中的键名是否为 `"Enter"` 返回布尔结果，无外部观察或动作。
+
+## 短路操作符的无源码对照
+
+同一个 `text.trim()` 放在布尔运算的右侧。左侧恒为 false 的 `&&` 返回 false，左侧恒为 true 的 `||` 返回 true；两条入口都没有执行该方法，声明上的入参仍保留。把左侧改为符号布尔 `enabled` 的 `&&`，右侧有一条可达路径，没有源码或标准操作合同，按该调用处的 `Panic: not-support` 中止，不输出部分 PERS。这是原生操作符求值的对照，不是编译拒绝。

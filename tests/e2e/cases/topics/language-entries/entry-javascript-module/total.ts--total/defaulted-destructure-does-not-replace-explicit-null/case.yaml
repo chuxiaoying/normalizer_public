@@ -1,0 +1,8 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: "text?"}
+  types:
+    Label: {fields: {value: "text?"}}
+  P: {parameters: {input: {position: 0, type: Label}}}
+  R: input.value

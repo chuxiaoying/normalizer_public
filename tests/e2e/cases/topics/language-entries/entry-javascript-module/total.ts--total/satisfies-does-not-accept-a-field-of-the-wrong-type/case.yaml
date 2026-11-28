@@ -1,0 +1,5 @@
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "Type 'string' is not assignable to type 'number'"

@@ -42,6 +42,8 @@ node --test --test-name-pattern='^control-early-return / Early\.choose / origina
 
 ## 前端种子与测试的边界
 
+[TypeScript 源码与入口覆盖计划](typescript-coverage-plan.md)追踪 TS 独有的语义和入口差异；共享内核的 Java 证据不重复登记。覆盖表不加用例执行入口。
+
 原始模板及改写对照在测试种子里；运行用例只保存纯净 TypeScript 和独立断言。每个变体仍须能说明相对种子改了哪项观察或准入条件；不能靠原件差异区分相同的 CLI 输入。
 
 ## 如何写预期

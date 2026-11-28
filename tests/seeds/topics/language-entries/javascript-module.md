@@ -247,3 +247,20 @@ R: |-
 若 `Quote` 声明了必填的 `amount: number` 和 `fee: number`，`total(input: Quote)` 在 P 中仍是一个 `Quote` 参数，不拆成两个入口参数。PERS 的 `types.Quote.fields` 保留两个字段，`return input.fee + input.amount` 归到 `input.amount + input.fee`；这两个字段都来自同一个 P，不产生 E 或 S。字段 `label: string | null` 则保留为必填的 `text?` 字段，值可能为 null 不等于字段可缺省。
 
 记录嵌套时也要保留每一段来源路径。若 `Quote` 的 `current` 和 `previous` 都是 `Price`，PERS 只定义一次 `Price`，但 `input.current.amount` 与 `input.previous.amount` 是两个不同的字段取值。两者相减保留原顺序，不能因为同为 `Price.amount` 而化成 0。
+
+
+## TS 原生表达的区分性变体
+
+这些输入已经是强类型且闭合的 TypeScript。原样交付，不把它们改写成其他写法来适配当前实现。
+
+- **空值与实际操作数。** `value: string | null` 的 `value ?? "fallback"` 只在 null 路径选兜底；空字符串仍是实参。另一个入口的 `value: string` 用 `value || "fallback"`，只有空字符串选兜底，其他值（包括一个空格）仍返回原操作数，不返回布尔值。缺少记录时，`row?.amount ?? 2` 取 2；存在记录时取字段值。
+- **解构和属性检查。** 对完整记录的 `const { amount: charged } = input` 保持原字段身份，不产生新 P；`const key = "amount" as const; input[key]` 绑定为同一字段。传入 `{ value: string | null }` 时，`const { value = "fallback" } = input` 不替换显式 null。将已取得的普通记录展开再写同名键（`{ ...input, amount: 4 }`）时，结果的 amount 为 4，原记录不被修改。已取得对象的键存在性不能凭值判断：`"memo" in {memo: undefined}` 为真，同一测试在空对象上为假。该用例只返回布尔，不约定裸 undefined 的 PERS 形状。
+- **类型检查与运行时分开。** `satisfies` 核对实际构造的记录是否满足声明，成功时不转换数据：值 4 仍为 4。将值改为文本时，应在源码静态检查阶段拒绝，不把 `satisfies` 当成跳过检查的断言。
+- **参数绑定和调用次序。** 当本地函数的参数缺省为 5，`amount(undefined) + amount(0)` 得 5，不把显式 0 改为缺省。对 `[a,b] as const` 执行 `first(...pair)` 给本地函数绑定先 a 后 b，返回第一参数时仍是 a。提取声明了 `this` 约束的对象方法后裸调，失去原接收实例，严格 TS 检查应拒绝。
+- **可选调用的实参。** 接收者是已由本地函数正常返回的 null 时，`selectCallback()?.(text.trim()) ?? 2` 不求右边实参，直接返回 2。库的方法不能凭名字执行，但不可达的方法调用也不能提前使这一入口失败。
+
+### TS 值身份和原生分支的补充
+
+- **类型兼容不是原型身份。** 普通对象有与 `Participant` 相同的公开字段，因此可赋给声明为 `Participant` 的变量；但它没有构造器原型，`instanceof Participant` 仍为 false。不因静态结构兼容而伪造对象身份。
+- **删除不是置空。** 在本地普通记录上删除可选字段 memo 后，`"memo" in record` 为 false；不能翻译成把该字段写成 undefined 而保留键。
+- **case 标签允许在运行时求值。** `switch (2)` 的标签 `case label()` 是闭合的本地调用；它返回 2，进入匹配分支，返回 `"matched"`。不套 Java 的编译期标签限制。

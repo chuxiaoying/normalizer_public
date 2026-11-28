@@ -138,3 +138,8 @@ R: |-
 保存按钮的禁用条件是 `:disabled="state.saving || state.loading"`。观察从模板取这项属性开始；导出的同步无参 `saveDisabled()` 原样返回这个布尔表达式，两个状态都来自同一页面实例。任意一个为真就禁用，两者皆假才启用。没有状态写入或外部请求。
 
 提示栏的角色绑定为 `:role="state.message ? 'alert' : 'status'"`。`message` 是非空类型 `string`，但值可以是空字符串。导出的 `noticeRole()` 保留原三元式：空字符串得到 `status`，一个空格或其他非空文本得到 `alert`。不能额外裁剪，也不能把已有消息挪入 P。两种绑定按各自入口断言完整 PERS。
+
+
+## 两份形状相同的状态不是同一组件实例
+
+两个已挂载的保存按钮分别属于各自状态对象，即使 `first.saving` 和 `second.saving` 在创建时都为 false，后一按钮的禁用 supplier 仍只读取 second，不能读 first、合并两者、用相同初值推断运行时相等，或多发布一份不相关的 E。无 P、S。未挂载时宿主不调用 supplier，不把「没有观察」改成一个返回 false 的观察；后者属于选择入口的种子说明，不冒充一次同样的 CLI 调用。

@@ -1,0 +1,16 @@
+entry: src/ArrearsPage.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ArrearsPage.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/ArrearsPage.ts#state
+      fields: {current: number, before: number, after: number}
+  S:
+    - call: {external: src/ArrearsPage.ts#counter.read, args: [], returns: number, result: $e_0}
+    - write: {target: state.current, value: $e_0}
+    - write: {target: state.before, value: state.current}
+    - write: {target: state.after, value: $e_0}
+  R: void

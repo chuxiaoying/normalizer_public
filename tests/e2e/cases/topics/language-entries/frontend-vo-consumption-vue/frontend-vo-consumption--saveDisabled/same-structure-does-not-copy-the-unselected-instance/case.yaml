@@ -1,0 +1,11 @@
+entry: src/Panel.ts#saveDisabled
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#saveDisabled, returns: bool}
+  P: {parameters: {}}
+  E:
+    second:
+      kind: state
+      source: src/Panel.ts#second
+      fields: {saving: bool}
+  R: second.saving

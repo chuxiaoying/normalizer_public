@@ -1,0 +1,6 @@
+entry: src/main.ts#run
+reject:
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "target=text.trim"
+    - "Panic: not-support"

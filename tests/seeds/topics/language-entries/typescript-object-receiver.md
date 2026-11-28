@@ -33,3 +33,8 @@ R: value + 7
 若另导出 `other`，它也有同名 `read`、但配置值是 13，则 `src/main.ts#other.read` 返回 `value + 13`。直接定位 `#read` 不能取得对象，必须拒绝且不生成 PERS。未导出的对象也不能用工程内的同名定位偷渡。
 
 若方法把 `this.base + value` 传给已绑定的工程内 `plusOne`，它仍从 `controller` 取得 7，再执行实际的加一，结果是 `value + 8`。辅助文件位于子目录时，在经过工程根检查的相对路径内回到上一级，不会把接收者换成辅助文件里的对象。
+
+
+## 箭头闭包保留接收实例
+
+已导出的对象 `controller` 有 `base = 7`。从真实方法 `controller.read(value)` 进入时，本地箭头 `() => this.base` 捕获该方法的接收者，随后调用这个闭包并加上 value，结果为 `7 + value`。原样保留本地闭包，不因它被单独调用就把 this 解绑，也不把已取得的 base 伪造成 P 或 E。

@@ -408,3 +408,12 @@ throws:
 - **展开与收起。** 点击按钮执行 `state.expanded = !state.expanded`。导出的 `toggleDetails()` 仍对当前实例原有的 `expanded` 取反再写回。写入不是常量，也不应把旧值变成参数。
 - **切换页签。** 双页签只有 `"list" | "settings"` 两种取值。模板的「设置」按钮执行已有的 `switchTab("settings")`，该函数先写当前页，再清空筛选词。导出的 `openSettings()` 仍调用原函数，参数是模板给的字面量；当前已经在设置页时也执行两次写入。不把源码中的页签类型放宽成 `string`。
 - **编辑框快捷提交。** 从真实键盘回调收到三个字段开始。普通 Enter 先对当次事件同步调用 `preventDefault()`，再用 `void submit()` 启动本地异步函数；后者立即发起一次独立的提交请求，等待该请求结束。Shift+Enter、正在组字和其他键不做任何动作。外层 `onEditorKey()` 不等待请求，也不返回它的 Promise。取消端口和提交端口分别绑定真实动作，不把本地函数冒充外部端口。
+
+
+## TS 事件的赋值、绑定与 Promise 对照
+
+- **有条件地写提示。** 已有非空类型文本状态执行 `state.notice ||= "fallback"`，只在空字符串时产生写入；把字段声明改为 `string | null` 并使用 `state.notice ??= "fallback"`，只在 null 路径写入，空字符串不得被替换。没有写入的路径不生成「写回原值」。
+- **隔离页签状态与本地调用。** 组合例仍保留原样。另用相同有限联合域的 `tab` 和 `saved` 做直写 `state.tab = state.saved`，不引入 helper 或右侧字符串字面量。单独比较本地函数执行 `state.expanded = true` 和入口直接写 true：同一个状态槽、同一次真实写入、无额外的宿主调用。两种输入各自断言完整 PERS。
+- **同一个 Promise 不重复取得。** `pending = counter.read()` 发一次请求；两次 `await pending` 都来自该次回执。分别把值写入 first 和 second 时，两笔写入引用同一绑定，不能再调用一次。
+- **并行发起与等待顺序。** 先发起 left 请求，再发起 right 请求，然后先等 right 并写 right，最后等 left 并写 left。S 中两次发起在两次写入之前；写 right 读第二次回执，写 left 读第一次。两个端口在本例只有正常完成合同，不建造未知拒绝分支。
+- **跨等待的旧值。** 在 await 前捕获 `state.current`，取得回执后写 current，再把捕获值写 before、把读回的 current 写 after。S 里的 before 仍引用入口旧值，after 引用回执。例中外部请求不改该组件的 VO。

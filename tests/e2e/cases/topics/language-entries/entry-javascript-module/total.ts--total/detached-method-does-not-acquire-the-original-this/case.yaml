@@ -1,0 +1,5 @@
+entry: src/total.ts#total
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "The 'this' context of type 'void' is not assignable"

@@ -1,0 +1,13 @@
+entry: src/Panel.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#replaceNotice, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {notice: "text?"}
+  S:
+    - write: {target: state.notice, value: '"fallback"', when: 'state.notice == null'}
+  R: void
