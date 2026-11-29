@@ -1,0 +1,11 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      ready: {position: 0, type: bool}
+      incoming: {position: 1, type: text}
+      expected: {position: 2, type: 'text?'}
+      active: {position: 3, type: bool}
+  R: active AND expected == CASE WHEN ready THEN incoming ELSE null END
