@@ -1,0 +1,16 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      resetFirst: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 0
+      WHEN NOT (resetFirst) THEN COALESCE(SUM(SELECT values[i] FROM indices(LENGTH(values)) AS i), 0)
+      ELSE 4
+    END
+  S:
+    - write: {target: 'values[0]', value: '4', when: 'resetFirst AND 0 < LENGTH(values)'}
