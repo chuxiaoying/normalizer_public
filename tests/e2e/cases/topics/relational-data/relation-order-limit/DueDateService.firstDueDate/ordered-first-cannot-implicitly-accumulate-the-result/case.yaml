@@ -1,0 +1,6 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - only sum supports +=
