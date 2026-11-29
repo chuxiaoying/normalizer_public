@@ -1,0 +1,17 @@
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull, returns: text}
+  P:
+    parameters:
+      fallback: {position: 0, type: text}
+  E:
+    delivery: {kind: table, source: delivery, columns: {id: number}}
+  R: |-
+    COALESCE(
+      FIRST("sms"
+        FROM delivery
+        ORDER BY delivery.id
+      ),
+      fallback
+    )
