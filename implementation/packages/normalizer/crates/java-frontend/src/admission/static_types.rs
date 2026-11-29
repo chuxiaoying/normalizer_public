@@ -1505,10 +1505,6 @@ impl Admission<'_> {
                 S::VarDecl { java_type, name, initializer, is_final, .. } => {
                     self.check_local_name(name, scope)?;
                     if let Some(value) = initializer {
-                        if super::host_collection_allocation(java_type, value) {
-                            scope.insert(name.clone(), Binding::plain(java_type.clone()));
-                            continue;
-                        }
                         let actual = self.expression_in_context(value, scope, self.root_object_target(java_type))?;
                         if super::generic_product::instantiated(self.program, java_type).is_some()
                             && !self.declared_type(value, scope).is_some_and(|actual|
@@ -1677,7 +1673,8 @@ impl Admission<'_> {
                 S::For { init: Some(init), cond, update: Some(update), body } => {
                     let mut loop_scope = scope.clone();
                     let assignment = super::fixed_for::assignment_init(init.as_ref());
-                    if let Some(header) = super::fixed_for::FixedFieldFor::from_for(statement) {
+                    let field_counter = super::fixed_for::FixedFieldFor::from_for(statement);
+                    if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
                     } else if let Some((_, target, value)) = assignment {
                         self.assignment(target, value, false, scope)?;
@@ -1690,7 +1687,15 @@ impl Admission<'_> {
                         let condition = cond.as_ref().expect("closed induction condition");
                         self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
                     }
-                    self.expression(update, &loop_scope)?;
+                    if let (Some(_), E::Assign { target, value, is_compound }) =
+                        (&field_counter, update)
+                    {
+                        // The source discards the update result. Check this
+                        // field lvalue as a store, not as a local value-producing assignment.
+                        self.assignment(target, value, *is_compound, &loop_scope)?;
+                    } else {
+                        self.expression(update, &loop_scope)?;
+                    }
                     self.block(body, &mut loop_scope)?;
                     if assignment.is_some() {
                         let header = super::fixed_for::FixedFor::from_header(Some(init), cond.as_ref(), Some(update))

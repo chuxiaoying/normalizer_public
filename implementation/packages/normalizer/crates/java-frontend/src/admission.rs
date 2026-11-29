@@ -45,21 +45,19 @@ pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
             _ => None,
         }
     }
+    if let Some(kind) = integral_source(t) {
+        let Some((value, long)) = integer(e) else {
+            return false;
+        };
+        return match kind {
+            IntegralSource::Byte => !long && i8::try_from(value).is_ok(),
+            IntegralSource::Short => !long && i16::try_from(value).is_ok(),
+            IntegralSource::Char => !long && u16::try_from(value).is_ok(),
+            IntegralSource::Int => !long && i32::try_from(value).is_ok(),
+            IntegralSource::Long => i64::try_from(value).is_ok(),
+        };
+    }
     match (t, e) {
-        (JavaType::Primitive(ty), e) if integral(t) => {
-            let Some((value, long)) = integer(e) else {
-                return false;
-            };
-            let fits = match ty.as_str() {
-                "byte" => !long && i8::try_from(value).is_ok(),
-                "short" => !long && i16::try_from(value).is_ok(),
-                "char" => !long && u16::try_from(value).is_ok(),
-                "int" => !long && i32::try_from(value).is_ok(),
-                "long" => i64::try_from(value).is_ok(),
-                _ => false,
-            };
-            fits
-        }
         (JavaType::Primitive(ty), E::Lit(JavaLit::Bool(_))) if ty == "boolean" => true,
         (JavaType::Class(ty), E::Lit(JavaLit::Str(_)))
             if matches!(ty.as_str(), "String" | "java.lang.String") =>
@@ -76,25 +74,31 @@ pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
     }
 }
 
-/// A well-typed host-only declaration may exist in an uncalled method. The
-/// type relation here is declaration evidence, not a library implementation;
-/// actual execution of the allocation must still fail closed.
-pub(crate) fn host_collection_allocation(declared: &JavaType, init: &E) -> bool {
-    let JavaType::Generic(interface, element) = declared else {
-        return false;
+// Keep the admitted integer set and its field check on one discriminator.
+enum IntegralSource {
+    Byte,
+    Short,
+    Char,
+    Int,
+    Long,
+}
+
+fn integral_source(t: &JavaType) -> Option<IntegralSource> {
+    let JavaType::Primitive(name) = t else {
+        return None;
     };
-    if interface != "java.util.List"
-        || element.len() != 1
-        || !matches!(&element[0], JavaType::Class(name) if matches!(name.as_str(), "java.lang.String" | "String"))
-    {
-        return false;
-    }
-    matches!(init, E::New { java_type: JavaType::Generic(allocator, diamond), args }
-        if allocator == "java.util.ArrayList" && diamond.is_empty() && args.is_empty())
+    Some(match name.as_str() {
+        "byte" => IntegralSource::Byte,
+        "short" => IntegralSource::Short,
+        "char" => IntegralSource::Char,
+        "int" => IntegralSource::Int,
+        "long" => IntegralSource::Long,
+        _ => return None,
+    })
 }
 
 pub(crate) fn integral(t: &JavaType) -> bool {
-    matches!(t, JavaType::Primitive(n) if matches!(n.as_str(), "byte" | "short" | "char" | "int" | "long"))
+    integral_source(t).is_some()
 }
 pub(crate) fn native_decimal_type(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "float" | "double"))
@@ -1921,7 +1925,7 @@ fn statements(
             S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
             S::For { cond, body, .. } if fixed_for::FixedFieldFor::from_for(stmt).is_some() => {
-                // The proof admits just one literal store and a unit update.
+                // The proof admits a literal store and a constant update.
                 // The typed source pass checks both field lvalues.
                 expr(cond.as_ref().unwrap(), at, calls)?;
                 statements(body, at, calls, catch_admission)?;
@@ -2017,11 +2021,6 @@ fn statements(
                 | normalizer_ir::local::LocalIr::Relation(_)
                 | normalizer_ir::local::LocalIr::Decimal(_),
             ) => {}
-            S::VarDecl {
-                java_type,
-                initializer: Some(init),
-                ..
-            } if host_collection_allocation(java_type, init) => {}
             S::VarDecl {
                 java_type,
                 initializer: Some(init),

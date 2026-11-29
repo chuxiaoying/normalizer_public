@@ -64,6 +64,34 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
     })
 }
 
+fn counter_type(ty: &JavaType, initial: &E) -> Option<&'static str> {
+    if let JavaType::Primitive(name) = ty {
+        return match name.as_str() {
+            "int" => Some("int"),
+            "long" => Some("long"),
+            _ => None,
+        };
+    }
+    if !ty.is_inferred_local() {
+        return None;
+    }
+    // The typed pass independently checks the initializer and declares
+    // the lexical variable. Only integer-literal widths prove this header.
+    fn native_literal_width(value: &E) -> Option<&'static str> {
+        use simulator_parser::JavaLit;
+        match value {
+            E::Lit(JavaLit::Int(_)) => Some("int"),
+            E::Lit(JavaLit::Long(_)) => Some("long"),
+            E::UnaryOp {
+                op: U::Neg,
+                operand,
+            } => native_literal_width(operand),
+            _ => None,
+        }
+    }
+    native_literal_width(initial)
+}
+
 fn declares_counter(statement: &S) -> Option<(&str, &JavaType, &E)> {
     let S::VarDecl {
         java_type,
@@ -81,30 +109,64 @@ fn is_counter(expr: &E, name: &str) -> bool {
     matches!(expr, E::Ident(key) if key == name)
 }
 
-// Return the bound, unit step and whether the bound is included.
+/// Read the constant signed stride from the native update. This only
+/// certifies a header bound; the update still executes in the IR engine.
+fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128> {
+    let E::BinOp { op, left, right } = value else {
+        return None;
+    };
+    if is_subject(left) {
+        match op {
+            B::Add => literal(right),
+            B::Sub => Some(-literal(right)?),
+            _ => None,
+        }
+    } else if *op == B::Add && is_subject(right) {
+        literal(left)
+    } else {
+        None
+    }
+}
+
+fn checked_stride(stride: i128) -> Option<i128> {
+    (stride != 0 && i64::try_from(stride).is_ok()).then_some(stride)
+}
+
+fn update_stride(update: &E, is_subject: impl Fn(&E) -> bool) -> Option<i128> {
+    let stride = match update {
+        E::UnaryOp { op, operand } if is_subject(operand) => match op {
+            U::PostInc | U::PreInc => 1,
+            U::PostDec | U::PreDec => -1,
+            _ => return None,
+        },
+        E::Assign { target, value, .. } if is_subject(target) => {
+            assignment_stride(value, &is_subject)?
+        }
+        _ => return None,
+    };
+    checked_stride(stride)
+}
+
+// Return the bound, signed constant stride and whether the bound is included.
 fn induction<'a>(
     name: &str,
     cond: Option<&'a E>,
     update: Option<&E>,
 ) -> Option<(&'a E, i128, bool)> {
-    let (
-        E::BinOp { op, left, right },
-        E::UnaryOp {
-            op: change,
-            operand,
-        },
-    ) = (cond?, update?)
-    else {
+    let step = update_stride(update?, |operand| is_counter(operand, name))?;
+    let (bound, op) = counter_comparison(name, cond?)?;
+    Some((bound, step, comparison_includes_bound(op, step)?))
+}
+
+fn counter_comparison<'a>(name: &str, cond: &'a E) -> Option<(&'a E, B)> {
+    let E::BinOp { op, left, right } = cond else {
         return None;
     };
-    if !is_counter(operand, name) {
-        return None;
-    }
-    let (bound, op) = if is_counter(left, name) {
-        (right.as_ref(), *op)
+    if is_counter(left, name) {
+        Some((right, *op))
     } else if is_counter(right, name) {
-        (
-            left.as_ref(),
+        Some((
+            left,
             match op {
                 B::Lt => B::Gt,
                 B::Le => B::Ge,
@@ -112,42 +174,51 @@ fn induction<'a>(
                 B::Ge => B::Le,
                 _ => return None,
             },
-        )
+        ))
     } else {
-        return None;
-    };
-    let (step, inclusive) = match (op, change) {
-        (B::Lt, U::PostInc | U::PreInc) => (1, false),
-        (B::Le, U::PostInc | U::PreInc) => (1, true),
-        (B::Gt, U::PostDec | U::PreDec) => (-1, false),
-        (B::Ge, U::PostDec | U::PreDec) => (-1, true),
-        _ => return None,
-    };
-    Some((bound, step, inclusive))
+        None
+    }
+}
+
+fn comparison_includes_bound(op: B, step: i128) -> Option<bool> {
+    match (op, step.signum()) {
+        (B::Lt, 1) | (B::Gt, -1) => Some(false),
+        (B::Le, 1) | (B::Ge, -1) => Some(true),
+        _ => None,
+    }
+}
+
+fn updated_subject(update: &E) -> Option<&E> {
+    match update {
+        E::UnaryOp { operand, .. } => Some(operand),
+        E::Assign { target, .. } => Some(target),
+        _ => None,
+    }
+}
+
+fn literal_iterations(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {
+    let distance = ((end - start) * step.signum() + i128::from(inclusive)).max(0);
+    let width = step.abs();
+    // Half-open distance rounded up: a step may skip the endpoint.
+    // i128 bounds are sufficient for two i64 endpoints and one stride.
+    (distance + width - 1) / width
 }
 
 impl<'a> FixedFor<'a> {
     pub fn from_header(init: Option<&'a S>, cond: Option<&E>, update: Option<&E>) -> Option<Self> {
         let init = init?;
-        let eligible_type = |ty: &JavaType| matches!(ty, JavaType::Primitive(ty) if matches!(ty.as_str(), "int" | "long"));
         let (name, value, assigns_outer) = if let Some((name, ty, value)) = declares_counter(init) {
-            if !eligible_type(ty) {
-                return None;
-            }
+            counter_type(ty, value)?;
             (name, value, false)
         } else if let S::Block(declarations) = init {
-            let E::UnaryOp { operand, .. } = update? else {
-                return None;
-            };
-            let E::Ident(induction_name) = operand.as_ref() else {
+            let counter = updated_subject(update?)?;
+            let E::Ident(induction_name) = counter else {
                 return None;
             };
             let mut induction = None;
             for declaration in declarations {
                 let (name, ty, value) = declares_counter(declaration)?;
-                if !eligible_type(ty) {
-                    return None;
-                }
+                counter_type(ty, value)?;
                 if name == induction_name {
                     if induction.replace((name, value)).is_some() {
                         return None;
@@ -171,10 +242,67 @@ impl<'a> FixedFor<'a> {
             counter: name,
             start,
             step,
-            count: ((end - start) * step + i128::from(inclusive)).max(0),
+            count: literal_iterations(start, end, step, inclusive),
             assigns_outer,
         })
     }
+}
+
+// A regular source call can observe or complete abruptly, but cannot
+// assign a caller's primitive local. Its receiver and argument evaluation
+// must also leave that local untouched. This is not a purity claim.
+fn stride_body_value(value: &E) -> bool {
+    match value {
+        E::MethodCall { target, args, .. } => {
+            target
+                .as_deref()
+                .is_none_or(|receiver| matches!(receiver, E::Ident(_)))
+                && args.iter().all(stride_body_value)
+        }
+        E::BinOp {
+            op: B::Add | B::Sub | B::Mul,
+            left,
+            right,
+        } => stride_body_value(left) && stride_body_value(right),
+        other => closed_integer_value(other),
+    }
+}
+
+/// A native while/do header and an adjacent, actually executed literal
+/// declaration prove a finite count only when every continuing body ends
+/// with the same closed update. The caller emits the original condition
+/// and body; the proof does not compute any business value.
+pub(crate) fn fixed_while_count(initial: &S, loop_stmt: &S) -> Option<usize> {
+    let (cond, body, post) = match loop_stmt {
+        S::While { cond, body } => (cond, body, false),
+        S::DoWhile { cond, body } => (cond, body, true),
+        _ => return None,
+    };
+    let (counter, ty, initial) = declares_counter(initial)?;
+    counter_type(ty, initial)?;
+    let (update, prefix) = body.split_last()?;
+    if !prefix.iter().all(|statement| {
+        matches!(statement,
+            S::Assign { target: E::Ident(name), value, .. }
+                if name != counter && stride_body_value(value)
+        )
+    }) {
+        return None;
+    }
+    let subject = |expression: &E| is_counter(expression, counter);
+    let step = match update {
+        S::Assign { target, value, .. } if subject(target) => {
+            checked_stride(assignment_stride(value, &subject)?)?
+        }
+        S::ExprStmt(update) => update_stride(update, subject)?,
+        _ => return None,
+    };
+    let (end, op) = counter_comparison(counter, cond)?;
+    let inclusive = comparison_includes_bound(op, step)?;
+    // A post-test loop takes its first real body/update before it looks
+    // at the condition. The remaining proof starts at that updated value.
+    let start = literal(initial)? + if post { step } else { 0 };
+    usize::try_from(literal_iterations(start, literal(end)?, step, inclusive)).ok()
 }
 
 /// A bounded scalar induction candidate. Validation checks the shape of both
@@ -182,6 +310,7 @@ impl<'a> FixedFor<'a> {
 pub(crate) struct BoundedControlFor<'a> {
     pub counter: &'a str,
     pub candidate_limit: usize,
+    pub step: i128,
 }
 
 const PREFIX_LIMIT: usize = 256;
@@ -269,10 +398,8 @@ impl<'a> BoundedControlFor<'a> {
             return None;
         };
         let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
-        let JavaType::Primitive(host) = ty else {
-            return None;
-        };
-        let fits = |value| match host.as_str() {
+        let host = counter_type(ty, initial)?;
+        let fits = |value| match host {
             "int" => i32::try_from(value).is_ok(),
             "long" => i64::try_from(value).is_ok(),
             _ => false,
@@ -281,9 +408,7 @@ impl<'a> BoundedControlFor<'a> {
         if !fits(start) {
             return None;
         }
-        let (end, 1, inclusive) = induction(counter, cond.as_ref(), update.as_ref())? else {
-            return None;
-        };
+        let (end, step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())?;
         let (bound, literal_end) = match end {
             E::Ident(name) if name != counter => (Some(name.as_str()), None),
             value => (None, Some(literal(value)?)),
@@ -306,24 +431,27 @@ impl<'a> BoundedControlFor<'a> {
                 _ => false,
             })
         }
-        if literal_end.is_none() && !mentions_break(body) {
+        if literal_end.is_none() && (step != 1 || !mentions_break(body)) {
             return None;
         }
         // A literal header can bound a candidate without examining its body.
         // An input-dependent header still has to discharge every live path in
         // the executor. The cap is not a successful truncated loop.
         let literal_count = literal_end
-            .and_then(|end| usize::try_from((end - start + i128::from(inclusive)).max(0)).ok())
+            .and_then(|end| usize::try_from(literal_iterations(start, end, step, inclusive)).ok())
             .unwrap_or(PREFIX_LIMIT);
-        let host_end = if host == "int" {
-            i128::from(i32::MAX)
-        } else {
-            i128::from(i64::MAX)
+        let host_end = match (host, step.is_positive()) {
+            ("int", true) => i128::from(i32::MAX),
+            ("int", false) => i128::from(i32::MIN),
+            (_, true) => i128::from(i64::MAX),
+            (_, false) => i128::from(i64::MIN),
         };
-        let host_limit = usize::try_from(host_end - start + 1).unwrap_or(PREFIX_LIMIT);
+        let host_limit = usize::try_from(literal_iterations(start, host_end, step, true))
+            .unwrap_or(PREFIX_LIMIT);
         Some(Self {
             counter,
             candidate_limit: literal_count.min(host_limit).min(PREFIX_LIMIT),
+            step,
         })
     }
 }
@@ -384,24 +512,15 @@ impl<'a> FixedFieldFor<'a> {
             };
             (field(right)?, swap, literal(left)?)
         };
-        let E::UnaryOp {
-            op: change,
-            operand,
-        } = update.as_ref()?
-        else {
-            return None;
-        };
-        let (step_root, stepped) = field(operand)?;
+        let update = update.as_ref()?;
+        let (step_root, stepped) = field(updated_subject(update)?)?;
         if member != tested || member != stepped {
             return None;
         }
-        let (step, inclusive) = match (op, change) {
-            (B::Lt, U::PostInc | U::PreInc) => (1, false),
-            (B::Le, U::PostInc | U::PreInc) => (1, true),
-            (B::Gt, U::PostDec | U::PreDec) => (-1, false),
-            (B::Ge, U::PostDec | U::PreDec) => (-1, true),
-            _ => return None,
-        };
+        let step = update_stride(update, |operand| {
+            field(operand) == Some((step_root, stepped))
+        })?;
+        let inclusive = comparison_includes_bound(op, step)?;
         let receivers = [start_root, test_root, step_root];
         fn integer_scalar(expr: &E, receivers: [&str; 3], member: &str) -> bool {
             if literal(expr).is_some() {
@@ -429,7 +548,7 @@ impl<'a> FixedFieldFor<'a> {
                 if !receivers.contains(&name.as_str()) && integer_scalar(value, receivers, member)
         )) { return None; }
         let start = literal(value)?;
-        let count = ((end - start) * step + i128::from(inclusive)).max(0);
+        let count = literal_iterations(start, end, step, inclusive);
         // This header proves a finite count regardless of its size. The
         // simulator charges each actual step and reports budget exhaustion
         // separately from an unproved or unsupported loop.

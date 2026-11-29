@@ -803,6 +803,38 @@ impl Lowering<'_> {
                     };
                     (Action::LeaveRegion { target }, true)
                 }
+                S::While { cond, body } | S::DoWhile { cond, body }
+                    if index > 0
+                        && crate::admission::fixed_for::fixed_while_count(
+                            &statements[index - 1],
+                            statement,
+                        )
+                        .is_some() =>
+                {
+                    let max_iterations = crate::admission::fixed_for::fixed_while_count(
+                        &statements[index - 1],
+                        statement,
+                    )?;
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+                        return None;
+                    };
+                    let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    let setup = if matches!(statement, S::DoWhile { .. }) {
+                        vec![Action::Scope { body: body.clone() }]
+                    } else {
+                        Vec::new()
+                    };
+                    (
+                        Action::BoundedLoop {
+                            max_iterations,
+                            setup,
+                            condition,
+                            update: Vec::new(),
+                            body,
+                        },
+                        false,
+                    )
+                }
                 S::While { cond, body } if crate::admission::local_pre_test_operand(cond) => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
                         return None;
@@ -1055,7 +1087,13 @@ impl Lowering<'_> {
                             left: Box::new(Node::Var {
                                 name: proof.counter.into(),
                             }),
-                            right: Box::new(Self::constant(Domain::Integer, b::lit_int(1)).1),
+                            right: Box::new(
+                                Self::constant(
+                                    Domain::Integer,
+                                    b::lit_int(i64::try_from(proof.step).ok()?),
+                                )
+                                .1,
+                            ),
                         },
                     }];
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;

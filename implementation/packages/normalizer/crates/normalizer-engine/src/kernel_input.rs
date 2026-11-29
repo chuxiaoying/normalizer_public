@@ -358,7 +358,7 @@ impl Loaded {
                 let mut acquired = symbolic(&p.name, &p.ty, &mut engine.heap)?;
                 if nullable {
                     if let Value::Sequence { null, .. } = &mut acquired {
-                        *null = engine.nullable_source_array_root(&p.name)?;
+                        *null = engine.nullable_source_array_root(&p.name);
                     }
                 }
                 acquired

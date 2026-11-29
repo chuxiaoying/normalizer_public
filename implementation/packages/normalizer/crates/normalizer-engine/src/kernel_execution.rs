@@ -120,6 +120,14 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
         return b::lit_bool(false);
     }
     if let Some(([(condition, yes)], no)) = value.as_total_case_when() {
+        // The enclosing action domain can select a nested guard before
+        // either arm is inspected. Never read the sibling on an empty path.
+        if b::path_implies(domain, condition) {
+            return specialize_effect_guard(yes, domain, depth - 1);
+        }
+        if b::path_implies(domain, &b::not(condition.clone())) {
+            return specialize_effect_guard(no, domain, depth - 1);
+        }
         let yes_path = b::and(domain.clone(), condition.clone());
         let no_path = b::and(domain.clone(), b::not(condition.clone()));
         let yes = specialize_effect_guard(yes, &yes_path, depth - 1);
@@ -2691,12 +2699,15 @@ impl Engine<'_> {
         }
     }
 
-    pub(super) fn acquire_source_state_root(&mut self, key: String) -> Expr {
-        let id = *self
+    pub(super) fn acquire_source_state_root_id(&mut self, key: String) -> i64 {
+        *self
             .state_roots
             .entry(key)
-            .or_insert_with(|| self.heap.new_path_object().id());
-        b::heap_ref(id)
+            .or_insert_with(|| self.heap.new_path_object().id())
+    }
+
+    pub(super) fn acquire_source_state_root(&mut self, key: String) -> Expr {
+        b::heap_ref(self.acquire_source_state_root_id(key))
     }
 
     pub(super) fn normal_path(&self, path: Expr) -> Expr {

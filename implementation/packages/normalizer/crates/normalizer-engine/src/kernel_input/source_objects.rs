@@ -317,10 +317,7 @@ impl Engine<'_> {
         identity: &str,
         nominal: &str,
     ) -> Result<Value> {
-        let reference = self.acquire_source_state_root(format!("assembly:{identity}"));
-        let id = reference
-            .as_heap_ref()
-            .ok_or_else(|| fail("assembly did not acquire its declared identity"))?;
+        let id = self.acquire_source_state_root_id(format!("assembly:{identity}"));
         if let Some((owner, origin)) = self.source_objects.objects.get(&id) {
             need(
                 owner == nominal && matches!(origin, Origin::Assembly),
@@ -332,7 +329,7 @@ impl Engine<'_> {
                 .insert(id, (nominal.to_owned(), Origin::Assembly));
             self.local_object_layouts.insert(id, BTreeMap::new());
         }
-        Ok(Value::Term(Ty::Ref, reference))
+        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 
     pub(super) fn register_executable_allocation(&mut self, identity: i64, nominal: &str) {

@@ -1,0 +1,4 @@
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-LOOP]"

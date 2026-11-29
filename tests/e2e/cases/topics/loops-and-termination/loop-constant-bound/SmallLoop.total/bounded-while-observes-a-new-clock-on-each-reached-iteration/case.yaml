@@ -1,0 +1,11 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+    $a_1: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+  R: 'value + $a_0 + $a_1'

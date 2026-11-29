@@ -1,0 +1,35 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/AliasCollection.java#AliasCollection.total
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      next:
+        position: 1
+        type: number
+      enabled:
+        position: 2
+        type: bool
+      override:
+        position: 3
+        type: bool
+  S:
+    - write:
+        target: values[1]
+        value: next
+        when: enabled AND 1 < LENGTH(values)
+    - write:
+        target: values[1]
+        value: next + 1
+        when: override AND 1 < LENGTH(values)
+  R: |-
+    COALESCE(SUM(SELECT value FROM values), 0) + CASE
+      WHEN override AND 1 < LENGTH(values) THEN next + 1 - values[1]
+      WHEN enabled AND 1 < LENGTH(values) THEN next - values[1]
+      ELSE 0
+    END

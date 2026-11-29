@@ -153,11 +153,10 @@ fn original_slot(root: &str, index: i64) -> Expr {
     }
 }
 
-fn guarded_slot_delta(value: Expr, original: &Expr, path: &Expr) -> Expr {
-    // The caller has already excluded an unchanged slot and established
-    // that the total case's fallback is precisely the original slot.
-    // Keep the old read inside the single write branch where possible.
-    if let Some(([(guard, written)], _)) = value.as_total_case_when() {
+fn guarded_slot_delta(arms: &[(Expr, Expr)], original: &Expr, path: &Expr) -> Expr {
+    // The fallback is the unchanged slot. Each write guard proves the slot
+    // exists, so keep every old-slot read inside its corresponding guard.
+    let deltas = arms.iter().map(|(guard, written)| {
         let mut pending = Vec::new();
         guard.for_each_conjunct(|term| {
             if !b::path_implies(path, term) {
@@ -165,12 +164,9 @@ fn guarded_slot_delta(value: Expr, original: &Expr, path: &Expr) -> Expr {
             }
         });
         let guard = pending.into_iter().fold(b::lit_bool(true), b::and);
-        return b::case_when(
-            vec![(guard, b::sub(written.clone(), original.clone()))],
-            b::lit_int(0),
-        );
-    }
-    b::sub(value, original.clone())
+        (guard, b::sub(written.clone(), original.clone()))
+    });
+    b::case_when(deltas.collect(), b::lit_int(0))
 }
 
 impl Engine<'_> {
@@ -261,19 +257,20 @@ impl Engine<'_> {
         Ok(values)
     }
 
-    fn source_array_reference(&mut self, root: &str) -> Expr {
-        self.acquire_source_state_root(format!("array:{root}"))
+    fn source_array_identity(&mut self, root: &str) -> i64 {
+        self.acquire_source_state_root_id(format!("array:{root}"))
     }
 
-    pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Result<Expr> {
-        let reference = self.source_array_reference(root);
-        let id = reference
-            .as_heap_ref()
-            .ok_or_else(|| fail("array input has no identity"))?;
+    fn source_array_reference(&mut self, root: &str) -> Expr {
+        b::heap_ref(self.source_array_identity(root))
+    }
+
+    pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Expr {
+        let id = self.source_array_identity(root);
         self.source_objects
             .compared_parameters
             .insert(id, root.into());
-        Ok(b::eq(reference, b::lit_null()))
+        b::eq(b::heap_ref(id), b::lit_null())
     }
 
     pub(super) fn source_nonnull_array_path(&mut self, path: Expr, null: Expr) -> Expr {
@@ -341,14 +338,14 @@ impl Engine<'_> {
         } else {
             (right, left)
         };
-        let first = self.source_array_reference(left);
-        let second = self.source_array_reference(right);
-        for (reference, name) in [(&first, left), (&second, right)] {
+        let first = self.source_array_identity(left);
+        let second = self.source_array_identity(right);
+        for (identity, name) in [(first, left), (second, right)] {
             self.source_objects
                 .compared_parameters
-                .insert(reference.as_heap_ref()?, name.to_owned());
+                .insert(identity, name.to_owned());
         }
-        Some(b::eq(first, second))
+        Some(b::eq(b::heap_ref(first), b::heap_ref(second)))
     }
 
     fn array_slot_sources(&mut self, root: &str, index: i64) -> Vec<(Expr, Expr)> {
@@ -964,13 +961,13 @@ impl Engine<'_> {
                 }
                 // Offset applies to every row before and after replacement, so
                 // it cancels between the old and new contributions.
-                let is_guarded_write = updated
+                if let Some((arms, _)) = updated
                     .as_total_case_when()
-                    .is_some_and(|(_, fallback)| fallback == &original);
-                if is_guarded_write {
+                    .filter(|(_, fallback)| *fallback == &original)
+                {
                     // A successful same-object indexed write itself proves
                     // that the slot exists; its guard protects the old read.
-                    total = b::add(total, guarded_slot_delta(updated, &original, &path));
+                    total = b::add(total, guarded_slot_delta(arms, &original, &path));
                 } else if b::path_implies(&path, &bound) {
                     total = b::add(b::sub(total, original), updated);
                 } else {

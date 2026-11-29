@@ -1,0 +1,11 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      stop: {position: 1, type: bool}
+  R: 'value + 6'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: stop}
