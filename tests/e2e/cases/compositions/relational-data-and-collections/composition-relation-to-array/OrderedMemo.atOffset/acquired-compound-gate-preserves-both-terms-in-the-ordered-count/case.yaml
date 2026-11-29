@@ -1,0 +1,24 @@
+entry: src/OrderedMemo.java#OrderedMemo.atOffset
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/OrderedMemo.java#OrderedMemo.atOffset, returns: number }
+  P:
+    parameters:
+      paused: {position: 0, type: bool}
+      accountId: {position: 1, type: number}
+      target: {position: 2, type: number}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: { id: number, priority: number, memo: 'text?' }
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE NOT (paused)
+          AND accountId == target - 7
+      ),
+      0
+    )
