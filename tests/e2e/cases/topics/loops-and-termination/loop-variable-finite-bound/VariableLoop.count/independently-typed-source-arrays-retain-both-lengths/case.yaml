@@ -1,0 +1,11 @@
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/VariableLoop.java#VariableLoop.count
+    returns: number
+  P:
+    parameters:
+      parcelIds: {position: 0, type: 'number[]'}
+      deliveryTimes: {position: 1, type: 'number[]'}
+  R: LENGTH(deliveryTimes) - LENGTH(parcelIds)
