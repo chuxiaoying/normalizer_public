@@ -1,0 +1,10 @@
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: number}
+  P:
+    parameters:
+      path: {position: 0, type: bool}
+      before: {position: 1, type: number}
+      after: {position: 2, type: number}
+  R: "after"

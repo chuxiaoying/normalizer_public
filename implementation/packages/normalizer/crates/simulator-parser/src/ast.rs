@@ -234,6 +234,7 @@ pub struct JavaMethod {
     pub(crate) name: String,
     pub(crate) params: Vec<(JavaType, String)>,
     pub(crate) param_annotations: std::collections::BTreeMap<String, Vec<AnnotationRef>>,
+    pub(crate) final_params: std::collections::BTreeSet<String>,
     pub(crate) throws: Vec<String>,
     pub(crate) return_type: JavaType,
     pub(crate) is_static: bool,
@@ -269,6 +270,9 @@ impl JavaMethod {
             .get(name)
             .map(Vec::as_slice)
             .unwrap_or_default()
+    }
+    pub fn is_final_parameter(&self, name: &str) -> bool {
+        self.final_params.contains(name)
     }
     pub fn params(&self) -> &[(JavaType, String)] {
         &self.params

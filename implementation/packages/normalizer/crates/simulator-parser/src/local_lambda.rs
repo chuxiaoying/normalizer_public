@@ -395,6 +395,7 @@ fn make_helper(
     let mut method = sam.clone();
     method.name = name.to_owned();
     method.params = params;
+    method.final_params.clear();
     method.is_static = true;
     method.is_public = false;
     method.is_private = true;

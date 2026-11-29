@@ -1052,7 +1052,7 @@ fn parse_class_body(
                 if is_static || is_final || native_modifier_conflict {
                     return Err(p.err("[JAVA-CONSTRUCTOR] invalid constructor modifier"));
                 }
-                let (params, param_annotations) = if compact {
+                let (params, param_annotations, final_params) = if compact {
                     (
                         class
                             .fields
@@ -1060,6 +1060,7 @@ fn parse_class_body(
                             .map(|field| (field.java_type.clone(), field.name.clone()))
                             .collect(),
                         std::collections::BTreeMap::new(),
+                        std::collections::BTreeSet::new(),
                     )
                 } else {
                     parse_params(&mut p)?
@@ -1110,6 +1111,7 @@ fn parse_class_body(
                     name: first,
                     params,
                     param_annotations,
+                    final_params,
                     return_type: JavaType::Void,
                     is_static: false,
                     is_constructor: true,
@@ -1163,7 +1165,7 @@ fn parse_class_body(
             if is_native && native_modifier_conflict {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] incompatible native method modifier"));
             }
-            let (params, param_annotations) = parse_params(&mut p)?;
+            let (params, param_annotations, final_params) = parse_params(&mut p)?;
             p.skip_ws();
             let throws = parse_throws(&mut p)?;
             p.skip_ws();
@@ -1210,6 +1212,7 @@ fn parse_class_body(
                 name: member_name,
                 params,
                 param_annotations,
+                final_params,
                 return_type: java_type,
                 is_static,
                 is_constructor: false,
@@ -1344,6 +1347,7 @@ fn parse_type_atom(p: &mut Parser, allow_diamond: bool) -> Option<JavaType> {
 type ParsedParameters = (
     Vec<(JavaType, String)>,
     std::collections::BTreeMap<String, Vec<AnnotationRef>>,
+    std::collections::BTreeSet<String>,
 );
 
 fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
@@ -1351,13 +1355,15 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
     p.pos += 1; // Both declaration dispatches have matched the opening parenthesis.
     let mut params = Vec::new();
     let mut annotations = std::collections::BTreeMap::new();
+    let mut final_params = std::collections::BTreeSet::new();
     if p.eat_char(b')') {
-        return Ok((params, annotations));
+        return Ok((params, annotations, final_params));
     }
     let mut names = std::collections::BTreeSet::new();
     loop {
         let mut attributes = p.read_annotations()?;
-        if p.eat_keyword("final") {
+        let is_final = p.eat_keyword("final");
+        if is_final {
             attributes.extend(p.read_annotations()?);
         }
         let mut ty = parse_type(p)
@@ -1390,9 +1396,12 @@ fn parse_params(p: &mut Parser<'_>) -> Result<ParsedParameters, ParseError> {
         if !attributes.is_empty() {
             annotations.insert(name.clone(), attributes);
         }
+        if is_final {
+            final_params.insert(name.clone());
+        }
         params.push((ty, name));
         if p.eat_char(b')') {
-            return Ok((params, annotations));
+            return Ok((params, annotations, final_params));
         }
         if !p.eat_char(b',') {
             return Err(invalid(p, "expected a comma or closing parenthesis"));

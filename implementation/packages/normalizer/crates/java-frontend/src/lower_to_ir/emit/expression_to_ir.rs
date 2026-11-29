@@ -299,6 +299,28 @@ impl Lowering<'_> {
             J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
             J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
 
+            J::Assign {
+                target,
+                value,
+                is_compound: false,
+            } => {
+                let J::Ident(name) = target.as_ref() else {
+                    return None;
+                };
+                let domain = *scope.get(name)?;
+                if !matches!(domain, Integer | Bool) {
+                    return None;
+                }
+                let value = self.destination_expression(value, scope, domain)?;
+                (
+                    domain,
+                    Node::AssignLocal {
+                        name: name.clone(),
+                        value: Box::new(value),
+                    },
+                )
+            }
+
             update if crate::admission::source_local_update(update).is_some() => {
                 let (name, op) = crate::admission::source_local_update(update)?;
                 (Integer, Self::update_integer_slot(scope, name, op)?)

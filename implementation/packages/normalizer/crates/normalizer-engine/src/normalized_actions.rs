@@ -163,6 +163,31 @@ impl Engine<'_> {
         }
     }
 
+    pub(super) fn assign_local_value(
+        &mut self,
+        env: &mut Env,
+        name: &str,
+        acquired: Value,
+    ) -> Result<()> {
+        let slot = env
+            .get_mut(name)
+            .ok_or_else(|| fail("assignment requires an existing frame slot"))?;
+        need(
+            slot.ty() == acquired.ty(),
+            "assignment value does not match the frame slot type",
+        )?;
+        *slot = if self.preserve_exited_slots(&self.realtime_completion) {
+            self.choose(
+                self.realtime_completion.continuing_guard(),
+                acquired,
+                slot.clone(),
+            )?
+        } else {
+            acquired
+        };
+        Ok(())
+    }
+
     pub(super) fn choose(&mut self, condition: Expr, yes: Value, no: Value) -> Result<Value> {
         if let Some(taken) = condition.as_bool() {
             return Ok(if taken { yes } else { no });
@@ -1497,22 +1522,7 @@ impl Engine<'_> {
                 }
                 Action::AssignLocal { name, value } => {
                     let acquired = self.action_value(value, env)?;
-                    let slot = env
-                        .get_mut(name)
-                        .ok_or_else(|| fail("assignment requires an existing frame slot"))?;
-                    need(
-                        slot.ty() == acquired.ty(),
-                        "assignment value does not match the frame slot type",
-                    )?;
-                    *slot = if self.preserve_exited_slots(&self.realtime_completion) {
-                        self.choose(
-                            self.realtime_completion.continuing_guard(),
-                            acquired,
-                            slot.clone(),
-                        )?
-                    } else {
-                        acquired
-                    };
+                    self.assign_local_value(env, name, acquired)?;
                 }
                 Action::ResourceScope {
                     setup,
