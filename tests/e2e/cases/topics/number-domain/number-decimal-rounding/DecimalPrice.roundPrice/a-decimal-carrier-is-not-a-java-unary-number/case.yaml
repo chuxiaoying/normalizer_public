@@ -1,0 +1,6 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-DECIMAL-OP]"
+    - "location=DecimalPrice.roundPrice"
+    - "Java unary operators do not perform BigDecimal arithmetic"
