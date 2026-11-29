@@ -1,0 +1,13 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      show: {position: 0, type: bool}
+      first: {position: 1, type: 'text?'}
+  R: |-
+    "status:" + CASE
+      WHEN show AND first != null THEN first
+      ELSE "null"
+    END
