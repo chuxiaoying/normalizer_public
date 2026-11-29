@@ -1,0 +1,9 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      useCallerTitle: {position: 0, type: bool}
+      title: {position: 1, type: text}
+  R: '"published" != CASE WHEN useCallerTitle THEN title ELSE "draft" END'
