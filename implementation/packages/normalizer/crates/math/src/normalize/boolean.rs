@@ -681,8 +681,10 @@ fn diagonal_boolean_pair(left: &Expr, right: &Expr) -> Option<Expr> {
                 continue;
             };
             let (q, q_positive) = sign(l);
-            let (other_q, other_q_positive) = sign(r);
-            if q != other_q || q_positive == other_q_positive || !boolean_parameter(q) {
+            let (other_q, _) = sign(r);
+            // Equal signed terms were removed as shared. Equal residual bases
+            // therefore have opposite signs.
+            if q != other_q || !boolean_parameter(q) {
                 continue;
             }
             let guard = if positive == q_positive {
