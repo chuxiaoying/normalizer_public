@@ -1,0 +1,7 @@
+entry: src/Batch.java#Batch.firstId
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Batch.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "index projection needs a declared scalar field"
