@@ -1506,7 +1506,6 @@ impl Lowering<'_> {
             }
             Action::CheckedRelation { query, .. } => slot.is_none_or(|slot| slot == query.binding),
             Action::ProjectedUnionCount { binding, .. } => slot.is_none_or(|slot| slot == binding),
-            Action::LocalIr { query } => slot.is_none_or(|slot| slot == query.binding),
             Action::LocalDecimal { operation } => slot.is_none_or(|slot| slot == operation.binding),
             Action::LocalRange { range, fresh } => {
                 !fresh && slot.is_none_or(|slot| slot == range.binding)
