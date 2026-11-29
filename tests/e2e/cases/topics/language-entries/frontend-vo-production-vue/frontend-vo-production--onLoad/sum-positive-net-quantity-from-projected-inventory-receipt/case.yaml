@@ -1,0 +1,30 @@
+entry: src/Inventory.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  types:
+    StockLine: {fields: {id: number, priority: number, available: number, reserved: number}}
+  entry: {function: src/Inventory.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    inventory:
+      kind: state
+      source: src/Inventory.ts#inventory
+      fields: {readyQuantity: number}
+  R: void
+  S:
+    - call: {external: src/Inventory.ts#reader.read, args: [], result: $e_0, returns: 'StockLine[]'}
+    - write:
+        target: inventory.readyQuantity
+        value: |-
+          COALESCE(
+            SUM(
+              SELECT row.available - row.reserved
+              FROM $e_0 AS row
+              WHERE row.available > row.reserved
+            ),
+            0
+          )
+        when: completion.is_return($e_0)
+  throws:
+    - {type: InventoryUnavailable, when: 'completion.is_throw($e_0, InventoryUnavailable)'}
