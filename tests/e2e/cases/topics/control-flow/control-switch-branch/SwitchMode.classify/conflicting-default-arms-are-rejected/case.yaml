@@ -1,0 +1,6 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/SwitchMode.java:6:"
+    - "[JAVA-SWITCH] duplicate default label"
