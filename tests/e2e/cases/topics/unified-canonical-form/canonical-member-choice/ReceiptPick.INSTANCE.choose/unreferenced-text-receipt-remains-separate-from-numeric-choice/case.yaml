@@ -1,0 +1,15 @@
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0)
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.catalog.note
+        args: []
+        result: $e_0
+        returns: text
