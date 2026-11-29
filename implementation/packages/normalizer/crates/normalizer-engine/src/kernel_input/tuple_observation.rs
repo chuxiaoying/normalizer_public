@@ -96,9 +96,8 @@ fn observe_slots(items: &[Slot], observations: &[TupleBinding]) -> Result<Vec<(S
                     (name, Ty::Bool, b::lit_bool(flag))
                 }
                 TupleBinding::RestLength { name, from } => {
-                    let count = i64::try_from(items.get(*from..).unwrap_or_default().len())
-                        .map_err(|_| "tuple length range".to_owned())?;
-                    (name, Ty::Integer, b::lit_int(count))
+                    let count = items.get(*from..).unwrap_or_default().len();
+                    (name, Ty::Integer, b::lit_integer(count))
                 }
             };
             Ok((field.0.clone(), field.1, field.2))
