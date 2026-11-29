@@ -1,0 +1,14 @@
+entry: src/View.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#replaceNotice, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - write: {target: state.caption, value: '""'}
+  R: void

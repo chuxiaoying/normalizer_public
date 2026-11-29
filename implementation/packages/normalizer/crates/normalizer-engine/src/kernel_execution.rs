@@ -829,8 +829,9 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::OrderedTextMap, map))
             }
             Node::TextEqual { left, right } => {
-                let left = self.node(left, env, path.clone())?;
-                let right = self.node(right, env, path)?;
+                let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 need(
@@ -838,10 +839,12 @@ impl<'a> Engine<'a> {
                         && (right.ty() == Ty::Text || z.is_null()),
                     "native text comparison requires text or null",
                 )?;
-                Ok(Value::Term(
-                    Ty::Bool,
-                    self.order_execution_comparison(BinOpKind::Eq, a, z),
-                ))
+                let equal = match (a.is_null(), z.is_null()) {
+                    (true, false) => self.text_null_condition(z, false),
+                    (false, true) => self.text_null_condition(a, false),
+                    _ => self.order_execution_comparison(BinOpKind::Eq, a, z),
+                };
+                Ok(Value::Term(Ty::Bool, equal))
             }
             Node::TextConcat { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
@@ -958,22 +961,7 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Text,
                     "null test needs an acquired text value",
                 )?;
-                let value = value.scalar()?;
-                if let Some(test) = self.compare_first_text_to_null(&value, *different) {
-                    return Ok(Value::Term(
-                        Ty::Bool,
-                        self.condition_under_path(test, &path),
-                    ));
-                }
-                let test = self.order_execution_comparison(
-                    if *different {
-                        BinOpKind::Ne
-                    } else {
-                        BinOpKind::Eq
-                    },
-                    value,
-                    b::lit_null(),
-                );
+                let test = self.text_null_condition(value.scalar()?, *different);
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(test, &path),
@@ -998,7 +986,7 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Text,
                     "nullish text selection requires a text operand",
                 )?;
-                let condition = b::eq(value.scalar()?, b::lit_null());
+                let condition = self.text_null_condition(value.scalar()?, false);
                 self.conditional_value(
                     condition,
                     env,
@@ -2540,6 +2528,23 @@ impl Engine<'_> {
             crate::profile::event("kernel_execution.metrics", &self.profile_metrics(status));
         }
     }
+    /// Reuse a resolved FIRST null test wherever native text tests it.
+    /// The relation was already acquired; the test cannot move a read.
+    fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
+        self.compare_first_text_to_null(&value, different)
+            .unwrap_or_else(|| {
+                self.order_execution_comparison(
+                    if different {
+                        BinOpKind::Ne
+                    } else {
+                        BinOpKind::Eq
+                    },
+                    value,
+                    b::lit_null(),
+                )
+            })
+    }
+
     pub(super) fn condition_under_path(&self, condition: Expr, path: &Expr) -> Expr {
         let condition = self.normalize_execution_value(condition);
         let path = self.normalize_execution_value(self.normal_path(path.clone()));

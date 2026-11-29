@@ -1,0 +1,14 @@
+entry: src/View.ts#toggleDetails
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#toggleDetails, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {matches: bool}
+  throws:
+    - payload: '"left failed"'
+      when: 'true'

@@ -1,0 +1,24 @@
+entry: src/View.ts#toggleDetails
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#toggleDetails, returns: void}
+  P:
+    parameters:
+      blocked: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (blocked)
+      afterS: 0
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {matches: bool}
+  S:
+    - write: {target: state.matches, value: true, when: NOT (blocked)}
+  R: void
+  throws:
+    - payload: '"left failed"'
+      when: blocked

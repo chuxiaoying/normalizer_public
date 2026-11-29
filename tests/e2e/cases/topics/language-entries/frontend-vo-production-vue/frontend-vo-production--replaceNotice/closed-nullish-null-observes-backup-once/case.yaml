@@ -1,0 +1,19 @@
+entry: src/View.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#replaceNotice, returns: void}
+  P:
+    parameters: {}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 0
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - write: {target: state.caption, value: '"backup"'}
+  R: void

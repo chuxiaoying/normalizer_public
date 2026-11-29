@@ -1,0 +1,17 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: text}
+  types:
+    Line:
+      fields: {memo: 'text?'}
+    Quote:
+      fields: {line: Line}
+  P:
+    parameters:
+      quote: {position: 0, type: Quote}
+  R: |-
+    CASE
+      WHEN null == quote.line.memo THEN "fallback"
+      ELSE quote.line.memo
+    END
