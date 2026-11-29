@@ -1,0 +1,6 @@
+entry: src/Catalog.java#Catalog.price
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/Catalog.java: conflicting source type import for Price"
