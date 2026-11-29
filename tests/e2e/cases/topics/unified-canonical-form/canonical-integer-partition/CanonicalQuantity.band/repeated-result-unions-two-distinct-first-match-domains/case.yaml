@@ -1,0 +1,15 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      y: {position: 1, type: number}
+      z: {position: 2, type: number}
+      w: {position: 3, type: number}
+  R: |-
+    CASE
+      WHEN x != 0 AND (y == 0 OR w == 0 AND z != 0) THEN 29
+      ELSE 11
+    END
