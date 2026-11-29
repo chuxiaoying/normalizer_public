@@ -1,0 +1,10 @@
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: number}
+  P:
+    parameters:
+      estimated: {position: 0, type: bool}
+      quoted: {position: 1, type: number}
+      units: {position: 2, type: number}
+  R: '0'
