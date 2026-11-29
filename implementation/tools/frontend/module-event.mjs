@@ -2,7 +2,7 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -113,7 +113,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       for (const field of st.type.members) {
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
             Object.hasOwn(fields, field.name.text)) fail('record types require distinct named typed fields');
-        fields[field.name.text] = hostType(field.type);
+        if (!field.type) fail('record fields require explicit types');
+        fields[field.name.text] = isNullableTextType(checker.getTypeAtLocation(field.type))
+          ? 'text?' : hostType(field.type);
       }
       types[st.name.text] = {fields};
     }
@@ -198,6 +200,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
       return {op: 'const', type: 'text?', value: textWireValue(n.text)};
     }
+    if (n.kind === ts.SyntaxKind.NullKeyword) return {op: 'const', type: 'text?', value: null};
     if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken
         && checker.getTypeAtLocation(n.operand).flags & ts.TypeFlags.BooleanLike) {
       return {op: 'not', value: lowerValue(n.operand, scope)};
@@ -236,7 +239,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (ts.isBinaryExpression(n)) {
       const operator = n.operatorToken.kind;
       const compare = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(operator);
-      if (compare && [n.left, n.right].every(child => checker.getTypeAtLocation(child).flags & ts.TypeFlags.StringLike)) {
+      const checked = (node, flag) => {
+        const type = checker.getTypeAtLocation(node);
+        return (type.isUnion() ? type.types : [type]).every(part => part.flags & flag);
+      };
+      const pairIn = flags => [n.left, n.right].every(child => checked(child, flags));
+      const textOrNull = ts.TypeFlags.StringLike | ts.TypeFlags.Null;
+      if (operator === ts.SyntaxKind.QuestionQuestionToken && pairIn(textOrNull)) {
+        return {op: 'value.text_null_fallback',
+          value: lowerValue(n.left, scope), fallback: lowerValue(n.right, scope)};
+      }
+      if (compare && pairIn(textOrNull)) {
         const equal = {op: 'value.text_equal', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
         return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
       }
@@ -255,13 +268,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         [ts.SyntaxKind.LessThanToken, 'Lt'], [ts.SyntaxKind.LessThanEqualsToken, 'Le'],
         [ts.SyntaxKind.EqualsEqualsEqualsToken, 'Eq'], [ts.SyntaxKind.ExclamationEqualsEqualsToken, 'Ne'],
       ]).get(operator);
-      const checked = (node, flag) => {
-        const type = checker.getTypeAtLocation(node);
-        return (type.isUnion() ? type.types : [type]).every(part => part.flags & flag);
-      };
-      if (numeric && [n.left, n.right].every(child => checked(child, ts.TypeFlags.NumberLike)))
+      if (numeric && pairIn(ts.TypeFlags.NumberLike))
         return {op: 'exact_decimal_binary', operator: numeric, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
-      if (compare && [n.left, n.right].every(child => checked(child, ts.TypeFlags.BooleanLike))) {
+      if (compare && pairIn(ts.TypeFlags.BooleanLike)) {
         const equal = {op: 'eq', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
         return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
       }

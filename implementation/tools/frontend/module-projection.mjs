@@ -1,7 +1,7 @@
 // Prepared module declarations supply the public identity of a component prop
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
-import { definedModuleExport, isLocalExportList, lowerExpression, parseSourceModule } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule } from './source-syntax.mjs';
 import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';
@@ -56,9 +56,7 @@ function literalShape(node, type, checker) {
       && (type.flags & ts.TypeFlags.StringLike
         || type.isUnion() && type.types.every(member => member.flags & ts.TypeFlags.StringLike))) return 'text';
   if ((kind === ts.SyntaxKind.StringLiteral || kind === ts.SyntaxKind.NullKeyword)
-      && type.isUnion() && type.types.length === 2
-      && type.types.some(member => member.flags & ts.TypeFlags.Null)
-      && type.types.some(member => member.flags & ts.TypeFlags.String)) return 'text?';
+      && isNullableTextType(type)) return 'text?';
   fail('state field requires a plain initializer with a supported declared value type');
 }
 

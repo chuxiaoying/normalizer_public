@@ -13,6 +13,14 @@ export function parseSourceModule(file, text, fail, kind = ts.ScriptKind.JS, lab
   return sf;
 }
 
+// Read the checked TypeScript text/null domain independent of its source
+// union spelling or a local alias. This is type evidence, never a value read.
+export function isNullableTextType(type) {
+  return type.isUnion() && type.types.length === 2
+    && type.types.some(member => member.flags & ts.TypeFlags.Null)
+    && type.types.some(member => member.flags & ts.TypeFlags.String);
+}
+
 export const isLocalExportList = node => ts.isExportDeclaration(node) && !node.moduleSpecifier
   && !node.attributes && node.exportClause && ts.isNamedExports(node.exportClause);
 

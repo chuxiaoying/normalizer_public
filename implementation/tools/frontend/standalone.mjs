@@ -785,15 +785,20 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'binary' && ['??', '||', '&&'].includes(expr.operator)) {
       const left = lowerChild(expr.left), right = lowerChild(expr.right);
-      if (expr.operator !== '&&' && isTextDomain(left.type) && isTextDomain(right.type)) {
+      if (expr.operator === '??' && isTextDomain(left.type) && isTextDomain(right.type)) {
+        return {type: right.type, node: internal('value.text_null_fallback', {
+          value: left.node, fallback: right.node,
+        })};
+      }
+      if (expr.operator === '||' && isTextDomain(left.type) && isTextDomain(right.type)) {
         // Keep the left operand as one acquisition. The engine chooses
         // whether to evaluate the fallback and returns the selected value.
         const name = acquisitionName();
         const acquired = internal('var', {name});
         const eq = value => internal('value.text_equal', {left: acquired,
           right: internal('const', {type: 'text?', value})});
-        const cond = expr.operator === '??' ? eq(null)
-          : left.type === 'text?' ? internal('if', {cond: eq(null), then: internal('const', {type: 'bool', value: true}), else: eq('')})
+        const cond = left.type === 'text?'
+          ? internal('if', {cond: eq(null), then: internal('const', {type: 'bool', value: true}), else: eq('')})
           : eq('');
         return {type: right.type, node: internal('action', {returns: 'text?', steps: [
           {op: 'let', name, value: left.node},

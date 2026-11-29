@@ -2,8 +2,8 @@
 import { readModuleEvent } from './module-event.mjs';
 
 const carriers = {
-  bool: ['boolean', 'bool'], text: ['String', 'text?'],
-  number: ['number', 'decimal'], void: ['void', 'unit'],
+  bool: 'bool', text: 'text?', 'text?': 'text?',
+  number: 'decimal', void: 'unit',
 };
 
 export function eventContract(modulePath, moduleText, name, physicalPath, options) {
@@ -11,7 +11,7 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
   const entry = 'run';
   function kernelType(domain, seen = new Set()) {
     if (domain.endsWith('[]')) return `vector<${kernelType(domain.slice(0, -2), seen)}>`;
-    if (Object.hasOwn(carriers, domain)) return carriers[domain][1];
+    if (Object.hasOwn(carriers, domain)) return carriers[domain];
     const record = event.types[domain];
     if (!record || seen.has(domain)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
     const next = new Set(seen).add(domain);

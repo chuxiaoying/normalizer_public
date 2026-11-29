@@ -294,6 +294,13 @@ pub enum Node {
     TrimText {
         value: Box<Node>,
     },
+    /// Native nullish selection acquires the left text once and the
+    /// fallback only when the acquired text is null, not when it is blank.
+    #[serde(rename = "value.text_null_fallback")]
+    TextNullFallback {
+        value: Box<Node>,
+        fallback: Box<Node>,
+    },
     #[serde(rename = "value.text_default_if_blank")]
     DefaultTextIfBlank {
         value: Box<Node>,
@@ -1002,6 +1009,9 @@ pub fn expression_is_closed(node: &Node) -> bool {
         } => [cond, then, otherwise]
             .into_iter()
             .all(|node| expression_is_closed(node)),
+        Node::TextNullFallback { value, fallback } => {
+            expression_is_closed(value) && expression_is_closed(fallback)
+        }
         _ => false,
     }
 }
