@@ -23,7 +23,7 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                 && !name.contains(['.', '[', ']'])
                 && matches!(
                     primitive_type.as_str(),
-                    "boolean" | "integer" | "text" | "text?"
+                    "boolean" | "integer" | "text" | "text?" | crate::domains::decimal::VALUE_TAG
                 )
         }
         ExprKind::SymVar {
