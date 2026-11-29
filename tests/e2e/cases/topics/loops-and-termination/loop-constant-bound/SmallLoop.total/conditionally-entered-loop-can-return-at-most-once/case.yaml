@@ -1,0 +1,8 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: "CASE WHEN enabled THEN 7 ELSE 2 END"
