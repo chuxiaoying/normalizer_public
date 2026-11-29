@@ -1,0 +1,21 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      actualReady: {position: 0, type: bool}
+      expectedReady: {position: 1, type: bool}
+      actualOpen: {position: 2, type: bool}
+      expectedOpen: {position: 3, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: (actualOpen == expectedOpen) == (actualReady == expectedReady)
+  R: |-
+    CASE
+      WHEN (actualOpen == expectedOpen) == (actualReady == expectedReady) THEN $a_0
+      ELSE 0
+    END
