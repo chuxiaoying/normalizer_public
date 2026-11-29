@@ -1,0 +1,10 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      domestic: {position: 0, type: 'number[]'}
+      international: {position: 1, type: 'number[]'}
+      inCountry: {position: 2, type: bool}
+  R: CASE WHEN inCountry THEN CHOOSE(domestic DEFAULT 3 AS member0 YIELD member0) ELSE CHOOSE(international DEFAULT 7 AS member0 YIELD member0) END
