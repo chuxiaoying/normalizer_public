@@ -1,0 +1,8 @@
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 77 ELSE 22 END
