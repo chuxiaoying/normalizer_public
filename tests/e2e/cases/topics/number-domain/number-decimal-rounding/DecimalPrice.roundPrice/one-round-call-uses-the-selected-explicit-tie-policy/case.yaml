@@ -1,0 +1,9 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      roundHalfUp: {position: 1, type: bool}
+  R: CASE WHEN roundHalfUp THEN N.round(value, 2, N.HALF_UP) ELSE N.round(value, 2, N.HALF_EVEN) END
