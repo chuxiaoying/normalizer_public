@@ -256,9 +256,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         ))
     }
     let nullable_first = kind == math::RelationAggregateKind::FirstValue
-        && value
-            .as_row_value()
-            .is_some_and(|column| ctx.nullable_columns.contains(column))
+        && value.sql_column_type().is_some_and(|ty| ty.ends_with('?'))
         && default.is_some_and(|fallback| !fallback.is_null());
     let presence = nullable_first.then(|| presence_test(&inline_body(&clauses), false));
     if !keys.is_empty() {

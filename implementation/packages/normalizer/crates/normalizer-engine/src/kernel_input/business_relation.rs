@@ -567,7 +567,7 @@ impl<'a> Engine<'a> {
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
-        self.execute_bound_query(query, None, None, env, guard)
+        self.execute_bound_query(query, None, None, None, env, guard)
     }
 
     pub(super) fn execute_checked_query(
@@ -575,10 +575,11 @@ impl<'a> Engine<'a> {
         query: &Query,
         layout: Option<&RowLayout>,
         source_layout: Option<&RowLayout>,
+        first_destination: Option<normalizer_ir::local::relation::ScalarFirstDestination>,
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
-        self.execute_bound_query(query, layout, source_layout, env, guard)
+        self.execute_bound_query(query, layout, source_layout, first_destination, env, guard)
     }
 
     fn execute_bound_query(
@@ -586,6 +587,7 @@ impl<'a> Engine<'a> {
         query: &Query,
         checked_layout: Option<&RowLayout>,
         source_layout: Option<&RowLayout>,
+        first_destination: Option<normalizer_ir::local::relation::ScalarFirstDestination>,
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
@@ -1101,26 +1103,65 @@ impl<'a> Engine<'a> {
                     .ok_or_else(|| fail("first requires an ordered input"))?;
                 let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
                 let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
-                // The projection must be total when a row exists. FALSE
-                // is an actual Boolean result, never the empty-row default.
                 let ty = value.ty();
-                need(
-                    matches!(ty, Ty::Integer | Ty::Bool) && fallback.ty() == ty,
-                    "ordered scalar first requires matching number or Boolean projection and fallback",
-                )?;
                 let projection = value.scalar()?;
+                let text_column = projection
+                    .sql_column_type()
+                    .filter(|ty| matches!(*ty, "text" | "text?"));
+                let literal_text = matches!(projection.as_lit(), Some(math::Lit::Str(_)));
+                let text_projection = ty == Ty::Text && (literal_text || text_column.is_some());
                 need(
-                    !projection.may_observe_sql_unknown(),
+                    (matches!(ty, Ty::Integer | Ty::Bool) || text_projection)
+                        && fallback.ty() == ty,
+                    "ordered scalar first requires matching scalar projection and fallback",
+                )?;
+                // A known nullable text column contributes its real value,
+                // including NULL. SQL UNKNOWN is not a Java Boolean.
+                need(
+                    text_projection || !projection.may_observe_sql_unknown(),
                     "ordered scalar first requires a projected value that cannot be SQL UNKNOWN",
                 )?;
+                let fallback = fallback.scalar()?;
+                use normalizer_ir::local::relation::ScalarFirstDestination as Destination;
+                match first_destination {
+                    Some(Destination::Integer) => need(
+                        ty == Ty::Integer,
+                        "number first requires a number projection",
+                    )?,
+                    Some(Destination::Bool) => need(
+                        ty == Ty::Bool,
+                        "Boolean first requires a Boolean projection",
+                    )?,
+                    Some(Destination::Text { nullable: true }) => {
+                        need(
+                            text_projection,
+                            "text first requires a text projection and fallback",
+                        )?;
+                    }
+                    Some(Destination::Text { nullable: false }) => {
+                        let fallback_nonnull = matches!(fallback.as_lit(), Some(math::Lit::Str(_)))
+                            || matches!(
+                                fallback.as_sym_var(),
+                                Some(math::SymVarOrigin::Parameter { primitive_type, .. }
+                                    | math::SymVarOrigin::External { primitive_type, .. }) if primitive_type == "text"
+                            )
+                            || b::path_implies(
+                                guard,
+                                &math::normalize(b::ne(fallback.clone(), b::lit_null())),
+                            );
+                        need(
+                            text_projection
+                                && (literal_text || text_column == Some("text"))
+                                && fallback_nonnull,
+                            "non-null text first requires non-null projection and fallback",
+                        )?;
+                    }
+                    None => (),
+                }
                 let ordered = r::order_by(rows.input, first_key, keys);
                 Value::Term(
                     ty,
-                    math::normalize(r::relation_first_value(
-                        ordered,
-                        projection,
-                        fallback.scalar()?,
-                    )),
+                    math::normalize(r::relation_first_value(ordered, projection, fallback)),
                 )
             }
             RowOperation::FirstRow => {
@@ -1170,14 +1211,7 @@ impl<'a> Engine<'a> {
             return None;
         }
         let (rows, _) = r::order_components(ordered)?;
-        let (owner, column) = value.as_row_value()?.split_once('.')?;
-        match self
-            .source_relations
-            .tables
-            .get(owner)?
-            .get(column)?
-            .as_str()
-        {
+        match value.sql_column_type()? {
             // A present row supplies declared non-null text; absence uses
             // the non-null fallback already proved above.
             "text" => return Some(b::lit_bool(different)),
@@ -1290,19 +1324,10 @@ impl<'a> Engine<'a> {
             .ok_or_else(|| fail("unknown selected field"))?;
         let ty = field.ty();
         let select = field.scalar()?;
-        let declared_text_column = || {
-            select
-                .as_row_value()
-                .and_then(|value| value.split_once('.'))
-                .and_then(|(table, column)| self.source_relations.tables.get(table)?.get(column))
-                .is_some_and(|ty| matches!(ty.as_str(), "text" | "text?"))
-        };
-        // Permit text only when the table declaration also certifies its
-        // nullability to the boundary renderer.
         need(
             ty == Ty::Integer
                 || (ty == Ty::Bool && !select.may_observe_sql_unknown())
-                || (ty == Ty::Text && declared_text_column()),
+                || (ty == Ty::Text && matches!(select.sql_column_type(), Some("text" | "text?"))),
             "first scalar projection requires a number, Boolean, or declared text column",
         )?;
         let ordered = r::order_by(

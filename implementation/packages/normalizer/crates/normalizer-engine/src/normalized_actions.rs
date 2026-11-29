@@ -1050,11 +1050,13 @@ impl Engine<'_> {
                     query,
                     layout,
                     source_layout,
+                    first_destination,
                 } => {
                     self.execute_checked_query(
                         query,
                         layout.as_deref(),
                         source_layout.as_deref(),
+                        *first_destination,
                         env,
                         &self.action_path.clone(),
                     )?;

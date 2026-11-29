@@ -4,4 +4,4 @@ reject:
   location: src/FirstFlag.java
   fragments:
     - "[NORM-PROJECT]"
-    - "ordered scalar first requires matching number or Boolean projection and fallback"
+    - "ordered scalar first requires matching scalar projection and fallback"

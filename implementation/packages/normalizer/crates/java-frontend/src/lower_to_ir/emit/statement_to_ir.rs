@@ -20,6 +20,7 @@ impl Lowering<'_> {
                     java_type,
                     name,
                     initializer: None,
+                    nullable,
                     ..
                 } => {
                     use normalizer_ir::local::LocalIr;
@@ -70,6 +71,11 @@ impl Lowering<'_> {
                             .local_domain(java_type)
                             .or_else(|| self.projected_row_domain(java_type))?,
                     };
+                    let expected = if expected == Domain::Text && *nullable {
+                        Domain::NullableText
+                    } else {
+                        expected
+                    };
                     let (destination, result_type) = match instruction {
                         LocalIr::LocalMapEmpty { binding } => (binding, Domain::LocalTextMap),
                         LocalIr::LocalMapGet { binding, .. } => (binding, Domain::NullableText),
@@ -86,7 +92,13 @@ impl Lowering<'_> {
                                 }
                                 Operation::OnRows(RowOperation::EagerPath { .. }) => Domain::Array,
                                 Operation::OnRows(RowOperation::FirstValue { .. })
-                                    if matches!(expected, Domain::Integer | Domain::Bool) =>
+                                    if matches!(
+                                        expected,
+                                        Domain::Integer
+                                            | Domain::Bool
+                                            | Domain::Text
+                                            | Domain::NullableText
+                                    ) =>
                                 {
                                     expected
                                 }
@@ -369,7 +381,7 @@ impl Lowering<'_> {
                         ) => None,
                         (
                             Operation::OnRows(RowOperation::FirstValue { .. }),
-                            Domain::Integer | Domain::Bool,
+                            Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText,
                             Some(Domain::Rows(_) | Domain::RecordArray(_)),
                         ) => None,
                         (
@@ -398,6 +410,24 @@ impl Lowering<'_> {
                             query: Box::new(query.clone()),
                             layout,
                             source_layout,
+                            first_destination: if matches!(
+                                query.operation,
+                                Operation::OnRows(RowOperation::FirstValue { .. })
+                            ) {
+                                use normalizer_ir::local::relation::ScalarFirstDestination;
+                                Some(match destination {
+                                    Domain::Integer => ScalarFirstDestination::Integer,
+                                    Domain::Bool => ScalarFirstDestination::Bool,
+                                    Domain::Text | Domain::NullableText => {
+                                        ScalarFirstDestination::Text {
+                                            nullable: destination == Domain::NullableText,
+                                        }
+                                    }
+                                    _ => return None,
+                                })
+                            } else {
+                                None
+                            },
                         },
                         false,
                     )

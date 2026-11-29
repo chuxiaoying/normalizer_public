@@ -426,6 +426,17 @@ impl Expr {
         }
     }
 
+    /// Declared physical SQL column type; lexical row fields have no such
+    /// declaration even when their textual name matches a physical column.
+    pub fn sql_column_type(&self) -> Option<&str> {
+        match self.kind() {
+            ExprKind::RowValue {
+                sql: Some(column), ..
+            } => Some(&column.scalar_type),
+            _ => None,
+        }
+    }
+
     /// 如果是字面量，返回字面量引用；否则 None。
     pub fn as_lit(&self) -> Option<&Lit> {
         match self.0.as_ref() {

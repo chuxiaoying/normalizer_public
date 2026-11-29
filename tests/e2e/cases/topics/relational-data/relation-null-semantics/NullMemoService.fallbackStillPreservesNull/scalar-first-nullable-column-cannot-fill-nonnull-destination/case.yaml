@@ -1,0 +1,7 @@
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "non-null text first requires non-null projection and fallback"
