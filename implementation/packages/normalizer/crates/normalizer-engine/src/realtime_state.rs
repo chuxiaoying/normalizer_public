@@ -1295,12 +1295,12 @@ pub(crate) fn join_completion(
     condition: Expr,
     then_completion: Completion,
     else_completion: Completion,
-) -> Option<Completion> {
+) -> Completion {
     match (then_completion, else_completion) {
-        (Completion::Continue, Completion::Continue) => Some(Completion::Continue),
-        (Completion::Return(then_value), Completion::Return(else_value)) => Some(
-            Completion::Return(join_value(condition, then_value, else_value)),
-        ),
+        (Completion::Continue, Completion::Continue) => Completion::Continue,
+        (Completion::Return(then_value), Completion::Return(else_value)) => {
+            Completion::Return(join_value(condition, then_value, else_value))
+        }
         (then_completion, else_completion) => {
             let condition = math::normalize(condition);
             let inverse = math::normalize(b::not(condition.clone()));
@@ -1321,7 +1321,7 @@ pub(crate) fn join_completion(
                         }),
                 )
                 .collect();
-            Some(Completion::from_alternatives(alternatives))
+            Completion::from_alternatives(alternatives)
         }
     }
 }

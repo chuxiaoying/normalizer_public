@@ -447,8 +447,7 @@ impl Engine<'_> {
                 )?;
             }
         }
-        let joined = realtime_state::join_completion(condition, taken, other)
-            .ok_or_else(|| fail("action branch completion cannot be joined"))?;
+        let joined = realtime_state::join_completion(condition, taken, other);
         self.action_path = path;
         self.realtime_completion = parent.replace_continue(joined);
         Ok(())
