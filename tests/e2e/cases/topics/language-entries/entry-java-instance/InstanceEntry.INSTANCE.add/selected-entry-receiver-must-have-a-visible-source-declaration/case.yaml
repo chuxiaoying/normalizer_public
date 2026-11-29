@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "missing receiver assembly type"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"
