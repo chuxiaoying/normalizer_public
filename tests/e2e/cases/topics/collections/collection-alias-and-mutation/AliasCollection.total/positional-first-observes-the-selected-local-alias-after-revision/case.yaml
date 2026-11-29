@@ -1,0 +1,11 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      useRevised: {position: 0, type: bool}
+      beforeRevision: {position: 1, type: number}
+      revision: {position: 2, type: number}
+      standard: {position: 3, type: number}
+  R: CASE WHEN useRevised THEN revision ELSE standard END
