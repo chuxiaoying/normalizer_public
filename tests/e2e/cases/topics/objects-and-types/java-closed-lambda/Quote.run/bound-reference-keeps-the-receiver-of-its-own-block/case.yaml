@@ -1,0 +1,9 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      primary: {position: 0, type: bool}
+      delta: {position: 1, type: number}
+  R: CASE WHEN primary THEN delta + 2 ELSE delta + 8 END
