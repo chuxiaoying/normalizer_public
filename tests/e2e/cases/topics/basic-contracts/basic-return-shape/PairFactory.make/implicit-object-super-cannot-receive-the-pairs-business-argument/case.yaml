@@ -1,0 +1,6 @@
+entry: src/PairFactory.java#PairFactory.make
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/PairFactory.java:5:"
+    - "[JAVA-CONSTRUCTOR-DELEGATION] Object has only a zero-argument constructor"
