@@ -1,0 +1,21 @@
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      first: {position: 0, type: bool}
+      second: {position: 1, type: bool}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: {count: number}
+  R: void
+  S:
+    - write: {target: counter.count, value: '1'}
+    - write: {target: counter.count, value: '2', when: NOT (first)}
+    - write: {target: counter.count, value: '3', when: NOT (first) AND NOT (second)}
+  throws:
+    - when: first OR second
+      payload: '"stop"'
