@@ -112,8 +112,7 @@ impl ValueType {
     fn value_allowed(&self, boundary: ValueBoundary) -> bool {
         let state = boundary == ValueBoundary::State;
         match self {
-            Self::Bool | Self::Integer | Self::Text => true,
-            Self::Decimal => state,
+            Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
             Self::OrderedTextMap | Self::Ref => state,
             Self::Vector(t) => t.value_allowed(boundary),
             Self::Record(fields) => fields.values().all(|field| field.value_allowed(boundary)),

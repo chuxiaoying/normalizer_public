@@ -1,0 +1,28 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  types:
+    Quote:
+      fields: {amount: number}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: Quote
+        result: $e_0
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN 3 == $e_0.amount + $e_0.amount THEN 1
+            ELSE 0
+          END
+  R: void

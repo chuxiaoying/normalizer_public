@@ -23,7 +23,7 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
         .get(name)
         .ok_or_else(|| fail("unknown record field"))?
         .clone();
-    if ty == Ty::Integer {
+    if matches!(ty, Ty::Integer | Ty::Decimal) {
         // Nonthrowing ports expose their declared record as the direct
         // completion root. Preserve the declared integer field in math's
         // typed receipt path rather than erase it into a generic Number call.
@@ -31,14 +31,23 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
         // The tagged completion is the only External symbol that carries a
         // checked Record. Scalar receipt paths cannot acquire that type.
         if let Some(math::SymVarOrigin::External { binding_id, .. }) = value.as_sym_var() {
+            let number = if ty == Ty::Integer {
+                ScalarSymbolType::Integer
+            } else {
+                ScalarSymbolType::ExactDecimal
+            };
             return Ok(Value::Term(
                 ty,
-                b::sym_e_path(*binding_id, vec![name.into()], ScalarSymbolType::Integer),
+                b::sym_e_path(*binding_id, vec![name.into()], number),
             ));
         }
     }
     let result_type = primitive_value(&ty)?;
-    let expr = data::field(value, name, result_type);
+    let expr = if ty == Ty::Decimal {
+        data::decimal_field(value, name)
+    } else {
+        data::field(value, name, result_type)
+    };
     Ok(Value::Term(ty, expr))
 }
 

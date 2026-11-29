@@ -429,21 +429,46 @@ impl<'a> Engine<'a> {
             Scalar::Binary(op, left, right) => {
                 let left = Self::query_value(left, alias, fields, locals)?;
                 let right = Self::query_value(right, alias, fields, locals)?;
-                need(left.ty() == right.ty(), "incompatible query operands")?;
-                let binary = scalar_binary(*op);
+                let (lhs, rhs) = (left.ty(), right.ty());
+                let numeric = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal);
+                let both_numeric = numeric(&lhs) && numeric(&rhs);
+                need(lhs == rhs || both_numeric, "incompatible query operands")?;
                 need(
-                    matches!(op, Op::Eq | Op::Ne) || left.ty() == Ty::Integer,
-                    "expected an exact integer query operand",
+                    matches!(op, Op::Eq | Op::Ne) || both_numeric,
+                    "expected an exact numeric query operand",
                 )?;
+                let dense = both_numeric && (lhs == Ty::Decimal || rhs == Ty::Decimal);
                 let t = if matches!(op, Op::Add | Op::Sub | Op::Mul) {
-                    Ty::Integer
+                    if dense {
+                        Ty::Decimal
+                    } else {
+                        Ty::Integer
+                    }
                 } else {
                     Ty::Bool
                 };
-                Ok(Value::Term(
-                    t,
-                    math::normalize(binary(left.scalar()?, right.scalar()?)),
-                ))
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                let value = if dense {
+                    use math::domains::decimal::Operator as D;
+                    math::domains::decimal::binary(
+                        match op {
+                            Op::Add => D::Add,
+                            Op::Sub => D::Sub,
+                            Op::Mul => D::Mul,
+                            Op::Eq => D::Eq,
+                            Op::Ne => D::Ne,
+                            Op::Lt => D::Lt,
+                            Op::Le => D::Le,
+                            Op::Gt => D::Gt,
+                            Op::Ge => D::Ge,
+                        },
+                        left,
+                        right,
+                    )
+                } else {
+                    scalar_binary(*op)(left, right)
+                };
+                Ok(Value::Term(t, math::normalize(value)))
             }
         }
     }
@@ -908,10 +933,10 @@ impl<'a> Engine<'a> {
                     .into_iter()
                     .map(|(name, ty)| {
                         let path = format!("{}.{}", query.alias, name);
-                        let field = if ty == Ty::Integer {
-                            b::acquired_integer_row(path)
-                        } else {
-                            b::row_value(path)
+                        let field = match &ty {
+                            Ty::Integer => b::acquired_integer_row(path),
+                            Ty::Decimal => b::acquired_decimal_row(path),
+                            _ => b::row_value(path),
                         };
                         (name, Value::Term(ty, field))
                     })
@@ -956,7 +981,7 @@ impl<'a> Engine<'a> {
                             let value =
                                 Self::query_value(key, &query.alias, &rows.fields, &locals)?;
                             need(
-                                value.ty() == Ty::Integer,
+                                matches!(value.ty(), Ty::Integer | Ty::Decimal),
                                 "ordered query requires numeric sort keys",
                             )?;
                             value.scalar()
@@ -998,23 +1023,33 @@ impl<'a> Engine<'a> {
             }
             RowOperation::Sum(expr) => {
                 let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
-                need(value.ty() == Ty::Integer, "sum requires business numbers")?;
+                let mut ty = value.ty();
+                need(
+                    matches!(ty, Ty::Integer | Ty::Decimal),
+                    "sum requires business numbers",
+                )?;
                 let sum = r::relation_sum(rows.input, value.scalar()?);
                 let sum = if query.accumulate {
                     let prior = env
                         .get(&query.binding)
                         .ok_or_else(|| fail("+= needs an initialized local"))?;
-                    need(prior.ty() == Ty::Integer, "+= requires a number")?;
+                    need(
+                        matches!(prior.ty(), Ty::Integer | Ty::Decimal),
+                        "+= requires a number",
+                    )?;
+                    if prior.ty() == Ty::Decimal {
+                        ty = Ty::Decimal;
+                    }
                     b::add(prior.scalar()?, sum)
                 } else {
                     sum
                 };
-                Value::Term(Ty::Integer, math::normalize(sum))
+                Value::Term(ty, math::normalize(sum))
             }
             RowOperation::CountProjection { distinct, value } => {
                 let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
                 need(
-                    matches!(value.ty(), Ty::Integer | Ty::Text | Ty::Bool),
+                    matches!(value.ty(), Ty::Integer | Ty::Decimal | Ty::Text | Ty::Bool),
                     "projected count requires a declared scalar value",
                 )?;
                 let value = value.scalar()?;

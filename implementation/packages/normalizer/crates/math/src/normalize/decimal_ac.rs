@@ -37,6 +37,13 @@ fn shape(value: &Expr, ctx: &dyn SortContext) -> Option<bool> {
             };
         }
     }
+    if let crate::expr::ExprKind::RowValue {
+        acquired_number: Some(kind),
+        ..
+    } = value.kind()
+    {
+        return Some(*kind == crate::expr::AcquiredRowNumber::Decimal);
+    }
     if let Some((B::Add | B::Sub | B::Mul, left, right)) = value.as_binop() {
         return Some(shape(left, ctx)? | shape(right, ctx)?);
     }

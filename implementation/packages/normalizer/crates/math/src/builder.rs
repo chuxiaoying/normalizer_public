@@ -190,7 +190,7 @@ pub fn heap_ref(id: i64) -> Expr {
 pub fn row_value<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),
-        acquired_integer: false,
+        acquired_number: None,
         sql: None,
     })
 }
@@ -212,7 +212,7 @@ pub fn sql_column(
     };
     Expr::new(ExprKind::RowValue {
         alias: format!("{alias}.{column}"),
-        acquired_integer: false,
+        acquired_number: None,
         sql: Some(sql),
     })
 }
@@ -221,7 +221,16 @@ pub fn sql_column(
 pub fn acquired_integer_row<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),
-        acquired_integer: true,
+        acquired_number: Some(crate::expr::AcquiredRowNumber::Integer),
+        sql: None,
+    })
+}
+
+/// A member of a checked exact-number row, without an integer proof.
+pub fn acquired_decimal_row<T: Into<String>>(alias: T) -> Expr {
+    Expr::new(ExprKind::RowValue {
+        alias: alias.into(),
+        acquired_number: Some(crate::expr::AcquiredRowNumber::Decimal),
         sql: None,
     })
 }

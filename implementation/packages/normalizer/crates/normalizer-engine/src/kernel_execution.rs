@@ -1243,7 +1243,8 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(op.result(), b::lit_null()));
                 };
                 need(
-                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    matches!(left.ty(), Ty::Integer | Ty::Decimal)
+                        && matches!(right.ty(), Ty::Integer | Ty::Decimal),
                     "exact decimal operation requires two checked numbers",
                 )?;
                 Ok(Value::Term(

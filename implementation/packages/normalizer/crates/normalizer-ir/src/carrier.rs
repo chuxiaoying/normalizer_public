@@ -767,7 +767,6 @@ pub enum Action {
         value: Node,
         condition: Option<Node>,
     },
-    /// Access an immutable input bound for the selected invocation.
     StoreArray {
         array: Node,
         index: Node,
@@ -778,10 +777,6 @@ pub enum Action {
         object: Node,
         field: String,
         value: Node,
-    },
-    ReadInput {
-        name: String,
-        input: String,
     },
     CallSync {
         port: Option<String>,
@@ -981,9 +976,11 @@ pub fn expression_is_closed(node: &Node) -> bool {
         | Node::Var { .. }
         | Node::ReadState { .. }
         | Node::ExactNumericTruth { .. } => true,
-        Node::Field { value, .. } | Node::Not { value } | Node::Neg { value } => {
-            expression_is_closed(value)
-        }
+        Node::Field { value, .. }
+        | Node::Not { value }
+        | Node::Neg { value }
+        | Node::WidenInteger { value }
+        | Node::ExactDecimalNegation { value } => expression_is_closed(value),
         Node::And { left, right }
         | Node::Or { left, right }
         | Node::EagerBoolean { left, right, .. }
@@ -994,7 +991,8 @@ pub fn expression_is_closed(node: &Node) -> bool {
         | Node::Lt { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
-        | Node::TextConcat { left, right } => {
+        | Node::TextConcat { left, right }
+        | Node::ExactDecimalBinary { left, right, .. } => {
             expression_is_closed(left) && expression_is_closed(right)
         }
         Node::If {
@@ -1040,8 +1038,7 @@ pub fn read_sync_steps<'de, D: serde::Deserializer<'de>>(
 fn validate_sync_scope(steps: &[Action]) -> Result<()> {
     for action in steps {
         match action {
-            Action::ReadInput { .. }
-            | Action::LocalIr { .. }
+            Action::LocalIr { .. }
             | Action::CallSync { .. }
             | Action::InvokeDiscard {
                 call: Node::Invoke { .. },
@@ -1105,7 +1102,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     let mut tasks = BTreeMap::new();
     for action in steps {
         match action {
-            Action::ReadInput { .. } | Action::Rethrow | Action::LocalIr { .. } => {}
+            Action::Rethrow | Action::LocalIr { .. } => {}
             Action::CallSync { .. } => {}
             Action::WriteState {
                 value, condition, ..
