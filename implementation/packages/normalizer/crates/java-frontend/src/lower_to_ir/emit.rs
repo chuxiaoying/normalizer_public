@@ -790,7 +790,10 @@ impl<'a> Lowering<'a> {
             return None;
         }
         let (key, method) = crate::admission::named_method_for_arity(owner, method, args.len())?;
-        if !method.is_static() {
+        if !method.is_static()
+            || owner.is_interface()
+                && !crate::admission::instance_member_visible(self.owner, owner, method)
+        {
             return None;
         }
         // Acquire actuals in the caller's lexical scope. Only lowering the

@@ -1,0 +1,5 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[SOURCE-LINK-FAILED]'
+    - 'private member Rule.privateShift is not accessible'
