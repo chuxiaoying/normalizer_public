@@ -1,0 +1,12 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      raw: {position: 0, type: text}
+  R: |-
+    CASE
+      WHEN "approved" == N.trim(raw) THEN 9
+      ELSE 25
+    END
