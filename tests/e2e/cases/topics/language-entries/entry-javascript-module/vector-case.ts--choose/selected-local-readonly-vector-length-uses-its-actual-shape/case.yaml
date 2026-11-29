@@ -1,0 +1,8 @@
+entry: src/vector-case.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-case.ts#choose, returns: number}
+  P:
+    parameters:
+      keep: {position: 0, type: bool}
+  R: CASE WHEN keep THEN 2 ELSE 1 END
