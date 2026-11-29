@@ -105,9 +105,10 @@ fn adapter_scalar_domain(domain: &str) -> Option<Ty> {
 
 // Reads and writes share the declared state domain. Nullable text keeps
 // its own symbol contract even though both carriers have Ty::Text.
-fn adapter_state_domain(domain: &str) -> Option<(Ty, ScalarSymbolType)> {
+fn adapter_state_domain(domain: &str, dense_numbers: bool) -> Option<(Ty, ScalarSymbolType)> {
     Some(match domain {
         "bool" => (Ty::Bool, ScalarSymbolType::Boolean),
+        "number" if dense_numbers => (Ty::Decimal, ScalarSymbolType::ExactDecimal),
         "number" => (Ty::Integer, ScalarSymbolType::Integer),
         "text" => (Ty::Text, ScalarSymbolType::Text),
         "text?" => (Ty::Text, ScalarSymbolType::NullableText),
@@ -350,7 +351,7 @@ impl Engine<'_> {
             }
         }
         let domain = context.state_field(root, fields)?;
-        let (ty, scalar) = adapter_state_domain(domain)
+        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers)
             .ok_or_else(|| fail("unsupported state field read type"))?;
         if guard.as_bool() == Some(false) {
             return Ok(Value::Term(ty, b::lit_null()));
@@ -1245,10 +1246,14 @@ impl Engine<'_> {
                             "请在当前入口声明真实的状态字段和类型。",
                         )
                     })?;
-                    let (expected, _) = adapter_state_domain(domain)
+                    let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers)
                         .ok_or_else(|| fail("unsupported state field type"))?;
                     let value = self.action_value(value, env)?;
-                    need(value.ty() == expected, "incompatible state write value")?;
+                    need(
+                        value.ty() == expected
+                            || (expected == Ty::Decimal && value.ty() == Ty::Integer),
+                        "incompatible state write value",
+                    )?;
                     let value = value.scalar()?;
                     let guard = self.normalize_execution_value(b::and(
                         self.action_path.clone(),
@@ -1306,11 +1311,14 @@ impl Engine<'_> {
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
-                            let expected = adapter_state_domain(context.state_field(field, &[])?)
-                                .ok_or_else(|| {
-                                    fail("entry receiver field requires declared scalar state")
-                                })?
-                                .0;
+                            let expected = adapter_state_domain(
+                                context.state_field(field, &[])?,
+                                context.dense_state_numbers,
+                            )
+                            .ok_or_else(|| {
+                                fail("entry receiver field requires declared scalar state")
+                            })?
+                            .0;
                             need(
                                 runtime_type == expected,
                                 "entry receiver write disagrees with its declared state",

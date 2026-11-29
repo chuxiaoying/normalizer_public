@@ -1,0 +1,27 @@
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: {count: number}
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'value > 0 AND value < 1'
+      afterS: 0
+  S:
+    - write:
+        target: counter.count
+        value: |-
+          CASE
+            WHEN value > 0 AND value < 1 THEN $a_0
+            ELSE 0
+          END
+  R: void

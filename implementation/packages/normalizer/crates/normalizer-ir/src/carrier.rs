@@ -1224,6 +1224,9 @@ pub struct EntryContext {
     pub environment: BTreeMap<String, State>,
     #[serde(default)]
     pub filter_state_to_observed: bool,
+    // Compiler-proved numeric domain for declared state leaves; not a PERS key.
+    #[serde(default)]
+    pub dense_state_numbers: bool,
     #[serde(skip)]
     pub executable_layouts: BTreeMap<String, Vec<String>>,
     #[serde(default)]
@@ -1290,6 +1293,7 @@ impl EntryContext {
             types: BTreeMap::new(),
             environment: BTreeMap::new(),
             filter_state_to_observed: false,
+            dense_state_numbers: false,
             executable_layouts: BTreeMap::new(),
             open_references: BTreeSet::new(),
             bound_port_locations: BTreeMap::new(),
