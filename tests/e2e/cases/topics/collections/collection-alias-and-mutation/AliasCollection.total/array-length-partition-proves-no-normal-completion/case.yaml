@@ -1,0 +1,12 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: "number[]"}
+  throws:
+    - type: RightFailed
+      when: '1 < LENGTH(values)'
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: '2 > LENGTH(values)'
