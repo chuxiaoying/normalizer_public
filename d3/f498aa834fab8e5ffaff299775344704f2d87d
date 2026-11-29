@@ -1,0 +1,56 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_61f411d312b58b 958-967
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onEditorKey/original/case.yaml
+  s_47ae65fe8e6220::t_fcfe2a6c5d1de3 16,22
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_47ae65fe8e6220::t_61f411d312b58b 93,95-96,128-161,165,225-239,257,261,264-281,514
+  s_47ae65fe8e6220::t_1d94c9d199f4b3 11-24,101,110,458
+  s_47ae65fe8e6220::t_62fa9a1b72d87c 282-289,306,312-322
+  s_47ae65fe8e6220::t_aa1a0cb3e082d1 94
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/bool-consensus-01/case.yaml
+  s_47ae65fe8e6220::t_4130d8df2c17a7 18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/bool-consensus-02/case.yaml
+  s_47ae65fe8e6220::t_8bb7ebf7c7033e 18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/boolean-fan-in-01/case.yaml
+  s_47ae65fe8e6220::t_d9b3405c778068 21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-all-agree/case.yaml
+  s_47ae65fe8e6220::t_2871492d09638c 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-all-agree/src/Algebra.java
+  s_47ae65fe8e6220::t_5a316d7b78a289 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-complemented-parity/case.yaml
+  s_47ae65fe8e6220::t_7c07de7afee05d 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-complemented-parity/src/Algebra.java
+  s_47ae65fe8e6220::t_334d68a999eaeb 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-none-approved/case.yaml
+  s_47ae65fe8e6220::t_a54961d6d10c35 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-none-approved/src/Algebra.java
+  s_47ae65fe8e6220::t_7e9c5ed836b1b1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-parity-of-three/case.yaml
+  s_47ae65fe8e6220::t_de85d7db09a52f 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-parity-of-three/src/Algebra.java
+  s_47ae65fe8e6220::t_4b1128ec4645ae 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-excluded-row/case.yaml
+  s_47ae65fe8e6220::t_1e093fe4f715cb 10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-two-independent-pairs/case.yaml
+  s_47ae65fe8e6220::t_5fefab27faa14d 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-two-independent-pairs/src/Algebra.java
+  s_47ae65fe8e6220::t_9a1974c4ab91ee 1-5
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_9e012ea3863dd2 158-159
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d3f498aa834fab8e5ffaff299775344704f2d87d",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
