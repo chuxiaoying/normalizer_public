@@ -114,9 +114,7 @@ impl FormatCtx {
     }
 
     pub(crate) fn bind_normal_completion(&mut self, id: u64, guard: Expr) {
-        if guard.as_bool() != Some(true) {
-            self.business_normal_completions.insert(id, guard);
-        }
+        self.business_normal_completions.insert(id, guard);
     }
 
     pub(crate) fn bind_acquisition(
