@@ -1,0 +1,14 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      express: {position: 0, type: bool}
+      rejected: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN express AND rejected THEN 9
+      WHEN express THEN 12
+      ELSE 20
+    END
