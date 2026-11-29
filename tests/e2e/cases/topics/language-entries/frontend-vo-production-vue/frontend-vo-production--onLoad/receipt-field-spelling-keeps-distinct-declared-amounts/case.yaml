@@ -1,0 +1,24 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Receipt:
+      fields: {amount: number, _amount2: number}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: Receipt
+        result: $e_0
+    - write:
+        target: state.total
+        value: $e_0._amount2 - $e_0.amount
+  R: void
