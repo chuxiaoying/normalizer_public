@@ -1,0 +1,9 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+      waived: {position: 1, type: bool}
+  R: CASE WHEN waived THEN 0 ELSE N.round(amount, -2, N.HALF_EVEN) END
