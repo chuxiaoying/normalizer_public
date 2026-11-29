@@ -854,9 +854,6 @@ impl Engine<'_> {
                 continue;
             }
             let sources = self.array_slot_sources(root, position);
-            if sources.is_empty() {
-                continue;
-            }
             let initial = original_slot(root, position);
             let updated = self.realtime_store.read_matching_with_initial(
                 &position.to_string(),
