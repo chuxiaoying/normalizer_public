@@ -1,0 +1,13 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      bulk: {position: 0, type: bool}
+      priority: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN bulk AND priority THEN 13
+      ELSE 7
+    END
