@@ -343,7 +343,7 @@ impl Loaded {
         );
         let mut args = Vec::with_capacity(signature.parameters.len());
         for p in &signature.parameters {
-            let nullable = context.binding(&p.name)?.1.ends_with('?');
+            let nullable = context.parameter_binding(&p.name)?.1.ends_with('?');
             let value = if p.ty == Ty::Ref {
                 let (nominal, fields, nullable) = context.borrowed_object_layout(&p.name)?;
                 engine.bind_executable_parameter(&p.name, nominal, fields, nullable)?

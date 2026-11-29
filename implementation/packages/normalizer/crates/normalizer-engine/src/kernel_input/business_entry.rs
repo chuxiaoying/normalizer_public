@@ -210,7 +210,7 @@ impl EntryContext {
         signature: &normalizer_ir::executable::Signature<super::Ty>,
     ) -> Result<()> {
         for parameter in &signature.parameters {
-            let (_, domain) = self.binding(&parameter.name)?;
+            let (_, domain) = self.parameter_binding(&parameter.name)?;
             if !self.matches_adapter_domain(&parameter.ty, domain) {
                 return Err(format!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
@@ -233,7 +233,7 @@ impl EntryContext {
         let mut path = name.strip_prefix("$host.").unwrap_or(name).split('.');
         let Some(domain) = path
             .next()
-            .and_then(|name| self.binding(name).ok().map(|(_, ty)| ty))
+            .and_then(|name| self.parameter_binding(name).ok().map(|(_, ty)| ty))
         else {
             return false;
         };
@@ -274,23 +274,12 @@ impl EntryContext {
         }
     }
 
-    pub(super) fn binding(&self, name: &str) -> Result<(String, &str)> {
-        let Some(path) = self.bindings.get(name) else {
-            let parameter = self
-                .parameters
-                .get(name)
-                .ok_or_else(|| format!("undeclared input {name}"))?;
-            return Ok((self.qualified("P", name), &parameter.ty));
-        };
-        let ty = self.state_field(&path.root, &path.fields)?;
-        Ok((
-            format!(
-                "{}.{}",
-                self.qualified("E", &path.root),
-                path.fields.join(".")
-            ),
-            ty,
-        ))
+    pub(super) fn parameter_binding(&self, name: &str) -> Result<(String, &str)> {
+        let parameter = self
+            .parameters
+            .get(name)
+            .ok_or_else(|| format!("undeclared input {name}"))?;
+        Ok((self.qualified("P", name), &parameter.ty))
     }
 
     fn declared_field_type<'a, 'path>(
@@ -603,7 +592,7 @@ impl EntryContext {
         let mut names = self.host_names();
         self.add_initial_state_names(&mut names);
         for name in result.entry_signature.parameter_names() {
-            names.insert(name.to_owned(), self.binding(name)?.0);
+            names.insert(name.to_owned(), self.parameter_binding(name)?.0);
         }
         let observations = super::business_event::observations(project, self, result, names)?;
         self.render_output(
@@ -621,7 +610,7 @@ impl EntryContext {
     ) -> Result<String> {
         let mut names = BTreeMap::new();
         for name in result.entry_signature.parameter_names() {
-            names.insert(name.to_owned(), self.binding(name)?.0);
+            names.insert(name.to_owned(), self.parameter_binding(name)?.0);
         }
         for name in self.parameters.keys() {
             names.insert(super::host_input_symbol(name), self.qualified("P", name));
