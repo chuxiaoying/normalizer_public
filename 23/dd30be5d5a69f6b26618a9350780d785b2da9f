@@ -1,0 +1,287 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_47ae65fe8e6220::t_d80c382ae3311f 2445-2459,2464
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_b1766ddbc7ec0e 454-455,844-846
+  s_47ae65fe8e6220::t_923e7cd15a4f19 456-457
+implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs
+  s_47ae65fe8e6220::t_b1766ddbc7ec0e 53-59
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/comparison.rs
+  s_47ae65fe8e6220::t_923e7cd15a4f19 155-158
+  s_47ae65fe8e6220::t_33aedd6024c463 150-154
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/residues.rs
+  s_47ae65fe8e6220::t_c8597ae6f7d1cc 8-9
+  s_47ae65fe8e6220::t_74d9ff068f6065 4-7
+  s_47ae65fe8e6220::t_6e6928801ef8ca 198-214
+  s_47ae65fe8e6220::t_ca11c2c8924085 91,139-141,164,181-184,190
+  s_47ae65fe8e6220::t_923e7cd15a4f19 1-3,10-25,27-63,68-90,92-93,105-116,120-122,127-130,132-138,142-154,156-163,165-180,185-189,191-197,221-258,295
+  s_47ae65fe8e6220::t_b1766ddbc7ec0e 26,64-67,94-104,117-119,123-126,131,155,215-220
+  s_47ae65fe8e6220::t_54ec01fc4beef8 259-294
+implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs
+  s_47ae65fe8e6220::t_d80c382ae3311f 238-246
+implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs
+  s_47ae65fe8e6220::t_e1e816009092ca 3,65-112,116-117,132,135-151
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/remainder.rs
+  s_47ae65fe8e6220::t_6e6928801ef8ca 1-12,17-30,33-34,37-106,111,115,121-130,132,134-169
+  s_47ae65fe8e6220::t_b1766ddbc7ec0e 13
+  s_47ae65fe8e6220::t_e1e816009092ca 14-16
+  s_47ae65fe8e6220::t_4d29de75e73bd6 31-32,35-36,107-110,112-114,116-120,131,133
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_47ae65fe8e6220::t_d80c382ae3311f 25
+  s_47ae65fe8e6220::t_6e6928801ef8ca 628
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_24cc5d08a7694f 160-173
+  s_47ae65fe8e6220::t_090bf88e6224e6 174-175
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/residues/guards.rs
+  s_47ae65fe8e6220::t_c8597ae6f7d1cc 3-5
+  s_47ae65fe8e6220::t_74d9ff068f6065 1-2,6-127
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_47ae65fe8e6220::t_d80c382ae3311f 13-25,74,78-81,86-87
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/periodic.rs
+  s_47ae65fe8e6220::t_74d9ff068f6065 107-110,116-117,156-159
+  s_47ae65fe8e6220::t_a7c30a4ade9038 1-106,111-115,118-155,160-245
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_6e6928801ef8ca 10
+  s_47ae65fe8e6220::t_923e7cd15a4f19 11
+  s_47ae65fe8e6220::t_a7c30a4ade9038 7
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/residues/finite.rs
+  s_47ae65fe8e6220::t_74d9ff068f6065 1,3-281
+  s_47ae65fe8e6220::t_c8597ae6f7d1cc 2
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/separable.rs
+  s_47ae65fe8e6220::t_97f4316094dcc3 123-128,130
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-and-incompatible/case.yaml
+  s_47ae65fe8e6220::t_07a7dd0536d481 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-and-incompatible/src/Algebra.java
+  s_47ae65fe8e6220::t_9a56f1302ace2f 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-bounded-singleton/case.yaml
+  s_47ae65fe8e6220::t_96a8d7e50cc9bd 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-bounded-singleton/src/Algebra.java
+  s_47ae65fe8e6220::t_71445ca06ac96a 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-correlated-axes/case.yaml
+  s_47ae65fe8e6220::t_f0642f551b70c6 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-correlated-axes/src/Algebra.java
+  s_47ae65fe8e6220::t_0e5bea4c998945 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-cubic-period/case.yaml
+  s_47ae65fe8e6220::t_5e31b8664d0ccf 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-cubic-period/src/Algebra.java
+  s_47ae65fe8e6220::t_75ee661a51dcd7 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-difference/case.yaml
+  s_47ae65fe8e6220::t_868108023a4fd0 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-difference/src/Algebra.java
+  s_47ae65fe8e6220::t_5852b83c52c925 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-disjoint-sign-bands/case.yaml
+  s_47ae65fe8e6220::t_6709b109b01f72 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-disjoint-sign-bands/src/Algebra.java
+  s_47ae65fe8e6220::t_3264b029f7237f 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-fractional-control/case.yaml
+  s_47ae65fe8e6220::t_7f461a3b6ad708 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-fractional-control/src/Algebra.java
+  s_47ae65fe8e6220::t_a1331331cd3660 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-integral-control/case.yaml
+  s_47ae65fe8e6220::t_6014d7a896799a 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-integral-control/src/Algebra.java
+  s_47ae65fe8e6220::t_33f8b14c80143a 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-composite/case.yaml
+  s_47ae65fe8e6220::t_86a81a53beb92e 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-composite/src/Algebra.java
+  s_47ae65fe8e6220::t_9d2b97c29e99a1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-prime/case.yaml
+  s_47ae65fe8e6220::t_5680a34e7cd37b 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-prime/src/Algebra.java
+  s_47ae65fe8e6220::t_7c908353bcd7ec 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-true-witness/case.yaml
+  s_47ae65fe8e6220::t_5624a9e05a5059 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-large-true-witness/src/Algebra.java
+  s_47ae65fe8e6220::t_20423981daca74 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-eight/case.yaml
+  s_47ae65fe8e6220::t_f9b636cdbf552e 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-eight/src/Algebra.java
+  s_47ae65fe8e6220::t_305789500ee29a 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-fortynine/case.yaml
+  s_47ae65fe8e6220::t_046023c341eb2c 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-fortynine/src/Algebra.java
+  s_47ae65fe8e6220::t_ede938c5d79b3b 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-four/case.yaml
+  s_47ae65fe8e6220::t_8d30f465679e83 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-local-four/src/Algebra.java
+  s_47ae65fe8e6220::t_4fcefdaef34300 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-complement/case.yaml
+  s_47ae65fe8e6220::t_fe65f82bf80e62 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-complement/src/Algebra.java
+  s_47ae65fe8e6220::t_460f3c1c0b5892 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-crt-compatible/case.yaml
+  s_47ae65fe8e6220::t_d86a6a2e29005b 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-crt-compatible/src/Algebra.java
+  s_47ae65fe8e6220::t_5dadc2dd351452 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-crt/case.yaml
+  s_47ae65fe8e6220::t_fa9685d60fa9aa 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-crt/src/Algebra.java
+  s_47ae65fe8e6220::t_4efc6982a2e8b4 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-implication/case.yaml
+  s_47ae65fe8e6220::t_e68e00eaa45d3c 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-implication/src/Algebra.java
+  s_47ae65fe8e6220::t_1df132cd8303a8 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-square-missing/case.yaml
+  s_47ae65fe8e6220::t_be8fe4141092b3 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-square-missing/src/Algebra.java
+  s_47ae65fe8e6220::t_cc6714c7f72768 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-three-exclusions/case.yaml
+  s_47ae65fe8e6220::t_e809c4ce9bc6ae 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-native-three-exclusions/src/Algebra.java
+  s_47ae65fe8e6220::t_5794ec25524345 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-dividend/case.yaml
+  s_47ae65fe8e6220::t_e4234b950214ea 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-dividend/src/Algebra.java
+  s_47ae65fe8e6220::t_597dd8eff532af 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-divisor/case.yaml
+  s_47ae65fe8e6220::t_36df7361a2086c 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-divisor/src/Algebra.java
+  s_47ae65fe8e6220::t_a766596b49a26b 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-fixed-residue/case.yaml
+  s_47ae65fe8e6220::t_783aceab344bfc 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-negative-fixed-residue/src/Algebra.java
+  s_47ae65fe8e6220::t_0b8ea038f296e5 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-odd-signed-neighbor/case.yaml
+  s_47ae65fe8e6220::t_9f3b6beb338a62 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-odd-signed-neighbor/src/Algebra.java
+  s_47ae65fe8e6220::t_af35166b729299 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-opposite-signs/case.yaml
+  s_47ae65fe8e6220::t_9d682851b2cce5 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-opposite-signs/src/Algebra.java
+  s_47ae65fe8e6220::t_a3a125006efa81 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-or-exhaustive/case.yaml
+  s_47ae65fe8e6220::t_b68ac5e1a5b53b 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-or-exhaustive/src/Algebra.java
+  s_47ae65fe8e6220::t_a06b57af0f2a01 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-positive-fixed-residue/case.yaml
+  s_47ae65fe8e6220::t_ec53b5e85e11f9 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-positive-fixed-residue/src/Algebra.java
+  s_47ae65fe8e6220::t_27f14ba06a4a7d 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-same-signs/case.yaml
+  s_47ae65fe8e6220::t_239c47c159e810 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-same-signs/src/Algebra.java
+  s_47ae65fe8e6220::t_96f4a38146ac04 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shared-direction/case.yaml
+  s_47ae65fe8e6220::t_48bc2ed88f459e 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shared-direction/src/Algebra.java
+  s_47ae65fe8e6220::t_0894c98cb64ac2 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shift-singleton-complement/case.yaml
+  s_47ae65fe8e6220::t_04124b7e7a7994 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shift-singleton-complement/src/Algebra.java
+  s_47ae65fe8e6220::t_dced487bb66d41 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shift-singleton/case.yaml
+  s_47ae65fe8e6220::t_9c73275a7d16ca 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shift-singleton/src/Algebra.java
+  s_47ae65fe8e6220::t_4b203309a93105 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shifted-square-sum/case.yaml
+  s_47ae65fe8e6220::t_614be2ee346a0e 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-shifted-square-sum/src/Algebra.java
+  s_47ae65fe8e6220::t_0d07660d0ccf10 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-signed-bound/case.yaml
+  s_47ae65fe8e6220::t_df4a8bd0119734 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-signed-bound/src/Algebra.java
+  s_47ae65fe8e6220::t_530cde0abd7e72 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-signed-coefficient/case.yaml
+  s_47ae65fe8e6220::t_aca641d5c6a425 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-signed-coefficient/src/Algebra.java
+  s_47ae65fe8e6220::t_3c962f8f141563 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-singular-prime-lift/case.yaml
+  s_47ae65fe8e6220::t_4fba07167102b7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-singular-prime-lift/src/Algebra.java
+  s_47ae65fe8e6220::t_c83ddb65cb4db6 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-square-sum-admitted/case.yaml
+  s_47ae65fe8e6220::t_c4d73a3c596f41 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-square-sum-admitted/src/Algebra.java
+  s_47ae65fe8e6220::t_965dc37e4f4b3f 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-square-sum-forbidden/case.yaml
+  s_47ae65fe8e6220::t_320ff016953ba4 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-square-sum-forbidden/src/Algebra.java
+  s_47ae65fe8e6220::t_ede64097ef72a4 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-three-squares/case.yaml
+  s_47ae65fe8e6220::t_8ab3d5f569158a 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-three-squares/src/Algebra.java
+  s_47ae65fe8e6220::t_2b52bc62051805 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-three-way/case.yaml
+  s_47ae65fe8e6220::t_5cface40a791e6 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-three-way/src/Algebra.java
+  s_47ae65fe8e6220::t_3f5fb0e60f13c9 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-two-signed-intervals/case.yaml
+  s_47ae65fe8e6220::t_5a5d22459f7197 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-two-signed-intervals/src/Algebra.java
+  s_47ae65fe8e6220::t_5f501aca0ee5a4 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-two-witnesses/case.yaml
+  s_47ae65fe8e6220::t_4778b88618faca 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-two-witnesses/src/Algebra.java
+  s_47ae65fe8e6220::t_72024fdd396abb 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-zero-divisor-path/case.yaml
+  s_47ae65fe8e6220::t_515d0b5e7585de 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-residue-zero-divisor-path/src/Algebra.java
+  s_47ae65fe8e6220::t_2847f1b06ec456 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-acquired-quotient-difference/case.yaml
+  s_47ae65fe8e6220::t_8a67fc0b0b1115 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-acquired-quotient-difference/src/Algebra.java
+  s_47ae65fe8e6220::t_6d72d5cfe88616 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-consecutive-value/case.yaml
+  s_47ae65fe8e6220::t_b24463c9875889 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-consecutive-value/src/Algebra.java
+  s_47ae65fe8e6220::t_8d32ae12e21ad5 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-divisor-sign-invariant/case.yaml
+  s_47ae65fe8e6220::t_244b175a368e61 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-divisor-sign-invariant/src/Algebra.java
+  s_47ae65fe8e6220::t_8b5486adf15523 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-factorial-value/case.yaml
+  s_47ae65fe8e6220::t_464a202d7b4767 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-factorial-value/src/Algebra.java
+  s_47ae65fe8e6220::t_d6c65d5606cdb3 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-fixed-negative-value/case.yaml
+  s_47ae65fe8e6220::t_13a6174bbd5537 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-fixed-negative-value/src/Algebra.java
+  s_47ae65fe8e6220::t_16bb30a2d2c153 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-fixed-positive-value/case.yaml
+  s_47ae65fe8e6220::t_70e8236156e879 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-fixed-positive-value/src/Algebra.java
+  s_47ae65fe8e6220::t_4815a93b362412 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-divides/case.yaml
+  s_47ae65fe8e6220::t_7599bae2b14f3e 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-divides/src/Algebra.java
+  s_47ae65fe8e6220::t_9f5984e30ef081 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-incomparable/case.yaml
+  s_47ae65fe8e6220::t_1b978124fc5fa8 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-incomparable/src/Algebra.java
+  s_47ae65fe8e6220::t_37510f39d81b36 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-outer-bound/case.yaml
+  s_47ae65fe8e6220::t_79d2131046a0b0 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-nested-outer-bound/src/Algebra.java
+  s_47ae65fe8e6220::t_e6ce09c3338fe3 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-signed-divisible-value/case.yaml
+  s_47ae65fe8e6220::t_9166019d605810 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-signed-divisible-value/src/Algebra.java
+  s_47ae65fe8e6220::t_348895451bea90 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-unreachable-arm/case.yaml
+  s_47ae65fe8e6220::t_cceb4529d7f38f 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-unreachable-arm/src/Algebra.java
+  s_47ae65fe8e6220::t_4d036efa6b8e60 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-variable-inner-multiple/case.yaml
+  s_47ae65fe8e6220::t_9a8286c23d5015 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-variable-inner-multiple/src/Algebra.java
+  s_47ae65fe8e6220::t_30a5e994047b41 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-variable-outer-multiple/case.yaml
+  s_47ae65fe8e6220::t_281b76bc311a53 1-12
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-residue-variable-outer-multiple/src/Algebra.java
+  s_47ae65fe8e6220::t_2568232a167c45 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "23dd30be5d5a69f6b26618a9350780d785b2da9f",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
