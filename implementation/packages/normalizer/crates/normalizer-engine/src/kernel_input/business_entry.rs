@@ -42,7 +42,7 @@ impl Loaded {
             .get(entry)
             .ok_or_else(|| super::fail("entry not declared"))?;
         context.validate_public_bindings().map_err(super::fail)?;
-        let result = self.execute_entry(entry)?;
+        let result = self.execute_entry(entry, context)?;
         if context.filter_state_to_observed {
             context
                 .retaining_observed_state(&result)

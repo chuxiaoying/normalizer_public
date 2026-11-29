@@ -297,29 +297,24 @@ impl Loaded {
             realtime_throws: Vec::new(),
         }
     }
-    fn execute_entry(&self, entry: &str) -> Result<ExecutionResult> {
+    fn execute_entry(&self, entry: &str, context: &business_entry::EntryContext) -> Result<ExecutionResult> {
         let started = Instant::now();
         let executable = self.project.check_executable()?;
         let (name, function) = executable
             .functions
             .get_key_value(entry)
             .ok_or_else(|| fail("entry missing executable body"))?;
-        let context = self
-            .project
-            .entry_contexts
-            .get(entry)
-            .ok_or_else(|| fail("entry missing binding context"))?;
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
         for p in &signature.parameters {
             if p.ty == Ty::UnknownInput {
                 let single = signature.parameters.len() == 1;
-                need(context.parameter_type(&p.name) == Some("unknown") && (context.is_open_reference(&p.name) || match function.body {
+                need(context.is_open_reference(&p.name) || match function.body {
                     Node::Action {returns:Ty::Text,..} => context.return_type() == "text",
                     Node::ThrowUnknownInput {name} if single && name == &p.name => context.return_type() == "void",
                     Node::Var {name} if single && name == &p.name => signature.returns == Ty::UnknownInput,
                     _ => false,
-                }), "unknown slot requires a checked native type guard or the original thrown input")?;
+                }, "unknown slot requires a checked native type guard or the original thrown input")?;
             }
         }
         if signature.returns == Ty::UnknownInput {
@@ -355,7 +350,7 @@ impl Loaded {
             } else if nullable && p.ty == Ty::Text {
                 Value::Term(Ty::Text, b::param(&p.name, ScalarSymbolType::NullableText))
             } else {
-                let mut acquired = symbolic(&p.name, &p.ty, &mut engine.heap)?;
+                let mut acquired = symbolic(&p.name, &p.ty)?;
                 if nullable {
                     if let Value::Sequence { null, .. } = &mut acquired {
                         *null = engine.nullable_source_array_root(&p.name);
@@ -492,7 +487,7 @@ fn integer_definition_id(expr: &Expr) -> Option<u64> {
     }
 }
 
-fn symbolic(name: &str, t: &Ty, heap: &mut Heap) -> Result<Value> {
+fn symbolic(name: &str, t: &Ty) -> Result<Value> {
     Ok(match t {
         Ty::Vector(_) | Ty::Record(_) => {
             Value::Term(t.clone(), math::domains::composite::input(name))
@@ -502,7 +497,6 @@ fn symbolic(name: &str, t: &Ty, heap: &mut Heap) -> Result<Value> {
             name: name.into(),
             null: b::lit_bool(false),
         },
-        Ty::Ref => Value::Term(Ty::Ref, b::heap_ref(heap.new_path_object().id())),
         Ty::UnknownInput => Value::Term(
             t.clone(),
             b::param(name, ScalarSymbolType::UntrustedSourceValue),
@@ -512,7 +506,7 @@ fn symbolic(name: &str, t: &Ty, heap: &mut Heap) -> Result<Value> {
         Ty::Decimal => Value::Term(t.clone(), b::param(name, ScalarSymbolType::ExactDecimal)),
         Ty::CalendarDate => Value::Term(t.clone(), b::param(name, ScalarSymbolType::CalendarDate)),
         Ty::Text => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Text)),
-        Ty::Unit | Ty::Task(_) | Ty::OrderedTextMap | Ty::LocalTextMap | Ty::LocalRelation => {
+        Ty::Ref | Ty::Unit | Ty::Task(_) | Ty::OrderedTextMap | Ty::LocalTextMap | Ty::LocalRelation => {
             return Err(fail("this value type has no input symbol contract"))
         }
     })

@@ -308,11 +308,7 @@ impl Engine<'_> {
                     return Ok(Value::Term(Ty::Seq(Box::new(Ty::Integer)), b::lit_null()));
                 }
                 self.observe_declared_state_root(root);
-                return symbolic(
-                    &source_state_symbol(root),
-                    &Ty::Seq(Box::new(Ty::Integer)),
-                    &mut self.heap,
-                );
+                return symbolic(&source_state_symbol(root), &Ty::Seq(Box::new(Ty::Integer)));
             }
             if let Some(layout) = context.nominal_fields(domain) {
                 if guard.as_bool() == Some(false) {
