@@ -1,0 +1,8 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      consolidated: {position: 0, type: bool}
+  R: CASE WHEN consolidated THEN 1 ELSE 3 END
