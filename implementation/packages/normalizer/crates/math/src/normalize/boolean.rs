@@ -400,18 +400,17 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
                 else {
                     continue;
                 };
-                let pair = builder::and(out[i].clone(), out[j].clone());
-                if crate::canonical_order::canonical_cost_compare(&replacement, &pair, ctx).is_lt()
-                {
-                    let mut narrowed: Vec<_> = out
-                        .iter()
-                        .enumerate()
-                        .filter(|(index, _)| *index != i && *index != j)
-                        .map(|(_, expr)| expr.clone())
-                        .collect();
-                    narrowed.push(replacement);
-                    return Some(rebuild_and(&narrowed));
-                }
+                // The accepted replacement is false or one equality with
+                // at most one offset operation; the pair has two comparisons
+                // and a conjunction before even counting operand costs.
+                let mut narrowed: Vec<_> = out
+                    .iter()
+                    .enumerate()
+                    .filter(|(index, _)| *index != i && *index != j)
+                    .map(|(_, expr)| expr.clone())
+                    .collect();
+                narrowed.push(replacement);
+                return Some(rebuild_and(&narrowed));
             }
         }
     }
