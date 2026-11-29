@@ -153,26 +153,22 @@ fn original_slot(root: &str, index: i64) -> Expr {
     }
 }
 
-fn slot_delta(value: Expr, original: &Expr, path: &Expr) -> Expr {
-    if value == *original {
-        return b::lit_int(0);
-    }
-    // A guarded write only changes contribution where it occurred. Keep the
-    // old slot read inside that branch, not in the no-write or OOB paths.
-    if let Some(([(guard, written)], fallback)) = value.as_total_case_when() {
-        if fallback == original {
-            let mut pending = Vec::new();
-            guard.for_each_conjunct(|term| {
-                if !b::path_implies(path, term) {
-                    pending.push(term.clone());
-                }
-            });
-            let guard = pending.into_iter().fold(b::lit_bool(true), b::and);
-            return b::case_when(
-                vec![(guard, b::sub(written.clone(), original.clone()))],
-                b::lit_int(0),
-            );
-        }
+fn guarded_slot_delta(value: Expr, original: &Expr, path: &Expr) -> Expr {
+    // The caller has already excluded an unchanged slot and established
+    // that the total case's fallback is precisely the original slot.
+    // Keep the old read inside the single write branch where possible.
+    if let Some(([(guard, written)], _)) = value.as_total_case_when() {
+        let mut pending = Vec::new();
+        guard.for_each_conjunct(|term| {
+            if !b::path_implies(path, term) {
+                pending.push(term.clone());
+            }
+        });
+        let guard = pending.into_iter().fold(b::lit_bool(true), b::and);
+        return b::case_when(
+            vec![(guard, b::sub(written.clone(), original.clone()))],
+            b::lit_int(0),
+        );
     }
     b::sub(value, original.clone())
 }
@@ -496,13 +492,6 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<Value> {
-        if let Value::Rows(rows) = array {
-            need(
-                index.ty() == Ty::Integer,
-                "ordered row index must be an exact integer",
-            )?;
-            return self.index_ordered_table_array(*rows, index.scalar()?, path);
-        }
         if let Value::EagerIntProjection { source, field } = array {
             need(
                 index.ty() == Ty::Integer,
@@ -918,7 +907,7 @@ impl Engine<'_> {
                 if is_guarded_write {
                     // A successful same-object indexed write itself proves
                     // that the slot exists; its guard protects the old read.
-                    total = b::add(total, slot_delta(updated, &original, &path));
+                    total = b::add(total, guarded_slot_delta(updated, &original, &path));
                 } else if b::path_implies(&path, &bound) {
                     total = b::add(b::sub(total, original), updated);
                 } else {
