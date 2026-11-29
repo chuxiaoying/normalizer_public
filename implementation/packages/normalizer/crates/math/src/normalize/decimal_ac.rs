@@ -1,5 +1,6 @@
-//! Canonical sum and product for total exact decimals, not for integer-only,
-//! possibly unavailable, or host floating-point values.
+//! Canonical sum and product of exact dense numbers.
+//! A strict expression retains its value dependencies; a total proof allows
+//! additional contraction. Host floating-point values do not use these laws.
 use crate::domains::decimal::{self, Operator, View, VALUE_TAG};
 use crate::{builder as b, BinOpKind as B, Expr, Lit, SortContext, SymVarOrigin};
 
@@ -104,9 +105,20 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     let Some((op @ (B::Add | B::Mul), ..)) = expr.as_binop() else {
         return expr.clone();
     };
-    // Only the dense, total fragment belongs here. Integer-specific laws
-    // and partial acquisition domains are deliberately kept separate.
-    if shape(expr, ctx) != Some(true) {
+    let total = match shape(expr, ctx) {
+        Some(dense) if !dense => return expr.clone(),
+        Some(_) => true,
+        None => false,
+    };
+    // Strict typed operations can associate and fold constants while still
+    // requiring every nonconstant operand. Only the total fragment below
+    // may absorb an operand with zero or merge repeated terms.
+    if !total
+        && !(expr.has_dense_number_type()
+            && expr.has_exact_numeric_order()
+            && !expr.may_observe_sql_unknown()
+            && crate::canonical_order::comparison_operands_are_bound(expr, ctx))
+    {
         return expr.clone();
     }
     fn collect<'a>(value: &'a Expr, op: B, out: &mut Vec<&'a Expr>) {
@@ -135,10 +147,10 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
             terms.push(leaf.clone());
         }
     }
-    if op == B::Add {
+    if total && op == B::Add {
         terms = combine_repeated_terms(terms);
     }
-    if op == B::Mul && constant == b::lit_int(0) {
+    if total && op == B::Mul && constant == b::lit_int(0) {
         return constant;
     }
     if constant != b::lit_int(identity) || terms.is_empty() {

@@ -156,6 +156,22 @@ fn coefficient(expr: &Expr) -> Option<(BigInt, u32)> {
     }
 }
 
+/// Lower integral lattice endpoint for a literal that is actually fractional.
+pub(crate) fn fractional_floor(expr: &Expr) -> Option<BigInt> {
+    let View::Literal(value, scale) = view(expr)? else {
+        return None;
+    };
+    check_expansion(scale);
+    let unit = BigInt::from(10).pow(scale);
+    let truncated = &value / &unit;
+    let remainder = value % unit;
+    match remainder.sign() {
+        Sign::NoSign => None,
+        Sign::Plus => Some(truncated),
+        Sign::Minus => Some(truncated - 1),
+    }
+}
+
 pub fn negate(value: Expr) -> Expr {
     if let Some((value, scale)) = coefficient(&value) {
         literal(-value, scale)
@@ -196,6 +212,22 @@ impl Operator {
     }
 }
 
+fn align_coefficients(left: &BigInt, s: u32, right: &BigInt, t: u32) -> (BigInt, BigInt) {
+    let scale = s.max(t);
+    check_expansion(scale - s.min(t));
+    (
+        left * BigInt::from(10).pow(scale - s),
+        right * BigInt::from(10).pow(scale - t),
+    )
+}
+
+pub(crate) fn compare_literals(left: &Expr, right: &Expr) -> Option<Ordering> {
+    let (a, s) = coefficient(left)?;
+    let (b, t) = coefficient(right)?;
+    let (left, right) = align_coefficients(&a, s, &b, t);
+    Some(left.cmp(&right))
+}
+
 pub fn binary(op: Operator, left: Expr, right: Expr) -> Expr {
     use Operator::*;
     // The simulator evaluates both operands before reaching this pure rule;
@@ -205,13 +237,7 @@ pub fn binary(op: Operator, left: Expr, right: Expr) -> Expr {
     }
     if let (Some((a, s)), Some((b, t))) = (coefficient(&left), coefficient(&right)) {
         let scale = s.max(t);
-        let align = || {
-            check_expansion(scale - s.min(t));
-            (
-                &a * BigInt::from(10).pow(scale - s),
-                &b * BigInt::from(10).pow(scale - t),
-            )
-        };
+        let align = || align_coefficients(&a, s, &b, t);
         let compare = || {
             let (left, right) = align();
             left.cmp(&right)

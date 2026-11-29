@@ -2512,7 +2512,7 @@ impl Engine<'_> {
             condition
         }
     }
-    fn acquired_integer_receipt(&self, value: &Expr, path: &Expr) -> bool {
+    pub(super) fn acquired_integer_receipt(&self, value: &Expr, path: &Expr) -> bool {
         enum Observation<'a> {
             Scalar(u64),
             CompletedScalar(&'a Expr),

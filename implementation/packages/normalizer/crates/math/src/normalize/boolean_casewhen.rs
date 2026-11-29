@@ -50,7 +50,11 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                     total_value_with_context(guard, ctx) && total_value_with_context(value, ctx)
                 })
         }),
-        // An acquisition, a lookup, or a pure-but-partial call must stay
+        ExprKind::Call { .. } => matches!(
+            crate::domains::decimal::view(expr),
+            Some(crate::domains::decimal::View::Literal(..))
+        ),
+        // An acquisition, a lookup, or another partial expression must stay
         // within the source-selected arm unless the caller proves otherwise.
         _ => false,
     }
