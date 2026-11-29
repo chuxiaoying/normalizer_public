@@ -535,18 +535,9 @@ impl Lowering<'_> {
                         (Text, Node::TextConcatDisplayingNull { left, right })
                     }
                     (B::Add, Text, Text) => (Text, Node::TextConcat { left, right }),
-                    (B::Add, Integer, Integer) => (Integer, Node::Add { left, right }),
-                    (B::Sub, Integer, Integer) => (Integer, Node::Sub { left, right }),
-                    (B::Mul, Integer, Integer) => (Integer, Node::Mul { left, right }),
-                    (B::Div | B::Mod, Integer, Integer) => (
-                        Integer,
-                        Node::IntegerQuotient {
-                            left,
-                            right,
-                            remainder: *op == B::Mod,
-                            zero_exception: "java.lang.ArithmeticException".into(),
-                        },
-                    ),
+                    (B::Add | B::Sub | B::Mul | B::Div | B::Mod, Integer, Integer) => {
+                        (Integer, exact_integer_arithmetic(*op, left, right)?)
+                    }
                     (B::Gt, Integer, Integer) => (Bool, Node::Gt { left, right }),
                     (B::Lt, Integer, Integer) => (Bool, Node::Lt { left, right }),
                     (B::Ge, Integer, Integer) => (Bool, Node::Ge { left, right }),

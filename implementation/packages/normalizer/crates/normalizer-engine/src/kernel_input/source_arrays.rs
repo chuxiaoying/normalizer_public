@@ -405,15 +405,69 @@ impl Engine<'_> {
                 out_of_bounds,
             );
         }
-        let index = index_value(index)?;
+        need(
+            index.ty() == Ty::Integer,
+            "array subscript must be an exact integer",
+        )?;
+        let index = self.normalize_execution_value(index.scalar()?);
+        // Index arms have already been evaluated. Reuse their first-match
+        // domains to touch only the actual candidate slots, even for a
+        // large Zeroed identity. Nothing here re-runs index or RHS code.
+        if let Some((arms, fallback)) = index.as_total_case_when() {
+            let mut remaining = path;
+            for (guard, selected) in arms {
+                self.budget()?;
+                let branch =
+                    self.normalize_execution_value(b::and(remaining.clone(), guard.clone()));
+                self.store_owned_integer_array(
+                    array,
+                    Value::Term(Ty::Integer, selected.clone()),
+                    value.clone(),
+                    branch,
+                    out_of_bounds,
+                )?;
+                remaining =
+                    self.normalize_execution_value(b::and(remaining, b::not(guard.clone())));
+                if remaining.as_bool() == Some(false) {
+                    return Ok(());
+                }
+            }
+            return self.store_owned_integer_array(
+                array,
+                Value::Term(Ty::Integer, fallback.clone()),
+                value,
+                remaining,
+                out_of_bounds,
+            );
+        }
+        let live = self.local_array_in_bounds(array.length(), &index, path, out_of_bounds);
+        if live.as_bool() == Some(false) {
+            return Ok(());
+        }
         let reference = array
             .reference()
             .ok_or_else(|| fail("array identity is not acquired"))?;
-        if array.get(index).is_none() {
-            self.throw_source_on_path(path, out_of_bounds);
-        } else {
+        let value = value.scalar()?;
+        if let Some(slot) = literal_integer(&index) {
             self.realtime_store
-                .store_guarded(path, reference, index.to_string(), value.scalar()?);
+                .store_guarded(live, reference, slot.to_string(), value);
+        } else {
+            // Each real slot receives one guarded write in the already
+            // acquired interpreter domain. This never repeats the index,
+            // RHS, or any of their effects, and spends the ordinary budget.
+            for slot in 0..array.length() {
+                self.budget()?;
+                let equal = b::eq(index.clone(), b::lit_int(slot));
+                let guard = self.normalize_execution_value(b::and(live.clone(), equal));
+                if guard.as_bool() != Some(false) {
+                    self.realtime_store.store_guarded(
+                        guard,
+                        reference.clone(),
+                        slot.to_string(),
+                        value.clone(),
+                    );
+                }
+            }
         }
         Ok(())
     }
@@ -583,6 +637,25 @@ impl Engine<'_> {
         Ok(Value::Term(Ty::Integer, slot))
     }
 
+    fn local_array_in_bounds(
+        &mut self,
+        length: i64,
+        index: &Expr,
+        path: Expr,
+        out_of_bounds: &str,
+    ) -> Expr {
+        let outside = if length == 0 {
+            b::lit_bool(true)
+        } else {
+            b::or(
+                b::lt(index.clone(), b::lit_int(0)),
+                b::ge(index.clone(), b::lit_int(length)),
+            )
+        };
+        self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
+        self.normal_path(path)
+    }
+
     pub(super) fn read_owned_integer_array(
         &mut self,
         array: &LocalIntArray,
@@ -601,17 +674,7 @@ impl Engine<'_> {
                 },
             );
         }
-        let length = array.length();
-        let outside = if length == 0 {
-            b::lit_bool(true)
-        } else {
-            b::or(
-                b::lt(index.clone(), b::lit_int(0)),
-                b::ge(index.clone(), b::lit_int(length)),
-            )
-        };
-        self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
-        let live = self.normal_path(path);
+        let live = self.local_array_in_bounds(array.length(), &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }

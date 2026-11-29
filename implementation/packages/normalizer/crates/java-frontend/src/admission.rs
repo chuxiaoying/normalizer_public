@@ -1975,9 +1975,16 @@ fn statements(
                 target: E::ArrayAccess { target, index },
                 value,
                 is_compound,
-            } if !*is_compound || constant_array_address(target, index) => {
+            } => {
                 expr(target, at, calls)?;
                 expr(index, at, calls)?;
+                let value = if *is_compound {
+                    array_compound_rhs(value)
+                        .ok_or_else(|| error("NORM-STATEMENT", at))?
+                        .1
+                } else {
+                    value
+                };
                 expr(value, at, calls)?;
             }
             S::Assign {
@@ -2071,13 +2078,16 @@ fn statements(
     }
     Ok(())
 }
-// The parser desugars compound assignments. This bounded source profile
-// accepts only addresses with no observable evaluation to duplicate.
-pub(crate) fn constant_array_address(target: &E, index: &E) -> bool {
-    source_ports::receiver(target).is_some()
-        && (matches!(index, E::Lit(JavaLit::Int(_)))
-            || matches!(index, E::UnaryOp { op: U::Neg, operand }
-                if matches!(operand.as_ref(), E::Lit(JavaLit::Int(_)))))
+/// The parser stores a compound assignment as its original destination
+/// plus a binary expression with a cloned old-read target. Recover only the
+/// original RHS so dependency checking and IR lowering never replay it.
+pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
+    let E::BinOp { op, left, right } = value else {
+        return None;
+    };
+    (matches!(left.as_ref(), E::ArrayAccess { .. })
+        && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod))
+    .then_some((*op, right.as_ref()))
 }
 
 // Index eligibility is checked by the static type pass, not its syntax.

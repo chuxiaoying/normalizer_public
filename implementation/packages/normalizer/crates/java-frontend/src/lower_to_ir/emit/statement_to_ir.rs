@@ -569,28 +569,69 @@ impl Lowering<'_> {
                         }
                     }
                     if let J::ArrayAccess { target, index } = target {
-                        if *is_compound && !crate::admission::constant_array_address(target, index)
-                        {
-                            return None;
-                        }
-                        // Keep receiver, index, and RHS as separate IR
-                        // children. A simple store may fail at any of them;
-                        // an admitted compound RHS already includes its read.
                         let (Domain::Array, array) = self.expression(target, scope)? else {
                             return None;
                         };
                         let (Domain::Integer, index) = self.expression(index, scope)? else {
                             return None;
                         };
-                        let (Domain::Integer, value) = self.expression(value, scope)? else {
-                            return None;
-                        };
-                        steps.push(Action::StoreArray {
-                            array,
-                            index,
-                            value,
-                            out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
-                        });
+                        let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
+                        if *is_compound {
+                            let (op, rhs) = crate::admission::array_compound_rhs(value)?;
+                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
+                                return None;
+                            };
+                            // The receiver and index are acquired once. The
+                            // old-slot read runs before the RHS. These nodes
+                            // describe evaluation; Java lowering does none.
+                            let fresh = |stem| {
+                                (0usize..)
+                                    .map(|sequence| format!("_normalizer_{stem}_{sequence}"))
+                                    .find(|name| !scope.contains_key(name))
+                            };
+                            let array_name = fresh("array")?;
+                            let index_name = fresh("index")?;
+                            let array_slot = Node::Var {
+                                name: array_name.clone(),
+                            };
+                            let index_slot = Node::Var {
+                                name: index_name.clone(),
+                            };
+                            let old = Node::ArrayRead {
+                                array: Box::new(array_slot.clone()),
+                                index: Box::new(index_slot.clone()),
+                                out_of_bounds: out_of_bounds.clone(),
+                            };
+                            let value = exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?;
+                            steps.push(Action::Scope {
+                                body: vec![
+                                    Action::Let {
+                                        name: array_name,
+                                        value: array,
+                                    },
+                                    Action::Let {
+                                        name: index_name,
+                                        value: index,
+                                    },
+                                    Action::StoreArray {
+                                        array: array_slot,
+                                        index: index_slot,
+                                        value,
+                                        out_of_bounds,
+                                    },
+                                ],
+                            });
+                        } else {
+                            let (Domain::Integer, value) = self.expression(value, scope)? else {
+                                return None;
+                            };
+                            steps.push(Action::StoreArray {
+                                array,
+                                index,
+                                value,
+                                out_of_bounds,
+                            });
+                        }
                         continue;
                     }
                     if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
