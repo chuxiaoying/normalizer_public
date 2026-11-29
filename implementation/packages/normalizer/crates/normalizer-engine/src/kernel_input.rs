@@ -451,9 +451,6 @@ pub fn binding_identifier(s: &str) -> bool {
 fn source_state_symbol(name: &str) -> String {
     format!("$initial_state.{name}")
 }
-fn host_input_symbol(name: &str) -> String {
-    format!("$host.{name}")
-}
 
 fn temporal_definition_id(expr: &Expr) -> Option<u64> {
     match expr.as_sym_var() {

@@ -389,15 +389,11 @@ impl Keys<'_> {
                         name,
                         primitive_type: _,
                     } => {
-                        let captured = ctx
-                            .captured_parameters()
-                            .and_then(|parameters| parameters.get(name));
-                        let class = if captured.is_none() && name.contains('.') {
+                        let class = if name.contains('.') {
                             Class::Read
                         } else {
                             Class::Reference
                         };
-                        let name = captured.map_or(name.as_str(), String::as_str);
                         (class, Identity::Parameter(path(name)))
                     }
                     SymVarOrigin::External {
@@ -909,7 +905,6 @@ pub fn canonical_order_key(expr: &Expr, ctx: &dyn SortContext) -> Rc<CanonicalKe
         || ctx.observation_identities().is_some()
         || ctx.has_case_arm_keys()
         || ctx.choice_slots().is_some()
-        || ctx.captured_parameters().is_some()
     {
         return keys.expr(expr);
     }
