@@ -1,0 +1,95 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains/atlas.rs
+  s_47ae65fe8e6220::t_f4ac3ed9a9a824 131-213
+  s_47ae65fe8e6220::t_0ddf0b4a2e4449 1-130,214-267
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_47ae65fe8e6220::t_f4ac3ed9a9a824 158-167,169-170,173-175,214-222,254-256,260-265,272-274,286-289,405-439,441-450,457-476,479,482,485,601,606
+  s_47ae65fe8e6220::t_fc7c1b48174fe3 9-15,152-153,155-157,171-172
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains/decomposition.rs
+  s_47ae65fe8e6220::t_f4ac3ed9a9a824 7-270
+  s_47ae65fe8e6220::t_69bee129f6b720 1-6,271-278
+tests/seeds/topics/control-flow/java-short-circuit.md
+  s_47ae65fe8e6220::t_2473fc6fe2bd2e 106-107
+tests/seeds/topics/control-flow/java-static-case-when.md
+  s_47ae65fe8e6220::t_2473fc6fe2bd2e 81-82
+tests/seeds/topics/expression-simplification/java-boolean-algebra.md
+  s_47ae65fe8e6220::t_2473fc6fe2bd2e 57-60
+  s_47ae65fe8e6220::t_dbd3871167f124 61-62
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_47ae65fe8e6220::t_518ac2cb3ccd0f 1002-1006,1036-1048,1094-1097,1136-1146,1206-1216,1223,1285-1288
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_39d2c404e0904e 693-698
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains/completed.rs
+  s_47ae65fe8e6220::t_5b353efdc272b6 1-185
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains/partition.rs
+  s_47ae65fe8e6220::t_26b2e22e28cd11 1-49
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains/read_once.rs
+  s_47ae65fe8e6220::t_bce0ea035b62da 1-121
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_47ae65fe8e6220::t_725b641d43a678 627-629,686-687,702,704
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-before-divide/case.yaml
+  s_47ae65fe8e6220::t_98cc5ea4ff4034 1-14
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-before-divide/src/Guard.java
+  s_47ae65fe8e6220::t_49ecfdb5472b36 1-5
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-or-fallback/case.yaml
+  s_47ae65fe8e6220::t_b0e6ee2ae39ea4 1-14
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-or-fallback/src/Guard.java
+  s_47ae65fe8e6220::t_87a6c947ac0ccb 1-5
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-suppresses-divide/case.yaml
+  s_47ae65fe8e6220::t_27d40a54273562 1-11
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-compound-guard-suppresses-divide/src/Guard.java
+  s_47ae65fe8e6220::t_3df6ac52b0dbfd 1-5
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-priority-4/case.yaml
+  s_47ae65fe8e6220::t_82b54ae9241814 1-16
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-priority-4/src/decision.ts
+  s_47ae65fe8e6220::t_e3a8ab278716fa 1-3
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-q-before-p/case.yaml
+  s_47ae65fe8e6220::t_1d2b3c20deb9ef 1-15
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-q-before-p/src/decision.ts
+  s_47ae65fe8e6220::t_b018709f98d5c3 1-3
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-shadowed-outcome/case.yaml
+  s_47ae65fe8e6220::t_4d5e375bde4862 1-13
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/boolean-case-shadowed-outcome/src/decision.ts
+  s_47ae65fe8e6220::t_e5867987fdf9cb 1-3
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/original/case.yaml
+  s_47ae65fe8e6220::t_2394f00d659058 1-15
+tests/e2e/cases/topics/control-flow/java-static-case-when/decision.ts--choose/original/src/decision.ts
+  s_47ae65fe8e6220::t_d3e0a3aaa1d9a6 1-3
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-group-and-pricing/case.yaml
+  s_47ae65fe8e6220::t_ab1efc76076570 1-12
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-group-and-pricing/src/Eligibility.java
+  s_47ae65fe8e6220::t_201f58bf7dc007 1-12
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-independent-truth-tables/case.yaml
+  s_47ae65fe8e6220::t_e441be1f7942d7 1-15
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-independent-truth-tables/src/Eligibility.java
+  s_47ae65fe8e6220::t_b4fd03087f8462 1-15
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/boolean-case-approvals-4/case.yaml
+  s_47ae65fe8e6220::t_46f663fd71a8c5 1-11
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/boolean-case-approvals-4/src/eligibility.ts
+  s_47ae65fe8e6220::t_7d64166e69841c 1-9
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/boolean-case-two-of-three-groups/case.yaml
+  s_47ae65fe8e6220::t_5e2f30338a7c0b 1-13
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/boolean-case-two-of-three-groups/src/eligibility.ts
+  s_47ae65fe8e6220::t_48fc08920b90ff 1-33
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/original/case.yaml
+  s_47ae65fe8e6220::t_9d6910a350aedc 1-11
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/eligibility.ts--eligible/original/src/eligibility.ts
+  s_47ae65fe8e6220::t_fbbc6d4ed4b3c9 1-9
+tests/e2e/catalog.yaml
+  s_47ae65fe8e6220::t_6c2296d82d7a01 102-103,252-253
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7f082a50a5564f01fb2ee27b262422c29d344d00",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
