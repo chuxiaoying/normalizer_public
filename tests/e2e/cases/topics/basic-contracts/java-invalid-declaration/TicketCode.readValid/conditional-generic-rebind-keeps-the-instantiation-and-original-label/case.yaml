@@ -1,0 +1,8 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN "regular/priority" ELSE "regular/regular" END
