@@ -1,0 +1,12 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      index: {position: 1, type: number}
+  R: LENGTH(values)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: index < 0
