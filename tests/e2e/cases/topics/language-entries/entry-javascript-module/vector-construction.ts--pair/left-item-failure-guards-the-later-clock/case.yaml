@@ -1,0 +1,18 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      failed: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'NOT (failed)'
+  R: '[7, $a_0]'
+  throws:
+    - type: Error
+      payload: '"first"'
+      when: 'failed'

@@ -1,0 +1,10 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters: {}
+  throws:
+    - type: TypeError
+      payload: '"stop"'
+      when: 'true'
