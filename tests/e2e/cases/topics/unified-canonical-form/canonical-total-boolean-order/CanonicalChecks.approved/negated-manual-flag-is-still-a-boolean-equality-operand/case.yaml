@@ -1,0 +1,10 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      manual: {position: 0, type: bool}
+      verified: {position: 1, type: bool}
+      active: {position: 2, type: bool}
+  R: active AND verified == NOT (manual)
