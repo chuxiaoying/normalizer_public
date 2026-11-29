@@ -1,0 +1,6 @@
+entry: src/Guard.java#Guard.allowed
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Guard.allowed"
+    - "eager Java logic needs Boolean operands"
