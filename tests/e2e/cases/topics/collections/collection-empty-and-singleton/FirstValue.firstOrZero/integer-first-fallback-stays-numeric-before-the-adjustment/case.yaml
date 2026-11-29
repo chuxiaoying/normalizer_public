@@ -1,0 +1,10 @@
+entry: src/FirstValue.java#FirstValue.firstOrZero
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+      adjustment: {position: 2, type: number}
+  R: adjustment + CASE WHEN 0 == LENGTH(values) THEN backup ELSE FIRST(value FROM values) END
