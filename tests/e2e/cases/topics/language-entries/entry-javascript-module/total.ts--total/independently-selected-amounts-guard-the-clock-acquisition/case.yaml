@@ -1,0 +1,23 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      useA: {position: 0, type: bool}
+      useC: {position: 1, type: bool}
+      a: {position: 2, type: number}
+      b: {position: 3, type: number}
+      c: {position: 4, type: number}
+      d: {position: 5, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: CASE WHEN useA THEN a ELSE b END > CASE WHEN useC THEN c ELSE d END
+  R: |-
+    CASE
+      WHEN CASE WHEN useA THEN a ELSE b END > CASE WHEN useC THEN c ELSE d END THEN $a_0
+      ELSE 0
+    END
