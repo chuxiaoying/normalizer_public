@@ -196,7 +196,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn skip_block_comment(&mut self) -> Result<(), ParseError> {
+    pub(crate) fn skip_block_comment(&mut self) -> Result<(), ParseError> {
         let start = self.pos;
         self.pos += 2;
         while self.pos + 1 < self.source.len() {

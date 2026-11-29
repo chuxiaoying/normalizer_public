@@ -125,15 +125,11 @@ impl<'a> Parser<'a> {
         self.reject_after_direct_return(earlier)?;
 
         if let Some(start) = self.local_ir_start() {
-            let end = self.source.as_bytes()[start..]
-                .windows(2)
-                .position(|part| part == b"*/")
-                .map(|offset| start + offset)
-                .ok_or_else(|| self.err("unterminated @normalizer-ir comment"))?;
-            let source = &self.source[start..end];
+            let opener = self.pos;
+            self.skip_block_comment()?;
+            let source = &self.source[start..self.pos - 2];
             let directive = normalizer_ir::local::parse(source)
-                .map_err(|error| self.err(&format!("invalid @normalizer-ir: {error}")))?;
-            self.pos = end + 2;
+                .map_err(|error| self.err_at(opener, &format!("invalid @normalizer-ir: {error}")))?;
             return Ok(JavaStatement::LocalIr(directive));
         }
 
