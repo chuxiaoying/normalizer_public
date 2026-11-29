@@ -1,0 +1,20 @@
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      net: {position: 0, type: number}
+      minimum: {position: 1, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND minimum < N.round(net, 2, N.HALF_EVEN)
+      ),
+      0
+    )
