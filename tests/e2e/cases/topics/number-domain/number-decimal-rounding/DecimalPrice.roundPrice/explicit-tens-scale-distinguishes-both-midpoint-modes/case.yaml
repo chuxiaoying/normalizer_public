@@ -1,0 +1,8 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      tiesEven: {position: 0, type: bool}
+  R: CASE WHEN tiesEven THEN 120 ELSE 130 END
