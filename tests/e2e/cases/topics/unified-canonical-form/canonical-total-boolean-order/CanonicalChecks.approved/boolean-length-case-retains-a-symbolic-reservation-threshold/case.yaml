@@ -1,0 +1,9 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      stock: {position: 0, type: 'number[]'}
+      reserved: {position: 1, type: number}
+  R: reserved < LENGTH(stock)
