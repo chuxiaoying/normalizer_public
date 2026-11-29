@@ -191,6 +191,7 @@ pub fn row_value<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),
         acquired_number: None,
+        acquired_text_nullable: None,
         sql: None,
     })
 }
@@ -213,6 +214,7 @@ pub fn sql_column(
     Expr::new(ExprKind::RowValue {
         alias: format!("{alias}.{column}"),
         acquired_number: None,
+        acquired_text_nullable: None,
         sql: Some(sql),
     })
 }
@@ -222,6 +224,17 @@ pub fn acquired_integer_row<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),
         acquired_number: Some(crate::expr::AcquiredRowNumber::Integer),
+        acquired_text_nullable: None,
+        sql: None,
+    })
+}
+
+/// A text projection from an already acquired row with a checked domain.
+pub fn acquired_text_row<T: Into<String>>(alias: T, nullable: bool) -> Expr {
+    Expr::new(ExprKind::RowValue {
+        alias: alias.into(),
+        acquired_number: None,
+        acquired_text_nullable: Some(nullable),
         sql: None,
     })
 }
@@ -231,6 +244,7 @@ pub fn acquired_decimal_row<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),
         acquired_number: Some(crate::expr::AcquiredRowNumber::Decimal),
+        acquired_text_nullable: None,
         sql: None,
     })
 }

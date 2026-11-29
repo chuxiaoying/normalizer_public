@@ -316,6 +316,16 @@ impl EntryContext {
         Ok(name)
     }
 
+    pub(super) fn external_vector_field_domain(
+        &self,
+        port: &str,
+        checked: &super::Ty,
+        field: &str,
+    ) -> Option<&str> {
+        let element = self.external_type(port, checked).ok()?.strip_suffix("[]")?;
+        self.declared_field_type(element, std::iter::once(field))
+    }
+
     pub(super) fn source_parameter_path(&self, name: &str) -> Option<String> {
         let (root, tail) = name.split_once('.')?;
         let source_type = self.parameter_type(root)?.trim_end_matches('?');

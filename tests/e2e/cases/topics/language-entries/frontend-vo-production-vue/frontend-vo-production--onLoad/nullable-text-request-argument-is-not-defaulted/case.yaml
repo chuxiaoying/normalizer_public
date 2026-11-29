@@ -1,0 +1,20 @@
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      memo: {position: 0, type: 'text?'}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {size: number}
+  S:
+    - call:
+        external: src/View.ts#receiver.receive
+        args: [memo]
+        returns: number
+        result: $e_0
+    - write: {target: state.size, value: $e_0}
+  R: void

@@ -1,0 +1,25 @@
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?', rank: number}
+  P:
+    parameters:
+      row: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: 'text?'}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.caption
+        value: (CASE WHEN 0 < COALESCE(SUM(SELECT 1 FROM $e_0 AS row_ WHERE row < row_.rank), 0) THEN FIRST(row_.memo FROM $e_0 AS row_ WHERE row < row_.rank ORDER BY row_.rank) ELSE "missing" END)
+  R: void

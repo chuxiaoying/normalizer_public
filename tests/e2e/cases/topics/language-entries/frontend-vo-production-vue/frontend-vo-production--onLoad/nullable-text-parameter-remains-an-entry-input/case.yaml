@@ -1,0 +1,21 @@
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters:
+      memo: {position: 0, type: 'text?'}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN memo == null THEN "fallback"
+            ELSE memo
+          END
+  R: void
