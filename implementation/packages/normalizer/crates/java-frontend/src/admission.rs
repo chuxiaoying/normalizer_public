@@ -230,6 +230,18 @@ pub(crate) fn source_record_accessor<'a>(
         .map(|field| (field.name(), field.java_type()))
 }
 
+/// Source records synthesize a component accessor only when no explicit
+/// member supplies that zero-argument signature. An explicit accessor
+/// retains its own executable body.
+pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: usize) -> bool {
+    class.is_record()
+        && !class
+            .methods()
+            .iter()
+            .any(|method| method.name() == member && method.arity() == arity)
+        && source_record_accessor(class, member, arity).is_some()
+}
+
 pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -> bool {
     if method.is_static() || method.body().is_none() {
         return false;
@@ -588,7 +600,7 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
     constructor.body().is_some_and(|body| {
         let mut count = 0;
         for stmt in body {
-            let S::Assign { target, value: E::Ident(parameter), is_compound: false } = stmt else {
+            let S::Assign { target, value, is_compound: false } = stmt else {
                 return false;
             };
             let assigned = match target {
@@ -598,9 +610,13 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
                     name,
                 _ => return false,
             };
-            if !constructor.params().iter().any(|(ty, name)| {
-                name == parameter && class.fields().iter().any(|f| f.name() == assigned && f.java_type() == ty)
-            }) {
+            // This is definite assignment only. The type checker proves
+            // conversion and the engine evaluates the unchanged expression.
+            if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned)
+                || !static_types::early_construction_expr(value, &|name| {
+                    constructor.params().iter().any(|(_, parameter)| parameter == name)
+                })
+            {
                 return false;
             }
             count += usize::from(assigned == field.name());
@@ -725,21 +741,6 @@ pub(crate) fn source_layouts(
             fields.insert(field.name().into(), ty.into());
         }
         layouts.insert(class.full_name(), fields);
-    }
-    // Lexical short names are accepted only with one actual declared owner.
-    let mut aliases = BTreeSet::new();
-    for class in program
-        .classes()
-        .iter()
-        .filter(|class| class.package().is_empty())
-    {
-        if !layouts.contains_key(&class.full_name()) {
-            continue;
-        }
-        let short = class.simple_name().rsplit('.').next().unwrap();
-        if !aliases.insert(short.to_string()) {
-            return Err(error("NORM-AMBIGUOUS-OWNER", short));
-        }
     }
     Ok(layouts)
 }
@@ -1286,8 +1287,8 @@ pub(crate) fn validate_with_receiver(
 ) -> Result<SourceEvidence, String> {
     validate_official_namespace(program)?;
     // Refuse duplicate declarations before constructing class-keyed layout,
-    // exception or member indexes. An alias collision between distinct
-    // declarations is a different error from defining one owner twice.
+    // exception or member indexes. Distinct nested owners may have the
+    // same final name segment; source linking has resolved their uses.
     let mut classes = BTreeSet::new();
     for class in program.classes() {
         let name = class.full_name();
@@ -1462,7 +1463,7 @@ pub(crate) fn validate_with_receiver(
         statements(body, id, &mut calls, &mut catches)?;
         let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
         let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
-        let method_call_bindings = static_types::validate(
+        let (method_call_bindings, local_receiver_owners) = static_types::validate(
             program,
             owner,
             m,
@@ -1480,7 +1481,33 @@ pub(crate) fn validate_with_receiver(
                     targets.push(key);
                     continue;
                 }
-                SourceCall::Method { owner, member } => (owner, member),
+                SourceCall::Method {
+                    owner,
+                    member,
+                    site,
+                } => {
+                    // Consume the receiver declaration proved at this call
+                    // site, not the spelling of the local or its initializer.
+                    if let Some(class) = local_receiver_owners
+                        .get(&site)
+                        .and_then(|name| program.find_class(name))
+                    {
+                        if implicit_record_accessor(class, &member, arity) {
+                            continue;
+                        }
+                        if let Some((key, _)) = named_method_for_arity(class, &member, arity)
+                            .filter(|(_, method)| {
+                                !method.is_static()
+                                    && method.body().is_some()
+                                    && !method.is_constructor()
+                            })
+                        {
+                            targets.push(key);
+                            continue;
+                        }
+                    }
+                    (owner, member)
+                }
                 SourceCall::FreshReceiver {
                     owner: name,
                     member,
@@ -1501,14 +1528,10 @@ pub(crate) fn validate_with_receiver(
                         }
                         continue;
                     }
-                    if program.find_class(&name).is_some_and(|class| {
-                        class.is_record()
-                            && !class
-                                .methods()
-                                .iter()
-                                .any(|m| m.name() == member && m.arity() == arity)
-                            && source_record_accessor(class, &member, arity).is_some()
-                    }) {
+                    if program
+                        .find_class(&name)
+                        .is_some_and(|class| implicit_record_accessor(class, &member, arity))
+                    {
                         continue;
                     }
                     let target = program
@@ -1770,6 +1793,7 @@ enum SourceCall {
     Method {
         owner: String,
         member: String,
+        site: usize,
     },
     FreshReceiver {
         owner: String,
@@ -2404,6 +2428,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                             SourceCall::Method {
                                 owner: field.clone(),
                                 member: method.clone(),
+                                site: FreshCallBindings::site(e),
                             }
                         } else {
                             SourceCall::StaticReceiver {
@@ -2418,6 +2443,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                             .ok_or_else(|| error("NORM-CALL-TARGET", at))?
                             .into(),
                         member: method.clone(),
+                        site: FreshCallBindings::site(e),
                     },
                 },
                 None => SourceCall::Implicit {

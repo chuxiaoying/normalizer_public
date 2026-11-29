@@ -1,0 +1,10 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+  E:
+    $a_0: {kind: acquisition, operation: normalizer.intrinsics.N.currentTimeMillis, type: number}
+  R: 'amount + $a_0'

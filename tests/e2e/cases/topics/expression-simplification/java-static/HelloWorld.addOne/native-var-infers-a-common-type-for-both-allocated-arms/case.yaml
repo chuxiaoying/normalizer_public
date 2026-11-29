@@ -1,0 +1,8 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'CASE WHEN enabled THEN 1 ELSE 2 END'

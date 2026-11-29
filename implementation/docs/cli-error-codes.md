@@ -36,7 +36,6 @@
 | `NORM-SOURCE-TYPE` | PREPROCESS_REQUIRED | admission | 源码类型、值域或赋值没有通过静态检查 | 保留实际类型与分支守卫；不要用 any 或断言掩盖 | AI-04 |
 | `NORM-SOURCE-ANNOTATION` | PREPROCESS_REQUIRED | admission | 源码标记不适用或合同不完整 | 对照标记的实际声明、身份和适用位置 | AI-11 |
 | `NORM-DUPLICATE-CLASS` | PREPROCESS_REQUIRED | admission | 工程内类型声明冲突 | 核对重复类型的源码与真实绑定 | AI-01 |
-| `NORM-AMBIGUOUS-OWNER` | PREPROCESS_REQUIRED | admission | 成员声明所有者不唯一 | 保留实际接收者和源码所有者，不凭同名挑选 | PERS-04 |
 | `NORM-CLASS-SHAPE` | PREPROCESS_REQUIRED | admission | 当前源码对象形状无法分析 | 核对源码类型和实现范围；合法形状误拒请提交复现 | SE-02 |
 | `NORM-FIELD-DECLARATION` | PREPROCESS_REQUIRED | admission | 字段声明缺失、冲突或不符合类型规则 | 核对实际字段声明及初始化 | AI-11 |
 | `NORM-METHOD-SHAPE` | PREPROCESS_REQUIRED | admission | 方法的声明形状不满足当前分析合同 | 保留源码；核对入口、签名和当前适配能力 | AI-03 |
