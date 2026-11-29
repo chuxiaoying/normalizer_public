@@ -1,0 +1,6 @@
+entry: src/Billing.java#Billing.charge
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Billing.java:2:"
+    - "default method requires a body"
