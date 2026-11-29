@@ -1,0 +1,6 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=SwitchMode.classify"
+    - "switch selector requires a proven byte, short, char or int value or native String"
