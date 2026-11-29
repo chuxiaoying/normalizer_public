@@ -1,0 +1,6 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=DecimalPrice.roundPrice"
+    - "N.multiply requires exact decimal operands"
