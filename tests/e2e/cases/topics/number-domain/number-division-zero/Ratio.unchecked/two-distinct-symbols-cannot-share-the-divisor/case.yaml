@@ -1,0 +1,14 @@
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: number}
+      b: {position: 1, type: number}
+      d: {position: 2, type: number}
+      other: {position: 3, type: number}
+  R: "QUOTIENT(a * b * d, other)"
+  throws:
+    - type: java.lang.ArithmeticException
+      when: other == 0
