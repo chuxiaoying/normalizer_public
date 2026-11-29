@@ -1,0 +1,24 @@
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/comparison.rs
+  s_47ae65fe8e6220::t_019a9d9607c498 9-12,39-52
+  s_47ae65fe8e6220::t_38512c71475e6c 80-85
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/quadratic.rs
+  s_47ae65fe8e6220::t_019a9d9607c498 1-107
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_019a9d9607c498 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "73e12d23aa2e965ab59d4c8e1ec87019ce022608",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

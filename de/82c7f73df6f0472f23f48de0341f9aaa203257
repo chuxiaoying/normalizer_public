@@ -1,0 +1,59 @@
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs
+  s_47ae65fe8e6220::t_19c189641dfe88 4,125-132,192,269,422
+  s_47ae65fe8e6220::t_019a9d9607c498 289
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations/inequalities.rs
+  s_47ae65fe8e6220::t_19c189641dfe88 1-189,199,203,207-208,211,213,217,219
+  s_47ae65fe8e6220::t_60bfe15e579ebb 190-198,200-202,204-206,209-210,212,214-216,218
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_91602fc8c95e5f 495-502
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/reduced-integer-row-with-compatible-free-values/case.yaml
+  s_47ae65fe8e6220::t_706ae99b8f5c72 10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-chain-closed/case.yaml
+  s_47ae65fe8e6220::t_985830ddc5471f 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-chain-closed/src/Algebra.java
+  s_47ae65fe8e6220::t_5e2832060f331e 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-chain-strict/case.yaml
+  s_47ae65fe8e6220::t_ee03482a8977f6 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-chain-strict/src/Algebra.java
+  s_47ae65fe8e6220::t_9c7fdc921926b1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-closed/case.yaml
+  s_47ae65fe8e6220::t_d8e4d66ec571e5 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-closed/src/Algebra.java
+  s_47ae65fe8e6220::t_0ab2c9d8316ddb 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-strict/case.yaml
+  s_47ae65fe8e6220::t_6817e88dd0d98d 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-strict/src/Algebra.java
+  s_47ae65fe8e6220::t_eb322c5fc2cffc 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-nonredundant-bound/case.yaml
+  s_47ae65fe8e6220::t_2b8f0fcbbcf785 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-nonredundant-bound/src/Algebra.java
+  s_47ae65fe8e6220::t_dfb622fc6877fe 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-oblique-disjoint/case.yaml
+  s_47ae65fe8e6220::t_6bbc67cc6d826c 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-oblique-disjoint/src/Algebra.java
+  s_47ae65fe8e6220::t_50d7e572456ea7 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-read-before-false/case.yaml
+  s_47ae65fe8e6220::t_e6bcabc11c61b2 1-14
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-read-before-false/src/Algebra.java
+  s_47ae65fe8e6220::t_6198c7edbb2bcb 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-transitive-bound/case.yaml
+  s_47ae65fe8e6220::t_89d8d7ccb71527 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-transitive-bound/src/Algebra.java
+  s_47ae65fe8e6220::t_a90582bbed1f0b 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "de82c7f73df6f0472f23f48de0341f9aaa203257",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  h_c70aa1407e9daa 49,52,57-62
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-positive-boolean-absorption/case.yaml
+  h_c70aa1407e9daa 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-positive-boolean-absorption/src/Algebra.java
+  h_c70aa1407e9daa 1-5
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  h_c70aa1407e9daa 119-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "df31646d03903738ffd44536ca7daf06f5896135",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
