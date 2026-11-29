@@ -1,0 +1,19 @@
+entry: src/Pass.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Request:
+      fields: {code: number, confirmed: bool}
+  entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      request: {position: 0, type: Request}
+  S:
+    - call:
+        external: src/Pass.java#Beans.ENTRY.source.read
+        args: [request.code]
+        result: $e_0
+        returns: number
+  R: CASE WHEN request.confirmed THEN $e_0 ELSE 0 END
+  throws:
+    - {type: Unavailable, when: 'completion.is_throw($e_0, Unavailable)'}
