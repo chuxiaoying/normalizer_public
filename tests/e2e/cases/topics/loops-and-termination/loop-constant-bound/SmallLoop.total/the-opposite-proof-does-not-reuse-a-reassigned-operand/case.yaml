@@ -1,0 +1,8 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: bool}
+  P:
+    parameters:
+      before: {position: 0, type: number}
+  R: "before < 0"
