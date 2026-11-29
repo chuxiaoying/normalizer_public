@@ -27,6 +27,17 @@ function hasGuaranteedThrows(document) {
   }
   const truth = new Set();
   const comparisons = new Map();
+  const domains = { '<': 1, '==': 2, '>': 4, '<=': 3, '>=': 6, '!=': 5 };
+  function recordComparison(subject, length, literal, operator) {
+    const key = subject + ':' + literal;
+    // Relative to this boundary, a natural length can only be greater
+    // than a negative, never less than zero, nor equal to a fraction.
+    const feasible = !length ? 7 : literal.startsWith('-') ? 4
+      : literal === '0' ? 6 : literal.includes('.') ? 5 : 7;
+    const covered = (comparisons.get(key) ?? 0) | domains[operator];
+    comparisons.set(key, covered);
+    return (covered & feasible) === feasible;
+  }
   for (const condition of conditions) {
     const boolean = /^(?:(NOT)\s*\(\s*)?((?:[PE]\.)?[\w$]+(?:\.[\w$]+)*)(?:\s*\))?$/.exec(condition);
     if (boolean && totalType(boolean[2]) === 'bool'
@@ -56,15 +67,15 @@ function hasGuaranteedThrows(document) {
     // element type (number?[]) does not make the array itself nullable.
     if (length ? !type?.endsWith('[]') : type !== 'number') continue;
     const literal = boundary.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '').replace(/^-0$/, '0');
-    const key = (length ? 'LENGTH(' + lengthRoot + ')' : numberRoot) + ':' + literal;
-    const domains = { '<': 1, '==': 2, '>': 4, '<=': 3, '>=': 6, '!=': 5 };
-    // Relative to this boundary, a natural length can only be greater
-    // than a negative, never less than zero, nor equal to a fraction.
-    const feasible = !length ? 7 : literal.startsWith('-') ? 4
-      : literal === '0' ? 6 : literal.includes('.') ? 5 : 7;
-    const covered = (comparisons.get(key) ?? 0) | domains[operator];
-    if ((covered & feasible) === feasible) return true;
-    comparisons.set(key, covered);
+    const operand = length ? 'LENGTH(' + lengthRoot + ')' : numberRoot;
+    if (recordComparison(operand, length, literal, operator)) return true;
+    // A known array length is discrete: > n is >= n + 1, and
+    // <= n is < n + 1. Keep the original evidence as well for tests
+    // that partition around equality at the original boundary.
+    if (length && !literal.includes('.') && (operator === '>' || operator === '<=')) {
+      const next = (BigInt(literal) + 1n).toString();
+      if (recordComparison(operand, length, next, operator === '>' ? '>=' : '<')) return true;
+    }
   }
   return false;
 }
