@@ -1,0 +1,8 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      includePackaging: {position: 0, type: bool}
+  R: CASE WHEN includePackaging THEN 7 ELSE 4 END
