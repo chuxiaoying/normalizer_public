@@ -639,12 +639,10 @@ pub fn compact_total_input_boolean_value(expr: Expr, ctx: &dyn crate::SortContex
     } else {
         rebuild_and(&terms)
     };
-    let candidate = builder::not(crate::normalize_with(opposite, ctx));
-    if crate::canonical_order_compare(&candidate, &expr, ctx).is_lt() {
-        candidate
-    } else {
-        expr
-    }
+    // The original has at least two terms and one NOT per term.
+    // The opposite is a chain of plain Boolean parameters; normalization
+    // does not grow it, and a single outer NOT is strictly cheaper.
+    builder::not(crate::normalize_with(opposite, ctx))
 }
 
 /// Two complementary selector arms with complementary Boolean results
