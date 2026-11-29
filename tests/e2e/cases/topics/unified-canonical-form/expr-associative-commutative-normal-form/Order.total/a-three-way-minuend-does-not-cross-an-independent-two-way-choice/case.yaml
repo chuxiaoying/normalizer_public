@@ -1,0 +1,15 @@
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+      discount: {position: 2, type: bool}
+  R: |-
+    CASE
+      WHEN a THEN 11
+      WHEN b THEN 7
+      ELSE 3
+    END - CASE WHEN discount THEN 1 ELSE 2 END
