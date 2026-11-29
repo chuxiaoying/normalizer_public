@@ -1046,31 +1046,14 @@ fn compile_boolean_truth_table_expr(
             },
         };
     }
-    if let Some((op, left, right)) = expr.as_binop() {
-        match op {
-            BinOpKind::Eq => {
-                let key = comparison_atom_key(left, right);
-                let idx = *atom_index
-                    .get(key.as_str())
-                    .expect("comparison atom must have been collected");
-                return CompiledBoolExpr::Atom(idx);
-            }
-            BinOpKind::Ne => {
-                let key = comparison_atom_key(left, right);
-                let idx = *atom_index
-                    .get(key.as_str())
-                    .expect("comparison atom must have been collected");
-                return CompiledBoolExpr::Not(Box::new(CompiledBoolExpr::Atom(idx)));
-            }
-            _ => {}
-        }
+    let (key, positive) = boolean_atom(expr);
+    let index = atom_index[key.as_str()];
+    let atom = CompiledBoolExpr::Atom(index);
+    if positive {
+        atom
+    } else {
+        CompiledBoolExpr::Not(Box::new(atom))
     }
-
-    let key = boolean_atom_key(expr);
-    let idx = *atom_index
-        .get(key.as_str())
-        .expect("boolean atom must have been collected");
-    CompiledBoolExpr::Atom(idx)
 }
 
 fn boolean_truth_table_covers_all_compiled(conds: &[CompiledBoolExpr], atom_count: usize) -> bool {
@@ -1228,12 +1211,30 @@ fn visit_boolean_atoms(expr: &Expr, visit: &mut impl FnMut(&Expr)) {
     }
 }
 
-fn boolean_atom_key(expr: &Expr) -> String {
-    if let Some((BinOpKind::Eq | BinOpKind::Ne, left, right)) = expr.as_binop() {
-        comparison_atom_key(left, right)
-    } else {
-        format!("{:?}", expr)
+/// An atom and its complement share one truth assignment. Exact ordered
+/// numbers have a two-way partition even when the comparison is reversed.
+fn boolean_atom(expr: &Expr) -> (String, bool) {
+    use BinOpKind::*;
+    match expr.as_binop() {
+        Some((op @ (Eq | Ne), left, right)) => (comparison_atom_key(left, right), op == Eq),
+        Some((op @ (Lt | Ge | Gt | Le), a, b))
+            if a.has_exact_numeric_order()
+                && b.has_exact_numeric_order()
+                && !expr.may_observe_sql_unknown() =>
+        {
+            let (left, right) = if matches!(op, Lt | Ge) {
+                (a, b)
+            } else {
+                (b, a)
+            };
+            (format!("{left:?} < {right:?}"), matches!(op, Lt | Gt))
+        }
+        _ => (format!("{expr:?}"), true),
     }
+}
+
+fn boolean_atom_key(expr: &Expr) -> String {
+    boolean_atom(expr).0
 }
 
 /// Find a concrete propositional counterexample for a conjunction of formulas

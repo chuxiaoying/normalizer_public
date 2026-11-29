@@ -1,0 +1,91 @@
+entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}
+  P:
+    parameters:
+      limit: {position: 0, type: number}
+      account: {position: 1, type: number}
+  S:
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.first
+        args: [account]
+        returns: number
+        result: $e_0
+        when: "account >= limit"
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.other
+        args: [account]
+        returns: number
+        result: $e_1
+        when: "account < limit"
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.settle
+        args:
+          - |-
+              CASE
+                WHEN account < limit THEN $e_1
+                ELSE $e_0
+              END
+        returns: number
+        result: $e_2
+        when: |-
+          CASE
+            WHEN CASE
+              WHEN CASE
+                WHEN account < limit THEN completion.is_throw($e_1, Busy) OR completion.is_throw($e_1, Refused)
+                ELSE false
+              END THEN true
+              ELSE CASE
+                WHEN account < limit THEN false
+                ELSE completion.is_throw($e_0, Busy) OR completion.is_throw($e_0, Refused)
+              END
+            END THEN false
+            ELSE CASE
+              WHEN account < limit THEN completion.is_return($e_1)
+              ELSE true
+            END
+          END
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN CASE
+          WHEN completion.is_throw($e_2, Busy) THEN true
+          ELSE CASE
+            WHEN account < limit THEN false
+            ELSE completion.is_throw($e_0, Busy) OR completion.is_throw($e_0, Refused)
+          END
+        END THEN false
+        ELSE CASE
+          WHEN account < limit THEN completion.is_return($e_1)
+          ELSE true
+        END
+      END THEN $e_2
+      WHEN account < limit THEN $e_1
+      ELSE $e_0
+    END
+  throws:
+    - type: Busy
+      when: |-
+        CASE
+          WHEN CASE
+            WHEN account < limit THEN completion.is_throw($e_1, Busy)
+            ELSE false
+          END THEN true
+          ELSE CASE
+            WHEN account < limit THEN false
+            ELSE completion.is_throw($e_0, Busy)
+          END
+        END
+    - type: Refused
+      when: |-
+        CASE
+          WHEN CASE
+            WHEN account < limit THEN completion.is_throw($e_1, Refused)
+            ELSE false
+          END THEN true
+          ELSE CASE
+            WHEN account < limit THEN false
+            ELSE completion.is_throw($e_0, Refused)
+          END
+        END
