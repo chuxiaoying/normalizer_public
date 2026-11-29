@@ -1,0 +1,8 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 19 ELSE 12 END
