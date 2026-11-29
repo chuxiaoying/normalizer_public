@@ -1,0 +1,20 @@
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#StatePick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    seed:
+      kind: state
+      source: src/StatePick.java#StatePick.INSTANCE.seed
+      fields: {value: number}
+  S:
+    - call:
+        external: src/StatePick.java#StatePick.INSTANCE.audit.send
+        args: [seed.value]
+        returns: void
+        result: $e_0
+        when: enabled
+  R: '0'
