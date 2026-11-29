@@ -1,0 +1,6 @@
+entry: src/Entry.java#Entry.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Entry.java:3:"
+    - "[JAVA-INSTANCEOF] invalid pattern variable"
