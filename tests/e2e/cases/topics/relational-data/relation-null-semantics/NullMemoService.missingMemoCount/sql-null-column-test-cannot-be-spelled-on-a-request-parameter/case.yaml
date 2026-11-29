@@ -1,0 +1,7 @@
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "SQL NULL predicate requires a bound row column"
