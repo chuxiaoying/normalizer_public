@@ -1,0 +1,86 @@
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 254
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-direct-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-24
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-40
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-difference-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+  s_47ae65fe8e6220::t_b76239ea20a4fe 10
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 19-23,191
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-difference-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-24
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-direct-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-difference-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+  s_47ae65fe8e6220::t_e771c6bfc74ca8 10
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/factor_sign.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 4,135
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-39
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-difference-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-direct-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-direct-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-direct-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-40
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/comparison.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 116,121
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-difference-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-22
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-direct-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-39
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-10
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 41-53,60,68-69,79,88
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-direct-complete/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-22
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-direct-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-23
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-direct-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-difference-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+  s_47ae65fe8e6220::t_6ff1d78387b55e 10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-difference-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-direct-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-17-difference-hole/src/Algebra.java
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-23
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-direct-complete/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_47ae65fe8e6220::t_c035fff3dc53e7 22,70,111,158-160,202
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-15-direct-hole/case.yaml
+  s_47ae65fe8e6220::t_c035fff3dc53e7 1-9
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_dadc17ca7d6c21 457,840-841
+implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs
+  s_47ae65fe8e6220::t_45d72edd973367 149-160,163-164,184,188,190-199,285,376-401,403-423,425-429,433,438-440,443-448,450-467,469,471,474-475,478-480,489-491,493-494
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_fd6dee968013ea 150-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "93cbf8aa80460f9789084a92fcc4af964c8aa376",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
