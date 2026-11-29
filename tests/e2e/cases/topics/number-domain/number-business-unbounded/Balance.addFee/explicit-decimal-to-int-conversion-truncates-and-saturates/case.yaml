@@ -1,0 +1,8 @@
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: number}
+  P:
+    parameters:
+      capped: {position: 0, type: bool}
+  R: CASE WHEN capped THEN 2147483647 ELSE -2 END
