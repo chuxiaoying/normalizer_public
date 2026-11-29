@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=TicketCode.readValid"
+    - "standard text intrinsic has an argument outside its declared text domain"
