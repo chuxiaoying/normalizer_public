@@ -639,8 +639,7 @@ fn orient_adjacent_integer_suffix(
             || (yes_guard.clone(), yes.clone(), no.clone()),
             |pair| (pair.guard, pair.selected, pair.fallback),
         );
-    if no_guard.as_bool() == Some(true) && &guard == yes_guard && &selected == yes && &fallback == no
-    {
+    if no_guard.as_bool() == Some(true) && &guard == yes_guard && &selected == yes {
         return None;
     }
     let mut arms = prefix.to_vec();
