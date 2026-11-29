@@ -1,6 +1,7 @@
 //! Eliminate affine equalities over exact integer inputs. A contradictory row
 //! or indivisible lattice constraint proves failure even with free variables.
 //! Full-rank systems additionally determine a point by back-substitution.
+pub(super) mod inequalities;
 use crate::{builder as b, BinOpKind, Expr, SortContext, SymVarOrigin};
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
@@ -121,6 +122,14 @@ struct Equation {
 }
 
 impl Equation {
+    fn difference(l: &Expr, r: &Expr) -> Option<Self> {
+        let mut form = Self::default();
+        form.accumulate(l, &BigInt::one())?;
+        form.accumulate(r, &-BigInt::one())?;
+        form.coefficients.retain(|_, value| !value.is_zero());
+        Some(form)
+    }
+
     fn accumulate(&mut self, value: &Expr, factor: &BigInt) -> Option<()> {
         if let Some(n) = value.as_lit().and_then(crate::Lit::as_integer) {
             self.constant += factor * n;
@@ -180,12 +189,7 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
     if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
         return None;
     }
-    let mut affine = Equation::default();
-    affine.accumulate(left, &BigInt::one())?;
-    affine.accumulate(right, &-BigInt::one())?;
-    affine
-        .coefficients
-        .retain(|_, coefficient| !coefficient.is_zero());
+    let affine = Equation::difference(left, right)?;
     use crate::expr::Comparison::*;
     if affine.coefficients.is_empty() {
         return Some(b::lit_bool(BinOpKind::from(op)
@@ -262,9 +266,7 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
 pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Expr, BigInt)> {
     let (op, left, right) = expr.as_binop()?;
     let mut op = op.comparison()?;
-    let mut affine = Equation::default();
-    affine.accumulate(left, &BigInt::one())?;
-    affine.accumulate(right, &-BigInt::one())?;
+    let affine = Equation::difference(left, right)?;
     let mut terms = affine
         .coefficients
         .into_iter()
@@ -284,7 +286,7 @@ pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Exp
     Some((op.into(), b::sub(input(left), input(right)), bound))
 }
 
-fn gcd(mut a: BigInt, n: &BigInt) -> BigInt {
+pub(super) fn gcd(mut a: BigInt, n: &BigInt) -> BigInt {
     let mut b = n.abs();
     while !b.is_zero() {
         (a, b) = (b.clone(), a % b);
@@ -417,10 +419,7 @@ pub(super) fn solve(original: &Expr, conjuncts: &[Expr], ctx: &dyn SortContext) 
         let (BinOpKind::Eq, left, right) = predicate.as_binop()? else {
             return None;
         };
-        let mut equation = Equation::default();
-        equation.accumulate(left, &BigInt::one())?;
-        equation.accumulate(right, &-BigInt::one())?;
-        equation.coefficients.retain(|_, value| !value.is_zero());
+        let equation = Equation::difference(left, right)?;
         variables.extend(equation.coefficients.keys().cloned());
         equations.push(equation);
     }

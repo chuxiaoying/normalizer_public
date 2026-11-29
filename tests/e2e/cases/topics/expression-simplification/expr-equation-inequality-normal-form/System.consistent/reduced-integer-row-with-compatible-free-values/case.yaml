@@ -7,4 +7,4 @@ expected:
       x: {position: 0, type: number}
       y: {position: 1, type: number}
       z: {position: 2, type: number}
-  R: '0 == x + y + z AND 2 == x + y - z'
+  R: 'z == -1 AND 1 == x + y'

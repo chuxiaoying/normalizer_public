@@ -1,0 +1,18 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Algebra.java#Algebra.holds
+    returns: bool
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+      y:
+        position: 1
+        type: number
+      z:
+        position: 2
+        type: number
+  R: "x < z AND x <= y AND y <= z"

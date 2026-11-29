@@ -494,6 +494,14 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         }
     }
 
+    // A direct interval or a single ordered difference has already had
+    // its opportunity to collapse. Project the remaining affine system.
+    if out.len() > 1 {
+        if let Some(solved) = super::integer_equations::inequalities::simplify(&out, ctx) {
+            return Some(solved);
+        }
+    }
+
     // An OR conjunct can absorb an inequality only if every alternative
     // implies it. Literal equality and certified fresh HeapRef identity are
     // distinct evidence, not interchangeable with displayed names.
