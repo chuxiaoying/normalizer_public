@@ -1,0 +1,8 @@
+entry: src/Recursive.java#Recursive.finiteDown
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Recursive.java#Recursive.finiteDown, returns: number}
+  P:
+    parameters:
+      extraUnit: {position: 0, type: bool}
+  R: CASE WHEN extraUnit THEN 10 ELSE 8 END
