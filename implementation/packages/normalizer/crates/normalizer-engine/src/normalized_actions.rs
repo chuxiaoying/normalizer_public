@@ -94,15 +94,6 @@ pub fn builtin_exception(name: &str) -> bool {
     // Wire names remain fully qualified.
     crate::exception_catalog::builtin_exception_name(name) == Some(name)
 }
-fn adapter_scalar_domain(domain: &str) -> Option<Ty> {
-    match domain {
-        "bool" => Some(Ty::Bool),
-        "number" => Some(Ty::Integer),
-        "text" => Some(Ty::Text),
-        _ => None,
-    }
-}
-
 // Reads and writes share the declared state domain. Nullable text keeps
 // its own symbol contract even though both carriers have Ty::Text.
 fn adapter_state_domain(domain: &str, dense_numbers: bool) -> Option<(Ty, ScalarSymbolType)> {
@@ -193,7 +184,7 @@ impl Engine<'_> {
         if let Some(taken) = condition.as_bool() {
             return Ok(if taken { yes } else { no });
         }
-        if yes.ty() == Ty::Integer && no.ty() == Ty::Integer {
+        if let Some(ty) = selected_number_type(&yes.ty(), &no.ty()) {
             // The source already compared these two exact values in this
             // domain. Use their real bindings (including settled receipts)
             // when choosing the shared minimum/maximum representative.
@@ -202,10 +193,7 @@ impl Engine<'_> {
             if let Some(extremum) =
                 math::case_orientation::ordered_number_selection(&condition, &yes, &no, &order)
             {
-                return Ok(Value::Term(
-                    Ty::Integer,
-                    math::normalize_with(extremum, &order),
-                ));
+                return Ok(Value::Term(ty, math::normalize_with(extremum, &order)));
             }
         }
         select(condition, yes, no)
@@ -278,20 +266,6 @@ impl Engine<'_> {
             completion,
         );
         Ok(())
-    }
-
-    fn read_host_input(&mut self, env: &mut Env, name: &str, input: &str) -> Result<()> {
-        need(identifier(input), "invalid host input name")?;
-        let context = self.entry_context;
-        let domain = context
-            .parameter_type(input)
-            .ok_or_else(|| fail(format!("host input {input} has no P declaration")))?;
-        let ty = adapter_scalar_domain(domain)
-            .ok_or_else(|| fail(format!("unsupported host input type: {domain}")))?;
-        // P represents the entry snapshot, not a fresh host observation.
-        // Reading it again aliases the same symbol even after an await.
-        let value = symbolic(&host_input_symbol(input), &ty, &mut self.heap)?;
-        Self::bind_local(env, name, value)
     }
 
     fn declared_state_reference(&mut self, root: &str) -> Expr {
@@ -1377,7 +1351,6 @@ impl Engine<'_> {
                             .store_guarded(guard, reference, field, value.clone());
                     }
                 }
-                Action::ReadInput { name, input } => self.read_host_input(env, name, input)?,
                 Action::CallSync { port, target, site } => {
                     self.call_closed_sync(port.as_deref(), target, site)?;
                 }

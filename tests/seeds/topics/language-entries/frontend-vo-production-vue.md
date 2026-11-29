@@ -417,3 +417,5 @@ throws:
 - **同一个 Promise 不重复取得。** `pending = counter.read()` 发一次请求；两次 `await pending` 都来自该次回执。分别把值写入 first 和 second 时，两笔写入引用同一绑定，不能再调用一次。
 - **并行发起与等待顺序。** 先发起 left 请求，再发起 right 请求，然后先等 right 并写 right，最后等 left 并写 left。S 中两次发起在两次写入之前；写 right 读第二次回执，写 left 读第一次。两个端口在本例只有正常完成合同，不建造未知拒绝分支。
 - **跨等待的旧值。** 在 await 前捕获 `state.current`，取得回执后写 current，再把捕获值写 before、把读回的 current 写 after。S 里的 before 仍引用入口旧值，after 引用回执。例中外部请求不改该组件的 VO。
+
+**异步回执里的精确数**　符合[业务数值的精确合同](../../../../design/chapters/06-业务至上.md#bf-02-业务数值的精确合同)的 `Promise<number>` 回执可以是小数。用它加 `0.5` 写入状态时，只在调用成功的域内能使用回执；拒绝路径保留原先的写入及异常。多次等待同一任务不会再次调用外部服务，两次写入加上各自的小数偏移，仍引用同一个回执。若回执是带 `amount: number` 的记录，`amount + amount === 3` 也不能判成恒假。

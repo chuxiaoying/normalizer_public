@@ -9,6 +9,7 @@ pub fn output_name(name: &str) -> &str {
         | "value.field@boolean"
         | "value.field@string"
         | "value.field@composite"
+        | "value.field@decimal"
         | "value.field@identity" => "value.field",
         _ => name,
     }
@@ -39,16 +40,35 @@ pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Primitive)> {
     Some((record, name.as_str(), result))
 }
 
-pub fn field(record: Expr, name: &str, result: Primitive) -> Expr {
-    let registered = format!("value.field@{}", result.algebra_name());
+fn field_key(registered: &str, result: Primitive) -> crate::FuncKey {
     let key = crate::register_func(
-        &registered,
+        registered,
         vec![Primitive::Composite, Primitive::String],
         Some(result),
         FuncSemantics::pure_function(),
     );
     field_intrinsics().write().unwrap().insert(key, result);
+    key
+}
+
+pub fn field(record: Expr, name: &str, result: Primitive) -> Expr {
+    let key = field_key(&format!("value.field@{}", result.algebra_name()), result);
     crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
+}
+
+// Decimal is a scalar business number, but keeps its own evidence. Using
+// the integer projection key here would let integer-only proofs consume it.
+static DECIMAL_FIELD: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+pub fn decimal_field(record: Expr, name: &str) -> Expr {
+    let key = *DECIMAL_FIELD.get_or_init(|| field_key("value.field@decimal", Primitive::Composite));
+    crate::normalize(b::call(key, vec![record, b::lit_str(name)]))
+}
+
+pub(crate) fn is_decimal_field(value: &Expr) -> bool {
+    value
+        .as_call()
+        .is_some_and(|(key, _)| DECIMAL_FIELD.get() == Some(&key))
 }
 
 static VALUE_INPUT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();

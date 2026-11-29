@@ -189,11 +189,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (resolved) return resolved;
     }
     const number = exactIntegerLiteral(n, sf);
-    if (number !== undefined) {
-      const value = {op: 'const', type: 'number', value: number};
-      return synchronous ? {op: 'widen_integer', value} : value;
-    }
-    const decimal = synchronous && exactDecimalToken(n, sf);
+    if (number !== undefined)
+      return {op: 'widen_integer', value: {op: 'const', type: 'number', value: number}};
+    const decimal = exactDecimalToken(n, sf);
     if (decimal) return {op: 'const', type: 'decimal', value: decimal};
     if (n.kind === ts.SyntaxKind.FalseKeyword || n.kind === ts.SyntaxKind.TrueKeyword)
       return { op: 'const', type: 'bool', value: n.kind === ts.SyntaxKind.TrueKeyword };
@@ -245,8 +243,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(operator)
           && [n.left, n.right].every(child => checker.getTypeAtLocation(child).flags & ts.TypeFlags.BooleanLike)) {
         const and = operator === ts.SyntaxKind.AmpersandAmpersandToken;
-        if (!synchronous)
-          return {op: and ? 'and' : 'or', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
         const fallback = {op: 'const', type: 'bool', value: !and};
         const right = lowerValue(n.right, scope);
         return {op: 'if', cond: lowerValue(n.left, scope),
@@ -263,16 +259,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const type = checker.getTypeAtLocation(node);
         return (type.isUnion() ? type.types : [type]).every(part => part.flags & flag);
       };
-      if (synchronous && numeric && [n.left, n.right].every(child => checked(child, ts.TypeFlags.NumberLike)))
+      if (numeric && [n.left, n.right].every(child => checked(child, ts.TypeFlags.NumberLike)))
         return {op: 'exact_decimal_binary', operator: numeric, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
-      if (synchronous && compare && [n.left, n.right].every(child => checked(child, ts.TypeFlags.BooleanLike))) {
+      if (compare && [n.left, n.right].every(child => checked(child, ts.TypeFlags.BooleanLike))) {
         const equal = {op: 'eq', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
         return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
-      }
-      if (!synchronous) {
-        const op = new Map([[ts.SyntaxKind.GreaterThanToken, 'gt'],
-          [ts.SyntaxKind.EqualsEqualsEqualsToken, 'eq'], [ts.SyntaxKind.PlusToken, 'add']]).get(operator);
-        if (op) return {op, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
       }
     }
     fail('unlowered event value: ' + ts.SyntaxKind[n.kind]);
@@ -437,7 +428,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           // The target path has a fixed, checked root. JS reads its old
           // value before the RHS; the one following write publishes the sum.
           const operands = {left: lowerValue(left, scope), right: lowerValue(right, scope)};
-          return synchronous ? {op: 'exact_decimal_binary', operator: 'Add', ...operands} : {op: 'add', ...operands};
+          return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
@@ -563,8 +554,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   // The typed entry signature binds each P input once. Local relation
   // directives can use those lexical names without rebinding the inputs.
-  const prefix = synchronous ? [] : [...inputs.keys()].map(input => ({op: 'read_input', name: input, input}));
-  const steps = [...prefix, ...sequence(fn.body, undefined)];
+  const steps = sequence(fn.body, undefined);
   directives.requireConsumed();
   // TypeScript does not execute relation comments. Only definite reads of
   // their same bound declaration after a recognized assignment in its

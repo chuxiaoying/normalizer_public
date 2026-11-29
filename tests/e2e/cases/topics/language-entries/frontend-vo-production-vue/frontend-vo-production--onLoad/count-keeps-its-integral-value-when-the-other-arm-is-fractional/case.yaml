@@ -1,0 +1,25 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {amount: number}
+  P:
+    parameters:
+      useCount: {position: 0, type: bool}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.total
+        value: CASE WHEN useCount THEN 0 ELSE 0.5 END
+  R: void

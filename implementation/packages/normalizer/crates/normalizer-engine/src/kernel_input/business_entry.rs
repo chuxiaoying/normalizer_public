@@ -305,44 +305,15 @@ impl EntryContext {
         }
     }
 
-    pub(super) fn external_type(&self, port: &str) -> Result<(&str, super::Ty)> {
+    pub(super) fn external_type(&self, port: &str, checked: &super::Ty) -> Result<&str> {
         let name = self
             .external_results
             .get(port)
             .ok_or("missing business return type for port")?;
-        fn resolve(
-            context: &EntryContext,
-            name: &str,
-            seen: &mut std::collections::BTreeSet<String>,
-        ) -> Result<super::Ty> {
-            use super::Ty;
-            if let Some(item) = name.strip_suffix("[]") {
-                return Ok(Ty::Vector(Box::new(resolve(context, item, seen)?)));
-            }
-            match name {
-                "bool" => Ok(Ty::Bool),
-                "text" => Ok(Ty::Text),
-                "number" => Ok(Ty::Integer),
-                "void" => Ok(Ty::Unit),
-                _ => {
-                    let record = context
-                        .types
-                        .get(name)
-                        .ok_or("missing external type declaration")?;
-                    if !seen.insert(name.to_owned()) {
-                        return Err("recursive external value type".into());
-                    }
-                    let fields = record
-                        .fields
-                        .iter()
-                        .map(|(key, ty)| Ok((key.clone(), resolve(context, ty, seen)?)))
-                        .collect::<Result<_>>()?;
-                    seen.remove(name);
-                    Ok(Ty::Record(fields))
-                }
-            }
+        if !self.matches_adapter_domain(checked, name) {
+            return Err("external business result disagrees with port type".into());
         }
-        Ok((name, resolve(self, name, &mut Default::default())?))
+        Ok(name)
     }
 
     pub(super) fn captured_parameters(&self) -> BTreeMap<String, String> {

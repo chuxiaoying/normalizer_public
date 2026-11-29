@@ -291,7 +291,10 @@ pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) ->
 }
 
 pub(crate) fn exact_acquired_arithmetic(value: &Expr, ctx: &dyn crate::SortContext) -> bool {
-    integer_ac::exact_business_integer(value, ctx)
+    (integer_ac::exact_business_integer(value, ctx)
+        || (value.has_dense_number_type()
+            && value.has_exact_numeric_order()
+            && !value.may_observe_sql_unknown()))
         && crate::canonical_order::comparison_operands_are_bound(value, ctx)
 }
 

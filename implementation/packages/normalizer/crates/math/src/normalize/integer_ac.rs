@@ -44,7 +44,7 @@ pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool 
         }
         ExprKind::Lit(Lit::Int(_) | Lit::BigInt(_))
         | ExprKind::RowValue {
-            acquired_integer: true,
+            acquired_number: Some(crate::expr::AcquiredRowNumber::Integer),
             ..
         } => true,
         ExprKind::RowValue {
@@ -97,7 +97,7 @@ pub(super) fn exact_business_integer(value: &Expr, ctx: &dyn SortContext) -> boo
             right,
         } => exact_business_integer(left, ctx) && exact_business_integer(right, ctx),
         ExprKind::RowValue {
-            acquired_integer: true,
+            acquired_number: Some(crate::expr::AcquiredRowNumber::Integer),
             ..
         } => true,
         // The current physical SQL number binding is constructed only

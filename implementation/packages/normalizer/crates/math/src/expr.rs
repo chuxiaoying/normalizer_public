@@ -227,6 +227,12 @@ pub enum RelationAggregateKind {
 
 /// 表达式内部结构。pub(crate) 限制在 math crate 内。
 ///
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Hash)]
+pub(crate) enum AcquiredRowNumber {
+    Integer,
+    Decimal,
+}
+
 #[derive(Clone, Debug)]
 pub(crate) enum ExprKind {
     /// 字面量常量
@@ -250,7 +256,7 @@ pub(crate) enum ExprKind {
     /// `p` under relation formatting scope.
     RowValue {
         alias: String,
-        acquired_integer: bool,
+        acquired_number: Option<AcquiredRowNumber>,
         sql: Option<SqlColumnBinding>,
     },
 
@@ -320,12 +326,12 @@ impl PartialEq for ExprKind {
             (
                 RowValue {
                     alias: a,
-                    acquired_integer: left,
+                    acquired_number: left,
                     sql: sql_left,
                 },
                 RowValue {
                     alias: b,
-                    acquired_integer: right,
+                    acquired_number: right,
                     sql: sql_right,
                 },
             ) => a == b && left == right && sql_left == sql_right,
@@ -551,6 +557,36 @@ impl Expr {
         }
     }
 
+    // A dense domain is evidence on the value, not on predicates that
+    // happen to occur inside the source of an integral COUNT or length.
+    pub(crate) fn has_dense_number_type(&self) -> bool {
+        use crate::domains::decimal::{self, VALUE_TAG};
+        if decimal::is_decimal(self) || crate::domains::composite::is_decimal_field(self) {
+            return true;
+        }
+        match self.kind() {
+            ExprKind::SymVar { origin } => origin.primitive_type() == VALUE_TAG,
+            ExprKind::RowValue {
+                acquired_number, ..
+            } => *acquired_number == Some(AcquiredRowNumber::Decimal),
+            ExprKind::BinOp {
+                op: BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul,
+                left,
+                right,
+            } => left.has_dense_number_type() || right.has_dense_number_type(),
+            ExprKind::UnaryOp {
+                op: UnaryOpKind::Neg,
+                operand,
+            } => operand.has_dense_number_type(),
+            ExprKind::RelationAggregate {
+                kind: RelationAggregateKind::Sum,
+                select_expr: Some(selected),
+                ..
+            } => selected.has_dense_number_type(),
+            _ => false,
+        }
+    }
+
     // Value contract only. This cannot authorize eliding or moving a read;
     // replacing a comparison token still evaluates these same two operands.
     pub(crate) fn has_exact_numeric_order(&self) -> bool {
@@ -561,11 +597,11 @@ impl Expr {
                 matches!(origin.primitive_type(), "integer" | decimal::VALUE_TAG)
             }
             ExprKind::RowValue {
-                acquired_integer,
+                acquired_number,
                 sql,
                 ..
             } => {
-                *acquired_integer
+                acquired_number.is_some()
                     || sql
                         .as_ref()
                         .is_some_and(|column| column.scalar_type == "number")
@@ -583,13 +619,42 @@ impl Expr {
                 kind: RelationAggregateKind::Count,
                 ..
             } => true,
+            ExprKind::RelationAggregate {
+                kind: RelationAggregateKind::Sum,
+                relation,
+                select_expr: Some(selected),
+                default_expr,
+            } => {
+                fn immutable_vector(relation: &crate::domains::relation::RelationExpr) -> bool {
+                    use crate::domains::relation::RelationExpr;
+                    match relation {
+                        RelationExpr::Vector { .. } => true,
+                        RelationExpr::Select { input, .. }
+                        | RelationExpr::Project { input, .. }
+                        | RelationExpr::Distinct(input) => immutable_vector(input),
+                        _ => false,
+                    }
+                }
+                // The business vector sum has zero for empty input. A raw
+                // SQL table SUM does not get totality from result shape;
+                // only its own checked fallback can establish it.
+                selected.has_dense_number_type()
+                    && selected.has_exact_numeric_order()
+                    && match default_expr {
+                        Some(fallback) => fallback.has_exact_numeric_order(),
+                        None => immutable_vector(relation),
+                    }
+            }
             ExprKind::Call { .. } => match decimal::view(self) {
                 Some(View::Literal(..)) => true,
                 Some(View::Multiply(left, right)) => {
                     left.has_exact_numeric_order() && right.has_exact_numeric_order()
                 }
                 Some(View::Round(value, ..)) => value.has_exact_numeric_order(),
-                None => crate::domains::composite::vector_length_input(self).is_some(),
+                None => {
+                    crate::domains::composite::vector_length_input(self).is_some()
+                        || crate::domains::composite::is_decimal_field(self)
+                }
             },
             _ => false,
         }
@@ -1073,12 +1138,12 @@ fn structural_hash_from_kind(kind: &ExprKind) -> u64 {
         }
         RowValue {
             alias,
-            acquired_integer,
+            acquired_number,
             sql,
         } => {
             11u8.hash(&mut h);
             alias.hash(&mut h);
-            acquired_integer.hash(&mut h);
+            acquired_number.hash(&mut h);
             sql.hash(&mut h);
         }
         Call { key, args } => {

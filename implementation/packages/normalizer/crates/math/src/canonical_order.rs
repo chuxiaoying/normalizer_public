@@ -487,7 +487,7 @@ impl Keys<'_> {
             }
             RowValue {
                 alias,
-                acquired_integer,
+                acquired_number,
                 sql: None,
             } => binding(
                 if alias.contains('.') {
@@ -495,10 +495,12 @@ impl Keys<'_> {
                 } else {
                     Class::Reference
                 },
-                if *acquired_integer {
-                    "integer"
-                } else {
-                    "row_value"
+                match acquired_number {
+                    Some(crate::expr::AcquiredRowNumber::Integer) => "integer",
+                    Some(crate::expr::AcquiredRowNumber::Decimal) => {
+                        crate::domains::decimal::VALUE_TAG
+                    }
+                    None => "row_value",
                 },
                 Identity::Column(path(alias)),
             ),
@@ -527,7 +529,11 @@ impl Keys<'_> {
                     return node(
                         Class::Read,
                         named("field"),
-                        vec![ty.algebra_name().into()],
+                        vec![if crate::domains::composite::is_decimal_field(expression) {
+                            crate::domains::decimal::VALUE_TAG.into()
+                        } else {
+                            ty.algebra_name().into()
+                        }],
                         vec![],
                         vec![Payload::Text(field.into())],
                         vec![Some(self.expr(record))],

@@ -514,10 +514,20 @@ fn symbolic(name: &str, t: &Ty, heap: &mut Heap) -> Result<Value> {
 }
 type Env = BTreeMap<String, Value>;
 
+fn selected_number_type(yes: &Ty, no: &Ty) -> Option<Ty> {
+    match (yes, no) {
+        (Ty::Integer, Ty::Integer) => Some(Ty::Integer),
+        (Ty::Integer | Ty::Decimal, Ty::Integer | Ty::Decimal) => Some(Ty::Decimal),
+        _ => None,
+    }
+}
+
 fn select(c: Expr, yes: Value, no: Value) -> Result<Value> {
     let then_ty = yes.ty();
     let else_ty = no.ty();
-    need(then_ty == else_ty, "branch result type mismatch")?;
+    let ty = selected_number_type(&then_ty, &else_ty)
+        .or_else(|| (then_ty == else_ty).then_some(then_ty))
+        .ok_or_else(|| fail("branch result type mismatch"))?;
     let (yes, no) = match (yes, no) {
         (Value::LocalTextMap(yes), Value::LocalTextMap(no)) => {
             return Ok(Value::LocalTextMap(yes.join(c, no)))
@@ -529,8 +539,7 @@ fn select(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
         other => other,
     };
-    let ty = then_ty;
-    if ty == Ty::Integer {
+    if matches!(ty, Ty::Integer | Ty::Decimal) {
         if let Some(extremum) = math::case_orientation::ordered_number_selection(
             &c,
             &yes.scalar()?,

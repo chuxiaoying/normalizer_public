@@ -119,7 +119,7 @@ fn combine_acquired_row_literals(left: &Expr, right: &Expr) -> Option<Expr> {
         has_acquired_row |= matches!(
             node.kind(),
             ExprKind::RowValue {
-                acquired_integer: true,
+                acquired_number: Some(_),
                 ..
             }
         );

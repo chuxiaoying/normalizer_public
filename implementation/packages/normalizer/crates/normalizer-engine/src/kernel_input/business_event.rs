@@ -277,11 +277,7 @@ pub(super) fn observations(
                     .ports
                     .get(id)
                     .ok_or_else(|| fail("missing external declaration"))?;
-                let (name, ty) = entry.external_type(id)?;
-                need(
-                    spec.returns == ty,
-                    "external business result disagrees with port type",
-                )?;
+                let name = entry.external_type(id, &spec.returns)?;
                 let (response, binding_id, output) = bind_receipt(
                     receipt,
                     &event.guard,

@@ -60,7 +60,7 @@ fn integer_row(expr: &Expr) -> Option<&str> {
     match expr.kind() {
         crate::expr::ExprKind::RowValue {
             alias,
-            acquired_integer: true,
+            acquired_number: Some(crate::expr::AcquiredRowNumber::Integer),
             ..
         } => Some(alias),
         _ => None,

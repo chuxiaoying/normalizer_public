@@ -1,0 +1,21 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - write:
+        target: state.total
+        value: |-
+          CASE
+            WHEN amount > 0 AND amount < 1 THEN 0.3
+            ELSE 0
+          END
+  R: void
