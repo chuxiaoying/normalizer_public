@@ -1366,6 +1366,13 @@ impl Lowering<'_> {
                 Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
             }
             Action::Scope { body } => Self::has_unmodelled_try_assignment(body),
+            Action::BoundedLoop {
+                max_iterations: 0,
+                setup,
+                update,
+                body,
+                ..
+            } if setup.is_empty() && update.is_empty() => Self::has_unmodelled_try_assignment(body),
             // Nested handlers validate their own actions before handoff.
             Action::Handle { .. } | Action::Unwind { .. } => false,
             _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
