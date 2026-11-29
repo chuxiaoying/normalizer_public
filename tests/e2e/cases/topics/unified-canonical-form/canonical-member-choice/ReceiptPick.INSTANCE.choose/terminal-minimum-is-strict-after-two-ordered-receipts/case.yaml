@@ -1,0 +1,27 @@
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      code: {position: 1, type: number}
+      cap: {position: 2, type: number}
+      enabled: {position: 3, type: bool}
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args: [code]
+        returns: number
+        result: $e_0
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args: [$e_0]
+        returns: number
+        result: $e_1
+  R: |-
+    CHOOSE(values DEFAULT $e_1 AS member0 YIELD CASE
+      WHEN NOT (enabled) THEN 0
+      WHEN member0 > cap THEN cap
+      ELSE member0
+    END)
