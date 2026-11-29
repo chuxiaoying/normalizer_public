@@ -1,0 +1,9 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      retail: {position: 0, type: bool}
+      rate: {position: 1, type: number}
+  R: CASE WHEN retail THEN rate ELSE 0 END
