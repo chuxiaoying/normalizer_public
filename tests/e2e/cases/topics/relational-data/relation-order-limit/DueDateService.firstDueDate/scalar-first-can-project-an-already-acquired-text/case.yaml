@@ -1,0 +1,13 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: text}
+  P:
+    parameters:
+      accountLabel: {position: 0, type: text}
+  E:
+    queue:
+      kind: table
+      source: queue
+      columns: {id: number}
+  R: accountLabel
