@@ -1,0 +1,14 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: 'number[]'}
+      header: {position: 1, type: number}
+      minimum: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(value) THEN -1
+      ELSE COALESCE(FIRST(value[i] FROM indices(LENGTH(value)) AS i WHERE header == FIRST(value FROM value) AND minimum < value[i] ORDER BY i), -1)
+    END
