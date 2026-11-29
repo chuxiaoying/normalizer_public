@@ -280,15 +280,10 @@ pub(super) fn exact_difference_comparison(expr: &Expr) -> Option<(BinOpKind, Exp
 // sign. This identifies equal integer solution sets without selecting
 // particular values for free inputs.
 fn primitive(mut equation: Equation) -> Equation {
-    let mut factor = equation.constant.abs();
-    for coefficient in equation.coefficients.values() {
-        let mut term = coefficient.abs();
-        while !term.is_zero() {
-            let remainder = &factor % &term;
-            factor = term;
-            term = remainder;
-        }
-    }
+    let factor = equation
+        .coefficients
+        .values()
+        .fold(equation.constant.abs(), coefficient_gcd);
     if !factor.is_zero() && !factor.is_one() {
         equation.constant /= &factor;
         for coefficient in equation.coefficients.values_mut() {
@@ -308,6 +303,16 @@ fn primitive(mut equation: Equation) -> Equation {
         }
     }
     equation
+}
+
+fn coefficient_gcd(mut factor: BigInt, coefficient: &BigInt) -> BigInt {
+    let mut term = coefficient.abs();
+    while !term.is_zero() {
+        let remainder = &factor % &term;
+        factor = term;
+        term = remainder;
+    }
+    factor
 }
 
 fn predicate(equation: &Equation) -> Option<Expr> {
@@ -424,6 +429,42 @@ fn solve_affine_system(equations: &[Equation], variables: BTreeSet<String>) -> O
         return Some(b::lit_bool(false));
     }
     if rank < n {
+        // Clear each pivot above as well as below. A necessary integer
+        // constraint can be hidden in a leading row until the later
+        // pivot is removed. We do not choose values for free inputs.
+        for pivot_row in (0..rank).rev() {
+            let (leading, other) = rows.split_at_mut(pivot_row);
+            let pivot = &other[0];
+            let column = pivot[..n].iter().position(|value| !value.is_zero())?;
+            if !super::consume_proof_budget(n, n) {
+                return None;
+            }
+            let divisor = pivot[..n].iter().fold(BigInt::zero(), coefficient_gcd);
+            if !(&pivot[n] % &divisor).is_zero() {
+                return Some(b::lit_bool(false));
+            }
+            for row in leading {
+                if row[column].is_zero() {
+                    continue;
+                }
+                let width = n.saturating_add(1);
+                if !super::consume_proof_budget(width, width) {
+                    return None;
+                }
+                let scale = row[column].clone();
+                for (value, pivot_value) in row.iter_mut().zip(pivot) {
+                    *value = &*value * &pivot[column] - &scale * pivot_value;
+                }
+                // Remove a common factor without changing the equation.
+                let factor = row.iter().fold(BigInt::zero(), coefficient_gcd);
+                if !factor.is_zero() && !factor.is_one() {
+                    for value in row {
+                        *value /= &factor;
+                    }
+                }
+            }
+        }
+        // Passing these necessary tests is not a constructive proof.
         return None;
     }
     let mut solution = vec![BigInt::zero(); n];
