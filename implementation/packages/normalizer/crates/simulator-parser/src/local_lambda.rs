@@ -151,7 +151,7 @@ fn lower(
         }
     }
     let mut found = false;
-    walk(
+    scan(
         body,
         &mut |expr| {
             match expr {
@@ -164,16 +164,15 @@ fn lower(
                 } => *declarations.entry(name.clone()).or_default() += 1,
                 _ => {}
             }
-            Ok(())
         },
         &mut |_| {},
-    )?;
+    );
     if !found {
         return Ok(());
     }
-    walk(body, &mut |_| Ok(()), &mut |name| {
+    scan(body, &mut |_| {}, &mut |name| {
         *declarations.entry(name.to_owned()).or_default() += 1
-    })?;
+    });
     for (_, name) in parameters {
         *declarations.entry(name.clone()).or_default() += 1;
     }
@@ -181,7 +180,7 @@ fn lower(
     // Check effective finality over the remaining lexical method,
     // including writes made after lambda creation or in other branches.
     let mut writes = Names::new();
-    walk(
+    scan(
         body,
         &mut |expr| {
             match expr {
@@ -200,10 +199,9 @@ fn lower(
                 }
                 _ => {}
             }
-            Ok(())
         },
         &mut |_| {},
-    )?;
+    );
     let mut known = parameters
         .iter()
         .map(|(ty, name)| (name.clone(), ty.clone()))
@@ -454,16 +452,15 @@ fn initialize_captured_blanks(
         let mut found = None;
         for (i, stmt) in body.iter_mut().enumerate().skip(index + 1) {
             let mut mentioned = false;
-            walk(
+            scan(
                 std::slice::from_mut(stmt),
                 &mut |expression| {
                     if matches!(expression, JavaExpr::Ident(id) if id == &name) {
                         mentioned = true;
                     }
-                    Ok(())
                 },
                 &mut |_| {},
-            )?;
+            );
             if mentioned {
                 found = Some(i);
                 break;
@@ -514,7 +511,7 @@ fn initialize_captured_blanks(
 fn mentions(value: &JavaExpr, name: &str) -> bool {
     let mut found = false;
     let mut copy = value.clone();
-    let _ = walk_expr(&mut copy, &mut |e| {
+    let _: Result<(), std::convert::Infallible> = walk_expr(&mut copy, &mut |e| {
         if matches!(e, JavaExpr::Ident(id) if id == name) {
             found = true;
         }
@@ -675,13 +672,32 @@ fn rewrite(expr: &mut JavaExpr, callables: &Callables) -> Result<(), String> {
     Ok(())
 }
 
+fn scan(
+    body: &mut [JavaStatement],
+    visit: &mut impl FnMut(&mut JavaExpr),
+    declare: &mut impl FnMut(&str),
+) {
+    let result: Result<(), std::convert::Infallible> = walk(
+        body,
+        &mut |expr| {
+            visit(expr);
+            Ok(())
+        },
+        declare,
+    );
+    match result {
+        Ok(()) => (),
+        Err(never) => match never {},
+    }
+}
+
 /// Pre-order walk: receiver calls can be consumed before visiting their
 /// children. All other expression contexts see a normal use of the name.
-fn walk(
+fn walk<E>(
     body: &mut [JavaStatement],
-    visit: &mut impl FnMut(&mut JavaExpr) -> Result<(), String>,
+    visit: &mut impl FnMut(&mut JavaExpr) -> Result<(), E>,
     declare: &mut impl FnMut(&str),
-) -> Result<(), String> {
+) -> Result<(), E> {
     use JavaStatement::*;
     for stmt in body {
         match stmt {
@@ -799,10 +815,10 @@ fn walk(
     Ok(())
 }
 
-fn walk_expr(
+fn walk_expr<E>(
     expr: &mut JavaExpr,
-    visit: &mut impl FnMut(&mut JavaExpr) -> Result<(), String>,
-) -> Result<(), String> {
+    visit: &mut impl FnMut(&mut JavaExpr) -> Result<(), E>,
+) -> Result<(), E> {
     use JavaExpr::*;
     visit(expr)?;
     match expr {
