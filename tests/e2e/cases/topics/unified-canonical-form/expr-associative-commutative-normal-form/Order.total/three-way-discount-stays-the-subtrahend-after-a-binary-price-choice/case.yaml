@@ -1,0 +1,15 @@
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      premium: {position: 0, type: bool}
+      a: {position: 1, type: bool}
+      b: {position: 2, type: bool}
+  R: |-
+    CASE WHEN premium THEN 13 ELSE 8 END - CASE
+      WHEN a THEN 3
+      WHEN b THEN 2
+      ELSE 1
+    END
