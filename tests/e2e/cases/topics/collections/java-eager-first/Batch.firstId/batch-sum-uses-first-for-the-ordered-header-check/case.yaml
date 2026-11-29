@@ -1,0 +1,13 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      ids: {position: 0, type: 'number[]'}
+      header: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(ids) THEN 0
+      ELSE COALESCE(SUM(SELECT ids[i] FROM indices(LENGTH(ids)) AS i WHERE header == FIRST(value FROM ids)), 0)
+    END
