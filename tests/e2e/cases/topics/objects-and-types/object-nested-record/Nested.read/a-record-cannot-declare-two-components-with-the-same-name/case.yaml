@@ -1,0 +1,6 @@
+entry: src/Nested.java#Nested.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Nested.java:1:"
+    - "[JAVA-RECORD] invalid or repeated component name"
