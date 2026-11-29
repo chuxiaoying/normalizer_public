@@ -1,0 +1,26 @@
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_47ae65fe8e6220::t_76be9b468171ab 1052-1055,1221-1229,1236-1237
+  s_47ae65fe8e6220::t_1e73b19150dbcd 1050
+  s_47ae65fe8e6220::t_14b2b0a63cf114 1049,1051,1214-1220,1230-1232
+  s_47ae65fe8e6220::t_12eac7fe70a86c 1238-1239
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/threshold-selects-the-quote-and-settlement-failure-recovers-it/case.yaml
+  s_47ae65fe8e6220::t_5dbdc11235cddc 1-91
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/threshold-selects-the-quote-and-settlement-failure-recovers-it/src/QuoteRetry.java
+  s_47ae65fe8e6220::t_977c7264dd41df 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "951b5b3fbc2c07bf7a708c6c7206bc1d154ec643",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
