@@ -1,0 +1,25 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: text
+  P:
+    parameters:
+      accountId: { position: 0, type: number }
+  E:
+    review:
+      kind: table
+      source: review
+      columns:
+        account_id: number
+        id: number
+  R: |-
+    COALESCE(
+      FIRST("queued"
+        FROM review
+        WHERE review.account_id == accountId
+        ORDER BY review.id
+      ),
+      "missing"
+    )
