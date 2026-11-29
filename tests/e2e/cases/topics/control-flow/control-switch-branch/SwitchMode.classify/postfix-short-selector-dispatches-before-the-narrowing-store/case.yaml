@@ -1,0 +1,8 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      atCapacity: {position: 0, type: bool}
+  R: CASE WHEN atCapacity THEN 67232 ELSE 13 END
