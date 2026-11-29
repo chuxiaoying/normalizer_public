@@ -1,0 +1,11 @@
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
