@@ -1,0 +1,10 @@
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      label: {position: 0, type: text}
+  E:
+    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+  R: '0'
