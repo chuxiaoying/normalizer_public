@@ -1,0 +1,13 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: '[$a_0 + 1, (CASE WHEN enabled THEN 2 ELSE 3 END)]'
