@@ -322,14 +322,10 @@ fn native_text_partition(first: &(Expr, Expr), last: &(Expr, Expr)) -> Option<Ex
             };
             let unknown = math::domains::source_type_guard::is_native_unknown_parameter;
             let text = |expr: &Expr| expr.as_lit().is_some_and(math::Lit::is_text);
-            let (input, literal) = if unknown(a) && text(z) {
-                (a, z)
-            } else if unknown(z) && text(a) {
-                (z, a)
-            } else {
-                return;
-            };
-            result.push((input.clone(), literal.clone(), term.clone()));
+            // Guard normalization places the acquired parameter before the literal.
+            if unknown(a) && text(z) {
+                result.push((a.clone(), z.clone(), term.clone()));
+            }
         });
         result
     }
