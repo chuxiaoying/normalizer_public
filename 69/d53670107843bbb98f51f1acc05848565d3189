@@ -1,0 +1,128 @@
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_afb757e22899ac 132-141
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/comparison.rs
+  s_47ae65fe8e6220::t_7186fb32cc24a9 153,157-159
+  s_47ae65fe8e6220::t_54e3611a3c37f0 88,106-135,145,154-156
+implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs
+  s_47ae65fe8e6220::t_7186fb32cc24a9 504-522,608
+  s_47ae65fe8e6220::t_ee6aea1baf017c 92,102-106,114-115,129,149-161,180,183-184,464-465,471-476
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/univariate.rs
+  s_47ae65fe8e6220::t_7186fb32cc24a9 1-5,7-67,69-70,73-122,124
+  s_47ae65fe8e6220::t_ef5f16bc968f4a 6,68,71-72,123
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_7186fb32cc24a9 7
+  s_47ae65fe8e6220::t_e1a3bfcc293751 5
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_c4df0a2b7e6167 289-353,447-449
+  s_47ae65fe8e6220::t_3dd2d6751abf54 450
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/direction.rs
+  s_47ae65fe8e6220::t_e701ea14b80868 1-102
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-consecutive-boundary/case.yaml
+  s_47ae65fe8e6220::t_f15a2f6569587f 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-consecutive-boundary/src/Algebra.java
+  s_47ae65fe8e6220::t_27c355cbe08fd1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-consecutive-empty/case.yaml
+  s_47ae65fe8e6220::t_595eda22ad8e0a 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-consecutive-empty/src/Algebra.java
+  s_47ae65fe8e6220::t_01178a8637b69f 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-expanded-projection-gap/case.yaml
+  s_47ae65fe8e6220::t_67fec2bdd595d6 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-expanded-projection-gap/src/Algebra.java
+  s_47ae65fe8e6220::t_972180a66d3073 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-far-adjacent-roots/case.yaml
+  s_47ae65fe8e6220::t_00c0fdc123ee2d 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-far-adjacent-roots/src/Algebra.java
+  s_47ae65fe8e6220::t_ec12833e3b41b1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-fractional-domain-control/case.yaml
+  s_47ae65fe8e6220::t_a1b0fc23c9c553 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-fractional-domain-control/src/Algebra.java
+  s_47ae65fe8e6220::t_d12723fae208e1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-horner-equivalent/case.yaml
+  s_47ae65fe8e6220::t_a599fa374716fa 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-horner-equivalent/src/Algebra.java
+  s_47ae65fe8e6220::t_18135abc645a63 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-independent-input-neighbor/case.yaml
+  s_47ae65fe8e6220::t_ea41783df58989 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-independent-input-neighbor/src/Algebra.java
+  s_47ae65fe8e6220::t_1bac597e2aab3d 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-integer-fractional-roots/case.yaml
+  s_47ae65fe8e6220::t_a4f2b0fb0bfa4d 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-integer-fractional-roots/src/Algebra.java
+  s_47ae65fe8e6220::t_c7ab1c6332d597 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-irrational-no-integer-root/case.yaml
+  s_47ae65fe8e6220::t_d833ddeb807aa4 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-irrational-no-integer-root/src/Algebra.java
+  s_47ae65fe8e6220::t_a2a88b98b13106 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-irrational-open-band/case.yaml
+  s_47ae65fe8e6220::t_5cb6dd90adc14c 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-irrational-open-band/src/Algebra.java
+  s_47ae65fe8e6220::t_a54121afd4aba5 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-admitted/case.yaml
+  s_47ae65fe8e6220::t_550ac156000240 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-admitted/src/Algebra.java
+  s_47ae65fe8e6220::t_9771ed3944d232 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-and-crossing/case.yaml
+  s_47ae65fe8e6220::t_b0ea68ef2c4817 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-and-crossing/src/Algebra.java
+  s_47ae65fe8e6220::t_680bb610d2181e 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-far-singleton/case.yaml
+  s_47ae65fe8e6220::t_587c105374d131 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-far-singleton/src/Algebra.java
+  s_47ae65fe8e6220::t_8df3278398f37a 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-one-interior-point/case.yaml
+  s_47ae65fe8e6220::t_1dcb1b534f6941 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-one-interior-point/src/Algebra.java
+  s_47ae65fe8e6220::t_bd53a5239882e3 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-projected-cubic/case.yaml
+  s_47ae65fe8e6220::t_53b1d2ecd69dbe 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-projected-cubic/src/Algebra.java
+  s_47ae65fe8e6220::t_14a1afc980fe1c 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-projected-threshold/case.yaml
+  s_47ae65fe8e6220::t_8b9ef40b5a3356 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-projected-threshold/src/Algebra.java
+  s_47ae65fe8e6220::t_08cfb85d31754a 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-quartic-singleton/case.yaml
+  s_47ae65fe8e6220::t_36bef8e98ff9be 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-quartic-singleton/src/Algebra.java
+  s_47ae65fe8e6220::t_439501c52f9823 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-sixth-degree-flat-root/case.yaml
+  s_47ae65fe8e6220::t_c5c1e3cd62efd5 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-sixth-degree-flat-root/src/Algebra.java
+  s_47ae65fe8e6220::t_3228c27a958112 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-third-coordinate/case.yaml
+  s_47ae65fe8e6220::t_2779725b8bc9cd 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-third-coordinate/src/Algebra.java
+  s_47ae65fe8e6220::t_67689e9337ffe8 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-three-consecutive-roots/case.yaml
+  s_47ae65fe8e6220::t_4fb475eeb04a05 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-three-consecutive-roots/src/Algebra.java
+  s_47ae65fe8e6220::t_e721d5c5017fda 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-excluded-roots/case.yaml
+  s_47ae65fe8e6220::t_f3b8392135474d 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-excluded-roots/src/Algebra.java
+  s_47ae65fe8e6220::t_5d9f2045ebb9b9 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-irrational-gaps/case.yaml
+  s_47ae65fe8e6220::t_582facf8a08a07 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-irrational-gaps/src/Algebra.java
+  s_47ae65fe8e6220::t_7dad7a34f72a7f 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-sign-first-match/case.yaml
+  s_47ae65fe8e6220::t_3ecdefa2ccaa41 1-8
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.value/integer-sign-first-match/src/Algebra.java
+  s_47ae65fe8e6220::t_aa0ad28bad3034 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "69d53670107843bbb98f51f1acc05848565d3189",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,120 @@
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/quadratic_factors.rs
+  s_47ae65fe8e6220::t_a90a85117ea9af 1-93
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/comparison.rs
+  s_47ae65fe8e6220::t_6aee9943d671ae 88
+  s_47ae65fe8e6220::t_b236bb1bb5bdd2 163-165
+  s_47ae65fe8e6220::t_a90a85117ea9af 160-162
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial.rs
+  s_47ae65fe8e6220::t_b236bb1bb5bdd2 9
+  s_47ae65fe8e6220::t_6aee9943d671ae 6
+  s_47ae65fe8e6220::t_a90a85117ea9af 8
+  s_47ae65fe8e6220::t_c67566310b0cb3 42-44
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/univariate.rs
+  s_47ae65fe8e6220::t_b236bb1bb5bdd2 18,81-84,88,130
+  s_47ae65fe8e6220::t_a90a85117ea9af 85-87
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/separable.rs
+  s_47ae65fe8e6220::t_b236bb1bb5bdd2 1-142
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_6aee9943d671ae 451-454
+implementation/packages/normalizer/crates/math/src/normalize/integer_polynomial/factor_sign.rs
+  s_47ae65fe8e6220::t_6aee9943d671ae 1-37,39-112,157,159,167-168,170,176-177,202-206
+  s_47ae65fe8e6220::t_a90a85117ea9af 38,113-156,158,160-166,169,171-175,178-201
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-both-axes-squared/case.yaml
+  s_47ae65fe8e6220::t_74e82484eb6afc 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-both-axes-squared/src/Algebra.java
+  s_47ae65fe8e6220::t_00b9db92765ad0 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-difference-squares-exclusion/case.yaml
+  s_47ae65fe8e6220::t_7a9ed5439a6233 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-difference-squares-exclusion/src/Algebra.java
+  s_47ae65fe8e6220::t_cda654adf24d92 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-excluded-quartic-level/case.yaml
+  s_47ae65fe8e6220::t_2b9e19db5fb796 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-excluded-quartic-level/src/Algebra.java
+  s_47ae65fe8e6220::t_d7d5391d77fbdd 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-expanded-nonzero-affine/case.yaml
+  s_47ae65fe8e6220::t_aea8dd9f577bb7 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-expanded-nonzero-affine/src/Algebra.java
+  s_47ae65fe8e6220::t_86506e3a7e2ac1 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-factor-remainder/case.yaml
+  s_47ae65fe8e6220::t_f4c8a44a2431be 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-factor-remainder/src/Algebra.java
+  s_47ae65fe8e6220::t_73b2b2c81fdd4c 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-mixed-negative-tail/case.yaml
+  s_47ae65fe8e6220::t_70316053641ca5 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-mixed-negative-tail/src/Algebra.java
+  s_47ae65fe8e6220::t_91f5ed543578e7 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-factor-closed/case.yaml
+  s_47ae65fe8e6220::t_0b002149680279 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-factor-closed/src/Algebra.java
+  s_47ae65fe8e6220::t_23d94f03caf277 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-product/case.yaml
+  s_47ae65fe8e6220::t_46ba1138c7ce6a 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-negative-product/src/Algebra.java
+  s_47ae65fe8e6220::t_36cc1ffaf16d3e 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-no-square-sum/case.yaml
+  s_47ae65fe8e6220::t_d3b1ce8d50ab5a 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-no-square-sum/src/Algebra.java
+  s_47ae65fe8e6220::t_38a8e4eec825d6 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-nonzero-factor-perturbed/case.yaml
+  s_47ae65fe8e6220::t_2a9e5a7d20a828 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-nonzero-factor-perturbed/src/Algebra.java
+  s_47ae65fe8e6220::t_72e8dbf086b7e9 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-nonzero-remaining-factor/case.yaml
+  s_47ae65fe8e6220::t_483a54809078b3 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-nonzero-remaining-factor/src/Algebra.java
+  s_47ae65fe8e6220::t_a331f8942ab8f3 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-positive-product/case.yaml
+  s_47ae65fe8e6220::t_2f61ea6a2bb9cf 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-positive-product/src/Algebra.java
+  s_47ae65fe8e6220::t_a52d5258e7dee0 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-shifted-quartic-level/case.yaml
+  s_47ae65fe8e6220::t_a9427d569a1bbf 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-shifted-quartic-level/src/Algebra.java
+  s_47ae65fe8e6220::t_f987e914ad79c3 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-sign-crossing/case.yaml
+  s_47ae65fe8e6220::t_58d1b76b544ecf 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-sign-crossing/src/Algebra.java
+  s_47ae65fe8e6220::t_6c17507c3faabd 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-square-sum-neighbor/case.yaml
+  s_47ae65fe8e6220::t_ea3284d9ee55f7 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-square-sum-neighbor/src/Algebra.java
+  s_47ae65fe8e6220::t_3a87df2e2814da 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-three-independent-minima/case.yaml
+  s_47ae65fe8e6220::t_a4a2ed0b77f166 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-three-independent-minima/src/Algebra.java
+  s_47ae65fe8e6220::t_0afdcd7ba0fc2c 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-independent-minima/case.yaml
+  s_47ae65fe8e6220::t_66b4063ef100ed 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-independent-minima/src/Algebra.java
+  s_47ae65fe8e6220::t_4e5c1c5bc7610c 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-independent-origin/case.yaml
+  s_47ae65fe8e6220::t_8cb958bbec45ba 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-independent-origin/src/Algebra.java
+  s_47ae65fe8e6220::t_dcaab9ddcb9e38 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-zero-contradiction/case.yaml
+  s_47ae65fe8e6220::t_b09427dcee4855 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-zero-contradiction/src/Algebra.java
+  s_47ae65fe8e6220::t_63cda68ffad841 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-zero-remains-possible/case.yaml
+  s_47ae65fe8e6220::t_305b84d580601d 1-9
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-zero-remains-possible/src/Algebra.java
+  s_47ae65fe8e6220::t_9061ee96eeece6 1-5
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_8e4d16a536e635 142-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "64a01a9829d2a57ab64bec6baa784bdb166a4793",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

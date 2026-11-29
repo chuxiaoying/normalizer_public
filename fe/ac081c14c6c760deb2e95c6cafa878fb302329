@@ -1,0 +1,38 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_f85c6c28107e5a 295
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-divisible/case.yaml
+  s_47ae65fe8e6220::t_f85c6c28107e5a 18
+  s_47ae65fe8e6220::t_3457d5cc642802 1-17
+implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs
+  s_47ae65fe8e6220::t_641a44b83871ea 412,490,512-557
+  s_47ae65fe8e6220::t_f85c6c28107e5a 411,427-428,431-436,474-475,558-583
+  s_47ae65fe8e6220::t_8abf752f7a1a5e 584-628
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/conflicting-free-parity/case.yaml
+  s_47ae65fe8e6220::t_518faf0905be59 1-21
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/conflicting-free-parity/src/Algebra.java
+  s_47ae65fe8e6220::t_37776122e65c04 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-divisible/src/Algebra.java
+  s_47ae65fe8e6220::t_c236d6d74eeace 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-indivisible/case.yaml
+  s_47ae65fe8e6220::t_03fa45c4fb3ffd 1-18
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-indivisible/src/Algebra.java
+  s_47ae65fe8e6220::t_9bd38ef35f840d 1-5
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_95b8a894321acd 115-118
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "feac081c14c6c760deb2e95c6cafa878fb302329",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

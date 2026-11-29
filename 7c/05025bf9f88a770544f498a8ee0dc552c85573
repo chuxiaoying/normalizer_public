@@ -1,0 +1,57 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_47ae65fe8e6220::t_1d8f3f9baeb9de 282-285,654-658,660-661
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_47ae65fe8e6220::t_34a092f0559ae9 44-79,92,112-138
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_47ae65fe8e6220::t_a4c39f9a716f53 506-512
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-all-positive-row/case.yaml
+  s_47ae65fe8e6220::t_180325d4d4ce0c 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-all-positive-row/src/Algebra.java
+  s_47ae65fe8e6220::t_5cc3fc243d7847 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-fourth-independent-requirement/case.yaml
+  s_47ae65fe8e6220::t_d3e25980e68359 1-11
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-fourth-independent-requirement/src/Algebra.java
+  s_47ae65fe8e6220::t_73c55657a1fb60 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-independent-requirement/case.yaml
+  s_47ae65fe8e6220::t_f3b48bd3e60371 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-independent-requirement/src/Algebra.java
+  s_47ae65fe8e6220::t_4df7447d62fc14 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-overlapping-requirement/case.yaml
+  s_47ae65fe8e6220::t_c375ba4edd0c0d 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-overlapping-requirement/src/Algebra.java
+  s_47ae65fe8e6220::t_4d105bf0c0b84e 1-5
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-complement/case.yaml
+  s_47ae65fe8e6220::t_d16918c30db2e0 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-complement/src/Algebra.java
+  s_47ae65fe8e6220::t_1d0bdc20096972 1-7
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-equivalence/case.yaml
+  s_47ae65fe8e6220::t_420cda6c1b1f21 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-equivalence/src/Algebra.java
+  s_47ae65fe8e6220::t_92ba6fdfe16f36 1-7
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-excluded-row/case.yaml
+  s_47ae65fe8e6220::t_1bafa4a5fa9cdf 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-excluded-row/src/Algebra.java
+  s_47ae65fe8e6220::t_d9a14d157dc000 1-6
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-input-row/case.yaml
+  s_47ae65fe8e6220::t_e0a8d443c51f1a 1-10
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-input-row/src/Algebra.java
+  s_47ae65fe8e6220::t_39ef2526fd28ae 1-6
+tests/seeds/topics/expression-simplification/java-expression-simplification.md
+  s_47ae65fe8e6220::t_5d5910bba71aab 154-157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7c05025bf9f88a770544f498a8ee0dc552c85573",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
