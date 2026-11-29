@@ -1,0 +1,8 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      express: {position: 0, type: bool}
+  R: CASE WHEN express THEN 13 ELSE 15 END
