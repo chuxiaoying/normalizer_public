@@ -1,0 +1,7 @@
+entry: src/Queue.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Queue.ts
+  fragments:
+    - "[NORM-PROJECT]"
+    - "+= requires a number"
