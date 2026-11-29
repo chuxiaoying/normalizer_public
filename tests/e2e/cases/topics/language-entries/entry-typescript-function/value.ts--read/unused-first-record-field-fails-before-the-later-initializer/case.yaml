@@ -1,0 +1,9 @@
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P: {parameters: {}}
+  throws:
+    - type: Error
+      payload: '"first field"'
+      when: 'true'
