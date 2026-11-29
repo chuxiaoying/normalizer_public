@@ -313,12 +313,11 @@ impl<'a> Engine<'a> {
         self.branch_splits += 1;
         let mut yes_frame = env.clone();
         let mut no_frame = env.clone();
-        let yes = when_true(
-            self,
-            &mut yes_frame,
-            b::and(path.clone(), condition.clone()),
-        )?;
-        let no = when_false(self, &mut no_frame, b::and(path, b::not(condition.clone())))?;
+        let yes_path = b::and(path.clone(), condition.clone());
+        let no_path = b::and(path, b::not(condition.clone()));
+        let previous_throws = self.realtime_throws.len();
+        let yes = when_true(self, &mut yes_frame, yes_path.clone())?;
+        let no = when_false(self, &mut no_frame, no_path.clone())?;
         // Rejoin updates of caller slots, but not an arm's local slots.
         for (name, slot) in &mut *env {
             let when_true = &yes_frame[name];
@@ -327,6 +326,17 @@ impl<'a> Engine<'a> {
                 *slot = self.choose(condition.clone(), when_true.clone(), when_false.clone())?;
             } else if slot != when_true {
                 *slot = when_true.clone();
+            }
+        }
+        // A completely abrupt arm has no normal value. In particular its
+        // unused typed placeholder must not become a null arm in PERS.
+        if self.realtime_throws.len() != previous_throws {
+            let yes_reaches = self.normal_path(yes_path).as_bool() != Some(false);
+            let no_reaches = self.normal_path(no_path).as_bool() != Some(false);
+            match (yes_reaches, no_reaches) {
+                (true, false) => return Ok(yes),
+                (false, true) => return Ok(no),
+                _ => (),
             }
         }
         self.choose(condition, yes, no)
@@ -492,12 +502,27 @@ impl<'a> Engine<'a> {
             &mut self.realtime_completion,
             realtime_state::Completion::Continue,
         );
-        let result = self.execute_ir_body(name, function, values, path);
+        let result = self.execute_ir_body(name, function, values, path.clone());
         let child = std::mem::replace(&mut self.realtime_completion, parent);
-        self.realtime_completion = self
-            .realtime_completion
-            .clone()
-            .replace_continue(child.resume_after_normal_return());
+        let resumed = child.resume_after_normal_return();
+        if !matches!(resumed, realtime_state::Completion::Continue) {
+            // The callee's result is relative to its call domain; a throw
+            // in an unselected expression arm cannot end the caller.
+            let caller_domain = b::and(
+                self.action_path.clone(),
+                self.realtime_completion.continuing_guard(),
+            );
+            // Do not subtract the child's newly thrown paths from the
+            // caller's domain. Those are exactly the paths being joined.
+            let entered = if b::path_implies(&caller_domain, &path) {
+                b::lit_bool(true)
+            } else {
+                path
+            };
+            self.realtime_completion = self
+                .realtime_completion
+                .replace_continue(resumed.on_call_domain(entered));
+        }
         result
     }
 

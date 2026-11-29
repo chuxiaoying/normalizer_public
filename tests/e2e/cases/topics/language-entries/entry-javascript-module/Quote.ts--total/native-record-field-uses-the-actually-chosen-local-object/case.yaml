@@ -1,0 +1,10 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      left: {position: 1, type: number}
+      right: {position: 2, type: number}
+  R: 'CASE WHEN flag THEN left ELSE right END'

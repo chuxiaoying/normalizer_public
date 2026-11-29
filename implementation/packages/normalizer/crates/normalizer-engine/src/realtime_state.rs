@@ -535,6 +535,26 @@ impl Completion {
         Self::from_alternatives(alternatives)
     }
 
+    /// Apply a resumed call only inside the domain in which the caller
+    /// actually evaluated it. The unselected domain continues unchanged.
+    pub(crate) fn on_call_domain(self, guard: Expr) -> Self {
+        if guard.as_bool() == Some(true) || matches!(self, Self::Continue) {
+            return self;
+        }
+        if guard.as_bool() == Some(false) {
+            return Self::Continue;
+        }
+        let mut outcomes = self.alternatives();
+        for item in &mut outcomes {
+            item.guard = math::normalize(b::and(guard.clone(), item.guard.clone()));
+        }
+        outcomes.push(CompletionAlternative {
+            guard: math::normalize(b::not(guard)),
+            outcome: CompletionOutcome::Continue,
+        });
+        Self::from_alternatives(outcomes)
+    }
+
     /// Resume the caller after a normal return from this frame. Exceptional
     /// alternatives remain terminal and keep their guards. This is the frame
     /// boundary operation that lets a nested call contribute a value without
