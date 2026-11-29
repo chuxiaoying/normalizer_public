@@ -1,0 +1,14 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      mode: {position: 0, type: number}
+      enabled: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN mode != 1 THEN 5
+      WHEN enabled THEN 4
+      ELSE 1
+    END

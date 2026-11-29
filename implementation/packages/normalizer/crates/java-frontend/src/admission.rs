@@ -1064,8 +1064,8 @@ fn continuing_try_body(body: &[S]) -> bool {
             ..
         }
         | S::Throw(_)
-        | S::DoBreak
-        | S::DoContinue => true,
+        | S::ScopedLoopBreak
+        | S::ScopedLoopContinue => true,
         S::If {
             then_block,
             else_block,
@@ -1801,7 +1801,7 @@ fn statements(
             S::For { .. } if fixed_for::RectangularCounter::from_for(stmt).is_some() => {}
             S::For { .. } if fixed_for::BoundedControlFor::from_for(stmt).is_some() => {}
             S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
-            S::SwitchBreak | S::DoBreak | S::DoContinue => {}
+            S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
             S::For { cond, body, .. } if fixed_for::FixedFieldFor::from_for(stmt).is_some() => {
                 // The proof admits just one literal store and a unit update.
                 // The typed source pass checks both field lvalues.

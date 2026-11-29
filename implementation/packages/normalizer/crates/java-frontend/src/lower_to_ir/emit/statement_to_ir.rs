@@ -712,12 +712,16 @@ impl Lowering<'_> {
                     let value = self.return_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
                 }
-                S::SwitchBreak | S::DoBreak | S::DoContinue | S::LoopBreak | S::LoopContinue => {
+                S::SwitchBreak
+                | S::ScopedLoopBreak
+                | S::ScopedLoopContinue
+                | S::LoopBreak
+                | S::LoopContinue => {
                     use normalizer_ir::executable::RegionExit;
                     let target = match statement {
                         S::SwitchBreak => RegionExit::Switch,
-                        S::DoBreak | S::LoopBreak => RegionExit::LoopBreak,
-                        S::DoContinue | S::LoopContinue => RegionExit::LoopNext,
+                        S::ScopedLoopBreak | S::LoopBreak => RegionExit::LoopBreak,
+                        S::ScopedLoopContinue | S::LoopContinue => RegionExit::LoopNext,
                         _ => unreachable!(),
                     };
                     (Action::LeaveRegion { target }, true)

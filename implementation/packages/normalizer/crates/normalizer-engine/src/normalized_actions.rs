@@ -833,27 +833,36 @@ impl Engine<'_> {
         Ok(())
     }
 
-    /// Structural proof over a small typed IR subset. A false result
-    /// means that every path returns or throws. A loop transfer or an
-    /// action outside this subset cannot certify one pass.
-    fn pre_test_may_fall_through(body: &[Action]) -> Option<bool> {
+    /// Structural proof over a small typed IR subset. The two bits say
+    /// whether a path can fall through this block and whether any path
+    /// breaks this loop. Method exits have neither bit; a continue or any
+    /// other unanalyzed transfer cannot certify a single evaluation.
+    fn pre_test_paths(body: &[Action]) -> Option<(bool, bool)> {
+        use realtime_state::RegionExit;
+        let mut breaks = false;
         for step in body {
-            let falls = match step {
-                Action::Return { .. } | Action::Throw { .. } | Action::ThrowValue { .. } => false,
-                Action::Let { .. } | Action::AssignLocal { .. } => true,
-                Action::Scope { body } => Self::pre_test_may_fall_through(body)?,
+            let (falls, step_breaks) = match step {
+                Action::Return { .. } | Action::Throw { .. } | Action::ThrowValue { .. } => {
+                    (false, false)
+                }
+                Action::LeaveRegion {
+                    target: RegionExit::LoopBreak,
+                } => (false, true),
+                Action::Let { .. } | Action::AssignLocal { .. } => (true, false),
+                Action::Scope { body } => Self::pre_test_paths(body)?,
                 Action::Branch { yes, no, .. } => {
-                    let yes = Self::pre_test_may_fall_through(yes)?;
-                    let no = Self::pre_test_may_fall_through(no)?;
-                    yes || no
+                    let (y_falls, y_breaks) = Self::pre_test_paths(yes)?;
+                    let (n_falls, n_breaks) = Self::pre_test_paths(no)?;
+                    (y_falls || n_falls, y_breaks || n_breaks)
                 }
                 _ => return None,
             };
+            breaks |= step_breaks;
             if !falls {
-                return Some(false);
+                return Some((false, breaks));
             }
         }
-        Some(true)
+        Some((true, breaks))
     }
 
     /// A static bound certifies analysis cost, not a substitute for the
@@ -869,15 +878,19 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
-        if max_iterations == 0
-            && setup.is_empty()
-            && update.is_empty()
-            && Self::pre_test_may_fall_through(body) == Some(false)
-        {
-            // There is no second test. The ordinary conditional executor
-            // acquires the first condition once and preserves every return
-            // or throw from the path that enters the body.
-            return self.action_branch(condition, body, &[], env, returns, None);
+        if max_iterations == 0 && setup.is_empty() && update.is_empty() {
+            if let Some((false, breaks)) = Self::pre_test_paths(body) {
+                // Acquire the source condition once. Only a bound break
+                // is consumed here; returns and throws keep their owner.
+                if breaks {
+                    return self.action_region(
+                        realtime_state::RegionExit::LoopBreak,
+                        env,
+                        |e, local| e.action_branch(condition, body, &[], local, returns, None),
+                    );
+                }
+                return self.action_branch(condition, body, &[], env, returns, None);
+            }
         }
         let entry = self.action_path.clone();
         let mut frame = env.clone();
