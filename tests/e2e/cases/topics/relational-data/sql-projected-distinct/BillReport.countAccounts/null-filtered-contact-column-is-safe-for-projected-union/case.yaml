@@ -1,0 +1,14 @@
+entry: src/BillReport.java#BillReport.countAccounts
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  P: {parameters: {}}
+  E:
+    pending_bill: {kind: table, source: pending_bill, columns: {contact_code: 'text?'}}
+    posted_bill: {kind: table, source: posted_bill, columns: {contact_code: text}}
+  R: |-
+    SELECT COUNT(*) FROM (
+      SELECT contact_code FROM pending_bill WHERE contact_code IS NOT NULL
+      UNION
+      SELECT contact_code FROM posted_bill
+    ) AS accounts
