@@ -430,7 +430,10 @@ impl Lowering<'_> {
                     yes_type
                 } else if matches!(
                     (yes_type, no_type),
-                    (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text)
+                    (Domain::Text | Domain::NullableText, Domain::NullReference)
+                        | (Domain::NullReference, Domain::Text | Domain::NullableText)
+                        | (Domain::Text, Domain::NullableText)
+                        | (Domain::NullableText, Domain::Text)
                 ) {
                     Domain::NullableText
                 } else {
