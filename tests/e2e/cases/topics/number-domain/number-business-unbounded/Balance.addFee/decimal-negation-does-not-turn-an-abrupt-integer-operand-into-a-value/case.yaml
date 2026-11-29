@@ -1,0 +1,11 @@
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Balance.java#Balance.addFee
+    returns: number
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
