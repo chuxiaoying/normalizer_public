@@ -448,6 +448,10 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         return Some(specialized);
     }
 
+    if let Some(reduced) = super::integer_polynomial::factor_sign::simplify(&out, ctx) {
+        return Some(reduced);
+    }
+
     // Exact lattice cells can reduce two bounds to one equality without
     // assigning either input. Keep the other acquired facts unchanged.
     if out.iter().map(Expr::size).sum::<usize>() <= 64 {

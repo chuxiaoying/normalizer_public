@@ -15,7 +15,7 @@ struct Endpoint {
     truth: bool,
 }
 
-fn evaluate(coefficients: &[BigInt], x: &BigInt) -> BigInt {
+pub(super) fn evaluate(coefficients: &[BigInt], x: &BigInt) -> BigInt {
     coefficients
         .iter()
         .rev()
@@ -74,11 +74,18 @@ pub(super) fn partition(
     if degree < 2 {
         return None;
     }
-    let test = op.comparison_test::<BigInt>()?;
     if !consume_proof_budget(degree.saturating_mul(degree), degree) {
         return None;
     }
     let (subject, coefficients) = super::direction::project(terms, degree, ctx)?;
+    Some((subject, sign_cells(coefficients, op)?))
+}
+
+pub(super) fn sign_cells(coefficients: Vec<BigInt>, op: BinOpKind) -> Option<Vec<Segment>> {
+    if coefficients.last()?.is_zero() {
+        return None;
+    }
+    let test = op.comparison_test::<BigInt>()?;
     let bound = root_bound(&coefficients);
     let mut tower = vec![coefficients];
     while tower.last()?.len() > 1 {
@@ -120,5 +127,5 @@ pub(super) fn partition(
         }
         lo = hi;
     }
-    Some((subject, parts))
+    Some(parts)
 }

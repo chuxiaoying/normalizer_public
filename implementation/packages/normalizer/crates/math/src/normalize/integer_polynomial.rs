@@ -3,7 +3,10 @@
 //! form can expose cancellations, but is never published at a higher cost.
 pub(super) mod comparison;
 mod direction;
+pub(super) mod factor_sign;
 mod quadratic;
+mod quadratic_factors;
+mod separable;
 mod univariate;
 use super::integer_ac::total_with_temporals;
 use crate::{
@@ -36,7 +39,9 @@ fn accumulate(terms: &mut Terms, factors: Factors, coefficient: BigInt) {
 
 fn collect(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Terms> {
     if let Some(n) = value.as_lit().and_then(crate::Lit::as_integer) {
-        return Some(Terms::from([(vec![], n)]));
+        let mut terms = Terms::new();
+        accumulate(&mut terms, vec![], n);
+        return Some(terms);
     }
     if let Some((UnaryOpKind::Neg, operand)) = value.as_unary_op() {
         let mut terms = collect(operand, distribute, ctx)?;

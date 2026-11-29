@@ -85,7 +85,7 @@ fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr>
     ))
 }
 
-fn difference(expr: &Expr, ctx: &dyn SortContext) -> Option<(B, Expr)> {
+pub(super) fn difference(expr: &Expr, ctx: &dyn SortContext) -> Option<(B, Expr)> {
     let (op, l, r) = expr.as_binop()?;
     op.comparison()?;
     if ![l, r].iter().any(|e| {
@@ -155,6 +155,12 @@ pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<E
                 super::super::integer_ranges::render_partition(&subject, &parts, ctx)
             })
         {
+            offer(candidate);
+        }
+        if let Some(candidate) = super::quadratic_factors::zero_guard(&terms, op, ctx) {
+            offer(candidate);
+        }
+        if let Some(candidate) = super::separable::guard(&terms, op, ctx) {
             offer(candidate);
         }
         let (pos, neg): (Terms, Terms) = terms
