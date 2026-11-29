@@ -1,0 +1,19 @@
+entry: src/Pass.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {}}
+  E:
+    count: {kind: state, source: src/Pass.java#Beans.ENTRY.count, type: number}
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN $e_0
+      ELSE count + 1
+    END
+  S:
+    - write: {target: count, value: count + 1}
+    - call:
+        external: src/Pass.java#Beans.ENTRY.source.remaining
+        args: [count + 1]
+        result: $e_0
+        returns: number
