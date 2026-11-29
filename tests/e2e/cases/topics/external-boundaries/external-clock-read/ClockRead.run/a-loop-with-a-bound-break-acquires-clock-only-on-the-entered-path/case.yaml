@@ -1,0 +1,15 @@
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      change: {position: 0, type: "bool"}
+      before: {position: 1, type: "number"}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: change
+  R: "CASE WHEN change THEN $a_0 ELSE before END"

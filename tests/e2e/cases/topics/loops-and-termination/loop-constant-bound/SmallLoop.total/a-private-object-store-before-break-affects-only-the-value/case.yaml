@@ -1,0 +1,10 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      change: {position: 0, type: "bool"}
+      before: {position: 1, type: "number"}
+      next: {position: 2, type: "number"}
+  R: "CASE WHEN change THEN next ELSE before END"
