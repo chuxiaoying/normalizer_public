@@ -1,0 +1,8 @@
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
+  P:
+    parameters:
+      express: {position: 0, type: bool}
+  R: CASE WHEN express THEN "ETA 2.5 h" ELSE "ETA 5.25 h" END
