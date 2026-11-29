@@ -1,0 +1,8 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      wholesale: {position: 0, type: bool}
+  R: CASE WHEN wholesale THEN 7 ELSE 9 END
