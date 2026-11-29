@@ -109,10 +109,11 @@ impl CanonicalKey {
                     .step_by(2)
                     .flatten()
                     .chain(self.tail.iter());
-                let Some(first) = values.next() else {
-                    return OperandKind::Other;
-                };
-                let first = first.operand_kind();
+                // Every built CASE has at least one result (a THEN or ELSE).
+                let first = values
+                    .next()
+                    .expect("a CASE key has at least one result slot")
+                    .operand_kind();
                 if values.all(|value| value.operand_kind() == first) {
                     first
                 } else {
