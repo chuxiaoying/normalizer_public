@@ -1,0 +1,9 @@
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#StatePick.INSTANCE.choose, returns: number}
+  P:
+    parameters: {}
+  E:
+    discounted: {kind: state, source: src/StatePick.java#StatePick.INSTANCE.discounted, type: bool}
+  R: CASE WHEN discounted THEN 115 ELSE 215 END
