@@ -1974,8 +1974,8 @@ fn statements(
             S::Assign {
                 target: E::ArrayAccess { target, index },
                 value,
-                ..
-            } if constant_array_address(target, index) => {
+                is_compound,
+            } if !*is_compound || constant_array_address(target, index) => {
                 expr(target, at, calls)?;
                 expr(index, at, calls)?;
                 expr(value, at, calls)?;
@@ -2073,7 +2073,7 @@ fn statements(
 }
 // The parser desugars compound assignments. This bounded source profile
 // accepts only addresses with no observable evaluation to duplicate.
-fn constant_array_address(target: &E, index: &E) -> bool {
+pub(crate) fn constant_array_address(target: &E, index: &E) -> bool {
     source_ports::receiver(target).is_some()
         && (matches!(index, E::Lit(JavaLit::Int(_)))
             || matches!(index, E::UnaryOp { op: U::Neg, operand }

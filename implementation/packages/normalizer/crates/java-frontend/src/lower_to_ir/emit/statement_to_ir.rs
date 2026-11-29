@@ -553,7 +553,11 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::Assign { target, value, .. } => {
+                S::Assign {
+                    target,
+                    value,
+                    is_compound,
+                } => {
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {
                             let value = self.destination_expression(value, scope, expected)?;
@@ -565,15 +569,16 @@ impl Lowering<'_> {
                         }
                     }
                     if let J::ArrayAccess { target, index } = target {
-                        if !(matches!(target.as_ref(), J::Ident(name) if scope.get(name)==Some(&Domain::Array))
-                            || self
-                                .entry_field(target, scope)
-                                .is_some_and(|name| self.state_domains[&name] == Domain::Array))
-                            || !matches!(index.as_ref(), J::Lit(JavaLit::Int(_) | JavaLit::Char(_)))
+                        if *is_compound && !crate::admission::constant_array_address(target, index)
                         {
                             return None;
                         }
-                        let (_, array) = self.expression(target, scope)?;
+                        // Keep receiver, index, and RHS as separate IR
+                        // children. A simple store may fail at any of them;
+                        // an admitted compound RHS already includes its read.
+                        let (Domain::Array, array) = self.expression(target, scope)? else {
+                            return None;
+                        };
                         let (Domain::Integer, index) = self.expression(index, scope)? else {
                             return None;
                         };

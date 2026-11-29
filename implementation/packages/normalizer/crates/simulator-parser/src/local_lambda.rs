@@ -43,9 +43,28 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             {
                 return None;
             }
-            let [sam] = class.methods.as_slice() else {
+            // A default method with its own body
+            // does not add another abstract callable. Keep those source
+            // bodies intact; a local SAM proof only binds its abstract member.
+            let mut abstract_methods = class.methods.iter().filter(|method| method.body.is_none());
+            let sam = abstract_methods.next()?;
+            if abstract_methods.next().is_some()
+                || class
+                    .methods
+                    .iter()
+                    .filter(|method| method.body.is_some())
+                    .any(|other| {
+                        let duplicate = sam.name == other.name
+                            && sam
+                                .params
+                                .iter()
+                                .map(|(ty, _)| ty)
+                                .eq(other.params.iter().map(|(ty, _)| ty));
+                        duplicate || !other.is_default
+                    })
+            {
                 return None;
-            };
+            }
             (!sam.is_static
                 && !sam.is_private
                 && !sam.is_native

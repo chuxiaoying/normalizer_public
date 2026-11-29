@@ -1,0 +1,5 @@
+entry: src/Quote.java#Quote.run
+reject:
+  fragments:
+    - '[SOURCE-LINK-FAILED]'
+    - 'local closure target must be a source-declared scalar SAM'
