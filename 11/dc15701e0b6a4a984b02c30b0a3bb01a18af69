@@ -1,0 +1,44 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_47ae65fe8e6220::t_52c9b1195e70af 223
+  s_47ae65fe8e6220::t_76be9b468171ab 203-209,219,224-231,235
+  s_47ae65fe8e6220::t_58dd3b558f7083 146,201-202,210-218,220-222,232-234,236-242,302-305
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_47ae65fe8e6220::t_0fd74fbc3ee9d1 717-718,723-727,729-730,736-744
+  s_47ae65fe8e6220::t_76be9b468171ab 719-722,731-735
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/equal-writes-around-notice-keep-both-occurrences/case.yaml
+  s_47ae65fe8e6220::t_b2d1babcc634f9 1-18
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/equal-writes-around-notice-keep-both-occurrences/src/Dispatch.ts
+  s_47ae65fe8e6220::t_06636b25340d8f 1-23
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/blank-choice-keeps-the-selected-external-receipt/case.yaml
+  s_47ae65fe8e6220::t_9d225bdfd34420 1-45
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/blank-choice-keeps-the-selected-external-receipt/src/QuoteRetry.java
+  s_47ae65fe8e6220::t_9435b9bcdcb105 1-24
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/chosen-quote-fails-before-settlement/case.yaml
+  s_47ae65fe8e6220::t_3500db7d38e1b6 1-54
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/chosen-quote-fails-before-settlement/src/QuoteRetry.java
+  s_47ae65fe8e6220::t_28ca46e96001cc 1-24
+tests/e2e/cases/topics/state-and-aliasing/state-multi-write-read-order/Beans.ENTRY.delta/stock-write-after-fallible-order/case.yaml
+  s_47ae65fe8e6220::t_2cc894c26e8b15 1-15
+tests/e2e/cases/topics/state-and-aliasing/state-multi-write-read-order/Beans.ENTRY.delta/stock-write-after-fallible-order/src/Beans.java
+  s_47ae65fe8e6220::t_6b33ab51d81d68 1-21
+tests/e2e/cases/topics/state-and-aliasing/state-multi-write-read-order/Beans.ENTRY.delta/stock-write-before-fallible-order/case.yaml
+  s_47ae65fe8e6220::t_e323ce8c6be3bf 1-15
+tests/e2e/cases/topics/state-and-aliasing/state-multi-write-read-order/Beans.ENTRY.delta/stock-write-before-fallible-order/src/Beans.java
+  s_47ae65fe8e6220::t_e25cf1756fb575 1-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "11dc15701e0b6a4a984b02c30b0a3bb01a18af69",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
