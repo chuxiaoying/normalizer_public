@@ -1,0 +1,17 @@
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry: {function: src/PairFactory.java#PairFactory.make, returns: Pair}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: |-
+    {
+      left: CASE WHEN priority THEN 7 ELSE 2 END,
+      right: 3
+    }
