@@ -1,0 +1,17 @@
+entry: src/PriorityReview.java#PriorityReview.shouldEscalate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PriorityReview.java#PriorityReview.shouldEscalate, returns: bool}
+  P:
+    parameters:
+      queuedReviewIds: {position: 0, type: 'number[]'}
+  E:
+    invoice: {kind: table, source: invoice, columns: {id: number, rank: number, amount: number}}
+  R: |-
+    0 < LENGTH(queuedReviewIds) AND COALESCE(
+      FIRST(invoice.amount > 10
+        FROM invoice
+        ORDER BY invoice.rank, invoice.id
+      ),
+      false
+    )

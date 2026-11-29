@@ -1,7 +1,7 @@
 //! Resolve public source entry identity before the execution key is selected.
 type Result<T> = std::result::Result<T, String>;
 use simulator_parser::{
-    JavaClass, JavaExpr, JavaField, JavaLit, JavaProgram, JavaStatement, JavaType,
+    JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement, JavaType,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
@@ -13,6 +13,12 @@ pub(crate) struct SourceEntry {
     pub(crate) project_root: PathBuf,
     pub(crate) target: String,
     pub(crate) receiver: Option<SourceReceiver>,
+}
+
+/// The declaration selected for an invocation on an assembled receiver.
+pub(crate) struct ResolvedInstanceEntry<'a> {
+    pub(crate) owner: &'a JavaClass,
+    pub(crate) method: &'a JavaMethod,
 }
 
 #[derive(Debug)]
@@ -96,23 +102,17 @@ impl SourceReceiver {
         let dependency = program
             .find_class(target)
             .ok_or("missing statically assembled dependency")?;
-        let (key, setter) = crate::admission::named_method_for_arity(holder, method, 1)
+        let (key, name) = crate::admission::named_method_for_arity(holder, method, 1)
             .filter(|(_, setter)| {
                 !setter.is_static()
                     && crate::admission::instance_member_visible(root, holder, setter)
                     && setter.throws().is_empty()
                     && setter.annotations().is_empty()
-                    && crate::admission::plain_source_data_method(holder, setter)
+            })
+            .and_then(|(key, setter)| {
+                super::direct_source_setter_field(holder, setter).map(|field| (key, field))
             })
             .ok_or("static assembly setter must resolve to one visible direct field assignment")?;
-        let Some([JavaStatement::Assign { target: field, .. }]) = setter.body() else {
-            return Err("static assembly setter is not a direct field assignment".into());
-        };
-        let name = match field {
-            JavaExpr::Ident(name) => name,
-            JavaExpr::FieldAccess { field, .. } => field,
-            _ => return Err("static assembly setter does not set a source field".into()),
-        };
         let assigned = holder
             .fields()
             .iter()
@@ -129,7 +129,7 @@ impl SourceReceiver {
             return Err("static assembly setter needs an exact stateless source dependency".into());
         }
         self.links.entry(receiver.clone()).or_default().insert(
-            name.clone(),
+            name.to_owned(),
             AssemblyLink {
                 receiver_class: holder.full_name(),
                 object: AssemblyObject::StaticField(operand.clone()),
@@ -508,7 +508,11 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
 }
 
 impl SourceEntry {
-    pub(crate) fn resolve(program: &JavaProgram, root: &Path, locator: &str) -> Result<Self> {
+    pub(crate) fn resolve<'a>(
+        program: &'a JavaProgram,
+        root: &Path,
+        locator: &str,
+    ) -> Result<(Self, Option<ResolvedInstanceEntry<'a>>)> {
         let diagnostic_location = locator
             .split_once('#')
             .map_or(locator, |(_, invocation)| invocation);
@@ -680,13 +684,20 @@ impl SourceEntry {
         } else {
             String::new()
         };
-        Ok(Self {
-            locator: locator.into(),
-            canonical_function: format!("{file}#{canonical_root}.{method_name}{signature}"),
-            project_root: root.to_path_buf(),
-            target: crate::admission::method_key(target_class, index, method),
-            receiver,
-        })
+        let instance = receiver.as_ref().map(|_| ResolvedInstanceEntry {
+            owner: target_class,
+            method,
+        });
+        Ok((
+            Self {
+                locator: locator.into(),
+                canonical_function: format!("{file}#{canonical_root}.{method_name}{signature}"),
+                project_root: root.to_path_buf(),
+                target: crate::admission::method_key(target_class, index, method),
+                receiver,
+            },
+            instance,
+        ))
     }
 }
 

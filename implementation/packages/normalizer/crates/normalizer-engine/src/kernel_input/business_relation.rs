@@ -1205,7 +1205,7 @@ impl<'a> Engine<'a> {
                 let literal_text = matches!(projection.as_lit(), Some(math::Lit::Str(_)));
                 let text_projection = ty == Ty::Text && (literal_text || text_row.is_some());
                 need(
-                    (matches!(ty, Ty::Integer | Ty::Bool) || text_projection)
+                    (matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) || text_projection)
                         && fallback.ty() == ty,
                     "ordered scalar first requires matching scalar projection and fallback",
                 )?;

@@ -47,13 +47,7 @@ fn strip_known_envelope(line: &str) -> (&str, &str) {
     if let Some(rest) = line.strip_prefix("SCENARIO_MODULE_INPUT:") {
         return ("NORM-SCENARIO-INPUT", rest.trim_start());
     }
-    let mut pair = leading(line).unwrap_or(("", line));
-    if pair.0 == "PIPELINE-RESOLVE" {
-        if let Some(inner) = leading(pair.1).filter(|inner| definition(inner.0).is_some()) {
-            pair = inner;
-        }
-    }
-    pair
+    leading(line).unwrap_or(("", line))
 }
 
 #[derive(Serialize)]
@@ -290,8 +284,8 @@ mod tests {
     }
 
     #[test]
-    fn wrapped_source_error_keeps_one_public_diagnostic() {
-        let d = diagnose("[PIPELINE-RESOLVE] [SOURCE-LINK-FAILED] kind=PREPROCESS_REQUIRED location=project\nproblem=[NORM-IMPORT] missing import");
+    fn specific_link_failure_preserves_the_import_detail() {
+        let d = diagnose("[SOURCE-LINK-FAILED] kind=PREPROCESS_REQUIRED location=project\nproblem=[NORM-IMPORT] missing import");
         assert_eq!(d.code, "SOURCE-LINK-FAILED");
         assert!(d.details[1].contains("[NORM-IMPORT]"));
     }

@@ -1,0 +1,26 @@
+entry: src/BillReport.java#BillReport.countAccounts
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  P:
+    parameters:
+      fallbackThreshold: {position: 0, type: number}
+  E:
+    pending_bill: {kind: table, source: pending_bill, columns: {account_id: number, amount: number}}
+    posted_bill: {kind: table, source: posted_bill, columns: {account_id: number}}
+    routing_rule:
+      kind: table
+      source: routing_rule
+      columns: {base_limit: number, id: number, priority: number, reserve: number}
+  R: |-
+    SELECT COUNT(*) FROM (
+      SELECT account_id FROM pending_bill WHERE amount >= COALESCE(
+      FIRST(routing_rule.base_limit + routing_rule.reserve
+        FROM routing_rule
+        ORDER BY routing_rule.priority, routing_rule.id
+      ),
+      fallbackThreshold
+    )
+      UNION
+      SELECT account_id FROM posted_bill
+    ) AS accounts

@@ -1,0 +1,10 @@
+entry: src/Quote.java#Quote.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Quote.run, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      offset: {position: 1, type: number}
+      lower: {position: 2, type: number}
+  R: offset + COALESCE(SUM(SELECT 1 FROM indices(LENGTH(values)) AS i WHERE lower < values[i]), 0)

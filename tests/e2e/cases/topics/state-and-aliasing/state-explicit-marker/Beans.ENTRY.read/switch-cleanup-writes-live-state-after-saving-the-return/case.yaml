@@ -1,0 +1,10 @@
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {mode: {position: 0, type: number}}}
+  E:
+    value: {kind: state, source: src/Counter.java#Beans.ENTRY.value, type: number}
+  S:
+    - write: {target: value, value: 'value + 2', when: 'mode == 1'}
+  R: 'value'

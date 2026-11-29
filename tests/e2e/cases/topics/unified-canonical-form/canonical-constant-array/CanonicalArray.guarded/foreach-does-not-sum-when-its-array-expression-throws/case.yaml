@@ -1,0 +1,12 @@
+entry: src/CanonicalArray.java#CanonicalArray.guarded
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}
+  P:
+    parameters:
+      unavailable: {position: 0, type: bool}
+      initial: {position: 1, type: number}
+  R: initial + 2
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: unavailable

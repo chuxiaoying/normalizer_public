@@ -1,0 +1,30 @@
+entry: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.total, returns: number}
+  types:
+    CreditQuote:
+      fields: {allowance: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    invoice:
+      kind: table
+      source: invoice
+      columns: {account_id: number, amount: number}
+  S:
+    - call:
+        external: src/InvoiceCredit.java#InvoiceCredit.INSTANCE.port.quote
+        args: [accountId]
+        returns: CreditQuote
+        result: $e_0
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT invoice.amount - $e_0.allowance
+        FROM invoice
+        WHERE invoice.account_id == accountId
+      ),
+      0
+    )

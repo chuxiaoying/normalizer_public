@@ -28,7 +28,7 @@ pub(super) fn comparison_literal_rhs<'a, T>(
     Some((op.into(), subject, value))
 }
 
-fn align_comparison_literal<'a, T>(
+pub(super) fn align_comparison_literal<'a, T>(
     op: Comparison,
     left: &'a Expr,
     right: &'a Expr,

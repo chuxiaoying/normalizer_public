@@ -198,10 +198,12 @@ impl Position<'_, '_> {
             projected_field.is_some() || !self.engine.source_array_may_have_writes(name, &nonempty),
             "index projection requires an unchanged acquired sequence",
         )?;
+        let active = self.engine.normalize_execution_value(self.path.clone());
+        let active_nonempty = self.engine.normalize_execution_value(nonempty.clone());
         need(
-            (direct_or_reversed_from_zero && upper_bounded_by(self.upper, &length, self.path))
-                || b::path_implies(&nonempty, &math::normalize(b::ge(low, b::lit_int(0))))
-                    && upper_bounded_by(&high_exclusive, &length, &nonempty),
+            (direct_or_reversed_from_zero && upper_bounded_by(self.upper, &length, &active))
+                || b::path_implies(&active_nonempty, &math::normalize(b::ge(low, b::lit_int(0))))
+                    && upper_bounded_by(&high_exclusive, &length, &active_nonempty),
             "index projection cannot prove its subscript stays within the sequence",
         )?;
         let index = integer(expression(index, env, None, &nonempty)?)?;
@@ -256,7 +258,7 @@ fn slope(expr: &Scalar, alias: &str) -> Option<i64> {
 }
 
 fn upper_bounded_by(value: &Expr, limit: &Expr, active: &Expr) -> bool {
-    use math::domains::relation::positional::{integer_domain, minimum_bounds, range_bounds};
+    use math::domains::relation::positional::{integer_domain, minimum_bounds};
     if value == limit
         || b::path_implies(
             active,
@@ -275,12 +277,10 @@ fn upper_bounded_by(value: &Expr, limit: &Expr, active: &Expr) -> bool {
         Some(fallback),
     )) = value.as_relation_aggregate()
     {
-        if let Some((range, alias)) = integer_domain(relation) {
-            if selected.as_row_value() == Some(alias) {
-                if let Some((_, end)) = range_bounds(range) {
-                    return upper_bounded_by(end, limit, active)
-                        && upper_bounded_by(fallback, limit, active);
-                }
+        if let Some(domain) = integer_domain(relation) {
+            if selected.as_row_value() == Some(domain.alias) {
+                return upper_bounded_by(domain.upper, limit, active)
+                    && upper_bounded_by(fallback, limit, active);
             }
         }
     }

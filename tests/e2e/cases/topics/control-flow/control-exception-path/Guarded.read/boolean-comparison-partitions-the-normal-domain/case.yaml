@@ -1,0 +1,19 @@
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guarded.java#Guarded.read
+    returns: number
+  P:
+    parameters:
+      allow: {position: 0, type: bool}
+      left: {position: 1, type: bool}
+      right: {position: 2, type: bool}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: NOT (allow)
+  R: |-
+    CASE
+      WHEN left == right THEN 0
+      ELSE 1
+    END

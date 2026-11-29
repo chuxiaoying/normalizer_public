@@ -1,0 +1,45 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    panel:
+      kind: state
+      source: src/Amounts.ts#panel
+      fields: {total: number}
+  R: void
+  S:
+    - call:
+        external: src/Amounts.ts#reader.read
+        args: []
+        returns: number
+        result: $e_0
+    - write: {target: panel.total, value: $e_0, when: 'completion.is_return($e_0)'}
+    - call:
+        external: src/Amounts.ts#backup.read
+        args: [panel.total]
+        returns: number
+        result: $e_1
+        when: completion.is_throw($e_0, PrimaryFailure)
+    - write:
+        target: panel.total
+        value: $e_1
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            ELSE completion.is_return($e_1)
+          END
+  throws:
+    - type: RecoveryFailure
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN false
+          ELSE completion.is_throw($e_1, RecoveryFailure)
+        END
+    - type: TimeoutRecovery
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN false
+          ELSE completion.is_throw($e_1, TimeoutRecovery)
+        END

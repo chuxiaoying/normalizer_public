@@ -36,7 +36,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         .iter()
         .filter_map(|class| {
             if !class.is_interface
-                || class.supertype.is_some()
                 || !class.interfaces.is_empty()
                 || !class.type_parameters.is_empty()
                 || !class.fields.is_empty()
@@ -67,9 +66,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             }
             (!sam.is_static
                 && !sam.is_private
-                && !sam.is_native
-                && !sam.is_constructor
-                && sam.body.is_none()
                 && sam.type_parameters.is_empty()
                 && sam.throws.is_empty()
                 && scalar(&sam.return_type)

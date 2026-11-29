@@ -92,7 +92,6 @@ impl JavaProgram {
                     .filter(|method| {
                         method.is_private
                             && method.is_static
-                            && !method.is_constructor
                             && class
                                 .methods
                                 .iter()
@@ -137,7 +136,6 @@ impl JavaProgram {
                         method.is_static
                             && method.is_public
                             && method.body.is_some()
-                            && !method.is_constructor
                             && method.type_parameters.is_empty()
                             && matches!(method.return_type, JavaType::Primitive(_) | JavaType::Void)
                             && method
@@ -181,9 +179,9 @@ impl JavaProgram {
             let owner = class.full_name();
             let mut imports = BTreeMap::<String, String>::new();
             for import in &class.imports {
-                let Some((_, short)) = import.rsplit_once('.') else {
-                    continue;
-                };
+                let (_, short) = import
+                    .rsplit_once('.')
+                    .expect("parsed single-type import is qualified");
                 if qualify_names
                     && (imports.get(short).is_some_and(|prior| prior != import)
                         || units.iter().any(|(defined, file)| {
@@ -368,13 +366,14 @@ impl Names<'_> {
     fn declared_name(&self, raw: &str) -> Option<String> {
         // An enclosing type may contribute a nested type name. Stop
         // at the package; a parent package is not a lexical scope.
-        let mut owner = self.owner;
-        while owner != self.package && !owner.is_empty() {
+        let enclosing = std::iter::successors(Some(self.owner), |owner| {
+            owner.rsplit_once('.').map(|(outer, _)| outer)
+        });
+        for owner in enclosing.take_while(|owner| *owner != self.package) {
             let nested = format!("{owner}.{raw}");
             if self.packages.contains_key(&nested) {
                 return Some(nested);
             }
-            owner = owner.rsplit_once('.').map_or("", |(outer, _)| outer);
         }
         let (short, tail) = raw
             .split_once('.')

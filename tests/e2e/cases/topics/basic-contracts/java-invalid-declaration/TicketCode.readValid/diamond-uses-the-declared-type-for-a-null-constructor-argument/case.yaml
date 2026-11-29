@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text?}
+  P: {parameters: {}}
+  R: 'null'

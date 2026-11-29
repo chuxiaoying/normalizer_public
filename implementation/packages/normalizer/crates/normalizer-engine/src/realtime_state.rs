@@ -5,7 +5,10 @@
 //! It is used by both source execution and normalized action execution so the
 //! earliest branch join has one implementation and one simplification boundary.
 
-use super::port_completion::PortSpec;
+use super::{
+    actions::{CheckedPort, PortDeclaration},
+    port_completion::PortSpec,
+};
 use math::{builder as b, Expr};
 use std::sync::Arc;
 
@@ -798,6 +801,7 @@ pub(crate) enum EffectOperation {
         id: String,
         receipt: EffectReceipt,
         completion: Arc<PortSpec>,
+        declaration: Arc<PortDeclaration>,
         source_identity: Option<String>,
     },
     Sql {
@@ -870,7 +874,7 @@ impl EffectSequence {
         callsite: impl Into<String>,
         args: Vec<Expr>,
         receipt: EffectReceipt,
-        completion: Arc<PortSpec>,
+        contract: &CheckedPort,
     ) {
         self.record_port_occurrence(
             guard,
@@ -878,7 +882,7 @@ impl EffectSequence {
             callsite.into(),
             args,
             receipt,
-            completion,
+            contract,
             None,
         );
     }
@@ -889,7 +893,7 @@ impl EffectSequence {
         id: &str,
         args: Vec<Expr>,
         receipt: EffectReceipt,
-        completion: Arc<PortSpec>,
+        contract: &CheckedPort,
         source_identity: Option<String>,
     ) {
         self.record_port_occurrence(
@@ -898,7 +902,7 @@ impl EffectSequence {
             id.into(),
             args,
             receipt,
-            completion,
+            contract,
             source_identity,
         );
     }
@@ -910,7 +914,7 @@ impl EffectSequence {
         callsite: String,
         args: Vec<Expr>,
         receipt: EffectReceipt,
-        completion: Arc<PortSpec>,
+        contract: &CheckedPort,
         source_identity: Option<String>,
     ) {
         self.push_live(EffectEvent {
@@ -919,7 +923,8 @@ impl EffectSequence {
             operation: EffectOperation::Port {
                 id,
                 receipt,
-                completion,
+                completion: contract.completion.clone(),
+                declaration: contract.declaration.clone(),
                 source_identity,
             },
             callsite,

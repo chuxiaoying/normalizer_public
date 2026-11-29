@@ -680,10 +680,10 @@ impl EntryContext {
                             }
                         }
                     }
-                    if let Some((_, alias)) =
+                    if let Some(domain) =
                         math::domains::relation::positional::integer_domain(relation)
                     {
-                        index_bindings.insert(alias.to_owned());
+                        index_bindings.insert(domain.alias.to_owned());
                     }
                     scalar_element |=
                         super::business_relation::is_scalar_array_relation(relation, &arrays);

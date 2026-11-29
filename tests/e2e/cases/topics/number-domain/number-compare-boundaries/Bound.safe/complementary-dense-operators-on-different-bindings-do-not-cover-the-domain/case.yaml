@@ -1,0 +1,9 @@
+entry: src/Bound.java#Bound.safe
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.safe, returns: bool}
+  P:
+    parameters:
+      left: {position: 0, type: number}
+      right: {position: 1, type: number}
+  R: 'right > 0.5 OR left <= 0.5'

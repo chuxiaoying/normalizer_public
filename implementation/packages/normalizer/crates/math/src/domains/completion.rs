@@ -34,16 +34,30 @@ pub fn class_observation<'a>(
     Some((operation, receipt, class))
 }
 
-/// A positive throw test on a typed completion, not on the port, its
-/// payload or a general Boolean value.
-pub fn throw_tag(test: &Expr) -> Option<(&Expr, &str)> {
+fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
     let (key, args) = test.as_call()?;
     let (operation, receipt, class) = class_observation(&crate::func_name(key), args)?;
+    let crate::SymVarOrigin::External {
+        binding_id,
+        path,
+        primitive_type,
+    } = receipt.as_sym_var()?
+    else {
+        return None;
+    };
     if operation != "completion.is_throw"
-        || !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External { path, primitive_type, .. }) if path.is_empty() && primitive_type == "normalized.completion")
+        || !path.is_empty()
+        || primitive_type != "normalized.completion"
     {
         return None;
     }
+    Some((receipt, *binding_id, class))
+}
+
+/// A positive throw test on a typed completion, not on the port, its
+/// payload or a general Boolean value.
+pub fn throw_tag(test: &Expr) -> Option<(&Expr, &str)> {
+    let (receipt, _, class) = typed_throw_tag(test)?;
     Some((receipt, class))
 }
 
@@ -100,22 +114,28 @@ pub fn is_throw(value: Expr, class: &str) -> Expr {
     );
     crate::normalize(b::call(key, vec![value, b::lit_str(class)]))
 }
+pub(crate) struct FailurePartition<'a> {
+    pub(crate) receipt: &'a Expr,
+    pub(crate) binding_id: u64,
+    pub(crate) classes: Vec<&'a str>,
+}
+
 /// All positive thrown-class terms in a guard must belong to one receipt.
-pub(crate) fn failure_partition(test: &Expr) -> Option<(&Expr, Vec<&str>)> {
+pub(crate) fn failure_partition(test: &Expr) -> Option<FailurePartition<'_>> {
     fn visit<'a>(
         test: &'a Expr,
-        receipt: &mut Option<&'a Expr>,
+        receipt: &mut Option<(&'a Expr, u64)>,
         classes: &mut Vec<&'a str>,
     ) -> Option<()> {
         if let Some((crate::BinOpKind::Or, left, right)) = test.as_binop() {
             visit(left, receipt, classes)?;
             return visit(right, receipt, classes);
         }
-        let (value, class) = throw_tag(test)?;
-        if receipt.is_some_and(|earlier| earlier != value) {
+        let (value, binding_id, class) = typed_throw_tag(test)?;
+        if receipt.is_some_and(|(earlier, _)| earlier != value) {
             return None;
         }
-        *receipt = Some(value);
+        *receipt = Some((value, binding_id));
         classes.push(class);
         Some(())
     }
@@ -124,10 +144,17 @@ pub(crate) fn failure_partition(test: &Expr) -> Option<(&Expr, Vec<&str>)> {
     visit(test, &mut receipt, &mut classes)?;
     classes.sort_unstable();
     classes.dedup();
-    Some((receipt?, classes))
+    let (receipt, binding_id) = receipt?;
+    Some(FailurePartition {
+        receipt,
+        binding_id,
+        classes,
+    })
 }
 
-pub(crate) fn closed_return(receipt: Expr, classes: &[&str]) -> Expr {
+/// Caller must establish issuance in the evaluation domain and provide the
+/// whole declared failure partition of this exact typed receipt.
+pub fn closed_return(receipt: Expr, classes: &[&str]) -> Expr {
     if let [class] = classes {
         return singleton_return(receipt, class);
     }

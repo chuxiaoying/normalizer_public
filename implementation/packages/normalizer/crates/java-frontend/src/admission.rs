@@ -256,31 +256,35 @@ pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -
     if source_record_accessor(class, method.name(), method.arity()).is_some() {
         return true;
     }
+    direct_source_setter_field(class, method).is_some()
+}
+
+/// Certify the field written by a preselected instance method's setter body.
+fn direct_source_setter_field<'a>(class: &JavaClass, method: &'a JavaMethod) -> Option<&'a str> {
     let [(input_type, input)] = method.params() else {
-        return false;
+        return None;
     };
-    let Some(
-        [S::Assign {
-            target,
-            value: E::Ident(value),
-            is_compound: false,
-        }],
-    ) = method.body()
+    let [S::Assign {
+        target,
+        value: E::Ident(value),
+        is_compound: false,
+    }] = method.body()?
     else {
-        return false;
+        return None;
     };
     let field = match target {
         E::Ident(field) if field != input => field,
         E::FieldAccess { target, field } if matches!(target.as_ref(), E::Ident(name) if name == "this") => {
             field
         }
-        _ => return false,
+        _ => return None,
     };
-    value == input
+    (value == input
         && matches!(method.return_type(), JavaType::Void)
         && class.fields().iter().any(|declared| {
             !declared.is_static() && declared.name() == field && declared.java_type() == input_type
-        })
+        }))
+    .then_some(field.as_str())
 }
 
 fn source_local_class<'a>(
@@ -1132,9 +1136,20 @@ impl FreshCallBindings {
     }
 }
 
+/// Checked types of diamond constructors in the same parsed program.
+#[derive(Default)]
+pub(crate) struct ProductConstructorBindings(BTreeMap<usize, JavaType>);
+
+impl ProductConstructorBindings {
+    pub(crate) fn selected(&self, expression: &E) -> Option<&JavaType> {
+        self.0.get(&FreshCallBindings::site(expression))
+    }
+}
+
 pub(crate) struct SourceEvidence {
     pub(crate) layouts: BTreeMap<String, BTreeMap<String, String>>,
     pub(crate) fresh_call_bindings: FreshCallBindings,
+    pub(crate) product_constructor_bindings: ProductConstructorBindings,
     pub(crate) exception_parents: BTreeMap<String, String>,
     pub(crate) exception_bindings: ExceptionBindings,
     pub(crate) ports: BTreeMap<String, source_ports::SourcePort>,
@@ -1288,6 +1303,7 @@ pub(crate) fn validate_with_receiver(
     entry: &str,
     receiver: Option<&entry_binding::SourceReceiver>,
     locator: Option<&str>,
+    instance: Option<entry_binding::ResolvedInstanceEntry<'_>>,
 ) -> Result<SourceEvidence, String> {
     validate_official_namespace(program)?;
     // Refuse duplicate declarations before constructing class-keyed layout,
@@ -1303,8 +1319,8 @@ pub(crate) fn validate_with_receiver(
     let exceptions = source_exceptions(program)?;
     let layouts = source_layouts(program, receiver)?;
     let ports = source_ports::declarations(program, &exceptions)?;
-    if receiver.is_some() {
-        external_polling::validate_entry(program, entry, locator.unwrap_or(entry), &ports)?;
+    if let Some(instance) = instance {
+        external_polling::validate_entry(instance, locator.unwrap_or(entry), &ports)?;
     }
     let is_port_interface = |name: &str| ports.values().any(|port| port.interface == name);
     let supported = |ty: &JavaType| {
@@ -1402,7 +1418,8 @@ pub(crate) fn validate_with_receiver(
                     && (match (prior.is_constructor(), m.is_constructor()) {
                         (true, true) => prior.arity() == m.arity(),
                         (false, false) => same_parameters(prior, m),
-                        _ => true,
+                        // A constructor and an ordinary method use different call syntax.
+                        _ => false,
                     })
             }) {
                 return Err(error("NORM-OVERLOAD", &format!("{name}.{}", m.name())));
@@ -1451,6 +1468,7 @@ pub(crate) fn validate_with_receiver(
     let mut graph = BTreeMap::new();
     let mut exception_bindings = ExceptionBindings::new();
     let mut fresh_call_bindings = FreshCallBindings::default();
+    let mut product_constructor_bindings = ProductConstructorBindings::default();
     for (id, &(owner, m)) in &methods {
         let mut calls = Vec::new();
         let Some(body) = m.body() else {
@@ -1467,7 +1485,7 @@ pub(crate) fn validate_with_receiver(
         statements(body, id, &mut calls, &mut catches)?;
         let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
         let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
-        let (method_call_bindings, local_receiver_owners) = static_types::validate(
+        let (method_call_bindings, local_receiver_owners, product_bindings) = static_types::validate(
             program,
             owner,
             m,
@@ -1478,12 +1496,26 @@ pub(crate) fn validate_with_receiver(
             receiver,
         )?;
         fresh_call_bindings.0.extend(method_call_bindings.0);
+        product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
             let (target_owner, target_member) = match call {
                 SourceCall::Resolved(key) => {
                     targets.push(key);
                     continue;
+                }
+                SourceCall::Method {
+                    owner: ref receiver_name,
+                    member,
+                    ..
+                } if receiver_name == "this"
+                    && closed_receiver
+                    && !m.is_static()
+                    && !owner.is_interface() =>
+                {
+                    // The selected entry and its same-owner helpers use the
+                    // actual assembled receiver, just like unqualified calls.
+                    (owner.full_name(), member)
                 }
                 SourceCall::Method {
                     owner,
@@ -1785,6 +1817,7 @@ pub(crate) fn validate_with_receiver(
     Ok(SourceEvidence {
         layouts,
         fresh_call_bindings,
+        product_constructor_bindings,
         exception_parents: exceptions,
         exception_bindings,
         ports,
@@ -1921,10 +1954,17 @@ fn statements(
                 | normalizer_ir::local::LocalIr::MemberChoice { .. },
             ) => {}
             S::For { .. } if fixed_for::RectangularCounter::from_for(stmt).is_some() => {}
-            S::For { .. } if fixed_for::BoundedControlFor::from_for(stmt).is_some() => {}
+            S::For { init, cond, update, body }
+                if fixed_for::BoundedControlFor::from_header(
+                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                ).is_some() => {}
             S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
-            S::For { cond, body, .. } if fixed_for::FixedFieldFor::from_for(stmt).is_some() => {
+            S::For { init, cond, update, body }
+                if fixed_for::FixedFieldFor::from_header(
+                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                ).is_some() =>
+            {
                 // The proof admits a literal store and a constant update.
                 // The typed source pass checks both field lvalues.
                 expr(cond.as_ref().unwrap(), at, calls)?;

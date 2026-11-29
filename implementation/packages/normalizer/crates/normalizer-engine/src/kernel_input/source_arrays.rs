@@ -4,14 +4,7 @@ use super::*;
 
 #[derive(Clone, PartialEq)]
 pub(super) enum LocalIntArray {
-    Initialized {
-        values: std::rc::Rc<[Expr]>,
-        identity: i64,
-    },
-    Zeroed {
-        length: i32,
-        identity: i64,
-    },
+    Concrete(ConcreteLocalArray),
     Selection {
         guard: Expr,
         yes: std::rc::Rc<Self>,
@@ -20,19 +13,27 @@ pub(super) enum LocalIntArray {
     Unreachable,
 }
 
+#[derive(Clone, PartialEq)]
+pub(super) enum ConcreteLocalArray {
+    Initialized {
+        values: std::rc::Rc<[Expr]>,
+        identity: i64,
+    },
+    Zeroed {
+        length: i32,
+        identity: i64,
+    },
+}
+
 impl LocalIntArray {
-    pub(super) fn select(guard: Expr, yes: Self, no: Self) -> Self {
+    pub(super) fn select_symbolic(guard: Expr, yes: Self, no: Self) -> Self {
         if yes == no {
             return yes;
         }
-        match guard.as_bool() {
-            Some(true) => yes,
-            Some(false) => no,
-            None => Self::Selection {
-                guard,
-                yes: yes.into(),
-                no: no.into(),
-            },
+        Self::Selection {
+            guard,
+            yes: yes.into(),
+            no: no.into(),
         }
     }
 
@@ -41,27 +42,36 @@ impl LocalIntArray {
             Self::Selection { guard, yes, no } => {
                 b::case_when(vec![(guard.clone(), yes.length_expr())], no.length_expr())
             }
-            array => b::lit_int(array.length()),
-        }
-    }
-
-    pub(super) fn length(&self) -> i64 {
-        match self {
-            Self::Initialized { values, .. } => values.len() as i64,
-            Self::Zeroed { length, .. } => i64::from(*length),
-            Self::Selection { .. } => {
-                unreachable!("select a concrete local identity before reading the length")
-            }
-            Self::Unreachable => 0,
+            Self::Concrete(array) => b::lit_int(array.length()),
+            Self::Unreachable => b::lit_int(0),
         }
     }
 
     pub(super) fn reference(&self) -> Option<Expr> {
+        self.concrete().map(ConcreteLocalArray::reference)
+    }
+
+    fn concrete(&self) -> Option<&ConcreteLocalArray> {
+        match self {
+            Self::Concrete(array) => Some(array),
+            Self::Selection { .. } | Self::Unreachable => None,
+        }
+    }
+}
+
+impl ConcreteLocalArray {
+    fn length(&self) -> i64 {
+        match self {
+            Self::Initialized { values, .. } => values.len() as i64,
+            Self::Zeroed { length, .. } => i64::from(*length),
+        }
+    }
+
+    fn reference(&self) -> Expr {
         match self {
             Self::Initialized { identity, .. } | Self::Zeroed { identity, .. } => {
-                Some(b::heap_ref(*identity))
+                b::heap_ref(*identity)
             }
-            Self::Selection { .. } | Self::Unreachable => None,
         }
     }
 
@@ -72,7 +82,6 @@ impl LocalIntArray {
         match self {
             Self::Initialized { values, .. } => Some(values[index as usize].clone()),
             Self::Zeroed { .. } => Some(b::lit_int(0)),
-            Self::Selection { .. } | Self::Unreachable => None,
         }
     }
 }
@@ -184,10 +193,10 @@ impl Engine<'_> {
                 value.scalar()
             })
             .collect::<Result<Vec<_>>>()?;
-        Ok(LocalIntArray::Initialized {
+        Ok(LocalIntArray::Concrete(ConcreteLocalArray::Initialized {
             values: entries.into(),
             identity: self.heap.new_object().id(),
-        })
+        }))
     }
 
     pub(super) fn allocate_integer_array(
@@ -201,10 +210,10 @@ impl Engine<'_> {
             self.throw_source_on_path(path, negative_length);
             return Ok(LocalIntArray::Unreachable);
         }
-        Ok(LocalIntArray::Zeroed {
+        Ok(LocalIntArray::Concrete(ConcreteLocalArray::Zeroed {
             length,
             identity: self.heap.new_object().id(),
-        })
+        }))
     }
 
     pub(super) fn snapshot_local_choice(
@@ -240,11 +249,12 @@ impl Engine<'_> {
                 }
             };
         }
-        let reference = array
-            .reference()
+        let array = array
+            .concrete()
             .ok_or_else(|| fail("local array identity is not acquired"))?;
+        let reference = array.reference();
         let positions = self.source_local_array_positions(array, &reference);
-        let remaining_zeroes = matches!(array, LocalIntArray::Zeroed { .. })
+        let remaining_zeroes = matches!(array, ConcreteLocalArray::Zeroed { .. })
             && (positions.len() as i64) < array.length();
         let mut values = Vec::new();
         if remaining_zeroes {
@@ -437,13 +447,14 @@ impl Engine<'_> {
                 out_of_bounds,
             );
         }
-        let live = self.local_array_in_bounds(array.length(), &index, path, out_of_bounds);
+        let array = array.concrete();
+        let length = array.map_or(0, ConcreteLocalArray::length);
+        let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
-        let reference = array
-            .reference()
-            .ok_or_else(|| fail("array identity is not acquired"))?;
+        let array = array.ok_or_else(|| fail("array identity is not acquired"))?;
+        let reference = array.reference();
         let value = value.scalar()?;
         if let Some(slot) = literal_integer(&index) {
             self.realtime_store
@@ -671,13 +682,14 @@ impl Engine<'_> {
                 },
             );
         }
-        let live = self.local_array_in_bounds(array.length(), &index, path, out_of_bounds);
+        let array = array.concrete();
+        let length = array.map_or(0, ConcreteLocalArray::length);
+        let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
-        let reference = array
-            .reference()
-            .ok_or_else(|| fail("local array identity is not acquired"))?;
+        let array = array.ok_or_else(|| fail("local array identity is not acquired"))?;
+        let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)?
         } else {
@@ -696,17 +708,14 @@ impl Engine<'_> {
                 ));
             }
             let fallback = match array {
-                LocalIntArray::Initialized { .. } => {
+                ConcreteLocalArray::Initialized { .. } => {
                     arms.pop()
                         .ok_or_else(|| {
                             fail("local array read has no live element on the bounds domain")
                         })?
                         .1
                 }
-                LocalIntArray::Zeroed { .. } => b::lit_int(0),
-                LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
-                    unreachable!("read needs the selected concrete identity")
-                }
+                ConcreteLocalArray::Zeroed { .. } => b::lit_int(0),
             };
             self.normalize_execution_value(b::case_when(arms, fallback))
         };
@@ -748,7 +757,7 @@ impl Engine<'_> {
 
     fn read_local_array_slot(
         &self,
-        array: &LocalIntArray,
+        array: &ConcreteLocalArray,
         reference: &Expr,
         slot: i64,
         domain: &Expr,
@@ -763,14 +772,14 @@ impl Engine<'_> {
 
     fn source_local_array_positions(
         &self,
-        array: &LocalIntArray,
+        array: &ConcreteLocalArray,
         reference: &Expr,
     ) -> BTreeSet<i64> {
         match array {
-            LocalIntArray::Initialized { .. } => (0..array.length()).collect(),
+            ConcreteLocalArray::Initialized { .. } => (0..array.length()).collect(),
             // Only written positions can depart from zero, even when the
             // allocated array would be too large to enumerate.
-            LocalIntArray::Zeroed { .. } => self
+            ConcreteLocalArray::Zeroed { .. } => self
                 .realtime_store
                 .entries()
                 .iter()
@@ -782,9 +791,6 @@ impl Engine<'_> {
                         .expect("invariant: local array store contains a non-index field")
                 })
                 .collect(),
-            LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
-                unreachable!("a concrete local identity is required")
-            }
         }
     }
 
@@ -800,7 +806,8 @@ impl Engine<'_> {
     ) -> Result<Value> {
         self.budget()?;
         let mut on = |array, path| -> Result<Option<Value>> {
-            let path = self.normal_path(path);
+            // Even without prior throws, the caller path can exclude this identity arm.
+            let path = self.normalize_execution_value(self.normal_path(path));
             if path.as_bool() == Some(false) {
                 return Ok(None);
             }
@@ -901,19 +908,20 @@ impl Engine<'_> {
                     },
                 );
             }
-            let reference = local
-                .reference()
+            let local = local
+                .concrete()
                 .ok_or_else(|| fail("local array identity is not acquired"))?;
+            let reference = local.reference();
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
             // contribution at the loop's entry on this path.
             let adjustment = math::Integer::from(offset) * local.length();
             let mut total = b::add(start, b::lit_integer(adjustment));
-            for slot in self.source_local_array_positions(&local, &reference) {
+            for slot in self.source_local_array_positions(local, &reference) {
                 self.budget()?;
                 total = b::add(
                     total,
-                    self.read_local_array_slot(&local, &reference, slot, &path)?,
+                    self.read_local_array_slot(local, &reference, slot, &path)?,
                 );
             }
             return Ok(Value::Term(

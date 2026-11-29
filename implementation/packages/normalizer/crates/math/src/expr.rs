@@ -152,7 +152,7 @@ impl Comparison {
         }
     }
 
-    fn test<T: Ord>(self) -> fn(&T, &T) -> bool {
+    pub(crate) fn test<T: Ord>(self) -> fn(&T, &T) -> bool {
         use Comparison::*;
         match self {
             Eq => T::eq,

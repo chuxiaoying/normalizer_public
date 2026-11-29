@@ -105,16 +105,74 @@ pub(crate) fn format_value(value: &Expr, ctx: &mut FormatCtx) -> String {
     with_value_plan(value, ctx, super::format_expr_with_ctx)
 }
 
+/// Expand first-match domains only for a proof. The emitted expression
+/// still has to protect each observation in its original available domain.
+fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Expr> {
+    *budget = budget.checked_sub(1)?;
+    if let Some((arms, otherwise)) = value.as_total_case_when() {
+        let mut remaining = b::lit_bool(true);
+        let mut selected = b::lit_bool(false);
+        for (test, branch) in arms {
+            let test = proof_boolean_domain(test, budget)?;
+            let branch = proof_boolean_domain(branch, budget)?;
+            selected = b::or(
+                selected,
+                b::and(b::and(remaining.clone(), test.clone()), branch),
+            );
+            remaining = b::and(remaining, b::not(test));
+        }
+        return Some(b::or(
+            selected,
+            b::and(remaining, proof_boolean_domain(otherwise, budget)?),
+        ));
+    }
+    if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
+        return Some(b::not(proof_boolean_domain(operand, budget)?));
+    }
+    if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = value.as_binop() {
+        return Some(b::binop_public(
+            op,
+            proof_boolean_domain(left, budget)?,
+            proof_boolean_domain(right, budget)?,
+        ));
+    }
+    Some(value.clone())
+}
+
 /// A short-circuit candidate must be safe to observe, not merely algebraically
 /// equivalent on total Boolean values.
 pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &FormatCtx) -> bool {
     use math::domains::completion;
     let proves = |requirement: &Expr| {
-        domain.is_some_and(|active| b::path_implies(active, requirement))
+        domain.is_some_and(|active| {
+            b::path_implies(active, requirement)
+                || (active.has_case_when()
+                    && !active.may_observe_sql_unknown()
+                    && proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
+                        proof != *active && b::path_implies(&math::normalize(proof), requirement)
+                    }))
+        })
     };
     let mut available = true;
     value.walk_pruned(&mut |node| {
         if !available {
+            return false;
+        }
+        if let Some((arms, otherwise)) = node.as_total_case_when() {
+            let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
+            for (test, selected) in arms {
+                if !receipts_available(test, Some(&remaining), ctx) {
+                    available = false;
+                    return false;
+                }
+                let (arm_domain, next) = super::observation_arm_domains(&remaining, test);
+                if !receipts_available(selected, Some(&arm_domain), ctx) {
+                    available = false;
+                    return false;
+                }
+                remaining = next;
+            }
+            available = receipts_available(otherwise, Some(&remaining), ctx);
             return false;
         }
         if let Some(SymVarOrigin::External { binding_id, .. }) = node.as_sym_var() {
@@ -172,8 +230,10 @@ fn is_safe(value: &Expr, domain: Option<&Expr>, ctx: &FormatCtx) -> bool {
         return true;
     }
     value.as_binop().is_some_and(|(op, left, right)| {
-        ShortCircuit::from_op(op)
-            .is_some_and(|op| lazy_operands(op, left, right, domain, ctx).is_some())
+        ShortCircuit::from_op(op).is_some_and(|short| {
+            lazy_operands(short, left, right, domain, ctx).is_some()
+                || plan_short_circuit(op, left, right, domain, ctx).is_some()
+        })
     })
 }
 
@@ -193,6 +253,57 @@ fn lazy_operands<'a>(
         }
     }
     None
+}
+
+/// Select a safe first-match order when the syntax tree separates a read
+/// from its prerequisite. Only host Boolean operators admit this rewrite.
+fn plan_short_circuit(
+    op: BinOpKind,
+    left: &Expr,
+    right: &Expr,
+    domain: Option<&Expr>,
+    ctx: &FormatCtx,
+) -> Option<Expr> {
+    fn collect<'a>(op: BinOpKind, value: &'a Expr, terms: &mut Vec<&'a Expr>) {
+        if let Some((inner, left, right)) = value.as_binop() {
+            if inner == op {
+                collect(op, left, terms);
+                collect(op, right, terms);
+                return;
+            }
+        }
+        terms.push(value);
+    }
+    let mut terms = Vec::new();
+    collect(op, left, &mut terms);
+    collect(op, right, &mut terms);
+    if terms.iter().any(|expr| expr.may_observe_sql_unknown()) {
+        return None;
+    }
+    let and = op == BinOpKind::And;
+    let stop = b::lit_bool(!and);
+    let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
+    let mut guards = Vec::new();
+    let order = ctx.bound_order();
+    terms.sort_by(|a, z| math::canonical_order_compare(a, z, &order));
+    while !terms.is_empty() {
+        let index = terms
+            .iter()
+            .position(|term| receipts_available(term, Some(&remaining), ctx))?;
+        let term = terms.remove(index);
+        let (yes, no) = super::observation_arm_domains(&remaining, term);
+        remaining = if and { yes } else { no };
+        guards.push(term.clone());
+    }
+    let fallback = guards.pop()?;
+    Some(guards.into_iter().rev().fold(fallback, |next, test| {
+        let (yes, no) = if and {
+            (next, stop.clone())
+        } else {
+            (stop.clone(), next)
+        };
+        b::case_when(vec![(test, yes)], no)
+    }))
 }
 
 /// Decompose a positive failure conjunction in acquisition order. Each
@@ -254,7 +365,14 @@ pub(crate) fn format_guarded_boolean(
     if receipts_available(left, domain, ctx) && receipts_available(right, domain, ctx) {
         return None;
     }
-    let (guard, value, selected) = lazy_operands(op, left, right, domain, ctx)?;
+    let Some((guard, value, selected)) = lazy_operands(op, left, right, domain, ctx) else {
+        let operation = match op {
+            ShortCircuit::And => BinOpKind::And,
+            ShortCircuit::Or => BinOpKind::Or,
+        };
+        let plan = plan_short_circuit(operation, left, right, domain, ctx)?;
+        return Some(super::format_expr_with_ctx(&plan, ctx));
+    };
     let (yes, no) = match op {
         ShortCircuit::And => (value.clone(), b::lit_bool(false)),
         ShortCircuit::Or => (b::lit_bool(true), value.clone()),

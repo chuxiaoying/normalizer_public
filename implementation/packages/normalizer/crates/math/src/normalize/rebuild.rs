@@ -89,19 +89,8 @@ pub(crate) fn rebuild_with_children_simplified(
             }
         }
 
-        ExprKind::CaseWhen { branches } => {
-            let new_branches: Vec<(Expr, Expr)> = branches
-                .iter()
-                .map(|(c, v)| (recurse(c), recurse(v)))
-                .collect();
-            if new_branches == *branches {
-                expr.clone()
-            } else {
-                Expr::new(ExprKind::CaseWhen {
-                    branches: new_branches,
-                })
-            }
-        }
+        // CASE arms are simplified by the caller in their effective domains.
+        ExprKind::CaseWhen { .. } => expr.clone(),
 
         ExprKind::ArrayLit(items) => {
             let rebuilt: Vec<_> = items.iter().map(recurse).collect();

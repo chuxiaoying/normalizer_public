@@ -1,0 +1,19 @@
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#StatePick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      limit: {position: 0, type: number}
+      disabled: {position: 1, type: bool}
+  E:
+    balance:
+      kind: state
+      source: src/StatePick.java#StatePick.INSTANCE.balance
+      type: number
+  R: |-
+    CASE
+      WHEN disabled THEN 7
+      WHEN balance > limit THEN limit
+      ELSE balance
+    END

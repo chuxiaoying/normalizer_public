@@ -1,0 +1,8 @@
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: bool}
+  P:
+    parameters:
+      samples: {position: 0, type: 'number[]'}
+  R: 3 > LENGTH(samples)

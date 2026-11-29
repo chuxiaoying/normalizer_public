@@ -1,0 +1,20 @@
+entry: src/Shipments.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Shipments.ts#onLoad, returns: void}
+  types:
+    Shipment:
+      fields: {dock: text, pending: bool}
+  P:
+    parameters:
+      submitted: {position: 0, type: 'Shipment[]'}
+  E:
+    manifest:
+      kind: state
+      source: src/Shipments.ts#manifest
+      fields: {pendingDockCount: number}
+  S:
+    - write:
+        target: manifest.pendingDockCount
+        value: COUNT(DISTINCT row.dock FROM submitted AS row WHERE row.pending)
+  R: void

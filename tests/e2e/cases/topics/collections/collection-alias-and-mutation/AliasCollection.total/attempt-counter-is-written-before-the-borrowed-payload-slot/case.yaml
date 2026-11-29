@@ -1,0 +1,20 @@
+entry: src/AliasCollection.java#AliasCollection.INSTANCE.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.INSTANCE.total, returns: number}
+  types:
+    Review:
+      fields: {id: number}
+  P:
+    parameters:
+      reviews: {position: 0, type: "Review[]"}
+      next: {position: 1, type: number}
+      values: {position: 2, type: 'number[]'}
+  E:
+    attempts: {kind: state, source: src/AliasCollection.java#AliasCollection.INSTANCE.attempts, type: number}
+  S:
+    - write: {target: attempts, value: attempts + LENGTH(reviews)}
+    - write: {target: 'values[1]', value: next, when: '1 < LENGTH(values)'}
+  R: FIRST(value FROM values)
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '2 > LENGTH(values)'}

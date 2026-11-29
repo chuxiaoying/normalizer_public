@@ -1,0 +1,9 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+  R: 'a == b'

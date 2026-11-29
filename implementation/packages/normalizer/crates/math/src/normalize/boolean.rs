@@ -278,8 +278,19 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
             let left_expr = rebuild_or(&left_rest);
             let right_expr = rebuild_or(&right_rest);
             let replacement = builder::or(common_expr, builder::and(left_expr, right_expr));
-
-            return Some(replacement);
+            let rewritten: Vec<_> = conjuncts
+                .iter()
+                .enumerate()
+                .filter(|(index, _)| *index != j)
+                .map(|(index, conjunct)| {
+                    if index == i {
+                        replacement.clone()
+                    } else {
+                        conjunct.clone()
+                    }
+                })
+                .collect();
+            return Some(rebuild_and(&rewritten));
         }
     }
 

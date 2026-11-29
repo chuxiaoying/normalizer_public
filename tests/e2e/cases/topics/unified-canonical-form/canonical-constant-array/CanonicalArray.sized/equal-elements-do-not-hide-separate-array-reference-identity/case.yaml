@@ -1,0 +1,9 @@
+entry: src/CanonicalArray.java#CanonicalArray.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
+  P:
+    parameters:
+      independent: {position: 0, type: bool}
+      value: {position: 1, type: number}
+  R: 'CASE WHEN independent THEN value ELSE 5 END'

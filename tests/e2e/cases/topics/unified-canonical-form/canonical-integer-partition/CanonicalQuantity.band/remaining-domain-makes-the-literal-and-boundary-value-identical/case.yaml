@@ -1,0 +1,12 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN x > 6 THEN 17
+      ELSE 6
+    END

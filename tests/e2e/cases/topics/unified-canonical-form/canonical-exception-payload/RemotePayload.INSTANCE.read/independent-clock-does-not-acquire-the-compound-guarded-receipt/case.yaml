@@ -1,0 +1,35 @@
+entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RemotePayload.java#RemotePayload.INSTANCE.read, returns: void}
+  P:
+    parameters:
+      input: {position: 0, type: number}
+      active: {position: 1, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 0
+  R: void
+  S:
+    - call:
+        external: src/RemotePayload.java#RemotePayload.INSTANCE.rates.read
+        args: [input]
+        result: $e_0
+        returns: number
+        when: active AND input > 0
+  throws:
+    - type: AlphaFault
+      when: |-
+        CASE
+          WHEN active AND input > 0 THEN completion.is_throw($e_0, AlphaFault)
+          ELSE false
+        END
+    - type: ZuluFault
+      when: |-
+        CASE
+          WHEN active AND input > 0 THEN completion.is_throw($e_0, ZuluFault)
+          ELSE false
+        END

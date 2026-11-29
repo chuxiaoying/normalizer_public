@@ -1,0 +1,23 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  E:
+    invoice: {kind: table, source: invoice, columns: {id: number}}
+  R: |-
+    CASE
+      WHEN 2 > LENGTH(rows) THEN 0
+      ELSE COALESCE(
+        SUM(
+          SELECT (SELECT r.ticket.id FROM rows AS r)[1]
+          FROM invoice
+        ),
+        0
+      )
+    END

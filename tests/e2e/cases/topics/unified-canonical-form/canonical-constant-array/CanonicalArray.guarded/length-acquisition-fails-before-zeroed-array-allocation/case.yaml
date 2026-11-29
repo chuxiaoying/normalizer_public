@@ -1,0 +1,8 @@
+entry: src/CanonicalArray.java#CanonicalArray.guarded
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}
+  P:
+    parameters:
+      useUnavailableLength: {position: 0, type: bool}
+  R: CASE WHEN useUnavailableLength THEN -1 ELSE 2 END

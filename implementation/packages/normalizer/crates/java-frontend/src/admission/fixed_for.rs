@@ -64,11 +64,16 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
     })
 }
 
-fn counter_type(ty: &JavaType, initial: &E) -> Option<&'static str> {
+enum CounterWidth {
+    Int,
+    Long,
+}
+
+fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
     if let JavaType::Primitive(name) = ty {
         return match name.as_str() {
-            "int" => Some("int"),
-            "long" => Some("long"),
+            "int" => Some(CounterWidth::Int),
+            "long" => Some(CounterWidth::Long),
             _ => None,
         };
     }
@@ -77,11 +82,11 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<&'static str> {
     }
     // The typed pass independently checks the initializer and declares
     // the lexical variable. Only integer-literal widths prove this header.
-    fn native_literal_width(value: &E) -> Option<&'static str> {
+    fn native_literal_width(value: &E) -> Option<CounterWidth> {
         use simulator_parser::JavaLit;
         match value {
-            E::Lit(JavaLit::Int(_)) => Some("int"),
-            E::Lit(JavaLit::Long(_)) => Some("long"),
+            E::Lit(JavaLit::Int(_)) => Some(CounterWidth::Int),
+            E::Lit(JavaLit::Long(_)) => Some(CounterWidth::Long),
             E::UnaryOp {
                 op: U::Neg,
                 operand,
@@ -308,6 +313,7 @@ pub(crate) fn fixed_while_count(initial: &S, loop_stmt: &S) -> Option<usize> {
 /// A bounded scalar induction candidate. Validation checks the shape of both
 /// source arms; only the IR engine determines whether and when a break runs.
 pub(crate) struct BoundedControlFor<'a> {
+    pub initial_declaration: &'a S,
     pub counter: &'a str,
     pub candidate_limit: usize,
     pub step: i128,
@@ -387,28 +393,24 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
 }
 
 impl<'a> BoundedControlFor<'a> {
-    pub fn from_for(statement: &'a S) -> Option<Self> {
-        let S::For {
-            init,
-            cond,
-            update,
-            body,
-        } = statement
-        else {
-            return None;
-        };
-        let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
+    pub fn from_header(
+        init: Option<&'a S>,
+        cond: Option<&'a E>,
+        update: Option<&'a E>,
+        body: &'a [S],
+    ) -> Option<Self> {
+        let initial_declaration = init?;
+        let (counter, ty, initial) = declares_counter(initial_declaration)?;
         let host = counter_type(ty, initial)?;
         let fits = |value| match host {
-            "int" => i32::try_from(value).is_ok(),
-            "long" => i64::try_from(value).is_ok(),
-            _ => false,
+            CounterWidth::Int => i32::try_from(value).is_ok(),
+            CounterWidth::Long => i64::try_from(value).is_ok(),
         };
         let start = literal(initial)?;
         if !fits(start) {
             return None;
         }
-        let (end, step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())?;
+        let (end, step, inclusive) = induction(counter, cond, update)?;
         let (bound, literal_end) = match end {
             E::Ident(name) if name != counter => (Some(name.as_str()), None),
             value => (None, Some(literal(value)?)),
@@ -441,14 +443,15 @@ impl<'a> BoundedControlFor<'a> {
             .and_then(|end| usize::try_from(literal_iterations(start, end, step, inclusive)).ok())
             .unwrap_or(PREFIX_LIMIT);
         let host_end = match (host, step.is_positive()) {
-            ("int", true) => i128::from(i32::MAX),
-            ("int", false) => i128::from(i32::MIN),
-            (_, true) => i128::from(i64::MAX),
-            (_, false) => i128::from(i64::MIN),
+            (CounterWidth::Int, true) => i128::from(i32::MAX),
+            (CounterWidth::Int, false) => i128::from(i32::MIN),
+            (CounterWidth::Long, true) => i128::from(i64::MAX),
+            (CounterWidth::Long, false) => i128::from(i64::MIN),
         };
         let host_limit = usize::try_from(literal_iterations(start, host_end, step, true))
             .unwrap_or(PREFIX_LIMIT);
         Some(Self {
+            initial_declaration,
             counter,
             candidate_limit: literal_count.min(host_limit).min(PREFIX_LIMIT),
             step,
@@ -469,7 +472,12 @@ pub(crate) struct FixedFieldFor<'a> {
 }
 
 impl<'a> FixedFieldFor<'a> {
-    pub fn from_for(statement: &'a S) -> Option<Self> {
+    pub fn from_header(
+        init: Option<&'a S>,
+        cond: Option<&'a E>,
+        update: Option<&'a E>,
+        body: &'a [S],
+    ) -> Option<Self> {
         fn field(expr: &E) -> Option<(&str, &str)> {
             let E::FieldAccess { target, field } = expr else {
                 return None;
@@ -479,25 +487,16 @@ impl<'a> FixedFieldFor<'a> {
             };
             Some((receiver, field))
         }
-        let S::For {
-            init,
-            cond,
-            update,
-            body,
-        } = statement
-        else {
-            return None;
-        };
         let S::ExprStmt(E::Assign {
             target,
             value,
             is_compound: false,
-        }) = init.as_deref()?
+        }) = init?
         else {
             return None;
         };
         let (start_root, member) = field(target)?;
-        let E::BinOp { op, left, right } = cond.as_ref()? else {
+        let E::BinOp { op, left, right } = cond? else {
             return None;
         };
         let ((test_root, tested), op, end) = if let Some(field) = field(left) {
@@ -512,7 +511,7 @@ impl<'a> FixedFieldFor<'a> {
             };
             (field(right)?, swap, literal(left)?)
         };
-        let update = update.as_ref()?;
+        let update = update?;
         let (step_root, stepped) = field(updated_subject(update)?)?;
         if member != tested || member != stepped {
             return None;

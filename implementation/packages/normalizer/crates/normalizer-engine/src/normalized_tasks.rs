@@ -29,7 +29,8 @@ impl Engine<'_> {
         env: &mut Env,
     ) -> Result<()> {
         let args = self.invocation_arguments(port, site, args, env)?;
-        let completion = self.checked_ports[port].completion.clone();
+        let checked = self.checked_ports[port].clone();
+        let completion = checked.completion.clone();
         let ty = completion.returns.clone();
         let bind = self.fresh_binding();
         self.pending_completions.insert(bind, completion.clone());
@@ -44,7 +45,7 @@ impl Engine<'_> {
             site,
             args,
             realtime_state::EffectReceipt::tagged(bind),
-            completion,
+            &checked,
         );
         Self::bind_local(
             env,

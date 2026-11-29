@@ -1,0 +1,8 @@
+entry: src/VariableLoop.java#VariableLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/VariableLoop.java#VariableLoop.count, returns: number}
+  P:
+    parameters:
+      cancelled: {position: 0, type: bool}
+  R: CASE WHEN cancelled THEN 0 ELSE 3 END

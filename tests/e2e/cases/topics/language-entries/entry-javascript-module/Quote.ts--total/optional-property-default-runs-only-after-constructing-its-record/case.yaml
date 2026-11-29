@@ -1,0 +1,23 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      fail: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (fail)
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (fail)
+  R: $a_1
+  throws:
+    - type: TypeError
+      payload: '"quote unavailable"'
+      when: fail

@@ -19,7 +19,6 @@ SOURCE-READ-FAILED|INPUT|load|源码不能作为普通文件读取|核对权限�
 SOURCE-SYMLINK-DIRECTORY|INPUT|load|不接收目录软链接|交付明确封闭的项目目录，保持来源身份|AI-01
 SOURCE-WALK-FAILED|INPUT|load|遍历源码目录失败|检查目录权限和目录结构|AI-11
 PIPELINE-IO|INPUT|load|源码加载产生 I/O 错误|查看具体读入失败，避免误作业务异常|AI-11
-PIPELINE-RESOLVE|PREPROCESS_REQUIRED|admission|源码解析或链接阶段未完成|查看实际解析或链接原因并核对原工程|AI-11
 SOURCE-PARSE-FAILED|PREPROCESS_REQUIRED|admission|源码解析或静态语法检查未通过|按源码位置检查语法；合法输入被误拒则提交最小复现|AI-11
 SOURCE-LINK-FAILED|PREPROCESS_REQUIRED|admission|源码绑定或链接不闭合|查实际导入、类型和声明来源；不猜同名定义|AI-01
 NORM-IMPORT|INPUT|admission|导入或类型引用不符合闭合合同|沿绑定核查真实源码或正式内置定义；不把宿主方法自动认作已支持|AI-01

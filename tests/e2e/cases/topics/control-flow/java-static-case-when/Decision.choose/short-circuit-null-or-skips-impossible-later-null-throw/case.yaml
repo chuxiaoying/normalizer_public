@@ -1,0 +1,15 @@
+entry: src/Decision.java#Decision.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P:
+    parameters:
+      b: {position: 0, type: "Box?"}
+  types:
+    Box: {fields: {ready: bool, value: number}}
+  R: |-
+    CASE
+      WHEN b == null OR 5 == b.value THEN 2
+      WHEN 9 == b.value THEN 3
+      ELSE 7
+    END

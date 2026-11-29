@@ -1,0 +1,15 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      compact: {position: 0, type: bool}
+      adjustment: {position: 1, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (compact)
+  R: CASE WHEN compact THEN 2 ELSE adjustment + 4 END

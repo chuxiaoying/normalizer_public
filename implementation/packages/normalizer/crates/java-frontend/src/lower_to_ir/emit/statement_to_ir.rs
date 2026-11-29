@@ -738,7 +738,6 @@ impl Lowering<'_> {
                         Action::WriteState {
                             target: vec![field],
                             value,
-                            condition: None,
                         },
                         false,
                     )
@@ -942,23 +941,19 @@ impl Lowering<'_> {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::Scope { body }, exits)
                 }
-                S::For { cond, body, .. }
-                    if crate::admission::fixed_for::FixedFieldFor::from_for(statement)
-                        .is_some() =>
+                S::For { init, cond, update, body }
+                    if crate::admission::fixed_for::FixedFieldFor::from_header(
+                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                    ).is_some() =>
                 {
-                    let proof = crate::admission::fixed_for::FixedFieldFor::from_for(statement)?;
-                    if !body.iter().all(|statement| matches!(statement,
-                        S::Assign {target:J::Ident(name),..} if !proof.receivers.contains(&name.as_str()))) {
-                        return None;
-                    }
+                    let proof = crate::admission::fixed_for::FixedFieldFor::from_header(
+                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                    )?;
                     let reference = |name: &str| Some(Node::Var { name: name.into() });
-                    let (Domain::Integer, initial) = self.expression(proof.initial_value, scope)?
-                    else {
-                        return None;
-                    };
-                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, scope)? else {
-                        return None;
-                    };
+                    // FixedFieldFor proves a closed integer initializer and
+                    // an ordered comparison. Lower operands and preserve refusals.
+                    let initial = self.expression(proof.initial_value, scope)?.1;
+                    let condition = self.expression(cond.as_ref()?, scope)?.1;
                     let setup = vec![
                         Action::RequirePrivateAlias {
                             references: proof
@@ -1064,23 +1059,25 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::For {
-                    init, cond, body, ..
-                } if crate::admission::fixed_for::BoundedControlFor::from_for(statement)
-                    .is_some() =>
+                S::For { init, cond, update, body }
+                    if crate::admission::fixed_for::BoundedControlFor::from_header(
+                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                    ).is_some() =>
                 {
-                    let proof =
-                        crate::admission::fixed_for::BoundedControlFor::from_for(statement)?;
+                    let proof = crate::admission::fixed_for::BoundedControlFor::from_header(
+                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                    )?;
                     let mut lexical = scope.clone();
-                    let init = match init.as_deref()? {
-                        S::Block(initial) => initial.as_slice(),
-                        initial => std::slice::from_ref(initial),
-                    };
-                    let setup = self.statements(init, &mut lexical, returns, key)?.0;
-                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, &lexical)?
-                    else {
-                        return None;
-                    };
+                    let setup = self
+                        .statements(
+                            std::slice::from_ref(proof.initial_declaration),
+                            &mut lexical,
+                            returns,
+                            key,
+                        )?
+                        .0;
+                    // The proved ordered comparison lowers to a Boolean or refuses.
+                    let condition = self.expression(cond.as_ref()?, &lexical)?.1;
                     let update = vec![Action::AssignLocal {
                         name: proof.counter.into(),
                         value: Node::Add {
@@ -1097,9 +1094,6 @@ impl Lowering<'_> {
                         },
                     }];
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if Self::assigns_slot(&body, proof.counter) {
-                        return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
-                    }
                     (
                         Action::ClosedInductionLoop {
                             max_iterations: proof.candidate_limit,
@@ -1141,10 +1135,8 @@ impl Lowering<'_> {
                         };
                         self.statements(init, &mut lexical, returns, key)?.0
                     };
-                    let (Domain::Bool, condition) = self.expression(cond.as_ref()?, &lexical)?
-                    else {
-                        return None;
-                    };
+                    // The proved ordered comparison lowers to a Boolean or refuses.
+                    let condition = self.expression(cond.as_ref()?, &lexical)?.1;
                     let update = vec![Action::AssignLocal {
                         name: header.counter.into(),
                         value: Node::Add {

@@ -34,6 +34,36 @@ fn selection_comparison(condition: &Expr, yes: &Expr, no: &Expr) -> Option<BinOp
     op.swapped_comparison()
 }
 
+/// CF-04: choose the common binding only on the equality domain of
+/// these same two acquired, direct exact inputs. The caller must already
+/// have evaluated the comparison and must not execute an unselected arm.
+pub fn equal_input_extremum_binding(
+    condition: &Expr,
+    yes: &Expr,
+    no: &Expr,
+    parent: &Expr,
+    context: &dyn SortContext,
+) -> Option<Expr> {
+    if !direct_exact_number(yes) || !direct_exact_number(no) {
+        return None;
+    }
+    selection_comparison(condition, yes, no)?;
+    let (BinOpKind::Eq, left, right) = parent.as_binop()? else {
+        return None;
+    };
+    if !((left == yes && right == no) || (left == no && right == yes)) {
+        return None;
+    }
+    Some(
+        if crate::canonical_order_compare(yes, no, context).is_gt() {
+            no
+        } else {
+            yes
+        }
+        .clone(),
+    )
+}
+
 /// For two values certified by the caller to have a total numeric order,
 /// equality makes both arms indistinguishable. Choose one strict guard for
 /// all four equivalent spellings of a minimum (or a maximum). A row, a
@@ -45,7 +75,26 @@ pub fn ordered_number_selection(
     context: &dyn SortContext,
 ) -> Option<Expr> {
     let op = selection_comparison(condition, yes, no)?;
-    order_selection(op, yes, no, context)
+    Some(order_selection(op, yes, no, context)?.into_case())
+}
+
+pub(crate) struct OrderedSelection {
+    pub(crate) guard: Expr,
+    pub(crate) selected: Expr,
+    pub(crate) fallback: Expr,
+}
+
+impl OrderedSelection {
+    fn into_case(self) -> Expr {
+        crate::builder::case_when(vec![(self.guard, self.selected)], self.fallback)
+    }
+
+    fn case_expression(&self) -> Expr {
+        crate::builder::case_when(
+            vec![(self.guard.clone(), self.selected.clone())],
+            self.fallback.clone(),
+        )
+    }
 }
 
 fn order_selection(
@@ -53,7 +102,7 @@ fn order_selection(
     yes: &Expr,
     no: &Expr,
     context: &dyn SortContext,
-) -> Option<Expr> {
+) -> Option<OrderedSelection> {
     if !crate::canonical_order::comparison_operands_are_bound(yes, context)
         || !crate::canonical_order::comparison_operands_are_bound(no, context)
     {
@@ -72,10 +121,11 @@ fn order_selection(
     } else {
         (left, right)
     };
-    Some(crate::builder::case_when(
-        vec![(guard, when_greater.clone())],
-        otherwise.clone(),
-    ))
+    Some(OrderedSelection {
+        guard,
+        selected: when_greater.clone(),
+        fallback: otherwise.clone(),
+    })
 }
 
 fn has_total_number_selection_evidence(value: &Expr, context: &dyn SortContext) -> bool {
@@ -143,12 +193,9 @@ pub(crate) fn canonicalize_terminal_extremum(
     }
     let op = selection_comparison(condition, selected, fallback)?;
     let suffix = order_selection(op, selected, fallback, context)?;
-    let ([(condition, selected)], fallback) = suffix.as_total_case_when()? else {
-        return None;
-    };
     let mut rewritten = earlier.to_vec();
-    rewritten.push((condition.clone(), selected.clone()));
-    let result = crate::builder::case_when(rewritten, fallback.clone());
+    rewritten.push((suffix.guard, suffix.selected));
+    let result = crate::builder::case_when(rewritten, suffix.fallback);
     (result != *expression).then_some(result)
 }
 
@@ -164,11 +211,8 @@ pub(crate) fn canonicalize_terminal_completion(
     if earlier.is_empty() {
         return None;
     }
-    let (receipt, classes) =
+    let partition =
         crate::domains::completion::failure_partition(condition.as_not().unwrap_or(condition))?;
-    let Some(SymVarOrigin::External { binding_id, .. }) = receipt.as_sym_var() else {
-        return None;
-    };
     if earlier
         .iter()
         .any(|(guard, _)| guard.may_observe_sql_unknown())
@@ -181,20 +225,16 @@ pub(crate) fn canonicalize_terminal_completion(
         |remaining, (guard, _)| b::and(remaining, b::not(guard.clone())),
     );
     if context
-        .acquired_failure_classes(*binding_id, Some(&remaining))
+        .acquired_failure_classes(partition.binding_id, Some(&remaining))
         .as_deref()
-        != Some(classes.as_slice())
+        != Some(partition.classes.as_slice())
     {
         return None;
     }
-    let suffix = b::case_when(vec![(condition.clone(), result.clone())], fallback.clone());
-    let selected = canonicalize_binary_case(&suffix, context, Some(&remaining))?;
-    let ([(condition, result)], fallback) = selected.as_total_case_when()? else {
-        return None;
-    };
+    let selected = orient_binary_arms(condition, result, fallback, context, Some(&remaining))?;
     let mut arms = earlier.to_vec();
-    arms.push((condition.clone(), result.clone()));
-    let new = crate::builder::case_when(arms, fallback.clone());
+    arms.push((selected.guard, selected.selected));
+    let new = crate::builder::case_when(arms, selected.fallback);
     (new != *expression).then_some(new)
 }
 
@@ -229,67 +269,83 @@ pub(crate) fn canonicalize_binary_case(
     let ([(condition, yes)], no) = expression.as_total_case_when()? else {
         return None;
     };
+    let numeric = selection_comparison(condition, yes, no);
+    // The shortcut certifies two direct exact inputs, so it is disjoint
+    // from completion guards, nested results, and unacquired values.
+    if numeric.is_some() {
+        if let Some(selected) = parent
+            .and_then(|domain| equal_input_extremum_binding(condition, yes, no, domain, context))
+        {
+            return Some(selected);
+        }
+    }
+    orient_binary_arms_against(expression, (condition, yes, no), numeric, context, parent)
+        .map(OrderedSelection::into_case)
+}
+
+/// Orient one complete arm and its fallback without changing the result shape.
+pub(crate) fn orient_binary_arms(
+    condition: &Expr,
+    yes: &Expr,
+    no: &Expr,
+    context: &dyn SortContext,
+    parent: Option<&Expr>,
+) -> Option<OrderedSelection> {
+    let expression = crate::builder::case_when(vec![(condition.clone(), yes.clone())], no.clone());
+    orient_binary_arms_against(
+        &expression,
+        (condition, yes, no),
+        selection_comparison(condition, yes, no),
+        context,
+        parent,
+    )
+}
+
+fn orient_binary_arms_against(
+    expression: &Expr,
+    (condition, yes, no): (&Expr, &Expr, &Expr),
+    numeric: Option<BinOpKind>,
+    context: &dyn SortContext,
+    parent: Option<&Expr>,
+) -> Option<OrderedSelection> {
     use crate::domains::completion;
     // Compare both polarities of an acquired receipt only if the observed
     // tag set is its entire closed failure partition, not a catch subset.
     let failed = condition.as_not().unwrap_or(condition);
-    if let Some((receipt, classes)) = completion::failure_partition(failed) {
-        if let Some(SymVarOrigin::External { binding_id, .. }) = receipt.as_sym_var() {
-            if context
-                .acquired_failure_classes(*binding_id, parent)
-                .as_deref()
-                == Some(classes.as_slice())
+    if let Some(partition) = completion::failure_partition(failed) {
+        if context
+            .acquired_failure_classes(partition.binding_id, parent)
+            .as_deref()
+            == Some(partition.classes.as_slice())
+        {
+            let (success, failure) = if condition.as_not().is_some() {
+                (yes, no)
+            } else {
+                (no, yes)
+            };
+            let candidate = OrderedSelection {
+                guard: completion::closed_return(partition.receipt.clone(), &partition.classes),
+                selected: success.clone(),
+                fallback: failure.clone(),
+            };
+            if crate::canonical_order_compare(&candidate.case_expression(), expression, context)
+                .is_lt()
             {
-                let (success, failure) = if condition.as_not().is_some() {
-                    (yes, no)
-                } else {
-                    (no, yes)
-                };
-                let candidate = crate::builder::case_when(
-                    vec![(
-                        completion::closed_return(receipt.clone(), &classes),
-                        success.clone(),
-                    )],
-                    failure.clone(),
-                );
-                if crate::canonical_order_compare(&candidate, expression, context).is_lt() {
-                    return Some(candidate);
-                }
+                return Some(candidate);
             }
         }
     }
     if yes.as_case_when().is_some() || no.as_case_when().is_some() {
         return None;
     }
-    if let Some(op) = selection_comparison(condition, yes, no) {
+    if let Some(op) = numeric {
         if !has_total_number_selection_evidence(yes, context)
             || !has_total_number_selection_evidence(no, context)
         {
             return None;
         }
-        // Under a proven reachable equality domain, the two equivalent
-        // extreme-value spellings collapse to different acquired operands.
-        // Run the candidate selection before ordinary guard simplification.
-        // A single equality of two direct exact inputs is reachable; don't
-        // infer reachability from a general implication on an unknown domain.
-        if direct_exact_number(yes)
-            && direct_exact_number(no)
-            && parent
-                .and_then(Expr::as_binop)
-                .is_some_and(|(op, left, right)| {
-                    op == BinOpKind::Eq
-                        && ((left == yes && right == no) || (left == no && right == yes))
-                })
-        {
-            let selected = if crate::canonical_order_compare(yes, no, context).is_gt() {
-                no
-            } else {
-                yes
-            };
-            return Some(selected.clone());
-        }
         let canonical = order_selection(op, yes, no, context)?;
-        return (canonical != *expression).then_some(canonical);
+        return (canonical.case_expression() != *expression).then_some(canonical);
     }
     let literal_point = |value: &Expr| value.as_lit()?.as_integer();
     if let Some((source, literal, when_true_is_source)) =
@@ -308,12 +364,13 @@ pub(crate) fn canonicalize_binary_case(
             parent,
         ) {
             let candidate = order_selection(op, source, literal, context)?;
-            return (candidate != *expression).then_some(candidate);
+            return (candidate.case_expression() != *expression).then_some(candidate);
         }
     }
     let complement = preferred_complement_for_case(condition, yes, no, context)?;
-    Some(crate::builder::case_when(
-        vec![(complement, no.clone())],
-        yes.clone(),
-    ))
+    Some(OrderedSelection {
+        guard: complement,
+        selected: no.clone(),
+        fallback: yes.clone(),
+    })
 }

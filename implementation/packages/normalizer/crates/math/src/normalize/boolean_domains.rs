@@ -71,14 +71,10 @@ struct Guards<'a> {
     sort: &'a dyn SortContext,
     known: BTreeMap<Truth, Expr>,
     layers: Vec<Vec<(Truth, Expr)>>,
-    restricted: HashMap<(Truth, Truth), Expr>,
 }
 
 impl Guards<'_> {
     fn guard(&mut self, active: &Truth, desired: &Truth) -> Option<Expr> {
-        if let Some(guard) = self.restricted.get(&(active.clone(), desired.clone())) {
-            return Some(guard.clone());
-        }
         loop {
             if let Some(best) = self
                 .known
@@ -87,10 +83,7 @@ impl Guards<'_> {
                 .map(|(_, guard)| guard)
                 .min_by(|a, b| crate::canonical_order_compare(a, b, self.sort))
             {
-                let best = best.clone();
-                self.restricted
-                    .insert((active.clone(), desired.clone()), best.clone());
-                return Some(best);
+                return Some(best.clone());
             }
             self.expand()?;
         }
@@ -147,34 +140,31 @@ impl Guards<'_> {
 
 #[derive(Clone)]
 struct Chain {
-    arms: Vec<(Expr, Expr)>,
+    first: (Expr, Expr),
+    rest: Vec<(Expr, Expr)>,
     fallback: Expr,
 }
 
 impl Chain {
     fn expression(&self) -> Expr {
-        if self.arms.is_empty() {
-            return self.fallback.clone();
-        }
-        b::case_when(self.arms.clone(), self.fallback.clone())
+        let arms = std::iter::once(&self.first)
+            .chain(&self.rest)
+            .cloned()
+            .collect();
+        b::case_when(arms, self.fallback.clone())
     }
 }
 
 /// Each subset has one remaining domain. Extending its least suffix by a
 /// fixed guard preserves both the additive cost order and the slot order.
 /// This visits every eligible first arm without materializing permutations.
+/// A singleton remainder supplies the fallback of a nonempty chain.
 fn least_chain(
     subset: &Truth,
     groups: &[(Truth, Expr)],
     guards: &mut Guards<'_>,
     memo: &mut HashMap<Truth, Chain>,
 ) -> Option<Chain> {
-    if subset.count_ones() == 1 {
-        return Some(Chain {
-            arms: vec![],
-            fallback: groups[subset.trailing_zeros()? as usize].1.clone(),
-        });
-    }
     if let Some(old) = memo.get(subset) {
         return Some(old.clone());
     }
@@ -194,8 +184,22 @@ fn least_chain(
         let guard = guards.guard(&remaining, truth)?;
         let mut rest = subset.clone();
         rest.set_bit(index as u64, false);
-        let mut chain = least_chain(&rest, groups, guards, memo)?;
-        chain.arms.insert(0, (guard, value.clone()));
+        let first = (guard, value.clone());
+        let chain = if rest.count_ones() == 1 {
+            Chain {
+                first,
+                rest: Vec::new(),
+                fallback: groups[rest.trailing_zeros()? as usize].1.clone(),
+            }
+        } else {
+            let mut tail = least_chain(&rest, groups, guards, memo)?;
+            tail.rest.insert(0, tail.first);
+            Chain {
+                first,
+                rest: tail.rest,
+                fallback: tail.fallback,
+            }
+        };
         let expression = chain.expression();
         if best.as_ref().is_none_or(|(old, _)| {
             crate::canonical_order_compare(&expression, old, guards.sort).is_lt()
@@ -342,7 +346,6 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         all,
         known,
         layers,
-        restricted: HashMap::new(),
     };
     if groups.iter().all(|(_, value)| value.as_bool().is_some()) {
         let truth = groups

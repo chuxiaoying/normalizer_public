@@ -1,0 +1,18 @@
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P:
+    parameters:
+      fail: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: fail
+  R: '7'
+  throws:
+    - type: Error
+      payload: '"invalid key"'
+      when: fail

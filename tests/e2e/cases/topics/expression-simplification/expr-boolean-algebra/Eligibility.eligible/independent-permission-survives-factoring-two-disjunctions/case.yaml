@@ -1,0 +1,11 @@
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Eligibility.java#Eligibility.eligible, returns: bool}
+  P:
+    parameters:
+      permitted: {position: 0, type: bool}
+      direct: {position: 1, type: bool}
+      ready: {position: 2, type: bool}
+      fallback: {position: 3, type: bool}
+  R: permitted AND (direct OR fallback AND ready)

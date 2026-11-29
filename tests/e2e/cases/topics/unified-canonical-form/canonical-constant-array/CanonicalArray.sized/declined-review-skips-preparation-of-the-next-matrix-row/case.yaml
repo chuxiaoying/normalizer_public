@@ -1,0 +1,19 @@
+entry: src/CanonicalArray.java#CanonicalArray.INSTANCE.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.INSTANCE.sized, returns: number}
+  P:
+    parameters:
+      review: {position: 0, type: bool}
+      accepted: {position: 1, type: bool}
+  E:
+    rejected: {kind: state, source: src/CanonicalArray.java#CanonicalArray.INSTANCE.rejected, type: number}
+    prepared: {kind: state, source: src/CanonicalArray.java#CanonicalArray.INSTANCE.prepared, type: number}
+  R: '2'
+  S:
+    - write: {target: rejected, value: '1', when: 'review AND NOT (accepted)'}
+    - write: {target: prepared, value: '1', when: 'accepted OR NOT (review)'}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"Review was declined"'
+      when: review AND NOT (accepted)

@@ -1,0 +1,18 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      selector: {position: 0, type: bool}
+      x: {position: 1, type: number}
+      y: {position: 2, type: number}
+      cap: {position: 3, type: number}
+      accept: {position: 4, type: bool}
+      other: {position: 5, type: bool}
+      permit: {position: 6, type: bool}
+  R: |-
+    permit AND CASE
+      WHEN cap > CASE WHEN selector THEN x ELSE y END THEN other
+      ELSE accept
+    END

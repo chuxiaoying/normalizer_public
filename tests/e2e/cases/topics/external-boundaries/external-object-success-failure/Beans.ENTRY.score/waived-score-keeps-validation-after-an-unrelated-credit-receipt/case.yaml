@@ -1,0 +1,27 @@
+entry: src/ProfileService.java#Beans.ENTRY.score
+expected:
+  schema: normalizer.pers/1
+  types:
+    Credit:
+      fields: {bonus: number}
+    Profile:
+      fields: {score: number}
+  entry: {function: src/ProfileService.java#Beans.ENTRY.score, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  R: $e_0.bonus
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.renewalCredit
+        args: [accountId]
+        returns: Credit
+        result: $e_0
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.fetch
+        args: [accountId]
+        returns: Profile
+        result: $e_1
+  throws:
+    - type: ProfileUnavailable
+      when: completion.is_throw($e_1, ProfileUnavailable)

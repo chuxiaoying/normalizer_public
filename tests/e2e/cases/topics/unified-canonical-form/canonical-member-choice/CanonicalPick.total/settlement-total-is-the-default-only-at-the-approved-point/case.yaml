@@ -1,0 +1,10 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      base: {position: 1, type: number}
+      reserve: {position: 2, type: number}
+  R: CASE WHEN 7 == base + reserve THEN CHOOSE(options DEFAULT 7 AS member0 YIELD member0) ELSE -1 END

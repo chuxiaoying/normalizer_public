@@ -73,6 +73,22 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         return expr.clone();
     }
 
+    // A literal fallback contributes only the complement of the one
+    // selected guard (or contributes nothing). Compare the reduced
+    // candidate, not an expanded expression with removable literal terms.
+    if let [(guard, selected)] = arms {
+        let candidate = match fallback.as_bool() {
+            Some(true) => Some(crate::builder::or(crate::builder::not(guard.clone()), selected.clone())),
+            Some(false) => Some(crate::builder::and(guard.clone(), selected.clone())),
+            None => None,
+        };
+        if let Some(candidate) = candidate {
+            if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
+                return candidate;
+            }
+        }
+    }
+
     // 展开为 OR-of-AND：每个 branch 生成一个 AND 项 (path_cond AND value)
     // 其中 path_cond = 前面 branches.cond 全部 NOT 后 AND 当前 cond（若 cond 是 true，省略当前 cond）
     let mut or_terms: Vec<Expr> = Vec::with_capacity(arms.len() + 1);

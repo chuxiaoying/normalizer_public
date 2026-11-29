@@ -195,7 +195,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     let observed = environment[root.text].fields;
     for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
     observed[path.at(-1)] = field;
-    sink.push({op: 'write_state', target: [root.text, ...path], value: written, condition: null});
+    sink.push({op: 'write_state', target: [root.text, ...path], value: written});
   }
   const invokeClosure = callee => ({op: 'invoke_closure_discard', callee, missing: 'TypeError', returns: 'text?'});
   const variable = name => ({op: 'var', name});

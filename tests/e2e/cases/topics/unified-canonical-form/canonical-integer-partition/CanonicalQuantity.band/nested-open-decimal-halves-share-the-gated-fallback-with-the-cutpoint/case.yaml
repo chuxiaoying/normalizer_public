@@ -1,0 +1,14 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN gate AND amount < 0.5 THEN 1
+      WHEN gate AND amount > 0.5 THEN 2
+      ELSE 3
+    END

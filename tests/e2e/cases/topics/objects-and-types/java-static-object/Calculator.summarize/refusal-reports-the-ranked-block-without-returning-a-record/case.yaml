@@ -1,0 +1,21 @@
+entry: src/RefusedInvoice.java#RefusedInvoice.describeRefusal
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RefusedInvoice.java#RefusedInvoice.describeRefusal, returns: ReviewReport}
+  types:
+    ReviewReport:
+      fields: {reviewedAmount: number}
+  P: {parameters: {}}
+  E:
+    invoice_block: {kind: table, source: invoice_block, columns: {escalation: number, id: number, reason: text}}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: "true"
+      payload: |-
+        COALESCE(
+          FIRST(invoice_block.reason
+            FROM invoice_block
+            ORDER BY invoice_block.escalation, invoice_block.id
+          ),
+          "Review refused"
+        )

@@ -1,0 +1,18 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      deadline: {position: 0, type: number}
+      weekend: {position: 1, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  R: |-
+    [(CASE
+      WHEN deadline > $a_0 THEN 20
+      ELSE 0
+    END), (CASE WHEN weekend THEN 5 ELSE 2 END)]

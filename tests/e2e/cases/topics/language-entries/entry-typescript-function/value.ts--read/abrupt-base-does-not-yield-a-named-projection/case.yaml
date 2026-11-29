@@ -1,0 +1,12 @@
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P:
+    parameters:
+      failed: {position: 0, type: bool}
+  R: '7'
+  throws:
+    - type: TypeError
+      payload: '"source unavailable"'
+      when: failed

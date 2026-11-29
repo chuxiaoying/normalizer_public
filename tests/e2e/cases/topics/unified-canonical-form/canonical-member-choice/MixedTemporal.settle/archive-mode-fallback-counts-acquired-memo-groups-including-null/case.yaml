@@ -1,0 +1,23 @@
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      includeArchive: {position: 1, type: bool}
+  E:
+    archived_memo: {kind: table, source: archived_memo, columns: {memo: 'text?'}}
+    $a_0: {kind: acquisition, source: archived_memo, when: includeArchive}
+  R: |-
+    CASE WHEN includeArchive THEN CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM (
+          SELECT archived_memo.memo
+          FROM $a_0 AS archived_memo
+          GROUP BY archived_memo.memo
+        ) AS groups
+      ),
+      0
+    ) AS member0 YIELD member0) ELSE -1 END

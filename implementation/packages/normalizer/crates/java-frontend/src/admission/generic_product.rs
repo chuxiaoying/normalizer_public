@@ -126,6 +126,37 @@ pub(crate) fn instantiated<'program, 'arguments>(
     })
 }
 
+/// Infer only the exact source product already modeled by this module.
+/// A target can constrain all slots; otherwise every slot needs an exact
+/// platform String actual, not merely a null or an unknown value.
+pub(super) fn infer_text_diamond(
+    program: &JavaProgram,
+    owner: &str,
+    target: Option<&JavaType>,
+    exact_text_actuals: &[bool],
+) -> Option<JavaType> {
+    let class = program.find_class(owner)?;
+    let proof = prove(class)?;
+    if proof.argument_type_parameter.len() != exact_text_actuals.len() {
+        return None;
+    }
+    if let Some(target) = target {
+        if instantiated(program, target).is_some_and(|target| target.name() == class.full_name()) {
+            return Some(target.clone());
+        }
+    }
+    let mut constrained = vec![false; class.type_parameters().len()];
+    for (&slot, &exact) in proof.argument_type_parameter.iter().zip(exact_text_actuals) {
+        constrained[slot] |= exact;
+    }
+    constrained.iter().all(|exact| *exact).then(|| {
+        JavaType::Generic(
+            class.full_name(),
+            vec![JavaType::Class("java.lang.String".into()); constrained.len()],
+        )
+    })
+}
+
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
     let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
         return false;

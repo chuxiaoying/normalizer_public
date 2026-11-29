@@ -1,24 +1,15 @@
 //! Source admission for waits whose only exit depends on an external response.
-use super::source_ports::SourcePort;
-use simulator_parser::{JavaBinOp, JavaExpr, JavaLit, JavaProgram, JavaStatement, JavaUnaryOp};
+use super::{entry_binding::ResolvedInstanceEntry, source_ports::SourcePort};
+use simulator_parser::{JavaBinOp, JavaExpr, JavaLit, JavaStatement, JavaUnaryOp};
 use std::collections::{BTreeMap, BTreeSet};
 
 pub(super) fn validate_entry(
-    program: &JavaProgram,
-    entry: &str,
+    entry: ResolvedInstanceEntry<'_>,
     locator: &str,
     ports: &BTreeMap<String, SourcePort>,
 ) -> Result<(), String> {
-    let Some((class, method)) = entry.rsplit_once('.').and_then(|(owner, _)| {
-        let class = program.find_class(owner)?;
-        Some((class, super::method_for_key(class, entry)?))
-    }) else {
-        return Ok(());
-    }; // Let admission diagnose an unresolved entry.
-    if method.is_static() {
-        return Ok(());
-    }
-    let owner = class.full_name();
+    let ResolvedInstanceEntry { owner, method } = entry;
+    let owner = owner.full_name();
     let mut shadowed: BTreeSet<&str> = method
         .params()
         .iter()

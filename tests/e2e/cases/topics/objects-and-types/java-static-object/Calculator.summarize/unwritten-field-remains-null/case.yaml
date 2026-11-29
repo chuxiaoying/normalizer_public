@@ -1,0 +1,9 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: text?}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      suffix: {position: 1, type: text}
+  R: 'CASE WHEN enabled THEN suffix ELSE null END'

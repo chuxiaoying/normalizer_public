@@ -1,0 +1,9 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      compact: {position: 0, type: bool}
+      next: {position: 1, type: number}
+  R: CASE WHEN compact THEN next ELSE 9 END

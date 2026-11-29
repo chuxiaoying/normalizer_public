@@ -65,22 +65,24 @@ pub(super) fn strict_endpoint(expr: &Expr) -> Option<Expr> {
 // number, a SQL column, or a guarded result does not acquire it from the
 // type or spelling of its comparison literal.
 fn fractional_input_endpoint(comparison: (B, &Expr, &Expr)) -> Option<Expr> {
-    let (_, left, right) = comparison;
+    use crate::expr::Comparison::{Eq, Ge, Gt, Le, Lt, Ne};
+    let (op, left, right) = comparison;
     if !is_input_integer(left) && !is_input_integer(right) {
         return None;
     }
-    let (op, subject, floor) = super::constraint::comparison_literal_rhs(
-        comparison,
+    // The literal side is not an input symbol; the prechecked integer
+    // parameter must be the opposite, already-acquired operand.
+    let (op, subject, floor) = super::constraint::align_comparison_literal(
+        op.comparison()?,
+        left,
+        right,
         crate::domains::decimal::fractional_floor,
     )?;
-    if !is_input_integer(subject) {
-        return None;
-    }
     let result = match op {
-        B::Lt | B::Le => b::lt(subject.clone(), b::lit_integer(floor + 1)),
-        B::Gt | B::Ge => b::gt(subject.clone(), b::lit_integer(floor)),
-        B::Eq | B::Ne => b::lit_bool(op == B::Ne),
-        _ => return None,
+        Lt | Le => b::lt(subject.clone(), b::lit_integer(floor + 1)),
+        Gt | Ge => b::gt(subject.clone(), b::lit_integer(floor)),
+        Eq => b::lit_bool(false),
+        Ne => b::lit_bool(true),
     };
     Some(result)
 }
@@ -161,7 +163,7 @@ fn guard_with_evidence(
         }
         (op, s.clone(), n)
     } else if !matches!(proof, GuardProof::Direct) {
-        super::integer_equations::exact_difference_comparison(e)?
+        super::integer_equations::exact_difference_comparison(e)?.into_expression()
     } else {
         return None;
     };
@@ -196,17 +198,26 @@ fn is_input_integer_vector(value: &Expr) -> bool {
         .is_some_and(|name| !name.starts_with('$') && !name.contains(['.', '[', ']']))
 }
 
-fn cells(mut cuts: Vec<BigInt>) -> impl Iterator<Item = (Endpoint, Endpoint)> {
+fn split_cells(
+    mut cuts: Vec<BigInt>,
+) -> ((Endpoint, Endpoint), impl Iterator<Item = (Endpoint, Endpoint)>) {
     cuts.sort();
     cuts.dedup();
-    let mut start = None;
-    cuts.into_iter()
-        .map(Some)
-        .chain(std::iter::once(None))
-        .map(move |next| {
-            let end = next.as_ref().map(|n| n - 1);
-            (std::mem::replace(&mut start, next), end)
-        })
+    let mut cuts = cuts.into_iter();
+    let mut start = cuts.next();
+    let first = (None, start.as_ref().map(|n| n - 1));
+    // With zero cuts the first cell already includes both unbounded tails.
+    let tail = start.as_ref().map(|_| None);
+    let rest = cuts.map(Some).chain(tail).map(move |next| {
+        let end = next.as_ref().map(|n| n - 1);
+        (std::mem::replace(&mut start, next), end)
+    });
+    (first, rest)
+}
+
+fn cells(cuts: Vec<BigInt>) -> impl Iterator<Item = (Endpoint, Endpoint)> {
+    let (first, rest) = split_cells(cuts);
+    std::iter::once(first).chain(rest)
 }
 
 // Every comparison is constant on a cell. This is exact enumeration of
@@ -254,15 +265,14 @@ pub(super) fn paired_guard_implies(left: &Expr, right: &Expr) -> bool {
         return false;
     }
     let difference = super::integer_equations::exact_difference_comparison;
-    let (Some((a, left, m)), Some((b, right, n))) = (difference(left), difference(right)) else {
+    let (Some(left), Some(right)) = (difference(left), difference(right)) else {
         return false;
     };
-    if left != right {
+    if left.operands != right.operands {
         return false;
     }
-    let (Some(a), Some(b)) = (a.comparison_test::<BigInt>(), b.comparison_test::<BigInt>()) else {
-        return false;
-    };
+    let (a, b) = (left.op.test::<BigInt>(), right.op.test::<BigInt>());
+    let (m, n) = (left.bound, right.bound);
     cells(vec![m.clone(), &m + 1, n.clone(), &n + 1]).all(|(lo, hi)| {
         let point = cell_representative(&lo, &hi);
         !a(&point, &m) || b(&point, &n)
@@ -276,15 +286,13 @@ pub(super) fn collapse_paired_intersection(left: &Expr, right: &Expr) -> Option<
         return None;
     }
     let difference = super::integer_equations::exact_difference_comparison;
-    let (a, subject, m) = difference(left)?;
-    let (b, other, n) = difference(right)?;
-    if subject != other {
+    let left = difference(left)?;
+    let right = difference(right)?;
+    if left.operands != right.operands {
         return None;
     }
-    let (a, b) = (
-        a.comparison_test::<BigInt>()?,
-        b.comparison_test::<BigInt>()?,
-    );
+    let (a, b) = (left.op.test::<BigInt>(), right.op.test::<BigInt>());
+    let (m, n) = (left.bound, right.bound);
     let mut point = None;
     for (lo, hi) in cells(vec![m.clone(), &m + 1, n.clone(), &n + 1]) {
         let probe = cell_representative(&lo, &hi);
@@ -300,9 +308,7 @@ pub(super) fn collapse_paired_intersection(left: &Expr, right: &Expr) -> Option<
     let Some(point) = point else {
         return Some(crate::builder::lit_bool(false));
     };
-    let (B::Sub, first, second) = subject.as_binop()? else {
-        return None;
-    };
+    let (first, second) = left.operands;
     let zero = BigInt::from(0);
     let rhs = match point.cmp(&zero) {
         std::cmp::Ordering::Equal => second.clone(),
@@ -627,45 +633,47 @@ pub(super) fn case_ranges(branches: &[(Expr, Expr)]) -> Option<(Vec<(Expr, Expr)
         .map(|(c, _)| guard(c, &mut subject, &mut cuts))
         .collect::<Option<Vec<_>>>()?;
     let subject = subject?;
-    let mut segments: Vec<(Endpoint, Endpoint, Expr)> = Vec::new();
-    for (start, end) in cells(cuts) {
-        let representative = cell_representative(&start, &end);
-        let value = branches[guards.iter().position(|g| g.at(&representative))?]
-            .1
-            .clone();
-        if let Some(last) = segments.last_mut() {
-            if last.2 == value {
-                last.1 = end;
+    let select = |start: &Endpoint, end: &Endpoint| {
+        let representative = cell_representative(start, end);
+        let position = guards.iter().position(|g| g.at(&representative))?;
+        Some(&branches[position].1)
+    };
+    let ((start, end), rest) = split_cells(cuts);
+    let fallback = select(&start, &end)?;
+    let mut last = fallback;
+    let mut segments = Vec::new();
+    segments.push((start, end, fallback.clone()));
+    for (start, end) in rest {
+        last = select(&start, &end)?;
+        if let Some(segment) = segments.last_mut() {
+            if &segment.2 == last {
+                segment.1 = end;
                 continue;
             }
         }
-        segments.push((start, end, value));
+        segments.push((start, end, last.clone()));
     }
-    // A shared unbounded value outside distinct singleton exceptions has
-    // a smaller or equal-cost representative with one equality per
-    // exception. The first-match partition above is the proof: changing
-    // the displayed default does not move any reads or change a result.
-    if let (Some((None, _, fallback)), Some((_, None, last))) = (segments.first(), segments.last())
-    {
-        if fallback == last && fallback.as_lit().is_some() {
-            let mut distinct = std::collections::HashSet::new();
-            let points = segments
-                .iter()
-                .filter(|(_, _, value)| value != fallback)
-                .map(|(lo, hi, value)| {
-                    let point = lo.as_ref()?;
-                    (hi.as_ref()? == point && value.as_lit().is_some() && distinct.insert(value))
-                        .then(|| {
-                            (
-                                b::eq(subject.clone(), b::lit_integer(point.clone())),
-                                value.clone(),
-                            )
-                        })
-                })
-                .collect::<Option<Vec<_>>>();
-            if let Some(points) = points.filter(|points| points.len() >= 2) {
-                return Some((points, fallback.clone()));
-            }
+    // The first and final cells are unbounded. A shared value outside
+    // distinct singleton exceptions can use one equality per exception.
+    // Changing the displayed default preserves first-match and reads.
+    if fallback == last && fallback.as_lit().is_some() {
+        let mut distinct = std::collections::HashSet::new();
+        let points = segments
+            .iter()
+            .filter(|(_, _, value)| value != fallback)
+            .map(|(lo, hi, value)| {
+                let point = lo.as_ref()?;
+                (hi.as_ref()? == point && value.as_lit().is_some() && distinct.insert(value))
+                    .then(|| {
+                        (
+                            b::eq(subject.clone(), b::lit_integer(point.clone())),
+                            value.clone(),
+                        )
+                    })
+            })
+            .collect::<Option<Vec<_>>>();
+        if let Some(points) = points.filter(|points| points.len() >= 2) {
+            return Some((points, fallback.clone()));
         }
     }
     // Keep the explicit default and the source's first occurrence of each

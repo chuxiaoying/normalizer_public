@@ -1,0 +1,11 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      quotedFees: {position: 0, type: 'number[]'}
+      standardFee: {position: 1, type: number}
+      expeditedFee: {position: 2, type: number}
+      expedited: {position: 3, type: bool}
+  R: CASE WHEN expedited THEN CHOOSE(quotedFees DEFAULT expeditedFee AS member0 YIELD member0) ELSE CHOOSE(quotedFees DEFAULT standardFee AS member0 YIELD member0) END

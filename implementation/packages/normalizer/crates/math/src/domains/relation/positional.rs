@@ -101,7 +101,14 @@ pub fn minimum_bounds(expression: &Expr) -> Option<(&Expr, &Expr)> {
     (MINIMUM.get() == Some(&key)).then_some((left, right))
 }
 
-pub fn integer_domain(relation: &RelationExpr) -> Option<(&Expr, &str)> {
+/// Finite integer source bounds and the lexical row binder they certify.
+pub struct IntegerDomain<'a> {
+    pub lower: Option<&'a Expr>,
+    pub upper: &'a Expr,
+    pub alias: &'a str,
+}
+
+pub fn integer_domain(relation: &RelationExpr) -> Option<IntegerDomain<'_>> {
     let mut source = relation;
     while let RelationExpr::Select { input, .. } = source {
         source = input;
@@ -109,8 +116,12 @@ pub fn integer_domain(relation: &RelationExpr) -> Option<(&Expr, &str)> {
     let RelationExpr::Vector { value, alias } = source else {
         return None;
     };
-    range_bounds(value)?;
-    Some((value, alias))
+    let (lower, upper) = range_bounds(value)?;
+    Some(IntegerDomain {
+        lower,
+        upper,
+        alias,
+    })
 }
 
 pub fn field_projection(expression: &Expr) -> Option<(&str, &Expr, &str, Primitive)> {

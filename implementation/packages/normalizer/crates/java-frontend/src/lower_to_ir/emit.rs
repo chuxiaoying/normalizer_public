@@ -187,6 +187,7 @@ fn primitive_array_component(ty: &JavaType) -> Option<&str> {
 
 pub(super) struct Evidence<'a> {
     pub(super) fresh_call_bindings: crate::admission::FreshCallBindings,
+    pub(super) product_constructor_bindings: crate::admission::ProductConstructorBindings,
     pub(super) ports: BTreeMap<String, crate::admission::source_ports::SourcePort>,
     pub(super) exception_bindings: crate::admission::ExceptionBindings,
     pub(super) nullable_parameters: BTreeSet<String>,

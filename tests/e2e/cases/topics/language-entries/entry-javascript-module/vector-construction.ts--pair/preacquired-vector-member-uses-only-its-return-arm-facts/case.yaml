@@ -1,0 +1,10 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      left: {position: 1, type: number}
+      right: {position: 2, type: number}
+  R: 'CASE WHEN gate THEN [left, 7] ELSE [right, 9] END'

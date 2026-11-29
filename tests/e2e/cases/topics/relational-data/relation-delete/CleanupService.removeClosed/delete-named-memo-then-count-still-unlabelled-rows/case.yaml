@@ -1,0 +1,36 @@
+entry: src/CleanupService.java#CleanupService.removeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CleanupService.java#CleanupService.removeClosed, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      memo: {position: 1, type: text}
+  E:
+    memo_log: {kind: table, source: memo_log, columns: {account_id: number, memo: 'text?'}}
+    $a_0:
+      kind: acquisition
+      source: memo_log
+      when: completion.is_return($e_0)
+      after:
+        - result: $e_0
+  S:
+    - sql: |-
+        DELETE FROM memo_log
+        WHERE memo_log.account_id = accountId
+          AND memo_log.memo = memo
+      result: $e_0
+      returns: number
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS memo_log
+        WHERE memo_log.account_id == accountId
+          AND memo_log.memo IS NULL
+      ),
+      0
+    )
+  throws:
+    - type: DbFailure
+      when: completion.is_throw($e_0, DbFailure)

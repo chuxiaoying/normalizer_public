@@ -1,0 +1,8 @@
+entry: src/RowArithmetic.java#RowArithmetic.sum
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RowArithmetic.java#RowArithmetic.sum, returns: bool}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: 1 > COALESCE(SUM(SELECT value FROM values), 0)

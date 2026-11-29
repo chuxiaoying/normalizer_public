@@ -1,0 +1,32 @@
+entry: src/InvoiceReport.java#InvoiceReport.summarize
+expected:
+  schema: normalizer.pers/1
+  types:
+    Report:
+      fields: {value: number}
+  entry: {function: src/InvoiceReport.java#InvoiceReport.summarize, returns: Report}
+  P:
+    parameters:
+      byStatus: {position: 0, type: bool}
+  E:
+    invoice: {kind: table, source: invoice, columns: {amount: number, id: number, priority: number, status: text}}
+  R: |-
+    {
+      value: CASE WHEN byStatus THEN COALESCE(
+        SUM(
+          SELECT 1
+          FROM (
+            SELECT invoice.status
+            FROM invoice
+            GROUP BY invoice.status
+          ) AS groups
+        ),
+        0
+      ) ELSE COALESCE(
+        FIRST(invoice.amount
+          FROM invoice
+          ORDER BY invoice.priority, invoice.id
+        ),
+        0
+      ) END
+    }

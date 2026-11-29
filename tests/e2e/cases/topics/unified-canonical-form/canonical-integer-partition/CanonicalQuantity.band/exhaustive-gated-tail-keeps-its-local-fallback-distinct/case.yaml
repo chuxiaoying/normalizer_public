@@ -1,0 +1,16 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      gate: {position: 0, type: bool}
+      x: {position: 1, type: number}
+      y: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN NOT (gate) THEN 11
+      WHEN x == 0 THEN 5
+      WHEN y == 0 THEN 9
+      ELSE 7
+    END

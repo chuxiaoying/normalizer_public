@@ -1,0 +1,30 @@
+entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: number}
+  types:
+    Box:
+      fields:
+        value: number
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      left: {position: 1, type: Box}
+      right: {position: 2, type: Box}
+  E:
+    status: {kind: state, source: src/Counter.java#Beans.ENTRY.status, type: number}
+  R: |-
+    CASE
+      WHEN NOT (enabled) THEN 5
+      WHEN left == right THEN 3
+      ELSE 4
+    END
+  S:
+    - write:
+        target: status
+        value: |-
+          CASE
+            WHEN NOT (enabled) THEN 5
+            WHEN left == right THEN 3
+            ELSE 4
+          END

@@ -47,31 +47,34 @@ pub fn lower_linked_source(
     root: &Path,
     locator: &str,
 ) -> Result<LoweredEntry> {
-    let resolved = entry_binding::SourceEntry::resolve(&program, root, locator)?;
+    let (resolved, instance) = entry_binding::SourceEntry::resolve(&program, root, locator)?;
     let target = resolved.target.clone();
-    admit_source(program, &target, resolved)
+    admit_source(&program, &target, resolved, instance)
 }
 
 fn admit_source(
-    program: JavaProgram,
+    program: &JavaProgram,
     entry: &str,
     source_entry: entry_binding::SourceEntry,
+    instance: Option<entry_binding::ResolvedInstanceEntry<'_>>,
 ) -> Result<LoweredEntry> {
     let receiver = source_entry.receiver.as_ref();
     let crate::admission::SourceEvidence {
         layouts: source_layouts,
         fresh_call_bindings,
+        product_constructor_bindings,
         exception_parents: source_exception_parents,
         exception_bindings: source_exception_bindings,
         ports: source_ports,
         nullable_entry_parameters: source_nullable_entry_parameters,
     } = crate::admission::validate_with_receiver(
-        &program,
+        program,
         entry,
         receiver,
         Some(source_entry.locator.as_str()),
+        instance,
     )?;
-    let ports = port_binding::contracts(&program, &source_ports)?;
+    let ports = port_binding::contracts(program, &source_ports)?;
     // A Java throws clause binds the exception declaration. A class
     // may contain a field named payload, but that alone does not say
     // what an external transport supplies on this particular call.
@@ -89,12 +92,13 @@ fn admit_source(
         .collect();
     let evidence = emit::Evidence {
         fresh_call_bindings,
+        product_constructor_bindings,
         ports: source_ports,
         exception_bindings: source_exception_bindings,
         nullable_parameters: source_nullable_entry_parameters,
         exception_parents: &source_exception_parents,
     };
-    let (functions, context) = emit::closed_scalar_graph(&program, &source_entry, &evidence)?;
+    let (functions, context) = emit::closed_scalar_graph(program, &source_entry, &evidence)?;
     Ok(LoweredEntry {
         entry: entry.to_owned(),
         functions,

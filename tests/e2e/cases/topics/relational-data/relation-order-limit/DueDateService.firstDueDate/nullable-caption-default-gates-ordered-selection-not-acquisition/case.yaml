@@ -1,0 +1,20 @@
+entry: src/FirstCaption.java#FirstCaption.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstCaption.java#FirstCaption.earliest, returns: text}
+  P:
+    parameters:
+      fallback: {position: 0, type: 'text?'}
+  E:
+    notice: {kind: table, source: notice, columns: {caption: text, id: number, priority: number}}
+  R: |-
+    CASE
+      WHEN fallback == null THEN "unconfigured"
+      ELSE COALESCE(
+        FIRST(notice.caption
+          FROM notice
+          ORDER BY notice.priority, notice.id
+        ),
+        fallback
+      )
+    END

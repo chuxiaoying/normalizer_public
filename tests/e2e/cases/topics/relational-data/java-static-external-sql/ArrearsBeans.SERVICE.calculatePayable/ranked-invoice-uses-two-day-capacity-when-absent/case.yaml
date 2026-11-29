@@ -1,0 +1,27 @@
+entry: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.next, returns: number}
+  types:
+    CapacityQuote:
+      fields: {capacity: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    invoice: {kind: table, source: invoice, columns: {account_id: number, id: number, priority: number, units: number}}
+  S:
+    - call:
+        external: src/InvoiceSchedule.java#InvoiceSchedule.INSTANCE.port.quote
+        args: [accountId]
+        returns: CapacityQuote
+        result: $e_0
+  R: |-
+    COALESCE(
+      FIRST(invoice.units
+        FROM invoice
+        WHERE invoice.account_id == accountId
+        ORDER BY invoice.priority, invoice.id
+      ),
+      2 * $e_0.capacity
+    )

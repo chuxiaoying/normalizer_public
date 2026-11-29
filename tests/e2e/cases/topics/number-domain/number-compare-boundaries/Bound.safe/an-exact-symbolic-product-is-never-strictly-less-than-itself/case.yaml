@@ -1,0 +1,9 @@
+entry: src/Bound.java#Bound.safe
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Bound.java#Bound.safe, returns: bool}
+  P:
+    parameters:
+      width: {position: 0, type: number}
+      depth: {position: 1, type: number}
+  R: 'false'

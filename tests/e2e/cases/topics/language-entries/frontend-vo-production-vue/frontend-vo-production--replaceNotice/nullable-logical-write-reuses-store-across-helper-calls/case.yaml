@@ -1,0 +1,15 @@
+entry: src/Panel.ts#replaceNotice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Panel.ts#replaceNotice, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Panel.ts#state
+      fields: {message: 'text?', previous: text}
+  S:
+    - write: {target: state.message, value: 'null'}
+    - write: {target: state.message, value: '"queued"'}
+    - write: {target: state.previous, value: '"queued"'}
+  R: void

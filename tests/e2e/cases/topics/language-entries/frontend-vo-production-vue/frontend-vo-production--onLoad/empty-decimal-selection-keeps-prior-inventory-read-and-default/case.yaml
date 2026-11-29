@@ -1,0 +1,23 @@
+entry: src/Inventory.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Inventory.ts#onLoad, returns: void}
+  types:
+    StockLine:
+      fields: {id: number, priority: number, available: number}
+  P: {parameters: {}}
+  E:
+    inventory:
+      kind: state
+      source: src/Inventory.ts#inventory
+      fields: {firstQuantity: number}
+  S:
+    - call:
+        external: src/Inventory.ts#reader.read
+        args: []
+        returns: 'StockLine[]'
+        result: $e_0
+    - write:
+        target: inventory.firstQuantity
+        value: '1.25'
+  R: void

@@ -634,17 +634,18 @@ fn orient_adjacent_integer_suffix(
     {
         return None;
     }
-    let pair = crate::builder::case_when(vec![(yes_guard.clone(), yes.clone())], no.clone());
-    let pair = crate::case_orientation::canonicalize_binary_case(&pair, ctx, None).unwrap_or(pair);
-    let ([(guard, selected)], fallback) = pair.as_total_case_when()? else {
-        return None;
-    };
-    if no_guard.as_bool() == Some(true) && guard == yes_guard && selected == yes && fallback == no {
+    let (guard, selected, fallback) =
+        crate::case_orientation::orient_binary_arms(yes_guard, yes, no, ctx, None).map_or_else(
+            || (yes_guard.clone(), yes.clone(), no.clone()),
+            |pair| (pair.guard, pair.selected, pair.fallback),
+        );
+    if no_guard.as_bool() == Some(true) && &guard == yes_guard && &selected == yes && &fallback == no
+    {
         return None;
     }
     let mut arms = prefix.to_vec();
-    arms.push((guard.clone(), selected.clone()));
-    Some(crate::builder::case_when(arms, fallback.clone()))
+    arms.push((guard, selected));
+    Some(crate::builder::case_when(arms, fallback))
 }
 
 /// 嵌套 CaseWhen 展平：若 branch value 是 CaseWhen，展开为笛卡尔积。

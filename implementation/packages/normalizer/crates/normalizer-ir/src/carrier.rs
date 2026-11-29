@@ -772,7 +772,6 @@ pub enum Action {
     WriteState {
         target: Vec<String>,
         value: Node,
-        condition: Option<Node>,
     },
     StoreArray {
         array: Node,
@@ -1114,10 +1113,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
         match action {
             Action::Rethrow | Action::LocalIr { .. } => {}
             Action::CallSync { .. } => {}
-            Action::WriteState {
-                value, condition, ..
-            } if expression_is_closed(value)
-                && condition.as_ref().is_none_or(expression_is_closed) => {}
+            Action::WriteState { value, .. } if expression_is_closed(value) => {}
             Action::Let { value, .. } | Action::Return { value } if expression_is_closed(value) => {
             }
             Action::Guarded { condition, body } if expression_is_closed(condition) => {

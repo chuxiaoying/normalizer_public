@@ -250,6 +250,9 @@ impl Lowering<'_> {
                 java_type: java_type @ JavaType::Generic(..),
                 args,
             } => {
+                let java_type = self.evidence.product_constructor_bindings
+                    .selected(expression)
+                    .unwrap_or(java_type);
                 let domain = self.local_domain(java_type)?;
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
@@ -1197,13 +1200,8 @@ impl Lowering<'_> {
                     && matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
             {
                 let owner = self.owner;
-                let mut candidates = owner.methods().iter().enumerate().filter(|(_, candidate)| {
-                    candidate.name() == method && candidate.params().len() == args.len()
-                });
-                let (index, chosen) = candidates.next()?;
-                if candidates.next().is_some() {
-                    return None;
-                }
+                let (key, chosen) =
+                    crate::admission::named_method_for_arity(owner, method, args.len())?;
                 let args = args
                     .iter()
                     .zip(chosen.params())
@@ -1215,7 +1213,6 @@ impl Lowering<'_> {
                         )
                     })
                     .collect::<Option<Vec<_>>>()?;
-                let key = crate::admission::method_key(owner, index, chosen);
                 if chosen.is_native() && chosen.is_static() {
                     let returns = self.local_domain(chosen.return_type())?;
                     return Some((

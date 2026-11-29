@@ -174,6 +174,7 @@ struct Admission<'a> {
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
     fresh_calls: std::cell::RefCell<super::FreshCallBindings>,
+    product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
 }
 
@@ -314,6 +315,14 @@ impl Admission<'_> {
         }
         let owner = match target {
             None => self.class,
+            Some(E::Ident(name))
+                if name == "this"
+                    && self.closed_receiver
+                    && !self.method.is_static()
+                    && !self.class.is_interface() =>
+            {
+                self.class
+            }
             Some(E::Ident(owner)) if self.binding(owner, scope).is_none() => {
                 self.program.find_class(owner)?
             }
@@ -414,7 +423,13 @@ impl Admission<'_> {
                 Some(JavaType::Class(self.class.full_name()))
             }
             E::Ident(name) => self.binding(name, scope).cloned(),
-            E::New { java_type, .. } => Some(java_type.clone()),
+            E::New { java_type, .. } => Some(
+                self.product_constructors
+                    .borrow()
+                    .selected(expr)
+                    .unwrap_or(java_type)
+                    .clone(),
+            ),
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
@@ -612,15 +627,16 @@ impl Admission<'_> {
     }
 
     fn expression(&self, expr: &E, scope: &Scope) -> Result<Kind, String> {
-        self.expression_in_context(expr, scope, false)
+        self.expression_in_context(expr, scope, None)
     }
 
     fn expression_in_context(
         &self,
         expr: &E,
         scope: &Scope,
-        object_target: bool,
+        target: Option<&JavaType>,
     ) -> Result<Kind, String> {
+        let object_target = target.is_some_and(|ty| self.root_object_target(ty));
         let declared = || {
             self.declared_type(expr, scope)
                 .as_ref()
@@ -861,6 +877,38 @@ impl Admission<'_> {
                 declared()
             }
             E::New {
+                java_type: JavaType::Generic(owner, type_args),
+                args,
+            } if type_args.is_empty() => {
+                let mut exact_text_actuals = Vec::with_capacity(args.len());
+                for arg in args {
+                    let kind = self.expression(arg, scope)?;
+                    let exact = kind == Kind::Text
+                        && self.declared_type(arg, scope).as_ref().is_none_or(|ty|
+                            super::platform_string_type(self.program, ty));
+                    if !exact && kind != Kind::Null {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("generic constructor {owner} requires the declared String type argument"),
+                        ));
+                    }
+                    exact_text_actuals.push(exact);
+                }
+                let inferred = super::generic_product::infer_text_diamond(
+                    self.program, owner, target, &exact_text_actuals,
+                )
+                .ok_or_else(|| self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("generic constructor {owner} needs a proved String instantiation"),
+                ))?;
+                self.check_constructor_visibility(&inferred, args.len())?;
+                self.product_constructors
+                    .borrow_mut()
+                    .0
+                    .insert(super::FreshCallBindings::site(expr), inferred);
+                Kind::Ref
+            }
+            E::New {
                 java_type: ty @ JavaType::Generic(owner, _),
                 args,
             } => {
@@ -1037,8 +1085,8 @@ impl Admission<'_> {
                 else_expr,
             } => {
                 self.condition(self.expression(cond, scope)?, "ternary condition")?;
-                let yes = self.expression_in_context(then_expr, scope, object_target)?;
-                let no = self.expression_in_context(else_expr, scope, object_target)?;
+                let yes = self.expression_in_context(then_expr, scope, target)?;
+                let no = self.expression_in_context(else_expr, scope, target)?;
                 if [then_expr.as_ref(), else_expr.as_ref()]
                     .into_iter()
                     .any(|arm| self.declared_type(arm, scope) == Some(JavaType::Void))
@@ -1353,13 +1401,13 @@ impl Admission<'_> {
     ) -> Result<(), String> {
         self.check_writable(target, scope)?;
         let expected = self.expression(target, scope)?;
-        let object_target = !is_compound
-            && self
-                .declared_type(target, scope)
-                .as_ref()
-                .is_some_and(|ty| self.root_object_target(ty));
-        let actual = self.expression_in_context(value, scope, object_target)?;
-        if let Some(target_ty) = self.declared_type(target, scope) {
+        let target_type = self.declared_type(target, scope);
+        let actual = self.expression_in_context(
+            value,
+            scope,
+            if is_compound { None } else { target_type.as_ref() },
+        )?;
+        if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !self.declared_type(value, scope).is_some_and(|actual| {
                     super::generic_product::same_instantiation(self.program, &target_ty, &actual)
@@ -1505,7 +1553,7 @@ impl Admission<'_> {
                 S::VarDecl { java_type, name, initializer, is_final, .. } => {
                     self.check_local_name(name, scope)?;
                     if let Some(value) = initializer {
-                        let actual = self.expression_in_context(value, scope, self.root_object_target(java_type))?;
+                        let actual = self.expression_in_context(value, scope, Some(java_type))?;
                         if super::generic_product::instantiated(self.program, java_type).is_some()
                             && !self.declared_type(value, scope).is_some_and(|actual|
                                 super::generic_product::same_instantiation(self.program, java_type, &actual))
@@ -1542,7 +1590,7 @@ impl Admission<'_> {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE",
                                 "same-class delegation must not observe the receiver before construction"));
                         }
-                        let actual = self.expression_in_context(arg, scope, self.root_object_target(expected))?;
+                        let actual = self.expression_in_context(arg, scope, Some(expected))?;
                         self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
                         self.compatible(Kind::declared(expected), actual, "constructor argument")?;
                     }
@@ -1555,7 +1603,7 @@ impl Admission<'_> {
                     if matches!(return_type, JavaType::Void) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "void completion cannot return a value"));
                     }
-                    let actual = self.expression_in_context(value, scope, self.root_object_target(return_type))?;
+                    let actual = self.expression_in_context(value, scope, Some(return_type))?;
                     self.check_assignment_narrowing(Some(return_type), value, scope, "return")?;
                     self.compatible(Kind::declared(return_type), actual, "return")?;
                 }
@@ -1673,7 +1721,9 @@ impl Admission<'_> {
                 S::For { init: Some(init), cond, update: Some(update), body } => {
                     let mut loop_scope = scope.clone();
                     let assignment = super::fixed_for::assignment_init(init.as_ref());
-                    let field_counter = super::fixed_for::FixedFieldFor::from_for(statement);
+                    let field_counter = super::fixed_for::FixedFieldFor::from_header(
+                        Some(init.as_ref()), cond.as_ref(), Some(update), body,
+                    );
                     if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
                     } else if let Some((_, target, value)) = assignment {
@@ -1683,7 +1733,9 @@ impl Admission<'_> {
                     } else {
                         self.block(std::slice::from_ref(init.as_ref()), &mut loop_scope)?;
                     }
-                    if super::fixed_for::BoundedControlFor::from_for(statement).is_some() {
+                    if super::fixed_for::BoundedControlFor::from_header(
+                        Some(init.as_ref()), cond.as_ref(), Some(update), body,
+                    ).is_some() {
                         let condition = cond.as_ref().expect("closed induction condition");
                         self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
                     }
@@ -1892,7 +1944,10 @@ pub(super) fn validate(
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
-) -> Result<(super::FreshCallBindings, BTreeMap<usize, String>), String> {
+) -> Result<
+    (super::FreshCallBindings, BTreeMap<usize, String>, super::ProductConstructorBindings),
+    String,
+> {
     if class.is_record()
         && method.is_constructor()
         && !proved_canonical_record_body(class, method, body)
@@ -1922,11 +1977,13 @@ pub(super) fn validate(
         closed_receiver,
         assembly,
         fresh_calls: Default::default(),
+        product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
     };
     check.block(body, &mut scope)?;
     Ok((
         check.fresh_calls.into_inner(),
         check.local_receiver_owners.into_inner(),
+        check.product_constructors.into_inner(),
     ))
 }

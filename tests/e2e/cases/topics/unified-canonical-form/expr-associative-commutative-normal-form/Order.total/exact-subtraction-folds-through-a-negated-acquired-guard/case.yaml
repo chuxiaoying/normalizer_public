@@ -1,0 +1,14 @@
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      busy: {position: 0, type: bool}
+      ready: {position: 1, type: bool}
+      x: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN ready AND x > 1 AND NOT (busy) THEN 0
+      ELSE 6
+    END

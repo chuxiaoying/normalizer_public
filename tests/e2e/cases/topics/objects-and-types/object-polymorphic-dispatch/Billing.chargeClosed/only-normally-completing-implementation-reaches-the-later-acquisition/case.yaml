@@ -1,0 +1,24 @@
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P:
+    parameters:
+      stopped: {position: 0, type: bool}
+      value: {position: 1, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: stopped
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (stopped)
+  R: value * 2
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"fee rejected"'
+      when: stopped

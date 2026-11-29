@@ -1,0 +1,13 @@
+entry: src/RangePayload.java#RangePayload.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangePayload.java#RangePayload.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      page: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN page > -1 AND 2 + page * 3 <= LENGTH(values) THEN COALESCE(SUM(SELECT values[i + page * 3] FROM indices(2) AS i), 0)
+      ELSE 0
+    END

@@ -1,0 +1,36 @@
+entry: src/MemoSummary.java#MemoSummary.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MemoSummary.java#MemoSummary.summarize, returns: MemoReport}
+  types:
+    ReportContext:
+      fields: {requestId: number}
+    MemoReport:
+      fields: {total: number, attached: 'ReportContext?'}
+  P:
+    parameters:
+      allowed: {position: 0, type: ReportContext}
+      context: {position: 1, type: ReportContext}
+  E:
+    memo_log: {kind: table, source: memo_log, columns: {memo: 'text?'}}
+  R: |-
+    {
+      total: CASE
+        WHEN allowed == context THEN COALESCE(
+          SUM(
+            SELECT 1
+            FROM (
+              SELECT memo_log.memo
+              FROM memo_log
+              GROUP BY memo_log.memo
+            ) AS groups
+          ),
+          0
+        )
+        ELSE SELECT COUNT(memo_log.memo) FROM memo_log
+      END,
+      attached: CASE
+        WHEN allowed == context THEN context
+        ELSE null
+      END
+    }

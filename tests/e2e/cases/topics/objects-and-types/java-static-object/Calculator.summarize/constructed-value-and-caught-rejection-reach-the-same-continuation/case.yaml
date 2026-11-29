@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P: {parameters: {accept: {position: 0, type: bool}, value: {position: 1, type: number}}}
+  R: 'CASE WHEN accept THEN value ELSE 9 END'

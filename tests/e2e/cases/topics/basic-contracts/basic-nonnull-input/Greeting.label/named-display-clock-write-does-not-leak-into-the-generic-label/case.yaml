@@ -1,0 +1,23 @@
+entry: src/Greeting.java#Greeting.INSTANCE.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Greeting.java#Greeting.INSTANCE.label, returns: text}
+  P:
+    parameters:
+      showName: {position: 0, type: bool}
+      displayName: {position: 1, type: text}
+      genericLabel: {position: 2, type: text}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      afterS: 0
+      when: showName
+    lastNamedDisplay:
+      kind: state
+      source: src/Greeting.java#Greeting.INSTANCE.lastNamedDisplay
+      type: number
+  R: CASE WHEN showName THEN displayName ELSE genericLabel END
+  S:
+    - write: {target: lastNamedDisplay, value: $a_0, when: showName}

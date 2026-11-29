@@ -229,20 +229,6 @@ impl Loaded {
             return Err(fail("unsupported schema"));
         }
         need(!project.entries.is_empty(), "no entries")?;
-        // A raw DAO/framework SQL port is still an opaque execution request.
-        // The normalized kernel only accepts the already-preprocessed relation
-        // root and its relational operators.  Keeping this guard at admission
-        // prevents SQL text, mapper names, and driver behavior from leaking
-        // into the boundary ledger as if they were ordinary business calls.
-        if let Some((port, endpoint)) = project.ports.iter().find_map(|(name, port)| {
-            port.endpoint
-                .strip_prefix("sql.")
-                .map(|_| (name, &port.endpoint))
-        }) {
-            return Err(fail(format!(
-                "SQL port `{port}` ({endpoint}) requires AI preprocessing into relation semantics; raw SQL execution is not a normalized-kernel input"
-            )));
-        }
         let declared = project.entries.iter().collect::<BTreeSet<_>>();
         need(
             declared.len() == project.entries.len()
@@ -521,7 +507,7 @@ fn selected_number_type(yes: &Ty, no: &Ty) -> Option<Ty> {
     }
 }
 
-fn select(c: Expr, yes: Value, no: Value) -> Result<Value> {
+fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
     let then_ty = yes.ty();
     let else_ty = no.ty();
     let ty = selected_number_type(&then_ty, &else_ty)
@@ -532,7 +518,7 @@ fn select(c: Expr, yes: Value, no: Value) -> Result<Value> {
             return Ok(Value::LocalTextMap(yes.join(c, no)))
         }
         (Value::LocalIntArray(yes), Value::LocalIntArray(no)) => {
-            return Ok(Value::LocalIntArray(source_arrays::LocalIntArray::select(
+            return Ok(Value::LocalIntArray(source_arrays::LocalIntArray::select_symbolic(
                 c, yes, no,
             )))
         }

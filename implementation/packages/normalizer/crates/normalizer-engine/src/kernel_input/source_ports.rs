@@ -14,7 +14,8 @@ impl Engine<'_> {
         // ledger, before registering this new occurrence.
         let values = self.normalize_acquired_port_arguments(values, &guard);
         let bind = self.fresh_binding();
-        let spec = &self.checked_ports[id].completion;
+        let checked = &self.checked_ports[id];
+        let spec = &checked.completion;
         let receipt = realtime_state::EffectReceipt::tagged(bind);
         let response = receipt.response().clone();
         self.realtime_effects.record_source_port(
@@ -22,7 +23,7 @@ impl Engine<'_> {
             id,
             values,
             receipt,
-            spec.clone(),
+            checked,
             rooted_identity,
         );
         if spec.throwing() {

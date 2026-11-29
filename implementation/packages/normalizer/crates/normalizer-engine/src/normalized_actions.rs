@@ -5,9 +5,17 @@ pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
 use realtime_state::Completion;
 
 /// One admitted signature, used by both producers and the effect renderer.
+#[derive(Clone)]
 pub(super) struct CheckedPort {
-    pub(super) parameters: Vec<Ty>,
+    pub(super) declaration: std::sync::Arc<PortDeclaration>,
     pub(super) completion: std::sync::Arc<port_completion::PortSpec>,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct PortDeclaration {
+    pub(super) endpoint: String,
+    pub(super) effect: String,
+    pub(super) parameters: Vec<Ty>,
 }
 
 impl Project {
@@ -74,7 +82,11 @@ impl Project {
             ports.insert(
                 name.clone(),
                 CheckedPort {
-                    parameters,
+                    declaration: std::sync::Arc::new(PortDeclaration {
+                        endpoint: p.endpoint.clone(),
+                        effect: p.effect.clone(),
+                        parameters,
+                    }),
                     completion: std::sync::Arc::new(port_completion::PortSpec {
                         returns,
                         exceptions,
@@ -196,7 +208,7 @@ impl Engine<'_> {
                 return Ok(Value::Term(ty, math::normalize_with(extremum, &order)));
             }
         }
-        select(condition, yes, no)
+        select_symbolic(condition, yes, no)
     }
 
     /// Snapshot the observations that disqualify an expression from a
@@ -221,11 +233,11 @@ impl Engine<'_> {
             .get(port)
             .ok_or_else(|| fail("undeclared external port"))?;
         need(
-            identifier(site) && args.len() == p.parameters.len(),
+            identifier(site) && args.len() == p.declaration.parameters.len(),
             "invalid call site/arity",
         )?;
         // Evaluating an argument may update the engine's effects.
-        let arg_types = p.parameters.clone();
+        let arg_types = p.declaration.parameters.clone();
         let mut values = Vec::new();
         for (arg, expected) in args.iter().zip(arg_types) {
             let v = self.action_value(arg, env)?;
@@ -244,18 +256,17 @@ impl Engine<'_> {
             .ports
             .get(id)
             .ok_or_else(|| fail("missing sync call contract"))?;
-        let checked = &self.checked_ports[id];
+        let checked = self.checked_ports[id].clone();
         let spec = &checked.completion;
         need(
             identifier(site)
                 && contract.endpoint == target
                 && contract.effect == "sync"
-                && checked.parameters.is_empty()
+                && checked.declaration.parameters.is_empty()
                 && spec.returns == Ty::Unit
                 && !spec.throwing(),
             "listener call requires a declared normal zero-argument void sync port",
         )?;
-        let completion = spec.clone();
         let binding = self.fresh_binding();
         self.realtime_effects.record_port(
             guard,
@@ -263,13 +274,17 @@ impl Engine<'_> {
             site,
             Vec::new(),
             realtime_state::EffectReceipt::tagged(binding),
-            completion,
+            &checked,
         );
         Ok(())
     }
 
+    fn declared_state_id(&mut self, root: &str) -> i64 {
+        self.acquire_source_state_root_id(format!("$declared_state.{root}"))
+    }
+
     fn declared_state_reference(&mut self, root: &str) -> Expr {
-        self.acquire_source_state_root(format!("$declared_state.{root}"))
+        b::heap_ref(self.declared_state_id(root))
     }
 
     fn observe_declared_state_root(&mut self, root: &str) -> u64 {
@@ -316,8 +331,8 @@ impl Engine<'_> {
                 }
                 let fields = layout.clone();
                 let binding = self.observe_declared_state_root(root);
-                let reference = self.declared_state_reference(root);
-                return self.bind_executable_state_object(reference, binding, domain, &fields);
+                let id = self.declared_state_id(root);
+                return self.bind_executable_state_object(id, binding, domain, &fields);
             }
         }
         let domain = context.state_field(root, fields)?;
@@ -674,9 +689,6 @@ impl Engine<'_> {
     // Observe only preexisting slots; declarations inside a protected block
     // remain out of scope for the handler, cleanup and subsequent code.
     fn merge_frame_slots(&mut self, outer: &mut Env, inner: &Env, guard: &Expr) -> Result<()> {
-        if guard.as_bool() == Some(false) {
-            return Ok(());
-        }
         for (name, slot) in outer {
             let value = &inner[name];
             if slot != value {
@@ -1183,23 +1195,7 @@ impl Engine<'_> {
                 Action::LocalRange { range, fresh } => {
                     self.source_integer_range(range, env, &self.action_path.clone(), *fresh)?;
                 }
-                Action::WriteState {
-                    target,
-                    value,
-                    condition,
-                } => {
-                    if let Some(condition) = condition {
-                        let condition = self.action_value(condition, env)?;
-                        need(
-                            condition.ty() == Ty::Bool,
-                            "state write guard requires a Boolean",
-                        )?;
-                        self.action_path =
-                            math::normalize(b::and(self.action_path.clone(), condition.scalar()?));
-                        if self.action_path.as_bool() == Some(false) {
-                            continue;
-                        }
-                    }
+                Action::WriteState { target, value } => {
                     let (root, fields) = target
                         .split_first()
                         .ok_or_else(|| fail("empty state write path"))?;
@@ -1523,11 +1519,11 @@ impl Engine<'_> {
                 }
                 Action::StartDetached { port, site, args } => {
                     let args = self.invocation_arguments(port, site, args, env)?;
-                    let completion = self.checked_ports[port].completion.clone();
+                    let checked = self.checked_ports[port].clone();
                     need(
-                        self.project.ports[port].effect == "async-barrier"
-                            && completion.returns == Ty::Unit
-                            && !completion.throwing(),
+                        checked.declaration.effect == "async-barrier"
+                            && checked.completion.returns == Ty::Unit
+                            && !checked.completion.throwing(),
                         "detached action requires a declared nonthrowing void async port",
                     )?;
                     let guard = self.normal_path(self.action_path.clone());
@@ -1539,7 +1535,7 @@ impl Engine<'_> {
                         site,
                         args,
                         realtime_state::EffectReceipt::tagged(binding),
-                        completion,
+                        &checked,
                     );
                 }
                 Action::TaskInvoke {

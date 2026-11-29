@@ -23,6 +23,13 @@ pub(super) struct SelectedEntry<'a> {
     pub(super) signature: &'a normalizer_ir::executable::Signature<Ty>,
 }
 
+#[derive(Clone)]
+pub(super) struct CheckedClosure<'a> {
+    name: &'a str,
+    function: &'a ExecutableFunction<'a>,
+    captures: Vec<Value>,
+}
+
 pub(super) struct Engine<'a> {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
     pub(super) source_relations: super::business_relation::Relations,
@@ -35,7 +42,7 @@ pub(super) struct Engine<'a> {
     pub(super) project: &'a Project,
     // Executing without an admitted program and entry binding is not a mode.
     pub(super) executable: &'a ExecutableProgram<'a>,
-    pub(super) closure_captures: BTreeMap<i64, (String, Vec<Value>)>,
+    pub(super) closure_captures: BTreeMap<i64, CheckedClosure<'a>>,
     pub(super) lexical_cells: BTreeSet<i64>,
     pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
     pub(super) data_record_ids: BTreeSet<i64>,
@@ -394,7 +401,7 @@ impl<'a> Engine<'a> {
         &mut self,
         nominal: &str,
         fields: &BTreeMap<String, AdmittedConstant>,
-    ) -> Result<Value> {
+    ) -> Result<i64> {
         need(
             fields.iter().all(|(name, constant)| {
                 binding_identifier(name)
@@ -405,7 +412,7 @@ impl<'a> Engine<'a> {
         let id = self.heap.new_path_object().id();
         self.register_executable_allocation(id, nominal);
         self.local_object_layouts.insert(id, fields.clone());
-        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+        Ok(id)
     }
 
     pub(super) fn local_object_choices(
@@ -764,18 +771,17 @@ impl<'a> Engine<'a> {
         let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
             return Ok(Value::Term(returns.clone(), b::lit_null()));
         };
-        let (target, mut values) = self.closure_captures[&id].clone();
-        values.extend(actuals);
-        let program = self.executable;
-        let (name, function) = program
-            .functions
-            .get_key_value(&target)
-            .ok_or_else(|| fail("unknown closed callback target"))?;
+        let CheckedClosure {
+            name,
+            function,
+            mut captures,
+        } = self.closure_captures[&id].clone();
+        captures.extend(actuals);
         need(
             function.signature.returns == *returns,
             "optional callback return disagrees with its binding",
         )?;
-        self.execute_call_frame(name, function, values, path)
+        self.execute_call_frame(name, function, captures, path)
     }
 
     fn call_arguments(
@@ -927,18 +933,36 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Text,
                     "the narrowed value must be acquired text",
                 )?;
+                fn intrinsically_present_text(value: &Expr) -> bool {
+                    if let Some(literal) = value.as_lit() {
+                        return literal.is_text();
+                    }
+                    if matches!(
+                        value.as_sym_var(),
+                        Some(SymVarOrigin::Parameter { primitive_type, .. }
+                            | SymVarOrigin::External { primitive_type, .. }
+                            | SymVarOrigin::Temporal { primitive_type, .. }) if primitive_type == "text"
+                    ) {
+                        return true;
+                    }
+                    // Add is shared with arithmetic. Prove that both already
+                    // acquired operands are text, not merely non-null.
+                    matches!(
+                        value.as_binop(),
+                        Some((BinOpKind::Add, left, right))
+                            if intrinsically_present_text(left) && intrinsically_present_text(right)
+                    )
+                }
                 fn present(value: &Expr, path: Expr) -> bool {
                     let path = math::normalize(path);
                     if path.as_bool() == Some(false) {
                         return true;
                     }
-                    if let Some(literal) = value.as_lit() {
-                        return literal.is_text();
-                    }
-                    if matches!(value.as_sym_var(),Some(SymVarOrigin::Parameter {primitive_type,..}
-                       | SymVarOrigin::External {primitive_type,..} | SymVarOrigin::Temporal {primitive_type,..}) if primitive_type=="text")
-                    {
+                    if intrinsically_present_text(value) {
                         return true;
+                    }
+                    if value.as_lit().is_some() {
+                        return false;
                     }
                     if let Some((arms, fallback)) = value.as_total_case_when() {
                         let mut remaining = path;
@@ -1656,17 +1680,13 @@ impl<'a> Engine<'a> {
                     .checked_ports
                     .get(contract)
                     .ok_or_else(|| fail("external call contract is absent"))?;
-                let signature = typed.parameters.clone();
+                let signature = typed.declaration.parameters.clone();
                 let returns = typed.completion.returns.clone();
                 need(
                     args.len() == signature.len(),
                     "external call has the wrong arity",
                 )?;
-                let declaration = self
-                    .project
-                    .ports
-                    .get(contract)
-                    .ok_or_else(|| fail("external call declaration is absent"))?;
+                let declaration = &typed.declaration;
                 need(
                     declaration.effect == "sync",
                     "expected a synchronous external call",
@@ -1826,8 +1846,14 @@ impl<'a> Engine<'a> {
                     ..
                 } = array
                 {
+                    let length = source_arrays::borrowed_array_length(&name);
+                    // Length is a total observation of this acquired identity
+                    // only when the carrier is intrinsically non-null.
+                    if null.as_bool() == Some(false) {
+                        self.source_relations.acquired_lengths.insert(length.clone());
+                    }
                     self.source_nonnull_array_path(active, null);
-                    source_arrays::borrowed_array_length(&name)
+                    length
                 } else {
                     return Err(fail("length requires an acquired dense array"));
                 };
@@ -1905,13 +1931,9 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Bool, result))
             }
             Node::EntryReceiverReference { nominal } => {
-                let value = self.source_entry_receiver_value(nominal);
-                let id = value
-                    .scalar()?
-                    .as_heap_ref()
-                    .ok_or_else(|| fail("bound entry needs its acquired heap receiver"))?;
+                let id = self.source_entry_receiver_id(nominal);
                 self.local_object_layouts.entry(id).or_default();
-                Ok(value)
+                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
             Node::AssemblyReference { identity, nominal } => {
                 self.executable_assembly_object(identity, nominal)
@@ -1958,11 +1980,8 @@ impl<'a> Engine<'a> {
                 fields,
                 initializers,
             } => {
-                let reference = self.allocate_executable_object(nominal, fields)?;
-                let id = reference
-                    .scalar()?
-                    .as_heap_ref()
-                    .ok_or_else(|| fail("allocated object has no identity"))?;
+                let id = self.allocate_executable_object(nominal, fields)?;
+                let reference = Value::Term(Ty::Ref, b::heap_ref(id));
                 let mut path = path;
                 for (field, operand) in initializers {
                     let Some((value, active)) = self.node_operand(operand, env, path)? else {
@@ -2003,7 +2022,8 @@ impl<'a> Engine<'a> {
                             .is_some_and(|p| p.ty == Ty::Ref),
                     "initializer signature does not accept this allocated receiver",
                 )?;
-                let reference = self.allocate_executable_object(nominal, fields)?;
+                let id = self.allocate_executable_object(nominal, fields)?;
+                let reference = Value::Term(Ty::Ref, b::heap_ref(id));
                 let mut values = Vec::with_capacity(args.len() + 1);
                 values.push(reference.clone());
                 let mut path = path;
@@ -2180,9 +2200,9 @@ impl<'a> Engine<'a> {
                 arity,
             } => {
                 let program = self.executable;
-                let target = program
+                let (name, target) = program
                     .functions
-                    .get(function)
+                    .get_key_value(function)
                     .ok_or_else(|| fail("unbound closure function"))?;
                 need(
                     captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
@@ -2202,8 +2222,14 @@ impl<'a> Engine<'a> {
                     path = remaining;
                 }
                 let id = self.heap.new_path_object().id();
-                self.closure_captures
-                    .insert(id, (function.clone(), acquired));
+                self.closure_captures.insert(
+                    id,
+                    CheckedClosure {
+                        name: name.as_str(),
+                        function: target,
+                        captures: acquired,
+                    },
+                );
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
             Node::SameClosure { left, right } => {
@@ -2230,17 +2256,16 @@ impl<'a> Engine<'a> {
                     self.throw_source_on_path(path, missing);
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let (target, captured) = self.closure_captures[&id].clone();
-                let program = self.executable;
-                let (name, function) = program
-                    .functions
-                    .get_key_value(&target)
-                    .ok_or_else(|| fail("unknown closed callback target"))?;
+                let CheckedClosure {
+                    name,
+                    function,
+                    captures,
+                } = self.closure_captures[&id].clone();
                 need(
                     function.signature.returns == *returns,
                     "callback result disagrees with its call site",
                 )?;
-                self.execute_call_frame(name, function, captured, path)
+                self.execute_call_frame(name, function, captures, path)
             }
             Node::Var { name } => env
                 .get(name)
@@ -2254,13 +2279,39 @@ impl<'a> Engine<'a> {
             } => {
                 let c = self.node(cond, env, path.clone())?;
                 need(c.ty() == Ty::Bool, "if requires boolean")?;
-                self.conditional_value(
-                    c.scalar()?,
+                let condition = c.scalar()?;
+                // Preserve the pair before path reduction picks one arm.
+                // Looking up direct bindings does not evaluate either arm.
+                let equal_extremum = (|| {
+                    condition.as_binop()?;
+                    let (Node::Var { name: then }, Node::Var { name: otherwise }) =
+                        (then.as_ref(), otherwise.as_ref())
+                    else {
+                        return None;
+                    };
+                    let (yes, no) = (env.get(then)?, env.get(otherwise)?);
+                    if yes.ty() != Ty::Integer || no.ty() != Ty::Integer {
+                        return None;
+                    }
+                    let domain = self.node_live_path(path.clone());
+                    math::case_orientation::equal_input_extremum_binding(
+                        &condition,
+                        &yes.scalar().ok()?,
+                        &no.scalar().ok()?,
+                        &domain,
+                        &self.execution_order(false),
+                    )
+                })();
+                let value = self.conditional_value(
+                    condition,
                     env,
                     path,
                     |engine, frame, active| engine.node(then, frame, active),
                     |engine, frame, active| engine.node(otherwise, frame, active),
-                )
+                )?;
+                Ok(equal_extremum
+                    .map(|binding| Value::Term(Ty::Integer, binding))
+                    .unwrap_or(value))
             }
             Node::EagerBoolean {
                 operator,
@@ -2745,10 +2796,6 @@ impl Engine<'_> {
             .state_roots
             .entry(key)
             .or_insert_with(|| self.heap.new_path_object().id())
-    }
-
-    pub(super) fn acquire_source_state_root(&mut self, key: String) -> Expr {
-        b::heap_ref(self.acquire_source_state_root_id(key))
     }
 
     pub(super) fn normal_path(&self, path: Expr) -> Expr {

@@ -33,12 +33,96 @@ fn bind_receipt<'a>(
     Ok((receipt.response(), binding_id, format!("$e_{position}")))
 }
 
+// Replace only the exact normal-condition conjuncts of an earlier closed
+// receipt. The other conjuncts must alone prove issuance. Do not inspect
+// inside CASE arms or treat SQL UNKNOWN as a Boolean value. The original
+// ledger and evaluation domain are retained for argument/value rendering.
+fn guarded_closed_return(
+    guard: &Expr,
+    issued_on: &Expr,
+    response: &Expr,
+    spec: &super::port_completion::PortSpec,
+) -> Option<Expr> {
+    if spec.exceptions.len() < 2 || guard.may_observe_sql_unknown() {
+        return None;
+    }
+    let without = |mut required: std::collections::HashSet<Expr>| {
+        let mut terms = Vec::new();
+        guard.for_each_conjunct(|term| {
+            if !required.remove(term) {
+                terms.push(term.clone());
+            }
+        });
+        let remainder = terms.into_iter().reduce(b::and).unwrap_or_else(|| b::lit_bool(true));
+        (required.is_empty() && b::path_implies(&remainder, issued_on)).then_some(remainder)
+    };
+    let normal = spec.normal_condition(response);
+    let mut required = std::collections::HashSet::new();
+    normal.for_each_conjunct(|term| {
+        required.insert(term.clone());
+    });
+    // Depending on the earlier proof, the same closed condition may have
+    // arrived as a grouped complement or as individual negated tags.
+    let remainder = without(required).or_else(|| {
+        without(
+            spec.throw_variants(response)
+                .into_iter()
+                .map(|(_, tag)| b::not(tag))
+                .collect(),
+        )
+    })?;
+    let classes = spec
+        .exceptions
+        .iter()
+        .map(String::as_str)
+        .collect::<Vec<_>>();
+    let success = math::domains::completion::closed_return(response.clone(), &classes);
+    Some(if remainder.as_bool() == Some(true) {
+        success
+    } else {
+        b::and(remainder, success)
+    })
+}
+
 // A positive tag required by every path through a conjunction is proof;
 // a tag under NOT, OR, or an unknown call is not.
 fn requires_completion_tag(guard: &Expr, tag: &Expr) -> bool {
     guard == tag
         || matches!(guard.as_binop(), Some((BinOpKind::And, left, right))
         if requires_completion_tag(left, tag) || requires_completion_tag(right, tag))
+}
+
+// A settled null test can rule out a guarded terminal outcome without
+// inspecting the CASE's inaccessible fallback (e.g. a nullable field read).
+fn impossible_under_required_null(guard: &Expr) -> bool {
+    fn null_identity(test: &Expr) -> Option<i64> {
+        let (BinOpKind::Eq, left, right) = test.as_binop()? else {
+            return None;
+        };
+        if left.is_null() {
+            right.as_heap_ref()
+        } else if right.is_null() {
+            left.as_heap_ref()
+        } else {
+            None
+        }
+    }
+
+    let mut required_nulls = Vec::new();
+    let mut false_arm_nulls = Vec::new();
+    guard.for_each_conjunct(|term| {
+        if let Some(id) = null_identity(term) {
+            required_nulls.push(id);
+        }
+        if let Some(([(test, first)], _)) = term.as_total_case_when() {
+            if first.as_bool() == Some(false) {
+                if let Some(id) = null_identity(test) {
+                    false_arm_nulls.push(id);
+                }
+            }
+        }
+    });
+    false_arm_nulls.iter().any(|id| required_nulls.contains(id))
 }
 
 pub(super) fn observations(
@@ -167,6 +251,7 @@ pub(super) fn observations(
         .realtime_effects
         .observation_identities()
         .collect::<BTreeMap<_, _>>();
+    let mut closed_ports = BTreeMap::new();
     for event in result.realtime_effects.events() {
         validate_ids(&event.guard, &issued, None)?;
         for arg in event.arguments() {
@@ -176,7 +261,24 @@ pub(super) fn observations(
         // SQL uses its original expression formatter after projecting the SQL item.
         let condition = (!matches!(&event.operation, EffectOperation::Sql { .. })
             && event.guard.as_bool() != Some(true))
-        .then(|| condition_text(&event.guard, &mut ctx));
+        .then(|| {
+            let mut receipts = BTreeSet::new();
+            event.guard.walk(&mut |node| {
+                if let Some(SymVarOrigin::External { binding_id, .. }) = node.as_sym_var() {
+                    receipts.insert(*binding_id);
+                }
+            });
+            let guard = receipts
+                .into_iter()
+                .rev()
+                .fold(event.guard.clone(), |guard, id| {
+                    let Some((issued_on, response, spec)) = closed_ports.get(&id).copied() else {
+                        return guard;
+                    };
+                    guarded_closed_return(&guard, issued_on, response, spec).unwrap_or(guard)
+                });
+            condition_text(&guard, &mut ctx)
+        });
         let (label, mut item) = match &event.operation {
             EffectOperation::Acquire {
                 acquisition,
@@ -270,12 +372,9 @@ pub(super) fn observations(
                 id,
                 receipt,
                 completion: spec,
+                declaration,
                 source_identity,
             } => {
-                let contract = project
-                    .ports
-                    .get(id)
-                    .ok_or_else(|| fail("missing external declaration"))?;
                 let name = entry.external_type(id, &spec.returns)?;
                 let (response, binding_id, output) = bind_receipt(
                     receipt,
@@ -284,6 +383,9 @@ pub(super) fn observations(
                     &mut issued,
                     &mut ctx,
                 )?;
+                if spec.exceptions.len() > 1 {
+                    closed_ports.insert(binding_id, (&event.guard, response, spec.as_ref()));
+                }
                 let variants = spec.throw_variants(response);
                 if variants.len() > 1 {
                     // Only declared tags of this issued occurrence share a partition.
@@ -318,15 +420,20 @@ pub(super) fn observations(
                         .iter()
                         .enumerate()
                         .map(|(position, arg)| {
+                            let parameter = declaration
+                                .parameters
+                                .get(position)
+                                .ok_or("missing port parameter")?;
                             if let (Ty::Record(fields), Some(values)) =
-                                (contract.parameter_type(position)?, arg.as_array_lit())
+                                (parameter, arg.as_array_lit())
                             {
                                 need(
                                     values.len() == fields.len(),
                                     "source port argument lost declared record fields",
                                 )?;
                                 let named = fields
-                                    .into_keys()
+                                    .keys()
+                                    .cloned()
                                     .zip(values.iter().cloned())
                                     .collect::<Vec<_>>();
                                 return Ok(crate::formatting::sql::business_value::format_record(
@@ -340,7 +447,7 @@ pub(super) fn observations(
                 let endpoint = if let Some(endpoint) = source_identity {
                     endpoint.clone()
                 } else {
-                    contract.endpoint.clone()
+                    declaration.endpoint.clone()
                 };
                 (
                     "call",
@@ -410,6 +517,9 @@ pub(super) fn observations(
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
             TerminalOutcome::Throw { class, payload } => {
+                if impossible_under_required_null(&alternative.guard) {
+                    continue;
+                }
                 if let Some(value) = payload {
                     let valid = crate::exception_catalog::native_text_exception_type(class)
                         || (matches!(class.as_str(), "Error" | "TypeError")

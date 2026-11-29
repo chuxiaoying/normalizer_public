@@ -70,8 +70,8 @@ fn aggregate_row<'a>(
     acquired_table: &impl Fn(&str, u64) -> bool,
 ) -> Option<RowSlot<'a>> {
     use math::domains::relation::positional::integer_domain;
-    if let Some((_, alias)) = integer_domain(relation) {
-        return Some(RowSlot::Scalar(alias));
+    if let Some(domain) = integer_domain(relation) {
+        return Some(RowSlot::Scalar(domain.alias));
     }
     let mut source = relation;
     while let RelationExpr::Select { input, .. } = source {
@@ -156,7 +156,6 @@ fn closed_computed_value(
                 && matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
                     if sources.arrays.contains(name) && alias == "value")
                 && select.is_none()
-                && fallback.is_none()
             {
                 return false;
             }
@@ -165,13 +164,12 @@ fn closed_computed_value(
             if kind == NthValue {
                 closed = matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
                     if sources.arrays.contains(name) && alias == "value")
-                    && fallback.is_none()
                     && select.is_some_and(|index| {
                         closed_computed_value(index, rows, sources, acquired, acquired_table)
                     });
                 return false;
             }
-            let counts_rows = kind == Sum && select == Some(&b::lit_int(1)) && fallback.is_none();
+            let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
             match relation {
                 RelationExpr::Grouped(group) => {
                     closed = counts_rows
@@ -205,7 +203,6 @@ fn closed_computed_value(
                 RelationExpr::ProjectedUnion(branches) => {
                     closed = kind == Count
                         && select.is_none()
-                        && fallback.is_none()
                         && branches.iter().all(|branch| {
                             let Some(columns) =
                                 acquired_columns(&branch.table, sources.tables, acquired_table)
@@ -270,15 +267,11 @@ fn closed_computed_value(
             closed &= ordering
                 .iter()
                 .all(|key| closed_computed_value(key, &scoped, sources, acquired, acquired_table));
-            // Only the projection, filters and order keys see the current row. A FIRST
-            // default follows the same outer-scope rule as its interval.
-            closed &= match fallback {
-                Some(value) if kind == FirstValue => {
-                    closed_computed_value(value, rows, sources, acquired, acquired_table)
-                }
-                None => kind != FirstValue,
-                _ => false,
-            };
+            // The aggregate constructors give a fallback only to FIRST.
+            // It lives in the outer scope, unlike the projection, filters and keys.
+            if let Some(value) = fallback {
+                closed &= closed_computed_value(value, rows, sources, acquired, acquired_table);
+            }
             return false;
         }
         use math::domains::relation::positional::{minimum_bounds, range_bounds};
@@ -367,12 +360,9 @@ pub(super) fn publish(
     // second structural ordering for values.
     for id in pending {
         let node = &nodes[id as usize];
-        let value =
-            if let Definition::Choice(Occurrence {
-                empty: Fallback::RecordParameter { owner, name },
-                ..
-            }) = node
-            {
+        let Definition::Choice(choice) = node;
+        let value = match &choice.empty {
+            Fallback::RecordParameter { owner, name } => {
                 need(
                     domains.get(name) == Some(owner),
                     "record choice fallback needs its published record parameter",
@@ -383,10 +373,8 @@ pub(super) fn publish(
                         .cloned()
                         .ok_or_else(|| fail("invalid record fallback name"))?,
                 )
-            } else {
-                let operand = node
-                    .operand()
-                    .ok_or_else(|| fail("missing scalar temporal operand"))?;
+            }
+            Fallback::Integer(operand) => {
                 if let Some(dep) = integer_definition_id(operand) {
                     // The walk above added this dependency to pending and
                     // proved it is earlier. Ascending publication already owns it.
@@ -486,7 +474,8 @@ pub(super) fn publish(
                         dependencies: seen.into_iter().collect(),
                     }
                 }
-            };
+            }
+        };
         let slot = published.aliases.len();
         let row = match &nodes[id as usize] {
             Definition::Choice(choice) => {

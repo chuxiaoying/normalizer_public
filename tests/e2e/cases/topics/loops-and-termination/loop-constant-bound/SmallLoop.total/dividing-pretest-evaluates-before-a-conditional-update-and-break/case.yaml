@@ -1,0 +1,12 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      lotSize: {position: 0, type: number}
+      upgrade: {position: 1, type: bool}
+      previous: {position: 2, type: number}
+  R: CASE WHEN upgrade THEN previous + 1 ELSE previous END
+  throws:
+    - {type: java.lang.ArithmeticException, when: lotSize == 0}

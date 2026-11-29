@@ -1,0 +1,9 @@
+entry: src/InvoicePresence.java#InvoicePresence.clear
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InvoicePresence.java#InvoicePresence.clear, returns: bool}
+  P: {parameters: {}}
+  E:
+    invoice_archive: {kind: table, source: invoice_archive, columns: {id: number}}
+    invoice: {kind: table, source: invoice, columns: {id: number, amount: number}}
+  R: 0 == COALESCE(SUM(SELECT 1 FROM invoice_archive), 0) AND 0 == COALESCE(SUM(SELECT 1 FROM invoice WHERE invoice.amount > 0), 0)

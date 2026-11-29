@@ -1,0 +1,10 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: text}
+  P:
+    parameters:
+      changed: {position: 0, type: bool}
+      before: {position: 1, type: text}
+      after: {position: 2, type: text}
+  R: CASE WHEN changed THEN after ELSE before END

@@ -1,0 +1,10 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      quotedFees: {position: 0, type: 'number[]'}
+      requestedFee: {position: 1, type: number}
+      priority: {position: 2, type: bool}
+  R: CHOOSE(quotedFees DEFAULT requestedFee AS member0 YIELD member0)

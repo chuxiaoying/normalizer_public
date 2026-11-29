@@ -14,7 +14,7 @@ impl std::fmt::Display for PipelineError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             PipelineError::Io(msg) => write!(f, "[PIPELINE-IO] {}", msg),
-            PipelineError::Resolve(msg) => write!(f, "[PIPELINE-RESOLVE] {}", msg),
+            PipelineError::Resolve(msg) => f.write_str(msg),
         }
     }
 }

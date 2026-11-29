@@ -1,0 +1,52 @@
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  P:
+    parameters:
+      enabled:
+        position: 0
+        type: bool
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN CASE WHEN enabled THEN CASE
+          WHEN completion.is_throw($e_0, Timeout) THEN true
+          ELSE NOT ($e_0 <= 0)
+        END ELSE false END THEN CASE
+          WHEN completion.is_return($e_0) THEN CASE
+            WHEN completion.is_return($e_1) THEN $e_1 <= 0
+            ELSE false
+          END
+          ELSE false
+        END
+        ELSE true
+      END THEN 0
+      WHEN CASE
+        WHEN completion.is_throw($e_0, Timeout) THEN false
+        ELSE completion.is_return($e_1)
+      END THEN $e_1
+      WHEN CASE
+        WHEN completion.is_throw($e_0, Timeout) THEN true
+        ELSE completion.is_throw($e_1, Timeout) AND NOT ($e_0 <= 0)
+      END THEN -1
+    END
+  S:
+  - call:
+      args: []
+      external: src/RiskService.java#Beans.ENTRY.riskClient.quote
+      result: $e_0
+      returns: number
+      when: enabled
+  - call:
+      args: []
+      external: src/RiskService.java#Beans.ENTRY.riskClient.reserve
+      result: $e_1
+      returns: number
+      when: |-
+        CASE
+          WHEN CASE WHEN enabled THEN completion.is_return($e_0) ELSE false END THEN NOT ($e_0 <= 0)
+          ELSE false
+        END
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  schema: normalizer.pers/1

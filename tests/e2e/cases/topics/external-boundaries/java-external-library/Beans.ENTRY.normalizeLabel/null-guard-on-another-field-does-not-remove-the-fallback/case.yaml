@@ -1,0 +1,16 @@
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/LabelService.java#Beans.ENTRY.normalizeLabel
+    returns: text
+  P:
+    parameters:
+      fallback: {position: 2, type: text}
+      other: {position: 1, type: 'text?'}
+      raw: {position: 0, type: 'text?'}
+  R: |-
+    CASE
+      WHEN raw == null THEN fallback
+      ELSE N.defaultIfBlank(other, fallback)
+    END

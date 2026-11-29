@@ -1,0 +1,36 @@
+entry: src/Inventory.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Inventory.ts#onLoad, returns: void}
+  types:
+    StockLine:
+      fields: {id: number, priority: number, available: number}
+  P:
+    parameters:
+      fallback: {position: 0, type: number}
+  E:
+    inventory:
+      kind: state
+      source: src/Inventory.ts#inventory
+      fields: {firstQuantity: number}
+  S:
+    - call:
+        external: src/Inventory.ts#reader.read
+        args: []
+        returns: 'StockLine[]'
+        result: $e_0
+    - write:
+        target: inventory.firstQuantity
+        when: completion.is_return($e_0)
+        value: |-
+          COALESCE(
+            FIRST(row.available
+              FROM $e_0 AS row
+              ORDER BY row.priority, row.id
+            ),
+            fallback
+          )
+  R: void
+  throws:
+    - type: InventoryUnavailable
+      when: completion.is_throw($e_0, InventoryUnavailable)

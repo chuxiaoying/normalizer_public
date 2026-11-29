@@ -21,12 +21,12 @@ enum Origin {
     EntryReceiver,
 }
 
-enum BorrowedRoot<'a> {
-    Parameter(&'a str),
-    State(u64, &'a [String]),
+enum BorrowedRoot<ParameterPath, StatePath> {
+    Parameter(ParameterPath),
+    State(u64, StatePath),
 }
 
-fn borrowed_root(origin: &Origin) -> Option<BorrowedRoot<'_>> {
+fn borrowed_root(origin: &Origin) -> Option<BorrowedRoot<&str, &[String]>> {
     match origin {
         Origin::Parameter { path, .. } => Some(BorrowedRoot::Parameter(path)),
         Origin::State { binding, path, .. } => Some(BorrowedRoot::State(*binding, path)),
@@ -187,7 +187,8 @@ impl Engine<'_> {
         &mut self,
         id: i64,
         nominal: &str,
-        origin: Origin,
+        origin: BorrowedRoot<String, Vec<String>>,
+        nullable: bool,
         fields: &BTreeMap<String, String>,
     ) -> Result<()> {
         let context = self.entry_context;
@@ -202,8 +203,8 @@ impl Engine<'_> {
             };
             let constant = if let Some((ty, kind)) = scalar {
                 let value = match &origin {
-                    Origin::Parameter { path, .. } => b::param(format!("{path}.{field}"), kind),
-                    Origin::State { binding, path, .. } => b::sym_e_path(
+                    BorrowedRoot::Parameter(path) => b::param(format!("{path}.{field}"), kind),
+                    BorrowedRoot::State(binding, path) => b::sym_e_path(
                         *binding,
                         path.iter()
                             .cloned()
@@ -211,7 +212,6 @@ impl Engine<'_> {
                             .collect(),
                         kind,
                     ),
-                    _ => return Err(fail("borrowed layout has no entry or state origin")),
                 };
                 AdmittedConstant { ty, value }
             } else {
@@ -230,6 +230,10 @@ impl Engine<'_> {
             };
             installed.insert(field.clone(), constant);
         }
+        let origin = match origin {
+            BorrowedRoot::Parameter(path) => Origin::Parameter { path, nullable },
+            BorrowedRoot::State(binding, path) => Origin::State { binding, path, nullable },
+        };
         self.source_objects
             .objects
             .insert(id, (nominal.into(), origin));
@@ -239,27 +243,21 @@ impl Engine<'_> {
 
     pub(super) fn bind_executable_state_object(
         &mut self,
-        reference: Expr,
+        id: i64,
         binding: u64,
         nominal: &str,
         fields: &BTreeMap<String, String>,
     ) -> Result<Value> {
-        let id = reference
-            .as_heap_ref()
-            .ok_or_else(|| fail("state root did not acquire a heap identity"))?;
         if !self.local_object_layouts.contains_key(&id) {
             self.install_borrowed_executable_layout(
                 id,
                 nominal,
-                Origin::State {
-                    binding,
-                    path: Vec::new(),
-                    nullable: false,
-                },
+                BorrowedRoot::State(binding, Vec::new()),
+                false,
                 fields,
             )?;
         }
-        Ok(Value::Term(Ty::Ref, reference))
+        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 
     fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
@@ -281,19 +279,16 @@ impl Engine<'_> {
             .get(&parent)
             .map(|(_, origin)| origin)
         {
-            Some(Origin::Parameter { path, .. }) => Origin::Parameter {
-                path: format!("{path}.{field}"),
-                nullable,
-            },
-            Some(Origin::State { binding, path, .. }) => Origin::State {
-                binding: *binding,
-                path: path
-                    .iter()
+            Some(Origin::Parameter { path, .. }) => {
+                BorrowedRoot::Parameter(format!("{path}.{field}"))
+            }
+            Some(Origin::State { binding, path, .. }) => BorrowedRoot::State(
+                *binding,
+                path.iter()
                     .cloned()
                     .chain(std::iter::once(field.to_owned()))
                     .collect(),
-                nullable,
-            },
+            ),
             _ => return Err(fail("declared child has no acquired borrowed owner")),
         };
         let fields = self
@@ -302,7 +297,7 @@ impl Engine<'_> {
             .ok_or_else(|| fail("child has no checked nominal layout"))?
             .clone();
         let child = self.heap.new_path_object().id();
-        self.install_borrowed_executable_layout(child, &nominal, origin, &fields)?;
+        self.install_borrowed_executable_layout(child, &nominal, origin, nullable, &fields)?;
         self.source_objects.borrowed_fields.insert(slot, child);
         self.local_object_layouts
             .get_mut(&parent)
@@ -349,10 +344,8 @@ impl Engine<'_> {
         self.install_borrowed_executable_layout(
             id,
             nominal,
-            Origin::Parameter {
-                path: name.to_owned(),
-                nullable,
-            },
+            BorrowedRoot::Parameter(name.to_owned()),
+            nullable,
             fields,
         )?;
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
@@ -360,8 +353,8 @@ impl Engine<'_> {
 
     /// The certified invocation's live This is one acquired identity, not a
     /// new object or a copy of its business state.
-    pub(super) fn source_entry_receiver_value(&mut self, owner: &str) -> Value {
-        let id = if let Some(id) = self.source_objects.entry_receiver {
+    pub(super) fn source_entry_receiver_id(&mut self, owner: &str) -> i64 {
+        if let Some(id) = self.source_objects.entry_receiver {
             id
         } else {
             let id = self.heap.new_path_object().id();
@@ -370,8 +363,7 @@ impl Engine<'_> {
                 .insert(id, (owner.into(), Origin::EntryReceiver));
             self.source_objects.entry_receiver = Some(id);
             id
-        };
-        Value::Term(Ty::Ref, b::heap_ref(id))
+        }
     }
 
     pub(super) fn source_object_null(&mut self, reference: &Expr) -> Expr {

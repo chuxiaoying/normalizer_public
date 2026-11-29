@@ -216,7 +216,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     let nested = matches!(input, RelationExpr::Base {name, ..} if ctx.nested_arrays.contains(name));
     let correlated =
         matches!(input, RelationExpr::Vector {value, ..} if value.as_row_value().is_some());
-    let finite_indices = r::positional::integer_domain(input).map(|(_, alias)| alias);
+    let finite_indices = r::positional::integer_domain(input).map(|domain| domain.alias);
     let from = match input {
         RelationExpr::Base {
             name,
