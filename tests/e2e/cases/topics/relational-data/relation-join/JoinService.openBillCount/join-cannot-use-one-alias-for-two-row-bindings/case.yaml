@@ -1,0 +1,6 @@
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - join requires two distinct row aliases
