@@ -341,6 +341,11 @@ impl Admission<'_> {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
             E::Cast { target_type, .. } => Some(target_type.clone()),
+            E::Assign {
+                target,
+                is_compound: false,
+                ..
+            } => self.assigned_expression_local(target, scope).cloned(),
             E::FieldAccess { target, field } => {
                 if field == "length"
                     && self
@@ -508,6 +513,26 @@ impl Admission<'_> {
 
     fn root_object_target(&self, ty: &JavaType) -> bool {
         super::root_object_type(self.program, ty)
+    }
+
+    /// Only an already acquired primitive frame slot has the expression
+    /// assignment contract here. Field and subscript targets need their
+    /// own receiver and evaluation guarantees.
+    fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
+        let E::Ident(name) = target else {
+            return None;
+        };
+        let binding = scope.get(name)?;
+        let has_slot = binding.initialized_local
+            || self
+                .method
+                .params()
+                .iter()
+                .any(|(_, parameter)| parameter == name);
+        (has_slot
+            && matches!(&binding.ty, JavaType::Primitive(ty)
+                if matches!(ty.as_str(), "int" | "long" | "boolean")))
+        .then_some(&binding.ty)
     }
 
     fn expression(&self, expr: &E, scope: &Scope) -> Result<Kind, String> {
@@ -870,6 +895,15 @@ impl Admission<'_> {
                     _ => Kind::Unresolved,
                 }
             }
+            E::Assign {
+                target,
+                value,
+                is_compound: false,
+            } if self.assigned_expression_local(target, scope).is_some() => {
+                let ty = self.assigned_expression_local(target, scope).unwrap();
+                self.assignment(target, value, false, scope)?;
+                Kind::declared(ty)
+            }
             E::UnaryOp { op, operand } => {
                 if matches!(*op, U::PreInc | U::PreDec | U::PostInc | U::PostDec) {
                     self.check_writable(operand, scope)?;
@@ -1200,7 +1234,14 @@ impl Admission<'_> {
             {
                 return Err(self.diagnostic(
                     "NORM-SOURCE-TYPE",
-                    &format!("cannot update final local {name}"),
+                    &format!(
+                        "cannot update final {} {name}",
+                        if self.method.is_final_parameter(name) {
+                            "parameter"
+                        } else {
+                            "local"
+                        }
+                    ),
                 ));
             }
         }
@@ -1765,7 +1806,11 @@ pub(super) fn validate(
     let mut scope = method
         .params()
         .iter()
-        .map(|(ty, name)| (name.clone(), Binding::plain(ty.clone())))
+        .map(|(ty, name)| {
+            let mut binding = Binding::plain(ty.clone());
+            binding.initialized_final = method.is_final_parameter(name);
+            (name.clone(), binding)
+        })
         .collect();
     Admission {
         program,

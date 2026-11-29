@@ -777,3 +777,28 @@ fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
         matches!(otherwise.as_ref(), Node::Const(value) if value.value.as_bool() == Some(false))
     );
 }
+
+#[test]
+fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int previous, int replacement) {
+                int current = previous;
+                return (current = replacement) + current;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the local store and its following read must reach the engine");
+    };
+    let [Action::Let { name, .. }, Action::Return {
+        value: Node::Add { left, right },
+    }] = steps.as_slice()
+    else {
+        panic!("expected a lexical slot and an add with two executable operands");
+    };
+    assert_eq!(name, "current");
+    assert!(matches!(left.as_ref(), Node::AssignLocal { name, value }
+        if name == "current" && matches!(value.as_ref(), Node::Var { name } if name == "replacement")));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "current"));
+}

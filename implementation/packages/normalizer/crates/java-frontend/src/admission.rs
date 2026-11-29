@@ -2229,6 +2229,15 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             expr(target, at, calls)?;
             expr(index, at, calls)?;
         }
+        E::Assign {
+            target,
+            value,
+            is_compound: false,
+        } if matches!(target.as_ref(), E::Ident(_)) => {
+            // Only the RHS contributes call edges; the typed pass verifies
+            // that the target is an initialized, writable primitive local.
+            expr(value, at, calls)?
+        }
         e if source_local_update(e).is_some() => (),
         E::UnaryOp {
             op: U::Not | U::Neg,

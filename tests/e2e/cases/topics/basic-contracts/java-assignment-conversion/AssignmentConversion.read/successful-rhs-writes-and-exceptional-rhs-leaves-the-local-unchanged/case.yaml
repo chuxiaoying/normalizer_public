@@ -1,0 +1,10 @@
+entry: src/AssignmentConversion.java#AssignmentConversion.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AssignmentConversion.java#AssignmentConversion.read, returns: number}
+  P:
+    parameters:
+      failed: {position: 0, type: bool}
+      previous: {position: 1, type: number}
+      replacement: {position: 2, type: number}
+  R: "CASE WHEN failed THEN previous ELSE replacement END"

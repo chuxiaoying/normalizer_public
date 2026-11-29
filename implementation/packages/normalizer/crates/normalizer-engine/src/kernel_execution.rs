@@ -1998,6 +1998,13 @@ impl<'a> Engine<'a> {
                     self.condition_under_path(equal, &path),
                 ))
             }
+            Node::AssignLocal { name, value } => {
+                let Some((acquired, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                self.assign_local_value(env, name, acquired.clone())?;
+                Ok(acquired)
+            }
             Node::UpdateIntegerLocal {
                 name,
                 delta,

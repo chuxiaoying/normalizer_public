@@ -474,6 +474,11 @@ pub enum Node {
         #[serde(default)]
         different: bool,
     },
+    #[serde(skip_deserializing)]
+    AssignLocal {
+        name: String,
+        value: Box<Node>,
+    },
     UpdateIntegerLocal {
         name: String,
         delta: i64,
