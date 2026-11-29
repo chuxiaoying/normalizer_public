@@ -61,6 +61,11 @@ pub fn throw_tag(test: &Expr) -> Option<(&Expr, &str)> {
     Some((receipt, class))
 }
 
+/// The binding ID of the typed completion observed by a positive throw test.
+pub fn throw_tag_binding(test: &Expr) -> Option<u64> {
+    typed_throw_tag(test).map(|(_, binding_id, _)| binding_id)
+}
+
 /// Different class tags of one acquired completion cannot both match. A
 /// separate receipt is a separate event, even for the same port and args.
 pub(crate) fn different_throw_tags(left: &Expr, right: &Expr) -> bool {

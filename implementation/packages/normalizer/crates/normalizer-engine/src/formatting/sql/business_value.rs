@@ -336,11 +336,8 @@ fn protected_failure_prefix(
         prefix.extend(protected_failure_prefix(tail, Some(&remaining), ctx)?);
         return Some(prefix);
     }
-    let (receipt, _) = math::domains::completion::throw_tag(test)?;
-    let Some(SymVarOrigin::External { binding_id, .. }) = receipt.as_sym_var() else {
-        return None;
-    };
-    let normal = ctx.business_normal_completions.get(binding_id)?;
+    let binding_id = math::domains::completion::throw_tag_binding(test)?;
+    let normal = ctx.business_normal_completions.get(&binding_id)?;
     (math::normalize(b::not(test.clone())) == *normal && receipts_available(test, domain, ctx))
         .then(|| vec![normal.clone()])
 }
