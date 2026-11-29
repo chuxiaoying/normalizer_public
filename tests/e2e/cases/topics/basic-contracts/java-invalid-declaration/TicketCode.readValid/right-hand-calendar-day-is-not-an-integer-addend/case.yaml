@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=TicketCode.readValid"
+    - "the calendar-date carrier is a business value; no Java binary operation is admitted for it"
