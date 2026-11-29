@@ -1,0 +1,19 @@
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      change: {position: 0, type: "bool"}
+      next: {position: 1, type: "number"}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  S:
+    - write:
+        target: 'value'
+        value: next
+        when: 'change'
+  R: "CASE WHEN change THEN next ELSE value END"

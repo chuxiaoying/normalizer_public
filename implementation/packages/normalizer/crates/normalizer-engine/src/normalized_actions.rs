@@ -848,7 +848,14 @@ impl Engine<'_> {
                 Action::LeaveRegion {
                     target: RegionExit::LoopBreak,
                 } => (false, true),
-                Action::Let { .. } | Action::AssignLocal { .. } => (true, false),
+                // Stores can complete or throw, but never transfer back
+                // to the test. Their actual guards and effects stay in the
+                // ordinary action executor.
+                Action::Let { .. }
+                | Action::AssignLocal { .. }
+                | Action::StoreArray { .. }
+                | Action::StoreObjectField { .. }
+                | Action::WriteState { .. } => (true, false),
                 Action::Scope { body } => Self::pre_test_paths(body)?,
                 Action::Branch { yes, no, .. } => {
                     let (y_falls, y_breaks) = Self::pre_test_paths(yes)?;
