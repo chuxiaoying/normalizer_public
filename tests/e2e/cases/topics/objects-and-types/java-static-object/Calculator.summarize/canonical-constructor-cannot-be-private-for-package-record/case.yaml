@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/Calculator.java: [JAVA-RECORD-CONSTRUCTOR] Amount needs one matching canonical constructor without throws"
