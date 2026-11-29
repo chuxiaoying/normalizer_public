@@ -130,6 +130,42 @@ fn closed_count_table<'a>(
 }
 
 impl<'a> Engine<'a> {
+    /// Lookup only a vector already acquired from this very port occurrence,
+    /// independent of any local name later bound to it. Type evidence from
+    /// another port with an equal record layout does not apply.
+    fn acquired_vector_port<'b>(&'b self, value: &Expr, guard: &Expr) -> Option<&'b str> {
+        let path = self.normal_path(guard.clone());
+        self.realtime_effects
+            .events()
+            .iter()
+            .rev()
+            .find_map(|event| {
+                let realtime_state::EffectOperation::Port {
+                    id,
+                    receipt,
+                    completion,
+                    ..
+                } = &event.operation
+                else {
+                    return None;
+                };
+                if !matches!(completion.returns, Ty::Vector(_)) {
+                    return None;
+                }
+                let response = receipt.response();
+                let is_value = *value == completion.normal_value(response)
+                    || completion
+                        .tagged_value(response)
+                        .as_ref()
+                        .is_ok_and(|v| v == value);
+                if !is_value {
+                    return None;
+                }
+                let available = b::and(event.guard.clone(), completion.normal_condition(response));
+                b::path_implies(&path, &math::normalize(available)).then_some(id.as_str())
+            })
+    }
+
     /// Only declared base tables filtered by closed, typed expressions in the
     /// current source frame are admitted. An already acquired input field
     /// must resolve through its declared path; raw E/T values stay outside
@@ -923,26 +959,51 @@ impl<'a> Engine<'a> {
                 }
             }
             Some(vector) => {
-                let Ty::Vector(item) = vector.ty() else {
+                let ty = vector.ty();
+                let Ty::Vector(item) = &ty else {
                     return Err(fail("expected a row vector"));
                 };
-                let Ty::Record(fields) = *item else {
+                let Ty::Record(fields) = item.as_ref() else {
                     return Err(fail("row vector element requires named fields"));
                 };
+                let acquired = vector.scalar()?;
+                let port = fields
+                    .values()
+                    .any(|ty| ty == &Ty::Text)
+                    .then(|| self.acquired_vector_port(&acquired, guard))
+                    .flatten();
+                // A vector binds one canonical row slot; source aliases
+                // resolve paths but must not escape into PERS. Do not
+                // shadow a public input or a declared state/table name.
+                let mut alias = String::from("row");
+                while self.entry_context.parameters.contains_key(&alias)
+                    || self.entry_context.environment.contains_key(&alias)
+                    || self.source_relations.tables.contains_key(&alias)
+                {
+                    alias.push('_');
+                }
                 let fields = fields
-                    .into_iter()
-                    .map(|(name, ty)| {
-                        let path = format!("{}.{}", query.alias, name);
-                        let field = match &ty {
+                    .iter()
+                    .map(|(name, kind)| {
+                        let path = format!("{alias}.{name}");
+                        let domain = (kind == &Ty::Text)
+                            .then(|| {
+                                self.entry_context
+                                    .external_vector_field_domain(port?, &ty, name)
+                            })
+                            .flatten();
+                        let field = match kind {
                             Ty::Integer => b::acquired_integer_row(path),
                             Ty::Decimal => b::acquired_decimal_row(path),
+                            Ty::Text if domain == Some("text?") => b::acquired_text_row(path, true),
+                            Ty::Text if domain == Some("text") => b::acquired_text_row(path, false),
                             _ => b::row_value(path),
                         };
-                        (name, Value::Term(ty, field))
+                        (name.clone(), Value::Term(kind.clone(), field))
                     })
                     .collect();
                 Rows {
-                    input: RelationExpr::vector(vector.scalar()?, &query.alias),
+                    input: RelationExpr::vector(acquired, &alias),
                     fields,
                     ordering: vec![],
                 }
@@ -1140,17 +1201,15 @@ impl<'a> Engine<'a> {
                 let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
                 let ty = value.ty();
                 let projection = value.scalar()?;
-                let text_column = projection
-                    .sql_column_type()
-                    .filter(|ty| matches!(*ty, "text" | "text?"));
+                let text_row = projection.text_row_nullable();
                 let literal_text = matches!(projection.as_lit(), Some(math::Lit::Str(_)));
-                let text_projection = ty == Ty::Text && (literal_text || text_column.is_some());
+                let text_projection = ty == Ty::Text && (literal_text || text_row.is_some());
                 need(
                     (matches!(ty, Ty::Integer | Ty::Bool) || text_projection)
                         && fallback.ty() == ty,
                     "ordered scalar first requires matching scalar projection and fallback",
                 )?;
-                // A known nullable text column contributes its real value,
+                // A known nullable text row contributes its real value,
                 // including NULL. SQL UNKNOWN is not a Java Boolean.
                 need(
                     text_projection || !projection.may_observe_sql_unknown(),
@@ -1186,7 +1245,7 @@ impl<'a> Engine<'a> {
                             );
                         need(
                             text_projection
-                                && (literal_text || text_column == Some("text"))
+                                && (literal_text || text_row == Some(false))
                                 && fallback_nonnull,
                             "non-null text first requires non-null projection and fallback",
                         )?;
@@ -1246,12 +1305,11 @@ impl<'a> Engine<'a> {
             return None;
         }
         let (rows, _) = r::order_components(ordered)?;
-        match value.sql_column_type()? {
+        match value.text_row_nullable()? {
             // A present row supplies declared non-null text; absence uses
             // the non-null fallback already proved above.
-            "text" => return Some(b::lit_bool(different)),
-            "text?" => {}
-            _ => return None,
+            false => return Some(b::lit_bool(different)),
+            true => {}
         }
         let present = r::relation_exists(rows.clone());
         let first = r::relation_first_value(ordered.clone(), value.clone(), b::lit_null());
@@ -1362,8 +1420,8 @@ impl<'a> Engine<'a> {
         need(
             ty == Ty::Integer
                 || (ty == Ty::Bool && !select.may_observe_sql_unknown())
-                || (ty == Ty::Text && matches!(select.sql_column_type(), Some("text" | "text?"))),
-            "first scalar projection requires a number, Boolean, or declared text column",
+                || (ty == Ty::Text && select.text_row_nullable().is_some()),
+            "first scalar projection requires a number, Boolean, or declared text field",
         )?;
         let ordered = r::order_by(
             row.input.clone(),

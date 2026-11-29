@@ -12,20 +12,21 @@ function fail(message) {
 }
 
 const parameterAliases = new Map([['boolean', 'bool'], ['string', 'text']]);
-function hostType(node) {
+function hostType(node, checker) {
   if (!node) fail('entry and external bindings require explicit types');
-  if (ts.isArrayTypeNode(node)) return hostType(node.elementType) + '[]';
+  if (isNullableTextType(checker.getTypeAtLocation(node))) return 'text?';
+  if (ts.isArrayTypeNode(node)) return hostType(node.elementType, checker) + '[]';
   const type = node.getText();
   if (!/^[A-Za-z_$][\w$]*$/.test(type)) fail(`unsupported module type ${type}`);
   return parameterAliases.get(type) ?? type;
 }
 
-function closedFormals(formals, role) {
+function closedFormals(formals, role, checker) {
   return formals.map(p => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters`);
     }
-    return {name: p.name.text, type: hostType(p.type), declaration: p};
+    return {name: p.name.text, type: hostType(p.type, checker), declaration: p};
   });
 }
 
@@ -102,7 +103,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return type.typeArguments[0];
   }
   if (!synchronous) promiseValue(fn.type, ts.SyntaxKind.VoidKeyword);
-  for (const [position, p] of closedFormals(fn.parameters, 'entry').entries()) {
+  for (const [position, p] of closedFormals(fn.parameters, 'entry', checker).entries()) {
     parameters[p.name] = {position, type: p.type};
     inputs.set(p.name, p.declaration);
   }
@@ -114,8 +115,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
             Object.hasOwn(fields, field.name.text)) fail('record types require distinct named typed fields');
         if (!field.type) fail('record fields require explicit types');
-        fields[field.name.text] = isNullableTextType(checker.getTypeAtLocation(field.type))
-          ? 'text?' : hostType(field.type);
+        fields[field.name.text] = hostType(field.type, checker);
       }
       types[st.name.text] = {fields};
     }
@@ -159,8 +159,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (ports.has(path)) fail('ambiguous external method ' + path);
       ports.set(path, {
         id: 'port_' + ports.size, endpoint: modulePath + '#' + path, declaration, method, excerpt: method.getText(sf),
-        params: closedFormals(method.parameters, 'external port').map(({name, type}) => ({name, type})),
-        returns: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'void' : hostType(promiseValue(method.type)),
+        params: closedFormals(method.parameters, 'external port', checker).map(({name, type}) => ({name, type})),
+        returns: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'void' : hostType(promiseValue(method.type), checker),
         effect: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'sync' : 'async-barrier',
         throws: rejectionNames(method, checker, sf),
       });
@@ -298,9 +298,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         || helper.typeParameters?.length || helper.asteriskToken || !helper.type
         || helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
-    const returns = formalDomain(helper, hostType(helper.type));
+    const returns = formalDomain(helper, hostType(helper.type, checker));
     if ((returns === 'void') !== discard || !['number', 'bool', 'text', 'void'].includes(returns)) return;
-    const params = closedFormals(helper.parameters, 'local helper');
+    const params = closedFormals(helper.parameters, 'local helper', checker);
     if (params.length !== call.arguments.length) fail('local helper argument count does not match');
     const args = call.arguments.map(argument => lowerValue(argument, scope));
     let key = helperKeys.get(helper);
@@ -513,7 +513,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (helper && ts.isFunctionDeclaration(helper) && helper.getSourceFile() === sf && helper.body
               && !helper.typeParameters?.length && !helper.asteriskToken && !active.has(helper)) {
             const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
-            const params = closedFormals(helper.parameters, 'local helper');
+            const params = closedFormals(helper.parameters, 'local helper', checker);
             if (params.length !== call.arguments.length) fail('local helper argument count does not match');
             if (asynchronous && detached && helper.body.statements.length === 1 && !params.length) {
               const first = helper.body.statements[0];

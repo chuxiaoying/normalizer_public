@@ -484,6 +484,7 @@ impl Keys<'_> {
             RowValue {
                 alias,
                 acquired_number,
+                acquired_text_nullable,
                 sql: None,
             } => binding(
                 if alias.contains('.') {
@@ -496,7 +497,11 @@ impl Keys<'_> {
                     Some(crate::expr::AcquiredRowNumber::Decimal) => {
                         crate::domains::decimal::VALUE_TAG
                     }
-                    None => "row_value",
+                    None => match acquired_text_nullable {
+                        Some(true) => "text?",
+                        Some(false) => "text",
+                        None => "row_value",
+                    },
                 },
                 Identity::Column(path(alias)),
             ),

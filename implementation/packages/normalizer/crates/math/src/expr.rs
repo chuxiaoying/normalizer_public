@@ -257,6 +257,7 @@ pub(crate) enum ExprKind {
     RowValue {
         alias: String,
         acquired_number: Option<AcquiredRowNumber>,
+        acquired_text_nullable: Option<bool>,
         sql: Option<SqlColumnBinding>,
     },
 
@@ -327,14 +328,16 @@ impl PartialEq for ExprKind {
                 RowValue {
                     alias: a,
                     acquired_number: left,
+                    acquired_text_nullable: text_left,
                     sql: sql_left,
                 },
                 RowValue {
                     alias: b,
                     acquired_number: right,
+                    acquired_text_nullable: text_right,
                     sql: sql_right,
                 },
-            ) => a == b && left == right && sql_left == sql_right,
+            ) => a == b && left == right && text_left == text_right && sql_left == sql_right,
             (Call { key: k1, args: a1 }, Call { key: k2, args: a2 }) => k1 == k2 && a1 == a2,
             (
                 BinOp {
@@ -439,6 +442,23 @@ impl Expr {
             ExprKind::RowValue {
                 sql: Some(column), ..
             } => Some(&column.scalar_type),
+            _ => None,
+        }
+    }
+
+    /// Text nullability proved by a declared column or an acquired typed
+    /// row. Lexical names themselves cannot provide this proof.
+    pub fn text_row_nullable(&self) -> Option<bool> {
+        if let ExprKind::RowValue {
+            acquired_text_nullable: Some(nullable),
+            ..
+        } = self.kind()
+        {
+            return Some(*nullable);
+        }
+        match self.sql_column_type()? {
+            "text" => Some(false),
+            "text?" => Some(true),
             _ => None,
         }
     }
@@ -1143,11 +1163,13 @@ fn structural_hash_from_kind(kind: &ExprKind) -> u64 {
         RowValue {
             alias,
             acquired_number,
+            acquired_text_nullable,
             sql,
         } => {
             11u8.hash(&mut h);
             alias.hash(&mut h);
             acquired_number.hash(&mut h);
+            acquired_text_nullable.hash(&mut h);
             sql.hash(&mut h);
         }
         Call { key, args } => {

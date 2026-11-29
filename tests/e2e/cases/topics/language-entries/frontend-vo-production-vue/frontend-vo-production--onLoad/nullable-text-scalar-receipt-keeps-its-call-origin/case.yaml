@@ -1,0 +1,25 @@
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {caption: text}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'text?'
+        result: $e_0
+    - write:
+        target: state.caption
+        value: |-
+          CASE
+            WHEN $e_0 == null THEN "fallback"
+            ELSE $e_0
+          END
+  R: void
