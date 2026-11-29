@@ -714,23 +714,34 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             let position = format_expr_with_ctx(position, ctx);
             return format!("{}[{position}].{field}", array_name(root, ctx));
         }
-        if let Some((response, _)) =
-            math::domains::completion::multi_failure_return(&registered_name, args)
-        {
-            return format!(
-                "completion.is_return({})",
-                format_expr_with_ctx(response, ctx)
-            );
-        }
-        if let Some((operation, response, class)) =
-            math::domains::completion::class_observation(&registered_name, args)
-        {
-            let response = format_expr_with_ctx(response, ctx);
-            return if operation == "completion.is_return" {
-                format!("{operation}({response})")
-            } else {
-                format!("{operation}({response}, {class})")
+        let completion_test = math::domains::completion::class_observation(&registered_name, args)
+            .map(|(op, response, class)| (op, response, Some(class)))
+            .or_else(|| {
+                math::domains::completion::multi_failure_return(&registered_name, args)
+                    .map(|(response, _)| ("completion.is_return", response, None))
+            });
+        if let Some((operation, response, class)) = completion_test {
+            let name = format_expr_with_ctx(response, ctx);
+            let test = match (operation, class) {
+                ("completion.is_throw", Some(class)) => format!("{operation}({name}, {class})"),
+                _ => format!("{operation}({name})"),
             };
+            if let Some(SymVarOrigin::External { binding_id, .. }) = response.as_sym_var() {
+                if let Some(issued) = ctx.business_receipt_guards.get(binding_id).cloned() {
+                    if !business_value::receipts_available(
+                        response,
+                        ctx.business_evaluation_guard.as_ref(),
+                        ctx,
+                    ) {
+                        // An outcome of a conditional call matches only where the
+                        // operation occurred. The ledger guard refers strictly to
+                        // earlier acquisitions, so rendering it terminates.
+                        let guard = format_expr_with_ctx(&issued, ctx);
+                        return format!("CASE WHEN {guard} THEN {test} ELSE false END");
+                    }
+                }
+            }
+            return test;
         }
         match (registered_name.as_str(), args) {
             (math::domains::text::TRIM_KEY, [value]) => {

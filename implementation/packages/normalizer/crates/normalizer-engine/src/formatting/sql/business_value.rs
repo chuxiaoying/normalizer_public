@@ -143,7 +143,7 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
     available
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum ShortCircuit {
     And,
     Or,
@@ -196,6 +196,48 @@ fn lazy_operands<'a>(
         }
     }
     None
+}
+
+/// Associative normalization can separate a partial observation from its
+/// prerequisites. Schedule whole operands on the domain where each is read.
+fn schedule_operands(
+    op: ShortCircuit,
+    left: &Expr,
+    right: &Expr,
+    domain: Option<&Expr>,
+    ctx: &FormatCtx,
+) -> Option<Expr> {
+    fn collect(op: ShortCircuit, value: &Expr, terms: &mut Vec<Expr>) {
+        if let Some((kind, left, right)) = value.as_binop() {
+            if ShortCircuit::from_op(kind) == Some(op) {
+                collect(op, left, terms);
+                collect(op, right, terms);
+                return;
+            }
+        }
+        terms.push(value.clone());
+    }
+    let mut terms = Vec::new();
+    collect(op, left, &mut terms);
+    collect(op, right, &mut terms);
+    if terms.len() < 3 || terms.iter().any(Expr::may_observe_sql_unknown) {
+        return None;
+    }
+    let mut active = domain.cloned();
+    let mut order = Vec::new();
+    while !terms.is_empty() {
+        let position = terms
+            .iter()
+            .position(|term| is_safe(term, active.as_ref(), ctx))?;
+        let guard = terms.remove(position);
+        active = Some(selected_domain(op, &guard, active.as_ref()));
+        order.push(guard);
+    }
+    let tail = order.pop()?;
+    Some(order.into_iter().rev().fold(tail, |tail, guard| match op {
+        ShortCircuit::And => b::case_when(vec![(guard, tail)], b::lit_bool(false)),
+        ShortCircuit::Or => b::case_when(vec![(guard, b::lit_bool(true))], tail),
+    }))
 }
 
 /// Decompose a positive failure conjunction in acquisition order. Each
@@ -257,7 +299,10 @@ pub(crate) fn format_guarded_boolean(
     if receipts_available(left, domain, ctx) && receipts_available(right, domain, ctx) {
         return None;
     }
-    let (guard, value, selected) = lazy_operands(op, left, right, domain, ctx)?;
+    let Some((guard, value, selected)) = lazy_operands(op, left, right, domain, ctx) else {
+        let scheduled = schedule_operands(op, left, right, domain, ctx)?;
+        return Some(super::format_expr_with_ctx(&scheduled, ctx));
+    };
     let (yes, no) = match op {
         ShortCircuit::And => (value.clone(), b::lit_bool(false)),
         ShortCircuit::Or => (b::lit_bool(true), value.clone()),

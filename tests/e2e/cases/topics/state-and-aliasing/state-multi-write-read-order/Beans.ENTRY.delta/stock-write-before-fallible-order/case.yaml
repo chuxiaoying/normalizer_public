@@ -1,0 +1,15 @@
+entry: src/Beans.java#Beans.ENTRY.delta
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Beans.java#Beans.ENTRY.delta, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  E:
+    balance: {kind: state, source: src/Beans.java#Beans.ENTRY.balance, type: number}
+  S:
+    - write: {target: balance, value: balance - units}
+    - call: {external: src/Beans.java#Beans.ENTRY.orders.create, args: [units, balance - units], returns: number, result: $e_0}
+  R: $e_0
+  throws:
+    - {type: Refused, when: "completion.is_throw($e_0, Refused)"}

@@ -1,0 +1,45 @@
+entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote, returns: number}
+  P:
+    parameters:
+      primary: {position: 0, type: bool}
+      account: {position: 1, type: number}
+  S:
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.first
+        args: [account]
+        returns: number
+        result: $e_0
+        when: "primary"
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.other
+        args: [account]
+        returns: number
+        result: $e_1
+        when: "NOT (primary)"
+    - call:
+        external: src/QuoteRetry.java#QuoteRetry.INSTANCE.port.settle
+        args:
+          - "CASE WHEN primary THEN $e_0 ELSE $e_1 END"
+        returns: number
+        result: $e_2
+        when: |-
+          CASE
+            WHEN CASE WHEN primary THEN false ELSE completion.is_throw($e_1, Refused) END THEN false
+            ELSE CASE WHEN primary THEN completion.is_return($e_0) ELSE true END
+          END
+  R: "$e_2"
+  throws:
+    - type: Busy
+      when: |-
+        CASE
+          WHEN CASE WHEN primary THEN completion.is_throw($e_0, Busy) ELSE false END THEN true
+          ELSE CASE
+            WHEN CASE WHEN primary THEN false ELSE completion.is_throw($e_1, Refused) END THEN false
+            ELSE completion.is_throw($e_2, Busy)
+          END
+        END
+    - type: Refused
+      when: "CASE WHEN primary THEN false ELSE completion.is_throw($e_1, Refused) END"
