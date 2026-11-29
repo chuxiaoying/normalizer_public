@@ -93,9 +93,7 @@ enum OperandKind {
 impl CanonicalKey {
     fn operand_kind(&self) -> OperandKind {
         match self.types.first().map(String::as_str) {
-            Some("bool" | "boolean") if self.contract.first().is_none_or(|tag| tag != "sql") => {
-                OperandKind::Boolean
-            }
+            Some("bool" | "boolean") => OperandKind::Boolean,
             Some("reference" | "opaque_reference") => OperandKind::Reference,
             Some("null") => OperandKind::Null,
             None if self.operation == Operation::Not => OperandKind::Boolean,
