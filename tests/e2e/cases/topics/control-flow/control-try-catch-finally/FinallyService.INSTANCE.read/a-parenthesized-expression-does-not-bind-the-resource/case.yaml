@@ -1,0 +1,6 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/FinallyService.java:10:"
+    - "[JAVA-RESOURCE] expected resource type"
