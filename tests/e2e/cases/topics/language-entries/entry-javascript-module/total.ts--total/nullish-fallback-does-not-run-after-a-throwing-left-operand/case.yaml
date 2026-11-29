@@ -1,0 +1,9 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P: {parameters: {}}
+  throws:
+    - type: TypeError
+      payload: '"read failed"'
+      when: "true"
