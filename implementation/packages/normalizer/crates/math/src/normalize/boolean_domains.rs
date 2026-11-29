@@ -41,12 +41,42 @@ pub(super) fn is_closed_boolean(expr: &Expr) -> bool {
     boolean(expr, &mut |_| Truth::zero(), &Truth::zero()).is_some()
 }
 
-/// For a closed Boolean formula, try removing one connective at a time.
-/// Verify a replacement on the truth set of the entire expression, so a
-/// term implied by its siblings can disappear without assuming independent
-/// observations are the same input.
-pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
-    let (Op::Or | Op::And, _, _) = expr.as_binop()? else {
+// A truth set is a cube exactly when fixing its constant coordinates
+// reproduces the entire set. Its complement is then a single disjunction.
+fn cube(set: &Truth, all: &Truth, vars: &BTreeMap<&str, Truth>, complement: bool) -> Option<Expr> {
+    let mut covered = all.clone();
+    let mut terms = Vec::new();
+    for (&name, mask) in vars {
+        let ones = set & mask;
+        let positive = if &ones == set {
+            true
+        } else if ones.is_zero() {
+            false
+        } else {
+            continue;
+        };
+        let var = b::param(name, crate::ScalarSymbolType::Boolean);
+        covered &= if positive { mask.clone() } else { all ^ mask };
+        terms.push(if positive != complement {
+            var
+        } else {
+            b::not(var)
+        });
+    }
+    if covered != *set {
+        return None;
+    }
+    Some(if complement {
+        super::logical_chain::rebuild_or(&terms)
+    } else {
+        super::logical_chain::rebuild_and(&terms)
+    })
+}
+
+/// Verify every reduction on the truth set of the complete, acquired
+/// predicate. Partial reads and arithmetic comparisons have separate proofs.
+pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    let (op @ (Op::Or | Op::And | Op::Eq | Op::Ne), _, _) = expr.as_binop()? else {
         return None;
     };
     if !is_closed_boolean(expr) {
@@ -59,7 +89,7 @@ pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Op
     let nodes = expr.size();
     let work = rows
         .saturating_mul(names.len())
-        .saturating_add(nodes.saturating_pow(2).saturating_mul(rows.div_ceil(64)));
+        .saturating_add(nodes.saturating_mul(rows.div_ceil(64)));
     if !super::consume_proof_budget(work, expr.size()) {
         return None;
     }
@@ -79,6 +109,33 @@ pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Op
         .collect();
     let eval = |e: &Expr| boolean(e, &mut |name| vars[name].clone(), &all);
     let desired = eval(expr)?;
+    if desired.is_zero() || desired == all {
+        return Some(b::lit_bool(desired == all));
+    }
+    let mut best = expr.clone();
+    for candidate in [
+        cube(&desired, &all, &vars, false),
+        cube(&(&all ^ &desired), &all, &vars, true),
+    ]
+    .into_iter()
+    .flatten()
+    {
+        if crate::canonical_order::canonical_cost_compare(&candidate, &best, ctx).is_lt() {
+            best = candidate;
+        }
+    }
+    if best != *expr {
+        return Some(best);
+    }
+    if !matches!(op, Op::And | Op::Or) {
+        return None;
+    }
+    if !super::consume_proof_budget(
+        nodes.saturating_pow(2).saturating_mul(rows.div_ceil(64)),
+        nodes,
+    ) {
+        return None;
+    }
     fn visit(e: &Expr, offer: &mut dyn FnMut(Expr)) {
         if let Some((op @ (Op::And | Op::Or), l, r)) = e.as_binop() {
             offer(l.clone());
@@ -87,7 +144,6 @@ pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Op
             visit(r, &mut |v| offer(b::binop_public(op, l.clone(), v)));
         }
     }
-    let mut best = expr.clone();
     visit(expr, &mut |candidate| {
         if eval(&candidate).as_ref() == Some(&desired)
             && crate::canonical_order_compare(&candidate, &best, ctx).is_lt()

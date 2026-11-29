@@ -503,7 +503,13 @@ fn simplify_once_memo(
     let recurse = |e: &Expr, domain: Option<&Expr>| {
         simplify_once_memo(e, ctx, domain, memo, use_default_simplify_once_cache)
     };
-    let with_simplified_children = if let Some(arms) = expr.as_case_when() {
+    // Prove the whole predicate before spending its budget on individual
+    // clauses. The returned candidate is equivalent on every valuation.
+    let with_simplified_children = if let Some(reduced) =
+        boolean_domains::simplify_predicate(expr, ctx)
+    {
+        reduced
+    } else if let Some(arms) = expr.as_case_when() {
         use crate::builder as b;
         let mut remaining = parent.cloned();
         let mut rewritten = Vec::with_capacity(arms.len());
@@ -628,7 +634,6 @@ fn simplify_self(
     let e = integer_equations::isolate_affine_subject(&e).unwrap_or(e);
     let e = integer_equations::isolate_offset(&e, ctx).unwrap_or(e);
     let e = boolean::simplify(&e, ctx);
-    let e = boolean_domains::remove_redundant_operand(&e, ctx).unwrap_or(e);
     let e = integer_ranges::canonical_guard(&e, parent, ctx).unwrap_or(e);
     let e = binop_casewhen::simplify(&e, ctx);
     // A total Boolean value can have a cheaper scalar expression with

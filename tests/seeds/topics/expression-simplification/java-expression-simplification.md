@@ -151,3 +151,7 @@ R: |-
 ### 多个区间中缺掉一个整数
 
 促销开关可以放行任何订单。除此之外，若差额 `x-y` 的所有整数取值都能放行，开关也不再影响结果。若唯独缺少 16，则差额恰好为 16 的订单仍要求促销开关打开。把中间的 33 个等值条件打乱，或把差额换成直接入参，这个推理仍然成立。[完整覆盖](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-complete) · [缺少 16](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-difference-hole) · [直接入参](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/range-union-33-direct-hole)
+
+### 两种审批规则是否对每组输入都给出相同结果
+
+三人审批，任意两人同意即可通过。写成“至少有一对同意”，或“任意一对中都有人同意”，结论恒等。如果删掉“第二人和第三人同意也可通过”这一项，两套规则恰好在第一人反对、其余两人同意时不同。若业务另有独立开关，即使两项合并也必须保留该开关。[规则等价](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-equivalence) · [只差一组输入](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-input-row) · [保留独立条件](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-independent-requirement)

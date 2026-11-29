@@ -279,7 +279,10 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
             let right_expr = rebuild_or(&right_rest);
             let replacement = builder::or(common_expr, builder::and(left_expr, right_expr));
 
-            return Some(replacement);
+            let mut remaining = conjuncts.to_vec();
+            remaining[i] = replacement;
+            remaining.remove(j);
+            return Some(rebuild_and(&remaining));
         }
     }
 
@@ -633,8 +636,6 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
     // This is pure boolean algebra.  It avoids exploding early-return path
     // guards by removing facts already known from the current continuation
     // context before any expensive distribution.
-    let mut context_simplified: Vec<Expr> = Vec::with_capacity(out.len());
-    let mut context_changed = false;
     for (idx, item) in out.iter().enumerate() {
         if matches!(
             item.kind(),
@@ -650,17 +651,16 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
                 .map(|(_, e)| e.clone())
                 .collect();
             if let Some(simplified) = simplify_or_under_and_context(item, &context, ctx) {
-                context_changed = true;
-                if !matches!(simplified.kind(), ExprKind::Lit(Lit::Bool(true))) {
-                    context_simplified.push(simplified);
+                let mut remaining = out.clone();
+                if simplified.as_bool() == Some(true) {
+                    remaining.remove(idx);
+                } else {
+                    remaining[idx] = simplified;
                 }
-                continue;
+                // Keep the assumptions used for this rewrite in the result.
+                return Some(rebuild_and(&remaining));
             }
         }
-        context_simplified.push(item.clone());
-    }
-    if context_changed {
-        return Some(rebuild_and(&context_simplified));
     }
 
     if out.len() < 2 {
