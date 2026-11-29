@@ -90,3 +90,5 @@ R: N.defaultIfBlank(N.trim(raw), fallback)
 **空值守卫对照**　将内层换为原始 `raw`，再显式写成 `raw == null ? fallback : N.defaultIfBlank(raw, fallback)`。[标准操作的合同](../../../../design/chapters/04-AI救赎.md#ai-02-标准操作的合同)已经覆盖 null，因此 R 是 `N.defaultIfBlank(raw, fallback)`。非空但属于空白的文本仍返回 fallback；非空白文本仍保留原值。无需额外识别旧 Java 库实现里的空值写法。
 
 直接给纯文本内建操作传 `null` 与经 `trim(null)` 取得的空值同属文本语义：第一实参为空时选备用文本。后备值按本入口约定非空，不用一个永远不选中的值绕过类型检查。两种情况都不生成 S。
+
+**保留 null 的裁剪对照**　`raw == null ? null : N.trim(raw)`（TypeScript 的严格比较写成 `===`）和 `N.trim(raw)` 具有同一个可空结果：只有非 null 文本才会裁剪。显式改用空串作 null 的结果，或裁剪另一个参数，则必须保留条件，不能套用该等式。

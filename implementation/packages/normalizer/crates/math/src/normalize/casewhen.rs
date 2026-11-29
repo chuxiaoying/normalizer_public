@@ -363,7 +363,7 @@ fn simplify_impl(
     ctx: &dyn crate::sort_context::SortContext,
     parent: Option<&Expr>,
 ) -> Expr {
-    if let Some(value) = crate::domains::text::redundant_null_default(expr) {
+    if let Some(value) = crate::domains::text::redundant_null_guard(expr) {
         return value;
     }
     if let Some(value) = redundant_integer_point_arm(branches) {

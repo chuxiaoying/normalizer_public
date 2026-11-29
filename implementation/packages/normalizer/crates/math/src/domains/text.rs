@@ -64,10 +64,9 @@ pub(crate) fn fold_default_if_blank(key: crate::FuncKey, args: &[Expr]) -> Optio
     }
 }
 
-/// When null was explicitly handled with the same fallback, both branches
-/// already have the same value and fallback available. Use the registered
-/// null contract rather than a second spelling of this operation.
-pub(crate) fn redundant_null_default(expr: &Expr) -> Option<Expr> {
+/// Remove an explicit null branch only if the same acquired value and the
+/// standard operation already give exactly that result for null.
+pub(crate) fn redundant_null_guard(expr: &Expr) -> Option<Expr> {
     use crate::{BinOpKind, UnaryOpKind};
     let ([(condition, then_value)], else_value) = expr.as_total_case_when()? else {
         return None;
@@ -99,11 +98,18 @@ pub(crate) fn redundant_null_default(expr: &Expr) -> Option<Expr> {
     {
         return Some(subject.clone());
     }
-    let (key, [value, fallback]) = otherwise.as_call()? else {
-        return None;
-    };
-    (DEFAULT_IF_BLANK.get() == Some(&key) && value == subject && fallback == on_null)
-        .then(|| otherwise.clone())
+    let (key, args) = otherwise.as_call()?;
+    match args {
+        [value] if TRIM.get() == Some(&key) && value == subject && on_null.is_null() => {
+            Some(otherwise.clone())
+        }
+        [value, fallback]
+            if DEFAULT_IF_BLANK.get() == Some(&key) && value == subject && fallback == on_null =>
+        {
+            Some(otherwise.clone())
+        }
+        _ => None,
+    }
 }
 
 static TRIM: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
