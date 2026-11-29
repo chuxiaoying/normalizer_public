@@ -1,0 +1,11 @@
+entry: src/FirstValue.java#FirstValue.firstOrZero
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.firstOrZero, returns: number}
+  P:
+    parameters:
+      hasSecond: {position: 0, type: bool}
+      first: {position: 1, type: number}
+      second: {position: 2, type: number}
+      fallback: {position: 3, type: number}
+  R: CASE WHEN hasSecond THEN second ELSE fallback END
