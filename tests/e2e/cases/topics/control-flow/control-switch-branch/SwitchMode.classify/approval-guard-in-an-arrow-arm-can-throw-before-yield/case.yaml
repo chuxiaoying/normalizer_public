@@ -1,0 +1,13 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+      approved: {position: 1, type: bool}
+  R: CASE WHEN expedited THEN 10 ELSE 20 END
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"approval required"'
+      when: expedited AND NOT (approved)
