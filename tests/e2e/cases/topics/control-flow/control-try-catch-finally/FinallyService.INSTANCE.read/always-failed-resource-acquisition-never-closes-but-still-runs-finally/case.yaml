@@ -1,0 +1,10 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P: {parameters: {}}
+  E:
+    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+  R: '0'
+  S:
+    - write: {target: attempts, value: attempts + 100}
