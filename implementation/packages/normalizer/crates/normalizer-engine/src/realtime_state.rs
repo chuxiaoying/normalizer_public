@@ -102,6 +102,14 @@ impl TerminalAlternatives {
         }
     }
 
+    pub(super) fn normalize_settled_number_vector(&mut self, is_acquired: impl Fn(&Expr) -> bool) {
+        if let Some(value) = self.total_return_value().and_then(|value| {
+            math::domains::composite::settled_number_vector_choice(value, is_acquired)
+        }) {
+            self.0[0].outcome = TerminalOutcome::Return(value);
+        }
+    }
+
     /// Project the normal-return part of a terminal completion. Throwing
     /// alternatives leave their domain absent from the CASE expression, which
     /// matches the PERS convention that `R` is defined only on normal return.

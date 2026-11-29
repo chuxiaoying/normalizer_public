@@ -561,7 +561,10 @@ impl Expr {
     // happen to occur inside the source of an integral COUNT or length.
     pub(crate) fn has_dense_number_type(&self) -> bool {
         use crate::domains::decimal::{self, VALUE_TAG};
-        if decimal::is_decimal(self) || crate::domains::composite::is_decimal_field(self) {
+        if decimal::is_decimal(self)
+            || crate::domains::composite::is_decimal_field(self)
+            || crate::domains::completion::is_decimal_value(self)
+        {
             return true;
         }
         match self.kind() {
@@ -654,6 +657,7 @@ impl Expr {
                 None => {
                     crate::domains::composite::vector_length_input(self).is_some()
                         || crate::domains::composite::is_decimal_field(self)
+                        || crate::domains::completion::is_decimal_value(self)
                 }
             },
             _ => false,

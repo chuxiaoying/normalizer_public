@@ -1,0 +1,14 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      settled: {position: 1, type: bool}
+      amount: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN amount < 0.5 THEN [1, 11]
+      ELSE [2, 9]
+    END

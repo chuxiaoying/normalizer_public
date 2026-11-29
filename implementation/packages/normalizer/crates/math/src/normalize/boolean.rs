@@ -478,9 +478,9 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
     //   x >= 0 && x <= 2 -> x >= 0 && x <= 2
     //
     // This is the conjunction solution set, not a formatter rule.  We only
-    // handle literal integer bounds here; non-literal arithmetic remains
-    // untouched until a richer solver exists.
-    if let Some(solved) = solve_ordered_comparison_conjunction(&out) {
+    // handle literal bounds here, retaining open endpoints in the dense
+    // domain rather than applying a lattice successor.
+    if let Some(solved) = solve_ordered_comparison_conjunction(&out, ctx) {
         if solved.len() == 1 {
             return Some(solved.into_iter().next().unwrap());
         }
@@ -755,7 +755,7 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
     // 逆吸收律 resolution absorption：A || (!A ∧ X) → A || X
     // 对每个 anchor disjunct d_i，从其它 disjunct d_j 的 conjuncts 中删除与 d_i 互补的因子
     out = resolution_absorb(&out);
-    out = comparison_or_absorb(&out);
+    out = comparison_or_absorb(&out, ctx);
     if super::integer_ranges::exhaustive_union(&out) {
         return Some(builder::lit_bool(true));
     }
@@ -1041,7 +1041,10 @@ fn resolution_absorb(disjuncts: &[Expr]) -> Vec<Expr> {
 // 互补检测（复用给多元规则）
 // =============================================================================
 
-fn solve_ordered_comparison_conjunction(items: &[Expr]) -> Option<Vec<Expr>> {
+fn solve_ordered_comparison_conjunction(
+    items: &[Expr],
+    ctx: &dyn crate::SortContext,
+) -> Option<Vec<Expr>> {
     let mut solved: Vec<Expr> = Vec::with_capacity(items.len());
     let mut changed = false;
     let mut consumed = vec![false; items.len()];
@@ -1050,13 +1053,13 @@ fn solve_ordered_comparison_conjunction(items: &[Expr]) -> Option<Vec<Expr>> {
         if consumed[i] {
             continue;
         }
-        let Some((subject, mut interval)) = ordered_comparison_interval(&items[i]) else {
+        let Some((subject, mut interval)) = ordered_comparison_interval(&items[i], ctx) else {
             continue;
         };
 
         let mut group = vec![i];
         for j in (i + 1)..items.len() {
-            let Some((other_subject, other_interval)) = ordered_comparison_interval(&items[j])
+            let Some((other_subject, other_interval)) = ordered_comparison_interval(&items[j], ctx)
             else {
                 continue;
             };
@@ -1110,22 +1113,26 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
         // singleton (9 < x + y < 11). Only use the shifted endpoints
         // to prove emptiness or a point; keep the original representatives
         // for a wider interval so the endpoint rules cannot oscillate.
-        if super::integer_ac::total_integer(subject) {
-            let first = &lower.value + i32::from(!lower.inclusive);
-            let last = &upper.value - i32::from(!upper.inclusive);
-            match first.cmp(&last) {
-                std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
-                std::cmp::Ordering::Equal => {
-                    return vec![builder::eq(subject.clone(), builder::lit_integer(first))]
+        if let (NumberBound::Integer(low), NumberBound::Integer(high)) =
+            (&lower.value, &upper.value)
+        {
+            if super::integer_ac::total_integer(subject) {
+                let first = low + i32::from(!lower.inclusive);
+                let last = high - i32::from(!upper.inclusive);
+                match first.cmp(&last) {
+                    std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
+                    std::cmp::Ordering::Equal => {
+                        return vec![builder::eq(subject.clone(), builder::lit_integer(first))]
+                    }
+                    std::cmp::Ordering::Less => (),
                 }
-                std::cmp::Ordering::Less => (),
             }
         }
-        match lower.value.cmp(&upper.value) {
+        match lower.value.compare(&upper.value) {
             std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
             std::cmp::Ordering::Equal => {
                 return vec![if lower.inclusive && upper.inclusive {
-                    builder::eq(subject.clone(), builder::lit_integer(lower.value.clone()))
+                    builder::eq(subject.clone(), lower.value.expression())
                 } else {
                     builder::lit_bool(false)
                 }]
@@ -1144,7 +1151,7 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
         constraints.push(builder::binop_public(
             op,
             subject.clone(),
-            builder::lit_integer(lower.value),
+            lower.value.expression(),
         ));
     }
     if let Some(upper) = interval.upper {
@@ -1156,7 +1163,7 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
         constraints.push(builder::binop_public(
             op,
             subject.clone(),
-            builder::lit_integer(upper.value),
+            upper.value.expression(),
         ));
     }
     constraints
@@ -1231,8 +1238,42 @@ fn or_all_branches_imply(or_expr: &Expr, target: &Expr) -> bool {
         .all(|d| d == target || literal_equality_implies_literal_inequality(d, target))
 }
 
+#[derive(Clone)]
+enum NumberBound {
+    Integer(crate::Integer),
+    Fraction(Expr),
+}
+
+impl NumberBound {
+    fn exact_literal(expr: &Expr) -> Option<Self> {
+        if let Some(integer) = super::constraint::integer_literal(expr) {
+            return Some(Self::Integer(integer));
+        }
+        matches!(
+            crate::domains::decimal::view(expr),
+            Some(crate::domains::decimal::View::Literal(..))
+        )
+        .then(|| Self::Fraction(expr.clone()))
+    }
+
+    fn expression(&self) -> Expr {
+        match self {
+            Self::Integer(value) => builder::lit_integer(value.clone()),
+            Self::Fraction(value) => value.clone(),
+        }
+    }
+
+    fn compare(&self, other: &Self) -> std::cmp::Ordering {
+        if let (Self::Integer(left), Self::Integer(right)) = (self, other) {
+            return left.cmp(right);
+        }
+        crate::domains::decimal::compare_literals(&self.expression(), &other.expression())
+            .expect("NumberBound can contain only exact numeric literals")
+    }
+}
+
 struct Bound {
-    value: crate::Integer,
+    value: NumberBound,
     inclusive: bool,
 }
 
@@ -1241,11 +1282,15 @@ struct Interval {
     upper: Option<Bound>,
 }
 
-fn ordered_comparison_interval(expr: &Expr) -> Option<(Expr, Interval)> {
-    let (op, subject, value) = super::constraint::comparison_literal_rhs(
-        expr.as_binop()?,
-        super::constraint::integer_literal,
-    )?;
+fn ordered_comparison_interval(
+    expr: &Expr,
+    ctx: &dyn crate::SortContext,
+) -> Option<(Expr, Interval)> {
+    let (op, subject, value) =
+        super::constraint::comparison_literal_rhs(expr.as_binop()?, NumberBound::exact_literal)?;
+    if matches!(value, NumberBound::Fraction(_)) && !is_total_dense_subject(subject, ctx) {
+        return None;
+    }
     let bound = |inclusive| {
         Some(Bound {
             value: value.clone(),
@@ -1270,7 +1315,7 @@ fn tighter_bound(
     preferred: std::cmp::Ordering,
 ) -> Option<Bound> {
     match (a, b) {
-        (Some(a), Some(b)) => Some(match a.value.cmp(&b.value) {
+        (Some(a), Some(b)) => Some(match a.value.compare(&b.value) {
             std::cmp::Ordering::Equal => Bound {
                 value: a.value,
                 inclusive: a.inclusive && b.inclusive,
@@ -1294,7 +1339,51 @@ pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Opt
     None
 }
 
-fn comparison_or_absorb(disjuncts: &[Expr]) -> Vec<Expr> {
+fn is_total_dense_subject(subject: &Expr, ctx: &dyn crate::SortContext) -> bool {
+    subject.has_dense_number_type()
+        && subject.has_exact_numeric_order()
+        && super::boolean_casewhen::total_value_with_context(subject, ctx)
+}
+
+fn merge_dense_boundary_disjunction(
+    left: &Expr,
+    right: &Expr,
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
+    let (left_op, subject, left_end) =
+        super::constraint::comparison_literal_rhs(left.as_binop()?, NumberBound::exact_literal)?;
+    if !matches!(
+        left_op,
+        BinOpKind::Lt | BinOpKind::Le | BinOpKind::Gt | BinOpKind::Ge
+    ) || !is_total_dense_subject(subject, ctx)
+    {
+        return None;
+    }
+    let (right_op, other, right_end) =
+        super::constraint::comparison_literal_rhs(right.as_binop()?, NumberBound::exact_literal)?;
+    if subject != other {
+        return None;
+    }
+    let ((high_op, high), (low_op, low)) = match (left_op, right_op) {
+        (BinOpKind::Lt | BinOpKind::Le, BinOpKind::Gt | BinOpKind::Ge) => {
+            ((left_op, left_end), (right_op, right_end))
+        }
+        (BinOpKind::Gt | BinOpKind::Ge, BinOpKind::Lt | BinOpKind::Le) => {
+            ((right_op, right_end), (left_op, left_end))
+        }
+        _ => return None,
+    };
+    match high.compare(&low) {
+        std::cmp::Ordering::Greater => Some(builder::lit_bool(true)),
+        std::cmp::Ordering::Equal if high_op == BinOpKind::Lt && low_op == BinOpKind::Gt => {
+            Some(builder::ne(subject.clone(), high.expression()))
+        }
+        std::cmp::Ordering::Equal => Some(builder::lit_bool(true)),
+        std::cmp::Ordering::Less => None,
+    }
+}
+
+fn comparison_or_absorb(disjuncts: &[Expr], ctx: &dyn crate::SortContext) -> Vec<Expr> {
     let mut out = disjuncts.to_vec();
     let mut changed = true;
     while changed {
@@ -1303,6 +1392,7 @@ fn comparison_or_absorb(disjuncts: &[Expr]) -> Vec<Expr> {
             for j in (i + 1)..out.len() {
                 let Some(absorbed) = absorbed_cardinality_disjunction(&out[i], &out[j])
                     .or_else(|| absorb_two_ordered_comparisons(&out[i], &out[j]))
+                    .or_else(|| merge_dense_boundary_disjunction(&out[i], &out[j], ctx))
                 else {
                     continue;
                 };

@@ -127,14 +127,23 @@ pub(crate) fn fold_vector_length_predicate(expr: &Expr) -> Option<Expr> {
     } else {
         return None;
     };
-    let n = point.as_lit()?.as_integer()?;
     // Work in inclusive upper bounds internally, then emit the strict
-    // CF-07 representative. At the edge of the natural domain, excluding
-    // zero denotes a positive range, not a punctured integer domain.
-    let (op, n) = match op {
-        Ge => (Gt, n - 1),
-        Lt => (Le, n - 1),
-        _ => (op, n),
+    // CF-07 representative. A verified Vector length is a natural number
+    // even if its elements or the comparison literal can be fractional.
+    let (op, n) = if let Some(n) = point.as_lit().and_then(crate::Lit::as_integer) {
+        match op {
+            Ge => (Gt, n - 1),
+            Lt => (Le, n - 1),
+            _ => (op, n),
+        }
+    } else {
+        let floor = super::decimal::fractional_floor(point)?;
+        match op {
+            Lt | Le => (Le, floor),
+            Gt | Ge => (Gt, floor),
+            Eq | Ne => return Some(b::lit_bool(op == Ne)),
+            _ => return None,
+        }
     };
     let zero: crate::Integer = 0.into();
     let canonical = match op {
@@ -280,14 +289,56 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
 /// Multiple varying slots retain the one shared selector.
 pub fn number_vector_choice(guard: &Expr, yes: &Expr, no: &Expr) -> Option<Expr> {
     let (yes, no) = (yes.as_array_lit()?, no.as_array_lit()?);
-    if yes.len() != no.len() || !total_guard(guard) || !yes.iter().chain(no).all(total_number) {
+    if !total_guard(guard) || !yes.iter().chain(no).all(total_number) {
         return None;
     }
-    let mut differences = yes.iter().zip(no).enumerate().filter(|(_, (a, b))| a != b);
-    let (index, (then_value, else_value)) = differences.next()?;
-    // Moving an already nested difference could feed CASE flattening and
-    // increase the number of arms. Leave that broader equivalence unclaimed.
-    if differences.next().is_some() || then_value.has_case_when() || else_value.has_case_when() {
+    factor_one_vector_slot(guard, yes, no, |_| true)
+}
+
+/// The two vector expressions were settled under their respective guards.
+/// Only unchanged slots move across that decision; the varying slot keeps
+/// exactly the same lazy CASE. The engine certifies any moved observations.
+pub fn settled_number_vector_choice(
+    value: &Expr,
+    acquired: impl Fn(&Expr) -> bool,
+) -> Option<Expr> {
+    let ([(guard, yes)], no) = value.as_total_case_when()? else {
+        return None;
+    };
+    if !total_guard(guard) {
+        return None;
+    }
+    let candidate =
+        factor_one_vector_slot(guard, yes.as_array_lit()?, no.as_array_lit()?, |item| {
+            total_number(item) || acquired(item)
+        })?;
+    crate::canonical_order::canonical_cost_compare(&candidate, value, &crate::DefaultSortContext)
+        .is_lt()
+        .then_some(candidate)
+}
+
+fn factor_one_vector_slot(
+    guard: &Expr,
+    yes: &[Expr],
+    no: &[Expr],
+    common_is_acquired: impl Fn(&Expr) -> bool,
+) -> Option<Expr> {
+    if yes.len() != no.len() {
+        return None;
+    }
+    let mut changed = None;
+    for (index, (left, right)) in yes.iter().zip(no).enumerate() {
+        if left == right {
+            if !common_is_acquired(left) {
+                return None;
+            }
+        } else if changed.replace((index, left, right)).is_some() {
+            return None;
+        }
+    }
+    let (index, then_value, else_value) = changed?;
+    // A nested varying slot may increase the CASE count after flattening.
+    if then_value.has_case_when() || else_value.has_case_when() {
         return None;
     }
     let mut items = yes.to_vec();

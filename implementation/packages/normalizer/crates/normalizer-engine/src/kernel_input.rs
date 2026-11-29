@@ -392,6 +392,14 @@ impl Loaded {
         if e.realtime_effects.events().is_empty() {
             terminal.normalize_pure_return_choices(&mut e.temporal_definitions);
         }
+        if matches!(&signature.returns, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal))
+        {
+            terminal.normalize_settled_number_vector(|slot| {
+                matches!(slot.as_sym_var(), Some(SymVarOrigin::External { path, primitive_type, .. })
+                    if path.is_empty() && primitive_type == "integer")
+                    && e.acquired_integer_receipt(slot, &b::lit_bool(true))
+            });
+        }
         e.emit_profile_metrics("completed");
         Ok(ExecutionResult {
             temporal_definitions: e.temporal_definitions,

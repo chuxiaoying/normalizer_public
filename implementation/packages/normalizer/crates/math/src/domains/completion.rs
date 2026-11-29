@@ -7,7 +7,7 @@ use crate::{builder as b, Expr, FuncSemantics, Primitive};
 
 pub fn output_name(name: &str) -> &str {
     match name.split_once('@') {
-        Some((base, "number" | "boolean" | "string" | "identity" | "composite"))
+        Some((base, "number" | "decimal" | "boolean" | "string" | "identity" | "composite"))
             if base == "completion.value" =>
         {
             base
@@ -212,4 +212,26 @@ pub fn value(completion: Expr, ty: Primitive) -> Expr {
         vec![Primitive::Composite],
         ty,
     )
+}
+
+// A tagged receipt preserves the precise numeric domain of its declared
+// value, without converting a conditional read into a total observation.
+static DECIMAL_VALUE: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+pub fn decimal_value(completion: Expr) -> Expr {
+    let key = *DECIMAL_VALUE.get_or_init(|| {
+        crate::register_func(
+            "completion.value@decimal",
+            vec![Primitive::Composite],
+            Some(Primitive::Composite),
+            FuncSemantics::pure_function(),
+        )
+    });
+    b::call(key, vec![completion])
+}
+
+pub(crate) fn is_decimal_value(value: &Expr) -> bool {
+    value
+        .as_call()
+        .is_some_and(|(key, _)| DECIMAL_VALUE.get() == Some(&key))
 }

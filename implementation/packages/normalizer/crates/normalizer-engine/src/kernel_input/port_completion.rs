@@ -27,6 +27,9 @@ impl PortSpec {
         if self.returns == Ty::Unit {
             return Ok(b::lit_null());
         }
+        if self.returns == Ty::Decimal {
+            return Ok(completion::decimal_value(response.clone()));
+        }
         Ok(completion::value(
             response.clone(),
             values::primitive_value(&self.returns)?,
