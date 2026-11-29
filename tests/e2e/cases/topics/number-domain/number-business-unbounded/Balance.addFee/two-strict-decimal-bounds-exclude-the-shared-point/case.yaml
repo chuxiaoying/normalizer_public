@@ -1,0 +1,8 @@
+entry: src/Balance.java#Balance.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.addFee, returns: bool}
+  P:
+    parameters:
+      balance: {position: 0, type: number}
+  R: 'false'
