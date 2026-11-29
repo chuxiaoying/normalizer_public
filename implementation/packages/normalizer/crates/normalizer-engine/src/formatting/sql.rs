@@ -1040,27 +1040,17 @@ fn format_sym_var(origin: &SymVarOrigin, ctx: &mut FormatCtx) -> String {
                 format!("$e_{}.{}", n, path.join("."))
             }
         }
-        SymVarOrigin::Temporal {
-            binding_id,
-            primitive_type,
-        } => {
-            let slot = if matches!(
-                primitive_type.as_str(),
-                "integer" | math::builder::RECORD_TEMPORAL_TAG
-            ) && ctx.business_inputs.is_some()
-            {
-                ctx.temporal_names
-                    .get(binding_id)
-                    .copied()
-                    .expect("closed temporal definition")
-            } else {
-                *binding_id as usize
-            };
-            if ctx.business_inputs.is_some() && ctx.temporal_names.contains_key(binding_id) {
-                ctx.relation_slot(slot)
-            } else {
-                format!("$t_{slot}")
+        SymVarOrigin::Temporal { binding_id, .. } => {
+            if ctx.business_inputs.is_none() {
+                return format!("$t_{binding_id}");
             }
+            // Publication may only refer to a certified lexical binding.
+            let slot = ctx
+                .temporal_names
+                .get(binding_id)
+                .copied()
+                .expect("closed temporal definition");
+            ctx.relation_slot(slot)
         }
     }
 }

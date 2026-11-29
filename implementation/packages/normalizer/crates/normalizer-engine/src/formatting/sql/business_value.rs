@@ -61,9 +61,7 @@ fn with_value_plan(
     ctx: &mut FormatCtx,
     render: impl FnOnce(&Expr, &mut FormatCtx) -> String,
 ) -> String {
-    if ctx.business_inputs.is_none()
-        || (!value.has_case_when() && ctx.relation_scope.slots.is_empty())
-    {
+    if !value.has_case_when() && ctx.relation_scope.slots.is_empty() {
         return render(value, ctx);
     }
     let external = ctx.observation_identities().clone();
@@ -112,8 +110,7 @@ pub(crate) fn format_value(value: &Expr, ctx: &mut FormatCtx) -> String {
 pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &FormatCtx) -> bool {
     use math::domains::completion;
     let proves = |requirement: &Expr| {
-        requirement.as_bool() == Some(true)
-            || domain.is_some_and(|active| b::path_implies(active, requirement))
+        domain.is_some_and(|active| b::path_implies(active, requirement))
     };
     let mut available = true;
     value.walk_pruned(&mut |node| {
