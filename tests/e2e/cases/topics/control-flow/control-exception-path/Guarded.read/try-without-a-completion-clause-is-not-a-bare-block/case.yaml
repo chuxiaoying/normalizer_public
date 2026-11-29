@@ -1,0 +1,6 @@
+entry: src/Guarded.java#Guarded.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Guarded.java:7:"
+    - "[JAVA-TRY] try requires a resource, a catch, or finally"
