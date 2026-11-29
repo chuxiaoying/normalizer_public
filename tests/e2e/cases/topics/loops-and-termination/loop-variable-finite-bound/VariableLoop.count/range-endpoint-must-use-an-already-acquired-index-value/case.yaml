@@ -1,0 +1,7 @@
+entry: src/VariableLoop.java#VariableLoop.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/VariableLoop.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "index projection requires a proved integer relation domain"
