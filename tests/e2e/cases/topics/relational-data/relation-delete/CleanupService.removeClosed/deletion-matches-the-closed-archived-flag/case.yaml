@@ -1,0 +1,19 @@
+entry: src/CleanupService.java#CleanupService.removeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CleanupService.java#CleanupService.removeClosed, returns: number}
+  P:
+    parameters:
+      includeArchived: {position: 0, type: bool}
+  E:
+    delivery: {kind: table, source: delivery, columns: {archived: bool}}
+  R: $e_0
+  S:
+    - sql: |-
+        DELETE FROM delivery
+        WHERE delivery.archived = includeArchived
+      returns: number
+      result: $e_0
+  throws:
+    - type: CleanupFailure
+      when: completion.is_throw($e_0, CleanupFailure)
