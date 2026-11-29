@@ -1,0 +1,6 @@
+entry: src/Quote.java#Quote.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Quote.java:8:"
+    - "[JAVA-METHOD-REFERENCE] expected an instance method name"
