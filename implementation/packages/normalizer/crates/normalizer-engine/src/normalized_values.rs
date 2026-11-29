@@ -6,6 +6,9 @@ pub(super) fn primitive_value(ty: &Ty) -> Result<Primitive> {
     Ok(match ty {
         Ty::Bool => Primitive::Boolean,
         Ty::Integer => Primitive::Number,
+        // Primitive::Number on a record projection is reserved for the
+        // existing proven integer form in the math proof layer.
+        Ty::Decimal => Primitive::Composite,
         Ty::Text => Primitive::String,
         Ty::Vector(_) | Ty::Record(_) | Ty::OrderedTextMap => Primitive::Composite,
         _ => return Err(fail("state values cannot erase source sequence contracts")),
@@ -41,5 +44,5 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
 
 pub(super) fn number_vector(items: Vec<Expr>) -> Result<Value> {
     let value = data::number_vector(items);
-    Ok(Value::Term(Ty::Vector(Box::new(Ty::Integer)), value))
+    Ok(Value::Term(Ty::Vector(Box::new(Ty::Decimal)), value))
 }

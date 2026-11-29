@@ -566,7 +566,8 @@ impl EntryContext {
     }
 
     fn certifies_composite_return(&self, typed: &super::Ty) -> bool {
-        (*typed == super::Ty::Vector(Box::new(super::Ty::Integer)) && self.returns == "number[]")
+        (matches!(typed, super::Ty::Vector(item) if matches!(**item, super::Ty::Integer | super::Ty::Decimal))
+            && self.returns == "number[]")
             || (*typed == super::Ty::OrderedTextMap && self.returns == "map<text,text>")
     }
 

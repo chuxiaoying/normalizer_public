@@ -134,8 +134,13 @@ pub(crate) fn fold_vector_length_predicate(expr: &Expr) -> Option<Expr> {
 // geometry. A numeric type alone does not make an E/T, call, or heap
 // observation total. This deliberately small proof covers literal and input
 // expressions without assigning new meaning to field or receipt reads.
-fn total_integer(expr: &Expr) -> bool {
-    if expr.as_lit().and_then(crate::Lit::as_integer).is_some() {
+fn total_number(expr: &Expr) -> bool {
+    if expr.as_lit().and_then(crate::Lit::as_integer).is_some()
+        || matches!(
+            super::decimal::view(expr),
+            Some(super::decimal::View::Literal(..))
+        )
+    {
         return true;
     }
     if let Some(SymVarOrigin::Parameter {
@@ -143,16 +148,19 @@ fn total_integer(expr: &Expr) -> bool {
         primitive_type,
     }) = expr.as_sym_var()
     {
-        return primitive_type == "integer" && direct_parameter(name);
+        return matches!(
+            primitive_type.as_str(),
+            "integer" | super::decimal::VALUE_TAG
+        ) && direct_parameter(name);
     }
     if let Some((BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul, left, right)) = expr.as_binop() {
-        return total_integer(left) && total_integer(right);
+        return total_number(left) && total_number(right);
     }
     expr.as_total_case_when().is_some_and(|(arms, fallback)| {
-        total_integer(fallback)
+        total_number(fallback)
             && arms
                 .iter()
-                .all(|(guard, value)| total_guard(guard) && total_integer(value))
+                .all(|(guard, value)| total_guard(guard) && total_number(value))
     })
 }
 
@@ -181,7 +189,7 @@ fn total_guard(expr: &Expr) -> bool {
             total_guard(left) && total_guard(right)
         }
         Some((op, left, right)) if op.swapped_comparison().is_some() => {
-            total_integer(left) && total_integer(right)
+            total_number(left) && total_number(right)
         }
         _ => false,
     }
@@ -215,7 +223,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
             if !total_guard(candidate)
                 || ![then_value, else_value]
                     .into_iter()
-                    .all(|value| !value.has_case_when() && total_integer(value))
+                    .all(|value| !value.has_case_when() && total_number(value))
             {
                 return None;
             }
@@ -232,7 +240,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
             no.push(else_value.clone());
         } else {
             // A nested conditional decision would be replicated across arms.
-            if item.has_case_when() || !total_integer(item) {
+            if item.has_case_when() || !total_number(item) {
                 return None;
             }
             yes.push(item.clone());
@@ -252,7 +260,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
 /// Multiple varying slots retain the one shared selector.
 pub fn number_vector_choice(guard: &Expr, yes: &Expr, no: &Expr) -> Option<Expr> {
     let (yes, no) = (yes.as_array_lit()?, no.as_array_lit()?);
-    if yes.len() != no.len() || !total_guard(guard) || !yes.iter().chain(no).all(total_integer) {
+    if yes.len() != no.len() || !total_guard(guard) || !yes.iter().chain(no).all(total_number) {
         return None;
     }
     let mut differences = yes.iter().zip(no).enumerate().filter(|(_, (a, b))| a != b);

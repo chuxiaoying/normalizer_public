@@ -24,7 +24,8 @@ const nullableText = 'string|null';
 const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
   : domain === nullableText ? 'text?' : domain === 'unknown' ? 'unknown' : null);
-const valueType = domain => domain === readonlyVector ? 'vector<number>'
+const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
+  : domain === 'number' ? 'decimal'
   : domain === 'string' ? 'text?' : domain === 'unknown' ? 'ts_unknown_input' : parameter(domain);
 function declaredParameter(node, checker) {
   return resolvedParameter(node && checker?.getTypeAtLocation(node), checker);
@@ -377,7 +378,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (type.flags & ts.TypeFlags.StringLike) return 'text';
     return parameter(resolvedParameter(type, bindings));
   }
-  const wire = type => type === 'text' || type === 'text?' ? 'text?' : type === 'callable?' ? 'ref?' : type;
+  const wire = type => type === 'text' || type === 'text?' ? 'text?'
+    : type === 'callable?' ? 'ref?' : type === 'number' ? 'decimal'
+    : type === 'number[]' ? 'vector<decimal>' : type;
+  const asDecimal = value => internal('widen_integer', {value});
   function helperResult(declaration) {
     const type = scalarAt(declaration.type);
     if (type) return type;
@@ -596,9 +600,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const record = lowerChild(expr.record);
       const key = lowerChild(expr.key);
       if (key.type !== 'text') fail('computed data member needs an acquired text key');
-      return {type: expr.type, node: expr.name === undefined
+      const node = expr.name === undefined
         ? internal('value.field_at', {value: record.node, key: key.node})
-        : internal('value.field', {value: record.node, name: expr.name})};
+        : internal('value.field', {value: record.node, name: expr.name});
+      // A bound vector length is an acquired integer proof. Widen the
+      // value type to the TS number contract without changing that proof.
+      return {type: expr.type, node: record.type === 'number[]' && expr.name === 'length'
+        ? asDecimal(node) : node};
     }
     if (expr.op === 'has-field' || expr.op === 'delete-field') {
       const record = lowerChild(expr.record);
@@ -619,7 +627,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const name = acquisitionName(), acquired = variable(name);
       // Preserve the receiver acquisition and both lazy arms.
       return {type: expr.type, node: internal('action', {
-        returns: expr.type, steps: [{op: 'let', name, value: record.node}, {op: 'return', value:
+        returns: wire(expr.type), steps: [{op: 'let', name, value: record.node}, {op: 'return', value:
           internal('if', {cond: internal('reference_present', {value: acquired}),
             then: internal('value.field', {value: acquired, name: expr.key}), else: fallback.node}),
         }],
@@ -686,7 +694,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'unavailable-call') {
       const operands = expr.operands.map(lowerChild);
       return {type: expr.type, node: internal('source.unavailable_call', {
-        location: expr.location, target: expr.target, returns: expr.type === 'text' ? 'text?' : expr.type,
+        location: expr.location, target: expr.target, returns: wire(expr.type),
         operands: operands.map(value => value.node),
       })};
     }
@@ -709,7 +717,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (!type || actuals[index].type !== type) fail('linked helper argument is outside the declared value domain: ' + label);
         const name = 'arg_' + index;
         scope.set(param.name.text, {name, type});
-        return {name, type: type === 'text' ? 'text?' : type};
+        return {name, type: wire(type)};
       });
       const returned = parameter(declaredParameter(declaration.type, bindings));
       if (!returned) fail('linked helper result is outside the declared value domain: ' + label);
@@ -735,7 +743,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
-      return {type, node: internal('const', {type, value: expr.value})};
+      const node = expr.decimal
+        ? internal('const', {type: 'decimal', value: expr.decimal})
+        : internal('const', {type, value: expr.value});
+      return {type, node: type === 'number' && !expr.decimal ? asDecimal(node) : node};
     }
     if (expr.op === 'literal' && expr.type === 'string')
       return {type: 'text', node: internal('const', {type: 'text?', value: expr.value})};
@@ -745,7 +756,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (expr.name === 'currentTimeMillis' && expr.args.length === 0) {
         // Link-time expression substitution can duplicate or erase a helper
         // argument. Don't lower observations through that pure path.
-        return {type: 'number', node: internal('source.clock')};
+        return {type: 'number', node: asDecimal(internal('source.clock'))};
       }
       const args = expr.args.map(lowerChild);
       if (expr.name === 'trim' && args.length === 1 && ['text', 'text?'].includes(args[0].type))
@@ -818,7 +829,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       }
       // Native JS primitive text equality does not share Java object-identity
       // semantics. Its operands are still acquired in source order.
-      const node = internal(textEquality ? 'value.text_equal' : operator, {left: left.node, right: right.node});
+      const args = {left: left.node, right: right.node};
+      if (numberPair) {
+        const comparison = ({'>=': 'ge', '<=': 'le', '!==': 'ne'})[expr.operator] ?? operator;
+        const exact = {add: 'Add', sub: 'Sub', mul: 'Mul', eq: 'Eq', ne: 'Ne',
+          lt: 'Lt', le: 'Le', gt: 'Gt', ge: 'Ge'}[comparison];
+        return {type, node: internal('exact_decimal_binary', {operator: exact, ...args})};
+      }
+      const node = internal(textEquality ? 'value.text_equal' : operator, args);
       return {type, node: negate ? internal('not', {value: node}) : node};
     }
     if (expr.op === 'read') {
@@ -844,7 +862,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (expr.target.length !== 2 || field !== 'length' || binding?.type !== 'number[]') {
         fail('length requires a direct declared non-null readonly Vector');
       }
-      return {type: 'number', node: internal('value.field', {value: binding.node ?? internal('var', {name: binding.name}), name: 'length'})};
+      return {type: 'number', node: asDecimal(internal('value.field', {value: binding.node ?? internal('var', {name: binding.name}), name: 'length'}))};
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');
@@ -992,7 +1010,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           const label = expressionFor(clause.expression);
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
           if (!text && selector.type !== label.type) fail('switch label disagrees with its selector type');
-          const condition = internal(text ? 'value.text_equal' : 'eq', {left: acquired, right: label.node});
+          const arms = {left: acquired, right: label.node};
+          const condition = selector.type === 'number'
+            ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
+            : internal(text ? 'value.text_equal' : 'eq', arms);
           chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
         }
         steps.push(...chain);
@@ -1010,7 +1031,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const steps = first && !remaining.length && ts.isReturnStatement(first) && first.expression
     ? undefined : statements(fn.body.statements, new Map(names), entryTarget);
   const body = steps || startup.length
-    ? {op: 'action', returns: returns === 'text' ? 'text?' : returns,
+    ? {op: 'action', returns: wire(returns),
       steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names, entryTarget)}])]}
     : returnValue(first.expression, names, entryTarget);
   if (asynchronous && !deferredAwait)
@@ -1033,14 +1054,14 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     fields: Object.fromEntries(Array.from(record.fields, ([name, field]) => [name, recordFieldDomain(field)])),
   }]));
   return projectInput(file, entry, params, returnDomain, orderedMap, returns, body, fn.getText(sf), {
-    types, helperBodies, helperSources, ...(Object.keys(exceptions).length && {exceptions}),
+    types, helperBodies, helperSources, numericWire: true, ...(Object.keys(exceptions).length && {exceptions}),
   });
 }
 
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
   const binding = 'run';
   const moduleFile = 'Module.ts';
-  const wireType = param => param.record ? param.record.wire : valueType(param.domain);
+  const wireType = param => param.record ? param.record.wire : typed.numericWire ? valueType(param.domain) : param.domain === 'number' ? 'number' : valueType(param.domain);
   return {binding, moduleFile, helperSources: typed.helperSources, project: {
     schema: 'normalizer.kernel-input/1', entries: [binding],
     ...(typed.ports && {ports: typed.ports}),
@@ -1058,7 +1079,7 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
     }},
     functions: {...Object.fromEntries(typed.helperBodies ?? []), run: {
       params: params.map(param => ({name: param.name, type: wireType(param)})),
-      returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : valueType(returnDomain), origin: {path: moduleFile, excerpt},
+      returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain), origin: {path: moduleFile, excerpt},
       body,
     }},
   }};

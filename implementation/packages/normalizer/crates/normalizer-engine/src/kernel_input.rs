@@ -541,7 +541,7 @@ fn select(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
     }
     let (yes, no) = (yes.scalar()?, no.scalar()?);
-    if matches!(&ty, Ty::Vector(item) if **item == Ty::Integer) {
+    if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
             return Ok(Value::Term(ty, vector));
         }

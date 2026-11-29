@@ -82,6 +82,14 @@ pub struct AdmittedConstant {
     pub value: Expr,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ExactDecimalToken {
+    digits: String,
+    power: i32,
+    negative: bool,
+}
+
 impl TryFrom<WireConstant> for AdmittedConstant {
     type Error = String;
 
@@ -108,6 +116,24 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                         .parse::<math::Integer>()
                         .map_err(|_| "invalid exact integer constant")?,
                 )
+            }
+            (Ty::Decimal, value) => {
+                let token: ExactDecimalToken =
+                    serde_json::from_value(value).map_err(|_| "invalid exact decimal token")?;
+                need(
+                    !token.digits.is_empty()
+                        && token.digits.bytes().all(|digit| digit.is_ascii_digit())
+                        && token.power.unsigned_abs() <= 1_000_000,
+                    "invalid exact decimal coefficient or power",
+                )?;
+                let number =
+                    math::domains::decimal::from_radix_digits(&token.digits, 10, token.power)
+                        .ok_or("invalid exact decimal coefficient")?;
+                if token.negative {
+                    math::domains::decimal::negate(number)
+                } else {
+                    number
+                }
             }
             (Ty::Text, serde_json::Value::Null) if raw.typ == "text?" => b::lit_null(),
             (Ty::Text, value) => serde_json::from_value::<WireText>(value)
