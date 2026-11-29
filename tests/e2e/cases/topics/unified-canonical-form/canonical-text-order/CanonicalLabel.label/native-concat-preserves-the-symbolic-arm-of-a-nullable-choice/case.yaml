@@ -1,0 +1,10 @@
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalLabel.java#CanonicalLabel.label, returns: text}
+  P:
+    parameters:
+      show: {position: 0, type: bool}
+      given: {position: 1, type: text}
+      suffix: {position: 2, type: text}
+  R: 'CASE WHEN show THEN given ELSE "null" END + suffix'

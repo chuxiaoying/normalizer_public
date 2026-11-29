@@ -949,6 +949,16 @@ impl<'a> Engine<'a> {
                             literal.is_text().then(|| value.clone())
                         };
                     }
+                    // Non-null text symbols are already acquired text, even
+                    // when they occur inside a lazy nullable text choice.
+                    if matches!(
+                        value.as_sym_var(),
+                        Some(SymVarOrigin::Parameter { primitive_type, .. }
+                            | SymVarOrigin::External { primitive_type, .. })
+                            if primitive_type == "text"
+                    ) {
+                        return Some(value.clone());
+                    }
                     let (arms, fallback) = value.as_total_case_when()?;
                     let displayed = arms
                         .iter()
@@ -957,19 +967,12 @@ impl<'a> Engine<'a> {
                     Some(b::case_when(displayed, display_closed_text(fallback)?))
                 }
                 let to_text = |value: Expr| {
-                    // The operands are already acquired. For closed choices
-                    // display each arm in place instead of comparing the whole
-                    // CASE with null and leaving an impossible null result.
+                    // Display each arm of an acquired choice in place
+                    // when the value's text or null contract is already known.
                     if value.size() <= 2048 && value.depth() <= 48 {
                         if let Some(displayed) = display_closed_text(&value) {
                             return displayed;
                         }
-                    }
-                    if matches!(value.as_sym_var(),
-                        Some(SymVarOrigin::Parameter{primitive_type,..}|SymVarOrigin::External{primitive_type,..})
-                            if primitive_type=="text")
-                    {
-                        return value;
                     }
                     let absent =
                         self.condition_under_path(b::eq(value.clone(), b::lit_null()), &path);
