@@ -1,0 +1,8 @@
+entry: src/CanonicalArray.java#CanonicalArray.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 65600 ELSE 131 END
