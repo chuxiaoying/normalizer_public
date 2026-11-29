@@ -1,0 +1,7 @@
+entry: src/DistinctMemo.java#DistinctMemo.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DistinctMemo.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "expected an exact numeric query operand"
