@@ -1,0 +1,12 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      check: {position: 0, type: "bool"}
+      values: {position: 1, type: "number[]"}
+  R: "0"
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: "check AND 0 == LENGTH(values)"

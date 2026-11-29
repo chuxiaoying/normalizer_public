@@ -2267,9 +2267,37 @@ impl<'a> Engine<'a> {
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
                 }
+                let (left, right) = (l.scalar()?, r.scalar()?);
+                // The two exact integer values have been acquired on path.
+                // A matching opposite test is evidence here even if a
+                // projected integer is partial outside that path (for
+                // example FIRST after an array bounds check). Do not make
+                // the bare relation value total or reuse the proof elsewhere.
+                let opposite = match op {
+                    BinOpKind::Lt => Some(BinOpKind::Ge),
+                    BinOpKind::Le => Some(BinOpKind::Gt),
+                    BinOpKind::Gt => Some(BinOpKind::Le),
+                    BinOpKind::Ge => Some(BinOpKind::Lt),
+                    _ => None,
+                };
+                if let Some(opposite) = opposite.filter(|_| path.as_bool().is_none()) {
+                    let inverse =
+                        self.order_execution_comparison(opposite, left.clone(), right.clone());
+                    let mut resolved = None;
+                    path.for_each_conjunct(|guard| {
+                        if guard == &inverse {
+                            resolved = Some(false);
+                        } else if matches!(guard.as_unary_op(), Some((math::UnaryOpKind::Not, test)) if test == &inverse) {
+                            resolved = Some(true);
+                        }
+                    });
+                    if let Some(bit) = resolved {
+                        return Ok(Value::Term(Ty::Bool, b::lit_bool(bit)));
+                    }
+                }
                 Ok(Value::Term(
                     Ty::Bool,
-                    self.order_execution_comparison(op, l.scalar()?, r.scalar()?),
+                    self.order_execution_comparison(op, left, right),
                 ))
             }
         }
