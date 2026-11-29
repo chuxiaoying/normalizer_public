@@ -1,0 +1,13 @@
+entry: src/Balance.java#Balance.INSTANCE.addFee
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Balance.java#Balance.INSTANCE.addFee, returns: number}
+  P: {parameters: {}}
+  E:
+    stage: {kind: state, source: src/Balance.java#Balance.INSTANCE.stage, type: number}
+  S:
+    - write: {target: stage, value: '3'}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"fee unavailable"'
+      when: 'true'
