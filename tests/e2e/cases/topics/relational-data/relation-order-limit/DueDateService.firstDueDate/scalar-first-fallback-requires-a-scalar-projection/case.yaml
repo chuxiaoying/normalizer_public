@@ -1,0 +1,7 @@
+entry: src/PriorityService.java#PriorityService.amount
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/PriorityService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "scalar first fallback requires a scalar projection"
