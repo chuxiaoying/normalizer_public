@@ -1,0 +1,10 @@
+entry: src/Entry.java#Entry.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.INSTANCE.read, returns: text}
+  P: {parameters: {}}
+  E:
+    examined: {kind: state, source: src/Entry.java#Entry.INSTANCE.examined, type: number}
+  R: '"ticket"'
+  S:
+    - write: {target: examined, value: '2'}
