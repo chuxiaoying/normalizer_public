@@ -149,7 +149,10 @@ impl TerminalAlternatives {
             .iter()
             .filter_map(|alt| {
                 if let TerminalOutcome::Return(value) = &alt.outcome {
-                    Some((alt.guard.clone(), value.clone()))
+                    Some((
+                        alt.guard.clone(),
+                        super::kernel_execution::project_normal_return(value.clone(), &alt.guard),
+                    ))
                 } else {
                     None
                 }

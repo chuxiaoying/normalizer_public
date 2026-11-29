@@ -162,6 +162,31 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
 }
 
 fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
+    project_acquired_case(value, domain, |test, remaining| {
+        specialize_effect_guard(test, remaining, 8)
+    })
+}
+
+pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
+    if domain.as_bool().is_some() {
+        return value;
+    }
+    project_acquired_case(value, domain, |test, remaining| {
+        if b::total_boolean_inputs_imply(remaining, test) {
+            b::lit_bool(true)
+        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) {
+            b::lit_bool(false)
+        } else {
+            test.clone()
+        }
+    })
+}
+
+fn project_acquired_case(
+    value: Expr,
+    domain: &Expr,
+    specialize: impl Fn(&Expr, &Expr) -> Expr,
+) -> Expr {
     let Some((arms, fallback)) = value.as_total_case_when() else {
         return value;
     };
@@ -173,7 +198,7 @@ fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
     let mut remaining = domain.clone();
     let mut reachable = Vec::new();
     for (test, selected) in arms {
-        let test = specialize_effect_guard(test, &remaining, 8);
+        let test = specialize(test, &remaining);
         match test.as_bool() {
             Some(false) => continue,
             Some(true) => return b::case_when(reachable, selected.clone()),

@@ -772,6 +772,14 @@ fn exact_active_facts(active: &Expr, facts: &mut HashMap<Expr, bool>) -> bool {
 }
 
 fn evaluate_with_exact_facts(expression: &Expr, facts: &HashMap<Expr, bool>) -> Option<bool> {
+    evaluate_boolean_facts(expression, facts, false)
+}
+
+fn evaluate_boolean_facts(
+    expression: &Expr,
+    facts: &HashMap<Expr, bool>,
+    closed_boolean_inputs: bool,
+) -> Option<bool> {
     if let Some(value) = expression.as_bool() {
         return Some(value);
     }
@@ -779,18 +787,18 @@ fn evaluate_with_exact_facts(expression: &Expr, facts: &HashMap<Expr, bool>) -> 
         return Some(*value);
     }
     if let Some(operand) = expression.as_not() {
-        return evaluate_with_exact_facts(operand, facts).map(|value| !value);
+        return evaluate_boolean_facts(operand, facts, closed_boolean_inputs).map(|value| !value);
     }
     let Some((op, left, right)) = expression.as_binop() else {
         return None;
     };
     match op {
         BinOpKind::And => {
-            let left = evaluate_with_exact_facts(left, facts);
+            let left = evaluate_boolean_facts(left, facts, closed_boolean_inputs);
             if left == Some(false) {
                 return Some(false);
             }
-            let right = evaluate_with_exact_facts(right, facts);
+            let right = evaluate_boolean_facts(right, facts, closed_boolean_inputs);
             if right == Some(false) {
                 return Some(false);
             }
@@ -800,18 +808,72 @@ fn evaluate_with_exact_facts(expression: &Expr, facts: &HashMap<Expr, bool>) -> 
             }
         }
         BinOpKind::Or => {
-            let left = evaluate_with_exact_facts(left, facts);
+            let left = evaluate_boolean_facts(left, facts, closed_boolean_inputs);
             if left == Some(true) {
                 return Some(true);
             }
-            let right = evaluate_with_exact_facts(right, facts);
+            let right = evaluate_boolean_facts(right, facts, closed_boolean_inputs);
             match (left, right) {
                 (Some(false), Some(false)) => Some(false),
                 _ => None,
             }
         }
+        BinOpKind::Eq | BinOpKind::Ne if closed_boolean_inputs => {
+            let left = evaluate_boolean_facts(left, facts, closed_boolean_inputs)?;
+            let right = evaluate_boolean_facts(right, facts, closed_boolean_inputs)?;
+            Some((left == right) == (op == BinOpKind::Eq))
+        }
         _ => None,
     }
+}
+
+/// Decide implication on a small closed formula over already-acquired Boolean
+/// root inputs. Decline rather than model partial reads or independent atoms.
+pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
+    let size = active.size().saturating_add(expr.size());
+    if size > 48 {
+        return false;
+    }
+    let mut inputs = Vec::new();
+    let mut closed = true;
+    for formula in [active, expr] {
+        formula.walk_pruned(&mut |node| {
+            if !closed {
+                return false;
+            }
+            if node.as_bool().is_some() {
+                return false;
+            }
+            if matches!(node.as_sym_var(),
+                Some(crate::SymVarOrigin::Parameter { name, primitive_type })
+                if primitive_type == "boolean" && !name.starts_with('$')
+                    && !name.contains(['.', '[', ']']))
+            {
+                if !inputs.contains(node) {
+                    inputs.push(node.clone());
+                }
+                closed = inputs.len() <= 6;
+                return false;
+            }
+            closed = node.as_not().is_some()
+                || node.as_binop().is_some_and(|(op, ..)| {
+                    matches!(op, BinOpKind::And | BinOpKind::Or | BinOpKind::Eq | BinOpKind::Ne)
+                });
+            closed
+        });
+    }
+    let assignments = 1usize << inputs.len();
+    if !closed || !crate::normalize::consume_proof_budget(size * assignments, size) {
+        return false;
+    }
+    let mut facts = HashMap::new();
+    (0..assignments).all(|bits| {
+        for (position, input) in inputs.iter().enumerate() {
+            facts.insert(input.clone(), bits & (1 << position) != 0);
+        }
+        evaluate_boolean_facts(active, &facts, true) == Some(false)
+            || evaluate_boolean_facts(expr, &facts, true) == Some(true)
+    })
 }
 
 /// Split an ordered CASE's remaining inputs between this arm and later arms.
