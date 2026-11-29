@@ -1,0 +1,7 @@
+entry: src/QuotaAudit.java#QuotaAudit.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/QuotaAudit.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "unsupported range operation contract"
