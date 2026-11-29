@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "undeclared invocation root class or receiver"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"
