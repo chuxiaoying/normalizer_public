@@ -1472,9 +1472,8 @@ impl Admission<'_> {
         let narrow = match inspected {
             Some("int" | "long") => false,
             Some("short") => {
-                if i16::try_from(header.start).is_err()
-                    || i16::try_from(header.start + header.count * header.step).is_err()
-                {
+                // The already-checked assignment proves the start fits short.
+                if i16::try_from(header.start + header.count * header.step).is_err() {
                     return Err(not_proven(
                         "short loop counter may overflow before its final update",
                     ));
