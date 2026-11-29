@@ -1,0 +1,6 @@
+entry: "\tsrc/HelloWorld.java#HelloWorld.addOne"
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "file does not declare the invocation root class"
