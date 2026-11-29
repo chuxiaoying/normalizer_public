@@ -322,9 +322,6 @@ fn lower_graph<'a>(
                 lowering.state_domains.insert(field.name().into(), domain);
             } else if let Some(link) = receiver.dependency(&owner.full_name(), field.name()) {
                 let target = program.find_class(&link.target_class)?;
-                if !target.fields().is_empty() || target.is_interface() {
-                    return None;
-                }
                 let domain = lowering.local_domain(field.java_type())?;
                 if !matches!(domain, Domain::Object(_) | Domain::Interface(_)) {
                     return None;
