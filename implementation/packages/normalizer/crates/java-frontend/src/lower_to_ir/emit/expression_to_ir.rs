@@ -299,11 +299,7 @@ impl Lowering<'_> {
             J::Lit(JavaLit::Str(value)) => Self::constant(Text, b::lit_str(value)),
             J::Lit(JavaLit::StrUnits(units)) => Self::constant(Text, b::text_units(units.to_vec())),
 
-            J::Assign {
-                target,
-                value,
-                is_compound: false,
-            } => {
+            J::Assign { target, value, .. } => {
                 let J::Ident(name) = target.as_ref() else {
                     return None;
                 };
@@ -311,6 +307,9 @@ impl Lowering<'_> {
                 if !matches!(domain, Integer | Bool) {
                     return None;
                 }
+                // A compound assignment's RHS already contains the reference
+                // to this same slot as its left operand. The kernel reads
+                // the old value before evaluating the right operand.
                 let value = self.destination_expression(value, scope, domain)?;
                 (
                     domain,

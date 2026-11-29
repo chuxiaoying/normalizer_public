@@ -341,11 +341,7 @@ impl Admission<'_> {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
             E::Cast { target_type, .. } => Some(target_type.clone()),
-            E::Assign {
-                target,
-                is_compound: false,
-                ..
-            } => self.assigned_expression_local(target, scope).cloned(),
+            E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
             E::FieldAccess { target, field } => {
                 if field == "length"
                     && self
@@ -898,10 +894,12 @@ impl Admission<'_> {
             E::Assign {
                 target,
                 value,
-                is_compound: false,
-            } if self.assigned_expression_local(target, scope).is_some() => {
-                let ty = self.assigned_expression_local(target, scope).unwrap();
-                self.assignment(target, value, false, scope)?;
+                is_compound,
+            } => {
+                let ty = self
+                    .assigned_expression_local(target, scope)
+                    .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
+                self.assignment(target, value, *is_compound, scope)?;
                 Kind::declared(ty)
             }
             E::UnaryOp { op, operand } => {
