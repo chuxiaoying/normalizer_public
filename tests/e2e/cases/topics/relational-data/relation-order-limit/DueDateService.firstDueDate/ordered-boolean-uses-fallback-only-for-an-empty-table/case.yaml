@@ -1,0 +1,15 @@
+entry: src/FirstFlag.java#FirstFlag.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}
+  P: {parameters: {}}
+  E:
+    bill: {kind: table, source: bill, columns: {enabled: bool, id: number, priority: number}}
+  R: |-
+    COALESCE(
+      FIRST(bill.enabled
+        FROM bill
+        ORDER BY bill.priority, bill.id
+      ),
+      true
+    )

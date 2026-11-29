@@ -1,0 +1,10 @@
+entry: src/FirstFlag.java#FirstFlag.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: bool}
+  P:
+    parameters:
+      rows: {position: 0, type: "FlagRow[]"}
+  types:
+    FlagRow: {fields: {enabled: bool, id: number, priority: number}}
+  R: COALESCE(FIRST(r.enabled FROM rows AS r ORDER BY r.priority, r.id), false)
