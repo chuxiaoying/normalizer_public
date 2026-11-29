@@ -90,7 +90,6 @@ pub(super) fn observations(
     }
     let mut ctx =
         crate::FormatCtx::for_business(names.clone(), states, &result.source_state_bindings);
-    ctx.set_captured_parameters(entry.captured_parameters());
     ctx.set_business_identities(identities.clone(), heap_keys.clone());
     ctx.set_scalar_arrays(arrays.clone());
     ctx.set_record_arrays(entry.record_array_symbols());
@@ -474,7 +473,6 @@ pub(super) fn observations(
         .collect::<BTreeMap<_, _>>();
     let public_guards = crate::canonical_names::CanonicalNames {
         heap: &heap_keys,
-        captured: ctx.captured_parameters(),
         completion_classes: Some(&completion_classes),
         external: Some(ctx.observation_identities()),
         total_temporals: None,
@@ -510,7 +508,6 @@ pub(super) fn observations(
         let identities = ctx.observation_identities();
         let public = crate::canonical_names::CanonicalNames {
             heap: &heap_keys,
-            captured: ctx.captured_parameters(),
             completion_classes: None,
             external: Some(identities),
             total_temporals: None,
@@ -594,7 +591,6 @@ pub(super) fn observations(
                 returned,
                 &crate::canonical_names::CanonicalNames {
                     heap: &heap_keys,
-                    captured: ctx.captured_parameters(),
                     completion_classes: Some(&completion_classes),
                     external: Some(observation_identities),
                     total_temporals: Some(&publication.total),

@@ -23,7 +23,6 @@ use math::{BinOpKind, Expr, Lit, RelationAggregateKind, SymVarOrigin, UnaryOpKin
 pub struct FormatCtx {
     projected_table: Option<String>,
     business_inputs: Option<std::collections::BTreeMap<String, String>>,
-    captured_parameters: std::collections::BTreeMap<String, String>,
     scalar_arrays: std::collections::BTreeSet<String>,
     nested_arrays: std::collections::BTreeSet<String>,
     record_arrays: std::collections::BTreeSet<String>,
@@ -50,7 +49,6 @@ impl Default for FormatCtx {
         FormatCtx {
             projected_table: None,
             business_inputs: None,
-            captured_parameters: Default::default(),
             scalar_arrays: Default::default(),
             nested_arrays: Default::default(),
             record_arrays: Default::default(),
@@ -155,23 +153,10 @@ impl FormatCtx {
         &self.observation_identities
     }
 
-    pub(crate) fn set_captured_parameters(
-        &mut self,
-        parameters: std::collections::BTreeMap<String, String>,
-    ) {
-        self.captured_parameters = parameters;
-    }
-    pub(crate) fn captured_parameters(
-        &self,
-    ) -> Option<&std::collections::BTreeMap<String, String>> {
-        (!self.captured_parameters.is_empty()).then_some(&self.captured_parameters)
-    }
-
     pub(crate) fn bound_order(&self) -> CanonicalNames<'_> {
         let external = self.observation_identities();
         CanonicalNames {
             heap: &self.heap_bindings,
-            captured: self.captured_parameters(),
             completion_classes: None,
             external: (!external.is_empty()).then_some(external),
             total_temporals: None,
@@ -291,7 +276,6 @@ impl FormatCtx {
         let compare = crate::canonical_names::ScopedValueKeys {
             base: CanonicalNames {
                 heap: &self.heap_bindings,
-                captured: self.captured_parameters(),
                 completion_classes: None,
                 external: (!external.is_empty()).then_some(external),
                 total_temporals: Some(&self.total_temporals),
@@ -329,7 +313,6 @@ impl FormatCtx {
         let empty_cases = HashMap::new();
         let base = || CanonicalNames {
             heap: &self.heap_bindings,
-            captured: self.captured_parameters(),
             completion_classes: None,
             external: (!external.is_empty()).then_some(external),
             total_temporals: None,
@@ -661,7 +644,6 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         let public = crate::canonical_names::ScopedValueKeys {
             base: CanonicalNames {
                 heap: &ctx.heap_bindings,
-                captured: ctx.captured_parameters(),
                 completion_classes: None,
                 external: (!external.is_empty()).then_some(external),
                 total_temporals: None,

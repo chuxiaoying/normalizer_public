@@ -68,7 +68,6 @@ pub(super) struct Engine<'a> {
 // Execution and publication share stable identities, not display handles.
 pub(super) struct ExecutionOrder<'a> {
     definitions: &'a [super::temporal_graph::Definition],
-    captured: BTreeMap<String, String>,
     observations: BTreeMap<u64, math::ObservationIdentity>,
     heap_bindings: BTreeMap<i64, math::HeapBindingIdentity>,
     effects: &'a realtime_state::EffectSequence,
@@ -77,9 +76,6 @@ pub(super) struct ExecutionOrder<'a> {
 }
 
 impl math::SortContext for ExecutionOrder<'_> {
-    fn captured_parameters(&self) -> Option<&BTreeMap<String, String>> {
-        (!self.captured.is_empty()).then_some(&self.captured)
-    }
     fn heap_binding_identity(&self, id: i64) -> Option<&math::HeapBindingIdentity> {
         self.heap_bindings.get(&id)
     }
@@ -201,10 +197,8 @@ impl<'a> Engine<'a> {
         } else {
             BTreeMap::new()
         };
-        let captured = self.entry_context.captured_parameters();
         ExecutionOrder {
             definitions: &self.temporal_definitions,
-            captured,
             observations,
             heap_bindings,
             effects: &self.realtime_effects,
@@ -216,7 +210,6 @@ impl<'a> Engine<'a> {
     pub(super) fn normalize_execution_value(&self, value: Expr) -> Expr {
         let order = self.execution_order(value.has_heap_ref());
         if order.definitions.is_empty()
-            && order.captured.is_empty()
             && order.observations.is_empty()
             && order.heap_bindings.is_empty()
             && order.acquired_lengths.is_empty()

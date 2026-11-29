@@ -230,7 +230,7 @@ impl EntryContext {
     }
 
     pub(super) fn ir_relation_input(&self, name: &str, primitive: &str) -> bool {
-        let mut path = name.strip_prefix("$host.").unwrap_or(name).split('.');
+        let mut path = name.split('.');
         let Some(domain) = path
             .next()
             .and_then(|name| self.parameter_binding(name).ok().map(|(_, ty)| ty))
@@ -314,20 +314,6 @@ impl EntryContext {
             return Err("external business result disagrees with port type".into());
         }
         Ok(name)
-    }
-
-    pub(super) fn captured_parameters(&self) -> BTreeMap<String, String> {
-        self.parameters
-            .keys()
-            .map(|name| (super::host_input_symbol(name), name.clone()))
-            .collect()
-    }
-
-    pub(super) fn host_names(&self) -> BTreeMap<String, String> {
-        self.parameters
-            .keys()
-            .map(|name| (super::host_input_symbol(name), self.qualified("P", name)))
-            .collect()
     }
 
     pub(super) fn source_parameter_path(&self, name: &str) -> Option<String> {
@@ -561,7 +547,7 @@ impl EntryContext {
                 );
             }
         }
-        let mut names = self.host_names();
+        let mut names = BTreeMap::new();
         self.add_initial_state_names(&mut names);
         for name in result.entry_signature.parameter_names() {
             names.insert(name.to_owned(), self.parameter_binding(name)?.0);
@@ -583,9 +569,6 @@ impl EntryContext {
         let mut names = BTreeMap::new();
         for name in result.entry_signature.parameter_names() {
             names.insert(name.to_owned(), self.parameter_binding(name)?.0);
-        }
-        for name in self.parameters.keys() {
-            names.insert(super::host_input_symbol(name), self.qualified("P", name));
         }
         self.add_initial_state_names(&mut names);
         let states = result
@@ -769,7 +752,6 @@ impl EntryContext {
                 states.clone(),
                 &result.source_state_bindings,
             );
-            ctx.set_captured_parameters(self.captured_parameters());
             let expression = if expression.has_heap_ref()
                 || !definition_names.is_empty()
                 || !states.is_empty()
@@ -777,7 +759,6 @@ impl EntryContext {
             {
                 let public = crate::canonical_names::CanonicalNames {
                     heap: &heap_keys,
-                    captured: ctx.captured_parameters(),
                     completion_classes: None,
                     external: (!states.is_empty()).then_some(ctx.observation_identities()),
                     total_temporals: Some(&publication.total),
