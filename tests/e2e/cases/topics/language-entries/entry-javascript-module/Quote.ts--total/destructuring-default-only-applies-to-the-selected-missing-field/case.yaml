@@ -1,0 +1,9 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+  R: CASE WHEN enabled THEN amount + 2 ELSE 10 END
