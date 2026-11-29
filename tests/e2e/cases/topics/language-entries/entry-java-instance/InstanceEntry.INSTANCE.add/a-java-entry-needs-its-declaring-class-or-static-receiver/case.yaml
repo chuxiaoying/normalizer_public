@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "expected Class.method or Class.FIELD.method"
+    - "source locator: src/InstanceEntry.java#add"
