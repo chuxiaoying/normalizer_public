@@ -1,0 +1,32 @@
+entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
+    returns: text
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      emptyMemo: { position: 1, type: 'text?' }
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        id: number
+        memo: text
+  R: |-
+    CASE
+      WHEN emptyMemo == null THEN "missing"
+      ELSE COALESCE(
+        FIRST(bill.memo
+          FROM bill
+          WHERE bill.account_id == accountId
+          ORDER BY bill.id
+        ),
+        emptyMemo
+      )
+    END
