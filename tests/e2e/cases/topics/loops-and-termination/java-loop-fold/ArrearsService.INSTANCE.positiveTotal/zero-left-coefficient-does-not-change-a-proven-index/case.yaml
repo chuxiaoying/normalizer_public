@@ -1,0 +1,12 @@
+entry: src/SlotService.java#SlotService.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SlotService.java#SlotService.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN 2 > LENGTH(values) THEN 0
+      ELSE COALESCE(SUM(SELECT values[i] FROM indices(2) AS i), 0)
+    END
