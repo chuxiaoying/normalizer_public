@@ -44,7 +44,11 @@ test('a definitely reached, bodyless callable still becomes IR before abort belo
   assert.equal(body.steps[0].value.op, 'source.unavailable_call');
   assert.equal(body.steps[0].value.target, 'source.read');
   assert.match(body.steps[0].value.location, /^src\/Entry\.ts#run:/);
-  assert.equal(body.steps[1].value.op, 'add');
+  // A checked number result remains an exact operation in IR; the
+  // frontend must not evaluate it or infer an integer-only return type.
+  assert.equal(body.steps[0].value.returns, 'decimal');
+  assert.equal(body.steps[1].value.op, 'exact_decimal_binary');
+  assert.equal(body.steps[1].value.operator, 'Add');
 });
 
 test('VO consumption retains both state reads under a literal guard', t => {
@@ -121,7 +125,9 @@ test('optional invocation retains the callable acquisition, lazy argument and fa
   assert.equal(body.arguments.length, 1);
   assert.equal(body.arguments[0].value.op, 'source.unavailable_call');
   assert.equal(body.arguments[0].value.target, 'text.trim');
-  assert.deepEqual(body.fallback, { op: 'const', type: 'number', value: '2' });
+  assert.deepEqual(body.fallback, {
+    op: 'widen_integer', value: {op: 'const', type: 'number', value: '2'},
+  });
 });
 
 test('VO keeps task start order and two waits on the same task handle', t => {
@@ -163,7 +169,9 @@ test('a returned closure keeps separate capture and invocation slots in the opti
   assert.equal(body.callee.op, 'invoke_arguments');
   assert.deepEqual(body.callee.arguments, [{kind: 'value', value: {op: 'var', name: 'seed'}}]);
   assert.deepEqual(body.arguments, [{kind: 'value', value: {op: 'var', name: 'value'}}]);
-  assert.deepEqual(body.fallback, {op: 'const', type: 'number', value: '2'});
+  assert.deepEqual(body.fallback, {
+    op: 'widen_integer', value: {op: 'const', type: 'number', value: '2'},
+  });
   const select = handoff.project.functions[body.callee.function];
   assert.equal(select.body.op, 'allocate_closure');
   assert.equal(select.body.arity, 1);
@@ -172,7 +180,10 @@ test('a returned closure keeps separate capture and invocation slots in the opti
   const [capture, argument] = closure.params;
   assert.equal(closure.params.length, 2);
   assert.notEqual(capture.name, argument.name);
-  assert.equal(closure.body.op, 'sub');
+  assert.equal(capture.type, 'decimal');
+  assert.equal(argument.type, 'decimal');
+  assert.equal(closure.body.op, 'exact_decimal_binary');
+  assert.equal(closure.body.operator, 'Sub');
   assert.deepEqual(closure.body.left, {op: 'var', name: capture.name});
   assert.deepEqual(closure.body.right, {op: 'var', name: argument.name});
 });
