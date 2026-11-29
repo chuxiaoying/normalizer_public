@@ -1,0 +1,7 @@
+entry: src/DeliveryService.java#DeliveryService.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DeliveryService.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "SQL NULL predicate requires a bound row column"
