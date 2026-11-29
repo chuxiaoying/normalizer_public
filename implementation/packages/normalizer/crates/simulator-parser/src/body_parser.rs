@@ -1600,8 +1600,10 @@ impl<'a> Parser<'a> {
                 .iter()
                 .copied()
                 .map_while(|unit| u8::try_from(unit).ok());
+            // Scanning validates the first escape byte before stripping indentation.
+            // Neither it nor its backslash is incidental whitespace.
             let (escaped, width) = decode_literal_escape(bytes)
-                .ok_or_else(|| self.err("[JAVA-TEXT-BLOCK] invalid literal escape"))?;
+                .expect("text block scanner validated each retained escape");
             offset += width;
             units.extend_from_slice(escaped.encode_utf16(&mut [0; 2]));
         }
