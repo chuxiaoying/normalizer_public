@@ -174,6 +174,7 @@ struct Admission<'a> {
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
     fresh_calls: std::cell::RefCell<super::FreshCallBindings>,
+    local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
 }
 
 impl Admission<'_> {
@@ -800,6 +801,14 @@ impl Admission<'_> {
                     .and_then(|target| self.declared_type(target, scope))
                     .and_then(|ty| self.source_class(&ty))
                 {
+                    if matches!(target.as_deref(), Some(E::Ident(name)) if scope.contains_key(name))
+                        && !declaration.is_interface()
+                    {
+                        self.local_receiver_owners.borrow_mut().insert(
+                            super::FreshCallBindings::site(expr),
+                            declaration.full_name(),
+                        );
+                    }
                     if let Some((_, member)) =
                         super::named_method_for_arity(declaration, method, args.len())
                     {
@@ -1752,7 +1761,7 @@ fn uses_inferred_name(expr: &E, name: &str) -> bool {
     }
 }
 
-fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bool) -> bool {
+pub(super) fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bool) -> bool {
     match value {
         E::Lit(_) => true,
         E::Ident(name) => has_local(name),
@@ -1878,7 +1887,7 @@ pub(super) fn validate(
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
-) -> Result<super::FreshCallBindings, String> {
+) -> Result<(super::FreshCallBindings, BTreeMap<usize, String>), String> {
     if class.is_record()
         && method.is_constructor()
         && !proved_canonical_record_body(class, method, body)
@@ -1908,7 +1917,11 @@ pub(super) fn validate(
         closed_receiver,
         assembly,
         fresh_calls: Default::default(),
+        local_receiver_owners: Default::default(),
     };
     check.block(body, &mut scope)?;
-    Ok(check.fresh_calls.into_inner())
+    Ok((
+        check.fresh_calls.into_inner(),
+        check.local_receiver_owners.into_inner(),
+    ))
 }

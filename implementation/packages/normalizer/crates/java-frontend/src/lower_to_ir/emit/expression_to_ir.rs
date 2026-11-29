@@ -1024,9 +1024,7 @@ impl Lowering<'_> {
                         _ => None,
                     };
                     matches!(layout, Some(Domain::Object(layout) | Domain::ProjectedRecord(layout))
-                    if self.program.classes()[layout].is_record()
-                        && !self.program.classes()[layout].methods().iter().any(|m| m.name() == method && m.arity() == 0)
-                        && crate::admission::source_record_accessor(&self.program.classes()[layout], method, 0).is_some())
+                    if crate::admission::implicit_record_accessor(&self.program.classes()[layout], method, 0))
                 } =>
             {
                 let (kind, value) = self.expression(receiver, scope)?;

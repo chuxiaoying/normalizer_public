@@ -451,7 +451,9 @@ impl Names<'_> {
             return;
         }
         if let Some(bound) = self.declared_name(name) {
-            if self.qualify_names {
+            // Lexical nested types need binding in the unnamed package as
+            // well. The carrier's native short names are not project types.
+            if self.qualify_names || bound != *name {
                 self.require_member_access(&bound, None);
                 *name = bound;
             }
@@ -545,7 +547,7 @@ impl Names<'_> {
             if !locals.contains(first) && !types.contains(first) && first != "this" {
                 if let Some(bound) = self.declared_name(&raw) {
                     self.require_member_access(&bound, call);
-                    if self.qualify_names {
+                    if self.qualify_names || bound != raw || raw.contains('.') {
                         *value = JavaExpr::Ident(bound);
                     }
                     return;
