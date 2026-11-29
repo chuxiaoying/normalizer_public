@@ -1,0 +1,12 @@
+entry: src/items/TicketCode.java#items.TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/items/TicketCode.java#items.TicketCode.readValid
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: '"valid"'
