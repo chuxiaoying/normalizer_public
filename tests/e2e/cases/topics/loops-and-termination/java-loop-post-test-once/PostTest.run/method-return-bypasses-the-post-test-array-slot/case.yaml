@@ -1,0 +1,12 @@
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+      values: {position: 1, type: "number[]"}
+  R: "CASE WHEN stop THEN 7 ELSE 2 END"
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 'NOT (stop) AND 0 == LENGTH(values)'
