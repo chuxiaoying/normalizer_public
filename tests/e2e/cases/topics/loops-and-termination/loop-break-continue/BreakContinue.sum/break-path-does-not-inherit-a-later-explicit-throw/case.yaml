@@ -1,0 +1,13 @@
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
+  P:
+    parameters:
+      enter: {position: 0, type: bool}
+      skip: {position: 1, type: bool}
+  R: '0'
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"still active"'
+      when: enter AND NOT (skip)
