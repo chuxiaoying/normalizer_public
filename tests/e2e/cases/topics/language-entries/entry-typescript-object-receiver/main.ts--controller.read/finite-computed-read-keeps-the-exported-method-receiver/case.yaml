@@ -1,0 +1,9 @@
+entry: src/main.ts#controller.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#controller.read, returns: number}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      extra: {position: 1, type: number}
+  R: CASE WHEN preferred THEN extra + 7 ELSE 7 END
