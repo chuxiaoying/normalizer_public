@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Calculator.java:2:"
+    - "[JAVA-NATIVE-DECLARATION] field cannot be native"
