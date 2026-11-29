@@ -1,0 +1,11 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: bool
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
