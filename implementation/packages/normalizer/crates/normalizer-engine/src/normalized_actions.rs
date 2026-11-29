@@ -465,10 +465,10 @@ impl Engine<'_> {
         let mut region = env.clone();
         run(self, &mut region)?;
         let local = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
-        for (name, slot) in env {
-            let value = region
-                .remove(name)
-                .ok_or_else(|| fail("region lost an outer slot"))?;
+        for (name, value) in region {
+            let Some(slot) = env.get_mut(&name) else {
+                continue;
+            };
             *slot = if self.preserve_exited_slots(&parent) && value != *slot {
                 self.choose(parent.continuing_guard(), value, slot.clone())?
             } else {
