@@ -1,0 +1,8 @@
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/LabelService.java#Beans.ENTRY.normalizeLabel, returns: text}
+  P:
+    parameters:
+      useShippingLabel: {position: 0, type: bool}
+  R: CASE WHEN useShippingLabel THEN "Shipping" ELSE "General" END
