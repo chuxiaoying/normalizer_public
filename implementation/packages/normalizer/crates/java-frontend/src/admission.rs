@@ -992,6 +992,10 @@ fn closed_terminal_block(body: &[S]) -> bool {
                 ..
             } => true,
             S::Block(body) => body.iter().all(isolated),
+            // This only checks that the prefix has no unhandled regional
+            // transfer. The common engine still acquires the test and
+            // proves a finite execution before offering a completion.
+            S::While { cond, body } if local_pre_test_operand(cond) => body.iter().all(isolated),
             S::If {
                 then_block,
                 else_block,
