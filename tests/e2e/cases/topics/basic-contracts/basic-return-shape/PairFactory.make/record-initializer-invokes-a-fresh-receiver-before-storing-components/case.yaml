@@ -1,0 +1,17 @@
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  types:
+    Pair:
+      fields:
+        left: number
+        right: number
+  entry: {function: src/PairFactory.java#PairFactory.make, returns: Pair}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+  R: |-
+    {
+      left: CASE WHEN rush THEN 11 ELSE 0 END,
+      right: 3
+    }
