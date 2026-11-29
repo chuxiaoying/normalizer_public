@@ -833,6 +833,29 @@ impl Engine<'_> {
         Ok(())
     }
 
+    /// Structural proof over a small typed IR subset. A false result
+    /// means that every path returns or throws. A loop transfer or an
+    /// action outside this subset cannot certify one pass.
+    fn pre_test_may_fall_through(body: &[Action]) -> Option<bool> {
+        for step in body {
+            let falls = match step {
+                Action::Return { .. } | Action::Throw { .. } | Action::ThrowValue { .. } => false,
+                Action::Let { .. } | Action::AssignLocal { .. } => true,
+                Action::Scope { body } => Self::pre_test_may_fall_through(body)?,
+                Action::Branch { yes, no, .. } => {
+                    let yes = Self::pre_test_may_fall_through(yes)?;
+                    let no = Self::pre_test_may_fall_through(no)?;
+                    yes || no
+                }
+                _ => return None,
+            };
+            if !falls {
+                return Some(false);
+            }
+        }
+        Some(true)
+    }
+
     /// A static bound certifies analysis cost, not a substitute for the
     /// original loop test. The final false test and each actual increment
     /// are still evaluated in the frame before the following statement.
@@ -846,6 +869,16 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
+        if max_iterations == 0
+            && setup.is_empty()
+            && update.is_empty()
+            && Self::pre_test_may_fall_through(body) == Some(false)
+        {
+            // There is no second test. The ordinary conditional executor
+            // acquires the first condition once and preserves every return
+            // or throw from the path that enters the body.
+            return self.action_branch(condition, body, &[], env, returns, None);
+        }
         let entry = self.action_path.clone();
         let mut frame = env.clone();
         self.action_steps(setup, &mut frame, returns)?;
