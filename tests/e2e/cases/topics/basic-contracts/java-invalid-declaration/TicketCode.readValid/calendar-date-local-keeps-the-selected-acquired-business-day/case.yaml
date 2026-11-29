@@ -1,0 +1,10 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: date}
+  P:
+    parameters:
+      useLater: {position: 0, type: bool}
+      first: {position: 1, type: date}
+      later: {position: 2, type: date}
+  R: CASE WHEN useLater THEN later ELSE first END
