@@ -129,3 +129,13 @@ R: |-
 二次式变体以 `a*x*x + b*x*y + c*y*y` 为输入。独立推导时，若 `a > 0` 且 `4ac-b² > 0`，它只在原点取零；同时反转三个系数会反转符号，零点不动。当判别式恰在边界时，要保留整条可能取零的直线。[两变量同时为零](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/quadratic-sign-m1-m1-m1-eq) · [差的平方](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-square-weak) · [三元平方和](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-three-mixed-squares)
 
 布尔守卫也可以直接用赋值检验。只要 `(p AND r) OR (q AND g)` 为真，`p OR q` 就已经成立。只有在值已经取得时才能删除冗余判断；若源程序先做了可能除零的运算，即使正常返回值恒假，异常仍需保留。[布尔守卫](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-positive-boolean-absorption) · [除零路径](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-read-before-false)
+
+### 整数根之间有没有业务输入
+
+给定整数件数 `x`，`x * (x - 1) < 0` 要求它严格落在 0 和 1 之间，所以返回 false。把 1 改成 2，唯一能通过的是 1。把件数改成允许小数的数值，0.5 就能通过原判断。[相邻根](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-consecutive-empty) · [隔开一个整数](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-one-interior-point) · [小数对照](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-fractional-domain-control)
+
+| 改变哪一个前提 | 应当留下什么 |
+| --- | --- |
+| `(x - 2)² * (x + 4) < 0` 改为 `<= 0` | 偶数重根 2 两侧都不翻号。严格比较只留下 `x < -4`；允许相等时还要接纳 -4 和孤立的 2。[严格](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-and-crossing) · [含等号](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-multiple-root-admitted) |
+| `(x² - 2) * (x² - 6) < 0` 改写成展开式 | 正好接纳 -2、2。四个实数根都不是整数，两侧无界的区间也要算进去。[乘积](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-two-irrational-gaps) · [展开式](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-horner-equivalent) |
+| 令 `u = 2*x + 3*y`，再把 `u*(u-1)` 展开 | 两个变量只通过同一个整数影响结论。展开后也没有落在 0 和 1 之间的解。另加独立的 `y` 时必须保留它的影响。[展开后的组合](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-expanded-projection-gap) · [独立输入对照](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/integer-sign-independent-input-neighbor) |

@@ -286,6 +286,71 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
     None
 }
 
+// In a conjunction a witnessed equality p=k permits evaluation of other
+// total integer comparisons with that binding. Keep each binding itself.
+fn specialize_integer_conjuncts(terms: &[Expr], ctx: &dyn crate::SortContext) -> Option<Expr> {
+    use std::collections::HashMap;
+
+    fn substitute(value: &Expr, bindings: &HashMap<&Expr, &Expr>) -> Expr {
+        if let Some(literal) = bindings.get(value) {
+            return (*literal).clone();
+        }
+        super::rebuild::rebuild_with_children_simplified(value, &|child| {
+            substitute(child, bindings)
+        })
+    }
+
+    let binding = |term: &Expr| -> Option<(Expr, Expr)> {
+        let (BinOpKind::Eq, a, b) = term.as_binop()? else {
+            return None;
+        };
+        let (key, value) = if a.as_sym_var().is_some() {
+            (a, b)
+        } else {
+            (b, a)
+        };
+        (key.as_sym_var().is_some()
+            && super::integer_ac::total_with_temporals(key, ctx)
+            && crate::canonical_order::comparison_operands_are_bound(key, ctx)
+            && value.as_lit().and_then(Lit::as_integer).is_some())
+        .then(|| (key.clone(), value.clone()))
+    };
+    let facts: Vec<_> = terms.iter().filter_map(binding).collect();
+    if facts.is_empty() {
+        return None;
+    }
+    let bindings: HashMap<_, _> = facts.iter().map(|(k, v)| (k, v)).collect();
+    if bindings.len() != facts.len() {
+        return None;
+    }
+    let mut next = terms.to_vec();
+    let mut changed = false;
+    for (candidate, term) in next.iter_mut().zip(terms) {
+        let Some((op, a, b)) = term.as_binop() else {
+            continue;
+        };
+        if op.comparison().is_none()
+            || binding(term).is_some()
+            || ![a, b]
+                .into_iter()
+                .all(|v| super::integer_ac::total_with_temporals(v, ctx))
+            || !crate::canonical_order::comparison_operands_are_bound(term, ctx)
+        {
+            continue;
+        }
+        let with_facts = substitute(term, &bindings);
+        if with_facts == *term {
+            continue;
+        }
+        let simplified = crate::normalize_with(with_facts, ctx);
+        if crate::canonical_order::canonical_cost_compare(&simplified, term, ctx).is_lt() {
+            *candidate = simplified;
+            changed = true;
+        }
+    }
+    changed.then(|| rebuild_and(&next))
+}
+
 // =============================================================================
 // 多元 AND 化简
 // =============================================================================
@@ -377,6 +442,10 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         }
 
         out.push(item.clone());
+    }
+
+    if let Some(specialized) = specialize_integer_conjuncts(&out, ctx) {
+        return Some(specialized);
     }
 
     // Exact lattice cells can reduce two bounds to one equality without

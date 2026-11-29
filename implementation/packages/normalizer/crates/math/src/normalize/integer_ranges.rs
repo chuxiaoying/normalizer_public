@@ -89,6 +89,7 @@ fn fractional_input_endpoint(comparison: (B, &Expr, &Expr)) -> Option<Expr> {
 enum Guard {
     Bool(bool),
     Compare(fn(&BigInt, &BigInt) -> bool, BigInt),
+    Cells(Vec<Segment>),
     Not(Box<Guard>),
     And(Box<Guard>, Box<Guard>),
     Or(Box<Guard>, Box<Guard>),
@@ -98,6 +99,11 @@ impl Guard {
         match self {
             Self::Bool(v) => *v,
             Self::Compare(test, n) => test(x, n),
+            Self::Cells(parts) => {
+                let index =
+                    parts.partition_point(|part| part.low.as_ref().is_none_or(|lo| lo <= x));
+                parts[index - 1].truth
+            }
             Self::Not(guard) => !guard.at(x),
             Self::And(a, b) => a.at(x) && b.at(x),
             Self::Or(a, b) => a.at(x) || b.at(x),
@@ -105,7 +111,8 @@ impl Guard {
     }
 }
 #[derive(Clone, Copy)]
-enum GuardProof {
+enum GuardProof<'a> {
+    Polynomial(&'a dyn crate::SortContext),
     Direct,
     Complement,
     AcquiredPartition,
@@ -119,7 +126,7 @@ fn guard_with_evidence(
     e: &Expr,
     subject: &mut Option<Expr>,
     cuts: &mut Vec<BigInt>,
-    proof: GuardProof,
+    proof: GuardProof<'_>,
 ) -> Option<Guard> {
     if let Some(v) = e.as_bool() {
         return Some(Guard::Bool(v));
@@ -139,6 +146,19 @@ fn guard_with_evidence(
             Guard::Or(a, z)
         });
     }
+    let polynomial = || match proof {
+        GuardProof::Polynomial(ctx) => super::integer_polynomial::comparison::partition(e, ctx),
+        _ => None,
+    };
+    let accept_polynomial = |subject: &mut Option<Expr>, cuts: &mut Vec<BigInt>| {
+        let (s, parts) = polynomial()?;
+        if subject.as_ref().is_some_and(|old| old != &s) {
+            return None;
+        }
+        *subject = Some(s);
+        cuts.extend(parts.iter().filter_map(|part| part.low.clone()));
+        Some(Guard::Cells(parts))
+    };
     let (op, s, n) = if let Some((op, s, n)) =
         super::constraint::comparison_literal_rhs((op, a, z), |expr| {
             expr.as_lit().and_then(Lit::as_integer)
@@ -157,9 +177,11 @@ fn guard_with_evidence(
             && matches!(s.as_sym_var(),
         Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "integer");
         if !is_input_integer(s) && !closed_length && !acquired_input {
-            return None;
+            return accept_polynomial(subject, cuts);
         }
         (op, s.clone(), n)
+    } else if matches!(proof, GuardProof::Polynomial(_)) {
+        return accept_polynomial(subject, cuts);
     } else if !matches!(proof, GuardProof::Direct) {
         super::integer_equations::exact_difference_comparison(e)?
     } else {
@@ -439,13 +461,19 @@ pub(super) fn canonical_guard(
 
     let mut subject = None;
     let mut cuts = Vec::new();
-    let predicate = guard(expr, &mut subject, &mut cuts)?;
+    let predicate =
+        guard_with_evidence(expr, &mut subject, &mut cuts, GuardProof::Polynomial(ctx))?;
     let subject = subject?;
     let domain = match parent {
         Some(parent) => {
             // Only use a domain whose truth is proved on this same subject.
             // A domain using other observations does not certify a projection.
-            guard(parent, &mut Some(subject.clone()), &mut cuts)?
+            guard_with_evidence(
+                parent,
+                &mut Some(subject.clone()),
+                &mut cuts,
+                GuardProof::Polynomial(ctx),
+            )?
         }
         None => Guard::Bool(true),
     };
@@ -457,11 +485,6 @@ pub(super) fn canonical_guard(
         return None;
     }
 
-    struct Segment {
-        low: Endpoint,
-        high: Endpoint,
-        truth: bool,
-    }
     let mut parts: Vec<Segment> = Vec::new();
     for (low, high) in cells(cuts) {
         let representative = cell_representative(&low, &high);
@@ -478,6 +501,25 @@ pub(super) fn canonical_guard(
         }
         parts.push(Segment { low, high, truth });
     }
+    let selected = render_partition(&subject, &parts, ctx)?;
+    (!crate::canonical_order::canonical_cost_compare(&selected, expr, ctx).is_gt())
+        .then_some(selected)
+}
+
+#[derive(Clone)]
+pub(super) struct Segment {
+    pub low: Endpoint,
+    pub high: Endpoint,
+    pub truth: bool,
+}
+
+/// Compare the union of true segments with the exclusion of false segments.
+/// Both interval guards and polynomial sign proofs deliver this same partition.
+pub(super) fn render_partition(
+    subject: &Expr,
+    parts: &[Segment],
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
     if parts.is_empty() {
         return None;
     }
@@ -563,10 +605,7 @@ pub(super) fn canonical_guard(
         } else {
             union
         };
-    // This family of representatives must not obstruct a separately proven,
-    // strictly smaller formula; compare with the same CF-02 cost.
-    (!crate::canonical_order::canonical_cost_compare(&selected, expr, ctx).is_gt())
-        .then_some(selected)
+    Some(selected)
 }
 
 /// Determine which extremum the original complete CASE computes, even

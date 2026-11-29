@@ -85,7 +85,7 @@ fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr>
     ))
 }
 
-pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+fn difference(expr: &Expr, ctx: &dyn SortContext) -> Option<(B, Expr)> {
     let (op, l, r) = expr.as_binop()?;
     op.comparison()?;
     if ![l, r].iter().any(|e| {
@@ -103,7 +103,36 @@ pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<E
     {
         return None;
     }
-    let diff = b::sub(l.clone(), r.clone());
+    Some((op, b::sub(l.clone(), r.clone())))
+}
+
+// Obtain the truth cells even when printing them alone would cost more than
+// the original guard. A surrounding condition may remove entire cells.
+pub(in super::super) fn partition(
+    expr: &Expr,
+    ctx: &dyn SortContext,
+) -> Option<(Expr, Vec<super::super::integer_ranges::Segment>)> {
+    let (op, diff) = difference(expr, ctx)?;
+    let terms = collect(&diff, false, ctx)?;
+    if let Some(cells) = super::univariate::partition(&terms, op, ctx) {
+        return Some(cells);
+    }
+    if needs_expansion(&terms, &diff) {
+        return super::univariate::partition(&collect(&diff, true, ctx)?, op, ctx);
+    }
+    None
+}
+
+fn needs_expansion(terms: &Terms, diff: &Expr) -> bool {
+    terms
+        .keys()
+        .flatten()
+        .any(|x| matches!(x.as_binop(), Some((B::Add | B::Sub, _, _))))
+        && expansion_can_collect(diff)
+}
+
+pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    let (op, diff) = difference(expr, ctx)?;
     let mut best = expr.clone();
     let mut offer = |candidate: Expr| {
         if crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx).is_lt()
@@ -113,16 +142,19 @@ pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<E
         }
     };
     let mut terms = collect(&diff, false, ctx)?;
-    let expand = terms
-        .keys()
-        .flatten()
-        .any(|x| matches!(x.as_binop(), Some((B::Add | B::Sub, _, _))))
-        && expansion_can_collect(&diff);
+    let expand = needs_expansion(&terms, &diff);
     for pass in 0..=usize::from(expand) {
         if pass == 1 {
             terms = collect(&diff, true, ctx)?;
         }
         if let Some(candidate) = square_guard(&terms, op, ctx) {
+            offer(candidate);
+        }
+        if let Some(candidate) =
+            super::univariate::partition(&terms, op, ctx).and_then(|(subject, parts)| {
+                super::super::integer_ranges::render_partition(&subject, &parts, ctx)
+            })
+        {
             offer(candidate);
         }
         let (pos, neg): (Terms, Terms) = terms
