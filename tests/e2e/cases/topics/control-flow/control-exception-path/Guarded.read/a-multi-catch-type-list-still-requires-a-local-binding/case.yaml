@@ -1,0 +1,6 @@
+entry: src/Guarded.java#Guarded.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Guarded.java:8:"
+    - "expected catch var name"
