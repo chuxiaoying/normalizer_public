@@ -1,0 +1,7 @@
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY-STATE]"
+    - "receiver field value is used but has no entry-state or external binding"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"
