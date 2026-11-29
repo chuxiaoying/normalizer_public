@@ -1,0 +1,15 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      other: {position: 1, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: flag
+  R: 'CASE WHEN flag THEN $a_0 ELSE other END'

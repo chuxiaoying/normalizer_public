@@ -1,0 +1,9 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      units: {position: 1, type: number}
+  R: 'CASE WHEN flag THEN units ELSE 0 END'

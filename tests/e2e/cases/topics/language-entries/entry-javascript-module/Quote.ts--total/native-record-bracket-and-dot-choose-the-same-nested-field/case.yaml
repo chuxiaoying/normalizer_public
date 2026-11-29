@@ -1,0 +1,17 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      control: {position: 1, type: bool}
+      first: {position: 2, type: number}
+      second: {position: 3, type: number}
+      otherwise: {position: 4, type: number}
+  R: |-
+    CASE
+      WHEN control AND flag THEN first
+      WHEN flag THEN second
+      ELSE otherwise
+    END

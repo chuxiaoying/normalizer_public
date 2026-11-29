@@ -1,0 +1,12 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      memo: {position: 0, type: 'text?'}
+  R: 'memo'
+  throws:
+    - type: TypeError
+      payload: '"fallback"'
+      when: memo == null

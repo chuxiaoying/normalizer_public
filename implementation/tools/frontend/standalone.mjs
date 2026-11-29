@@ -371,6 +371,26 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   function scalarAt(node) {
     return scalarType(bindings?.getTypeAtLocation(node));
   }
+  function fieldDomain(node, member) {
+    const scalar = scalarAt(node);
+    if (scalar || !bindings || member === undefined) return scalar;
+    const owner = bindings.getTypeAtLocation(node.expression);
+    const property = bindings.getPropertyOfType(owner, member);
+    const plainField = declaration => ts.isPropertyAssignment(declaration)
+      || ts.isPropertySignature(declaration);
+    if (!property?.declarations?.length || property.flags & ts.SymbolFlags.Optional
+        || !property.declarations.every(plainField)) return;
+    const value = bindings.getTypeAtLocation(node);
+    const alternatives = value.isUnion() ? value.types : [value];
+    if (alternatives.every(type => type.flags & ts.TypeFlags.Object
+        && type.objectFlags & ts.ObjectFlags.Anonymous
+        && !type.getCallSignatures().length && !bindings.getIndexInfosOfType(type).length
+        && type.getProperties().length
+        && type.getProperties().every(field => field.declarations?.length
+          && !(field.flags & ts.SymbolFlags.Optional) && field.declarations.every(plainField)))) {
+      return 'data-record';
+    }
+  }
   function scalarType(type) {
     if (!type) return;
     if (type.flags & ts.TypeFlags.NumberLike) return 'number';
@@ -432,13 +452,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         return {op: 'delete-field', record: lower(member.expression), key};
     }
     if (ts.isPropertyAccessExpression(node) && !node.questionDotToken
-        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword && scalarAt(node)) {
-      return {op: 'typed-field', record: lower(node.expression), key: {op: 'literal', type: 'string', value: textWireValue(node.name.text)},
-        type: scalarAt(node), name: node.name.text};
+        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword) {
+      const type = fieldDomain(node, node.name.text);
+      if (type) return {op: 'typed-field', record: lower(node.expression),
+        key: {op: 'literal', type: 'string', value: textWireValue(node.name.text)}, type, name: node.name.text};
     }
     if (ts.isElementAccessExpression(node) && !node.questionDotToken
-        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword && scalarAt(node))
-      return {op: 'typed-field', record: lower(node.expression), key: lower(node.argumentExpression), type: scalarAt(node)};
+        && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword) {
+      const type = fieldDomain(node, staticMemberName(node));
+      if (type) return {op: 'typed-field', record: lower(node.expression), key: lower(node.argumentExpression), type};
+    }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
       const optional = unwrap(node.left);
       if (ts.isCallExpression(optional) && optional.questionDotToken && scalarAt(node)) {
