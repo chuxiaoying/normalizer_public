@@ -1,0 +1,10 @@
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      memo: {position: 1, type: 'text?'}
+      rush: {position: 2, type: bool}
+  R: CHOOSE(options DEFAULT CASE WHEN rush AND memo == null THEN 7 ELSE 3 END AS member0 YIELD member0)
