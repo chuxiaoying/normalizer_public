@@ -1487,7 +1487,7 @@ impl Admission<'_> {
                     self.check_local_name(name, scope)?;
                     let value = initializer.as_ref()
                         .ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE", "var requires an initializer"))?;
-                    if uses_inferred_name(value, name) {
+                    if uses_local_name(value, name) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "var initializer cannot use its own binding"));
                     }
                     let actual = self.expression(value, scope)?;
@@ -1717,13 +1717,53 @@ impl Admission<'_> {
                 S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
                 S::For { .. } | S::LocalIr(_) => {}
             }
+            if let Some(S::VarDecl {
+                name,
+                initializer: None,
+                is_final,
+                ..
+            }) = index.checked_sub(1).map(|previous| &body[previous])
+            {
+                if first_local_value(statement, name).is_some() {
+                    let local = scope.get_mut(name).expect("checked local declaration");
+                    local.initialized_local = true;
+                    local.initialized_final = *is_final;
+                }
+            }
         }
         Ok(())
     }
 }
 
-fn uses_inferred_name(expr: &E, name: &str) -> bool {
-    let used = |expr: &E| uses_inferred_name(expr, name);
+/// A local assigned on every incoming edge has a first value without a
+/// fabricated default. Both consumers use the same definite-assignment shape.
+pub(crate) fn first_local_value(statement: &S, name: &str) -> Option<E> {
+    match statement {
+        S::Assign {
+            target: E::Ident(target),
+            value,
+            is_compound: false,
+        } if target == name && !uses_local_name(value, name) => Some(value.clone()),
+        S::If {
+            cond,
+            then_block,
+            else_block: Some(other),
+        } if !uses_local_name(cond, name) => {
+            let ([yes], [no]) = (then_block.as_slice(), other.as_slice()) else {
+                return None;
+            };
+            Some(E::Ternary {
+                cond: Box::new(cond.clone()),
+                then_expr: Box::new(first_local_value(yes, name)?),
+                else_expr: Box::new(first_local_value(no, name)?),
+            })
+        }
+        _ => None,
+    }
+}
+
+fn uses_local_name(expr: &E, name: &str) -> bool {
+    let used = |expr: &E| uses_local_name(expr, name);
     match expr {
         E::Ident(source) => source == name,
         E::FieldAccess { target, .. }

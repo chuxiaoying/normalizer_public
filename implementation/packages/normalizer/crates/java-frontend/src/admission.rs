@@ -12,6 +12,7 @@ pub(crate) mod fixed_for;
 pub(crate) mod generic_product;
 pub(crate) mod source_ports;
 mod static_types;
+pub(crate) use static_types::first_local_value;
 
 use simulator_parser::{
     AnnotationRef, JavaBinOp as B, JavaClass, JavaExpr as E, JavaLit, JavaMethod, JavaProgram,

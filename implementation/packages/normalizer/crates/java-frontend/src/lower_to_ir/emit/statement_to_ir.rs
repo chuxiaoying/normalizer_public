@@ -17,7 +17,8 @@ impl Lowering<'_> {
     ) -> Option<(Vec<Action>, bool)> {
         let mut steps = Vec::with_capacity(statements.len());
         let mut exits = false;
-        for (index, statement) in statements.iter().enumerate() {
+        let mut source = statements.iter().enumerate();
+        while let Some((index, statement)) = source.next() {
             if exits {
                 return None;
             }
@@ -31,6 +32,26 @@ impl Lowering<'_> {
                 } => {
                     use normalizer_ir::local::LocalIr;
                     let next = statements.get(index + 1);
+                    if let Some(first @ (S::Assign { .. } | S::If { .. })) = next {
+                        let mut domain = self.local_domain(java_type)?;
+                        if domain == Domain::Text && *nullable {
+                            domain = Domain::NullableText;
+                        }
+                        let Some(initializer) = crate::admission::first_local_value(first, name)
+                        else {
+                            return self.refuse("NORM-PROJECT", format!("cannot prove a first assignment to local {name} on each branch before its use"));
+                        };
+                        let value = self.destination_expression(&initializer, scope, domain)?;
+                        if scope.insert(name.clone(), domain).is_some() {
+                            return None;
+                        }
+                        source.next();
+                        steps.push(Action::Let {
+                            name: name.clone(),
+                            value,
+                        });
+                        continue;
+                    }
                     let pending = if crate::admission::exact_decimal_type(java_type) {
                         statements[index+1..].iter().take_while(|statement|matches!(statement,
                             S::LocalIr(_) | S::VarDecl{initializer:None,..})).find(|statement|

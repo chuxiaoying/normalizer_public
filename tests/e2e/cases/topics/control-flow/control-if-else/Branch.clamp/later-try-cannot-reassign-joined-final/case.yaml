@@ -1,0 +1,3 @@
+entry: src/Branch.java#Branch.clamp
+reject:
+  fragments: ["[NORM-SOURCE-TYPE]", "cannot update final local selected"]

@@ -1,0 +1,10 @@
+entry: src/Branch.java#Branch.clamp
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Branch.java#Branch.clamp, returns: number}
+  P:
+    parameters:
+      low: {position: 0, type: bool}
+      left: {position: 1, type: number}
+      right: {position: 2, type: number}
+  R: CASE WHEN low THEN left ELSE right END
