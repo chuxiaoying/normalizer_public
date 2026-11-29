@@ -59,7 +59,7 @@ entry: { function: src/ProfileScores.java#ProfileScores.total, returns: number }
 P:
   parameters:
     profiles: { position: 0, type: 'Profile[]' }
-R: COALESCE(SUM(SELECT profile.score FROM profiles AS profile), 0)
+R: COALESCE(SUM(SELECT r.score FROM profiles AS r), 0)
 ```
 
 **验收要点**：集合元素的记录类型和字段来源必须同时进入 PERS，不能只保留一个无类型的 `score` 列。

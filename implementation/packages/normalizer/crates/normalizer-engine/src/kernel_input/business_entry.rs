@@ -733,7 +733,13 @@ impl EntryContext {
                     }
                     scalar_element |=
                         super::business_relation::is_scalar_array_relation(relation, &arrays);
-                    if let Some((name, alias)) = super::business_relation::relation_base(relation) {
+                    // DISTINCT changes row multiplicity, not the source
+                    // of the aggregate's lexically bound row fields.
+                    let binding = match relation {
+                        crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
+                        source => source,
+                    };
+                    if let Some((name, alias)) = super::business_relation::relation_base(binding) {
                         if let Some(fields) = record_inputs.get(name) {
                             record_rows
                                 .entry(alias.into())

@@ -102,3 +102,7 @@ R: SELECT COUNT(DISTINCT bill.memo) FROM bill WHERE bill.account_id == accountId
 ```
 
 本账号对应投影 `[null, "A", "A", "", null]` 时，去重后计 2（`"A"` 与空字符串）；不去重但仍排除 null 计 3；换成另一物理列 `audit_memo` 后必须改读该列，不继续用 `memo` 的值。空集和只有 NULL 的集合都返回 0。
+
+**布尔列也是值，不是过滤指令。** 把投影换成已声明的非空 `boolean enabled` 后，普通计数统计取得的全部布尔值；去重计数统计实际出现的真假种类。`[false, false, true]` 的普通计数为 3，去重计数为 2；先筛选 `enabled == false`，仍计入 false 这一种，不把它当成 null。行内改用 `let state = row.enabled` 不改变投影身份。若列只在 `enabled == true` 的筛选条件里使用，E 仍应声明布尔字段；不能因为后续投影的是数值列就删掉这个依赖。同一表列不能在另一个投影里被重新声明为 number。
+
+同一个投影计数也能直接读 P 已交付的 `Flag[] rows`。结果写成 `COUNT(DISTINCT r.enabled FROM rows AS r)`，不会为它虚构表或环境读取。改名源码里的行变量不改变输出；若 P 恰好已声明名为 `r` 的业务参数，则生成别名写 `r_`，筛选中的裸 `r` 仍引用该业务参数。
