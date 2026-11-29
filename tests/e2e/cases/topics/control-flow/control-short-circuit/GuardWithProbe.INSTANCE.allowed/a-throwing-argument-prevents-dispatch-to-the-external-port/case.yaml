@@ -1,0 +1,12 @@
+entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: bool
+  P:
+    parameters:
+      values: {position: 0, type: "number[]"}
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: "true"
