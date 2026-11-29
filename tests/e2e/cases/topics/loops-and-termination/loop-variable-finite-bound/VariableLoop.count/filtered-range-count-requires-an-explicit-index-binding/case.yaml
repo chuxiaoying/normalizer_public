@@ -1,0 +1,7 @@
+entry: src/WindowSize.java#WindowSize.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/WindowSize.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "range predicates require an index binding"
