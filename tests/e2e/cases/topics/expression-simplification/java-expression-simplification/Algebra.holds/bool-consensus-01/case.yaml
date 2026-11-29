@@ -15,4 +15,4 @@ expected:
       q:
         position: 2
         type: bool
-  R: "p AND q OR g AND NOT (p)"
+  R: "g != (p AND g != q)"

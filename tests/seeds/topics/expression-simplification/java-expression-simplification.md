@@ -155,3 +155,5 @@ R: |-
 ### 两种审批规则是否对每组输入都给出相同结果
 
 三人审批，任意两人同意即可通过。写成“至少有一对同意”，或“任意一对中都有人同意”，结论恒等。如果删掉“第二人和第三人同意也可通过”这一项，两套规则恰好在第一人反对、其余两人同意时不同。若业务另有独立开关，即使两项合并也必须保留该开关。[规则等价](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-majority-equivalence) · [只差一组输入](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-single-input-row) · [保留独立条件](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-keep-independent-requirement)
+
+同一票型也可以直接返回。三人中有奇数人同意，共有四种通过组合，两个布尔不等判断就能覆盖。三人全部投同一票，则两个等值判断足够。三个输入都影响答案，少于两个二元运算无法同时连接三人。[奇数票](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-parity-of-three) · [全体一致](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/truth-table-all-agree)

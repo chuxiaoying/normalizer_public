@@ -8,6 +8,20 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 type Truth = BigUint;
 
+fn variable_masks<K: Ord>(names: impl IntoIterator<Item = K>, rows: usize) -> BTreeMap<K, Truth> {
+    names
+        .into_iter()
+        .enumerate()
+        .map(|(bit, name)| {
+            let mut mask = Truth::zero();
+            for row in (0..rows).filter(|row| row & (1usize << bit) != 0) {
+                mask.set_bit(row as u64, true);
+            }
+            (name, mask)
+        })
+        .collect()
+}
+
 fn is_input(name: &str) -> bool {
     !name.starts_with('$') && !name.contains(['.', '[', ']'])
 }
@@ -76,16 +90,15 @@ fn cube(set: &Truth, all: &Truth, vars: &BTreeMap<&str, Truth>, complement: bool
 /// Verify every reduction on the truth set of the complete, acquired
 /// predicate. Partial reads and arithmetic comparisons have separate proofs.
 pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
-    let (op @ (Op::Or | Op::And | Op::Eq | Op::Ne), _, _) = expr.as_binop()? else {
-        return None;
-    };
-    if !is_closed_boolean(expr) {
+    let op = expr.as_binop().map(|(op, _, _)| op);
+    if (!matches!(op, Some(Op::And | Op::Or | Op::Eq | Op::Ne)) && expr.as_not().is_none())
+        || !is_closed_boolean(expr)
+    {
         return None;
     }
     let names = expr.vars();
     let rows = 1usize.checked_shl(names.len().try_into().ok()?)?;
-    // Build a mask per variable and compare at most two subtrees per
-    // connective, each against the truth table of the complete predicate.
+    // Charge input masks and one truth-table evaluation before allocating either.
     let nodes = expr.size();
     let work = rows
         .saturating_mul(names.len())
@@ -94,19 +107,7 @@ pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<E
         return None;
     }
     let all = (Truth::one() << rows) - Truth::one();
-    let vars: BTreeMap<_, _> = names
-        .iter()
-        .enumerate()
-        .map(|(bit, name)| {
-            let mut mask = Truth::zero();
-            for row in 0..rows {
-                if row & (1usize << bit) != 0 {
-                    mask.set_bit(row as u64, true);
-                }
-            }
-            (name.as_str(), mask)
-        })
-        .collect();
+    let vars = variable_masks(names.iter().map(String::as_str), rows);
     let eval = |e: &Expr| boolean(e, &mut |name| vars[name].clone(), &all);
     let desired = eval(expr)?;
     if desired.is_zero() || desired == all {
@@ -124,10 +125,44 @@ pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<E
             best = candidate;
         }
     }
+    // A formula depending on n independent inputs needs at least n - 1
+    // binary gates to connect them. Variables with both cofactors equal
+    // cannot improve a shortest formula and need no place in the search.
+    let mut leaves = BTreeMap::from([
+        (Truth::zero(), b::lit_bool(false)),
+        (all.clone(), b::lit_bool(true)),
+    ]);
+    let mut essential = 0usize;
+    for (bit, (&name, mask)) in vars.iter().enumerate() {
+        if !((&desired ^ (&desired >> (1usize << bit))) & (&all ^ mask)).is_zero() {
+            leaves.insert(
+                mask.clone(),
+                b::param(name, crate::ScalarSymbolType::Boolean),
+            );
+            essential += 1;
+        }
+    }
+    let mut operations = 0;
+    best.walk_pruned(&mut |part| {
+        operations += usize::from(part.as_binop().is_some() || part.as_not().is_some());
+        true
+    });
+    if operations > essential.saturating_sub(1) {
+        let mut search = Guards::new(ctx, all.clone(), leaves);
+        while search.layers.len() < operations {
+            if search.expand(false).is_none() {
+                break;
+            }
+            if let Some(found) = search.known.get(&desired) {
+                best = found.clone();
+                break;
+            }
+        }
+    }
     if best != *expr {
         return Some(best);
     }
-    if !matches!(op, Op::And | Op::Or) {
+    if !matches!(op, Some(Op::And | Op::Or)) {
         return None;
     }
     if !super::consume_proof_budget(
@@ -187,7 +222,21 @@ struct Guards<'a> {
     restricted: HashMap<(Truth, Truth), Expr>,
 }
 
-impl Guards<'_> {
+impl<'a> Guards<'a> {
+    fn new(sort: &'a dyn SortContext, all: Truth, known: BTreeMap<Truth, Expr>) -> Self {
+        let layers = vec![known
+            .iter()
+            .map(|(truth, expr)| (truth.clone(), expr.clone()))
+            .collect()];
+        Self {
+            sort,
+            all,
+            known,
+            layers,
+            restricted: HashMap::new(),
+        }
+    }
+
     fn guard(&mut self, active: &Truth, desired: &Truth) -> Option<Expr> {
         if let Some(guard) = self.restricted.get(&(active.clone(), desired.clone())) {
             return Some(guard.clone());
@@ -205,14 +254,39 @@ impl Guards<'_> {
                     .insert((active.clone(), desired.clone()), best.clone());
                 return Some(best);
             }
-            self.expand()?;
+            self.expand(true)?;
         }
     }
 
-    fn expand(&mut self) -> Option<()> {
+    fn expand(&mut self, canonical_guard: bool) -> Option<()> {
         let cost = self.layers.len();
         let mut added = BTreeMap::<Truth, Expr>::new();
-        let mut propose = |truth: Truth, expr: Expr| -> Option<()> {
+        // Scalar simplification only needs a strictly cheaper representative.
+        // CASE also ranks equal-cost representatives by its canonical key.
+        if !canonical_guard {
+            let pairs = (0..=(cost - 1) / 2).fold(0usize, |sum, i| {
+                sum.saturating_add(
+                    self.layers[i]
+                        .len()
+                        .saturating_mul(self.layers[cost - 1 - i].len()),
+                )
+            });
+            let work = pairs
+                .saturating_mul(4)
+                .saturating_add(self.layers[cost - 1].len())
+                .saturating_mul((self.all.bits() as usize).div_ceil(64));
+            if !super::consume_proof_budget(work, self.known.len()) {
+                return None;
+            }
+        }
+        let mut propose = |truth: Truth, build: &dyn Fn() -> Expr| -> Option<()> {
+            if !canonical_guard {
+                if !self.known.contains_key(&truth) {
+                    added.entry(truth).or_insert_with(build);
+                }
+                return Some(());
+            }
+            let expr = build();
             if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
                 return None;
             }
@@ -229,22 +303,23 @@ impl Guards<'_> {
             Some(())
         };
         for (truth, expr) in &self.layers[cost - 1] {
-            propose(&self.all ^ truth, b::not(expr.clone()))?;
+            propose(&self.all ^ truth, &|| b::not(expr.clone()))?;
         }
         for left_cost in 0..=(cost - 1) / 2 {
             let right_cost = cost - 1 - left_cost;
             for (a, left) in &self.layers[left_cost] {
                 for (z, right) in &self.layers[right_cost] {
-                    let (left, right) =
-                        if crate::canonical_order_compare(left, right, self.sort).is_gt() {
-                            (right, left)
-                        } else {
-                            (left, right)
-                        };
-                    propose(a & z, b::and(left.clone(), right.clone()))?;
-                    propose(a | z, b::or(left.clone(), right.clone()))?;
-                    propose(a ^ z, b::ne(left.clone(), right.clone()))?;
-                    propose(&self.all ^ (a ^ z), b::eq(left.clone(), right.clone()))?;
+                    let (left, right) = if canonical_guard
+                        && crate::canonical_order_compare(left, right, self.sort).is_gt()
+                    {
+                        (right, left)
+                    } else {
+                        (left, right)
+                    };
+                    propose(a & z, &|| b::and(left.clone(), right.clone()))?;
+                    propose(a | z, &|| b::or(left.clone(), right.clone()))?;
+                    propose(a ^ z, &|| b::ne(left.clone(), right.clone()))?;
+                    propose(&self.all ^ (a ^ z), &|| b::eq(left.clone(), right.clone()))?;
                 }
             }
         }
@@ -380,17 +455,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         return None;
     }
     let all = (Truth::one() << count) - Truth::one();
-    let vars: BTreeMap<_, _> = names
-        .into_iter()
-        .enumerate()
-        .map(|(index, name)| {
-            let mut truth = Truth::zero();
-            for row in (0..count).filter(|row| row & (1 << index) != 0) {
-                truth.set_bit(row as u64, true);
-            }
-            (name, truth)
-        })
-        .collect();
+    let vars = variable_masks(names, count);
     let active = parent.map_or_else(
         || Some(all.clone()),
         |parent| boolean(parent, &mut |name| vars[name].clone(), &all),
@@ -446,17 +511,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         vars.into_iter()
             .map(|(name, truth)| (truth, b::param(name, crate::ScalarSymbolType::Boolean))),
     );
-    let layers = vec![known
-        .iter()
-        .map(|(truth, value)| (truth.clone(), value.clone()))
-        .collect()];
-    let mut guards = Guards {
-        sort: ctx,
-        all,
-        known,
-        layers,
-        restricted: HashMap::new(),
-    };
+    let mut guards = Guards::new(ctx, all, known);
     if groups.iter().all(|(_, value)| value.as_bool().is_some()) {
         let truth = groups
             .iter()

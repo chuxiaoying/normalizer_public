@@ -7,4 +7,4 @@ expected:
       p: {position: 0, type: bool}
       q: {position: 1, type: bool}
       r: {position: 2, type: bool}
-  R: "p OR NOT (q) OR NOT (r)"
+  R: "p OR NOT (q AND r)"

@@ -955,8 +955,16 @@ fn simplify_not(operand: &Expr, ctx: &dyn crate::sort_context::SortContext) -> O
         BinOpKind::Or => (flatten_or(operand), rebuild_and),
         _ => return None,
     };
-    let negated: Vec<_> = terms.into_iter().map(builder::not).collect();
-    Some(rebuild(&negated))
+    let candidate = rebuild(&terms.into_iter().map(builder::not).collect::<Vec<_>>());
+    // For total Boolean inputs a single outer NOT can be cheaper. The
+    // truth-set search considers both polarities without blindly distributing.
+    if super::boolean_domains::is_closed_boolean(operand) {
+        let original = builder::not(operand.clone());
+        if !crate::canonical_order::canonical_cost_compare(&candidate, &original, ctx).is_lt() {
+            return None;
+        }
+    }
+    Some(candidate)
 }
 
 // =============================================================================

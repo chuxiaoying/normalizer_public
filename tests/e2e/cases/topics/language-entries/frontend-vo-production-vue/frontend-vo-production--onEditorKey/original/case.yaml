@@ -13,11 +13,11 @@ expected:
         args: []
         result: $e_0
         returns: void
-        when: 'key == "Enter" AND NOT (isComposing) AND NOT (shiftKey)'
+        when: 'key == "Enter" AND NOT (isComposing OR shiftKey)'
     - call:
         external: src/Panel.ts#submitService.submit
         args: []
         result: $e_1
         returns: void
-        when: 'key == "Enter" AND NOT (isComposing) AND NOT (shiftKey)'
+        when: 'key == "Enter" AND NOT (isComposing OR shiftKey)'
   R: void
