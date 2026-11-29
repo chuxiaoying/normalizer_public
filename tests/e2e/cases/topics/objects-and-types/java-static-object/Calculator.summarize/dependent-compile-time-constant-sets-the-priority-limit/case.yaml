@@ -1,0 +1,8 @@
+entry: src/scheduling/Calculator.java#scheduling.Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/scheduling/Calculator.java#scheduling.Calculator.summarize, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 19 ELSE 12 END
