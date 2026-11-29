@@ -1,0 +1,19 @@
+entry: src/FirstFlag.java#FirstFlag.earliest
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstFlag.java#FirstFlag.earliest, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: "FlagRow[]"}
+  types:
+    FlagRow: {fields: {enabled: bool, id: number, priority: number}}
+  E:
+    r: {kind: table, source: r, columns: {id: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM r
+      ),
+      0
+    ) - COALESCE(FIRST(r_.priority FROM rows AS r_ ORDER BY r_.priority, r_.id), 0)
