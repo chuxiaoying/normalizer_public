@@ -1,0 +1,8 @@
+entry: src/Guarded.java#Guarded.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guarded.java#Guarded.read, returns: number}
+  P:
+    parameters:
+      partial: {position: 0, type: bool}
+  R: CASE WHEN partial THEN 14 ELSE 3 END
