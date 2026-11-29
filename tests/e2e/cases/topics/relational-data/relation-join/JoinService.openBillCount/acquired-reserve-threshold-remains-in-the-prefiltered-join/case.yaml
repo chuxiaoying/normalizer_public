@@ -1,0 +1,29 @@
+entry: src/JoinService.java#JoinService.openBillCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/JoinService.java#JoinService.openBillCount, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    account: {kind: table, source: account, columns: {id: number}}
+    bill: {kind: table, source: bill, columns: {account_id: number, amount: number, status: text}}
+    reserve_policy: {kind: table, source: reserve_policy, columns: {minimum: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM account AS a
+        JOIN bill AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+          AND b.amount >= COALESCE(
+      SUM(
+        SELECT reserve_policy.minimum
+        FROM reserve_policy
+      ),
+      0
+    )
+      ),
+      0
+    )
