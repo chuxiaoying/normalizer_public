@@ -179,9 +179,9 @@ impl TerminalAlternatives {
             }
         }
         Self::strip_redundant_normal_guards(&mut returns, &last_guard);
-        Some(canonicalize_realtime_case(math::normalize(b::case_when(
-            returns, fallback,
-        ))))
+        let selected = canonicalize_realtime_case(math::normalize(b::case_when(returns, fallback)));
+        // Use the original facts before stripping any shared normal guard.
+        Some(normal_boolean_parameter_partition(self.as_slice(), &selected).unwrap_or(selected))
     }
 
     fn strip_redundant_normal_guards(returns: &mut [(Expr, Expr)], last_guard: &Expr) {
@@ -255,6 +255,68 @@ impl TerminalAlternatives {
             *guard = terms.into_iter().fold(b::lit_bool(true), b::and);
         }
     }
+}
+
+/// On a binary normal domain, a total Boolean P may separate the two
+/// complete outcomes without retesting a success tag. Prove both
+/// directions on the real guarded completions, using no borrowed receipt
+/// outside its acquisition; prior effects and throws are not rewritten.
+fn normal_boolean_parameter_partition(
+    alternatives: &[TerminalAlternative],
+    existing: &Expr,
+) -> Option<Expr> {
+    let mut normal = alternatives.iter().filter_map(|item| match &item.outcome {
+        TerminalOutcome::Return(value) => Some((&item.guard, value)),
+        _ => None,
+    });
+    let ((first, first_value), (last, last_value)) = (normal.next()?, normal.next()?);
+    if normal.next().is_some()
+        || first_value == last_value
+        || first.may_observe_sql_unknown()
+        || last.may_observe_sql_unknown()
+    {
+        return None;
+    }
+    let mut inputs = std::collections::BTreeMap::new();
+    let mut completion_guard = false;
+    for test in [first, last] {
+        test.walk(&mut |node| match node.as_sym_var() {
+            Some(math::SymVarOrigin::Parameter {
+                name,
+                primitive_type,
+            }) if primitive_type == "boolean" && !name.contains(['.', '[', ']']) => {
+                inputs.entry(name.clone()).or_insert_with(|| node.clone());
+            }
+            Some(math::SymVarOrigin::External { primitive_type, .. })
+                if primitive_type == "normalized.completion" =>
+            {
+                completion_guard = true;
+            }
+            _ => {}
+        });
+    }
+    if !completion_guard {
+        return None;
+    }
+    let mut best = existing.clone();
+    for test in inputs.into_values() {
+        let opposite = b::not(test.clone());
+        let yes_no = if b::path_implies(first, &test) && b::path_implies(last, &opposite) {
+            (first_value, last_value)
+        } else if b::path_implies(first, &opposite) && b::path_implies(last, &test) {
+            (last_value, first_value)
+        } else {
+            continue;
+        };
+        let candidate = canonicalize_realtime_case(math::normalize(b::case_when(
+            vec![(test, yes_no.0.clone())],
+            yes_no.1.clone(),
+        )));
+        if math::canonical_order_compare(&candidate, &best, &math::DefaultSortContext).is_lt() {
+            best = candidate;
+        }
+    }
+    (&best != existing).then_some(best)
 }
 
 /// Two different exact text members of one acquired native operand cannot
