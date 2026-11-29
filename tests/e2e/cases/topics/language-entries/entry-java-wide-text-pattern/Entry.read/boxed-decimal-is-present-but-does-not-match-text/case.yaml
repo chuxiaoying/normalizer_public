@@ -1,0 +1,14 @@
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: text}
+  P:
+    parameters:
+      supplied: {position: 0, type: bool}
+      measured: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN measured AND supplied THEN "measured value"
+      WHEN supplied THEN "manual label"
+      ELSE "missing"
+    END
