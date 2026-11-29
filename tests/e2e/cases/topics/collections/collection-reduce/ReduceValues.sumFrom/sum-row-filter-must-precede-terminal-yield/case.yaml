@@ -1,0 +1,7 @@
+entry: src/ReduceValues.java#ReduceValues.sumFrom
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ReduceValues.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "trailing relation input: where r.amount > minimum"
