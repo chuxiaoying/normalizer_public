@@ -1,0 +1,15 @@
+entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Counter.java#Beans.ENTRY.incrementIfRequested, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  E:
+    count: {kind: state, source: src/Counter.java#Beans.ENTRY.count, type: number}
+    stage: {kind: state, source: src/Counter.java#Beans.ENTRY.stage, type: number}
+  R: CASE WHEN enabled THEN 5 ELSE 0 END
+  S:
+    - write: {target: count, value: '5', when: enabled}
+    - write: {target: stage, value: '9', when: enabled}
+    - write: {target: count, value: '5', when: enabled}
