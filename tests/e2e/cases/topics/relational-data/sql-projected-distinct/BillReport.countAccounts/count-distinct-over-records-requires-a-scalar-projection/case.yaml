@@ -1,0 +1,7 @@
+entry: src/ReviewMetrics.java#ReviewMetrics.activeAccounts
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ReviewMetrics.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "incompatible query operation and projection"
