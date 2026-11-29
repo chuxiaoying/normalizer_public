@@ -1,0 +1,19 @@
+entry: src/FirstValue.java#FirstValue.INSTANCE.firstRequired
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FirstValue.java#FirstValue.INSTANCE.firstRequired, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: 'number[]'}
+      b: {position: 1, type: 'number[]'}
+  E:
+    observed: {kind: state, source: src/FirstValue.java#FirstValue.INSTANCE.observed, type: number}
+  S:
+    - write:
+        target: observed
+        value: FIRST(value FROM a)
+        when: 0 < LENGTH(a)
+  R: FIRST(value FROM b)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(a) OR 0 == LENGTH(b)
