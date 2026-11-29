@@ -1,0 +1,14 @@
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
+  P:
+    parameters:
+      a: {position: 0, type: number}
+      b: {position: 1, type: number}
+      d: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN d == 0 THEN 0
+      ELSE a * b
+    END
