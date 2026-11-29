@@ -1,0 +1,16 @@
+entry: src/BillReport.java#BillReport.countAccounts
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  P:
+    parameters:
+      regionId: {position: 0, type: number}
+  E:
+    pending_bill: {kind: table, source: pending_bill, columns: {account_id: number, id: number, priority: number, region_id: number}}
+    posted_bill: {kind: table, source: posted_bill, columns: {account_id: number}}
+  R: |-
+    SELECT COUNT(*) FROM (
+      SELECT account_id FROM pending_bill WHERE region_id == regionId
+      UNION
+      SELECT account_id FROM posted_bill
+    ) AS accounts
