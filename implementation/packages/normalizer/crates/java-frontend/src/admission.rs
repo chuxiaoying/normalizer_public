@@ -159,9 +159,13 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
         && class.fields().is_empty()
         && (!class.methods().is_empty() || !class.interfaces().is_empty())
         && class.methods().iter().all(|method| {
-            !method.is_static()
-                && !method.is_private()
-                && method.body().is_some() == method.is_default()
+            let has_correct_body = if method.is_static() || method.is_private() {
+                method.body().is_some() && !method.is_default()
+            } else {
+                method.body().is_some() == method.is_default()
+            };
+            has_correct_body
+                && !method.is_native()
                 && method.throws().is_empty()
                 && method.annotations().is_empty()
                 && method.type_parameters().is_empty()
@@ -363,6 +367,7 @@ fn effective_interface_members<'a>(
                 .methods()
                 .iter()
                 .enumerate()
+                .filter(|(_, m)| !m.is_static() && !m.is_private())
                 .map(|(i, m)| (interface, i, m)),
         );
         active.remove(&name);
@@ -404,6 +409,20 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
         && matches.next().is_some()
         && members.iter().any(|(_, _, other)| {
             other.is_default() && method.name() == other.name() && same_parameters(method, other)
+        })
+}
+
+/// Lexical interface bodies are deliberately not in the virtual table.
+pub(crate) fn lexical_interface_method<'a>(
+    owner: &'a JavaClass,
+    member: &str,
+    arity: usize,
+) -> Option<(String, &'a JavaMethod)> {
+    owner
+        .is_interface()
+        .then(|| named_method_for_arity(owner, member, arity))?
+        .filter(|(_, target)| {
+            target.body().is_some() && (target.is_static() || target.is_private())
         })
 }
 
@@ -1303,6 +1322,17 @@ pub(crate) fn validate_with_receiver(
                     !members
                         .iter()
                         .any(|(_, _, method)| conflicting_default(&members, method))
+                        && !c
+                            .methods()
+                            .iter()
+                            .filter(|m| m.is_private() || m.is_static())
+                            .any(|local| {
+                                members.iter().any(|(parent, _, inherited)| {
+                                    parent.full_name() != name
+                                        && local.name() == inherited.name()
+                                        && same_parameters(local, inherited)
+                                })
+                            })
                 })
         } else {
             let ordinary = c
@@ -1372,7 +1402,7 @@ pub(crate) fn validate_with_receiver(
             }) {
                 return Err(error("NORM-OVERLOAD", &format!("{name}.{}", m.name())));
             }
-            if c.is_interface() && !m.is_default() {
+            if c.is_interface() && !m.is_default() && !m.is_static() && !m.is_private() {
                 continue;
             }
             let id = method_key(c, index, m);
@@ -1498,6 +1528,16 @@ pub(crate) fn validate_with_receiver(
                     continue;
                 }
                 SourceCall::Implicit { member } => {
+                    if let Some((key, body)) = lexical_interface_method(owner, &member, arity) {
+                        if m.is_static() && !body.is_static() {
+                            return Err(error(
+                                "NORM-UNBOUND-CALL",
+                                &format!("{id} -> {member}/{arity}"),
+                            ));
+                        }
+                        targets.push(key);
+                        continue;
+                    }
                     if owner.is_interface() && !m.is_static() {
                         interface_member(program, owner, &member, arity).ok_or_else(|| {
                             error("NORM-UNBOUND-CALL", &format!("{id} -> {member}/{arity}"))
@@ -1595,6 +1635,14 @@ pub(crate) fn validate_with_receiver(
             if source_record_local(program, m, local, member.as_ref(), arity) {
                 continue;
             }
+            if local == "this" && !m.is_static() {
+                if let Some((key, _)) = lexical_interface_method(owner, member.as_ref(), arity)
+                    .filter(|(_, helper)| !helper.is_static())
+                {
+                    targets.push(key);
+                    continue;
+                }
+            }
             if let Some(interface) = local_interface_receiver(program, m, local).or_else(|| {
                 (owner.is_interface() && !m.is_static() && local == "this").then_some(owner)
             }) {
@@ -1664,8 +1712,18 @@ pub(crate) fn validate_with_receiver(
                 ));
             }
             let resolved = declaring
-                .and_then(|class| named_method_for_arity(class, &target_member, arity))
-                .map(|(key, _)| key)
+                .and_then(|class| {
+                    let (key, target) = named_method_for_arity(class, &target_member, arity)?;
+                    if class.is_interface() {
+                        if !target.is_static() {
+                            return None;
+                        }
+                        if !instance_member_visible(owner, class, target) {
+                            return None;
+                        }
+                    }
+                    Some(key)
+                })
                 .filter(|key| methods.contains_key(key))
                 .ok_or_else(|| error("NORM-UNBOUND-CALL", &format!("{id} -> {target}/{arity}")))?;
             if resolved != *id || affine_recursion::prove(m).is_none() {

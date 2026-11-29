@@ -1091,6 +1091,40 @@ impl Lowering<'_> {
                 )
             }
             J::MethodCall {
+                target,
+                method,
+                args,
+            } if (target.is_none()
+                || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this"))
+                && crate::admission::lexical_interface_method(self.owner, method, args.len())
+                    .is_some_and(|(_, m)| {
+                        (target.is_none() || !m.is_static())
+                            && (self.receiver_layout.is_some() || m.is_static())
+                    }) =>
+            {
+                let owner = self.owner;
+                let (target, member) =
+                    crate::admission::lexical_interface_method(owner, method, args.len())?;
+                if member.is_static() {
+                    return self.static_call(owner, method, args, scope);
+                }
+                let values = args
+                    .iter()
+                    .zip(member.params())
+                    .map(|(arg, (ty, _))| {
+                        self.destination_expression(arg, scope, self.local_domain(ty)?)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                let (function, returns) =
+                    self.lower_receiver_callable(self.receiver_layout?, &target)?;
+                let args = std::iter::once(Node::Var {
+                    name: "this".into(),
+                })
+                .chain(values)
+                .collect();
+                (returns, Node::InvokeObject { function, args })
+            }
+            J::MethodCall {
                 target: Some(receiver),
                 method,
                 args,

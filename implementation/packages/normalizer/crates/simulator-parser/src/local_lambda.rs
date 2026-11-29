@@ -43,7 +43,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             {
                 return None;
             }
-            // A default method with its own body
+            // A default, static, or private method with its own body
             // does not add another abstract callable. Keep those source
             // bodies intact; a local SAM proof only binds its abstract member.
             let mut abstract_methods = class.methods.iter().filter(|method| method.body.is_none());
@@ -60,7 +60,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                                 .iter()
                                 .map(|(ty, _)| ty)
                                 .eq(other.params.iter().map(|(ty, _)| ty));
-                        duplicate || !other.is_default
+                        duplicate || !(other.is_default || other.is_static || other.is_private)
                     })
             {
                 return None;

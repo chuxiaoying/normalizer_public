@@ -266,6 +266,15 @@ impl Admission<'_> {
         arity: usize,
         scope: &Scope,
     ) -> Option<&'a JavaMethod> {
+        if target.is_none() || matches!(target, Some(E::Ident(name)) if name == "this") {
+            if let Some((_, member)) = super::lexical_interface_method(self.class, method, arity) {
+                if (!self.method.is_static() || member.is_static())
+                    && (target.is_none() || !member.is_static())
+                {
+                    return Some(member);
+                }
+            }
+        }
         if let Some(target) = target {
             if let Some(qualifier) = super::interface_super_qualifier(target) {
                 return super::interface_super_method(
@@ -316,6 +325,19 @@ impl Admission<'_> {
             }
         };
         if owner.is_interface() {
+            // A type-qualified member (or an unqualified call from a
+            // static body) only sees static declarations of this owner.
+            // Static interface functions are not inherited or virtual.
+            if matches!(target, Some(E::Ident(name)) if self.binding(name, scope).is_none())
+                || target.is_none() && self.method.is_static()
+            {
+                return super::named_method_for_arity(owner, method, arity)
+                    .filter(|(_, member)| {
+                        member.is_static()
+                            && super::instance_member_visible(self.class, owner, member)
+                    })
+                    .map(|(_, member)| member);
+            }
             if super::plain_source_interface(owner) {
                 return super::interface_member(self.program, owner, method, arity)
                     .map(|(_, _, member)| member);
