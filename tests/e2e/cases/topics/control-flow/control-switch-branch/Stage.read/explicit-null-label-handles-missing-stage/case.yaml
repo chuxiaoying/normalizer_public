@@ -5,4 +5,8 @@ expected:
   P:
     parameters:
       mode: {position: 0, type: 'text?'}
-  R: CASE WHEN mode == null THEN -1 ELSE 0 END
+  R: |-
+    CASE
+      WHEN mode == null THEN -1
+      ELSE 0
+    END
