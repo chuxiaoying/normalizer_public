@@ -1,0 +1,21 @@
+entry: src/BillReport.java#BillReport.countAccounts
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillReport.java#BillReport.countAccounts, returns: number}
+  P:
+    parameters: {}
+  E:
+    archived_notice:
+      kind: table
+      source: archived_notice
+      columns: {is_urgent: bool}
+    live_notice:
+      kind: table
+      source: live_notice
+      columns: {is_urgent: bool}
+  R: |-
+    SELECT COUNT(*) FROM (
+      SELECT is_urgent FROM archived_notice
+      UNION
+      SELECT is_urgent FROM live_notice
+    ) AS accounts
