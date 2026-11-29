@@ -1,0 +1,6 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=DecimalPrice.roundPrice"
+    - "an integer scale and an explicit N midpoint mode"
