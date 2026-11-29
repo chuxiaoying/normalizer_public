@@ -1197,8 +1197,6 @@ pub struct EntryContext {
     #[serde(default)]
     pub environment: BTreeMap<String, State>,
     #[serde(default)]
-    pub bindings: BTreeMap<String, StateBinding>,
-    #[serde(default)]
     pub filter_state_to_observed: bool,
     #[serde(skip)]
     pub executable_layouts: BTreeMap<String, Vec<String>>,
@@ -1206,26 +1204,6 @@ pub struct EntryContext {
     pub open_references: BTreeSet<String>,
     #[serde(skip)]
     pub bound_port_locations: BTreeMap<String, String>,
-}
-
-#[derive(Clone)]
-pub struct StateBinding {
-    pub root: String,
-    pub fields: Vec<String>,
-}
-
-impl<'de> Deserialize<'de> for StateBinding {
-    fn deserialize<D: serde::Deserializer<'de>>(reader: D) -> std::result::Result<Self, D::Error> {
-        let parts = Vec::<String>::deserialize(reader)?;
-        let mut parts = parts.into_iter();
-        let kind = parts.next();
-        let root = parts.next();
-        let fields: Vec<_> = parts.collect();
-        match (kind.as_deref(), root) {
-            (Some("E"), Some(root)) if !fields.is_empty() => Ok(Self { root, fields }),
-            _ => Err(serde::de::Error::custom("invalid business source binding")),
-        }
-    }
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -1285,7 +1263,6 @@ impl EntryContext {
             external_results: BTreeMap::new(),
             types: BTreeMap::new(),
             environment: BTreeMap::new(),
-            bindings: BTreeMap::new(),
             filter_state_to_observed: false,
             executable_layouts: BTreeMap::new(),
             open_references: BTreeSet::new(),

@@ -102,9 +102,6 @@ impl JavaClass {
                 .is_some_and(|name| name == NORMALIZER_INTRINSICS_IMPORT)
             && candidates.all(|name| name == NORMALIZER_INTRINSICS_IMPORT)
     }
-    pub fn has_unbound_imports(&self) -> bool {
-        !!self.has_unbound_imports
-    }
     pub fn simple_name(&self) -> &str {
         &self.simple_name
     }
