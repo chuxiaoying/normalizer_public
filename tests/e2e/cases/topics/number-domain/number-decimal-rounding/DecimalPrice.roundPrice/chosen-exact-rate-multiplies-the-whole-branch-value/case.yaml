@@ -1,0 +1,11 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DecimalPrice.java#DecimalPrice.roundPrice, returns: number}
+  P:
+    parameters:
+      discount: {position: 0, type: bool}
+      reduced: {position: 1, type: number}
+      standard: {position: 2, type: number}
+      units: {position: 3, type: number}
+  R: (CASE WHEN discount THEN reduced ELSE standard END) * units
