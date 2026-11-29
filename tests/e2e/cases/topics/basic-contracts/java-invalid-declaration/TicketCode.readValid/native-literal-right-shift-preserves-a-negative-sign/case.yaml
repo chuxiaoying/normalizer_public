@@ -1,0 +1,8 @@
+entry: src/TicketCode.java#TicketCode.readValid
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
+  P:
+    parameters:
+      selected: {position: 0, type: bool}
+  R: CASE WHEN selected THEN -5 ELSE 1 END
