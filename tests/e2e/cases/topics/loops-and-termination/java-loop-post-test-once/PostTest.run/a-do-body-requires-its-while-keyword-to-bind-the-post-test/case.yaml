@@ -1,0 +1,6 @@
+entry: src/PostTest.java#PostTest.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/PostTest.java:6:"
+    - "[JAVA-POST-TEST-LOOP] expected while after do body"
