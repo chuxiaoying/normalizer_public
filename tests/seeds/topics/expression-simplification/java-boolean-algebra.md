@@ -54,3 +54,9 @@ R: score > 59
 
 - 布尔化简应消除对结果没有影响的输入依赖，同时保留完整入口签名。
 - expected 应表达真正决定业务结果的最小条件，不能把源码中的冗余控制流原样带入 PERS。
+
+**从完整真假分支认出运算。** 四个输入各有两种取值，共有 16 种组合。若每条路径的结果只取决于真值的个数是奇是偶，连接四个输入只需三次布尔比较。若前两人至少一人同意、后两人也至少一人同意，则只需三个运算 `(p OR q) AND (g OR r)`。把其中一条路径的结果翻转后，必须重新按这 16 个结果求解。[奇偶](../../../e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-parity-4/case.yaml) · [分组审批](../../../e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-approvals-4/case.yaml)
+
+三个投票人中，两票就通过。如果第二票本身是两人的合取，第三票是三人的析取，那么每重复引用一票，都要计入它内部的运算。按所有输入检查真值，再按展开后的实际运算数选式。[复合投票](../../../e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-two-of-three-groups/case.yaml)
+
+两套互不共享输入的规则相遇时，也能分别化简。例如八个开关分属两组，各组都有自己的四位判定表，只有两组同时通过才放行。这时把两份组内判断各写一次即可。[两张独立判定表](../../../e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/boolean-case-independent-truth-tables/case.yaml)

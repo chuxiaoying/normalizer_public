@@ -1,0 +1,15 @@
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Eligibility.java#Eligibility.eligible, returns: bool}
+  P:
+    parameters:
+      p: {position: 0, type: bool}
+      v: {position: 1, type: bool}
+      g: {position: 2, type: bool}
+      t: {position: 3, type: bool}
+      r: {position: 4, type: bool}
+      s: {position: 5, type: bool}
+      q: {position: 6, type: bool}
+      u: {position: 7, type: bool}
+  R: "g != (p == v AND (g OR p != t)) AND q != (r == s AND (q OR r != u))"

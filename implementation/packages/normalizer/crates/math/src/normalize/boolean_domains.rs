@@ -6,6 +6,13 @@ use num_bigint::BigUint;
 use num_traits::{One, Zero};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
+mod atlas;
+pub(super) mod completed;
+mod decomposition;
+mod partition;
+mod read_once;
+mod target;
+
 type Truth = BigUint;
 
 fn variable_masks<K: Ord>(names: impl IntoIterator<Item = K>, rows: usize) -> BTreeMap<K, Truth> {
@@ -142,15 +149,30 @@ pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<E
             essential += 1;
         }
     }
-    let mut operations = 0;
-    best.walk_pruned(&mut |part| {
-        operations += usize::from(part.as_binop().is_some() || part.as_not().is_some());
-        true
-    });
+    let initial_cost = guard_operations(&best);
+    let mut operations = initial_cost;
     if operations > essential.saturating_sub(1) {
-        let mut search = Guards::new(ctx, all.clone(), leaves);
-        while search.layers.len() < operations {
+        if let Some(candidate) = decomposition::factor(&desired, &vars, ctx) {
+            if crate::canonical_order::canonical_cost_compare(&candidate, &best, ctx).is_lt() {
+                best = candidate;
+                operations = guard_operations(&best);
+            }
+        }
+    }
+    if initial_cost > essential.saturating_sub(1) {
+        let mut search = Guards::new(ctx, all.clone(), leaves, Vec::new());
+        // Keep the established representative of an equal-cost function when
+        // a complete search layer fits, even if factoring found it first.
+        let ceiling = operations + usize::from(operations < initial_cost);
+        while search.layers.len() < ceiling {
             if search.expand(false).is_none() {
+                // An exhaustive cost layer did not fit. The finite-space atlas
+                // uses permutation symmetry and can have a lower search cost.
+                if operations > essential.saturating_sub(1) {
+                    if let Some(candidate) = atlas::shorter(&desired, &vars, operations) {
+                        best = candidate;
+                    }
+                }
                 break;
             }
             if let Some(found) = search.known.get(&desired) {
@@ -189,6 +211,15 @@ pub(super) fn simplify_predicate(expr: &Expr, ctx: &dyn SortContext) -> Option<E
     (best != *expr).then_some(best)
 }
 
+fn guard_operations(value: &Expr) -> usize {
+    let mut n = 0;
+    value.walk_pruned(&mut |part| {
+        n += usize::from(part.as_binop().is_some() || part.as_not().is_some());
+        true
+    });
+    n
+}
+
 fn closed_result(value: &Expr) -> bool {
     if let Some((arms, fallback)) = value.as_total_case_when() {
         // CF-11 owns a full Boolean partition, not only its outer arm.
@@ -220,16 +251,27 @@ struct Guards<'a> {
     known: BTreeMap<Truth, Expr>,
     layers: Vec<Vec<(Truth, Expr)>>,
     restricted: HashMap<(Truth, Truth), Expr>,
+    axes: Vec<Truth>,
+    disjoint_cache: HashMap<(usize, Truth), [Option<Expr>; 2]>,
+    bounded_cache: HashMap<(Truth, Truth, usize), Option<Expr>>,
 }
 
 impl<'a> Guards<'a> {
-    fn new(sort: &'a dyn SortContext, all: Truth, known: BTreeMap<Truth, Expr>) -> Self {
+    fn new(
+        sort: &'a dyn SortContext,
+        all: Truth,
+        known: BTreeMap<Truth, Expr>,
+        axes: Vec<Truth>,
+    ) -> Self {
         let layers = vec![known
             .iter()
             .map(|(truth, expr)| (truth.clone(), expr.clone()))
             .collect()];
         Self {
             sort,
+            axes,
+            disjoint_cache: HashMap::new(),
+            bounded_cache: HashMap::new(),
             all,
             known,
             layers,
@@ -241,21 +283,10 @@ impl<'a> Guards<'a> {
         if let Some(guard) = self.restricted.get(&(active.clone(), desired.clone())) {
             return Some(guard.clone());
         }
-        loop {
-            if let Some(best) = self
-                .known
-                .iter()
-                .filter(|(truth, _)| (*truth & active) == *desired)
-                .map(|(_, guard)| guard)
-                .min_by(|a, b| crate::canonical_order_compare(a, b, self.sort))
-            {
-                let best = best.clone();
-                self.restricted
-                    .insert((active.clone(), desired.clone()), best.clone());
-                return Some(best);
-            }
-            self.expand(true)?;
-        }
+        let result = self.targeted(active, desired)?;
+        self.restricted
+            .insert((active.clone(), desired.clone()), result.clone());
+        Some(result)
     }
 
     fn expand(&mut self, canonical_guard: bool) -> Option<()> {
@@ -371,27 +402,87 @@ fn least_chain(
         .enumerate()
         .filter(|(index, _)| subset.bit(*index as u64))
         .fold(Truth::zero(), |mask, (_, (truth, _))| mask | truth);
-    let mut best: Option<(Expr, Chain)> = None;
-    for (index, (truth, value)) in groups.iter().enumerate() {
-        if !subset.bit(index as u64) {
-            continue;
+    // Both possible defaults have identical value and arm costs. Search the
+    // two polarities at the same guard cost before paying for a longer one.
+    if subset.count_ones() == 2 {
+        let pair: Vec<_> = groups
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| subset.bit(*i as u64))
+            .map(|(_, g)| g)
+            .collect();
+        let start = guards.lower_bound(&remaining, &pair[0].0);
+        for cost in start.. {
+            let mut chosen: Option<Chain> = None;
+            for i in 0..2 {
+                let Some(guard) = guards.guard_with_limit(&remaining, &pair[i].0, cost)? else {
+                    continue;
+                };
+                let chain = Chain {
+                    arms: vec![(guard, pair[i].1.clone())],
+                    fallback: pair[1 - i].1.clone(),
+                };
+                if chosen.as_ref().is_none_or(|old| {
+                    crate::canonical_order_compare(
+                        &chain.expression(),
+                        &old.expression(),
+                        guards.sort,
+                    )
+                    .is_lt()
+                }) {
+                    chosen = Some(chain);
+                }
+            }
+            if let Some(best) = chosen {
+                memo.insert(subset.clone(), best.clone());
+                return Some(best);
+            }
         }
+    }
+    let mut best: Option<(Expr, Chain, usize)> = None;
+    let mut options: Vec<_> = groups
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| subset.bit(*i as u64))
+        .map(|(i, (t, v))| (guards.lower_bound(&remaining, t), i, t, v))
+        .collect();
+    options.sort_by_key(|(lower, index, ..)| (*lower, *index));
+    for (lower, index, truth, value) in options {
         if !super::require_candidate_budget(1, groups.len()) {
             return None;
         }
-        let guard = guards.guard(&remaining, truth)?;
         let mut rest = subset.clone();
         rest.set_bit(index as u64, false);
         let mut chain = least_chain(&rest, groups, guards, memo)?;
+        let tail_cost: usize = chain.arms.iter().map(|(g, _)| guard_operations(g)).sum();
+        let guard = if let Some((_, incumbent, limit)) = &best {
+            if lower.saturating_add(tail_cost) > *limit {
+                continue;
+            }
+            // At equal whole-chain cost CF-02 compares the first WHEN key
+            // before its value or its suffix. A more expensive first WHEN
+            // can only win by strictly improving total cost.
+            let mut cap = limit - tail_cost;
+            if cap > guard_operations(&incumbent.arms[0].0) {
+                cap -= 1;
+            }
+            let Some(guard) = guards.guard_with_limit(&remaining, truth, cap)? else {
+                continue;
+            };
+            guard
+        } else {
+            guards.guard(&remaining, truth)?
+        };
+        let total = tail_cost + guard_operations(&guard);
         chain.arms.insert(0, (guard, value.clone()));
         let expression = chain.expression();
-        if best.as_ref().is_none_or(|(old, _)| {
+        if best.as_ref().is_none_or(|(old, _, _)| {
             crate::canonical_order_compare(&expression, old, guards.sort).is_lt()
         }) {
-            best = Some((expression, chain));
+            best = Some((expression, chain, total));
         }
     }
-    let (_, best) = best?;
+    let (_, best, _) = best?;
     memo.insert(subset.clone(), best.clone());
     Some(best)
 }
@@ -507,11 +598,12 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         (Truth::zero(), b::lit_bool(false)),
         (all.clone(), b::lit_bool(true)),
     ]);
+    let axes = vars.values().cloned().collect();
     known.extend(
         vars.into_iter()
             .map(|(name, truth)| (truth, b::param(name, crate::ScalarSymbolType::Boolean))),
     );
-    let mut guards = Guards::new(ctx, all, known);
+    let mut guards = Guards::new(ctx, all, known, axes);
     if groups.iter().all(|(_, value)| value.as_bool().is_some()) {
         let truth = groups
             .iter()

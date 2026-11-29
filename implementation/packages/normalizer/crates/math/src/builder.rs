@@ -999,6 +999,11 @@ enum CompiledBoolExpr {
     Not(Box<CompiledBoolExpr>),
     And(Box<CompiledBoolExpr>, Box<CompiledBoolExpr>),
     Or(Box<CompiledBoolExpr>, Box<CompiledBoolExpr>),
+    Compare {
+        equal: bool,
+        left: Box<CompiledBoolExpr>,
+        right: Box<CompiledBoolExpr>,
+    },
 }
 
 fn compile_boolean_truth_table_conditions(
@@ -1028,20 +1033,21 @@ fn compile_boolean_truth_table_expr(
             operand, atom_index,
         )));
     }
+    if let Some((op, left, right)) = logical_binary(expr) {
+        let left = Box::new(compile_boolean_truth_table_expr(left, atom_index));
+        let right = Box::new(compile_boolean_truth_table_expr(right, atom_index));
+        return match op {
+            BinOpKind::And => CompiledBoolExpr::And(left, right),
+            BinOpKind::Or => CompiledBoolExpr::Or(left, right),
+            _ => CompiledBoolExpr::Compare {
+                equal: op == BinOpKind::Eq,
+                left,
+                right,
+            },
+        };
+    }
     if let Some((op, left, right)) = expr.as_binop() {
         match op {
-            BinOpKind::And => {
-                return CompiledBoolExpr::And(
-                    Box::new(compile_boolean_truth_table_expr(left, atom_index)),
-                    Box::new(compile_boolean_truth_table_expr(right, atom_index)),
-                );
-            }
-            BinOpKind::Or => {
-                return CompiledBoolExpr::Or(
-                    Box::new(compile_boolean_truth_table_expr(left, atom_index)),
-                    Box::new(compile_boolean_truth_table_expr(right, atom_index)),
-                );
-            }
             BinOpKind::Eq => {
                 let key = comparison_atom_key(left, right);
                 let idx = *atom_index
@@ -1085,6 +1091,10 @@ fn eval_compiled_boolean_expr(expr: &CompiledBoolExpr, mask: u64) -> bool {
         CompiledBoolExpr::Const(value) => *value,
         CompiledBoolExpr::Atom(idx) => ((mask >> idx) & 1) == 1,
         CompiledBoolExpr::Not(inner) => !eval_compiled_boolean_expr(inner, mask),
+        CompiledBoolExpr::Compare { equal, left, right } => {
+            (eval_compiled_boolean_expr(left, mask) == eval_compiled_boolean_expr(right, mask))
+                == *equal
+        }
         CompiledBoolExpr::And(left, right) => {
             eval_compiled_boolean_expr(left, mask) && eval_compiled_boolean_expr(right, mask)
         }
@@ -1123,6 +1133,17 @@ fn eval_compiled_boolean_partial(
             PartialBooleanValue::False => PartialBooleanValue::True,
             PartialBooleanValue::Unknown => PartialBooleanValue::Unknown,
         },
+        CompiledBoolExpr::Compare { equal, left, right } => {
+            let left = eval_compiled_boolean_partial(left, assignments);
+            let right = eval_compiled_boolean_partial(right, assignments);
+            if left == PartialBooleanValue::Unknown || right == PartialBooleanValue::Unknown {
+                PartialBooleanValue::Unknown
+            } else if (left == right) == *equal {
+                PartialBooleanValue::True
+            } else {
+                PartialBooleanValue::False
+            }
+        }
         CompiledBoolExpr::And(left, right) => {
             let left = eval_compiled_boolean_partial(left, assignments);
             let right = eval_compiled_boolean_partial(right, assignments);
@@ -1182,13 +1203,24 @@ fn find_boolean_model(
     false
 }
 
+// Equality between Boolean formulas is a connective; a comparison between
+// numbers is an atom. Atom collection and proof compilation share this test.
+fn logical_binary(expr: &Expr) -> Option<(BinOpKind, &Expr, &Expr)> {
+    let (op, left, right) = expr.as_binop()?;
+    (matches!(op, BinOpKind::And | BinOpKind::Or)
+        || (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
+            && is_pure_boolean_propositional_expr(left)
+            && is_pure_boolean_propositional_expr(right)))
+    .then_some((op, left, right))
+}
+
 fn visit_boolean_atoms(expr: &Expr, visit: &mut impl FnMut(&Expr)) {
     if expr.as_bool().is_some() {
         return;
     }
     if let Some(operand) = expr.as_not() {
         visit_boolean_atoms(operand, visit);
-    } else if let Some((BinOpKind::And | BinOpKind::Or, left, right)) = expr.as_binop() {
+    } else if let Some((_, left, right)) = logical_binary(expr) {
         visit_boolean_atoms(left, visit);
         visit_boolean_atoms(right, visit);
     } else {
@@ -1250,8 +1282,10 @@ fn is_pure_boolean_propositional_expr(expr: &Expr) -> bool {
         return is_pure_boolean_propositional_expr(operand);
     }
     if let Some((op, left, right)) = expr.as_binop() {
-        return matches!(op, BinOpKind::And | BinOpKind::Or)
-            && is_pure_boolean_propositional_expr(left)
+        return matches!(
+            op,
+            BinOpKind::And | BinOpKind::Or | BinOpKind::Eq | BinOpKind::Ne
+        ) && is_pure_boolean_propositional_expr(left)
             && is_pure_boolean_propositional_expr(right);
     }
     expr.as_sym_var()

@@ -1,0 +1,14 @@
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      manual: {position: 1, type: bool}
+      approved: {position: 2, type: bool}
+      value: {position: 3, type: number}
+  throws:
+    - type: java.lang.ArithmeticException
+      when: "value == 0 AND enabled == (approved AND enabled AND manual)"
+  R: "false"

@@ -1,0 +1,13 @@
+entry: src/eligibility.ts#eligible
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/eligibility.ts#eligible, returns: bool}
+  P:
+    parameters:
+      p: {position: 0, type: bool}
+      q: {position: 1, type: bool}
+      r: {position: 2, type: bool}
+      g: {position: 3, type: bool}
+      s: {position: 4, type: bool}
+      t: {position: 5, type: bool}
+  R: "p != (p != (q AND r) AND p != (g OR s OR t))"

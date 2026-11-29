@@ -1,0 +1,17 @@
+entry: src/Decision.java#Decision.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  P:
+    parameters:
+      p: {position: 0, type: bool}
+      q: {position: 1, type: bool}
+      r: {position: 2, type: bool}
+      g: {position: 3, type: bool}
+      s: {position: 4, type: bool}
+  R: |-
+    CASE
+      WHEN p != (p OR q) THEN 23
+      WHEN g OR p OR r OR s THEN 11
+      ELSE 37
+    END

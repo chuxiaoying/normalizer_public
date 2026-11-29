@@ -624,8 +624,9 @@ fn outcome_to_completion(outcome: CompletionOutcome) -> Completion {
     }
 }
 
-fn coverage<'a>(guards: impl Iterator<Item = &'a Expr>) -> Expr {
-    math::normalize(guards.cloned().fold(b::lit_bool(false), b::or))
+fn has_coverage(guards: &[Expr]) -> bool {
+    math::normalize(guards.iter().cloned().fold(b::lit_bool(false), b::or)).as_bool() == Some(true)
+        || b::conditions_cover_all(guards)
 }
 
 fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
@@ -682,8 +683,8 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
         value.clone()
     }
 
-    let guards = guards.collect::<Vec<_>>();
-    if coverage(guards.iter().copied()).as_bool() == Some(true) {
+    let guards = guards.cloned().collect::<Vec<_>>();
+    if has_coverage(&guards) {
         return true;
     }
     if !guards.iter().any(|guard| guard.has_case_when())
@@ -698,9 +699,9 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
         .collect::<Vec<_>>();
     proof
         .iter()
-        .zip(guards)
+        .zip(&guards)
         .any(|(candidate, original)| candidate != original)
-        && coverage(proof.iter()).as_bool() == Some(true)
+        && has_coverage(&proof)
 }
 
 fn collapse_return_values<'a>(

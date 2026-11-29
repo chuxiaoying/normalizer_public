@@ -1,0 +1,11 @@
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Eligibility.java#Eligibility.eligible, returns: bool}
+  P:
+    parameters:
+      p: {position: 0, type: bool}
+      q: {position: 1, type: bool}
+      r: {position: 2, type: bool}
+      g: {position: 3, type: bool}
+  R: "r == (g != ((p OR q) AND (g == r OR g != (p AND q))))"

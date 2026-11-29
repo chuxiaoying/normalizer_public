@@ -99,6 +99,8 @@ seeds:
   expr-boolean-algebra:
     source:
       - Eligibility.eligible
+    module:
+      - eligibility.ts#eligible
   expr-case-when-let-extraction:
     source:
       - CaseReuse.cap
@@ -247,6 +249,8 @@ seeds:
   java-static-case-when:
     source:
       - Decision.choose
+    module:
+      - decision.ts#choose
   java-static-deep-calls:
     source:
       - Pricing.calculate

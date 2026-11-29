@@ -690,6 +690,12 @@ fn boolean_parameter(expr: &Expr) -> bool {
 /// After separating the result from the path predicates used to discover
 /// it, prefer a smaller closed Boolean value over its expanded proof form.
 pub fn compact_total_input_boolean_value(expr: Expr, ctx: &dyn crate::SortContext) -> Expr {
+    if expr.as_case_when().is_some() {
+        return super::run_with_budget(|| {
+            Ok(super::boolean_domains::completed::simplify(&expr).unwrap_or_else(|| expr.clone()))
+        })
+        .unwrap_or(expr);
+    }
     let Some((op @ (BinOpKind::And | BinOpKind::Or), ..)) = expr.as_binop() else {
         return expr;
     };

@@ -103,3 +103,5 @@ class Guard {
 **局部槽位的更新本身也走这些执行路径。** 两个立即求值的操作数分别用 `value++`，右侧读到的是左侧写完后的槽位，最后局部值共加两次。换成 `flag && value++ > 0`，只在 `flag` 为真时自增。三元式也一样，只有选中的分支更新槽位；前缀返回新值，后缀返回旧值，不能只对结果归约却丢掉写入。若读取右侧先抛出异常，捕获者仍能看到左侧已经完成的写入。原生布尔 `&=`、`|=`、`^=` 对同一个已绑定局部槽位读、算、写，右侧不会因左侧真假而短路。
 
 **精确小数的对照**　入口已经取得的精确小数可以参加无副作用的比较。例如 `x + y + z == 0` 和 `x + y - z == 1` 都只是已取得值的数学约束，短路与急切布尔合取的 PERS 相同，且不能用整数整除性把它误判为假。把右项改成 `N.currentTimeMillis() > 0` 后则不同：使用 `&&` 时，整个取时动作仍只在左侧条件为真时发生；使用布尔 `&` 才会无条件取得回执。
+
+**正常返回恒假，也可能已经发出调用。** `active && probe.read(value) > 0 && !active` 的 R 是 `false`。传入 `active = true` 时，先前的外部读取仍在 S 中出现一次。只把 `!active` 移到调用前，R 仍是 `false`，此时 S 为空。把读取换成 `10 / value` 同理，除零是否可能发生取决于计算的位置。[调用在前](../../../e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/boolean-case-call-before-contradiction/case.yaml) · [矛盾在前](../../../e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/boolean-case-contradiction-before-call/case.yaml) · [除零在前](../../../e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/boolean-case-throw-before-contradiction/case.yaml)

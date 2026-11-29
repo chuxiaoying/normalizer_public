@@ -1,0 +1,15 @@
+entry: src/decision.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/decision.ts#choose, returns: number}
+  P:
+    parameters:
+      p: {position: 0, type: bool}
+      q: {position: 1, type: bool}
+      r: {position: 2, type: bool}
+  R: |-
+    CASE
+      WHEN q THEN 23
+      WHEN p THEN 11
+      ELSE 37
+    END

@@ -78,3 +78,5 @@ R: |-
 `box != null && box.value > 1` 的短路写法，随后单独处理 null，也给出同一个结果。若右操作数是一个先写 `box.other` 再比较的辅助方法，定形只能统一 R；S 仍恰好在 `box != null` 时写一次，包括比较为假的非空路径。
 
 **null 写在 ELSE 不改变已取得的分区。** 例如先用 `box != null && box.value >= 2` 返回 5，再用 `box != null` 返回 9，其余返回 3。三路与上面的空分支早退等价。对短路的反写 `box == null || box.value < 2`，真分支中仍须先分开 null 和非空；两种写法最后使用同一个三路结果。若非空再拆成两端和中间三段，null 仍只需测试一次，字段条件保持在非空支配域。只有每个独立分区的末臂都证明覆盖剩余域，才可以写成无条件 ELSE。在分区内发生的真实写入，不能随 R 的整理被移到另一个域或被复制。
+
+**首个命中决定结果。** 两个开关同时为真时，先判断 `p` 的入口返回 11，先判断 `q` 的入口返回 23。如果第一路和第三路都返回 11，可以合并这两路，但必须让 `q` 单独命中时仍得到 23。后续条件只需在前面各路均未命中的输入上成立。[先看 p](../../../e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/boolean-case-p-before-q/case.yaml) · [先看 q](../../../e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/boolean-case-q-before-p/case.yaml) · [合并相同结果](../../../e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/boolean-case-priority-6/case.yaml)
