@@ -1,0 +1,8 @@
+entry: src/Stage.java#Stage.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Stage.java#Stage.read, returns: number}
+  P:
+    parameters:
+      expedited: {position: 0, type: bool}
+  R: CASE WHEN expedited THEN 10 ELSE 20 END
