@@ -1,0 +1,20 @@
+entry: src/Alias.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  types:
+    Box:
+      fields:
+        value: number
+  entry:
+    function: src/Alias.java#Beans.ENTRY.read
+    returns: bool
+  P:
+    parameters: {}
+  E:
+    pair:
+      kind: state
+      source: src/Alias.java#Beans.ENTRY.pair
+      fields:
+        left: Box
+        right: Box
+  R: pair.left == pair.right
