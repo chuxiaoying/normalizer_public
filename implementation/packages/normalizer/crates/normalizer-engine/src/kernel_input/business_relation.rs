@@ -1101,18 +1101,24 @@ impl<'a> Engine<'a> {
                     .ok_or_else(|| fail("first requires an ordered input"))?;
                 let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
                 let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
-                // The declared non-null integer projection makes fallback
-                // equivalent to an empty-result default, not a NULL coercion.
+                // The projection must be total when a row exists. FALSE
+                // is an actual Boolean result, never the empty-row default.
+                let ty = value.ty();
                 need(
-                    value.ty() == Ty::Integer && fallback.ty() == Ty::Integer,
-                    "ordered scalar first requires a non-null numeric projection and fallback",
+                    matches!(ty, Ty::Integer | Ty::Bool) && fallback.ty() == ty,
+                    "ordered scalar first requires matching number or Boolean projection and fallback",
+                )?;
+                let projection = value.scalar()?;
+                need(
+                    !projection.may_observe_sql_unknown(),
+                    "ordered scalar first requires a projected value that cannot be SQL UNKNOWN",
                 )?;
                 let ordered = r::order_by(rows.input, first_key, keys);
                 Value::Term(
-                    Ty::Integer,
+                    ty,
                     math::normalize(r::relation_first_value(
                         ordered,
-                        value.scalar()?,
+                        projection,
                         fallback.scalar()?,
                     )),
                 )
@@ -1294,8 +1300,10 @@ impl<'a> Engine<'a> {
         // Permit text only when the table declaration also certifies its
         // nullability to the boundary renderer.
         need(
-            ty == Ty::Integer || (ty == Ty::Text && declared_text_column()),
-            "first scalar projection requires a number or declared text column",
+            ty == Ty::Integer
+                || (ty == Ty::Bool && !select.may_observe_sql_unknown())
+                || (ty == Ty::Text && declared_text_column()),
+            "first scalar projection requires a number, Boolean, or declared text column",
         )?;
         let ordered = r::order_by(
             row.input.clone(),

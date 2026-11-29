@@ -85,6 +85,11 @@ impl Lowering<'_> {
                                     expected
                                 }
                                 Operation::OnRows(RowOperation::EagerPath { .. }) => Domain::Array,
+                                Operation::OnRows(RowOperation::FirstValue { .. })
+                                    if matches!(expected, Domain::Integer | Domain::Bool) =>
+                                {
+                                    expected
+                                }
                                 Operation::OnRows(RowOperation::FirstRow) => match expected {
                                     Domain::Object(layout) => Domain::OrderedRow(layout),
                                     _ => return None,
@@ -357,11 +362,15 @@ impl Lowering<'_> {
                                 RowOperation::Count { .. }
                                 | RowOperation::CountProjection { .. }
                                 | RowOperation::Sum(_)
-                                | RowOperation::GroupCount { .. }
-                                | RowOperation::FirstValue { .. },
+                                | RowOperation::GroupCount { .. },
                             ),
                             Domain::Integer,
                             Some(Domain::Rows(_)),
+                        ) => None,
+                        (
+                            Operation::OnRows(RowOperation::FirstValue { .. }),
+                            Domain::Integer | Domain::Bool,
+                            Some(Domain::Rows(_) | Domain::RecordArray(_)),
                         ) => None,
                         (
                             Operation::JoinCount { source, .. },

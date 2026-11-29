@@ -1,0 +1,7 @@
+entry: src/FirstFlag.java#FirstFlag.earliest
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/FirstFlag.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "ordered scalar first requires matching number or Boolean projection and fallback"
