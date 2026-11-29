@@ -1,0 +1,6 @@
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly may only write declared state on the entry receiver"
+    - "source locator: src/Counter.java#Beans.ENTRY.read"
