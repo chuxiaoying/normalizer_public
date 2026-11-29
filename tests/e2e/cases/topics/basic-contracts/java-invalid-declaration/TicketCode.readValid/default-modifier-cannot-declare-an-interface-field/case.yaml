@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "[JAVA-DECLARATION-DEFAULT] field cannot be default"
