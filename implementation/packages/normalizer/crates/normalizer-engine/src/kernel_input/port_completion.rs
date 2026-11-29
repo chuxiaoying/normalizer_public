@@ -1,12 +1,12 @@
 //! Typed normal and exceptional views of the same external occurrence.
 use super::{values, Ty};
 use math::{builder as b, domains::completion, Expr};
-use std::collections::BTreeMap;
+use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct PortSpec {
     pub returns: Ty,
-    pub exceptions: BTreeMap<String, Ty>,
+    pub exceptions: BTreeSet<String>,
 }
 impl PortSpec {
     pub fn throwing(&self) -> bool {
@@ -15,7 +15,7 @@ impl PortSpec {
     pub fn normal_condition(&self, response: &Expr) -> Expr {
         math::normalize(b::not(
             self.exceptions
-                .keys()
+                .iter()
                 .fold(b::lit_bool(false), |condition, class| {
                     b::or(condition, completion::is_throw(response.clone(), class))
                 }),
@@ -39,25 +39,10 @@ impl PortSpec {
         self.tagged_value(response)
             .expect("certified closed response type")
     }
-    pub fn throw_variants(&self, response: &Expr) -> Vec<(String, Expr, Option<Expr>)> {
+    pub fn throw_variants(&self, response: &Expr) -> Vec<(String, Expr)> {
         self.exceptions
             .iter()
-            .map(|(class, ty)| {
-                let payload = if *ty == Ty::Unit {
-                    None
-                } else {
-                    Some(completion::payload(
-                        response.clone(),
-                        class,
-                        values::primitive_value(ty).expect("certified closed payload type"),
-                    ))
-                };
-                (
-                    class.clone(),
-                    completion::is_throw(response.clone(), class),
-                    payload,
-                )
-            })
+            .map(|class| (class.clone(), completion::is_throw(response.clone(), class)))
             .collect()
     }
 }
