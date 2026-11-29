@@ -1,0 +1,15 @@
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#StatePick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+      useState: {position: 2, type: bool}
+  E:
+    seed:
+      kind: state
+      source: src/StatePick.java#StatePick.INSTANCE.seed
+      fields: {value: number}
+  R: CHOOSE(values DEFAULT CASE WHEN useState THEN seed.value ELSE backup END AS member0 YIELD member0)
