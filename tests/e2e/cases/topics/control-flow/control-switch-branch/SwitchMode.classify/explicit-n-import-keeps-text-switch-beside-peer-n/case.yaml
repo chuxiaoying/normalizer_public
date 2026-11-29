@@ -1,0 +1,13 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P: {parameters: {code: {position: 0, type: "text?"}}}
+  R: |-
+    CASE
+      WHEN "open" == N.trim(code) THEN 41
+      ELSE 17
+    END
+  throws:
+    - type: java.lang.NullPointerException
+      when: null == N.trim(code)
