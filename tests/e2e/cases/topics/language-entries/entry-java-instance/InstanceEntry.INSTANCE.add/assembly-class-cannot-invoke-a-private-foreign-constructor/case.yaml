@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "receiver constructor is not accessible from the assembly class"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"
