@@ -2442,16 +2442,26 @@ impl<'a> Engine<'a> {
         right: Expr,
         path: &Expr,
     ) -> Result<Value> {
-        // Operand evaluation is already recorded in S. An identical
-        // numeric receipt can cancel only on a path that acquired it.
-        if op == Arithmetic::Sub && left == right && self.acquired_integer_receipt(&left, path) {
+        // Erasing a value requires it to be defined on this continuation.
+        // The acquisition and any preceding unsuccessful path stay recorded.
+        let defined = |value: &Expr| {
+            math::normalize::defined_integer_on(
+                value,
+                &self.execution_order(value.has_heap_ref()),
+                &|v| self.acquired_integer_receipt(v, path),
+                &|d| {
+                    self.condition_under_path(b::ne(d.clone(), b::lit_int(0)), path)
+                        .as_bool()
+                        == Some(true)
+                },
+            )
+        };
+        if op == Arithmetic::Sub && left == right && defined(&left) {
             return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
-            if (left == zero && self.acquired_integer_receipt(&right, path))
-                || (right == zero && self.acquired_integer_receipt(&left, path))
-            {
+            if (left == zero && defined(&right)) || (right == zero && defined(&left)) {
                 // The product no longer needs the value. Its already
                 // recorded call and unsuccessful completions still matter.
                 return Ok(Value::Term(Ty::Integer, zero));

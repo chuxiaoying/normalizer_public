@@ -22,6 +22,7 @@ mod constant;
 pub(crate) mod constraint;
 mod decimal_ac;
 mod integer_ac;
+pub use integer_ac::defined_integer_on;
 mod integer_equations;
 mod integer_polynomial;
 pub(crate) mod integer_ranges;
@@ -624,6 +625,7 @@ fn simplify_self(
     // 常量折叠必须先于 arithmetic：例如 `(3 - 2) > 0` 应先折叠为 `true`，
     // 而不是先做 `(x - y) > 0 → x > y` 的符号形变。
     let e = constant::fold(expr);
+    let e = integer_polynomial::remainder::simplify(&e, ctx).unwrap_or(e);
     let e = arithmetic::simplify(&e, ctx);
     let e = integer_ac::simplify(&e, ctx);
     let e = decimal_ac::simplify(&e, ctx);

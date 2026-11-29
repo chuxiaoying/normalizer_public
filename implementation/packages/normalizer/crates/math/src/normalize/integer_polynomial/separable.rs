@@ -120,11 +120,14 @@ pub(super) fn guard(terms: &Terms, mut op: Op, ctx: &dyn SortContext) -> Option<
     let test = op.comparison_test::<BigInt>()?;
     let at_min = test(&offset, &BigInt::zero());
     if offset.is_negative() {
-        return if matches!(op, Op::Eq | Op::Ne) && !attainable(&components, &(-offset))? {
-            Some(b::lit_bool(op == Op::Ne))
-        } else {
-            None
+        if !matches!(op, Op::Eq | Op::Ne) {
+            return None;
+        }
+        let impossible = match attainable(&components, &(-offset)) {
+            Some(reachable) => !reachable,
+            None => super::residues::local_obstruction(terms, ctx),
         };
+        return impossible.then(|| b::lit_bool(op == Op::Ne));
     }
     let above = test(&(offset + 1), &BigInt::zero());
     if above == at_min {

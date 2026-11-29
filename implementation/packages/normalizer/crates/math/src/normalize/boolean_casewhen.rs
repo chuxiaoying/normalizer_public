@@ -50,6 +50,13 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                     total_value_with_context(guard, ctx) && total_value_with_context(value, ctx)
                 })
         }),
+        ExprKind::Call { args, .. } if crate::domains::integer_quotient::is_quotient(expr) => {
+            args[1]
+                .as_lit()
+                .and_then(crate::Lit::as_integer)
+                .is_some_and(|n| n != 0.into())
+                && super::integer_ac::total_with_temporals(&args[0], ctx)
+        }
         ExprKind::Call { .. } => matches!(
             crate::domains::decimal::view(expr),
             Some(crate::domains::decimal::View::Literal(..))

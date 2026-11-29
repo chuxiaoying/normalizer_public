@@ -451,6 +451,10 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
         return Some(specialized);
     }
 
+    if let Some(reduced) = super::integer_polynomial::residues::reduce_guards(&out, true, ctx) {
+        return Some(reduced);
+    }
+
     if let Some(reduced) = super::integer_polynomial::factor_sign::simplify(&out, ctx) {
         return Some(reduced);
     }
@@ -837,6 +841,9 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
     // 对每个 anchor disjunct d_i，从其它 disjunct d_j 的 conjuncts 中删除与 d_i 互补的因子
     out = resolution_absorb(&out);
     out = comparison_or_absorb(&out, ctx);
+    if let Some(reduced) = super::integer_polynomial::residues::reduce_guards(&out, false, ctx) {
+        return Some(reduced);
+    }
     if let Some(candidate) = super::integer_ranges::simplify_union(&out, ctx) {
         return Some(candidate);
     }

@@ -1,0 +1,12 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Algebra.java#Algebra.holds, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      k: {position: 1, type: number}
+  R: "0 == x - k * QUOTIENT(x, k)"
+  throws:
+    - type: java.lang.ArithmeticException
+      when: k == 0

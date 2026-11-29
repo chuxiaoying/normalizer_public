@@ -10,7 +10,19 @@ pub(super) fn total_integer(value: &Expr) -> bool {
 }
 
 pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool {
-    match value.kind() {
+    defined_integer_on(value, ctx, &|_| false, &|_| false)
+}
+
+/// A caller can additionally prove an observation acquired or a divisor
+/// nonzero on its current completion path. An absent proof is conservative.
+pub fn defined_integer_on(
+    value: &Expr,
+    ctx: &dyn SortContext,
+    acquired: &dyn Fn(&Expr) -> bool,
+    nonzero: &dyn Fn(&Expr) -> bool,
+) -> bool {
+    let defined = |v: &Expr| defined_integer_on(v, ctx, acquired, nonzero);
+    let intrinsic = match value.kind() {
         ExprKind::SymVar {
             origin:
                 SymVarOrigin::Temporal {
@@ -59,16 +71,20 @@ pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool 
             op: B::Add | B::Sub | B::Mul,
             left,
             right,
-        } => total_with_temporals(left, ctx) && total_with_temporals(right, ctx),
+        } => return defined(left) && defined(right),
         ExprKind::UnaryOp {
             op: crate::UnaryOpKind::Neg,
             operand,
-        } => total_with_temporals(operand, ctx),
+        } => return defined(operand),
+        ExprKind::Call { args, .. } if crate::domains::integer_quotient::is_quotient(value) => {
+            return nonzero(&args[1]) && args.iter().all(defined)
+        }
         // A numeric result annotation does not prove totality. In particular,
         // E/T and CASE values may exist only on an acquisition/completion domain.
         // Word and IEEE operations retain their own explicit operator contracts.
         _ => false,
-    }
+    };
+    intrinsic || acquired(value)
 }
 
 /// Strict numeric operators preserve the domain of both operands when swapped;

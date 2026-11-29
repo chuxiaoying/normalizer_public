@@ -1,0 +1,11 @@
+entry: src/Algebra.java#Algebra.holds
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Algebra.java#Algebra.holds, returns: bool}
+  P:
+    parameters:
+      x: {position: 0, type: number}
+      a: {position: 1, type: number}
+      b: {position: 2, type: number}
+      c: {position: 3, type: number}
+  R: "false"

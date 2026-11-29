@@ -4,8 +4,11 @@
 pub(super) mod comparison;
 mod direction;
 pub(super) mod factor_sign;
+mod periodic;
 mod quadratic;
 mod quadratic_factors;
+pub(super) mod remainder;
+pub(super) mod residues;
 mod separable;
 mod univariate;
 use super::integer_ac::total_with_temporals;

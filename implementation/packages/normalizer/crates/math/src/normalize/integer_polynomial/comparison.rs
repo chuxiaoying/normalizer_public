@@ -147,6 +147,15 @@ pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<E
         if pass == 1 {
             terms = collect(&diff, true, ctx)?;
         }
+        // Expanding overlapping factors preserves their shared coordinates. A
+        // residue search over the independent placeholders could spend its
+        // budget on combinations that the source inputs can never reach.
+        if (!expand || pass == 1)
+            && matches!(op, B::Eq | B::Ne)
+            && super::residues::excludes(&terms, ctx)
+        {
+            return Some(b::lit_bool(op == B::Ne));
+        }
         if let Some(candidate) = square_guard(&terms, op, ctx) {
             offer(candidate);
         }

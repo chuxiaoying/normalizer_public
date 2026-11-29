@@ -235,6 +235,15 @@ fn simplify_sub_compare_zero(expr: &Expr) -> Option<Expr> {
     let (cmp_op, lhs, ()) = super::constraint::comparison_literal_rhs(expr.as_binop()?, |term| {
         is_lit_int_zero(term).then_some(())
     })?;
+    if let Some((crate::UnaryOpKind::Neg, value)) = lhs.as_unary_op() {
+        if value.has_exact_numeric_order() {
+            return Some(crate::builder::binop_public(
+                cmp_op.swapped_comparison()?,
+                value.clone(),
+                crate::builder::lit_int(0),
+            ));
+        }
+    }
     let ExprKind::BinOp {
         op: BinOpKind::Sub,
         left: x,
