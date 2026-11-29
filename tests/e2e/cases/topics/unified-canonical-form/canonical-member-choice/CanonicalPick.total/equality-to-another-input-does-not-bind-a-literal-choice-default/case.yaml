@@ -1,0 +1,9 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      backup: {position: 0, type: number}
+      limit: {position: 1, type: number}
+  R: CASE WHEN backup == limit THEN CHOOSE([2, 7] DEFAULT backup AS member0 YIELD member0) ELSE backup END
