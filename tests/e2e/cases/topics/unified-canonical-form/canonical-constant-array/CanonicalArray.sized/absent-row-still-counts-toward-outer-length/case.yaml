@@ -1,0 +1,8 @@
+entry: src/CanonicalArray.java#CanonicalArray.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
+  P:
+    parameters:
+      includeOverflowPage: {position: 0, type: bool}
+  R: CASE WHEN includeOverflowPage THEN 2 ELSE 1 END
