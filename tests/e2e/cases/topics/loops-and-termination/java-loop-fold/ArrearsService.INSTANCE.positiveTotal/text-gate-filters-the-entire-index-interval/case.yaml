@@ -1,0 +1,9 @@
+entry: src/RangeFold.java#RangeFold.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RangeFold.java#RangeFold.total, returns: number}
+  P:
+    parameters:
+      hi: {position: 0, type: number}
+      status: {position: 1, type: text}
+  R: COALESCE(SUM(SELECT i FROM range(1, hi) AS i WHERE status == "OPEN"), 0)
