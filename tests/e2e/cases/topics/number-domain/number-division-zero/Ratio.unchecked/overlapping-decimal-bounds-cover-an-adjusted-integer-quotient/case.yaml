@@ -1,0 +1,8 @@
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: bool}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: 'true'
