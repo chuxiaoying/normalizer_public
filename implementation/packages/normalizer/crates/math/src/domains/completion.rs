@@ -8,7 +8,7 @@ use crate::{builder as b, Expr, FuncSemantics, Primitive};
 pub fn output_name(name: &str) -> &str {
     match name.split_once('@') {
         Some((base, "number" | "boolean" | "string" | "identity" | "composite"))
-            if matches!(base, "completion.value" | "completion.payload") =>
+            if base == "completion.value" =>
         {
             base
         }
@@ -23,7 +23,6 @@ pub fn class_observation<'a>(
     let operation = match output_name(registered_name) {
         "completion.is_throw" => "completion.is_throw",
         "completion.is_return" => "completion.is_return",
-        "completion.payload" => "completion.payload",
         _ => return None,
     };
     let [receipt, class] = args else {
@@ -211,14 +210,6 @@ pub fn value(completion: Expr, ty: Primitive) -> Expr {
         "completion.value",
         vec![completion],
         vec![Primitive::Composite],
-        ty,
-    )
-}
-pub fn payload(completion: Expr, class: &str, ty: Primitive) -> Expr {
-    typed(
-        "completion.payload",
-        vec![completion, b::lit_str(class)],
-        vec![Primitive::Composite, Primitive::String],
         ty,
     )
 }

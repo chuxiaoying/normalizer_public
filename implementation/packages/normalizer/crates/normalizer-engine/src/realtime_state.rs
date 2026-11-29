@@ -11,29 +11,6 @@ use std::sync::Arc;
 
 pub(crate) use normalizer_ir::executable::RegionExit;
 
-/// The same expression can arise as a native message or an external
-/// failure receipt. Preserve its typed origin through catch and rethrow.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) enum ExceptionPayload {
-    NativeText(Expr),
-    External(Expr),
-}
-
-impl ExceptionPayload {
-    pub(crate) fn value(&self) -> &Expr {
-        match self {
-            Self::NativeText(value) | Self::External(value) => value,
-        }
-    }
-
-    fn normalize(self) -> Self {
-        match self {
-            Self::NativeText(value) => Self::NativeText(math::normalize(value)),
-            Self::External(value) => Self::External(math::normalize(value)),
-        }
-    }
-}
-
 /// The completion channel carried by a real-time execution state.
 ///
 /// A completion is either one outcome or a guarded set of outcomes. The
@@ -48,7 +25,7 @@ pub(crate) enum Completion {
     Return(Expr),
     Throw {
         class: String,
-        payload: Option<ExceptionPayload>,
+        payload: Option<Expr>,
     },
     ThrowValue(Expr),
     Guarded(Vec<CompletionAlternative>),
@@ -67,7 +44,7 @@ pub(crate) enum CompletionOutcome {
     Return(Expr),
     Throw {
         class: String,
-        payload: Option<ExceptionPayload>,
+        payload: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -81,7 +58,7 @@ pub(crate) enum TerminalOutcome {
     Return(Expr),
     Throw {
         class: String,
-        payload: Option<ExceptionPayload>,
+        payload: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -577,7 +554,6 @@ impl Completion {
         &self,
         guard: Expr,
         class: impl Into<String>,
-        payload: Option<ExceptionPayload>,
     ) -> Self {
         let guard = math::normalize(guard);
         let replacement = Self::from_alternatives(vec![
@@ -585,7 +561,7 @@ impl Completion {
                 guard: guard.clone(),
                 outcome: CompletionOutcome::Throw {
                     class: class.into(),
-                    payload,
+                    payload: None,
                 },
             },
             CompletionAlternative {
@@ -605,7 +581,7 @@ fn normalize_outcome(outcome: CompletionOutcome) -> CompletionOutcome {
         CompletionOutcome::ThrowValue(value) => CompletionOutcome::ThrowValue(value),
         CompletionOutcome::Throw { class, payload } => CompletionOutcome::Throw {
             class,
-            payload: payload.map(ExceptionPayload::normalize),
+            payload: payload.map(math::normalize),
         },
     }
 }
@@ -1036,7 +1012,7 @@ impl EffectSequence {
                 ..
             } if !completion.exceptions.is_empty() => Some((
                 receipt.binding_id(),
-                completion.exceptions.keys().map(String::as_str).collect(),
+                completion.exceptions.iter().map(String::as_str).collect(),
             )),
             EffectOperation::Sql { statement, receipt } => {
                 Some((receipt.binding_id(), vec![statement.exception()]))

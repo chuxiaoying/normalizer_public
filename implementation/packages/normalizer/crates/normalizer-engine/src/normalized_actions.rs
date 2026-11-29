@@ -17,7 +17,6 @@ impl Project {
             let ty = parse_ir_type(ty)?;
             need(ty.state_value(), "heap field needs a closed value type")?;
         }
-        let mut exception_types = BTreeMap::new();
         for (name, ty) in &self.exceptions {
             need(
                 !name.is_empty()
@@ -27,20 +26,12 @@ impl Project {
                     ),
                 "invalid/reserved exception",
             )?;
-            // unit observes only the exception class; no payload is invented.
-            let payload = if ty == "unit" {
-                Ty::Unit
-            } else if ty == "text" {
-                Ty::Text
-            } else {
-                let ty = parse_ir_type(ty)?;
-                need(
-                    ty.port_value(),
-                    "exception payload needs a closed immutable value without references",
-                )?;
-                ty
-            };
-            exception_types.insert(name.as_str(), payload);
+            // External declarations carry a class only. The only
+            // additional declaration is a checked native text constructor.
+            need(
+                ty == "unit" || (ty == "text" && matches!(name.as_str(), "Error" | "TypeError")),
+                "exception declaration requires a class or a checked native text constructor",
+            )?;
         }
         let mut ports = BTreeMap::new();
         for (name, p) in &self.ports {
@@ -72,19 +63,13 @@ impl Project {
                 validate(&ty)?;
                 parameters.push(ty);
             }
-            let mut exceptions = BTreeMap::new();
+            let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 need(
-                    (builtin_exception(exception)
-                        || exception_types.contains_key(exception.as_str()))
-                        && !exceptions.contains_key(exception),
+                    (builtin_exception(exception) || self.exceptions.contains_key(exception))
+                        && exceptions.insert(exception.clone()),
                     "unknown/duplicate port exception",
                 )?;
-                let payload = exception_types
-                    .get(exception.as_str())
-                    .cloned()
-                    .unwrap_or(Ty::Unit);
-                exceptions.insert(exception.clone(), payload);
             }
             ports.insert(
                 name.clone(),
@@ -1594,9 +1579,7 @@ impl Engine<'_> {
                                 observed.ty() == Ty::Text,
                                 "throw payload must be acquired text",
                             )?;
-                            Some(realtime_state::ExceptionPayload::NativeText(
-                                observed.scalar()?,
-                            ))
+                            Some(observed.scalar()?)
                         }
                     };
                     let guard = self.normalize_execution_value(b::and(

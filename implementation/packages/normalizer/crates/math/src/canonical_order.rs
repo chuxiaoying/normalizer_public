@@ -596,7 +596,7 @@ impl Keys<'_> {
                 }
                 if matches!(
                     crate::domains::completion::output_name(&name),
-                    "completion.is_throw" | "completion.is_return" | "completion.payload"
+                    "completion.is_throw" | "completion.is_return"
                 ) {
                     let (operation, receipt, exception) =
                         crate::domains::completion::class_observation(&name, args)

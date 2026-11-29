@@ -30,7 +30,7 @@ impl Engine<'_> {
             // the partition together: list order is not exception priority.
             let mut failure = b::lit_bool(false);
             let mut alternatives = Vec::new();
-            for (class, failed, payload) in spec.throw_variants(&response) {
+            for (class, failed) in spec.throw_variants(&response) {
                 let condition = math::normalize(b::and(guard.clone(), failed));
                 failure = b::or(failure, condition.clone());
                 self.realtime_throws.push(condition.clone());
@@ -38,7 +38,7 @@ impl Engine<'_> {
                     guard: condition,
                     outcome: realtime_state::CompletionOutcome::Throw {
                         class,
-                        payload: payload.map(realtime_state::ExceptionPayload::External),
+                        payload: None,
                     },
                 });
             }

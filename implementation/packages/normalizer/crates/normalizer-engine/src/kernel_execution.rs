@@ -2572,7 +2572,7 @@ impl Engine<'_> {
             };
             self.realtime_completion = self
                 .realtime_completion
-                .replace_continue_with_throw(guard, exception, None);
+                .replace_continue_with_throw(guard, exception);
             self.realtime_throws.push(path);
         }
     }

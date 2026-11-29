@@ -107,7 +107,6 @@ pub(super) fn observations(
     let mut sql_exceptions = BTreeSet::new();
     let mut temporal_receipts = BTreeMap::new();
     let mut total_port_receipts = BTreeSet::new();
-    let mut external_payloads = Vec::new();
     let mut receipt_throw_partitions = Vec::new();
     let validate_ids = |expr: &Expr,
                         issued: &BTreeSet<u64>,
@@ -297,20 +296,9 @@ pub(super) fn observations(
                     receipt_throw_partitions.push(
                         variants
                             .iter()
-                            .map(|(_, failed, _)| failed.clone())
+                            .map(|(_, failed)| failed.clone())
                             .collect::<Vec<_>>(),
                     );
-                }
-                for (class, failed, payload) in variants {
-                    if let Some(payload) = payload.filter(|_| {
-                        project
-                            .exceptions
-                            .get(&class)
-                            .is_some_and(|ty| matches!(ty.as_str(), "text?" | "number"))
-                    }) {
-                        let domain = math::normalize(b::and(event.guard.clone(), failed));
-                        external_payloads.push((class, payload, domain));
-                    }
                 }
                 if event.guard.as_bool() == Some(true) && !spec.throwing() {
                     total_port_receipts.insert(binding_id);
@@ -428,36 +416,24 @@ pub(super) fn observations(
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
             TerminalOutcome::Throw { class, payload } => {
-                if let Some(payload) = payload {
-                    use realtime_state::ExceptionPayload;
-                    let value = payload.value();
-                    let valid = match payload {
-                        ExceptionPayload::NativeText(_) => {
-                            crate::exception_catalog::native_text_exception_type(class)
-                                || (matches!(class.as_str(), "Error" | "TypeError")
-                                    && project.exceptions.get(class).is_some_and(|ty| ty == "text"))
-                        }
-                        ExceptionPayload::External(_) => {
-                            external_payloads
-                                .iter()
-                                .any(|(declared, observed, domain)| {
-                                    declared == class
-                                        && observed == value
-                                        && b::path_implies(&alternative.guard, domain)
-                                })
-                        }
-                    };
+                if let Some(value) = payload {
+                    let valid = crate::exception_catalog::native_text_exception_type(class)
+                        || (matches!(class.as_str(), "Error" | "TypeError")
+                            && project.exceptions.get(class).is_some_and(|ty| ty == "text"));
                     need(valid, "exception payload outside closed typed entry")?;
                     validate_ids(value, &issued, None)?;
                 } else {
                     need(
-                        project.type_only_exception(class),
+                        project.type_only_exception(class)
+                            || project
+                                .ports
+                                .values()
+                                .any(|port| port.throws.contains(class)),
                         "undeclared type-only exception",
                     )?;
                 }
-                let payload = payload.as_ref().map(|typed| typed.value().clone());
                 if let Some((_, _, guard)) = exceptions.iter_mut().find(|(name, existing, _)| {
-                    name.as_deref() == Some(class) && *existing == payload
+                    name.as_deref() == Some(class) && existing == payload
                 }) {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {

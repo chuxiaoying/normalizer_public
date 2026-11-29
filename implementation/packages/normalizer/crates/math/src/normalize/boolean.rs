@@ -376,10 +376,6 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
             continue;
         }
 
-        if let Some(predicate_subject) = predicate_subject_at_null(item, false) {
-            discard_null_guard(&mut out, BinOpKind::Ne, &predicate_subject);
-        }
-
         out.push(item.clone());
     }
 
@@ -709,17 +705,6 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
                 && (is_complement(e, item) || is_acquired_numeric_complement(e, item, ctx))
         }) {
             return Some(builder::lit_bool(true));
-        }
-        // Primitive predicate null-behavior absorption:
-        //   x == null || isBlank(x)   ->  isBlank(x), when isBlank(null)=true
-        //   x == null || !isPresent(x)->  !isPresent(x), when isPresent(null)=false
-        //
-        // This is a math-level consequence of registered Primitive Function
-        // null_behavior.  The predicate already covers the null case, so the
-        // explicit Java implementation guard is redundant.  Do not encode
-        // function names here; only consume FuncSemantics.
-        if let Some(predicate_subject) = predicate_subject_at_null(item, true) {
-            discard_null_guard(&mut out, BinOpKind::Eq, &predicate_subject);
         }
         out.push(item.clone());
     }
@@ -1428,40 +1413,6 @@ fn is_complement(a: &Expr, b: &Expr) -> bool {
     }
 
     false
-}
-
-/// Match the registered Boolean result when the unary predicate's argument
-/// is null. A single explicit NOT flips only the required result.
-fn predicate_subject_at_null(expr: &Expr, expected: bool) -> Option<Expr> {
-    let (call, expected) = match expr.as_unary_op() {
-        Some((UnaryOpKind::Not, operand)) => (operand, !expected),
-        _ => (expr, expected),
-    };
-    let (key, args) = call.as_call()?;
-    let [subject] = args else {
-        return None;
-    };
-    let behavior = crate::domains::primitive::registry::func_semantics(key).null_behavior?;
-    (behavior.trigger_positions.contains(&0)
-        && matches!(behavior.result, Lit::Bool(value) if value == expected))
-    .then(|| subject.clone())
-}
-
-fn null_comparison_subject(expr: &Expr, expected_op: BinOpKind) -> Option<Expr> {
-    let comparison = expr.as_binop()?;
-    if comparison.0 != expected_op {
-        return None;
-    }
-    super::constraint::comparison_literal_rhs(comparison, |value| value.is_null().then_some(()))
-        .map(|(_, subject, ())| subject.clone())
-}
-
-fn discard_null_guard(terms: &mut Vec<Expr>, op: BinOpKind, subject: &Expr) {
-    terms.retain(|term| {
-        null_comparison_subject(term, op)
-            .as_ref()
-            .is_none_or(|guarded| guarded != subject)
-    });
 }
 
 fn is_demorgan_complement(a: &Expr, b: &Expr) -> bool {

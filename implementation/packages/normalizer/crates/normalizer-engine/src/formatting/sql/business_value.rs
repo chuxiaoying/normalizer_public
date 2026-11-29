@@ -135,13 +135,6 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
                         }
                     }
                 }
-                ("completion.payload", _) => {
-                    if let Some((_, receipt, class)) =
-                        completion::class_observation(&registered, args)
-                    {
-                        available &= proves(&completion::is_throw(receipt.clone(), class));
-                    }
-                }
                 _ => {}
             }
         }
