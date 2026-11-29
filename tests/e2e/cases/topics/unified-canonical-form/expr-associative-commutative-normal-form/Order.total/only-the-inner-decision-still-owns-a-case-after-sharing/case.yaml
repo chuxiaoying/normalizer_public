@@ -1,0 +1,15 @@
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      approved: {position: 1, type: number}
+      fallback: {position: 2, type: number}
+      offset: {position: 3, type: number}
+      factor: {position: 4, type: number}
+      charge: {position: 5, type: number}
+  R: |-
+    LET $l_0 = CASE WHEN enabled THEN approved ELSE fallback END
+    IN (approved + (factor * (offset + $l_0) - charge)) * (fallback - (factor * (offset + $l_0) - charge)) - $l_0
