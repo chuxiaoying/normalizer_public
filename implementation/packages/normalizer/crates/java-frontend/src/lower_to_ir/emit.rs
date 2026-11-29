@@ -193,6 +193,21 @@ pub(super) struct Evidence<'a> {
     pub(super) exception_parents: &'a BTreeMap<String, String>,
 }
 
+fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<Node> {
+    Some(match op {
+        B::Add => Node::Add { left, right },
+        B::Sub => Node::Sub { left, right },
+        B::Mul => Node::Mul { left, right },
+        B::Div | B::Mod => Node::IntegerQuotient {
+            left,
+            right,
+            remainder: op == B::Mod,
+            zero_exception: "java.lang.ArithmeticException".into(),
+        },
+        _ => return None,
+    })
+}
+
 struct Rejection {
     code: &'static str,
     detail: String,

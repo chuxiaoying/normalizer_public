@@ -1,0 +1,12 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.digits, returns: number}
+  P:
+    parameters:
+      index: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN index == 0 THEN 5
+      ELSE 2
+    END
