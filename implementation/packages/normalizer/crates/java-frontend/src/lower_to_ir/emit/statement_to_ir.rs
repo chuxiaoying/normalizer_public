@@ -765,9 +765,7 @@ impl Lowering<'_> {
                         })
                         .collect::<Option<Vec<_>>>()?;
                     let function = self.ir_function_key(&target);
-                    if self.function(constructor, &target)? != Domain::Unit {
-                        return None;
-                    }
+                    self.function(constructor, &target)?;
                     let args = std::iter::once(Node::Var {
                         name: "this".into(),
                     })
@@ -1185,10 +1183,7 @@ impl Lowering<'_> {
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {
                             return None;
                         };
-                        let (function, returned) = self.lower_receiver_callable(layout, &close)?;
-                        if returned != Domain::Unit {
-                            return None;
-                        }
+                        let (function, _) = self.lower_receiver_callable(layout, &close)?;
                         let release = Node::InvokeObject {
                             function,
                             args: vec![Node::Var {

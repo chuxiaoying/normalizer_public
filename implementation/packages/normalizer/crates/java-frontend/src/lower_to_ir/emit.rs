@@ -43,25 +43,23 @@ enum PrimitiveArrayComponent {
 
 impl Domain {
     fn declared(ty: &JavaType, program: &JavaProgram) -> Option<Self> {
+        if let JavaType::Array(item) = ty {
+            use crate::admission::IntegralSource as I;
+            use PrimitiveArrayComponent as C;
+            if let Some(component) = crate::admission::integral_source(item) {
+                return Some(match component {
+                    I::Int => Self::Array,
+                    I::Byte => Self::NonIntArray(C::Byte),
+                    I::Short => Self::NonIntArray(C::Short),
+                    I::Char => Self::NonIntArray(C::Char),
+                    I::Long => Self::NonIntArray(C::Long),
+                });
+            }
+        }
         match ty {
             JavaType::Void => Some(Self::Unit),
             t if crate::admission::integral(t) => Some(Self::Integer),
             JavaType::Primitive(name) if name == "boolean" => Some(Self::Bool),
-            JavaType::Array(item) if crate::admission::integral(item) => {
-                use PrimitiveArrayComponent as C;
-                let JavaType::Primitive(name) = item.as_ref() else {
-                    return None;
-                };
-                Some(match name.as_str() {
-                    "int" => Self::Array,
-                    "byte" => Self::NonIntArray(C::Byte),
-                    "short" => Self::NonIntArray(C::Short),
-                    "char" => Self::NonIntArray(C::Char),
-                    "long" => Self::NonIntArray(C::Long),
-                    _ => return None,
-                })
-            }
-
             JavaType::Array(row)
                 if matches!(row.as_ref(),JavaType::Array(element) if
                 matches!(element.as_ref(),JavaType::Primitive(name) if name=="int")) =>

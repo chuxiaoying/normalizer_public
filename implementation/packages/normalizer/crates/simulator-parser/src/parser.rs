@@ -408,7 +408,7 @@ impl<'a> Parser<'a> {
             loop {
                 let (name, arguments) = match parse_type(self) {
                     Some(JavaType::Class(name)) => (name, Vec::new()),
-                    Some(JavaType::Generic(name, args)) if !args.is_empty() => (name, args),
+                    Some(JavaType::Generic(name, args)) => (name, args),
                     _ => return Err(self.err("expected declared interface type")),
                 };
                 if interface_arguments

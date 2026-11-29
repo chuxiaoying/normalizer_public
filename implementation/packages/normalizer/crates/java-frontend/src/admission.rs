@@ -75,7 +75,7 @@ pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
 }
 
 // Keep the admitted integer set and its field check on one discriminator.
-enum IntegralSource {
+pub(crate) enum IntegralSource {
     Byte,
     Short,
     Char,
@@ -83,7 +83,7 @@ enum IntegralSource {
     Long,
 }
 
-fn integral_source(t: &JavaType) -> Option<IntegralSource> {
+pub(crate) fn integral_source(t: &JavaType) -> Option<IntegralSource> {
     let JavaType::Primitive(name) = t else {
         return None;
     };

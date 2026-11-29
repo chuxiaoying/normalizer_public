@@ -261,7 +261,7 @@ impl SourceReceiver {
         if root.static_initializers().is_empty() {
             return Ok(());
         }
-        if root.is_interface() || root.supertype().is_some() {
+        if root.supertype().is_some() {
             return Err("unsupported assembly host".into());
         }
         let mut initialized = std::collections::BTreeMap::new();
