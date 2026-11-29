@@ -31,10 +31,7 @@ pub(crate) fn declares_bodyless_member(class: &JavaClass, member: &str, arity: u
 }
 
 fn external_member(class: &JavaClass, method: &simulator_parser::JavaMethod) -> bool {
-    method.body().is_none()
-        && !method.is_static()
-        && !method.is_constructor()
-        && (class.is_interface() || method.is_native())
+    method.body().is_none() && !method.is_static() && (class.is_interface() || method.is_native())
 }
 
 #[derive(Clone)]
