@@ -1,0 +1,7 @@
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY-ASSEMBLY]"
+    - "a live receiver write requires a state contract, not its startup binding"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"
