@@ -116,3 +116,16 @@ R: |-
 **只改一个整数的对照。** 两个条件都能单独成立。把第二个条件代回第一个，[和为 1](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-indivisible)要求 `2*x == -1`，整个判断化为 false。[和为 2](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/coupled-divisible)时 `x = -1, y = 2, z = 0` 就能成立，`y`、`z` 仍可取其他满足该和的值。
 
 [自由变量的奇偶冲突](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/conflicting-free-parity)更进一步。第一行要求 `y + z` 为偶数，第二行要求同一个和为奇数。每一行都存在整数解，两行却没有共同整数解。
+
+### 一个边界如何改变答案
+
+| 原生 Java 的判断 | 归一化后还剩什么 |
+| --- | --- |
+| 已知 `paid >= due`、`fee >= 0`，再要求 `paid + fee < due` | 不可能成立。[严格边界](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-strict) |
+| 把同一个 `<` 改成 `<=` | 恰好剩下 `paid == due` 和 `fee == 0`。[等号边界](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-fee-closed) |
+| 在 `x <= y && y <= z` 后加上 `x <= z` 或 `x < z` | 前者由已有两项推出，后者排除了三者相等，必须保留。[可以删除](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-transitive-bound) · [必须保留](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-nonredundant-bound) |
+| `x*x + y*y >= 2*x*y` 与 `x*x + y*y > 2*x*y` | 两侧相减得到 `(x-y)²`。前者恒真，后者恰好是 `x != y`。把交叉项系数改为 3 后，取 `(1,1)` 和 `(1,0)` 会得到不同的大小关系。[严格比较](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-square-strict) · [变号对照](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-indefinite-neighbor) |
+
+二次式变体以 `a*x*x + b*x*y + c*y*y` 为输入。独立推导时，若 `a > 0` 且 `4ac-b² > 0`，它只在原点取零；同时反转三个系数会反转符号，零点不动。当判别式恰在边界时，要保留整条可能取零的直线。[两变量同时为零](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/quadratic-sign-m1-m1-m1-eq) · [差的平方](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-square-weak) · [三元平方和](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-three-mixed-squares)
+
+布尔守卫也可以直接用赋值检验。只要 `(p AND r) OR (q AND g)` 为真，`p OR q` 就已经成立。只有在值已经取得时才能删除冗余判断；若源程序先做了可能除零的运算，即使正常返回值恒假，异常仍需保留。[布尔守卫](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-positive-boolean-absorption) · [除零路径](../../../e2e/cases/topics/expression-simplification/java-expression-simplification/Algebra.holds/laws-read-before-false)

@@ -46,24 +46,20 @@ pub(super) fn is_closed_boolean(expr: &Expr) -> bool {
 /// term implied by its siblings can disappear without assuming independent
 /// observations are the same input.
 pub(super) fn remove_redundant_operand(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
-    let (Op::Or | Op::And, left, right) = expr.as_binop()? else {
+    let (Op::Or | Op::And, _, _) = expr.as_binop()? else {
         return None;
     };
-    if expr.size() < 9 || left.vars().is_disjoint(right.vars()) || !is_closed_boolean(expr) {
+    if !is_closed_boolean(expr) {
         return None;
     }
     let names = expr.vars();
-    // Overlapping operands and a negation are prerequisites for this search.
-    let mut negated = false;
-    expr.walk_pruned(&mut |n| {
-        negated |= n.as_not().is_some();
-        !negated
-    });
-    if !negated {
-        return None;
-    }
     let rows = 1usize.checked_shl(names.len().try_into().ok()?)?;
-    let work = rows.saturating_mul(expr.size());
+    // Build a mask per variable and compare at most two subtrees per
+    // connective, each against the truth table of the complete predicate.
+    let nodes = expr.size();
+    let work = rows
+        .saturating_mul(names.len())
+        .saturating_add(nodes.saturating_pow(2).saturating_mul(rows.div_ceil(64)));
     if !super::consume_proof_budget(work, expr.size()) {
         return None;
     }
