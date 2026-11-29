@@ -1,0 +1,11 @@
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: "number[]"}
+  R: "1"
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: '0 == LENGTH(values)'
