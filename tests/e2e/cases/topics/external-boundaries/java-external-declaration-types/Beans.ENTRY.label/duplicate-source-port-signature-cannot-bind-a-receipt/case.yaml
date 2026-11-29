@@ -1,0 +1,6 @@
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  fragments:
+    - "[NORM-OVERLOAD]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "location=ExternalTypeDemo.port.lookup"
