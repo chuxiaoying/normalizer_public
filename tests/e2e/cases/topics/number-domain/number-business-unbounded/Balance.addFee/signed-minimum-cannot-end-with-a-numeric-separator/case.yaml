@@ -1,0 +1,6 @@
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Balance.java:3:"
+    - "invalid numeric literal suffix"
