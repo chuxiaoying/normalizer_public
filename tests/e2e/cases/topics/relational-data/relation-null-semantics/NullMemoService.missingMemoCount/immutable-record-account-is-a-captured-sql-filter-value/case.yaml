@@ -1,0 +1,22 @@
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  types:
+    MemoRequest:
+      fields: {accountId: number}
+  P:
+    parameters:
+      request: {position: 0, type: MemoRequest}
+  E:
+    bill: {kind: table, source: bill, columns: {account_id: number, memo: 'text?'}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.memo IS NULL
+          AND bill.account_id == request.accountId
+      ),
+      0
+    )
