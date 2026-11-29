@@ -1,0 +1,21 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {sent: bool}
+  S:
+    - call:
+        external: src/Amounts.ts#reader.request
+        args: []
+        returns: void
+        result: $e_0
+    - write:
+        target: state.sent
+        value: true
+  R: void
