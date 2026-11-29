@@ -1,0 +1,14 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+      configured: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN priority THEN 14
+      WHEN configured THEN 7
+      ELSE 4
+    END
