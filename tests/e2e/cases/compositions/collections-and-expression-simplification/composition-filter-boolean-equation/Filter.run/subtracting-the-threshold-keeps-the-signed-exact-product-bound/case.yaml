@@ -1,0 +1,11 @@
+entry: src/Filter.java#Filter.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Filter.java#Filter.run, returns: number}
+  P:
+    parameters:
+      orders: {position: 0, type: 'number[]'}
+      quantity: {position: 1, type: number}
+      factor: {position: 2, type: number}
+      minimum: {position: 3, type: number}
+  R: COUNT(value FROM orders WHERE minimum > factor * quantity)
