@@ -1109,7 +1109,12 @@ impl Lowering<'_> {
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
                     return None;
                 };
-                return self.local_call(layout, receiver, method, args, scope);
+                let selected = self
+                    .evidence
+                    .fresh_call_bindings
+                    .selected(expression)
+                    .map(str::to_owned);
+                return self.local_call_bound(layout, receiver, method, args, scope, selected);
             }
             J::MethodCall {
                 target,
