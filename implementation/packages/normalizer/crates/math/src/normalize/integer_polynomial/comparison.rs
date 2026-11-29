@@ -6,8 +6,10 @@ use crate::{builder as b, canonical_order_compare, BinOpKind as B, Expr, SortCon
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
 
-fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr> {
-    let mut offset = terms.get(&vec![]).cloned().unwrap_or_default();
+use super::quadratic::SignedSquares;
+
+fn monomial_squares(terms: &Terms) -> Option<SignedSquares> {
+    let offset = terms.get(&vec![]).cloned().unwrap_or_default();
     let mut sign = None;
     let mut zeros = Vec::new();
     for (factors, weight) in terms {
@@ -34,7 +36,20 @@ fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr>
                 .reduce(b::or)?,
         );
     }
-    if sign == Some(false) {
+    Some(SignedSquares {
+        negative: sign == Some(false),
+        offset,
+        zeros,
+    })
+}
+
+fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr> {
+    let SignedSquares {
+        negative,
+        mut offset,
+        mut zeros,
+    } = monomial_squares(terms).or_else(|| super::quadratic::decompose(terms, ctx))?;
+    if negative {
         offset = -offset;
         op = op.swapped_comparison()?;
     }
@@ -62,7 +77,12 @@ fn square_guard(terms: &Terms, mut op: B, ctx: &dyn SortContext) -> Option<Expr>
     zeros.sort_by(|a, b| canonical_order_compare(a, b, ctx));
     zeros.dedup();
     let zero = zeros.into_iter().reduce(b::and)?;
-    Some(if at_zero { zero } else { b::not(zero) })
+    // Price the proven zero locus after simplifying its linear equations
+    // and Boolean complement. An unreduced proof can cost more than its answer.
+    Some(crate::normalize_with(
+        if at_zero { zero } else { b::not(zero) },
+        ctx,
+    ))
 }
 
 pub(in super::super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
