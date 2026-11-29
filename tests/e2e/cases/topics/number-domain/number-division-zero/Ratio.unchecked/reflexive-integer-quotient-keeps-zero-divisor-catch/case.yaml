@@ -1,0 +1,13 @@
+entry: src/Ratio.java#Ratio.unchecked
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Ratio.java#Ratio.unchecked, returns: number}
+  P:
+    parameters:
+      amount: {position: 0, type: number}
+      divisor: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN divisor == 0 THEN -1
+      ELSE 7
+    END
