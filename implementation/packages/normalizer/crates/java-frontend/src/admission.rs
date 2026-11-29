@@ -1093,8 +1093,24 @@ fn validate_protected_try(
     Err(error("NORM-CATCH-BODY", id))
 }
 
+/// A call-site proof stays inside the one parsed program. The transient
+/// reference key is never serialized or used to order declaration identities.
+#[derive(Default)]
+pub(crate) struct FreshCallBindings(BTreeMap<usize, String>);
+
+impl FreshCallBindings {
+    fn site(expression: &E) -> usize {
+        std::ptr::from_ref(expression) as usize
+    }
+
+    pub(crate) fn selected(&self, expression: &E) -> Option<&str> {
+        self.0.get(&Self::site(expression)).map(String::as_str)
+    }
+}
+
 pub(crate) struct SourceEvidence {
     pub(crate) layouts: BTreeMap<String, BTreeMap<String, String>>,
+    pub(crate) fresh_call_bindings: FreshCallBindings,
     pub(crate) exception_parents: BTreeMap<String, String>,
     pub(crate) exception_bindings: ExceptionBindings,
     pub(crate) ports: BTreeMap<String, source_ports::SourcePort>,
@@ -1399,6 +1415,7 @@ pub(crate) fn validate_with_receiver(
     }
     let mut graph = BTreeMap::new();
     let mut exception_bindings = ExceptionBindings::new();
+    let mut fresh_call_bindings = FreshCallBindings::default();
     for (id, &(owner, m)) in &methods {
         let mut calls = Vec::new();
         let Some(body) = m.body() else {
@@ -1415,7 +1432,7 @@ pub(crate) fn validate_with_receiver(
         statements(body, id, &mut calls, &mut catches)?;
         let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
         let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
-        static_types::validate(
+        let method_call_bindings = static_types::validate(
             program,
             owner,
             m,
@@ -1425,6 +1442,7 @@ pub(crate) fn validate_with_receiver(
             closed_receiver,
             receiver,
         )?;
+        fresh_call_bindings.0.extend(method_call_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
             let (target_owner, target_member) = match call {
@@ -1436,7 +1454,23 @@ pub(crate) fn validate_with_receiver(
                 SourceCall::FreshReceiver {
                     owner: name,
                     member,
+                    site,
                 } => {
+                    if let Some(key) = fresh_call_bindings.0.get(&site) {
+                        let method = program
+                            .find_class(&name)
+                            .and_then(|owner| method_for_key(owner, key))
+                            .ok_or_else(|| {
+                                error(
+                                    "NORM-UNBOUND-CALL",
+                                    &format!("{id} -> {name}.{member}/{arity}"),
+                                )
+                            })?;
+                        if method.body().is_some() {
+                            targets.push(key.clone());
+                        }
+                        continue;
+                    }
                     if program.find_class(&name).is_some_and(|class| {
                         class.is_record()
                             && !class
@@ -1665,6 +1699,7 @@ pub(crate) fn validate_with_receiver(
     }
     Ok(SourceEvidence {
         layouts,
+        fresh_call_bindings,
         exception_parents: exceptions,
         exception_bindings,
         ports,
@@ -1681,6 +1716,7 @@ enum SourceCall {
     FreshReceiver {
         owner: String,
         member: String,
+        site: usize,
     },
     InterfaceSuper {
         qualifier: String,
@@ -2270,6 +2306,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                         SourceCall::FreshReceiver {
                             owner: owner.clone(),
                             member: method.clone(),
+                            site: FreshCallBindings::site(e),
                         }
                     }
                     E::FieldAccess { target, field } => {

@@ -186,6 +186,7 @@ fn primitive_array_component(ty: &JavaType) -> Option<&str> {
 }
 
 pub(super) struct Evidence<'a> {
+    pub(super) fresh_call_bindings: crate::admission::FreshCallBindings,
     pub(super) ports: BTreeMap<String, crate::admission::source_ports::SourcePort>,
     pub(super) exception_bindings: crate::admission::ExceptionBindings,
     pub(super) nullable_parameters: BTreeSet<String>,
@@ -834,8 +835,28 @@ impl<'a> Lowering<'a> {
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
+        self.local_call_bound(layout, receiver, method, args, scope, None)
+    }
+
+    fn local_call_bound(
+        &mut self,
+        layout: usize,
+        receiver: Node,
+        name: &str,
+        args: &[J],
+        scope: &Scope,
+        selected: Option<String>,
+    ) -> Option<(Domain, Node)> {
         let owner = self.program.classes().get(layout)?;
-        let (key, method) = crate::admission::named_method_for_arity(owner, method, args.len())?;
+        let (key, method) = if let Some(key) = selected {
+            let method = crate::admission::method_for_key(owner, &key)?;
+            if method.name() != name || method.arity() != args.len() {
+                return None;
+            }
+            (key, method)
+        } else {
+            crate::admission::named_method_for_arity(owner, name, args.len())?
+        };
         if method.is_static() || method.is_constructor() {
             return None;
         }

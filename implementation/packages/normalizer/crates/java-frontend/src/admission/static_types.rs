@@ -173,6 +173,7 @@ struct Admission<'a> {
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
+    fresh_calls: std::cell::RefCell<super::FreshCallBindings>,
 }
 
 impl Admission<'_> {
@@ -330,6 +331,60 @@ impl Admission<'_> {
         super::named_method_for_arity(owner, method, arity).map(|(_, member)| member)
     }
 
+    /// For a newly constructed receiver, an exact primitive signature
+    /// outranks competing widening/boxing. Without a unique exact match,
+    /// do not invent a ranking for the ambiguous source shape.
+    fn exact_fresh_method(
+        &self,
+        target: Option<&E>,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Option<(String, &JavaMethod)> {
+        let E::New {
+            java_type: JavaType::Class(owner),
+            ..
+        } = target?
+        else {
+            return None;
+        };
+        let class = self.program.find_class(owner)?;
+        let candidates = class.methods().iter().enumerate().filter(|(_, method)| {
+            !method.is_constructor() && method.name() == name && method.arity() == args.len()
+        });
+        if candidates.clone().nth(1).is_none() {
+            return None;
+        }
+        let actual = args
+            .iter()
+            .map(|expr| {
+                let ty = match expr {
+                    E::Lit(JavaLit::Bool(_)) => JavaType::Primitive("boolean".into()),
+                    E::Lit(JavaLit::Int(_)) => JavaType::Primitive("int".into()),
+                    E::Lit(JavaLit::Long(_)) => JavaType::Primitive("long".into()),
+                    E::Lit(JavaLit::Char(_)) => JavaType::Primitive("char".into()),
+                    _ => self.declared_type(expr, scope)?,
+                };
+                matches!(ty, JavaType::Primitive(_)).then_some(ty)
+            })
+            .collect::<Option<Vec<_>>>()?;
+        let mut identical = candidates.filter(|(_, method)| {
+            !method.is_static()
+                && method.type_parameters().is_empty()
+                && super::instance_member_visible(self.class, class, method)
+                && method
+                    .params()
+                    .iter()
+                    .zip(&actual)
+                    .all(|((formal, _), actual)| formal == actual)
+        });
+        let (index, method) = identical.next()?;
+        identical
+            .next()
+            .is_none()
+            .then(|| (super::method_key(class, index, method), method))
+    }
+
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         match expr {
             E::Ident(name) if name == "this" && !self.method.is_static() => {
@@ -396,7 +451,9 @@ impl Admission<'_> {
                         }
                     }
                 }
-                self.method(target.as_deref(), method, args.len(), scope)
+                self.exact_fresh_method(target.as_deref(), method, args, scope)
+                    .map(|(_, member)| member)
+                    .or_else(|| self.method(target.as_deref(), method, args.len(), scope))
                     .map(|m| m.return_type().clone())
             }
             _ => None,
@@ -736,7 +793,17 @@ impl Admission<'_> {
                         }
                     }
                 }
-                let callee = self.method(target.as_deref(), method, args.len(), scope);
+                let callee = if let Some((key, member)) =
+                    self.exact_fresh_method(target.as_deref(), method, args, scope)
+                {
+                    self.fresh_calls
+                        .borrow_mut()
+                        .0
+                        .insert(super::FreshCallBindings::site(expr), key);
+                    Some(member)
+                } else {
+                    self.method(target.as_deref(), method, args.len(), scope)
+                };
                 for (i, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
                     if let Some(callee) = callee {
@@ -1789,7 +1856,7 @@ pub(super) fn validate(
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
-) -> Result<(), String> {
+) -> Result<super::FreshCallBindings, String> {
     if class.is_record()
         && method.is_constructor()
         && !proved_canonical_record_body(class, method, body)
@@ -1810,7 +1877,7 @@ pub(super) fn validate(
             (name.clone(), binding)
         })
         .collect();
-    Admission {
+    let check = Admission {
         program,
         class,
         method,
@@ -1818,6 +1885,8 @@ pub(super) fn validate(
         layouts,
         closed_receiver,
         assembly,
-    }
-    .block(body, &mut scope)
+        fresh_calls: Default::default(),
+    };
+    check.block(body, &mut scope)?;
+    Ok(check.fresh_calls.into_inner())
 }
