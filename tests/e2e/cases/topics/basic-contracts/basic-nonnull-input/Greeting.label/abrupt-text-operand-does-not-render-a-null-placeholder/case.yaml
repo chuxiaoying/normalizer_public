@@ -1,0 +1,12 @@
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      prefix: {position: 1, type: text?}
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
