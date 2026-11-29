@@ -436,10 +436,10 @@ pub enum JavaStatement {
     /// A break lexically bound to the nearest switch, never an exit from
     /// an enclosing method or a loop.
     SwitchBreak,
-    /// Transfer out of a proved single-pass post-test loop body. Its pure
-    /// false condition makes local break and continue equally terminal.
-    DoBreak,
-    DoContinue,
+    /// Transfer bound to the nearest native pre-test or post-test loop.
+    /// A break exits its region; a continue still reaches the loop test.
+    ScopedLoopBreak,
+    ScopedLoopContinue,
 
     /// 代码块
     Block(Vec<JavaStatement>),

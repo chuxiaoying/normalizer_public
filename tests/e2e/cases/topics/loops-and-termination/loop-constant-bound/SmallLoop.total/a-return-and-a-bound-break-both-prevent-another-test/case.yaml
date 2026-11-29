@@ -1,0 +1,13 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      entered: {position: 0, type: bool}
+      leave: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN entered AND leave THEN 7
+      ELSE 2
+    END

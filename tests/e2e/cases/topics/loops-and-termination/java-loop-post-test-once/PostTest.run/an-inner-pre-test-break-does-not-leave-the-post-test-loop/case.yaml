@@ -1,0 +1,8 @@
+entry: src/PostTest.java#PostTest.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PostTest.java#PostTest.run, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: "CASE WHEN enabled THEN 3 ELSE 1 END"

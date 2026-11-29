@@ -783,8 +783,8 @@ impl Names<'_> {
                 | LoopBreak
                 | LoopContinue
                 | SwitchBreak
-                | DoBreak
-                | DoContinue
+                | ScopedLoopBreak
+                | ScopedLoopContinue
                 | ObjectSuperConstructor => {}
             }
         }

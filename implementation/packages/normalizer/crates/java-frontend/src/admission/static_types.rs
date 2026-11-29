@@ -1616,7 +1616,7 @@ impl Admission<'_> {
                     self.condition(self.expression(cond, scope)?, "loop condition")?;
                     self.block(body, &mut scope.clone())?;
                 }
-                S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::DoBreak | S::DoContinue => {}
+                S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
                 S::For { .. } | S::LocalIr(_) => {}
             }
         }
