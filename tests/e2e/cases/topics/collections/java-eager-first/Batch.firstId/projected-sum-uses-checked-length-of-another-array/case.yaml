@@ -1,0 +1,16 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      cap: {position: 1, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN LENGTH(cap) > LENGTH(rows) THEN -1
+      ELSE COALESCE(SUM(SELECT (SELECT r.ticket.id FROM rows AS r)[i] FROM indices(LENGTH(cap)) AS i), 0)
+    END
