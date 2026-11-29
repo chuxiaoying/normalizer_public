@@ -1,0 +1,25 @@
+entry: src/Snapshot.java#Snapshot.INSTANCE.delta
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Snapshot.java#Snapshot.INSTANCE.delta
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {id: number}}
+  S:
+    - call:
+        external: src/Snapshot.java#Snapshot.INSTANCE.quota.readQuota
+        args: [accountId]
+        returns: number
+        result: $e_0
+  R: |-
+    $e_0 - COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+      ),
+      0
+    )
