@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "external receiver field must have a proven binding"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"
