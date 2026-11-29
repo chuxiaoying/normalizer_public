@@ -1,0 +1,8 @@
+entry: src/NestedLoop.java#NestedLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
+  P:
+    parameters:
+      extended: {position: 0, type: bool}
+  R: CASE WHEN extended THEN 18 ELSE 6 END
