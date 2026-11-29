@@ -1,0 +1,6 @@
+entry: src/Inventory.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "join requires two typed table bindings"
