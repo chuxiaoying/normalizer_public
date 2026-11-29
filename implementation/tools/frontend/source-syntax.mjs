@@ -91,7 +91,7 @@ export function exactIntegerLiteral(node, sf) {
 
 // Preserve fractional source spelling as exact decimal digits and a power
 // of ten. No machine-number rounding or application arithmetic happens here.
-function exactDecimalToken(node, sf) {
+export function exactDecimalToken(node, sf) {
   node = unwrapParens(node);
   let negative = false;
   if (ts.isPrefixUnaryExpression(node)

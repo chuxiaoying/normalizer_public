@@ -1,0 +1,18 @@
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Click.ts#onClick, returns: void}
+  P:
+    parameters:
+      event: {position: 0, type: ClickEvent}
+  types:
+    ClickEvent:
+      fields: {amount: number}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields: {count: number}
+  S:
+    - write: {target: counter.count, value: '0.5 + event.amount'}
+  R: void

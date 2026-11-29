@@ -3,7 +3,7 @@
 use crate::domains::decimal::{self, Operator, View, VALUE_TAG};
 use crate::{builder as b, BinOpKind as B, Expr, Lit, SortContext, SymVarOrigin};
 
-fn shape(value: &Expr) -> Option<bool> {
+fn shape(value: &Expr, ctx: &dyn SortContext) -> Option<bool> {
     if matches!(decimal::view(value), Some(View::Literal(..))) {
         return Some(true);
     }
@@ -17,11 +17,31 @@ fn shape(value: &Expr) -> Option<bool> {
             _ => None,
         };
     }
+    if let Some(SymVarOrigin::External {
+        binding_id,
+        primitive_type,
+        ..
+    }) = value.as_sym_var()
+    {
+        if ctx
+            .observation_identities()
+            .and_then(|identities| identities.get(binding_id))
+            .is_some_and(|identity| {
+                matches!(identity, crate::ObservationIdentity::EntrySnapshot(_))
+            })
+        {
+            return match primitive_type.as_str() {
+                "integer" => Some(false),
+                VALUE_TAG => Some(true),
+                _ => None,
+            };
+        }
+    }
     if let Some((B::Add | B::Sub | B::Mul, left, right)) = value.as_binop() {
-        return Some(shape(left)? | shape(right)?);
+        return Some(shape(left, ctx)? | shape(right, ctx)?);
     }
     if let Some((crate::UnaryOpKind::Neg, operand)) = value.as_unary_op() {
-        return shape(operand);
+        return shape(operand, ctx);
     }
     None
 }
@@ -79,7 +99,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     };
     // Only the dense, total fragment belongs here. Integer-specific laws
     // and partial acquisition domains are deliberately kept separate.
-    if shape(expr) != Some(true) {
+    if shape(expr, ctx) != Some(true) {
         return expr.clone();
     }
     fn collect<'a>(value: &'a Expr, op: B, out: &mut Vec<&'a Expr>) {

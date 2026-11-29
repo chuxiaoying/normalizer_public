@@ -2,7 +2,7 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -183,12 +183,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     if (synchronous && ts.isCallExpression(n)) {
       const official = lowerOfficial(n, arg => lowerValue(arg, scope));
-      if (official?.name === 'currentTimeMillis' && !official.args.length) return {op: 'source.clock'};
+      if (official?.name === 'currentTimeMillis' && !official.args.length)
+        return {op: 'widen_integer', value: {op: 'source.clock'}};
       const resolved = localHelperCall(n, scope, false);
       if (resolved) return resolved;
     }
     const number = exactIntegerLiteral(n, sf);
-    if (number !== undefined) return { op: 'const', type: 'number', value: number };
+    if (number !== undefined) {
+      const value = {op: 'const', type: 'number', value: number};
+      return synchronous ? {op: 'widen_integer', value} : value;
+    }
+    const decimal = synchronous && exactDecimalToken(n, sf);
+    if (decimal) return {op: 'const', type: 'decimal', value: decimal};
     if (n.kind === ts.SyntaxKind.FalseKeyword || n.kind === ts.SyntaxKind.TrueKeyword)
       return { op: 'const', type: 'bool', value: n.kind === ts.SyntaxKind.TrueKeyword };
     if (ts.isStringLiteral(n) || ts.isNoSubstitutionTemplateLiteral(n)) {
@@ -238,15 +244,36 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if ([ts.SyntaxKind.AmpersandAmpersandToken, ts.SyntaxKind.BarBarToken].includes(operator)
           && [n.left, n.right].every(child => checker.getTypeAtLocation(child).flags & ts.TypeFlags.BooleanLike)) {
-        return {op: operator === ts.SyntaxKind.AmpersandAmpersandToken ? 'and' : 'or',
-          left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+        const and = operator === ts.SyntaxKind.AmpersandAmpersandToken;
+        if (!synchronous)
+          return {op: and ? 'and' : 'or', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+        const fallback = {op: 'const', type: 'bool', value: !and};
+        const right = lowerValue(n.right, scope);
+        return {op: 'if', cond: lowerValue(n.left, scope),
+          then: and ? right : fallback, else: and ? fallback : right};
       }
-      const op = new Map([
-        [ts.SyntaxKind.GreaterThanToken, 'gt'],
-        [ts.SyntaxKind.EqualsEqualsEqualsToken, 'eq'],
-        [ts.SyntaxKind.PlusToken, 'add'],
-      ]).get(n.operatorToken.kind);
-      if (op) return { op, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope) };
+      const numeric = new Map([
+        [ts.SyntaxKind.PlusToken, 'Add'], [ts.SyntaxKind.MinusToken, 'Sub'],
+        [ts.SyntaxKind.AsteriskToken, 'Mul'],
+        [ts.SyntaxKind.GreaterThanToken, 'Gt'], [ts.SyntaxKind.GreaterThanEqualsToken, 'Ge'],
+        [ts.SyntaxKind.LessThanToken, 'Lt'], [ts.SyntaxKind.LessThanEqualsToken, 'Le'],
+        [ts.SyntaxKind.EqualsEqualsEqualsToken, 'Eq'], [ts.SyntaxKind.ExclamationEqualsEqualsToken, 'Ne'],
+      ]).get(operator);
+      const checked = (node, flag) => {
+        const type = checker.getTypeAtLocation(node);
+        return (type.isUnion() ? type.types : [type]).every(part => part.flags & flag);
+      };
+      if (synchronous && numeric && [n.left, n.right].every(child => checked(child, ts.TypeFlags.NumberLike)))
+        return {op: 'exact_decimal_binary', operator: numeric, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+      if (synchronous && compare && [n.left, n.right].every(child => checked(child, ts.TypeFlags.BooleanLike))) {
+        const equal = {op: 'eq', left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+        return operator === ts.SyntaxKind.ExclamationEqualsEqualsToken ? {op: 'not', value: equal} : equal;
+      }
+      if (!synchronous) {
+        const op = new Map([[ts.SyntaxKind.GreaterThanToken, 'gt'],
+          [ts.SyntaxKind.EqualsEqualsEqualsToken, 'eq'], [ts.SyntaxKind.PlusToken, 'add']]).get(operator);
+        if (op) return {op, left: lowerValue(n.left, scope), right: lowerValue(n.right, scope)};
+      }
     }
     fail('unlowered event value: ' + ts.SyntaxKind[n.kind]);
   }
@@ -409,7 +436,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
           // The target path has a fixed, checked root. JS reads its old
           // value before the RHS; the one following write publishes the sum.
-          return {op: 'add', left: lowerValue(left, scope), right: lowerValue(right, scope)};
+          const operands = {left: lowerValue(left, scope), right: lowerValue(right, scope)};
+          return synchronous ? {op: 'exact_decimal_binary', operator: 'Add', ...operands} : {op: 'add', ...operands};
         };
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
@@ -533,12 +561,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return steps;
   }
-  // Formals denote the fixed invocation snapshot. Publishing their
-  // internal locals does not perform an environment observation. Local
-  // relation IR can now resolve P by ordinary lexical names, without
-  // rewriting an identically named row alias or field in that language.
-  const formals = [...inputs.keys()].map(input => ({op: 'read_input', name: input, input}));
-  const steps = [...formals, ...sequence(fn.body, undefined)];
+  // The typed entry signature binds each P input once. Local relation
+  // directives can use those lexical names without rebinding the inputs.
+  const prefix = synchronous ? [] : [...inputs.keys()].map(input => ({op: 'read_input', name: input, input}));
+  const steps = [...prefix, ...sequence(fn.body, undefined)];
   directives.requireConsumed();
   // TypeScript does not execute relation comments. Only definite reads of
   // their same bound declaration after a recognized assignment in its
