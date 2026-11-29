@@ -1,0 +1,10 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      available: {position: 0, type: bool}
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: 'NOT (available)', payload: '"missing"'}
+    - {type: java.lang.IllegalArgumentException, when: 'available', payload: '"reserved"'}
