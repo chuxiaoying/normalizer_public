@@ -1,0 +1,19 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
+  P:
+    parameters:
+      byId: {position: 0, type: bool}
+      fallback: {position: 1, type: number}
+  E:
+    review:
+      kind: table
+      source: review
+      columns: {id: number, priority: number, amount: number}
+  R: |-
+    CASE
+      WHEN 0 == COALESCE(SUM(SELECT 1 FROM review), 0) THEN fallback
+      WHEN byId THEN FIRST(review.amount FROM review ORDER BY review.id)
+      ELSE FIRST(review.amount FROM review ORDER BY review.priority, review.id)
+    END
