@@ -1,0 +1,8 @@
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.chargeClosed, returns: number}
+  P:
+    parameters:
+      inStock: {position: 0, type: bool}
+  R: CASE WHEN inStock THEN 8 ELSE 2 END
