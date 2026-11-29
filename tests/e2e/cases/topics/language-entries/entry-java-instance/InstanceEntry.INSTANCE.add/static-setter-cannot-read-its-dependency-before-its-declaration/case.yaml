@@ -1,0 +1,6 @@
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly setter dependency used before its declaration"
+    - "source locator: src/InstanceEntry.java#InstanceEntry.INSTANCE.add"
