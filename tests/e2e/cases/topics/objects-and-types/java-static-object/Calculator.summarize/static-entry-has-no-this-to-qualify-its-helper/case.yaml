@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Calculator.java:3:"
+    - "[JAVA-STATIC-THIS] this is not available in a static context"
