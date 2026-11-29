@@ -11,6 +11,15 @@ pub struct RowLayout {
     pub nullable_text: BTreeSet<String>,
 }
 
+/// Declared destination of an ordered scalar selection. The kernel checks
+/// the actual projection and the empty-row fallback against this type.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScalarFirstDestination {
+    Integer,
+    Bool,
+    Text { nullable: bool },
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum Scalar {
     Path(Vec<String>),

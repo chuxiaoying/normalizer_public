@@ -689,6 +689,7 @@ pub enum Action {
         query: Box<crate::local::relation::Query>,
         layout: Option<Box<crate::local::relation::RowLayout>>,
         source_layout: Option<Box<crate::local::relation::RowLayout>>,
+        first_destination: Option<crate::local::relation::ScalarFirstDestination>,
     },
     #[serde(skip_deserializing)]
     ProjectEagerIntegerField {

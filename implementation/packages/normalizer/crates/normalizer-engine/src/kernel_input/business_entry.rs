@@ -843,7 +843,6 @@ impl EntryContext {
             ctx.set_relation_slots(publication.slots.clone());
             ctx.set_total_temporals(publication.total.clone());
             ctx.set_scalar_arrays(arrays.clone());
-            ctx.declare_nullable_columns(&result.source_tables);
             ctx.set_nested_arrays(nested_arrays.clone());
             ctx.set_record_arrays(record_inputs.keys().cloned().collect());
             ctx.set_business_identities(identities.clone(), heap_keys.clone());
