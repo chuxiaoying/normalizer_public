@@ -1677,10 +1677,8 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn read_literal_unit(&mut self) -> Result<char, ParseError> {
-        if self.surrogates.at(self.pos).is_some() {
-            return Err(self.err("[JAVA-UNICODE-REPRESENTATION] isolated UTF-16 code unit has no current scalar text representation"));
-        }
+    /// Read one scalar or escape. Literal callers consume mapped surrogate units separately.
+    fn read_literal_scalar(&mut self) -> Result<char, ParseError> {
         let value = self
             .source
             .get(self.pos..)
@@ -1711,7 +1709,7 @@ impl<'a> Parser<'a> {
                 self.pos += char::REPLACEMENT_CHARACTER.len_utf8();
                 units.push(unit);
             } else {
-                units.extend_from_slice(self.read_literal_unit()?.encode_utf16(&mut [0; 2]));
+                units.extend_from_slice(self.read_literal_scalar()?.encode_utf16(&mut [0; 2]));
             }
         }
     }
@@ -1725,7 +1723,7 @@ impl<'a> Parser<'a> {
             self.pos += char::REPLACEMENT_CHARACTER.len_utf8();
             unit
         } else {
-            let c = self.read_literal_unit()?;
+            let c = self.read_literal_scalar()?;
             u16::try_from(u32::from(c))
                 .map_err(|_| self.err("Java character literal must contain one UTF-16 code unit"))?
         };
