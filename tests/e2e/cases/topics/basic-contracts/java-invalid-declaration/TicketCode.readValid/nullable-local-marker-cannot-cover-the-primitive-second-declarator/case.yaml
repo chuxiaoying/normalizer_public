@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:4:"
+    - "[JAVA-LOCAL-ANNOTATION] nullable local requires a reference type"
