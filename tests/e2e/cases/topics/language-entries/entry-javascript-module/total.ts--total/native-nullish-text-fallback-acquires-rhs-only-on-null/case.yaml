@@ -1,0 +1,18 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      memo: {position: 0, type: 'text?'}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: 'memo == null'
+  R: |-
+    CASE
+      WHEN memo == null THEN "fallback"
+      ELSE memo
+    END

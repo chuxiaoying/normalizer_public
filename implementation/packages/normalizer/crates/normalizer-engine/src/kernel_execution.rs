@@ -293,6 +293,45 @@ impl<'a> Engine<'a> {
         Ok((path.as_bool() != Some(false)).then_some((value, path)))
     }
 
+    fn conditional_value(
+        &mut self,
+        condition: Expr,
+        env: &mut Env,
+        path: Expr,
+        when_true: impl FnOnce(&mut Self, &mut Env, Expr) -> Result<Value>,
+        when_false: impl FnOnce(&mut Self, &mut Env, Expr) -> Result<Value>,
+    ) -> Result<Value> {
+        let condition = self.condition_under_path(condition, &path);
+        if let Some(taken) = condition.as_bool() {
+            self.branch_collapses += 1;
+            return if taken {
+                when_true(self, env, path)
+            } else {
+                when_false(self, env, path)
+            };
+        }
+        self.branch_splits += 1;
+        let mut yes_frame = env.clone();
+        let mut no_frame = env.clone();
+        let yes = when_true(
+            self,
+            &mut yes_frame,
+            b::and(path.clone(), condition.clone()),
+        )?;
+        let no = when_false(self, &mut no_frame, b::and(path, b::not(condition.clone())))?;
+        // Rejoin updates of caller slots, but not an arm's local slots.
+        for (name, slot) in &mut *env {
+            let when_true = &yes_frame[name];
+            let when_false = &no_frame[name];
+            if when_true != when_false {
+                *slot = self.choose(condition.clone(), when_true.clone(), when_false.clone())?;
+            } else if slot != when_true {
+                *slot = when_true.clone();
+            }
+        }
+        self.choose(condition, yes, no)
+    }
+
     fn node_pair(
         &mut self,
         left: &Node,
@@ -950,6 +989,30 @@ impl<'a> Engine<'a> {
                     Ty::Text,
                     math::domains::text::trim(text.scalar()?),
                 ))
+            }
+            Node::TextNullFallback { value, fallback } => {
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Text,
+                    "nullish text selection requires a text operand",
+                )?;
+                let condition = b::eq(value.scalar()?, b::lit_null());
+                self.conditional_value(
+                    condition,
+                    env,
+                    path,
+                    |engine, frame, active| {
+                        let value = engine.node(fallback, frame, active)?;
+                        need(
+                            value.ty() == Ty::Text,
+                            "nullish text selection requires a text fallback",
+                        )?;
+                        Ok(value)
+                    },
+                    |_, _, _| Ok(value),
+                )
             }
             Node::DefaultTextIfBlank { value, fallback } => {
                 let Some((text, fallback, _)) = self.node_pair(value, fallback, env, path)? else {
@@ -2142,34 +2205,13 @@ impl<'a> Engine<'a> {
             } => {
                 let c = self.node(cond, env, path.clone())?;
                 need(c.ty() == Ty::Bool, "if requires boolean")?;
-                let c = self.condition_under_path(c.scalar()?, &path);
-                if c.as_bool().is_some() {
-                    self.branch_collapses += 1;
-                    let branch = if c.as_bool() == Some(true) {
-                        then
-                    } else {
-                        otherwise
-                    };
-                    return self.node(branch, env, path);
-                }
-                self.branch_splits += 1;
-                let mut yes_frame = env.clone();
-                let mut no_frame = env.clone();
-                let yes = self.node(then, &mut yes_frame, b::and(path.clone(), c.clone()))?;
-                let no = self.node(otherwise, &mut no_frame, b::and(path, b::not(c.clone())))?;
-                // A value expression does not open a source lexical scope.
-                // Rejoin updates of caller slots under the same guard as
-                // the result; temporary bindings remain inside each arm.
-                for (name, slot) in &mut *env {
-                    let when_true = &yes_frame[name];
-                    let when_false = &no_frame[name];
-                    if when_true != when_false {
-                        *slot = self.choose(c.clone(), when_true.clone(), when_false.clone())?;
-                    } else if slot != when_true {
-                        *slot = when_true.clone();
-                    }
-                }
-                self.choose(c, yes, no)
+                self.conditional_value(
+                    c.scalar()?,
+                    env,
+                    path,
+                    |engine, frame, active| engine.node(then, frame, active),
+                    |engine, frame, active| engine.node(otherwise, frame, active),
+                )
             }
             Node::EagerBoolean {
                 operator,
