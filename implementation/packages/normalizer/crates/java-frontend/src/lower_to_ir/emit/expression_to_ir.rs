@@ -872,25 +872,6 @@ impl Lowering<'_> {
                 target: Some(receiver),
                 method,
                 args,
-            } if method == "equals" && args.len() == 1 => {
-                let (Text, left) = self.expression(receiver, scope)? else {
-                    return None;
-                };
-                let (Text, right) = self.expression(&args[0], scope)? else {
-                    return None;
-                };
-                (
-                    Bool,
-                    Node::TextEqual {
-                        left: Box::new(left),
-                        right: Box::new(right),
-                    },
-                )
-            }
-            J::MethodCall {
-                target: Some(receiver),
-                method,
-                args,
             } if self.instance
                 && !matches!(receiver.as_ref(), J::Ident(name) if scope.contains_key(name))
                 && crate::admission::source_ports::receiver(receiver).is_some_and(|field| {

@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - '[NORM-UNBOUND-CALL]'
+    - 'stage=admission'
+    - 'left.equals/1'

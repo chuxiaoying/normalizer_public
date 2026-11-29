@@ -34,10 +34,12 @@ fn has_exact_integer_domain(value: &Expr) -> bool {
 /// CF-07's strict representative for one exact integer bound. Keeping
 /// the acquired value once and changing only the literal cannot move a read.
 pub(super) fn strict_endpoint(expr: &Expr) -> Option<Expr> {
-    let (op, subject, limit) =
-        super::constraint::comparison_literal_rhs(expr.as_binop()?, |value| {
-            value.as_lit().and_then(Lit::as_integer)
-        })?;
+    let comparison = expr.as_binop()?;
+    let Some((op, subject, limit)) =
+        super::constraint::comparison_literal_rhs(comparison, super::constraint::integer_literal)
+    else {
+        return fractional_input_endpoint(comparison);
+    };
     if !has_exact_integer_domain(subject) {
         return None;
     }
@@ -57,6 +59,30 @@ pub(super) fn strict_endpoint(expr: &Expr) -> Option<Expr> {
         B::Le => Some(b::lt(subject.clone(), b::lit_integer(limit + 1))),
         _ => None,
     }
+}
+
+// Only a directly bound integer P has this source lattice proof. A general
+// number, a SQL column, or a guarded result does not acquire it from the
+// type or spelling of its comparison literal.
+fn fractional_input_endpoint(comparison: (B, &Expr, &Expr)) -> Option<Expr> {
+    let (_, left, right) = comparison;
+    if !is_input_integer(left) && !is_input_integer(right) {
+        return None;
+    }
+    let (op, subject, floor) = super::constraint::comparison_literal_rhs(
+        comparison,
+        crate::domains::decimal::fractional_floor,
+    )?;
+    if !is_input_integer(subject) {
+        return None;
+    }
+    let result = match op {
+        B::Lt | B::Le => b::lt(subject.clone(), b::lit_integer(floor + 1)),
+        B::Gt | B::Ge => b::gt(subject.clone(), b::lit_integer(floor)),
+        B::Eq | B::Ne => b::lit_bool(op == B::Ne),
+        _ => return None,
+    };
+    Some(result)
 }
 
 #[derive(Clone)]

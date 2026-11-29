@@ -118,3 +118,5 @@ R: |-
 **record 的两种显式规范构造。** 普通形式 `Amount(int primary) { this.primary = primary + 1; }` 直接写分量；紧凑形式 `Amount { primary += 1; }` 先改的是构造器参数，正常完成后才按声明顺序把最终参数写入分量。两者对 `new Amount(value).primary()` 都得到 `value + 1`，原生代码原样交付。紧凑构造在 `primary < 0` 时若先抛异常，该路径没有隐式分量写入，也不会进入 accessor；条件分支在正常完成的各条路径仍须各初始化一次。分支把负值置零时，按 [CF-04 的整数两臂](../../../../design/chapters/08-统一定形.md#cf-04-完整二分-case)定形为 `CASE WHEN value > 0 THEN value ELSE 0 END`。
 
 [JLS §8.10.4](https://docs.oracle.com/javase/specs/jls/se21/html/jls-8.html#jls-8.10.4) 区分显式普通形式和紧凑形式。普通规范构造的参数名、类型与分量对应且不能声明 throws；紧凑构造不能写 `this.primary` 或显式 return。缺失或重复初始化不能拿默认的 0 冒充完成的记录。
+
+**方法名不会把应用调用变成标准库。** 工程内的 `Matcher.equals(int)` 是闭合得见的普通方法；入口调用它时，按实际接收者和参数类型选择已声明的方法体，由引擎执行。另一个独立工程中定义 `equals(boolean)`，仍传递真实布尔参数。不因为叫 `equals` 就当作文本比较。反面：允许 `String` 作值载体，不表示 `String.equals` 已登记为规范源码的可调用标准操作；找不到已确认合同，应按「AI救赎」拒绝，不选一个名称相似的实现。
