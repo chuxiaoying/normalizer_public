@@ -1,0 +1,12 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      ids: {position: 0, type: 'number[]'}
+  R: |-
+    CASE
+      WHEN 7 > LENGTH(ids) THEN 0
+      ELSE COALESCE(SUM(SELECT 1 FROM indices(LENGTH(ids)) AS i WHERE ids[i] == ids[6]), 0)
+    END
