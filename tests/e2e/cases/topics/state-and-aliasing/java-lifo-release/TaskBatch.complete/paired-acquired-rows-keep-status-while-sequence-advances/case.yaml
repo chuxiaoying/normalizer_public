@@ -1,0 +1,11 @@
+entry: src/TaskBatch.java#TaskBatch.complete
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TaskBatch.java#TaskBatch.complete, returns: number}
+  types:
+    Task: {fields: {enabled: bool, sequence: number}}
+  P:
+    parameters:
+      left: {position: 0, type: 'Task[]'}
+      right: {position: 1, type: 'Task[]'}
+  R: COALESCE(SUM(SELECT 1 FROM indices(LEAST(LENGTH(left), LENGTH(right))) AS i WHERE left[i].enabled == right[i].enabled AND left[i].sequence < right[i].sequence), 0)
