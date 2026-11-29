@@ -1,0 +1,20 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      stop: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/FinallyService.java#FinallyService.INSTANCE.audit.send
+        args: [CASE WHEN stop THEN 1 ELSE 3 END]
+        returns: void
+        result: $e_0
+    - call:
+        external: src/FinallyService.java#FinallyService.INSTANCE.audit.send
+        args: ['6']
+        returns: void
+        result: $e_1
+        when: NOT (stop)
+  R: CASE WHEN stop THEN 1 ELSE 6 END
