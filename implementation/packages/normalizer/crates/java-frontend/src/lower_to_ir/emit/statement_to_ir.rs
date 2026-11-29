@@ -342,7 +342,8 @@ impl Lowering<'_> {
                     } else {
                         None
                     };
-                    let layout = match (&query.operation, destination, source) {
+                    use normalizer_ir::local::relation::ScalarFirstDestination;
+                    let (layout, first_destination) = match (&query.operation, destination, source) {
                         (
                             Operation::OnRows(
                                 RowOperation::Count { .. }
@@ -351,30 +352,30 @@ impl Lowering<'_> {
                             ),
                             Domain::Integer,
                             Some(Domain::RecordArray(_)),
-                        ) => None,
+                        ) => (None, None),
                         (
                             Operation::OnRows(RowOperation::Project(_)),
                             Domain::Rows(layout),
                             Some(Domain::RecordArray(_)),
-                        ) => Some(Box::new(self.row_layout(layout)?)),
+                        ) => (Some(Box::new(self.row_layout(layout)?)), None),
 
                         (
                             Operation::OnRows(RowOperation::FirstRow),
                             Domain::OrderedRow(layout),
                             Some(Domain::Rows(_)),
-                        ) => Some(Box::new(self.row_layout(layout)?)),
+                        ) => (Some(Box::new(self.row_layout(layout)?)), None),
 
                         (
                             Operation::NestedSum { .. },
                             Domain::Integer,
                             Some(Domain::NestedArray),
-                        ) if self.entry_target == key => None,
+                        ) if self.entry_target == key => (None, None),
 
                         (
                             Operation::OnRows(RowOperation::Project(_)),
                             Domain::Rows(layout),
                             None | Some(Domain::Rows(_)),
-                        ) => Some(Box::new(self.row_layout(layout)?)),
+                        ) => (Some(Box::new(self.row_layout(layout)?)), None),
                         (
                             Operation::OnRows(
                                 RowOperation::Count { .. }
@@ -384,17 +385,32 @@ impl Lowering<'_> {
                             ),
                             Domain::Integer,
                             Some(Domain::Rows(_)),
-                        ) => None,
+                        ) => (None, None),
                         (
                             Operation::OnRows(RowOperation::FirstValue { .. }),
-                            Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText,
+                            Domain::Integer,
                             Some(Domain::Rows(_) | Domain::RecordArray(_)),
-                        ) => None,
+                        ) => (None, Some(ScalarFirstDestination::Integer)),
+                        (
+                            Operation::OnRows(RowOperation::FirstValue { .. }),
+                            Domain::Bool,
+                            Some(Domain::Rows(_) | Domain::RecordArray(_)),
+                        ) => (None, Some(ScalarFirstDestination::Bool)),
+                        (
+                            Operation::OnRows(RowOperation::FirstValue { .. }),
+                            ty @ (Domain::Text | Domain::NullableText),
+                            Some(Domain::Rows(_) | Domain::RecordArray(_)),
+                        ) => (
+                            None,
+                            Some(ScalarFirstDestination::Text {
+                                nullable: ty == Domain::NullableText,
+                            }),
+                        ),
                         (
                             Operation::JoinCount { source, .. },
                             Domain::Integer,
                             Some(Domain::Rows(_)),
-                        ) if matches!(scope.get(source), Some(Domain::Rows(_))) => None,
+                        ) if matches!(scope.get(source), Some(Domain::Rows(_))) => (None, None),
                         (
                             Operation::FirstArray { .. }
                             | Operation::OnRows(
@@ -404,7 +420,7 @@ impl Lowering<'_> {
                             ),
                             Domain::Integer,
                             Some(Domain::Array),
-                        ) => None,
+                        ) => (None, None),
                         (Operation::JoinCount { .. }, _, _) => {
                             return self
                                 .refuse("NORM-PROJECT", "join requires two typed table bindings")
@@ -416,24 +432,7 @@ impl Lowering<'_> {
                             query: Box::new(query.clone()),
                             layout,
                             source_layout,
-                            first_destination: if matches!(
-                                query.operation,
-                                Operation::OnRows(RowOperation::FirstValue { .. })
-                            ) {
-                                use normalizer_ir::local::relation::ScalarFirstDestination;
-                                Some(match destination {
-                                    Domain::Integer => ScalarFirstDestination::Integer,
-                                    Domain::Bool => ScalarFirstDestination::Bool,
-                                    Domain::Text | Domain::NullableText => {
-                                        ScalarFirstDestination::Text {
-                                            nullable: destination == Domain::NullableText,
-                                        }
-                                    }
-                                    _ => return None,
-                                })
-                            } else {
-                                None
-                            },
+                            first_destination,
                         },
                         false,
                     )
