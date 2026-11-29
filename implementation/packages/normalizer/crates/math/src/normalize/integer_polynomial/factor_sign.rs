@@ -1,7 +1,7 @@
 //! On a conjunction's true path, the sign of a witnessed factor can
 //! reduce a comparison on its product. Exact polynomial division certifies
 //! the factor even when multiplication was distributed across both sides.
-use super::{accumulate, collect, sum, total_with_temporals, Terms};
+use super::{accumulate, collect_for_proof, sum, total_with_temporals, Terms};
 use crate::{builder as b, canonical_order_compare, BinOpKind as Op, Expr, SortContext};
 use num_bigint::BigInt;
 use num_traits::{One, Signed, Zero};
@@ -132,7 +132,7 @@ fn presentations(g: &Expr, ctx: &dyn SortContext) -> Vec<(Op, Terms)> {
     {
         return vec![];
     }
-    let Some(mut terms) = collect(&b::sub(l.clone(), r.clone()), true, ctx) else {
+    let Some(mut terms) = collect_for_proof(&b::sub(l.clone(), r.clone()), true, ctx) else {
         return vec![];
     };
     primitive(&mut terms);

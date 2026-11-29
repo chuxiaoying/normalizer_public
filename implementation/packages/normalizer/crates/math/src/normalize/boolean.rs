@@ -454,7 +454,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
 
     // Exact lattice cells can reduce two bounds to one equality without
     // assigning either input. Keep the other acquired facts unchanged.
-    if out.iter().map(Expr::size).sum::<usize>() <= 64 {
+    if super::consume_proof_budget(out.len().saturating_mul(out.len()), out.len()) {
         for i in 0..out.len() {
             for j in i + 1..out.len() {
                 let Some(replacement) =
@@ -837,8 +837,8 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
     // 对每个 anchor disjunct d_i，从其它 disjunct d_j 的 conjuncts 中删除与 d_i 互补的因子
     out = resolution_absorb(&out);
     out = comparison_or_absorb(&out, ctx);
-    if super::integer_ranges::exhaustive_union(&out) {
-        return Some(builder::lit_bool(true));
+    if let Some(candidate) = super::integer_ranges::simplify_union(&out, ctx) {
+        return Some(candidate);
     }
     if out.len() == 1 {
         return Some(out.into_iter().next().unwrap());

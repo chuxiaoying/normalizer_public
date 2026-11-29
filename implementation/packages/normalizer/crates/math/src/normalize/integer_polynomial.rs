@@ -38,13 +38,26 @@ fn accumulate(terms: &mut Terms, factors: Factors, coefficient: BigInt) {
 }
 
 fn collect(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Terms> {
+    collect_with(value, distribute, ctx, super::require_candidate_budget)
+}
+
+fn collect_for_proof(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Terms> {
+    collect_with(value, distribute, ctx, super::consume_proof_budget)
+}
+
+fn collect_with(
+    value: &Expr,
+    distribute: bool,
+    ctx: &dyn SortContext,
+    charge: fn(usize, usize) -> bool,
+) -> Option<Terms> {
     if let Some(n) = value.as_lit().and_then(crate::Lit::as_integer) {
         let mut terms = Terms::new();
         accumulate(&mut terms, vec![], n);
         return Some(terms);
     }
     if let Some((UnaryOpKind::Neg, operand)) = value.as_unary_op() {
-        let mut terms = collect(operand, distribute, ctx)?;
+        let mut terms = collect_with(operand, distribute, ctx, charge)?;
         for n in terms.values_mut() {
             *n = -&*n;
         }
@@ -52,8 +65,8 @@ fn collect(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Term
     }
     match value.as_binop() {
         Some((op @ (B::Add | B::Sub), left, right)) => {
-            let mut terms = collect(left, distribute, ctx)?;
-            for (factors, n) in collect(right, distribute, ctx)? {
+            let mut terms = collect_with(left, distribute, ctx, charge)?;
+            for (factors, n) in collect_with(right, distribute, ctx, charge)? {
                 accumulate(&mut terms, factors, if op == B::Add { n } else { -n });
             }
             Some(terms)
@@ -63,7 +76,7 @@ fn collect(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Term
                 if !distribute && matches!(v.as_binop(), Some((B::Add | B::Sub, _, _))) {
                     Some(Terms::from([(vec![v.clone()], BigInt::one())]))
                 } else {
-                    collect(v, distribute, ctx)
+                    collect_with(v, distribute, ctx, charge)
                 }
             };
             let left = operand(left)?;
@@ -72,7 +85,7 @@ fn collect(value: &Expr, distribute: bool, ctx: &dyn SortContext) -> Option<Term
             for (a, k) in &left {
                 for (b, n) in &right {
                     let work = 1 + a.len() + b.len();
-                    if !super::require_candidate_budget(work, work) {
+                    if !charge(work, work) {
                         return None;
                     }
                     let mut factors = a.clone();

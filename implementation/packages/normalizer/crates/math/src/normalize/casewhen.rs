@@ -251,7 +251,7 @@ fn factor_acquired_null_partition(
     }
 
     if branches.len() < 3
-        || branches.first()?.0.size() > 24
+        || !super::consume_proof_budget(branches.first()?.0.size(), expr.size())
         || !branches.iter().all(|(_, result)| result.as_lit().is_some())
     {
         return None;

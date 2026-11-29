@@ -113,12 +113,12 @@ pub(in super::super) fn partition(
     ctx: &dyn SortContext,
 ) -> Option<(Expr, Vec<super::super::integer_ranges::Segment>)> {
     let (op, diff) = difference(expr, ctx)?;
-    let terms = collect(&diff, false, ctx)?;
+    let terms = super::collect_for_proof(&diff, false, ctx)?;
     if let Some(cells) = super::univariate::partition(&terms, op, ctx) {
         return Some(cells);
     }
     if needs_expansion(&terms, &diff) {
-        return super::univariate::partition(&collect(&diff, true, ctx)?, op, ctx);
+        return super::univariate::partition(&super::collect_for_proof(&diff, true, ctx)?, op, ctx);
     }
     None
 }

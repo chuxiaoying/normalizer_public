@@ -146,18 +146,22 @@ fn guard_with_evidence(
             Guard::Or(a, z)
         });
     }
-    let polynomial = || match proof {
-        GuardProof::Polynomial(ctx) => super::integer_polynomial::comparison::partition(e, ctx),
-        _ => None,
-    };
-    let accept_polynomial = |subject: &mut Option<Expr>, cuts: &mut Vec<BigInt>| {
-        let (s, parts) = polynomial()?;
-        if subject.as_ref().is_some_and(|old| old != &s) {
+    let alternative = |subject: &mut Option<Expr>, cuts: &mut Vec<BigInt>| {
+        if let GuardProof::Polynomial(ctx) = proof {
+            if let Some((s, parts)) = super::integer_polynomial::comparison::partition(e, ctx) {
+                if subject.as_ref().is_some_and(|old| old != &s) {
+                    return None;
+                }
+                *subject = Some(s);
+                cuts.extend(parts.iter().filter_map(|part| part.low.clone()));
+                return Some(Guard::Cells(parts));
+            }
+        }
+        if matches!(proof, GuardProof::Direct) {
             return None;
         }
-        *subject = Some(s);
-        cuts.extend(parts.iter().filter_map(|part| part.low.clone()));
-        Some(Guard::Cells(parts))
+        let (op, s, n) = super::integer_equations::exact_difference_comparison(e)?;
+        atom(subject, cuts, op, s, n)
     };
     let (op, s, n) = if let Some((op, s, n)) =
         super::constraint::comparison_literal_rhs((op, a, z), |expr| {
@@ -177,16 +181,22 @@ fn guard_with_evidence(
             && matches!(s.as_sym_var(),
         Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "integer");
         if !is_input_integer(s) && !closed_length && !acquired_input {
-            return accept_polynomial(subject, cuts);
+            return alternative(subject, cuts);
         }
         (op, s.clone(), n)
-    } else if matches!(proof, GuardProof::Polynomial(_)) {
-        return accept_polynomial(subject, cuts);
-    } else if !matches!(proof, GuardProof::Direct) {
-        super::integer_equations::exact_difference_comparison(e)?
     } else {
-        return None;
+        return alternative(subject, cuts);
     };
+    atom(subject, cuts, op, s, n)
+}
+
+fn atom(
+    subject: &mut Option<Expr>,
+    cuts: &mut Vec<BigInt>,
+    op: B,
+    s: Expr,
+    n: BigInt,
+) -> Option<Guard> {
     let test = op.comparison_test::<BigInt>()?;
     if let Some(old) = subject {
         if old != &s {
@@ -272,7 +282,7 @@ pub(super) fn adjacent_acquired_integer_bounds(left: &Expr, right: &Expr) -> boo
 /// singleton equality can prove a less specific boundary (and vice versa
 /// only if their full integer truth sets actually coincide).
 pub(super) fn paired_guard_implies(left: &Expr, right: &Expr) -> bool {
-    if left.size().saturating_add(right.size()) > 64 {
+    if !super::consume_proof_budget(left.size().saturating_add(right.size()), left.size()) {
         return false;
     }
     let difference = super::integer_equations::exact_difference_comparison;
@@ -363,67 +373,111 @@ pub(super) fn complementary_guards(left: &Expr, right: &Expr) -> bool {
     })
 }
 
-/// Prove a small OR union over already-evaluated exact integer
-/// predicates. This is a predicate identity, not a proof that an
-/// unselected CASE arm's underlying source read is available.
-pub(super) fn exhaustive_union(disjuncts: &[Expr]) -> bool {
-    if !(3..=16).contains(&disjuncts.len()) || disjuncts.iter().map(Expr::size).sum::<usize>() > 64
-    {
-        return false;
+// Sweep endpoints of true intervals in one coordinate. Work depends on
+// the actual cuts; there is no limit on the number or order of disjuncts.
+#[derive(Default)]
+struct Union {
+    initial: isize,
+    changes: std::collections::BTreeMap<BigInt, isize>,
+}
+
+impl Union {
+    fn insert(&mut self, guard: Guard, cuts: Vec<BigInt>, nodes: usize) -> Option<()> {
+        if !super::consume_proof_budget((cuts.len() + 1).saturating_mul(nodes), nodes) {
+            return None;
+        }
+        for (lo, hi) in cells(cuts) {
+            if !guard.at(&cell_representative(&lo, &hi)) {
+                continue;
+            }
+            match lo {
+                Some(lo) => *self.changes.entry(lo).or_default() += 1,
+                None => self.initial += 1,
+            }
+            if let Some(hi) = hi {
+                *self.changes.entry(hi + 1).or_default() -= 1;
+            }
+        }
+        Some(())
     }
-    struct Partition {
-        subject: Expr,
-        guards: Vec<Guard>,
-        cuts: Vec<BigInt>,
+
+    fn segments(self) -> Vec<Segment> {
+        let mut count = self.initial;
+        let mut parts = vec![Segment {
+            low: None,
+            high: None,
+            truth: count > 0,
+        }];
+        for (start, change) in self.changes {
+            let before = count > 0;
+            count += change;
+            if (count > 0) != before {
+                parts.last_mut().expect("left tail").high = Some(&start - 1);
+                parts.push(Segment {
+                    low: Some(start),
+                    high: None,
+                    truth: count > 0,
+                });
+            }
+        }
+        parts
     }
-    let mut groups = Vec::<Partition>::new();
+}
+
+pub(super) fn simplify_union(disjuncts: &[Expr], ctx: &dyn crate::SortContext) -> Option<Expr> {
+    let mut groups = Vec::<(Expr, Union, Vec<Expr>)>::new();
+    let mut rest = Vec::new();
     for disjunct in disjuncts {
         let mut subject = None;
         let mut cuts = Vec::new();
-        let Some(guard) = guard_with_evidence(
+        let guard = guard_with_evidence(
             disjunct,
             &mut subject,
             &mut cuts,
             GuardProof::AcquiredPartition,
-        ) else {
+        );
+        let (Some(guard), Some(subject)) = (guard, subject) else {
+            rest.push(disjunct.clone());
             continue;
         };
-        let Some(subject) = subject else {
-            continue;
-        };
-        if let Some(group) = groups.iter_mut().find(|group| group.subject == subject) {
-            group.guards.push(guard);
-            group.cuts.extend(cuts);
-        } else {
-            groups.push(Partition {
-                subject,
-                guards: vec![guard],
-                cuts,
+        let index = groups
+            .iter()
+            .position(|(s, _, _)| s == &subject)
+            .unwrap_or_else(|| {
+                groups.push((subject, Union::default(), Vec::new()));
+                groups.len() - 1
             });
-        }
+        let (_, union, items) = &mut groups[index];
+        union.insert(guard, cuts, disjunct.size())?;
+        items.push(disjunct.clone());
     }
-    groups.into_iter().any(|group| {
-        group.guards.len() >= 3
-            && cells(group.cuts).all(|(lo, hi)| {
-                let point = cell_representative(&lo, &hi);
-                group.guards.iter().any(|guard| guard.at(&point))
-            })
-    })
+    let mut changed = false;
+    for (s, union, items) in groups {
+        if items.len() > 1 {
+            let parts = union.segments();
+            if parts.len() == 1 && parts[0].truth {
+                return Some(b::lit_bool(true));
+            }
+            let candidate = render_partition(&s, &parts, ctx)?;
+            let original = super::logical_chain::rebuild_or(&items);
+            if crate::canonical_order::canonical_cost_compare(&candidate, &original, ctx).is_lt() {
+                changed = true;
+                rest.push(candidate);
+                continue;
+            }
+        }
+        rest.extend(items);
+    }
+    changed.then(|| super::logical_chain::rebuild_or(&rest))
 }
 
-/// The suffix remains after all earlier CASE guards. Only a complete
-/// partition on the same exact value can replace its last guard with ELSE.
+/// On the domain where this suffix was reached, every guard uses the same
+/// acquired integer. Only full coverage permits the final arm to become ELSE.
 pub(super) fn exhaustive_acquired_suffix(branches: &[(Expr, Expr)]) -> bool {
-    const MAX_SIZE: usize = 64;
     let mut subject = None;
-    let mut cuts = Vec::new();
-    let mut guards = Vec::new();
-    let mut size = 0;
-    for (condition, _) in branches.iter().rev().take(16) {
-        size += condition.size();
-        if size > MAX_SIZE {
-            break;
-        }
+    let mut union = Union::default();
+    for (condition, _) in branches.iter().rev() {
+        let mut cuts = Vec::new();
         let Some(guard) = guard_with_evidence(
             condition,
             &mut subject,
@@ -432,17 +486,12 @@ pub(super) fn exhaustive_acquired_suffix(branches: &[(Expr, Expr)]) -> bool {
         ) else {
             break;
         };
-        guards.push(guard);
+        if union.insert(guard, cuts, condition.size()).is_none() {
+            return false;
+        }
     }
-    let paired = subject
-        .as_ref()
-        .is_some_and(|term| term.as_binop().is_some_and(|(op, _, _)| op == B::Sub));
-    subject.is_some()
-        && (guards.len() >= 3 || paired && guards.len() >= 2)
-        && cells(cuts).all(|(lo, hi)| {
-            let point = cell_representative(&lo, &hi);
-            guards.iter().any(|guard| guard.at(&point))
-        })
+    let parts = union.segments();
+    subject.is_some() && parts.len() == 1 && parts[0].truth
 }
 
 /// CF-07 on the domain of one already acquired integer parameter.

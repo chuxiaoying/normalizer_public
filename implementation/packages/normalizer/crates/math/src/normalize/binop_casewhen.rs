@@ -19,8 +19,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         // acquired value, including every guard and a real fallback: two
         // identical partial CASEs still have an unobserved domain.
         if *op == BinOpKind::Sub
-            && left.size() <= 2048
-            && left.depth() <= 48
+            && super::consume_proof_budget(left.size(), left.size())
             && left == right
             && acquired_integer(left)
         {
@@ -68,9 +67,7 @@ fn reduce_same_partition(
         return None;
     };
     if guard != right_guard
-        || [left, right]
-            .into_iter()
-            .any(|expr| expr.size() > 2048 || expr.depth() > 48)
+        || !super::consume_proof_budget(original.size(), original.size())
         || !acquired_guard(guard)
         || [left_yes, left_no, right_yes, right_no]
             .into_iter()
@@ -111,8 +108,7 @@ fn reduce_text_concatenation(
         (right, left, false)
     };
     let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() > 2048
-        || choice.depth() > 48
+    if !super::consume_proof_budget(choice.size(), choice.size())
         || !fixed.as_lit().is_some_and(crate::Lit::is_text)
         || !fallback.as_lit().is_some_and(crate::Lit::is_text)
         || !arms.iter().all(|(guard, value)| {
@@ -159,7 +155,9 @@ fn reduce_text_comparison(
         (right, left)
     };
     let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g)) {
+    if !super::consume_proof_budget(choice.size(), choice.size())
+        || !arms.iter().all(|(g, _)| acquired_guard(g))
+    {
         return None;
     }
     let fixed = fixed.as_lit()?.text_units()?;
@@ -201,9 +199,7 @@ fn reduce_integer_case(
         _ => return None,
     };
     let branches = case.as_case_when()?;
-    if [case, fixed]
-        .into_iter()
-        .any(|value| value.size() > 2048 || value.depth() > 48)
+    if !super::consume_proof_budget(expr.size(), expr.size())
         || !acquired_integer(fixed)
         || !branches
             .iter()

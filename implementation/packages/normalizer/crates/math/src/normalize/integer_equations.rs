@@ -16,9 +16,11 @@ pub(super) fn isolate_offset(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr>
     };
     // An opaque receipt or staged observation does not become a total
     // integer merely because the comparison returns a Boolean.
-    if [left, right].iter().any(|value| {
-        value.size() > 256 || value.depth() > 48 || !super::integer_ac::total_integer(value)
-    }) {
+    if !super::consume_proof_budget(expr.size(), expr.size())
+        || [left, right]
+            .iter()
+            .any(|value| !super::integer_ac::total_integer(value))
+    {
         return None;
     }
     let (mut left, mut left_offset) = split_offset(left);
@@ -186,7 +188,7 @@ pub(super) fn isolate_affine_subject(expr: &Expr) -> Option<Expr> {
         return None;
     }
     let nodes = expr.size();
-    if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
+    if !super::consume_proof_budget(nodes, nodes) {
         return None;
     }
     let affine = Equation::difference(left, right)?;
