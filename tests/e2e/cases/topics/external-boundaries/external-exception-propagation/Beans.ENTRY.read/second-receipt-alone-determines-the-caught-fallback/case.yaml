@@ -1,0 +1,23 @@
+entry: src/Pass.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Pass.java#Beans.ENTRY.read, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN completion.is_return($e_1) THEN $e_1
+      ELSE 0
+    END
+  S:
+    - call:
+        external: src/Pass.java#Beans.ENTRY.source.initial
+        args: [code]
+        result: $e_0
+        returns: number
+    - call:
+        external: src/Pass.java#Beans.ENTRY.source.remaining
+        args: [$e_0]
+        result: $e_1
+        returns: number
