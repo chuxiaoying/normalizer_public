@@ -1573,9 +1573,6 @@ impl<'a> Parser<'a> {
     }
 
     fn read_literal_escape(&mut self) -> Result<char, ParseError> {
-        if self.peek().is_none() {
-            return Err(self.err("unexpected end in literal escape"));
-        }
         let rest = self.source.as_bytes().get(self.pos..).unwrap_or_default();
         let (value, width) = decode_literal_escape(rest.iter().copied())
             .ok_or_else(|| self.err("invalid Java literal escape"))?;
