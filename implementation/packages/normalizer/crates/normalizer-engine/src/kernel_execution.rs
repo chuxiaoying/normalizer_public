@@ -568,6 +568,7 @@ impl<'a> Engine<'a> {
                     // parameter path, as in the Java source route.
                     let sort = match (fields.get(name), domain) {
                         (Some(Ty::Integer), "number") => Some(ScalarSymbolType::Integer),
+                        (Some(Ty::Decimal), "number") => Some(ScalarSymbolType::ExactDecimal),
                         (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
                         (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
                         (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
@@ -593,15 +594,13 @@ impl<'a> Engine<'a> {
             let binding = math::domains::composite::input_name(&input)
                 .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
             need(
-                acquired.ty() == Ty::Vector(Box::new(Ty::Integer))
+                matches!(acquired.ty(), Ty::Vector(item) if matches!(*item, Ty::Integer | Ty::Decimal))
                     && self
                         .selected_entry
                         .signature
                         .parameters
                         .iter()
-                        .any(|param| {
-                            param.name == binding && param.ty == Ty::Vector(Box::new(Ty::Integer))
-                        }),
+                        .any(|param| param.name == binding && param.ty == acquired.ty()),
                 "length requires a declared non-null readonly numeric Vector",
             )?;
             Ok(Value::Term(
@@ -707,8 +706,11 @@ impl<'a> Engine<'a> {
             };
             path = live;
             if spread {
+                let Ty::Vector(item) = value.ty() else {
+                    return Err(fail("spread requires an acquired numeric tuple"));
+                };
                 need(
-                    value.ty() == Ty::Vector(Box::new(Ty::Integer)),
+                    matches!(*item, Ty::Integer | Ty::Decimal),
                     "spread requires an acquired numeric tuple",
                 )?;
                 let array = value.scalar()?;
@@ -719,7 +721,7 @@ impl<'a> Engine<'a> {
                     items
                         .iter()
                         .cloned()
-                        .map(|item| Value::Term(Ty::Integer, item)),
+                        .map(|value| Value::Term((*item).clone(), value)),
                 );
             } else {
                 values.push(value);
@@ -1075,12 +1077,19 @@ impl<'a> Engine<'a> {
 
             Node::NumberVector { items } => {
                 let mut values = Vec::with_capacity(items.len());
+                let mut active = path;
                 for item in items {
-                    let value = self.node(item, env, path.clone())?;
+                    let Some((value, continuing)) = self.node_operand(item, env, active)? else {
+                        return Ok(Value::Term(
+                            Ty::Vector(Box::new(Ty::Decimal)),
+                            b::lit_null(),
+                        ));
+                    };
                     need(
-                        value.ty() == Ty::Integer,
-                        "readonly Vector literal requires numbers",
+                        value.ty() == Ty::Decimal,
+                        "readonly Vector literal requires exact business numbers",
                     )?;
+                    active = continuing;
                     values.push(value.scalar()?);
                 }
                 values::number_vector(values)
@@ -1239,7 +1248,11 @@ impl<'a> Engine<'a> {
                 )?;
                 Ok(Value::Term(
                     op.result(),
-                    math::domains::decimal::binary(op.math(), left.scalar()?, right.scalar()?),
+                    self.normalize_execution_value(math::domains::decimal::binary(
+                        op.math(),
+                        left.scalar()?,
+                        right.scalar()?,
+                    )),
                 ))
             }
             Node::DecimalProduct { left, right } => {

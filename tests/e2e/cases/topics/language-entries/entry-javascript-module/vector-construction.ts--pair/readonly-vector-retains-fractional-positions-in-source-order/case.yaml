@@ -1,0 +1,8 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      x: {position: 0, type: 'number'}
+  R: '[0.5, x, 0.3]'

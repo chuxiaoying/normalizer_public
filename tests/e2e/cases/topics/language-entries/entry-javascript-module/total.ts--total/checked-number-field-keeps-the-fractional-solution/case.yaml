@@ -1,0 +1,11 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      quote: {position: 0, type: 'Quote'}
+  types:
+    Quote:
+      fields: {amount: number}
+  R: '3 == quote.amount + quote.amount'

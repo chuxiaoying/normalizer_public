@@ -89,6 +89,27 @@ export function exactIntegerLiteral(node, sf) {
   return (negative ? -value : value).toString();
 }
 
+// Preserve fractional source spelling as exact decimal digits and a power
+// of ten. No machine-number rounding or application arithmetic happens here.
+function exactDecimalToken(node, sf) {
+  node = unwrapParens(node);
+  let negative = false;
+  if (ts.isPrefixUnaryExpression(node)
+      && [ts.SyntaxKind.MinusToken, ts.SyntaxKind.PlusToken].includes(node.operator)) {
+    negative = node.operator === ts.SyntaxKind.MinusToken;
+    node = unwrapParens(node.operand);
+  }
+  if (!ts.isNumericLiteral(node)) return undefined;
+  const token = node.getText(sf).replaceAll('_', '');
+  const parts = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(token);
+  if (!parts) return undefined;
+  const [, whole, fraction = '', exponent = '0'] = parts;
+  const power = BigInt(exponent) - BigInt(fraction.length);
+  if (power < -1_000_000n || power > 1_000_000n)
+    throw new Error('[NORM-ANALYSIS-INCOMPLETE] exact decimal literal expansion budget exceeded');
+  return {digits: (whole + fraction).replace(/^0+/, '') || '0', power: Number(power), negative};
+}
+
 // A source class or local binding with the same spelling is not a
 // platform constructor. The checked project owns declaration provenance.
 export function nativeCoreIdentifier(node, checker) {
@@ -151,6 +172,8 @@ function expr(node, sf, specialized) {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return { op: 'literal', type: 'string', value: textWireValue(node.text) };
   const number = exactIntegerLiteral(node, sf);
   if (number !== undefined) return { op: 'literal', type: 'number', value: number };
+  const decimal = exactDecimalToken(node, sf);
+  if (decimal !== undefined) return {op: 'literal', type: 'number', decimal};
   if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
     return { op: 'boolean-not', operand: lower(node.operand) };
   }
