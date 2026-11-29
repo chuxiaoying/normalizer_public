@@ -1,0 +1,42 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_47ae65fe8e6220::t_52c9b1195e70af 40-43
+  s_47ae65fe8e6220::t_4a9c55fda66c7e 20-21,35-39,45-54
+  s_47ae65fe8e6220::t_76be9b468171ab 44
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_47ae65fe8e6220::t_4a9c55fda66c7e 1490,1766
+  s_47ae65fe8e6220::t_76be9b468171ab 1720-1732,1738-1765
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_47ae65fe8e6220::t_76be9b468171ab 15
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/blank-local-acquires-only-the-selected-branch/case.yaml
+  s_47ae65fe8e6220::t_849db673f63d06 1-10
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/blank-local-acquires-only-the-selected-branch/src/Branch.java
+  s_47ae65fe8e6220::t_89431685fb481a 1-11
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/later-try-cannot-reassign-joined-final/case.yaml
+  s_47ae65fe8e6220::t_9a6038224a543c 1-3
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/later-try-cannot-reassign-joined-final/src/Branch.java
+  s_47ae65fe8e6220::t_1f7770f1f12126 1-12
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/one-arm-leaves-local-unassigned/case.yaml
+  s_47ae65fe8e6220::t_58ebc386890ccc 1-3
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/one-arm-leaves-local-unassigned/src/Branch.java
+  s_47ae65fe8e6220::t_150a02cecd03c8 1-11
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/own-local-read-before-first-assignment/case.yaml
+  s_47ae65fe8e6220::t_7ed220c7182656 1-3
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/own-local-read-before-first-assignment/src/Branch.java
+  s_47ae65fe8e6220::t_795668661d7ae9 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4fd17a65b40a7b7125475b57294a4f0f17ba442a",
+  "prompts": {},
+  "sessions": {
+    "s_47ae65fe8e6220": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a202e0-9fcd-78a0-b37e-096698fd0da0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
