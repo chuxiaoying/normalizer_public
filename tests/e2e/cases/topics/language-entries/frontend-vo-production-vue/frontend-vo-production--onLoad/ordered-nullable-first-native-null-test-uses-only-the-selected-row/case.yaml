@@ -1,0 +1,28 @@
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/View.ts#onLoad, returns: void}
+  types:
+    Line:
+      fields: {memo: 'text?', rank: number}
+  P:
+    parameters: {}
+  E:
+    state:
+      kind: state
+      source: src/View.ts#state
+      fields: {isNull: bool}
+  S:
+    - call:
+        external: src/View.ts#reader.read
+        args: []
+        returns: 'Line[]'
+        result: $e_0
+    - write:
+        target: state.isNull
+        value: |-
+          CASE
+            WHEN 0 < COALESCE(SUM(SELECT 1 FROM $e_0 AS row), 0) THEN null == FIRST(row.memo FROM $e_0 AS row ORDER BY row.rank)
+            ELSE false
+          END
+  R: void
