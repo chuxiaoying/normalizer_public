@@ -1,0 +1,6 @@
+entry: src/Stage.java#Stage.read
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Stage.read"
+    - "switch case type does not match its selector"
