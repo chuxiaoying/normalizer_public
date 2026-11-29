@@ -1,0 +1,13 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: text}
+  P:
+    parameters:
+      mode: {position: 0, type: text}
+      local: {position: 1, type: text}
+  R: |-
+    CASE
+      WHEN mode == "ready" THEN local
+      ELSE "idle"
+    END + "!"
