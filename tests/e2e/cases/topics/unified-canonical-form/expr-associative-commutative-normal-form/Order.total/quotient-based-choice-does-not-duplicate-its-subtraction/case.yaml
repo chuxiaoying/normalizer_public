@@ -1,0 +1,15 @@
+entry: src/Order.java#Order.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Order.java#Order.total, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+      a: {position: 1, type: number}
+      b: {position: 2, type: number}
+      adjustment: {position: 3, type: number}
+  R: |-
+    CASE
+      WHEN 1 == value - 3 * QUOTIENT(value, 3) THEN a
+      ELSE b
+    END - adjustment
