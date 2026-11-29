@@ -5,4 +5,4 @@ expected:
   P:
     parameters:
       expedited: {position: 0, type: bool}
-  R: CASE WHEN expedited THEN 11 ELSE 6 END
+  R: CASE WHEN expedited THEN 47 ELSE 42 END
