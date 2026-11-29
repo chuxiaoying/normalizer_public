@@ -1,0 +1,8 @@
+entry: src/Adjustment.java#Adjustment.adjust
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Adjustment.java#Adjustment.adjust, returns: number}
+  P:
+    parameters:
+      correction: {position: 0, type: bool}
+  R: CASE WHEN correction THEN -3.375 ELSE 3.75 END
