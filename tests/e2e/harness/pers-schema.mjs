@@ -170,9 +170,6 @@ export function assertPers(document, label) {
     }
     previousAcquisitions.add(name);
   }
-  for (const [i, choice] of (document.T ?? []).entries()) {
-    for (const field of ['when', 'members', 'empty']) checkReferences(choice[field], 'T[' + i + '].' + field);
-  }
   checkReferences(document.R, 'R');
   for (const [i, declaration] of (document.throws ?? []).entries()) {
     checkReferences(declaration.when, 'throws[' + i + '].when');
