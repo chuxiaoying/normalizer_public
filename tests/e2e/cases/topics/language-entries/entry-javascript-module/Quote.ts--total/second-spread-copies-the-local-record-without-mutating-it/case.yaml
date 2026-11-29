@@ -1,0 +1,8 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: bool}
+  types:
+    Quote: {fields: {amount: number, fee: number}}
+  P: {parameters: {input: {position: 0, type: Quote}}}
+  R: input.amount != input.fee
