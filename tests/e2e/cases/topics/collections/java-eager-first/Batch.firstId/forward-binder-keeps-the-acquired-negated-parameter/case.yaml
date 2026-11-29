@@ -1,0 +1,13 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      take: {position: 1, type: bool}
+  R: |-
+    COALESCE(SUM(SELECT r.ticket.id FROM rows AS r WHERE NOT (take)), 0)
