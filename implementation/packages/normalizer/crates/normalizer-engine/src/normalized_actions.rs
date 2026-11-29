@@ -1274,12 +1274,17 @@ impl Engine<'_> {
                     field,
                     value,
                 } => {
-                    let object = self.action_value(object, env)?;
-                    let value = self.action_value(value, env)?;
-                    let path = self.normalize_execution_value(b::and(
-                        self.action_path.clone(),
-                        self.realtime_completion.continuing_guard(),
-                    ));
+                    let Some((object, path)) =
+                        self.node_operand(object, env, self.action_path.clone())?
+                    else {
+                        continue;
+                    };
+                    let Some((value, path)) = self.node_operand(value, env, path)? else {
+                        continue;
+                    };
+                    // The simple assignment performs its null check only
+                    // after acquiring the RHS, never after an already
+                    // abrupt receiver or value.
                     let runtime_type = value.ty();
                     let value = value.scalar()?;
                     for (guard, reference) in self.executable_object_accesses(object, path)? {

@@ -1990,9 +1990,16 @@ fn statements(
             S::Assign {
                 target: E::FieldAccess { target, .. },
                 value,
-                ..
+                is_compound,
             } => {
                 expr(target, at, calls)?;
+                let value = if *is_compound {
+                    field_compound_rhs(value)
+                        .ok_or_else(|| error("NORM-STATEMENT", at))?
+                        .1
+                } else {
+                    value
+                };
                 expr(value, at, calls)?;
             }
             S::Assign {
@@ -2088,6 +2095,13 @@ pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
     (matches!(left.as_ref(), E::ArrayAccess { .. })
         && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod))
     .then_some((*op, right.as_ref()))
+}
+
+pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
+    let E::BinOp { op, left, right } = value else {
+        return None;
+    };
+    matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }
 
 // Index eligibility is checked by the static type pass, not its syntax.

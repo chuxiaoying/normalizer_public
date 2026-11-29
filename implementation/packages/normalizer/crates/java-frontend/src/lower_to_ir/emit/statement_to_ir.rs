@@ -1,6 +1,12 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
 
+fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
+    (0usize..)
+        .map(|sequence| format!("_normalizer_{stem}_{sequence}"))
+        .find(|name| !scope.contains_key(name))
+}
+
 impl Lowering<'_> {
     pub(super) fn statements(
         &mut self,
@@ -584,13 +590,8 @@ impl Lowering<'_> {
                             // The receiver and index are acquired once. The
                             // old-slot read runs before the RHS. These nodes
                             // describe evaluation; Java lowering does none.
-                            let fresh = |stem| {
-                                (0usize..)
-                                    .map(|sequence| format!("_normalizer_{stem}_{sequence}"))
-                                    .find(|name| !scope.contains_key(name))
-                            };
-                            let array_name = fresh("array")?;
-                            let index_name = fresh("index")?;
+                            let array_name = fresh_assignment_slot(scope, "array")?;
+                            let index_name = fresh_assignment_slot(scope, "index")?;
                             let array_slot = Node::Var {
                                 name: array_name.clone(),
                             };
@@ -654,14 +655,6 @@ impl Lowering<'_> {
                         let J::FieldAccess { target, field } = target else {
                             return None;
                         };
-                        // In this profile a receiver read is a local identity
-                        // acquisition, so a compound RHS cannot replay effects.
-                        if !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
-                            || self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
-                            && self.entry_field(target, scope).is_none()
-                        {
-                            return None;
-                        }
                         let (shape, object) = self.expression(target, scope)?;
                         if matches!(shape, Domain::ProjectedRecord(_)) {
                             return self.refuse(
@@ -675,6 +668,44 @@ impl Lowering<'_> {
                             return None;
                         };
                         let expected = self.layout_field(layout, field)?;
+                        if *is_compound && expected == Domain::Integer {
+                            let (op, rhs) = crate::admission::field_compound_rhs(value)?;
+                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
+                                return None;
+                            };
+                            let name = fresh_assignment_slot(scope, "receiver")?;
+                            let object_slot = Node::Var { name: name.clone() };
+                            let old_value = Node::ObjectField {
+                                object: Box::new(object_slot.clone()),
+                                field: field.clone(),
+                                returns: expected.ty(),
+                            };
+                            let value =
+                                exact_integer_arithmetic(op, Box::new(old_value), Box::new(rhs))?;
+                            steps.push(Action::Scope {
+                                body: vec![
+                                    Action::Let {
+                                        name,
+                                        value: object,
+                                    },
+                                    Action::StoreObjectField {
+                                        object: object_slot,
+                                        field: field.clone(),
+                                        value,
+                                    },
+                                ],
+                            });
+                            continue;
+                        }
+                        // Non-integer compound write families keep their
+                        // pre-existing admitted stable receiver contract.
+                        if *is_compound
+                            && !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
+                                || self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
+                            && self.entry_field(target, scope).is_none()
+                        {
+                            return None;
+                        }
                         let value = Self::assignment(
                             self.program,
                             self.expression(value, scope)?,
