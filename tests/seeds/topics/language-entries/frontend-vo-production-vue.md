@@ -412,6 +412,9 @@ throws:
 
 ## TS 事件的赋值、绑定与 Promise 对照
 
+**在已取得回执向量上计数。** `count from rows as row yield row.amount` 对投影值计数，不省略读取 `rows` 的实际外部调用。`count distinct` 只去重投影出来的 `amount`；例如两条金额均为 `0.5` 的记录，前者数出 2，后者数出 1。金额值不需要整数证据，计数结果本身仍是整数。两者都保留明确的来源、投影和去重差异。
+
+
 - **有条件地写提示。** 已有非空类型文本状态执行 `state.notice ||= "fallback"`，只在空字符串时产生写入；把字段声明改为 `string | null` 并使用 `state.notice ??= "fallback"`，只在 null 路径写入，空字符串不得被替换。没有写入的路径不生成「写回原值」。
 - **隔离页签状态与本地调用。** 组合例仍保留原样。另用相同有限联合域的 `tab` 和 `saved` 做直写 `state.tab = state.saved`，不引入 helper 或右侧字符串字面量。单独比较本地函数执行 `state.expanded = true` 和入口直接写 true：同一个状态槽、同一次真实写入、无额外的宿主调用。两种输入各自断言完整 PERS。
 - **同一个 Promise 不重复取得。** `pending = counter.read()` 发一次请求；两次 `await pending` 都来自该次回执。分别把值写入 first 和 second 时，两笔写入引用同一绑定，不能再调用一次。
