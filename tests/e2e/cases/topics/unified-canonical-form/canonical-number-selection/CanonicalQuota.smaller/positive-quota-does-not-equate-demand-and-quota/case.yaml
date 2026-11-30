@@ -1,0 +1,15 @@
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
+  P:
+    parameters:
+      quota: {position: 0, type: number}
+      demand: {position: 1, type: number}
+      fallback: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN demand > quota AND quota > 0 THEN quota
+      WHEN quota > 0 THEN demand
+      ELSE fallback
+    END
