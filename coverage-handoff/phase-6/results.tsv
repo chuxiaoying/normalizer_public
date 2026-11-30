@@ -264,3 +264,49 @@ B:math/src/normalize/casewhen.rs:558:0:0	REVIEW	n/a	combined corpus counts 0; sh
 B:math/src/normalize/casewhen.rs:561:0:0	REVIEW	n/a	combined corpus counts 0; shape analysis	N/A	[待裁] simplify_impl 的后段规则：重复选择器、覆盖尾、滤空等形态在到达前被更早的规则改写，这些行全量计数 0。
 B:math/src/normalize/casewhen.rs:563:0:0	REVIEW	n/a	combined corpus counts 0; shape analysis	N/A	[待裁] simplify_impl 的后段规则：重复选择器、覆盖尾、滤空等形态在到达前被更早的规则改写，这些行全量计数 0。
 L:math/src/normalize/casewhen.rs:565	REVIEW	n/a	combined corpus counts 0; shape analysis	N/A	[待裁] simplify_impl 的后段规则：重复选择器、覆盖尾、滤空等形态在到达前被更早的规则改写，这些行全量计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:89:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态根形状检查：前端只产出 kind=state 且 source 非空的状态，取假方向计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:89:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态根形状检查：前端只产出 kind=state 且 source 非空的状态，取假方向计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:65	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 返回布局检查：合法入口的布局由适配器保证，分支计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:264:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
+L:normalizer-engine/src/kernel_input/business_entry.rs:273	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
+L:normalizer-engine/src/kernel_input/business_entry.rs:281	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
+B:normalizer-engine/src/kernel_input/business_entry.rs:156:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 参数类型查询的回退方向：合法入口的参数名总能查到类型，未命中的方向计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:159:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 参数类型查询的回退方向：合法入口的参数名总能查到类型，未命中的方向计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:519:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 时间定义发布：需要时间/成员选择形态；日期运算本仓未实现、成员选择的正路只覆盖主路径。
+B:normalizer-engine/src/kernel_input/business_entry.rs:537:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 时间定义发布：需要时间/成员选择形态；日期运算本仓未实现、成员选择的正路只覆盖主路径。
+L:normalizer-engine/src/kernel_input/business_entry.rs:43	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 入口渲染的分支方向：全量计数 0，未找到触发形态。
+B:normalizer-engine/src/kernel_input/business_entry.rs:662:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:667	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:675:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:676:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:676:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:678	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:679	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:747:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:779	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:843:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:865	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:866	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+L:normalizer-engine/src/kernel_input/business_entry.rs:867	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 渲染内部（行索引绑定、记录行映射、节点种类闭包、E/S 文档构造）：合并 Java+TS 语料 3951 例下这些方向计数 0；整行 first、端口 CASE 实参、可空端口参数等探针均未触发。
+B:normalizer-engine/src/kernel_input/business_entry.rs:380:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 来源身份名集合构造：需要同名来源/自连接形态，语料中未出现。
+L:normalizer-engine/src/kernel_input/business_entry.rs:163	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:169:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:170	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:179:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:179:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:180	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态字段解析的错误方向（非标量、成员缺失、空路径）：两条前端都先做字段校验，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:187	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:193:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:195:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:195:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:195	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:196	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:199	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:201	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 状态路径解析的内部方向：合法形态（空字段、嵌套叶子）已被 HIT 覆盖，这些方向是错误/回退路径，全量计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:234:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] IR 签名校验：与适配器签名一致性检查重复，属二道防御。
+L:normalizer-engine/src/kernel_input/business_entry.rs:238	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] IR 签名校验：与适配器签名一致性检查重复，属二道防御。
+L:normalizer-engine/src/kernel_input/business_entry.rs:131	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
+L:normalizer-engine/src/kernel_input/business_entry.rs:133	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
