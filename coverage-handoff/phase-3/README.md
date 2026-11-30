@@ -132,3 +132,9 @@
 | `sql.rs` `array_name` 的 `!Lit::Int(i) → None`、`i<0` 等 | 非字面量/负下标是合法拒绝路径 |
 
 已确认可改的两处：`source_range.rs` 的 `empty range operand`（`Scalar::Path` 唯一构造为 `vec![n]`）、`source_arrays.rs` 的槽位越界（常量下标＋具体长度＋可证越界写被丢弃）。
+
+### 待人工复核的 REMOVED 记录（自动审计未通过）
+
+用"当前行是否含 `unreachable!`"做自动审计时，24 条 `REMOVED` 中有 20 条未通过。**该审计本身不适用于两类记录**：①按准入证据判定、未改代码的（`$` 前缀、`value.input`、越界候选等）；②锚点被 `unreachable!` 替换后原文消失的。因此不能据此改账。
+
+需人工复核的是下列诸条（当前行仍为普通诊断，与"已改 unreachable"的记录不符）：`business_relation.rs` 的 `705:0:1`、`711`、`712`、`713`、`936`、`945`。复核方式：用锚点重新定位，确认其当年是按"改 unreachable"还是"准入证据"登记的，再决定维持或降级为 `REVIEW`。
