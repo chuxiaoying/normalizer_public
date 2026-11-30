@@ -222,6 +222,7 @@ seeds:
   java-static-object:
     source:
       - Calculator.summarize
+      - AssembledSum.run
       - steps.Entry.read
       - steps.Suite.Entry.read
   object-collection-records:
