@@ -55,8 +55,16 @@ export function assertProfile(mode, input) {
     });
     if (rejected.error) throw rejected.error;
     assert.equal(rejected.signal, null, file + ': CLI terminated by signal');
-    assertRejection(rejected, file, ['[NORM-BUDGET-CONFIG]', 'kind=ENVIRONMENT',
-      'NORMALIZER_MATH_MAX_PROOF_NODES']);
+    const invalidBudget = ['[NORM-BUDGET-CONFIG]', 'kind=ENVIRONMENT', 'NORMALIZER_MATH_MAX_PROOF_NODES'];
+    assertRejection(rejected, file, invalidBudget);
+    // Unix allows non-UTF-8 values; Node's env object would first transcode the byte.
+    const nonUtf8 = spawnSync('bash', ['-c',
+      String.raw`export NORMALIZER_MATH_MAX_PROOF_NODES="$(printf '\377')"; exec "$@"`,
+      'normalizer-budget', join(root, 'implementation/tools/normalizer'), ...args],
+    { cwd: root, encoding: 'utf8', timeout: 120_000, env: withoutProfile(process.env) });
+    if (nonUtf8.error) throw nonUtf8.error;
+    assert.equal(nonUtf8.signal, null, file + ': CLI terminated by signal');
+    assertRejection(nonUtf8, file, invalidBudget);
     return;
   }
   if (mode === 'math-normalize') {
