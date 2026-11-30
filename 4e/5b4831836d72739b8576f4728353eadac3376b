@@ -1,0 +1,14 @@
+implementation/tools/architecture/check_profile_log.sh
+  h_bb56ff37721d4f 1-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4e5b4831836d72739b8576f4728353eadac3376b",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
