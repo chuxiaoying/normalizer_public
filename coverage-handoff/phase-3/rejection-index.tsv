@@ -1,6 +1,6 @@
 frozen_id	current_line	message
 L:normalizer-engine/src/kernel_input/source_range.rs:284	287	
-B:normalizer-engine/src/kernel_input/business_relation.rs:705:0:1	704	
+B:normalizer-engine/src/kernel_input/business_relation.rs:705:0:1	704	nested sum requires a directly bound two-dimensional array
 L:normalizer-engine/src/kernel_input/business_relation.rs:711	670	scalar first needs a bound numeric array
 L:normalizer-engine/src/kernel_input/business_relation.rs:713	697	
 L:normalizer-engine/src/kernel_input/business_relation.rs:945	942	unsupported collection row field type
@@ -8,11 +8,10 @@ B:normalizer-engine/src/kernel_input/business_relation.rs:277:0:0	277
 L:normalizer-engine/src/kernel_input/business_relation.rs:278	278	
 L:normalizer-engine/src/formatting/sql.rs:599	597	
 L:normalizer-engine/src/formatting/sql.rs:1035	1033	
-L:normalizer-engine/src/kernel_input/business_relation.rs:457	457	
-B:normalizer-engine/src/kernel_input/business_relation.rs:1247:0:1	1244	non-null text first requires non-null projection and fallback
-L:normalizer-engine/src/kernel_input/business_relation.rs:1417	1414	unknown selected field
+L:normalizer-engine/src/kernel_input/business_relation.rs:457	457	SQL NULL predicate requires a bound row column
+L:normalizer-engine/src/kernel_input/business_relation.rs:1417	1414	selected row may be absent
 L:normalizer-engine/src/kernel_input/source_arrays.rs:119	131	array subscript must be an exact integer
-L:normalizer-engine/src/kernel_input/source_arrays.rs:249	257	local array identity is not acquired
+L:normalizer-engine/src/kernel_input/source_arrays.rs:249	257	conditional local array choice needs a closed candidate snapshot for each path
 L:normalizer-engine/src/kernel_input/source_arrays.rs:326	336	array comparison requires compatible acquired array identities
 L:normalizer-engine/src/kernel_input/source_arrays.rs:704	716	local array read has no live element on the bounds domain
 L:normalizer-engine/src/kernel_input/source_arrays.rs:705	717	local array read has no live element on the bounds domain
@@ -71,7 +70,7 @@ B:normalizer-engine/src/formatting/sql.rs:1031:0:1	1029
 B:normalizer-engine/src/formatting/sql/business_value.rs:7:0:1	7	
 B:normalizer-engine/src/formatting/sql/business_value.rs:53:0:1	53	
 B:normalizer-engine/src/formatting/sql/business_value.rs:132:0:1	187	completion.value
-L:normalizer-engine/src/formatting/sql/business_value.rs:136	191	
+L:normalizer-engine/src/formatting/sql/business_value.rs:136	191	completion.value
 B:normalizer-engine/src/formatting/sql/business_value.rs:219:0:1	327	
 B:normalizer-engine/src/formatting/sql/business_value.rs:220:0:0	328	
 B:normalizer-engine/src/formatting/sql/business_value.rs:220:0:1	328	
@@ -112,7 +111,7 @@ B:normalizer-engine/src/kernel_input/business_relation.rs:53:0:1	53
 B:normalizer-engine/src/kernel_input/business_relation.rs:53:1:3	53	
 B:normalizer-engine/src/kernel_input/business_relation.rs:90:0:0	90	
 L:normalizer-engine/src/kernel_input/business_relation.rs:91	91	
-B:normalizer-engine/src/kernel_input/business_relation.rs:534:0:1	534	
+B:normalizer-engine/src/kernel_input/business_relation.rs:534:0:1	534	projected union needs bound table rows
 L:normalizer-engine/src/kernel_input/business_relation.rs:954	951	
 B:normalizer-engine/src/kernel_input/business_relation.rs:981:0:0	978	
 L:normalizer-engine/src/kernel_input/business_relation.rs:996	993	
@@ -130,17 +129,17 @@ B:normalizer-engine/src/kernel_input/business_relation.rs:1579:0:1	1576
 B:normalizer-engine/src/kernel_input/business_sql.rs:53:0:1	53	
 L:normalizer-engine/src/kernel_input/source_arrays.rs:64	57	
 L:normalizer-engine/src/kernel_input/source_arrays.rs:70	347	
-B:normalizer-engine/src/kernel_input/source_arrays.rs:99:0:1	113	
-L:normalizer-engine/src/kernel_input/source_arrays.rs:190	198	
+B:normalizer-engine/src/kernel_input/source_arrays.rs:99:0:1	113	local array operand must be a closed Java int constant
+L:normalizer-engine/src/kernel_input/source_arrays.rs:190	198	expected Java int for local array
 B:normalizer-engine/src/kernel_input/source_arrays.rs:294:0:1	304	
 B:normalizer-engine/src/kernel_input/source_arrays.rs:305:0:0	315	
 L:normalizer-engine/src/kernel_input/source_arrays.rs:306	316	
 B:normalizer-engine/src/kernel_input/source_arrays.rs:336:0:0	346	
 L:normalizer-engine/src/kernel_input/source_arrays.rs:337	347	
-B:normalizer-engine/src/kernel_input/source_arrays.rs:484:0:0	495	
-L:normalizer-engine/src/kernel_input/source_arrays.rs:485	496	
-L:normalizer-engine/src/kernel_input/source_arrays.rs:509	505	
-B:normalizer-engine/src/kernel_input/source_arrays.rs:514:0:1	525	
+B:normalizer-engine/src/kernel_input/source_arrays.rs:484:0:0	495	source array update requires an exact integer value
+L:normalizer-engine/src/kernel_input/source_arrays.rs:485	496	source array update requires an exact integer value
+L:normalizer-engine/src/kernel_input/source_arrays.rs:509	505	source array update requires an exact integer value
+B:normalizer-engine/src/kernel_input/source_arrays.rs:514:0:1	525	borrowed array mutation needs a declared entry binding
 L:normalizer-engine/src/kernel_input/source_arrays.rs:616	627	array subscript must be an exact integer
 L:normalizer-engine/src/kernel_input/source_arrays.rs:618	618	array subscript must be an exact integer
 L:normalizer-engine/src/kernel_input/source_arrays.rs:870	870	
@@ -148,6 +147,6 @@ B:normalizer-engine/src/kernel_input/source_range.rs:244:0:1	249
 B:normalizer-engine/src/kernel_input/source_range.rs:247:0:1	252	
 L:normalizer-engine/src/kernel_input/source_range.rs:283	287	
 L:normalizer-engine/src/kernel_input/source_range.rs:285	287	
-L:normalizer-engine/src/kernel_input/source_range.rs:353	350	
-B:normalizer-ir/src/local/relation.rs:544:1:3	544	
-B:normalizer-ir/src/local/relation.rs:618:0:1	618	
+L:normalizer-engine/src/kernel_input/source_range.rs:353	350	range operation requires a declared integer output
+B:normalizer-ir/src/local/relation.rs:544:1:3	544	nested sum is limited to two dimensions
+B:normalizer-ir/src/local/relation.rs:618:0:1	618	incompatible query operation and projection
