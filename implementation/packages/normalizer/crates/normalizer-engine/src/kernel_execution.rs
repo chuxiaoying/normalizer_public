@@ -1962,9 +1962,9 @@ impl<'a> Engine<'a> {
                 }
                 let mut layout = BTreeMap::new();
                 for (field, argument) in field_arguments {
-                    let value = acquired
-                        .get(*argument)
-                        .ok_or_else(|| fail("record field has no argument slot"))?;
+                    let Some(value) = acquired.get(*argument) else {
+                        unreachable!("record field indices refer to checked constructor arguments");
+                    };
                     need(
                         layout.insert(field.clone(), value.clone()).is_none(),
                         "record constructor repeats a field",
