@@ -1177,7 +1177,7 @@ impl Lowering<'_> {
                             .statements(std::slice::from_ref(r), &mut lexical, returns, key)?
                             .0;
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {
-                            return None;
+                            unreachable!("resource setup binds the same concrete class it constructs");
                         };
                         let (function, _) = self.lower_receiver_callable(layout, &close)?;
                         let release = Node::InvokeObject {
