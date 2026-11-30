@@ -1201,12 +1201,10 @@ impl<'a> Engine<'a> {
                     path.as_bool() == Some(true),
                     "unconditional throw must own the entry domain",
                 )?;
-                let value = env
-                    .get(name)
-                    .filter(|value| value.ty() == Ty::UnknownInput)
-                    .ok_or_else(|| fail("native throw requires the exact unknown input"))?
-                    .scalar()?;
-                self.realtime_completion = realtime_state::Completion::ThrowValue(value);
+                let Some(Value::Term(Ty::UnknownInput, value)) = env.get(name) else {
+                    unreachable!("the native throw carries the checked entry parameter");
+                };
+                self.realtime_completion = realtime_state::Completion::ThrowValue(value.clone());
                 Ok(Value::Term(Ty::Unit, b::lit_null()))
             }
 
