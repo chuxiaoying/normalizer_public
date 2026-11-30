@@ -1,0 +1,5 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "decimal operand is not bound"
