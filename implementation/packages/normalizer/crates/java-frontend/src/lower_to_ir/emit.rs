@@ -392,7 +392,8 @@ fn lower_graph<'a>(
                     ty: public,
                 })
             })
-            .collect::<Option<Vec<_>>>()?,
+            .collect::<Option<Vec<_>>>()
+            .expect("the function guard proved every entry parameter"),
         returns: lowering.public_domain(domain)?,
     };
     let mut context = normalizer_ir::carrier::EntryContext::from_scalar_signature(
@@ -620,7 +621,8 @@ impl<'a> Lowering<'a> {
                     self.formal_domain(self.owner, method, ty, name)?,
                 ))
             })
-            .collect::<Option<Scope>>()?;
+            .collect::<Option<Scope>>()
+            .expect("the function guard proved every parameter");
         if let Some(layout) = self.receiver_layout {
             scope.insert("this".into(), Domain::Object(layout));
         }
