@@ -21,12 +21,15 @@ pub fn is_positive_text_guard(expr: &Expr) -> bool {
     let Some((BinOpKind::Eq, left, right)) = expr.as_binop() else {
         return false;
     };
-    let tag = |expr: &Expr| {
-        expr.as_call()
-            .is_some_and(|(key, args)| args.len() == 1 && crate::func_name(key) == TYPEOF)
+    let (label, tagged) = match (left.as_lit(), right.as_lit()) {
+        (Some(label), _) => (label, right),
+        (_, Some(label)) => (label, left),
+        _ => return false,
     };
-    let text = |expr: &Expr| expr == &b::lit_str("string");
-    (tag(left) && text(right)) || (tag(right) && text(left))
+    matches!(label, crate::Lit::Str(name) if name == "string")
+        && tagged
+            .as_call()
+            .is_some_and(|(key, args)| args.len() == 1 && crate::func_name(key) == TYPEOF)
 }
 
 pub fn is_native_unknown_parameter(expr: &Expr) -> bool {
