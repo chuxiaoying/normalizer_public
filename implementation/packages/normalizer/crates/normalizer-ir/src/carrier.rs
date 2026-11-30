@@ -114,7 +114,7 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 b::lit_integer(
                     value
                         .parse::<math::Integer>()
-                        .map_err(|_| "invalid exact integer constant")?,
+                        .unwrap_or_else(|_| unreachable!("validated decimal digits must parse as an exact integer")),
                 )
             }
             (Ty::Decimal, value) => {
