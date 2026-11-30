@@ -1,0 +1,18 @@
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.fetchScore
+        args: [accountId]
+        result: $e_0
+        returns: number
+  R: |-
+    CASE
+      WHEN completion.is_return($e_0) THEN 0
+      ELSE 7
+    END
