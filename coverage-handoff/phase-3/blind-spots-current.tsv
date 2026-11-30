@@ -1,171 +1,171 @@
 kind	file	line	current_text	status
-L	normalizer-engine/src/formatting/sql.rs	229	}	open
-L	normalizer-engine/src/formatting/sql.rs	290	.unwrap_or_else(|failure| panic!("{failure}"));	open
-B	normalizer-engine/src/formatting/sql.rs	410	col39	open
-L	normalizer-engine/src/formatting/sql.rs	597	.unwrap_or_else(|| format!("{expr:?}"));	open
-L	normalizer-engine/src/formatting/sql.rs	746	}	open
-L	normalizer-engine/src/formatting/sql.rs	753	}	open
-L	normalizer-engine/src/formatting/sql.rs	765	(Count, (Count, Base { name, .. }, None, None)) => Some(name),	open
-L	normalizer-engine/src/formatting/sql.rs	805	let Some(Lit::Int(i)) = index.as_lit() else {	open
-B	normalizer-engine/src/formatting/sql.rs	805	col13	open
-L	normalizer-engine/src/formatting/sql.rs	806	return None;	open
-L	normalizer-engine/src/formatting/sql.rs	808	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))	open
-B	normalizer-engine/src/formatting/sql.rs	808	col10	open
-B	normalizer-engine/src/formatting/sql.rs	808	col22	open
-L	normalizer-engine/src/formatting/sql.rs	814	if !ctx.scalar_arrays.contains(name) {	open
-B	normalizer-engine/src/formatting/sql.rs	814	col8	open
-L	normalizer-engine/src/formatting/sql.rs	815	return None;	open
-L	normalizer-engine/src/formatting/sql.rs	816	}	open
-L	normalizer-engine/src/formatting/sql.rs	817	Some(if upper == 0 {	open
-B	normalizer-engine/src/formatting/sql.rs	817	col13	open
-L	normalizer-engine/src/formatting/sql.rs	818	format!("0 == LENGTH({})", array_name(name, ctx))	open
-L	normalizer-engine/src/formatting/sql.rs	820	format!(	open
-L	normalizer-engine/src/formatting/sql.rs	822	math::Integer::from(upper) + 1,	open
-L	normalizer-engine/src/formatting/sql.rs	823	array_name(name, ctx)	open
-L	normalizer-engine/src/formatting/sql.rs	861	BinOpKind::And => "&&",	open
-L	normalizer-engine/src/formatting/sql.rs	862	BinOpKind::Or => "||",	open
-L	normalizer-engine/src/formatting/sql.rs	901	(	open
-L	normalizer-engine/src/formatting/sql.rs	902	math::normalize(b::and(remaining.clone(), guard.clone())),	open
-L	normalizer-engine/src/formatting/sql.rs	903	remaining.clone(),	open
-L	normalizer-engine/src/formatting/sql.rs	904	)	open
-L	normalizer-engine/src/formatting/sql.rs	937	format_expr_with_ctx(value, ctx),	open
-L	normalizer-engine/src/formatting/sql.rs	938	(guard.as_bool() != Some(true)).then(|| format_expr_with_ctx(guard, ct	open
-L	normalizer-engine/src/formatting/sql.rs	981	parts	open
-L	normalizer-engine/src/formatting/sql.rs	1033	*binding_id	open
-L	normalizer-engine/src/formatting/sql.rs	1043	return format!("$t_{binding_id}");	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	110	fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Ex	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	111	*budget = budget.checked_sub(1)?;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	112	if let Some((arms, otherwise)) = value.as_total_case_when() {	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	112	col12	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	113	let mut remaining = b::lit_bool(true);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	114	let mut selected = b::lit_bool(false);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	115	for (test, branch) in arms {	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	116	let test = proof_boolean_domain(test, budget)?;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	117	let branch = proof_boolean_domain(branch, budget)?;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	118	selected = b::or(	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	119	selected,	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	120	b::and(b::and(remaining.clone(), test.clone()), branch),	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	121	);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	122	remaining = b::and(remaining, b::not(test));	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	124	return Some(b::or(	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	125	selected,	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	126	b::and(remaining, proof_boolean_domain(otherwise, budget)?),	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	128	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	129	if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	129	col12	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	130	return Some(b::not(proof_boolean_domain(operand, budget)?));	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	131	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	132	if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = va	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	132	col12	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	133	return Some(b::binop_public(	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	134	op,	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	135	proof_boolean_domain(left, budget)?,	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	136	proof_boolean_domain(right, budget)?,	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	138	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	139	Some(value.clone())	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	140	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	150	&& !active.may_observe_sql_unknown()	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	150	col24	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	151	&& proof_boolean_domain(active, &mut 32).is_some_and(|proof| {	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	152	proof != *active && b::path_implies(&math::normalize(proof), requireme	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	152	col25	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	153	}))	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	162	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	163	for (test, selected) in arms {	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	164	if !receipts_available(test, Some(&remaining), ctx) {	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	164	col20	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	165	available = false;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	166	return false;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	167	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	168	let (arm_domain, next) = super::observation_arm_domains(&remaining, te	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	169	if !receipts_available(selected, Some(&arm_domain), ctx) {	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	169	col20	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	170	available = false;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	171	return false;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	172	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	173	remaining = next;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	175	available = receipts_available(otherwise, Some(&remaining), ctx);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	176	return false;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	191	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	281	return None;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	324	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	325	let mut prefix = Vec::new();	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	326	for (test, stopped) in arms {	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	327	if stopped.as_bool() != Some(false)	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	327	col16	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	328	|| test.may_observe_sql_unknown()	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	328	col20	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	329	|| !receipts_available(test, Some(&remaining), ctx)	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	329	col20	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	331	return None;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	332	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	333	remaining = b::first_match_domains(remaining, test).1;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	334	prefix.push(test.clone());	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	336	prefix.extend(protected_failure_prefix(tail, Some(&remaining), ctx)?);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	337	return Some(prefix);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	409	return None;	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	421	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	424	let guard_text = super::format_expr_with_ctx(guard, ctx);	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	425	let value_text = ctx	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	426	.with_business_evaluation_guard(&selected, |ctx| super::format_expr_wi	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	427	let (yes, no) = if matches!(op, ShortCircuit::And) {	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	428	(value_text.as_str(), "false")	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	430	("true", value_text.as_str())	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	432	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	432	col8	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	432	col40	open
-B	normalizer-engine/src/formatting/sql/business_value.rs	432	col63	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	433	return Some(format!("CASE WHEN {guard_text} THEN {yes} ELSE {no} END")	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	434	}	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	435	let guard_text = guard_text.replace('\n', "\n  ");	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	436	let yes = yes.replace('\n', "\n  ");	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	437	let no = no.replace('\n', "\n  ");	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	438	Some(format!(	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	439	"CASE\n  WHEN {guard_text} THEN {yes}\n  ELSE {no}\nEND"	open
-L	normalizer-engine/src/formatting/sql/business_value.rs	440	))	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	91	return None;	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	278	return initial();	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	457	.scalar()?;	open
+L	normalizer-engine/src/formatting/sql.rs	229	}	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	290	.unwrap_or_else(|failure| panic!("{failure}"));	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	410	col39	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	597	.unwrap_or_else(|| format!("{expr:?}"));	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	746	}	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	753	}	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	765	(Count, (Count, Base { name, .. }, None, None)) => Some(name),	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	805	let Some(Lit::Int(i)) = index.as_lit() else {	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	805	col13	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	806	return None;	防御性返回
+L	normalizer-engine/src/formatting/sql.rs	808	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	808	col10	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	808	col22	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	814	if !ctx.scalar_arrays.contains(name) {	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	814	col8	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	815	return None;	防御性返回
+L	normalizer-engine/src/formatting/sql.rs	816	}	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	817	Some(if upper == 0 {	普通逻辑
+B	normalizer-engine/src/formatting/sql.rs	817	col13	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	818	format!("0 == LENGTH({})", array_name(name, ctx))	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	820	format!(	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	822	math::Integer::from(upper) + 1,	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	823	array_name(name, ctx)	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	861	BinOpKind::And => "&&",	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	862	BinOpKind::Or => "||",	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	901	(	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	902	math::normalize(b::and(remaining.clone(), guard.clone())),	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	903	remaining.clone(),	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	904	)	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	937	format_expr_with_ctx(value, ctx),	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	938	(guard.as_bool() != Some(true)).then(|| format_expr_with_ctx(guard, ct	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	981	parts	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	1033	*binding_id	普通逻辑
+L	normalizer-engine/src/formatting/sql.rs	1043	return format!("$t_{binding_id}");	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	110	fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Ex	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	111	*budget = budget.checked_sub(1)?;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	112	if let Some((arms, otherwise)) = value.as_total_case_when() {	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	112	col12	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	113	let mut remaining = b::lit_bool(true);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	114	let mut selected = b::lit_bool(false);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	115	for (test, branch) in arms {	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	116	let test = proof_boolean_domain(test, budget)?;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	117	let branch = proof_boolean_domain(branch, budget)?;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	118	selected = b::or(	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	119	selected,	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	120	b::and(b::and(remaining.clone(), test.clone()), branch),	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	121	);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	122	remaining = b::and(remaining, b::not(test));	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	124	return Some(b::or(	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	125	selected,	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	126	b::and(remaining, proof_boolean_domain(otherwise, budget)?),	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	128	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	129	if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	129	col12	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	130	return Some(b::not(proof_boolean_domain(operand, budget)?));	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	131	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	132	if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = va	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	132	col12	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	133	return Some(b::binop_public(	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	134	op,	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	135	proof_boolean_domain(left, budget)?,	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	136	proof_boolean_domain(right, budget)?,	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	138	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	139	Some(value.clone())	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	140	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	150	&& !active.may_observe_sql_unknown()	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	150	col24	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	151	&& proof_boolean_domain(active, &mut 32).is_some_and(|proof| {	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	152	proof != *active && b::path_implies(&math::normalize(proof), requireme	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	152	col25	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	153	}))	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	162	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	163	for (test, selected) in arms {	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	164	if !receipts_available(test, Some(&remaining), ctx) {	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	164	col20	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	165	available = false;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	166	return false;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	167	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	168	let (arm_domain, next) = super::observation_arm_domains(&remaining, te	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	169	if !receipts_available(selected, Some(&arm_domain), ctx) {	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	169	col20	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	170	available = false;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	171	return false;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	172	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	173	remaining = next;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	175	available = receipts_available(otherwise, Some(&remaining), ctx);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	176	return false;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	191	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	281	return None;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	324	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	325	let mut prefix = Vec::new();	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	326	for (test, stopped) in arms {	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	327	if stopped.as_bool() != Some(false)	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	327	col16	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	328	|| test.may_observe_sql_unknown()	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	328	col20	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	329	|| !receipts_available(test, Some(&remaining), ctx)	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	329	col20	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	331	return None;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	332	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	333	remaining = b::first_match_domains(remaining, test).1;	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	334	prefix.push(test.clone());	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	336	prefix.extend(protected_failure_prefix(tail, Some(&remaining), ctx)?);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	337	return Some(prefix);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	409	return None;	防御性返回
+L	normalizer-engine/src/formatting/sql/business_value.rs	421	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	424	let guard_text = super::format_expr_with_ctx(guard, ctx);	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	425	let value_text = ctx	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	426	.with_business_evaluation_guard(&selected, |ctx| super::format_expr_wi	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	427	let (yes, no) = if matches!(op, ShortCircuit::And) {	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	428	(value_text.as_str(), "false")	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	430	("true", value_text.as_str())	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	432	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col8	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col40	普通逻辑
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col63	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	433	return Some(format!("CASE WHEN {guard_text} THEN {yes} ELSE {no} END")	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	434	}	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	435	let guard_text = guard_text.replace('\n', "\n  ");	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	436	let yes = yes.replace('\n', "\n  ");	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	437	let no = no.replace('\n', "\n  ");	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	438	Some(format!(	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	439	"CASE\n  WHEN {guard_text} THEN {yes}\n  ELSE {no}\nEND"	普通逻辑
+L	normalizer-engine/src/formatting/sql/business_value.rs	440	))	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	91	return None;	防御性返回
+L	normalizer-engine/src/kernel_input/business_relation.rs	278	return initial();	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	457	.scalar()?;	普通逻辑
 L	normalizer-engine/src/kernel_input/business_relation.rs	522	unreachable!("projected union needs a declared table row source")	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_relation.rs	540	unreachable!("projected union needs bound table rows")	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_relation.rs	552	.unwrap_or_else(|| unreachable!("projected union field needs a support	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_relation.rs	710	unreachable!("nested sum requires a directly bound two-dimensional arr	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_relation.rs	754	.unwrap_or_else(|| unreachable!("+= needs an initialized local"));	已处置：主动不可达（不计入未覆盖）
-L	normalizer-engine/src/kernel_input/business_relation.rs	841	.unwrap_or_else(|| {	open
+L	normalizer-engine/src/kernel_input/business_relation.rs	841	.unwrap_or_else(|| {	普通逻辑
 L	normalizer-engine/src/kernel_input/business_relation.rs	842	unreachable!("join column type differs from its physical declaration")	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_relation.rs	933	.unwrap_or_else(|| unreachable!("collection requires a checked element	已处置：主动不可达（不计入未覆盖）
-L	normalizer-engine/src/kernel_input/business_relation.rs	942	)?;	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	951	.collect::<Result<_>>()?;	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	993	Ty::Integer => b::acquired_integer_row(path),	open
+L	normalizer-engine/src/kernel_input/business_relation.rs	942	)?;	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	951	.collect::<Result<_>>()?;	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	993	Ty::Integer => b::acquired_integer_row(path),	普通逻辑
 L	normalizer-engine/src/kernel_input/business_relation.rs	1093	.unwrap_or_else(|| unreachable!("+= needs an initialized local"));	已处置：主动不可达（不计入未覆盖）
-B	normalizer-engine/src/kernel_input/business_relation.rs	1237	col95	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	1414	.ok_or_else(|| fail("unknown selected field"))?;	open
-L	normalizer-engine/src/kernel_input/business_relation.rs	1496	_ => None,	open
+B	normalizer-engine/src/kernel_input/business_relation.rs	1237	col95	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	1414	.ok_or_else(|| fail("unknown selected field"))?;	普通逻辑
+L	normalizer-engine/src/kernel_input/business_relation.rs	1496	_ => None,	兜底臂（防未来/不可能）
 L	normalizer-engine/src/kernel_input/business_sql.rs	78	.unwrap_or_else(|| unreachable!("unbound SQL operand {name}"));	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/business_sql.rs	174	_ => unreachable!("SQL assignment checked scalar column type"),	已处置：主动不可达（不计入未覆盖）
-L	normalizer-engine/src/kernel_input/source_arrays.rs	46	Self::Unreachable => b::lit_int(0),	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	57	Self::Selection { .. } | Self::Unreachable => None,	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	80	return None;	open
+L	normalizer-engine/src/kernel_input/source_arrays.rs	46	Self::Unreachable => b::lit_int(0),	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	57	Self::Selection { .. } | Self::Unreachable => None,	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	80	return None;	防御性返回
 L	normalizer-engine/src/kernel_input/source_arrays.rs	103	.unwrap_or_else(|| unreachable!("local array operand must be a closed 	已处置：主动不可达（不计入未覆盖）
 L	normalizer-engine/src/kernel_input/source_arrays.rs	115	unreachable!("operation requires a directly bound exact integer array"	已处置：主动不可达（不计入未覆盖）
-L	normalizer-engine/src/kernel_input/source_arrays.rs	126	.ok_or_else(|| fail("array subscript must be a constant"))?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	193	.collect::<Result<Vec<_>>>()?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	252	.ok_or_else(|| fail("local array identity is not acquired"))?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	311	return false;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	331	.ok_or_else(|| fail("array comparison requires compatible acquired arr	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	342	return None;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	491	return Ok(());	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	515	)?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	622	.is_none_or(|value| value.as_integer().is_some()),	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	624	)?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	711	.ok_or_else(|| {	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	712	fail("local array read has no live element on the bounds domain")	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	713	})?	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	745	.ok_or_else(|| fail("array comparison requires an acquired local ident	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	765	.ok_or_else(|| fail("local array slot outside the selected domain"))?;	open
-L	normalizer-engine/src/kernel_input/source_arrays.rs	908	.ok_or_else(|| fail("local array identity is not acquired"))?;	open
+L	normalizer-engine/src/kernel_input/source_arrays.rs	126	.ok_or_else(|| fail("array subscript must be a constant"))?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	193	.collect::<Result<Vec<_>>>()?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	252	.ok_or_else(|| fail("local array identity is not acquired"))?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	311	return false;	防御性返回
+L	normalizer-engine/src/kernel_input/source_arrays.rs	331	.ok_or_else(|| fail("array comparison requires compatible acquired arr	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	342	return None;	防御性返回
+L	normalizer-engine/src/kernel_input/source_arrays.rs	491	return Ok(());	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	515	)?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	622	.is_none_or(|value| value.as_integer().is_some()),	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	624	)?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	711	.ok_or_else(|| {	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	712	fail("local array read has no live element on the bounds domain")	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	713	})?	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	745	.ok_or_else(|| fail("array comparison requires an acquired local ident	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	765	.ok_or_else(|| fail("local array slot outside the selected domain"))?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_arrays.rs	908	.ok_or_else(|| fail("local array identity is not acquired"))?;	普通逻辑
 L	normalizer-engine/src/kernel_input/source_map.rs	21	unreachable!("local map operand must bind acquired text")	已处置：主动不可达（不计入未覆盖）
-L	normalizer-engine/src/kernel_input/source_range.rs	35	.ok_or_else(|| fail("empty range operand"))?;	open
-L	normalizer-engine/src/kernel_input/source_range.rs	284	}	open
-L	normalizer-engine/src/kernel_input/source_range.rs	353	)?;	open
-L	normalizer-ir/src/local/relation.rs	623	_ => return Err("incompatible query operation and projection".into()),	open
+L	normalizer-engine/src/kernel_input/source_range.rs	35	.ok_or_else(|| fail("empty range operand"))?;	普通逻辑
+L	normalizer-engine/src/kernel_input/source_range.rs	284	}	普通逻辑
+L	normalizer-engine/src/kernel_input/source_range.rs	353	)?;	普通逻辑
+L	normalizer-ir/src/local/relation.rs	623	_ => return Err("incompatible query operation and projection".into()),	兜底臂（防未来/不可能）
