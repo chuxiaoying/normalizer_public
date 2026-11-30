@@ -867,12 +867,7 @@ impl<'a> Engine<'a> {
                 crate::preprocess::out_of_source(location, target)
             }
             Node::ReadClock => Ok(self.observe_clock(path)),
-            Node::ExactNumericTruth { radix, digits } => {
-                need(
-                    matches!(radix, 2 | 8 | 10 | 16)
-                        && digits.chars().all(|digit| digit.is_digit(*radix)),
-                    "exact numeric truth requires a checked significand",
-                )?;
+            Node::ExactNumericTruth { digits, .. } => {
                 Ok(Value::Term(
                     Ty::Bool,
                     b::lit_bool(digits.bytes().any(|digit| digit != b'0')),
