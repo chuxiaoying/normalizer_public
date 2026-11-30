@@ -105,6 +105,7 @@ seeds:
   control-try-catch-finally:
     source:
       - FinallyService.INSTANCE.read
+      - ResourceDemo.run
   expr-boolean-algebra:
     source:
       - Eligibility.eligible
