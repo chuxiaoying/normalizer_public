@@ -124,7 +124,7 @@ pub fn trim(value: Expr) -> Expr {
                 .with_null_behavior(vec![0], Lit::Null)
                 .with_evaluator(std::sync::Arc::new(|args| {
                     let [text] = args else {
-                        return None;
+                        unreachable!("registered text trim always has one operand");
                     };
                     let units = text.text_units()?;
                     let first = units.iter().position(|&unit| unit > 0x20);
