@@ -607,7 +607,6 @@ impl<'a> Lowering<'a> {
                 .params()
                 .iter()
                 .any(|(ty, name)| self.formal_domain(self.owner, method, ty, name).is_none())
-            || (!method.annotations().is_empty() && !nullable_return)
             || self.visiting.len() >= 128
             || !self.visiting.insert(runtime_key.clone())
         {
