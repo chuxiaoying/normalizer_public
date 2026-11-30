@@ -1,0 +1,7 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/DecimalPrice.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - location=src/DecimalPrice.java
