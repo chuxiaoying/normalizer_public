@@ -85,3 +85,5 @@ R: fee + value
 入口字段可声明为接口，但装配必须选用实际可构造的源码实现类。若写成 `static final SelectedView INSTANCE = new SelectedView();`，接口本身不能被实例化，拒绝入口且不输出 PERS。
 
 若入口字段本身声明为接口，如 `static final Step INSTANCE = new StandardStep();`，定位仍使用 `InstanceEntry.INSTANCE.add`，执行沿已装配的 `StandardStep.add`。若它返回 `value + 2`，PERS 的 R 就是 `value + 2`；接口类型不产生 E，也不能把启动构造记成 S。
+
+**实例入口中的泛型局部接收者。** 对 `record Caption<T>(T text)` 里的字段类型，在 `Caption<String> caption = new Caption<String>("ready")` 处按 `String` 实例化。此后的 `caption.text()` 调用由本次创建的局部记录接收，不访问入口对象的字段；生成的访问器返回已写入的 `"ready"`，所以 `caption.text() == null ? 0 : value + 1` 的 R 为 `value + 1`，没有 E 或 S。
