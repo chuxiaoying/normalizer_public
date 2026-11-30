@@ -1577,7 +1577,6 @@ pub(super) fn is_table_expression(
                                 matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
                         })
                     || is_scalar_array_relation(relation, arrays)
-                    || matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
             }
             NthValue => {
                 matches!(relation, RelationExpr::Project { input, alias, .. }
