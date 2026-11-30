@@ -86,12 +86,14 @@ export function assertProfile(mode, input) {
     return;
   }
   if (mode === 'math-affine-budget') {
-    const limited = profileRun(input, log => ({
-      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
-      NORMALIZER_MATH_MAX_PROOF_NODES: '1',
-    }));
-    assert.ok(limited.events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* /.test(event)),
-      file + ': expected normalization to complete without the optional affine proof');
+    for (const proofNodes of ['1', '16', '20', '24']) {
+      const limited = profileRun(input, log => ({
+        NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+        NORMALIZER_MATH_MAX_PROOF_NODES: proofNodes,
+      }));
+      assert.ok(limited.events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* /.test(event)),
+        file + ': expected normalization to complete under explicit proof budget ' + proofNodes);
+    }
     return;
   }
   if (mode === 'math-casewhen-group') {
