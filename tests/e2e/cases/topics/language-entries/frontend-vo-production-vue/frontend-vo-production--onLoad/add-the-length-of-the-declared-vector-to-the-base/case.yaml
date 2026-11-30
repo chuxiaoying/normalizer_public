@@ -1,0 +1,18 @@
+entry: src/Entry.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      base: {position: 0, type: number}
+      values: {position: 1, type: 'number[]'}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields: {count: number}
+  S:
+    - write:
+        target: state.count
+        value: base + LENGTH(values)
+  R: void
