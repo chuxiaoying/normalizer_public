@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/relational-data/java-nonnull-text-first-projection/NullProj.run/original/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/relational-data/java-nonnull-text-first-projection/NullProj.run/original/src/NullProj.java
+  h_bb56ff37721d4f 1-11
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 514-516
+tests/seeds/seed-manifest.yaml
+  h_bb56ff37721d4f 159-160
+tests/seeds/seed-plan.yaml
+  h_bb56ff37721d4f 5-6,485-490
+tests/seeds/seeds.yaml
+  h_bb56ff37721d4f 132-133
+tests/seeds/topics/relational-data/java-nonnull-text-first-projection.md
+  h_bb56ff37721d4f 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3347e9552e377ab727a4f3c18a809c76b0d55f1d",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
