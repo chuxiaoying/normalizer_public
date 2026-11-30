@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 72-74
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/original/src/FieldDemo.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/primitive-field-access/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/primitive-field-access/src/FieldDemo.java
+  h_bb56ff37721d4f 1-5
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8ac2857bd5460e8830c2b59013172d1ef8fbd5e6",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
