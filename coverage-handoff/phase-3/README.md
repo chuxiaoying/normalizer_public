@@ -165,3 +165,15 @@
 为了用"反例"追防御点，生成了 `rejection-index.tsv`：每个 REVIEW 冻结点一行，列出它当前解析到的行号与附近提取到的诊断消息。用途是**从消息反查该写哪种坏程序**。
 
 局限（使用时必须注意）：①消息是从行号 ±4 行内抓的第一个字符串，锚点漂移的点会抓错（例如 `business_relation.rs:711` 解析到 670 行、抓到的是 `scalar first needs a bound numeric array`）；②152 条里只有 17 条抓到消息，其余是纯计算分支、没有诊断文本。因此该索引只作**起点**，真正落账前仍要用插桩确认计数与方向。
+
+### 记录：`array subscript must be an exact integer` 的三条入口探索
+
+目标消息在 `source_arrays.rs`（冻结点 `119`、`616`）。已试：
+
+| 写法 | 实际拦截点 | 结论 |
+| --- | --- | --- |
+| `values[true]` | `integer range requires an exact integer` | 被区间整数性先拦，未到目标 |
+| `values[i + 0]` | `index projection cannot prove its subscript stays within the sequence` | 被下标可证明性先拦，未到目标 |
+| `first from [0, length(values)) as i yield values[i] else 0` | 无拒绝，正常产出 PERS | 区间变量下标**合法**，此路不通 |
+
+尚未尝试的入口：数组**写**路径（`values[offset] = v`）与数组**比较**（`left == right`）。另记：区间上界必须写成 `length(values)`，写 `length` 会报 `unknown integer range operand length`。
