@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/failed-recovery-rethrows-the-primary-error-instead-of-its-own/case.yaml
+  s_ba834f4c8e14dc::t_00fcf749c2f86b 1-10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/failed-recovery-rethrows-the-primary-error-instead-of-its-own/src/FinallyService.java
+  s_ba834f4c8e14dc::t_00fcf749c2f86b 3-6,8-16,18-22
+  s_ba834f4c8e14dc::t_561f18b24101e7 1-2,7,17
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_ecbeeaf49a1ab7 319
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dc6a63ef3ca92d9ae1d05ae15793ce9bbbd39eac",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
