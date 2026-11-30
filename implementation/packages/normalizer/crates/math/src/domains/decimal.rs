@@ -164,11 +164,11 @@ pub(crate) fn fractional_floor(expr: &Expr) -> Option<BigInt> {
     check_expansion(scale);
     let unit = BigInt::from(10).pow(scale);
     let truncated = &value / &unit;
-    let remainder = value % unit;
-    match remainder.sign() {
-        Sign::NoSign => None,
-        Sign::Plus => Some(truncated),
-        Sign::Minus => Some(truncated - 1),
+    // Canonical decimal literals have a nonzero fractional remainder.
+    if value.sign() == Sign::Minus {
+        Some(truncated - 1)
+    } else {
+        Some(truncated)
     }
 }
 
