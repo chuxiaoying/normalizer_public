@@ -1187,7 +1187,7 @@ impl Engine<'_> {
                         )
                     })?;
                     let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers)
-                        .ok_or_else(|| fail("unsupported state field type"))?;
+                        .unwrap_or_else(|| unreachable!("a bound state write targets a checked scalar domain"));
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
