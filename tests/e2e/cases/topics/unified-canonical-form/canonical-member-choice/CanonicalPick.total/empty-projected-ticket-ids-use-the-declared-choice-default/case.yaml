@@ -1,0 +1,11 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  types:
+    Row: {fields: {ticket: Ticket}}
+    Ticket: {fields: {id: number}}
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: bool}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: 0 == LENGTH(rows)
