@@ -1,0 +1,26 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 136-140
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/src/Rec.java
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/reversed-equality/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/reversed-equality/src/Rec.java
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/src/Rec.java
+  h_bb56ff37721d4f 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "76dbe631e2c7c233cc7fc8c448b5063b30133a12",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
