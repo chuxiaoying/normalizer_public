@@ -1,0 +1,6 @@
+entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-ENTRY-ASSEMBLY]"
+    - a live receiver write requires a state contract
