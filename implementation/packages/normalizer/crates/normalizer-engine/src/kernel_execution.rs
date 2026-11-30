@@ -2310,10 +2310,6 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Bool, self.normalize_execution_value(value)))
             }
             Node::And { left, right } | Node::Or { left, right } => {
-                need(
-                    tasks::expression_is_closed(right),
-                    "Boolean operands must be closed values",
-                )?;
                 let and = matches!(n, Node::And { .. });
                 let left = self.node(left, env, path.clone())?;
                 need(

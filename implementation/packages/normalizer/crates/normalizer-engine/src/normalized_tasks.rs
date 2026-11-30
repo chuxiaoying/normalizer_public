@@ -1,6 +1,5 @@
 //! Pending task handles and guarded completions for settled business observations.
 use super::*;
-pub(super) use normalizer_ir::carrier::expression_is_closed;
 use realtime_state::Completion;
 
 impl Engine<'_> {
