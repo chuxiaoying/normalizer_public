@@ -1,0 +1,19 @@
+entry: src/Entry.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields:
+        inner:
+          数量: number
+  S:
+    - write:
+        target: state.inner.数量
+        value: units + 1
+  R: void
