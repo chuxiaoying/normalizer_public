@@ -46,3 +46,5 @@ throws:
 操作数只执行一次。若操作数是调用 `take(value)`，且该调用先把入口状态 `seen` 加一再返回原值，不论类型匹配与否，PERS 都只有一次无条件写入 `seen + 1`；文本分支也不重新调用 `take`。
 
 取反后，模式名进入“不满足 `if` 条件但匹配成功”的分支，而不是无条件可见。若未匹配分支直接 `throw` 或 `return`，且匹配分支可以继续，后续语句也能用模式值：例如 `if (!(value instanceof String text)) throw new IllegalArgumentException("guard"); return text;`。显式 `else` 全部退出时同理；匹配分支重新赋给 `text` 后，后续读取是新值。若未匹配分支仍可能继续，后续无该模式名，静态拒绝。反过来，静态名字可见也不能凭空造出成功路径：已知 `value` 是 `null` 时只发布异常，不发布 R。
+
+**先选择宽值，再执行原生类型判断。** 若 `fromPrimary` 决定从两个已经取得的 `Object` 参数中选哪一个，`selected instanceof String` 只观察该分支选到的实际输入。交换条件两臂要相应交换类型判断；两臂都不能被当成一次新的输入或没有类型来源的对象。

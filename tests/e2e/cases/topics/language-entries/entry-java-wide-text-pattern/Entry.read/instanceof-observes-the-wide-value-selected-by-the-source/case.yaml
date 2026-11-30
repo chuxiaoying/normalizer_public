@@ -1,0 +1,10 @@
+entry: src/Entry.java#Entry.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.java#Entry.read, returns: bool}
+  P:
+    parameters:
+      fromPrimary: {position: 0, type: bool}
+      primary: {position: 1, type: unknown}
+      backup: {position: 2, type: unknown}
+  R: CASE WHEN fromPrimary THEN "string" == typeof(primary) ELSE "string" == typeof(backup) END
