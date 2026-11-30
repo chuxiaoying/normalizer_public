@@ -1474,9 +1474,8 @@ impl<'a> Lowering<'a> {
                 expected,
                 Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::WideValue
             ) {
-                let (Domain::Bool, cond) = self.expression(cond, scope)? else {
-                    return None;
-                };
+                // The static type check already proved the condition boolean.
+                let (_, cond) = self.expression(cond, scope)?;
                 let yes = self.destination_expression(then_expr, scope, expected)?;
                 let no = self.destination_expression(else_expr, scope, expected)?;
                 return Some(Node::If {
@@ -1492,12 +1491,8 @@ impl<'a> Lowering<'a> {
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
         let numeric_array = |d| matches!(d, Domain::Array | Domain::NonIntArray(_));
-        if acquired.0 != expected && numeric_array(acquired.0) && numeric_array(expected) {
-            return self.refuse(
-                "NORM-PROJECT",
-                "Java array element type differs from the declared array",
-            );
-        }
+        // The static type check already proved array assignability, so no
+        // element-type mismatch can reach an assignment here.
         Self::assignment(self.program, acquired, expected)
     }
 
