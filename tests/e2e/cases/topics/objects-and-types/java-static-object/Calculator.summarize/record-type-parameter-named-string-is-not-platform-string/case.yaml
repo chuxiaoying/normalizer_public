@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "src/Calculator.java"
+    - "[JAVA-RECORD-ACCESSOR]"
