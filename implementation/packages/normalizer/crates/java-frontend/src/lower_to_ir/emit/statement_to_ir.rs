@@ -1527,7 +1527,12 @@ impl Lowering<'_> {
                 body,
                 ..
             } => assigns(setup) || assigns(update) || assigns(body),
-            Action::ResourceScope { setup, body, .. } => assigns(setup) || assigns(body),
+            Action::ResourceScope { setup, body, .. } => {
+                if assigns(setup) {
+                    unreachable!("Java resource setup is a single local declaration");
+                }
+                assigns(body)
+            }
             Action::Unwind { protected, cleanup } => assigns(protected) || assigns(cleanup),
             Action::Handle { body, handlers } => {
                 assigns(body) || handlers.iter().any(|handler| assigns(&handler.body))
