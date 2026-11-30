@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_ca7a15f98aa277 241
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-presence-surcharge/case.yaml
+  s_ba834f4c8e14dc::t_7b04846ce9c279 1-17
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-presence-surcharge/src/Pricing.java
+  s_ba834f4c8e14dc::t_d3c43dec7e0c57 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6358b8e0a9813aba69f1107b48ef36ee71a41664",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
