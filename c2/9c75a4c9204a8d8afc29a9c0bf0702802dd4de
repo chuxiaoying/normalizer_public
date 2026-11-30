@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_0eadb91e7aa6a2 402
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/a-quoted-line-needs-a-concrete-constructor-before-local-inference/case.yaml
+  s_ba834f4c8e14dc::t_330d6cdb66b702 1-7
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/a-quoted-line-needs-a-concrete-constructor-before-local-inference/src/HelloWorld.java
+  s_ba834f4c8e14dc::t_4178fa7824666a 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c29c75a4c9204a8d8afc29a9c0bf0702802dd4de",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
