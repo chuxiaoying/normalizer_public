@@ -1,0 +1,12 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      amount: {position: 1, type: number}
+      primaryAllowed: {position: 2, type: bool}
+      backupAllowed: {position: 3, type: bool}
+      fallback: {position: 4, type: number}
+  R: fallback
