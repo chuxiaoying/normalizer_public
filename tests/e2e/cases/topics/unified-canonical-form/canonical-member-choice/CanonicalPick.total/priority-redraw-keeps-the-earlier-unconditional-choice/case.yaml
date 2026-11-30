@@ -1,0 +1,9 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      priority: {position: 1, type: bool}
+  R: 'CHOOSE(values DEFAULT 7 AS member0 YIELD CASE WHEN priority THEN CHOOSE(values DEFAULT 7 AS member1 YIELD member1) ELSE member0 END)'
