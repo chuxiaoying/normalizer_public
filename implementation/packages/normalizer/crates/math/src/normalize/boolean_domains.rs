@@ -282,10 +282,11 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
             (name, truth)
         })
         .collect();
-    let active = parent.map_or_else(
-        || Some(all.clone()),
-        |parent| boolean(parent, &mut |name| vars[name].clone(), &all),
-    )?;
+    let active = match parent {
+        Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all)
+            .expect("parent was checked while collecting Boolean parameters"),
+        None => all.clone(),
+    };
     if active.is_zero() {
         // The caller's path is unreachable. Do not publish false as a
         // replacement value for the unreachable expression.
