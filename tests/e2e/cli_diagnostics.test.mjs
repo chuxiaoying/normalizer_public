@@ -223,6 +223,23 @@ for (const [name, code, detail, prepare] of javaInputs) {
   });
 }
 
+test('Java source loader reports the directory where the open-file limit is reached', {
+  skip: process.platform === 'win32',
+}, t => {
+  const path = project(t, {'HelloWorld.java': helloSource});
+  const deep = join(path, 'nested');
+  mkdirSync(join(deep, ...Array(40).fill('child')), {recursive: true});
+  const result = spawnSync('bash', [
+    '-c', 'ulimit -n 32 && exec "$@"', 'source-budget',
+    join(root, 'implementation/tools/normalizer'), json, 'source', path,
+    'src/HelloWorld.java#HelloWorld.addOne',
+  ], {cwd: root, encoding: 'utf8', timeout: 120_000});
+  if (result.error) throw result.error;
+  const diagnostic = failure(result, 'SOURCE-WALK-FAILED', 'INPUT');
+  assert.equal(diagnostic.stage, 'load');
+  assert.ok(diagnostic.details.some(detail => detail.startsWith(deep + '/')));
+});
+
 test('Java source loader rejects non-regular source', {skip: process.platform === 'win32'}, t => {
   const path = project(t, {'HelloWorld.java': helloSource});
   const fifo = join(path, 'src/Extra.java');

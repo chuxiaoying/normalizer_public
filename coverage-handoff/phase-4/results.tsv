@@ -1,5 +1,5 @@
 frozen_id	disposition	commit_or_ref	case_or_proof	assertion	note
-L:java-frontend/src/stages/load.rs:13	REVIEW	a75db63c	source → manifests::check → parse_source_directory	N/A	[待补回归] 已恢复加载错误诊断。静态无权目录先由 manifest 遍历拦截；本点需单独证明可达性，不能以缺少触发条件主张排除。
+L:java-frontend/src/stages/load.rs:13	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader reports the directory where the open-file limit is reached	PASS	仅对子进程设置 32 个文件描述符限制，manifest 逐目录关闭句柄后放行，Java 递归读取临时树时报告具体子目录。正式 CLI 断言 SOURCE-WALK-FAILED、INPUT/load、空 stdout，独立 DA:13,1。
 B:java-frontend/src/stages/load.rs:20:0:0	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects directory link	PASS	Java source CLI 隔离插桩 BRDA:20,0,0,1；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
 B:java-frontend/src/stages/load.rs:20:1:2	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects directory link	PASS	Java source CLI 隔离插桩 BRDA:20,1,2,1；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
 B:java-frontend/src/stages/load.rs:20:1:3	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects duplicate source identity	PASS	Java source CLI 隔离插桩 BRDA:20,1,3,1；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
