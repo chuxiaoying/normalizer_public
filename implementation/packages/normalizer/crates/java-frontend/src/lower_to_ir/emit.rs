@@ -368,8 +368,7 @@ fn lower_graph<'a>(
         && (!matches!(
             lowering.functions.get(&entry.target)?.body,
             Node::Var { .. }
-        ) || entry_method.params().len() != 1
-            || lowering.local_domain(&entry_method.params()[0].0) != Some(Domain::WideValue))
+        ) || entry_method.params().len() != 1)
     {
         return None;
     }
