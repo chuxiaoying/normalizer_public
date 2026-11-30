@@ -346,7 +346,7 @@ L:math/src/normalize/boolean.rs:1123	REVIEW	n/a	combined corpus counts 0; per-fu
 B:math/src/normalize/boolean.rs:1134:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 区间转约束：需要同一已取得精确整数的多比较，语料未触发。
 L:math/src/normalize/boolean.rs:1193	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 分配对象相等原子：`new` 两次的相等被上游直接折成 false，到不了原子规则。
 B:math/src/normalize/boolean.rs:1446:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
-B:math/src/normalize/boolean.rs:1447:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
+B:math/src/normalize/boolean.rs:1447:0:1	HIT	15a520b801189a87e72eeb7829cdf9d02e0a7bc4	topics/collections/java-eager-first/Batch.firstId/projected-sum-reserves-the-final-capacity-slot	PASS	预留最后一个容量位，所需件数为 LENGTH(cap) - 1；件数超过已取得投影长度则返回 -1，否则累加前段。独立 expected 由相邻投影求和种子和该预留规则推出，完整断言通过。旧 1447 和现 1457 的 inverse_acquired_comparison 判定相同。右侧容量算式不是独立登记的已取得长度，现 BRDA 1457:0:1=1；参照旧版尚未将本例的已取得长度送入此判定，旧例计数 0。
 B:math/src/normalize/boolean.rs:1447:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
 B:math/src/normalize/boolean.rs:1447:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
 B:math/src/normalize/boolean.rs:1466:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 互补判定：Demorgan/比较互补分支；探针显示前置规则已消化对应形态。
