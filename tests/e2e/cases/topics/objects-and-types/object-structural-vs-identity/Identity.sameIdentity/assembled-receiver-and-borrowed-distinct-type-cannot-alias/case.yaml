@@ -1,0 +1,10 @@
+entry: src/Identity.java#Beans.ENTRY.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Beans.ENTRY.sameIdentity, returns: bool}
+  types:
+    Box: {fields: {value: number}}
+  P:
+    parameters:
+      item: {position: 0, type: Box}
+  R: 'false'
