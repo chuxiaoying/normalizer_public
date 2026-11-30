@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_18afcf3efcb232 180
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-does-not-hide-the-bill-state-and-table-collision/case.yaml
+  s_ba834f4c8e14dc::t_60f7320d7f5d8b 1-7
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-does-not-hide-the-bill-state-and-table-collision/src/BillEntry.java
+  s_ba834f4c8e14dc::t_ba0ea83bbcae06 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9a77f99726c8e7865c7f3bb97d762e1be7de6f9b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
