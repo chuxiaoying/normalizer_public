@@ -866,7 +866,7 @@ impl Lowering<'_> {
                     Domain::Interface(layout) => {
                         self.virtual_call(Domain::Interface(layout), value, method, args, scope)
                     }
-                    _ => None,
+                    _ => unreachable!("an admitted assembly dependency has a source object or interface domain"),
                 };
             }
             J::MethodCall {
