@@ -214,3 +214,12 @@
 `type Env = BTreeMap<String, …>`（`kernel_input.rs:500`），写入是各语句执行点直接对映射插入，**没有单一收口可用来证明"死路径上的值不会写入"**。因此 `source_arrays.rs:257` 的二道防御证明需要逐写入点审计，成本高于本阶段单点处置的预期。
 
 处置建议：该点保持 `待补回归`；若后续要定论，应先给 `Env` 增加带路径守卫的写入接口（或在执行器层统一收敛），再回来说明"死值不会复活"。
+
+### 记录：`range operation requires a declared integer output`（`source_range.rs:350`）的入口
+
+该 `need(prior.ty() == Ty::Integer)` 只在**累加**（IR 的 `+=`）分支上触发，要 prior 的类型不是整型。实测：
+
+- `long total = 0; /* @normalizer-ir total += sum from [0, 3) as i yield i */ return total;` **通过**并产出 PERS（`R: '3'`）——说明 `long` 在类型层面同样是 number，`ty() == Ty::Integer` 成立；
+- 试图先用 `(int) total` 强转再返回，反而触发 `[NORM-EXPRESSION] stage=execution` 的"输入不满足当前规范 Java 合同"。
+
+结论：Java 层无法造出"非整型 prior + 区间累加"的组合（`+=` 要求数值），该检查在 Java 输入下**很可能不可达**；但缺一条"IR 层也产不出文本/布尔 prior 的累加"的证明，暂留 `待补回归`。
