@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-73
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/original/src/Nest.java
+  h_bb56ff37721d4f 1-11
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 510-512
+tests/seeds/seed-manifest.yaml
+  h_bb56ff37721d4f 159
+tests/seeds/seed-plan.yaml
+  h_bb56ff37721d4f 5-6,386-390
+tests/seeds/seeds.yaml
+  h_bb56ff37721d4f 132
+tests/seeds/topics/external-boundaries/java-external-failure-conjunction.md
+  h_bb56ff37721d4f 1-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7f7a53270cd6b5e19cfc4a26a15d38c80f94288e",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
