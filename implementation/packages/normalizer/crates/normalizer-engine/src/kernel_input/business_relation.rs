@@ -517,7 +517,7 @@ impl<'a> Engine<'a> {
         env: &mut Env,
     ) -> Result<()> {
         let projection =
-            |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &'static str)> {
+            |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
                 let Some(Value::Rows(rows)) = env.get(source) else {
                     unreachable!("projected union needs a declared table row source")
                 };
@@ -548,17 +548,14 @@ impl<'a> Engine<'a> {
                         "projected union requires a declared scalar field: {source}.{field}"
                     )));
                 };
-                let ty = super::business_sql::column_type(ty, false)
-                    .unwrap_or_else(|| unreachable!("projected union field needs a supported SQL scalar type"));
-                let column = expression
+                let columns = &self.source_relations.tables[name];
+                let (column, ty) = expression
                     .as_row_value()
                     .and_then(|path| path.split_once('.'))
-                    .filter(|(root, _)| *root == alias)
-                    .map(|(_, column)| column)
-                    .filter(|column| {
-                        self.source_relations.tables[name]
-                            .get(*column)
-                            .is_some_and(|declared| declared == ty)
+                    .and_then(|qualified @ (_, column)| {
+                        let declared = owned_column_domain(columns, alias, qualified)?;
+                        (super::business_sql::column_type(ty, false) == Some(declared))
+                            .then_some((column, declared))
                     })
                     .ok_or_else(|| {
                         fail("projected union field must be a direct nonnullable table column")

@@ -1,0 +1,6 @@
+entry: src/Invoice.java#Invoice.count
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "projected union field must be a direct nonnullable table column"
