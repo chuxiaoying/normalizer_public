@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/only-nonpriority-manual-orders-use-the-discount-fallback/case.yaml
+  s_ba834f4c8e14dc::t_1cc29b0505fd76 1-10
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_1cc29b0505fd76 172
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/only-nonpriority-manual-orders-use-the-discount-fallback/src/CanonicalPick.java
+  s_ba834f4c8e14dc::t_1cc29b0505fd76 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cf26298a22e79780e503dfcf442086c662fec009",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
