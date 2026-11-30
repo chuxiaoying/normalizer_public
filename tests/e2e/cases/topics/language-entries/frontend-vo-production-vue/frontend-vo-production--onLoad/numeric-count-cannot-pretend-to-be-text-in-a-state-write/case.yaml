@@ -1,0 +1,6 @@
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - incompatible state write value
