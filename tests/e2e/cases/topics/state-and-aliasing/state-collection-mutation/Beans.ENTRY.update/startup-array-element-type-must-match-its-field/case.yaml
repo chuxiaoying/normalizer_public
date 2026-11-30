@@ -1,0 +1,6 @@
+entry: src/StateList.java#Beans.ENTRY.update
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly value is not a checked literal or local declaration"
+    - "source locator: src/StateList.java#Beans.ENTRY.update"
