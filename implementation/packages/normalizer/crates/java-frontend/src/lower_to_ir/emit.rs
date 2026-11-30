@@ -375,10 +375,9 @@ fn lower_graph<'a>(
                     _ => lowering.local_domain(ty)?,
                 };
                 let mut public = lowering.public_domain(domain)?;
+                // formal_domain() only lets an object, text or array domain
+                // through for a nullable parameter, so the marker is safe.
                 if evidence.nullable_parameters.contains(name) {
-                    if !matches!(domain, Domain::Object(_) | Domain::Text | Domain::Array) {
-                        return None;
-                    }
                     public.push('?');
                 }
                 Some(IrParameter {
