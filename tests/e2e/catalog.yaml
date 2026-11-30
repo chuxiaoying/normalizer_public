@@ -9,6 +9,7 @@ seeds:
       - OptionalText.isMissing
       - NullableAmount.read
       - NullableWide.run
+      - NullableData.run
   basic-return-shape:
     source:
       - PairFactory.make

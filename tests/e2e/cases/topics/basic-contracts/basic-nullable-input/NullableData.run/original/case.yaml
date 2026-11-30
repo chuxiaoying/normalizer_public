@@ -1,0 +1,13 @@
+entry: src/NullableData.java#NullableData.run
+expected:
+  schema: normalizer.pers/1
+  types:
+    Data:
+      fields: {f: number}
+  entry:
+    function: src/NullableData.java#NullableData.run
+    returns: Data
+  P:
+    parameters:
+      d: {position: 0, type: Data?}
+  R: d
