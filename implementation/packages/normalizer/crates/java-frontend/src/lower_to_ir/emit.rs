@@ -211,7 +211,7 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
             remainder: op == B::Mod,
             zero_exception: "java.lang.ArithmeticException".into(),
         },
-        _ => return None,
+        _ => unreachable!("only arithmetic operators reach exact_integer_arithmetic"),
     })
 }
 
