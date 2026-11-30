@@ -1,0 +1,12 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      request: {position: 1, type: Request}
+  types:
+    Request:
+      fields: {priority: bool}
+  R: 'CASE WHEN request.priority THEN CHOOSE(values DEFAULT 7 AS member0 YIELD member0) ELSE 3 END'
