@@ -86,3 +86,5 @@ R: CASE WHEN cleared THEN null ELSE fallback END
 **提前离开 switch 保留当时的映射。** 在 `switch (1)` 的 `case 1` 中先执行 `if (cleared) break;`，再用局部关系指令令 `main → null` 并离开 switch。若这之前没写过 main，cleared 为真时缺键并返回 fallback；若之前已写入 `"pending"`，就在该域返回已存值。只有未提前离开的一支才写入 null，不能因为后续两支都会合就把这次写入扩到早退路径。switch 的 default 没被选中，不改映射。
 
 只接受声明过的操作；写入 `value` 命名空间不会让未声明的名称成为合法操作，`=` 和 `+=` 都不能替它补出语义。
+
+合法的映射初始化在右括号处结束，不能丢掉尾部未定义内容再继续归一化。
