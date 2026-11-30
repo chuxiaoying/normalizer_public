@@ -308,6 +308,7 @@ seeds:
   state-explicit-marker:
     source:
       - Beans.ENTRY.read
+      - ByteState.INSTANCE.length
       - Beans.ENTRY.readPair
       - Beans.ENTRY.incrementIfRequested
       - app.Beans.ENTRY.read

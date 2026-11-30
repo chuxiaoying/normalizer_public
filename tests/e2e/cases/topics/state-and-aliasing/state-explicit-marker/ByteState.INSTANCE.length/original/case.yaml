@@ -1,0 +1,13 @@
+entry: src/ByteState.java#ByteState.INSTANCE.length
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ByteState.java#ByteState.INSTANCE.length
+    returns: number
+  P: {parameters: {}}
+  E:
+    raw:
+      kind: state
+      source: src/ByteState.java#ByteState.INSTANCE.raw
+      type: number[]
+  R: LENGTH(raw)
