@@ -98,3 +98,16 @@
 全仓检索 `format_expr_sql(` 只有一个调用点：`kernel_execution.rs:846` 的 profiling 分支，参数是 `&path`（关系路径表达式）；而 `FormatCtx::new()` 是唯一把 `business_inputs` 置为 `None` 的构造（`sql.rs:51`）。因此 `335` 的 col43 为真只可能发生在**"对含 CASE 的路径表达式调用 profiling 渲染"**时——路径里出现 CASE 的唯一位置是**下标表达式含三元**（如 `values[flag ? 1 : 0]`）。实测：普通含 CASE 用例、开启 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node` 后 col43 仍为 T0/F1。
 
 **已排除**：`values[flag ? 1 : 0]`（下标含三元）+ 开启 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node`——profiling 分支确实执行（日志有 `kernel_execution.node#1 … node=ArrayRead`），但 `335` 的判定为 col12 T8/F2、col43 T0/F2：含 CASE 的那两次里 `business_inputs` 仍是 `Some`，说明路径表达式中的三元在进入渲染前已被归一化折叠。要命中 col43，需要"不被折叠的 CASE 出现在路径表达式里"。
+
+## 新增种子用例的登记步骤（实测，缺一条就红）
+
+新增一个种子用例要同时改六处，任何一处缺失或位置不对，`node --test` 会依次报出不同的断言错误：
+
+1. **种子文档**：`tests/seeds/topics/<topic>/<seed-id>/README.md`（是**目录 + README.md**，不是单个 md 文件）。四节结构：设计意图 / 输入原始代码 / AI 预处理结果 / 归一化最终结果（贴实测 PERS）。
+2. `tests/seeds/seeds.yaml`：`<seed-id>: topics/<topic>/<seed-id>`（写目录路径，**不带 `.md`**）。
+3. `tests/seeds/seed-manifest.yaml`：在 **`topics:` 映射内**插入 `  <seed-id>: { kind: topic, topic: <topic>, related: [...] }`（注意文件后面还有 `compositions:` 映射，追加到文件末尾会落错位置）。
+4. `tests/seeds/seed-plan.yaml`：在对应主题的 `seeds:` 列表内插入 `id/status: seeded/test_status: covered/surface/focus`，并把文件头部 `total` 与 `seeded` **各 +1**。
+5. `tests/e2e/catalog.yaml`：在 `seeds:` 映射内、`pending: []` **之前**插入 `  <seed-id>:\n    source:\n      - <Entry>`。
+6. 案例目录：`tests/e2e/cases/topics/<topic>/<seed-id>/<Entry>/original/{case.yaml, src/*.java}`；`case.yaml` 的 `expected` 与 PERS 一致。
+
+对应报错顺序（便于定位漏了哪一步）：`Seed metadata must cover every test seed exactly once` → `Test seed is missing from the denominator plan` → `Seed plan total does not match its entries` → `Seed plan seeded count does not match its entries` → `Seed plan test status disagrees with the CLI catalog` → `Invalid registry entry`（seeds.yaml 写成文件而非目录）→ `Test seed catalog must cover all seed documents`。
