@@ -1,0 +1,6 @@
+entry: src/CanonicalLabel.java#CanonicalLabel.label
+reject:
+  fragments:
+    - "[SOURCE-DECODE-FAILED]"
+    - "kind=INPUT"
+    - "src/CanonicalLabel.java"
