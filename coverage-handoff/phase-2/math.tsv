@@ -1,0 +1,304 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+L:math/src/builder.rs:352	352	VERIFY	"|_| format!(""conds={}"", conds.len()),"
+L:math/src/builder.rs:377	377	VERIFY	let decline = |cache_miss: bool| {
+B:math/src/builder.rs:378:0:0	378	VERIFY	let reason = if cache_miss {
+B:math/src/builder.rs:378:0:1	378	VERIFY	let reason = if cache_miss {
+L:math/src/builder.rs:378	378	VERIFY	let reason = if cache_miss {
+L:math/src/builder.rs:379	379	VERIFY	"""run_proof_budget"""
+L:math/src/builder.rs:381	381	VERIFY	"""input_size_budget"""
+L:math/src/builder.rs:383	383	VERIFY	crate::profile::count(
+L:math/src/builder.rs:384	384	VERIFY	&CONDITIONS_COVER_BUDGET_SKIPS,
+L:math/src/builder.rs:385	385	VERIFY	"""math.proof.conditions_cover_all.budget_skip"","
+L:math/src/builder.rs:386	386	VERIFY	|_| {
+B:math/src/builder.rs:387:0:0	387	VERIFY	if cache_miss {
+B:math/src/builder.rs:387:0:1	387	VERIFY	if cache_miss {
+L:math/src/builder.rs:387	387	VERIFY	if cache_miss {
+L:math/src/builder.rs:388	388	VERIFY	"format!(""conds={} reason={}"", relevant.len(), reason)"
+L:math/src/builder.rs:390	390	VERIFY	format!(
+L:math/src/builder.rs:392	392	VERIFY	relevant.len(),
+L:math/src/builder.rs:393	393	VERIFY	MAX_TRUTH_TABLE_INPUT_SIZE
+L:math/src/builder.rs:396	396	VERIFY	},
+L:math/src/builder.rs:398	398	VERIFY	crate::profile::rule_event(
+L:math/src/builder.rs:399	399	VERIFY	"""math.proof.conditions_cover_all"","
+L:math/src/builder.rs:400	400	VERIFY	proof_input_size,
+L:math/src/builder.rs:401	401	VERIFY	0,
+L:math/src/builder.rs:402	402	VERIFY	profile_start.map_or(0, |start| start.elapsed().as_micros()),
+L:math/src/builder.rs:403	403	VERIFY	Some(reason),
+L:math/src/builder.rs:405	405	VERIFY	false
+L:math/src/builder.rs:406	406	VERIFY	};
+B:math/src/builder.rs:409:0:0	409	VERIFY	if proof_input_size > MAX_TRUTH_TABLE_INPUT_SIZE {
+L:math/src/builder.rs:410	410	VERIFY	return decline(false);
+L:math/src/builder.rs:417	417	VERIFY	"|_| format!(""conds={}"", relevant.len()),"
+L:math/src/builder.rs:431	431	VERIFY	"|_| format!(""conds={}"", relevant.len()),"
+B:math/src/builder.rs:433:0:0	433	VERIFY	if !crate::normalize::consume_proof_budget(proof_input_size, proof_input_size) {
+L:math/src/builder.rs:434	434	VERIFY	return decline(true);
+B:math/src/builder.rs:438:0:0	438	VERIFY	if let Some(start) = profile_start {
+L:math/src/builder.rs:439	439	VERIFY	crate::profile::event_elapsed_if_slow(
+L:math/src/builder.rs:440	440	VERIFY	"""math.proof.conditions_cover_all"","
+L:math/src/builder.rs:441	441	VERIFY	"&format!(""conds={} result={reason}"", relevant.len()),"
+L:math/src/builder.rs:442	442	VERIFY	start,
+L:math/src/builder.rs:443	443	VERIFY	);
+L:math/src/builder.rs:459	459	VERIFY	"|_| format!(""conds={} groups={}"", relevant.len(), groups.len()),"
+L:math/src/builder.rs:468	468	VERIFY	"|_| format!(""conds={}"", relevant.len()),"
+L:math/src/builder.rs:474	474	VERIFY	"|_| format!(""conds={}"", relevant.len()),"
+L:math/src/builder.rs:484	484	VERIFY	"|_| format!(""conds={} result=true"", relevant.len()),"
+L:math/src/builder.rs:492	492	VERIFY	"|_| format!(""conds={} result=false_exact"", relevant.len()),"
+B:math/src/builder.rs:510:0:0	510	VERIFY	if let Some(start) = profile_start {
+L:math/src/builder.rs:511	511	VERIFY	crate::profile::event_elapsed_if_slow(
+L:math/src/builder.rs:512	512	VERIFY	"""math.proof.conditions_cover_all"","
+L:math/src/builder.rs:513	513	VERIFY	"&format!(""conds={} result={}"", relevant.len(), result),"
+L:math/src/builder.rs:514	514	VERIFY	start,
+L:math/src/builder.rs:515	515	VERIFY	);
+B:math/src/builder.rs:568:0:0	568	VERIFY	if positives.contains(operand) {
+L:math/src/builder.rs:569	569	VERIFY	return true;
+L:math/src/builder.rs:588	588	VERIFY	"|_| format!(""conds={}"", conds.len()),"
+B:math/src/builder.rs:804:0:0	812	VERIFY	if left == Some(true) {
+L:math/src/builder.rs:805	813	VERIFY	return Some(true);
+L:math/src/builder.rs:839	901	VERIFY	"format!(""active_size={} expr_size={}"", active.size(), expr.size())"
+L:math/src/builder.rs:840	902	VERIFY	});
+B:math/src/builder.rs:844:0:0	906	VERIFY	if active.may_observe_sql_unknown() || expr.may_observe_sql_unknown() {
+B:math/src/builder.rs:844:1:2	906	VERIFY	if active.may_observe_sql_unknown() || expr.may_observe_sql_unknown() {
+L:math/src/builder.rs:845	907	VERIFY	return false;
+L:math/src/builder.rs:858	920	VERIFY	"|_| format!(""active_size={} expr_size={}"", active.size(), expr.size()),"
+B:math/src/builder.rs:871:0:1	933	VERIFY	"if skip_reason != Some(""run_proof_budget"") {"
+L:math/src/builder.rs:873	935	VERIFY	}
+L:math/src/builder.rs:892	954	VERIFY	"|_| format!(""active_size={} expr_size={}"", active.size(), expr.size()),"
+B:math/src/builder.rs:898:0:0	960	VERIFY	if run_budget_skipped || proof_input_size > MAX_TRUTH_TABLE_INPUT_SIZE {
+B:math/src/builder.rs:898:1:2	960	VERIFY	if run_budget_skipped || proof_input_size > MAX_TRUTH_TABLE_INPUT_SIZE {
+B:math/src/builder.rs:899:0:0	961	VERIFY	let reason = if run_budget_skipped {
+B:math/src/builder.rs:899:0:1	961	VERIFY	let reason = if run_budget_skipped {
+L:math/src/builder.rs:899	961	VERIFY	let reason = if run_budget_skipped {
+L:math/src/builder.rs:900	962	VERIFY	"""run_proof_budget"""
+L:math/src/builder.rs:902	964	VERIFY	"""input_size_budget"""
+L:math/src/builder.rs:904	966	VERIFY	crate::profile::count(
+L:math/src/builder.rs:905	967	VERIFY	&PATH_IMPLIES_BUDGET_SKIPS,
+L:math/src/builder.rs:906	968	VERIFY	"""math.proof.path_implies.budget_skip"","
+L:math/src/builder.rs:907	969	VERIFY	|_| {
+B:math/src/builder.rs:908:0:0	970	VERIFY	let context = if run_budget_skipped {
+B:math/src/builder.rs:908:0:1	970	VERIFY	let context = if run_budget_skipped {
+L:math/src/builder.rs:908	970	VERIFY	let context = if run_budget_skipped {
+L:math/src/builder.rs:909	971	VERIFY	"""reason=run_proof_budget"".to_owned()"
+L:math/src/builder.rs:911	973	VERIFY	"format!(""size_budget={MAX_TRUTH_TABLE_INPUT_SIZE}"")"
+L:math/src/builder.rs:913	975	VERIFY	format!(
+L:math/src/builder.rs:914	976	VERIFY	"""active_size={} expr_size={} {context}"","
+L:math/src/builder.rs:915	977	VERIFY	active.size(),
+L:math/src/builder.rs:916	978	VERIFY	expr.size()
+L:math/src/builder.rs:918	980	VERIFY	},
+L:math/src/builder.rs:920	982	VERIFY	return finish(false, Some(reason));
+B:math/src/builder.rs:924:0:1	986	VERIFY	if proof_input_size < MAX_TRUTH_TABLE_INPUT_SIZE {
+L:math/src/builder.rs:931	993	VERIFY	}
+L:math/src/builder.rs:936	998	VERIFY	"|_| format!(""active_size={} expr_size={}"", active.size(), expr.size()),"
+L:math/src/builder.rs:945	1007	VERIFY	"|_| format!(""active_size={} expr_size={}"", active.size(), expr.size()),"
+L:math/src/builder.rs:952	1014	VERIFY	"|_| format!(""active_size={} expr_size={}"", active.size(), expr.size()),"
+B:math/src/builder.rs:1157:0:0	1219	VERIFY	if *budget == 0 {
+L:math/src/builder.rs:1158	1220	VERIFY	return false;
+B:math/src/cache.rs:8:0:1	8	VERIFY	if weight <= crate::profile::cache_entry_limit() {
+L:math/src/cache.rs:10	10	VERIFY	}
+B:math/src/cache.rs:23:0:0	23	VERIFY	if before >= limit {
+L:math/src/cache.rs:24	24	VERIFY	let remove = (before / 2).max(1);
+L:math/src/cache.rs:25	25	VERIFY	let keys: Vec<K> = cache.keys().take(remove).cloned().collect();
+L:math/src/cache.rs:26	26	VERIFY	for key in keys {
+L:math/src/cache.rs:27	27	VERIFY	cache.remove(&key);
+L:math/src/cache.rs:29	29	VERIFY	crate::profile::cache_eviction(category, before, remove, cache.len());
+B:math/src/domains/decimal.rs:34:0:0	34	VERIFY	if digits > MAX_RADIX_EXPANSION {
+L:math/src/domains/decimal.rs:35	35	VERIFY	"resource_limit(""exact decimal expansion exceeded the digit budget"");"
+B:math/src/domains/decimal.rs:75:0:1	75	VERIFY	let crate::Lit::Str(mode) = mode.as_lit()? else {
+L:math/src/domains/decimal.rs:76	76	VERIFY	return None;
+L:math/src/domains/decimal.rs:84	84	VERIFY	_ => return None,
+B:math/src/domains/decimal.rs:161:0:1	161	VERIFY	let View::Literal(value, scale) = view(expr)? else {
+L:math/src/domains/decimal.rs:162	162	VERIFY	return None;
+L:math/src/domains/decimal.rs:169	169	VERIFY	Sign::NoSign => None,
+L:math/src/domains/decimal.rs:295	295	VERIFY	".unwrap_or_else(|_| resource_limit(""exact decimal rounding exceeds the digit budget""));"
+B:math/src/domains/integer_quotient.rs:17:0:1	17	VERIFY	let [dividend, divisor] = args else {
+L:math/src/domains/integer_quotient.rs:18	18	VERIFY	return None;
+B:math/src/domains/integer_quotient.rs:21:0:0	21	VERIFY	if divisor.sign() == Sign::NoSign {
+L:math/src/domains/integer_quotient.rs:22	22	VERIFY	return None;
+L:math/src/domains/primitive/registry.rs:104	104	VERIFY	(Some(registered), Some(supplied)) => Arc::ptr_eq(registered, supplied),
+L:math/src/domains/primitive/registry.rs:105	105	VERIFY	_ => false,
+B:math/src/domains/primitive/registry.rs:108:0:1	108	VERIFY	entry.return_type == return_type
+B:math/src/domains/primitive/registry.rs:109:0:1	109	VERIFY	&& entry.semantics.null_behavior == semantics.null_behavior
+B:math/src/domains/primitive/registry.rs:110:0:1	110	VERIFY	&& same_evaluator,
+B:math/src/domains/primitive/registry.rs:138:0:0	138	VERIFY	if let Some(&key) = writer.name_arity_index.get(&key_hint) {
+L:math/src/domains/primitive/registry.rs:139	139	VERIFY	verify_repeated_contract(&writer.entries[key.0 as usize], return_type, &semantics);
+L:math/src/domains/primitive/registry.rs:140	140	VERIFY	return key;
+B:math/src/domains/relation/mod.rs:341:0:1	341	VERIFY	} if &column.table == table && column.row_slot == 0 => builder::sql_column(
+B:math/src/domains/relation/mod.rs:341:1:3	341	VERIFY	} if &column.table == table && column.row_slot == 0 => builder::sql_column(
+B:math/src/domains/relation/positional.rs:82:0:1	82	VERIFY	let [upper] = args else {
+L:math/src/domains/relation/positional.rs:83	83	VERIFY	return None;
+B:math/src/domains/relation/positional.rs:88:0:1	88	VERIFY	let [lower, upper] = args else {
+L:math/src/domains/relation/positional.rs:89	89	VERIFY	return None;
+B:math/src/domains/relation/positional.rs:125:0:1	136	VERIFY	let [source, index, field] = args else {
+L:math/src/domains/relation/positional.rs:126	137	VERIFY	return None;
+B:math/src/domains/relation/positional.rs:128:0:1	139	VERIFY	let (Lit::Str(source), Lit::Str(field)) = (source.as_lit()?, field.as_lit()?) else {
+L:math/src/domains/relation/positional.rs:129	140	VERIFY	return None;
+B:math/src/domains/relation/positional.rs:135:0:0	146	VERIFY	if active.as_bool() == Some(false) {
+L:math/src/domains/relation/positional.rs:136	147	VERIFY	return true;
+L:math/src/domains/relation/positional.rs:244	255	VERIFY	_ => return None,
+B:math/src/domains/source_type_guard.rs:26:0:0	26	VERIFY	.is_some_and(|(key, args)| args.len() == 1 && crate::func_name(key) == TYPEOF)
+B:math/src/domains/source_type_guard.rs:26:0:1	26	VERIFY	.is_some_and(|(key, args)| args.len() == 1 && crate::func_name(key) == TYPEOF)
+L:math/src/domains/source_type_guard.rs:26	26	VERIFY	.is_some_and(|(key, args)| args.len() == 1 && crate::func_name(key) == TYPEOF)
+L:math/src/domains/source_type_guard.rs:28	28	VERIFY	"let text = |expr: &Expr| expr == &b::lit_str(""string"");"
+B:math/src/domains/source_type_guard.rs:29:0:0	29	VERIFY	(tag(left) && text(right)) || (tag(right) && text(left))
+B:math/src/domains/source_type_guard.rs:29:1:2	29	VERIFY	(tag(left) && text(right)) || (tag(right) && text(left))
+B:math/src/domains/source_type_guard.rs:29:1:3	29	VERIFY	(tag(left) && text(right)) || (tag(right) && text(left))
+B:math/src/domains/source_type_guard.rs:29:2:4	29	VERIFY	(tag(left) && text(right)) || (tag(right) && text(left))
+B:math/src/domains/text.rs:47:0:1	47	VERIFY	let [value, fallback] = args else {
+L:math/src/domains/text.rs:48	48	VERIFY	return None;
+B:math/src/domains/text.rs:55:0:1	55	VERIFY	text if text.is_text() => Some(
+L:math/src/domains/text.rs:63	63	VERIFY	_ => None,
+B:math/src/domains/text.rs:126:0:1	126	VERIFY	let [text] = args else {
+L:math/src/domains/text.rs:127	127	VERIFY	return None;
+B:math/src/expr.rs:340:1:3	340	VERIFY	) => a == b && left == right && text_left == text_right && sql_left == sql_right,
+B:math/src/expr.rs:340:2:5	340	VERIFY	) => a == b && left == right && text_left == text_right && sql_left == sql_right,
+L:math/src/expr.rs:658	658	VERIFY	_ => false,
+B:math/src/expr.rs:665:0:1	665	VERIFY	&& selected.has_exact_numeric_order()
+L:math/src/expr.rs:667	667	VERIFY	Some(fallback) => fallback.has_exact_numeric_order(),
+B:math/src/expr.rs:724:1:2	724	VERIFY	|| (sql_column(right) && nullable_symbol(left))) =>
+B:math/src/normalize/arithmetic.rs:190:0:0	190	VERIFY	if positive(subject) && (other.is_null() || positive(other)) {
+B:math/src/normalize/arithmetic.rs:190:1:2	190	VERIFY	if positive(subject) && (other.is_null() || positive(other)) {
+B:math/src/normalize/arithmetic.rs:190:1:3	190	VERIFY	if positive(subject) && (other.is_null() || positive(other)) {
+B:math/src/normalize/arithmetic.rs:190:2:4	190	VERIFY	if positive(subject) && (other.is_null() || positive(other)) {
+B:math/src/normalize/arithmetic.rs:190:2:5	190	VERIFY	if positive(subject) && (other.is_null() || positive(other)) {
+L:math/src/normalize/arithmetic.rs:191	191	VERIFY	return Some(crate::builder::lit_bool(op == BinOpKind::Ne));
+B:math/src/normalize/boolean/implication.rs:27:1:2	27	VERIFY	if op != BinOpKind::Gt || bound < 0.into() {
+L:math/src/normalize/boolean/implication.rs:44	44	VERIFY	(matches!(op, BinOpKind::Gt | BinOpKind::Ne) && bound == 0.into())
+L:math/src/normalize/boolean/implication.rs:45	45	VERIFY	.then_some(relation)
+L:math/src/normalize/boolean/implication.rs:58	58	VERIFY	BinOpKind::Le => bound >= 0.into(),
+B:math/src/normalize/boolean_casewhen.rs:22:0:1	22	VERIFY	!name.starts_with('$')
+L:math/src/normalize/constant.rs:79	79	VERIFY	_ => None,
+L:math/src/normalize/constant.rs:90	90	VERIFY	_ => None,
+L:math/src/normalize/constant.rs:101	101	VERIFY	_ => None,
+B:math/src/normalize/constraint.rs:52:0:0	52	VERIFY	if subject.as_lit().is_some() || !super::integer_ac::total_integer(subject) {
+B:math/src/normalize/constraint.rs:135:0:0	135	VERIFY	low.as_ref().is_some_and(|low| value < low)
+B:math/src/normalize/constraint.rs:135:0:1	135	VERIFY	low.as_ref().is_some_and(|low| value < low)
+L:math/src/normalize/constraint.rs:135	135	VERIFY	low.as_ref().is_some_and(|low| value < low)
+L:math/src/normalize/constraint.rs:136	136	VERIFY	|| high.as_ref().is_some_and(|high| value > high)
+L:math/src/normalize/constraint.rs:138	138	VERIFY	(Excludes(a), Excludes(b)) => a == b,
+L:math/src/normalize/constraint.rs:139	139	VERIFY	(Excludes(_), Interval { .. }) => false,
+B:math/src/normalize/decimal_ac.rs:119:0:1	119	VERIFY	&& !expr.may_observe_sql_unknown()
+B:math/src/normalize/integer_ac.rs:21:0:1	21	VERIFY	"primitive_type == ""integer"""
+B:math/src/normalize/integer_ac.rs:89:0:1	89	VERIFY	"primitive_type == ""integer"""
+B:math/src/normalize/integer_equations.rs:19:0:0	19	VERIFY	value.size() > 256 || value.depth() > 48 || !super::integer_ac::total_integer(value)
+B:math/src/normalize/integer_equations.rs:19:1:2	19	VERIFY	value.size() > 256 || value.depth() > 48 || !super::integer_ac::total_integer(value)
+B:math/src/normalize/integer_equations.rs:37:0:0	37	VERIFY	if left == right {
+L:math/src/normalize/integer_equations.rs:38	38	VERIFY	return Some(b::lit_bool(
+L:math/src/normalize/integer_equations.rs:39	39	VERIFY	(left_offset == right_offset) == (op == BinOpKind::Eq),
+L:math/src/normalize/integer_equations.rs:40	40	VERIFY	));
+B:math/src/normalize/integer_equations.rs:80:0:1	80	VERIFY	&& !name.starts_with('$')
+L:math/src/normalize/integer_equations.rs:156	156	VERIFY	_ => return None,
+B:math/src/normalize/integer_equations.rs:178:0:0	178	VERIFY	if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
+B:math/src/normalize/integer_equations.rs:178:1:2	178	VERIFY	if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
+B:math/src/normalize/integer_equations.rs:178:2:4	178	VERIFY	if nodes > 256 || expr.depth() > 48 || !super::consume_proof_budget(nodes, nodes) {
+L:math/src/normalize/integer_equations.rs:179	179	VERIFY	return None;
+B:math/src/normalize/integer_equations.rs:266:2:4	291	VERIFY	if terms.next().is_some() || coefficient != -opposite || !coefficient.abs().is_one() {
+B:math/src/normalize/integer_equations.rs:287:0:1	316	VERIFY	if !factor.is_zero() && !factor.is_one() {
+B:math/src/normalize/integer_equations.rs:386:0:0	415	VERIFY	if !super::consume_proof_budget(cells, cells) {
+L:math/src/normalize/integer_equations.rs:387	416	VERIFY	return None;
+B:math/src/normalize/integer_equations.rs:410:0:0	439	VERIFY	if !super::consume_proof_budget(updates, cells) {
+L:math/src/normalize/integer_equations.rs:411	440	VERIFY	return None;
+B:math/src/normalize/integer_equations.rs:439:0:0	468	VERIFY	if !super::consume_proof_budget(n, n) {
+L:math/src/normalize/integer_equations.rs:440	469	VERIFY	return None;
+B:math/src/normalize/integer_equations.rs:451:0:0	480	VERIFY	if !super::consume_proof_budget(width, width) {
+L:math/src/normalize/integer_equations.rs:452	481	VERIFY	return None;
+B:math/src/normalize/integer_ranges.rs:11:1:3	11	VERIFY	"if primitive_type == ""integer"" && !name.starts_with('$')"
+B:math/src/normalize/integer_ranges.rs:196:0:1	198	VERIFY	.is_some_and(|name| !name.starts_with('$') && !name.contains(['.', '[', ']']))
+B:math/src/normalize/integer_ranges.rs:253:0:0	264	VERIFY	if left.size().saturating_add(right.size()) > 64 {
+L:math/src/normalize/integer_ranges.rs:254	265	VERIFY	return false;
+B:math/src/normalize/integer_ranges.rs:275:0:0	285	VERIFY	if left.size().saturating_add(right.size()) > 64 {
+L:math/src/normalize/integer_ranges.rs:276	286	VERIFY	return None;
+B:math/src/normalize/integer_ranges.rs:348:1:2	354	VERIFY	if !(3..=16).contains(&disjuncts.len()) || disjuncts.iter().map(Expr::size).sum::<usize>() > 64
+B:math/src/normalize/integer_ranges.rs:402:0:0	408	VERIFY	if size > MAX_SIZE {
+L:math/src/normalize/integer_ranges.rs:403	409	VERIFY	break;
+B:math/src/normalize/integer_ranges.rs:419:2:5	425	VERIFY	&& (guards.len() >= 3 || paired && guards.len() >= 2)
+B:math/src/normalize/integer_ranges.rs:453:0:0	459	VERIFY	if !super::require_candidate_budget(
+L:math/src/normalize/integer_ranges.rs:457	463	VERIFY	return None;
+B:math/src/normalize/integer_ranges.rs:481:0:0	487	VERIFY	if parts.is_empty() {
+L:math/src/normalize/integer_ranges.rs:482	488	VERIFY	return None;
+B:math/src/normalize/integer_ranges.rs:595:0:0	601	VERIFY	if !super::require_candidate_budget(cuts.len().saturating_add(1).saturating_mul(nodes), nodes) {
+L:math/src/normalize/integer_ranges.rs:596	602	VERIFY	return None;
+L:math/src/normalize/mod.rs:71	71	VERIFY	"Self::Steps => ""steps"","
+L:math/src/normalize/mod.rs:73	73	VERIFY	"Self::ProofNodes => ""proof_nodes"","
+B:math/src/normalize/mod.rs:116:0:0	116	VERIFY	if kind == BudgetKind::Steps {
+L:math/src/normalize/mod.rs:117	117	VERIFY	self.exhausted = Some(kind);
+L:math/src/normalize/mod.rs:135	135	VERIFY	Ok(value) => value
+L:math/src/normalize/mod.rs:136	136	VERIFY	.parse::<usize>()
+L:math/src/normalize/mod.rs:137	137	VERIFY	.map(Some)
+L:math/src/normalize/mod.rs:138	138	VERIFY	.map_err(|_| budget_error(name)),
+L:math/src/normalize/mod.rs:139	139	VERIFY	Err(std::env::VarError::NotUnicode(_)) => Err(budget_error(name)),
+L:math/src/normalize/mod.rs:143	143	VERIFY	fn budget_error(name: &str) -> String {
+L:math/src/normalize/mod.rs:144	144	VERIFY	format!(
+L:math/src/normalize/mod.rs:145	145	VERIFY	"""{name} must be a nonnegative integer in the supported range; unset it to use the default"""
+L:math/src/normalize/mod.rs:147	147	VERIFY	}
+L:math/src/normalize/mod.rs:158	158	VERIFY	".unwrap_or_else(|error| panic!(""{error}""))"
+B:math/src/normalize/mod.rs:204:0:1	204	VERIFY	if let Some(budget) = budget.borrow_mut().as_mut() {
+B:math/src/normalize/mod.rs:206:0:1	206	VERIFY	if budget.exhausted.is_none() {
+L:math/src/normalize/mod.rs:208	208	VERIFY	}
+L:math/src/normalize/mod.rs:209	209	VERIFY	}
+L:math/src/normalize/mod.rs:226	226	VERIFY	pub(crate) fn remaining_steps() -> usize {
+L:math/src/normalize/mod.rs:227	227	VERIFY	ACTIVE_BUDGET.with(|budget| {
+L:math/src/normalize/mod.rs:228	228	VERIFY	budget
+L:math/src/normalize/mod.rs:229	229	VERIFY	.borrow()
+L:math/src/normalize/mod.rs:230	230	VERIFY	.as_ref()
+L:math/src/normalize/mod.rs:231	231	VERIFY	.map_or(0, |budget| budget.max_steps.saturating_sub(budget.steps))
+L:math/src/normalize/mod.rs:232	232	VERIFY	})
+L:math/src/normalize/mod.rs:233	233	VERIFY	}
+B:math/src/normalize/mod.rs:248:0:0	248	VERIFY	if let Some(error) = deferred_error {
+L:math/src/normalize/mod.rs:249	249	VERIFY	return Err(error);
+B:math/src/normalize/mod.rs:277:0:1	277	VERIFY	if let Some(kind) = self.budget_kind {
+L:math/src/normalize/mod.rs:280	280	VERIFY	"write!(f, ""normalization iteration budget exhausted after {} steps (remaining expression size {}); no canonical result was produced"", self.iterations, self.remaining_size)"
+B:math/src/normalize/mod.rs:296:0:1	296	VERIFY	&& value.has_exact_numeric_order()
+B:math/src/normalize/mod.rs:297:0:1	297	VERIFY	&& !value.may_observe_sql_unknown()))
+B:math/src/normalize/mod.rs:323:0:0	323	VERIFY	|| !crate::canonical_order::comparison_operands_are_bound(&value, ctx)
+B:math/src/normalize/mod.rs:374:0:0	374	VERIFY	if !consume_budget(BudgetKind::Steps, 1, || current.size()) {
+L:math/src/normalize/mod.rs:375	375	VERIFY	"let budget = budget_snapshot().expect(""active normalization budget missing"");"
+L:math/src/normalize/mod.rs:376	376	VERIFY	return Err(NormalizationLimit {
+L:math/src/normalize/mod.rs:377	377	VERIFY	iterations: iteration,
+L:math/src/normalize/mod.rs:378	378	VERIFY	remaining_size: current.size(),
+L:math/src/normalize/mod.rs:379	379	VERIFY	budget_kind: budget.exhausted,
+L:math/src/normalize/mod.rs:380	380	VERIFY	peak_intermediate_size: budget.peak_nodes,
+L:math/src/normalize/mod.rs:381	381	VERIFY	});
+B:math/src/normalize/mod.rs:390:0:0	390	VERIFY	if let Some(start) = profile_start {
+L:math/src/normalize/mod.rs:391	391	VERIFY	"let iterations = converged.map_or_else(|| ""max"".to_owned(), |n| n.to_string());"
+L:math/src/normalize/mod.rs:392	392	VERIFY	crate::profile::event_elapsed_if_slow(
+L:math/src/normalize/mod.rs:393	393	VERIFY	"""math.normalize"","
+L:math/src/normalize/mod.rs:394	394	VERIFY	&format!(
+L:math/src/normalize/mod.rs:395	395	VERIFY	"""iterations={iterations} input_size={} input_depth={} output_size={} output_depth={}"","
+L:math/src/normalize/mod.rs:396	396	VERIFY	input_size.unwrap_or(0),
+L:math/src/normalize/mod.rs:397	397	VERIFY	input_depth.unwrap_or(0),
+L:math/src/normalize/mod.rs:398	398	VERIFY	current.size(),
+L:math/src/normalize/mod.rs:399	399	VERIFY	current.depth()
+L:math/src/normalize/mod.rs:400	400	VERIFY	),
+L:math/src/normalize/mod.rs:401	401	VERIFY	start,
+L:math/src/normalize/mod.rs:402	402	VERIFY	);
+B:math/src/normalize/mod.rs:404:0:1	404	VERIFY	if converged.is_some() {
+L:math/src/normalize/mod.rs:406	406	VERIFY	}
+L:math/src/normalize/mod.rs:408	408	VERIFY	iterations: iteration_limit,
+L:math/src/normalize/mod.rs:409	409	VERIFY	remaining_size: current.size(),
+L:math/src/normalize/mod.rs:410	410	VERIFY	budget_kind: None,
+L:math/src/normalize/mod.rs:411	411	VERIFY	peak_intermediate_size: budget_snapshot()
+L:math/src/normalize/mod.rs:412	412	VERIFY	.map_or(current.size(), |budget| budget.peak_nodes),
+B:math/src/normalize/mod.rs:418:0:0	418	VERIFY	if ACTIVE_BUDGET_ABORT.with(|abort| abort.borrow().is_some()) {
+L:math/src/normalize/mod.rs:419	419	VERIFY	return expr;
+L:math/src/normalize/mod.rs:428	428	VERIFY	"format!(""size={} depth={}"", expr.size(), expr.depth())"
+L:math/src/normalize/mod.rs:429	429	VERIFY	});
+L:math/src/normalize/mod.rs:433	433	VERIFY	"format!(""size={} depth={}"", expr.size(), expr.depth())"
+L:math/src/normalize/mod.rs:434	434	VERIFY	});
+B:math/src/normalize/mod.rs:447:0:0	447	VERIFY	if nested {
+L:math/src/normalize/mod.rs:448	448	VERIFY	ACTIVE_BUDGET_ABORT.with(|abort| {
+L:math/src/normalize/mod.rs:449	449	VERIFY	let mut abort = abort.borrow_mut();
+L:math/src/normalize/mod.rs:450	450	VERIFY	abort.get_or_insert(error);
+L:math/src/normalize/mod.rs:451	451	VERIFY	});
+L:math/src/normalize/mod.rs:452	452	VERIFY	return key;
+L:math/src/normalize/mod.rs:476	476	VERIFY	"format!(""size={} depth={}"", expr.size(), expr.depth())"
+L:math/src/normalize/mod.rs:477	477	VERIFY	});
+L:math/src/normalize/mod.rs:486	486	VERIFY	"|_| format!(""size={} depth={}"", expr.size(), expr.depth()),"
+L:math/src/normalize/mod.rs:494	494	VERIFY	"|_| format!(""size={} depth={}"", expr.size(), expr.depth()),"
+L:math/src/normalize/mod.rs:499	499	VERIFY	"format!(""size={} depth={}"", expr.size(), expr.depth())"
+L:math/src/normalize/mod.rs:500	500	VERIFY	});
+B:math/src/normalize/mod.rs:582:0:0	582	VERIFY	}) || ACTIVE_BUDGET_ABORT.with(|abort| abort.borrow().is_some())
+B:math/src/normalize/mod.rs:587:0:0	587	VERIFY	if weight > crate::profile::cache_entry_limit() {
+L:math/src/normalize/mod.rs:588	588	VERIFY	return;
+B:math/src/normalize/rebuild.rs:31:0:1	31	VERIFY	&& new_default.as_ref() == default_expr.as_ref()
+L:math/src/normalize/relation.rs:52	52	VERIFY	NthValue => None,
+B:math/src/normalize/relation.rs:105:1:2	105	VERIFY	"if name != source || binding != ""value"" {"
+L:math/src/primitive_enum.rs:36	36	VERIFY	"Primitive::ReferenceIdentity => ""identity"","

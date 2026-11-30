@@ -1,0 +1,119 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:simulator-parser/src/ast.rs:126:0:1	126	VERIFY	return !self.is_record || self.fields.is_empty();
+B:simulator-parser/src/ast.rs:131:0:1	131	VERIFY	&& !method.is_private
+B:simulator-parser/src/ast.rs:132:0:1	132	VERIFY	&& method.throws.is_empty()
+B:simulator-parser/src/ast.rs:133:0:1	133	VERIFY	&& method.annotations.is_empty()
+B:simulator-parser/src/body_parser.rs:191:0:0	187	VERIFY	if !self.eat_char(b';') {
+L:simulator-parser/src/body_parser.rs:192	188	VERIFY	return Err(self.err_at(jump_at,
+L:simulator-parser/src/body_parser.rs:193	189	VERIFY	"""[JAVA-LOOP-CONTROL] labeled or malformed loop transfer requires explicit preprocessing""));"
+B:simulator-parser/src/body_parser.rs:307:0:1	303	VERIFY	"} else if self.eat_keyword(""default"") {"
+L:simulator-parser/src/body_parser.rs:313	309	VERIFY	"return Err(self.err(""[JAVA-SWITCH] expected case or default label""));"
+L:simulator-parser/src/body_parser.rs:1358	1354	VERIFY	".ok_or_else(|| self.err(""expected identifier after '.'""))?;"
+B:simulator-parser/src/body_parser.rs:1561:0:1	1557	VERIFY	Some(b'.') if self.peek_at(1).is_some_and(|c| c.is_ascii_digit()) => {
+L:simulator-parser/src/body_parser.rs:1693	1686	VERIFY	".ok_or_else(|| self.err(""unexpected end in Java literal""))?;"
+B:simulator-parser/src/body_parser.rs:1773:1:2	1766	VERIFY	.is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_' || c == b'$')
+L:simulator-parser/src/body_parser.rs:1821	1814	VERIFY	.map_err(|_| {
+L:simulator-parser/src/body_parser.rs:1822	1815	VERIFY	self.err_at(
+L:simulator-parser/src/body_parser.rs:1823	1816	VERIFY	start,
+L:simulator-parser/src/body_parser.rs:1824	1817	VERIFY	"""exact decimal exponent exceeds source resource limits"","
+L:simulator-parser/src/body_parser.rs:1825	1818	VERIFY	)
+L:simulator-parser/src/body_parser.rs:1826	1819	VERIFY	})?;
+B:simulator-parser/src/body_parser.rs:1838:0:0	1831	VERIFY	if self.pos - start > 4096 {
+L:simulator-parser/src/body_parser.rs:1839	1832	VERIFY	"return Err(self.err_at(start, ""exact decimal literal exceeds 4096 characters""));"
+B:simulator-parser/src/body_parser.rs:1843:0:1	1836	VERIFY	let Some(power) = power
+L:simulator-parser/src/body_parser.rs:1847	1840	VERIFY	return Err(self.err_at(
+L:simulator-parser/src/body_parser.rs:1848	1841	VERIFY	start,
+L:simulator-parser/src/body_parser.rs:1849	1842	VERIFY	"""exact decimal exponent exceeds source resource limits"","
+L:simulator-parser/src/body_parser.rs:1850	1843	VERIFY	));
+B:simulator-parser/src/java_unicode.rs:63:1:2	63	VERIFY	if (row, column) == (line, col) && !(previous_cr && b == b'\n') {
+B:simulator-parser/src/java_unicode.rs:63:2:4	63	VERIFY	if (row, column) == (line, col) && !(previous_cr && b == b'\n') {
+B:simulator-parser/src/java_unicode.rs:63:2:5	63	VERIFY	if (row, column) == (line, col) && !(previous_cr && b == b'\n') {
+L:simulator-parser/src/java_unicode.rs:68	68	VERIFY	self.origins[self.text.len()]
+B:simulator-parser/src/local_lambda.rs:52:0:0	51	VERIFY	|| class
+B:simulator-parser/src/local_lambda.rs:63:0:0	62	VERIFY	duplicate || !(other.is_default || other.is_static || other.is_private)
+B:simulator-parser/src/local_lambda.rs:68:0:1	67	VERIFY	(!sam.is_static
+B:simulator-parser/src/local_lambda.rs:69:0:1	68	VERIFY	&& !sam.is_private
+B:simulator-parser/src/local_lambda.rs:73:0:1	69	VERIFY	&& sam.type_parameters.is_empty()
+B:simulator-parser/src/local_lambda.rs:89:0:0	85	VERIFY	|| method.body.is_none()
+B:simulator-parser/src/local_lambda.rs:90:0:0	86	VERIFY	|| !method.type_parameters.is_empty()
+B:simulator-parser/src/local_lambda.rs:229:0:0	223	VERIFY	if declarations.get(name) != Some(&1) || writes.contains(name) {
+B:simulator-parser/src/local_lambda.rs:229:1:2	223	VERIFY	if declarations.get(name) != Some(&1) || writes.contains(name) {
+L:simulator-parser/src/local_lambda.rs:230	224	VERIFY	"return Err(error(""local closure may not be shadowed or rebound""));"
+L:simulator-parser/src/local_lambda.rs:238	232	VERIFY	"error(""local method reference target must be a source-declared scalar SAM"")"
+L:simulator-parser/src/local_lambda.rs:239	233	VERIFY	})?;
+B:simulator-parser/src/local_lambda.rs:250:0:0	244	VERIFY	if member_signature.package != caller_package
+B:simulator-parser/src/local_lambda.rs:251:0:0	245	VERIFY	|| member_signature.returns != sam.return_type
+B:simulator-parser/src/local_lambda.rs:323:0:0	317	VERIFY	if declarations.get(name) != Some(&1) || writes.contains(name) {
+L:simulator-parser/src/local_lambda.rs:328	322	VERIFY	_ => None,
+B:simulator-parser/src/local_lambda.rs:332:0:0	326	VERIFY	if formals.len() != lambda_params.len()
+B:simulator-parser/src/local_lambda.rs:334:0:0	328	VERIFY	|| formals.contains(name)
+B:simulator-parser/src/local_lambda.rs:335:0:0	329	VERIFY	|| !formals.is_disjoint(&local_names)
+B:simulator-parser/src/local_lambda.rs:359:1:2	353	VERIFY	if writes.contains(capture) || declarations.get(capture) != Some(&1) {
+L:simulator-parser/src/local_lambda.rs:365	359	VERIFY	.ok_or_else(|| {
+L:simulator-parser/src/local_lambda.rs:366	360	VERIFY	"error(""lambda capture must be an initialized scalar lexical binding"")"
+L:simulator-parser/src/local_lambda.rs:367	361	VERIFY	})?;
+B:simulator-parser/src/local_lambda.rs:453:1:2	447	VERIFY	if !captures.contains(name) || declarations.get(name) != Some(&1) || !capture_type {
+B:simulator-parser/src/local_lambda.rs:453:2:4	447	VERIFY	if !captures.contains(name) || declarations.get(name) != Some(&1) || !capture_type {
+B:simulator-parser/src/local_lambda.rs:539:0:1	532	VERIFY	(target == name && !mentions(value, name)).then_some(value)
+B:simulator-parser/src/local_lambda.rs:569:0:1	562	VERIFY	let JavaExpr::Ident(receiver) = target.as_ref() else {
+L:simulator-parser/src/local_lambda.rs:570	563	VERIFY	"return Err(error(""lambda receiver must be a lexical source binding""));"
+B:simulator-parser/src/local_lambda.rs:572:0:1	565	VERIFY	let Some(JavaType::Class(owner)) = known.get(receiver) else {
+L:simulator-parser/src/local_lambda.rs:573	566	VERIFY	return Err(error(
+L:simulator-parser/src/local_lambda.rs:574	567	VERIFY	"""lambda receiver must be an initialized source-class binding"","
+L:simulator-parser/src/local_lambda.rs:575	568	VERIFY	));
+B:simulator-parser/src/local_lambda.rs:582:0:0	575	VERIFY	if member.package != caller_package
+B:simulator-parser/src/local_lambda.rs:583:0:0	576	VERIFY	|| member.returns != *result
+B:simulator-parser/src/local_lambda.rs:653:0:0	646	VERIFY	Ident(name) if callables.contains_key(name) => {
+L:simulator-parser/src/local_lambda.rs:654	647	VERIFY	"return Err(error(""local closures may only be invoked directly""))"
+B:simulator-parser/src/local_lambda.rs:663:0:0	656	VERIFY	if *method != callable.member || args.len() != callable.arity {
+B:simulator-parser/src/local_lambda.rs:663:1:2	656	VERIFY	if *method != callable.member || args.len() != callable.arity {
+L:simulator-parser/src/local_lambda.rs:664	657	VERIFY	return Err(error(
+L:simulator-parser/src/local_lambda.rs:665	658	VERIFY	"""call does not match the local closure's declared SAM"","
+L:simulator-parser/src/local_lambda.rs:666	659	VERIFY	));
+L:simulator-parser/src/local_lambda.rs:675	668	VERIFY	}
+B:simulator-parser/src/local_lambda.rs:752:0:1	764	VERIFY	if let Some(expr) = cond {
+L:simulator-parser/src/local_lambda.rs:754	766	VERIFY	}
+B:simulator-parser/src/parser.rs:324:0:1	324	VERIFY	while let Some(c) = self.peek() {
+B:simulator-parser/src/parser.rs:327:0:1	327	VERIFY	b'\\' if self.peek().is_some() => self.pos += 1,
+L:simulator-parser/src/parser.rs:439	439	VERIFY	.ok_or_else(|| {
+L:simulator-parser/src/parser.rs:440	440	VERIFY	"self.err_at(name_at, ""[JAVA-TYPE-PARAMETERS] expected a parameter name"")"
+L:simulator-parser/src/parser.rs:441	441	VERIFY	})?;
+B:simulator-parser/src/parser.rs:645:0:0	645	VERIFY	"if matches!(keyword, ""private"" | ""protected"" | ""static"") || !seen.insert(keyword) {"
+B:simulator-parser/src/parser.rs:726:0:0	726	VERIFY	|| method.is_private
+B:simulator-parser/src/parser.rs:730:0:0	730	VERIFY	|| method.body.is_none())
+B:simulator-parser/src/parser.rs:918:0:0	918	VERIFY	if is_default {
+L:simulator-parser/src/parser.rs:919	919	VERIFY	"return Err(p.err(""[JAVA-DECLARATION-DEFAULT] duplicate default modifier""));"
+B:simulator-parser/src/parser.rs:930:0:0	930	VERIFY	if is_native {
+L:simulator-parser/src/parser.rs:931	931	VERIFY	"return Err(p.err(""[JAVA-NATIVE-DECLARATION] duplicate native modifier""));"
+B:simulator-parser/src/parser.rs:955:0:0	955	VERIFY	if is_default {
+L:simulator-parser/src/parser.rs:956	956	VERIFY	return Err(p.err(
+L:simulator-parser/src/parser.rs:957	957	VERIFY	"""[JAVA-DECLARATION-DEFAULT] only instance interface methods may be default"","
+L:simulator-parser/src/parser.rs:958	958	VERIFY	));
+B:simulator-parser/src/parser.rs:1004:0:0	1004	VERIFY	|| is_final
+B:simulator-parser/src/parser.rs:1005:0:0	1005	VERIFY	|| is_native
+B:simulator-parser/src/parser.rs:1006:0:0	1006	VERIFY	|| is_default
+B:simulator-parser/src/parser.rs:1007:0:0	1007	VERIFY	|| native_modifier_conflict
+B:simulator-parser/src/parser.rs:1008:0:0	1008	VERIFY	|| !annotations.is_empty()
+B:simulator-parser/src/parser.rs:1009:0:0	1009	VERIFY	|| class.is_interface
+B:simulator-parser/src/parser.rs:1039:2:5	1039	VERIFY	if (p.peek() == Some(b'(') || compact) && first == constructor_simple_name {
+L:simulator-parser/src/parser.rs:1135	1135	VERIFY	"return Err(p.err(""[MEMBER-TYPE-UNPARSED] cannot discard an unparsed class member""))"
+L:simulator-parser/src/parser.rs:1143	1143	VERIFY	".ok_or_else(|| p.err(""[MEMBER-NAME-UNPARSED] expected member name""))?;"
+B:simulator-parser/src/parser.rs:1151:0:0	1151	VERIFY	&& (!class.is_interface()
+B:simulator-parser/src/parser.rs:1382:0:0	1382	VERIFY	if is_reserved_identifier(&name) || !names.insert(name.clone()) {
+L:simulator-parser/src/parser.rs:1395	1395	VERIFY	".ok_or_else(|| invalid(p, ""expected a closing array bracket""))?;"
+B:simulator-parser/src/parser.rs:1406:0:0	1406	VERIFY	if !p.eat_char(b',') {
+L:simulator-parser/src/parser.rs:1407	1407	VERIFY	"return Err(invalid(p, ""expected a comma or closing parenthesis""));"
+B:simulator-parser/src/source_link.rs:170:0:1	168	VERIFY	&& std::path::Path::new(&class.source_file)
+B:simulator-parser/src/source_link.rs:283:0:0	281	VERIFY	|| method.params.len() != class.fields.len()
+B:simulator-parser/src/source_link.rs:338:2:4	336	VERIFY	if !self.qualify_names || !field.is_static || !field.is_final {
+B:simulator-parser/src/source_link.rs:354:0:1	352	VERIFY	let Some(qualified) = self.declared_name(ty) else {
+L:simulator-parser/src/source_link.rs:355	353	VERIFY	return false;
+B:simulator-parser/src/source_link.rs:470:0:1	469	VERIFY	&& self
+L:simulator-parser/src/source_link.rs:473	472	VERIFY	".is_none_or(|path| path.strip_prefix(""java.lang."") == Some(name.as_str()))"
+B:simulator-parser/src/source_link.rs:479:0:1	478	VERIFY	} else if !self.package.is_empty()
+B:simulator-parser/src/source_link.rs:481:0:1	480	VERIFY	&& !name.contains('.')
+B:simulator-parser/src/source_link.rs:521:0:1	520	VERIFY	"&& qualified.strip_prefix(""java.lang."") == Some(short)"
+B:simulator-parser/src/source_link.rs:522:0:1	521	VERIFY	&& !types.contains(short)
+B:simulator-parser/src/source_link.rs:547:1:3	546	VERIFY	"if !locals.contains(first) && !types.contains(first) && first != ""this"" {"
+B:simulator-parser/src/source_link.rs:556:0:1	555	VERIFY	&& self.packages.contains_key(&raw)
+B:simulator-parser/src/source_link.rs:557:0:1	556	VERIFY	&& !raw.contains('.')

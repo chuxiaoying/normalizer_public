@@ -1,0 +1,281 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:118:0:0	118	VERIFY	if domain != Domain::Array {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:119	119	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:180:0:0	180	VERIFY	if !declaration.fields().iter().any(|f| f.name() == field) {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:181	181	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:197:0:1	197	VERIFY	.find(|f| !f.is_static() && f.name() == field)?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:199:0:0	199	VERIFY	if !matches!(
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:203	203	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:215	215	VERIFY	_ => return None,
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:223	223	VERIFY	)?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:256:0:0	259	VERIFY	if proof.arity() != args.len() {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:257	260	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:262	265	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:277:0:1	280	VERIFY	let Domain::Object(layout) = self.local_domain(java_type)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:278	281	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:303:0:1	306	VERIFY	let J::Ident(name) = target.as_ref() else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:304	307	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:307:0:0	310	VERIFY	if !matches!(domain, Integer | Bool) {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:308	311	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:336	339	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:343:0:1	346	VERIFY	let (Bool, value) = self.expression(operand, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:344	347	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:381:0:1	384	VERIFY	let JavaType::Class(name) = target else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:382	385	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:407:0:1	410	VERIFY	"} if target == ""long"" => {"
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:408:0:1	411	VERIFY	let (Integer, operand) = self.expression(operand, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:409	412	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:418:0:1	421	VERIFY	let (Bool, cond) = self.expression(cond, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:419	422	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:466	469	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:657:0:1	660	VERIFY	(B::Ne, a, z) if a == z && matches!(a, Integer | Bool) => (
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:730:0:1	733	VERIFY	let (Domain::Decimal, left) = self.expression(left, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:731	734	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:733:0:1	736	VERIFY	let (Domain::Decimal, right) = self.expression(right, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:734	737	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:746:0:1	749	VERIFY	let (Domain::Decimal, value) = self.expression(value, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:747	750	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:749:0:1	752	VERIFY	let (Integer, scale) = self.expression(scale, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:750	753	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:761	764	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:779:0:0	782	VERIFY	if !matches!(domain, Text | Domain::NullableText | Domain::NullReference) {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:780	783	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:818:2:5	821	VERIFY	if !scope.contains_key(name) && self.owner.fields().iter().any(|f|f.is_static() && f.name()==name)) =>
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:831:0:1	834	VERIFY	if matches!(target.as_ref(),J::Ident(holder) if !scope.contains_key(holder)
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:832:0:1	835	VERIFY	&& self.program.find_class(holder).is_some_and(|c|c.fields().iter().any(|f|f.is_static()&&f.name()==field)))) =>
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:832:1:3	835	VERIFY	&& self.program.find_class(holder).is_some_and(|c|c.fields().iter().any(|f|f.is_static()&&f.name()==field)))) =>
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:859	862	VERIFY	_ => None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:882:0:0	885	VERIFY	if !matches!(
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:885:0:0	888	VERIFY	) || declared.params.len() != args.len()
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:887	890	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:898:0:0	901	VERIFY	if !class.is_record() {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:899	902	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:902:0:0	905	VERIFY	} else if !matches!(domain, Integer | Bool | Text) {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:903	906	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:907	910	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:909:0:0	912	VERIFY	if self
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:914	917	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:934:0:1	937	VERIFY	&& !self.owner.fields().iter().any(|field| field.name()==name)
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:935:0:1	938	VERIFY	&& self.program.find_class(name).is_some()) =>
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:937:0:1	940	VERIFY	let J::Ident(name) = receiver.as_ref() else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:938	941	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:949:0:1	952	VERIFY	let (Domain::OpenInterface(layout), acquired) = self.expression(receiver, scope)?
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:951	954	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:965	968	VERIFY	.collect::<Option<Vec<_>>>()?;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:998	1001	VERIFY	)?;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1005	1008	VERIFY	.collect::<Option<Vec<_>>>()?;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1024	1027	VERIFY	_ => None,
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1034	1037	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1066:0:1	1069	VERIFY	let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1068	1071	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1072:0:1	1075	VERIFY	let [S::Return(Some(result))] = declaration.body()? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1073	1076	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1077:0:1	1080	VERIFY	"J::FieldAccess { target, field } if matches!(target.as_ref(),J::Ident(name) if name==""this"") => {"
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1080	1083	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1099:1:3	1102	VERIFY	(target.is_none() || !m.is_static())
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1115	1118	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1132:0:1	1135	VERIFY	let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1133	1136	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1147:0:1	1150	VERIFY	&& self.receiver_layout.is_some()
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1148:0:1	1151	VERIFY	&& (target.is_none()
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1149:0:0	1152	VERIFY	"|| matches!(target.as_deref(),Some(J::Ident(name)) if name==""this"")) =>"
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1149:0:1	1152	VERIFY	"|| matches!(target.as_deref(),Some(J::Ident(name)) if name==""this"")) =>"
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1149	1152	VERIFY	"|| matches!(target.as_deref(),Some(J::Ident(name)) if name==""this"")) =>"
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1167	1170	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1196:0:1	1199	VERIFY	|| (self.instance
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1197:0:1	1200	VERIFY	"&& matches!(target.as_deref(), Some(J::Ident(name)) if name == ""this"")) =>"
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1204:0:0	-	REMAP	if candidates.next().is_some() {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1205	-	REMAP	return None;
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1217	1215	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1219:1:3	1216	VERIFY	if chosen.is_native() && chosen.is_static() {
+L:java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1240	1237	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:21:0:0	21	VERIFY	if exits {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:22	22	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:41:0:1	41	VERIFY	let Some(S::LocalIr(instruction)) = pending.or(next) else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:42	42	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:47:0:1	47	VERIFY	if self.program.find_class(name).is_some_and(|owner|!owner.is_interface())) =>
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:52:0:1	52	VERIFY	if crate::admission::platform_string_type(self.program, java_type) =>
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:78	78	VERIFY	.or_else(|| self.projected_row_domain(java_type))?,
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:88:0:1	88	VERIFY	LocalIr::IntegerRange(range) if !range.accumulate => {
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:91:0:1	91	VERIFY	LocalIr::Relation(query) if !query.accumulate => {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:113	113	VERIFY	_ => return None,
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:129	129	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:132:0:1	132	VERIFY	|| matches!((expected,result_type),(Domain::Object(a),Domain::OrderedRow(b)) if a==b)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:133:0:1	133	VERIFY	|| matches!((expected,result_type),(Domain::Object(a),Domain::ProjectedRecord(b)) if a==b);
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:134:0:0	134	VERIFY	if !matches
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:135:0:0	135	VERIFY	|| destination != name
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:136:0:0	136	VERIFY	|| scope.insert(name.clone(), result_type).is_some()
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:138	138	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:143:0:0	143	VERIFY	if scope.get(binding) != Some(&Domain::LocalTextMap)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:144:0:0	144	VERIFY	|| !matches!(
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:145:0:1	145	VERIFY	index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:147	147	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:161:0:0	161	VERIFY	if scope.get(binding) != Some(&Domain::LocalTextMap)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:162:0:0	162	VERIFY	|| !Self::map_text(value, scope)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:164	164	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:187:0:0	187	VERIFY	if scope.get(source) != Some(&Domain::LocalTextMap)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:188:0:0	188	VERIFY	|| !Self::map_text(fallback, scope)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:189:0:0	189	VERIFY	|| scope.get(binding) != Some(&Domain::NullableText)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:190:0:0	190	VERIFY	|| !matches!(index.checked_sub(1).and_then(|i|statements.get(i)),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:191:0:1	191	VERIFY	Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:193	193	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:218:0:0	218	VERIFY	if scope.get(members) != Some(&Domain::RecordArray(layout))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:219:0:0	219	VERIFY	|| scope.get(empty) != Some(&Domain::Object(layout))
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:221	221	VERIFY	return self.refuse(
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:222	222	VERIFY	"""NORM-PROJECT"","
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:223	223	VERIFY	"""record choice needs a same-type record parameter fallback"","
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:224	224	VERIFY	);
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:243:0:0	243	VERIFY	if scope.get(binding) != Some(&Domain::Integer)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:244:0:0	244	VERIFY	|| matches!(empty, MemberChoiceFallback::Local(name) if scope.get(name)!=Some(&Domain::Integer))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:245:0:0	245	VERIFY	|| !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:246:0:1	246	VERIFY	Some(S::VarDecl {name, initializer: None,..}) if name == binding)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:248	248	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:261:0:0	261	VERIFY	if scope.get(&statement.binding) != Some(&Domain::Integer)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:262:0:0	262	VERIFY	|| !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:263:0:1	263	VERIFY	Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:264:0:0	264	VERIFY	|| !((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str())) || self.evidence.exception_parents.contains_key(&statement.exception))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:264:1:3	264	VERIFY	|| !((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str())) || self.evidence.exception_parents.contains_key(&statement.exception))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:278:0:0	278	VERIFY	if scope.get(&operation.binding) != Some(&Domain::Decimal) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:279	279	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:289:0:0	289	VERIFY	if scope.get(&range.binding) != Some(&Domain::Integer) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:290	290	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:293:0:1	293	VERIFY	Some(S::VarDecl {name, initializer: None,..}) if *name==range.binding);
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:312:0:0	312	VERIFY	if !query.clauses.is_empty() {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:313	313	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:324:0:1	324	VERIFY	.any(|f| f.name() == leaf && crate::admission::integral(f.java_type()))
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:359	-	REMAP	) => Some(Box::new(self.row_layout(layout)?)),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:371:0:1	-	REMAP	) if self.entry_target == key => None,
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:412	428	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:446:0:0	445	VERIFY	if scope.get(binding) != Some(&Domain::Integer)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:535:0:0	534	VERIFY	if self.declared_row_owner(java_type) != Some(layout) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:536	535	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:540:0:0	539	VERIFY	if self.projected_row_domain(java_type) != Some(actual) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:541	540	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:551:0:0	550	VERIFY	if scope.insert(name.clone(), expected).is_some() {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:552	551	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:578:0:1	577	VERIFY	let (Domain::Array, array) = self.expression(target, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:579	578	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:581:0:1	580	VERIFY	let (Domain::Integer, index) = self.expression(index, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:582	581	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:587:0:1	586	VERIFY	let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:588	587	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:626:0:1	625	VERIFY	let (Domain::Integer, value) = self.expression(value, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:627	626	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:644	643	VERIFY	)?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:655:0:1	654	VERIFY	let J::FieldAccess { target, field } = target else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656	655	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:667:0:1	666	VERIFY	let Domain::Object(layout) = shape else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:668	667	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:673:0:1	672	VERIFY	let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:674	673	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:704:0:1	703	VERIFY	|| self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:705:0:1	704	VERIFY	&& self.entry_field(target, scope).is_none()
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:713	712	VERIFY	)?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:723:0:0	722	VERIFY	if !matches!(
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:727	726	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:756:0:1	754	VERIFY	S::ThisConstructor(args) if self.receiver_layout.is_some() => {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:767	765	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:784:0:1	780	VERIFY	S::ObjectSuperConstructor if self.receiver_layout.is_some() => {
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:787:0:1	783	VERIFY	S::Return(None) if returns == Domain::Unit => (unit_return(), true),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:806:0:1	834	VERIFY	S::While { cond, body } if crate::admission::local_pre_test_operand(cond) => {
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:807:0:1	835	VERIFY	let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:808	836	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:825:0:1	853	VERIFY	let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:826	854	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:838:0:0	866	VERIFY	if !matches!(
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:842	870	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:867	895	VERIFY	labels.push(i64::from(*n))
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:876	904	VERIFY	_ => return None,
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:882	910	VERIFY	Some((S::SwitchBreak, before)) => (before, true),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:887:0:1	915	VERIFY	let falls_through = !breaks
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:980:0:0	1004	VERIFY	if scope.get(proof.target) != Some(&Domain::Integer) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:981	1005	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:994	1018	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1015:0:1	1039	VERIFY	} if crate::admission::integral(var_type) => {
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1017:0:0	1041	VERIFY	if scope.get(total) != Some(&Domain::Integer) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1018	1042	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1020:0:1	1044	VERIFY	let (Domain::Array, array) = self.expression(iterable, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1021	1045	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1088:0:0	1117	VERIFY	if lexical.get(header.counter) != Some(&Domain::Integer) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1089	1118	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1155:0:1	1182	VERIFY	let Domain::Object(layout) = lexical.get(binding).copied()? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1156	1183	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1173	1197	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1204:0:0	1228	VERIFY	if Self::has_unmodelled_try_assignment(&protected) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1205	1229	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1214	1238	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1239:0:0	1263	VERIFY	if Self::has_unmodelled_try_assignment(&steps) {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1240	1264	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1303:0:0	1327	VERIFY	if !crate::admission::platform_string_type(self.program, pattern.target)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1304:0:0	1328	VERIFY	|| scope.contains_key(pattern.name)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1306	1330	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1309:0:0	1333	VERIFY	if !matches!(
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1316	1340	VERIFY	return None;
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1386:0:1	1410	VERIFY	let (Domain::Bool, condition) = self.expression(cond, scope)? else {
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1387	1411	VERIFY	return None;
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1399	1423	VERIFY	_ => return None,
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1431:0:0	1455	VERIFY	Self::leaves_current_switch(body)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1437:0:0	1461	VERIFY	Self::leaves_current_switch(protected) || Self::leaves_current_switch(cleanup)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1447:0:0	1471	VERIFY	Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1456:0:1	1480	VERIFY	} if setup.is_empty() && update.is_empty() => Self::has_unmodelled_try_assignment(body),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1456:1:3	1480	VERIFY	} if setup.is_empty() && update.is_empty() => Self::has_unmodelled_try_assignment(body),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1475	1499	VERIFY	Action::LocalMapPut { binding, .. } => slot.is_none_or(|slot| slot == binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1476	1500	VERIFY	Action::ChooseRecordMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1477	1501	VERIFY	Action::ChooseIntegerMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1478	1502	VERIFY	Action::WriteSql { statement } => slot.is_none_or(|slot| slot == statement.binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1480	1504	VERIFY	slot.is_none_or(|slot| slot == binding)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1482	1506	VERIFY	Action::CheckedRelation { query, .. } => slot.is_none_or(|slot| slot == query.binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1483	1507	VERIFY	Action::ProjectedUnionCount { binding, .. } => slot.is_none_or(|slot| slot == binding),
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1485	1508	VERIFY	Action::LocalDecimal { operation } => slot.is_none_or(|slot| slot == operation.binding),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1487:0:0	1510	VERIFY	!fresh && slot.is_none_or(|slot| slot == range.binding)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1487:0:1	1510	VERIFY	!fresh && slot.is_none_or(|slot| slot == range.binding)
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1487	1510	VERIFY	!fresh && slot.is_none_or(|slot| slot == range.binding)
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1495:0:0	1518	VERIFY	if slot.is_none_or(|slot|slot==name))
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1509:0:0	1532	VERIFY	} => assigns(setup) || assigns(update) || assigns(body),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1509:1:2	1532	VERIFY	} => assigns(setup) || assigns(update) || assigns(body),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1510:0:0	1533	VERIFY	Action::ResourceScope { setup, body, .. } => assigns(setup) || assigns(body),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1511:0:0	1534	VERIFY	Action::Unwind { protected, cleanup } => assigns(protected) || assigns(cleanup),
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1513:0:0	1536	VERIFY	assigns(body) || handlers.iter().any(|handler| assigns(&handler.body))
+B:java-frontend/src/lower_to_ir/port_binding.rs:8:0:1	8	VERIFY	"JavaType::Primitive(n) if n == ""boolean"" => Some(Ty::Bool),"
+L:java-frontend/src/lower_to_ir/port_binding.rs:23	23	VERIFY	".ok_or_else(|| fail(""unknown external result domain""))?;"
+B:java-frontend/src/lower_to_ir/port_binding.rs:25:0:1	25	VERIFY	!class.is_interface()
+B:java-frontend/src/lower_to_ir/port_binding.rs:26:0:1	26	VERIFY	&& class.fields().iter().any(|field| !field.is_static())
+L:java-frontend/src/lower_to_ir/port_binding.rs:39	39	VERIFY	".ok_or_else(|| fail(""port record field requires a supported scalar""))?;"
+L:java-frontend/src/lower_to_ir/port_binding.rs:42	42	VERIFY	.collect::<Result<_>>()?;
+L:java-frontend/src/lower_to_ir/port_binding.rs:45	45	VERIFY	"_ => Err(fail(""unsupported source port type"")),"
+L:java-frontend/src/stages/load.rs:13	13	VERIFY	"|error| PipelineError::Io(format!(""[SOURCE-WALK-FAILED] {}: {error}"", dir.display()));"
+B:java-frontend/src/stages/load.rs:20:0:0	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
+B:java-frontend/src/stages/load.rs:20:1:2	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
+B:java-frontend/src/stages/load.rs:20:1:3	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
+L:java-frontend/src/stages/load.rs:21	21	VERIFY	return Err(PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:22	22	VERIFY	"""[SOURCE-SYMLINK-DIRECTORY] source walk does not follow {}"","
+L:java-frontend/src/stages/load.rs:23	23	VERIFY	path.display()
+L:java-frontend/src/stages/load.rs:24	24	VERIFY	)));
+L:java-frontend/src/stages/load.rs:34	34	VERIFY	"PipelineError::Io(format!(""[SOURCE-WALK-FAILED] {}: {error}"", root.display()))"
+L:java-frontend/src/stages/load.rs:35	35	VERIFY	})?;
+B:java-frontend/src/stages/load.rs:38:0:0	38	VERIFY	if paths.is_empty() {
+L:java-frontend/src/stages/load.rs:39	39	VERIFY	return Err(PipelineError::Io(
+L:java-frontend/src/stages/load.rs:40	40	VERIFY	"""[SOURCE-EMPTY] no Java sources supplied"".into(),"
+L:java-frontend/src/stages/load.rs:41	41	VERIFY	));
+L:java-frontend/src/stages/load.rs:49	49	VERIFY	PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:50	50	VERIFY	"""[SOURCE-PATH-FAILED] source path is not valid UTF-8: {}"","
+L:java-frontend/src/stages/load.rs:51	51	VERIFY	path.display()
+L:java-frontend/src/stages/load.rs:52	52	VERIFY	))
+L:java-frontend/src/stages/load.rs:53	53	VERIFY	})?;
+L:java-frontend/src/stages/load.rs:54	54	VERIFY	"let read_error = |error| PipelineError::Io(format!(""[SOURCE-READ-FAILED] {file}: {error}""));"
+B:java-frontend/src/stages/load.rs:56:0:0	56	VERIFY	if !resolved.starts_with(&scope) {
+L:java-frontend/src/stages/load.rs:57	57	VERIFY	return Err(PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:58	58	VERIFY	"""[SOURCE-OUTSIDE-ROOT] {file} resolves outside the selected source directory"""
+L:java-frontend/src/stages/load.rs:59	59	VERIFY	)));
+B:java-frontend/src/stages/load.rs:61:0:0	61	VERIFY	if !fs::metadata(&resolved).map_err(read_error)?.is_file() {
+L:java-frontend/src/stages/load.rs:62	62	VERIFY	return Err(PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:63	63	VERIFY	"""[SOURCE-READ-FAILED] {file} is not a regular source file"""
+L:java-frontend/src/stages/load.rs:64	64	VERIFY	)));
+B:java-frontend/src/stages/load.rs:66:0:0	66	VERIFY	if let Some(previous) = sources.insert(resolved.clone(), file.to_owned()) {
+L:java-frontend/src/stages/load.rs:67	67	VERIFY	return Err(PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:68	68	VERIFY	"""[SOURCE-ALIAS] {previous} and {file} identify the same source file"""
+L:java-frontend/src/stages/load.rs:69	69	VERIFY	)));
+L:java-frontend/src/stages/load.rs:73	73	VERIFY	PipelineError::Io(format!(
+L:java-frontend/src/stages/load.rs:74	74	VERIFY	"""[SOURCE-DECODE-FAILED] failed to decode {file} as UTF-8"""
+L:java-frontend/src/stages/load.rs:75	75	VERIFY	))
+L:java-frontend/src/stages/load.rs:76	76	VERIFY	})?;

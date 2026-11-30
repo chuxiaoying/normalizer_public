@@ -1,0 +1,261 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:math/src/canonical_order.rs:102:1:3	100	VERIFY	"None if self.class == Class::Construct && self.operation == named(""case"") => {"
+L:math/src/canonical_order.rs:174	173	VERIFY	fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+L:math/src/canonical_order.rs:175	174	VERIFY	Some(self.cmp(other))
+L:math/src/canonical_order.rs:176	175	VERIFY	}
+L:math/src/canonical_order.rs:179	178	VERIFY	fn eq(&self, other: &Self) -> bool {
+L:math/src/canonical_order.rs:180	179	VERIFY	self.cmp(other).is_eq()
+L:math/src/canonical_order.rs:181	180	VERIFY	}
+B:math/src/canonical_order.rs:333:0:1	332	VERIFY	if witness.as_bool() == Some(true) {
+L:math/src/canonical_order.rs:354	353	VERIFY	}
+B:math/src/canonical_order.rs:548:0:1	547	VERIFY	if let ([receipt], Some(ty)) = (args.as_slice(), result) {
+B:math/src/canonical_order.rs:549:0:1	548	VERIFY	if let Some(SymVarOrigin::External {
+B:math/src/canonical_order.rs:555:0:1	554	VERIFY	"if primitive_type == ""normalized.completion"" && path.is_empty() {"
+B:math/src/canonical_order.rs:555:1:3	554	VERIFY	"if primitive_type == ""normalized.completion"" && path.is_empty() {"
+L:math/src/canonical_order.rs:574	573	VERIFY	}
+L:math/src/canonical_order.rs:575	574	VERIFY	}
+L:math/src/canonical_order.rs:576	575	VERIFY	}
+B:math/src/canonical_order.rs:626:0:0	625	VERIFY	let class = if crate::domains::composite::field_intrinsic_result(*key).is_some()
+L:math/src/canonical_order.rs:747	746	VERIFY	Relation(relation) => self.relation(relation),
+L:math/src/canonical_order.rs:777	776	VERIFY	"RelationExpr::Empty => (""empty"", vec![], vec![]),"
+B:math/src/canonical_order.rs:795:0:1	794	VERIFY	&& crate::domains::relation::order_value_components(value).is_some()
+B:math/src/canonical_order.rs:912:0:0	911	VERIFY	|| ctx.choice_slots().is_some()
+B:math/src/canonical_order.rs:1076:0:1	1075	VERIFY	) && crate::normalize::exact_acquired_arithmetic(expression, ctx)
+B:math/src/canonical_order.rs:1094:1:2	1093	VERIFY	if bindings.is_empty() || !crate::normalize::exact_acquired_arithmetic(expression, ctx) {
+B:math/src/canonical_order.rs:1194:0:1	1193	VERIFY	if (&key.arms, &key.operations)
+B:math/src/case_orientation.rs:10:0:1	10	VERIFY	&& !name.starts_with('$') && !name.contains(['.', '[', ']']))
+B:math/src/case_orientation.rs:57:0:0	106	VERIFY	if !crate::canonical_order::comparison_operands_are_bound(yes, context)
+B:math/src/case_orientation.rs:102:0:1	152	VERIFY	"return primitive_type == ""integer"""
+L:math/src/case_orientation.rs:106	156	VERIFY	.is_some_and(|slots| slots.contains_key(binding_id)));
+B:math/src/case_orientation.rs:172:0:0	216	VERIFY	if earlier
+L:math/src/case_orientation.rs:176	220	VERIFY	return None;
+B:math/src/case_orientation.rs:209:0:0	249	VERIFY	if condition.may_observe_sql_unknown() {
+L:math/src/case_orientation.rs:210	250	VERIFY	return None;
+B:math/src/case_orientation.rs:255:0:1	-	REMAP	if crate::canonical_order_compare(&candidate, expression, context).is_lt() {
+L:math/src/case_orientation.rs:257	-	REMAP	}
+L:math/src/case_orientation.rs:259	336	VERIFY	}
+B:math/src/case_orientation.rs:281:1:3	-	REMAP	&& ((left == yes && right == no) || (left == no && right == yes))
+B:math/src/domains/completion.rs:28:0:1	28	VERIFY	let [receipt, class] = args else {
+L:math/src/domains/completion.rs:29	29	VERIFY	return None;
+B:math/src/domains/completion.rs:31:0:1	31	VERIFY	let crate::Lit::Str(class) = class.as_lit()? else {
+L:math/src/domains/completion.rs:32	32	VERIFY	return None;
+B:math/src/domains/completion.rs:43:0:0	-	REMAP	"|| !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External { path, primitive_type, .. }) if path.is_empty() && primitive_type == ""normalized.completion"")"
+B:math/src/domains/completion.rs:43:1:3	-	REMAP	"|| !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External { path, primitive_type, .. }) if path.is_empty() && primitive_type == ""normalized.completion"")"
+B:math/src/domains/completion.rs:43:2:5	-	REMAP	"|| !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External { path, primitive_type, .. }) if path.is_empty() && primitive_type == ""normalized.completion"")"
+B:math/src/domains/completion.rs:115:0:0	-	REMAP	if receipt.is_some_and(|earlier| earlier != value) {
+L:math/src/domains/completion.rs:116	141	VERIFY	return None;
+B:math/src/domains/completion.rs:153:0:1	185	VERIFY	let [receipt, classes] = args else {
+L:math/src/domains/completion.rs:154	186	VERIFY	return None;
+L:math/src/domains/completion.rs:161	193	VERIFY	_ => None,
+L:math/src/domains/completion.rs:163	195	VERIFY	.collect::<Option<Vec<_>>>()?;
+L:math/src/domains/completion.rs:189	221	VERIFY	.is_some_and(|(a, b)| a == b)
+L:math/src/domains/composite.rs:13	13	VERIFY	"| ""value.field@identity"" => ""value.field"","
+B:math/src/domains/composite.rs:34:0:1	34	VERIFY	let [record, field] = args else {
+L:math/src/domains/composite.rs:35	35	VERIFY	return None;
+B:math/src/domains/composite.rs:37:0:1	37	VERIFY	let crate::Lit::Str(name) = field.as_lit()? else {
+L:math/src/domains/composite.rs:38	38	VERIFY	return None;
+L:math/src/domains/composite.rs:116	116	VERIFY	_ => None,
+L:math/src/domains/composite.rs:145	145	VERIFY	_ => return None,
+B:math/src/domains/composite.rs:189:0:1	189	VERIFY	total_number(fallback)
+B:math/src/domains/composite.rs:192:0:1	192	VERIFY	.all(|(guard, value)| total_guard(guard) && total_number(value))
+B:math/src/domains/composite.rs:199:0:1	199	VERIFY	!name.starts_with('$') && !name.contains(['.', '[', ']'])
+B:math/src/domains/composite.rs:203:0:0	203	VERIFY	if expr.as_bool().is_some() {
+L:math/src/domains/composite.rs:204	204	VERIFY	return true;
+B:math/src/domains/composite.rs:211:0:1	211	VERIFY	"return primitive_type == ""boolean"" && direct_parameter(name);"
+B:math/src/domains/composite.rs:213:0:0	213	VERIFY	if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
+L:math/src/domains/composite.rs:214	214	VERIFY	return total_guard(operand);
+B:math/src/domains/composite.rs:218:0:1	218	VERIFY	total_guard(left) && total_guard(right)
+B:math/src/domains/composite.rs:220:0:1	220	VERIFY	Some((op, left, right)) if op.swapped_comparison().is_some() => {
+L:math/src/domains/composite.rs:223	223	VERIFY	_ => false,
+B:math/src/domains/composite.rs:228:0:1	228	VERIFY	let ([(guard, yes)], no) = item.as_total_case_when()? else {
+L:math/src/domains/composite.rs:229	229	VERIFY	return None;
+B:math/src/domains/composite.rs:253:0:0	253	VERIFY	|| ![then_value, else_value]
+B:math/src/domains/composite.rs:255:0:1	255	VERIFY	.all(|value| !value.has_case_when() && total_number(value))
+B:math/src/domains/composite.rs:262:0:0	262	VERIFY	} else if crate::normalize(b::not(candidate.clone())) == *base {
+L:math/src/domains/composite.rs:263	263	VERIFY	(else_value, then_value)
+B:math/src/domains/composite.rs:272:0:0	272	VERIFY	if item.has_case_when() || !total_number(item) {
+B:math/src/domains/composite.rs:305:0:1	305	VERIFY	let ([(guard, yes)], no) = value.as_total_case_when()? else {
+L:math/src/domains/composite.rs:306	306	VERIFY	return None;
+B:math/src/domains/composite.rs:341:1:2	341	VERIFY	if then_value.has_case_when() || else_value.has_case_when() {
+B:math/src/normalize/binop_casewhen.rs:22:0:1	22	VERIFY	&& left.size() <= 2048
+B:math/src/normalize/binop_casewhen.rs:23:0:1	23	VERIFY	&& left.depth() <= 48
+B:math/src/normalize/binop_casewhen.rs:71:0:0	71	VERIFY	|| [left, right]
+B:math/src/normalize/binop_casewhen.rs:73:0:0	73	VERIFY	.any(|expr| expr.size() > 2048 || expr.depth() > 48)
+B:math/src/normalize/binop_casewhen.rs:82:0:0	82	VERIFY	if !super::consume_candidate_budget(nodes, nodes) {
+L:math/src/normalize/binop_casewhen.rs:83	83	VERIFY	return None;
+B:math/src/normalize/binop_casewhen.rs:114:0:0	114	VERIFY	if choice.size() > 2048
+B:math/src/normalize/binop_casewhen.rs:115:0:0	115	VERIFY	|| choice.depth() > 48
+B:math/src/normalize/binop_casewhen.rs:125:0:0	125	VERIFY	if !super::consume_candidate_budget(nodes, nodes) {
+L:math/src/normalize/binop_casewhen.rs:126	126	VERIFY	return None;
+B:math/src/normalize/binop_casewhen.rs:162:0:0	162	VERIFY	if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g)) {
+B:math/src/normalize/binop_casewhen.rs:162:1:2	162	VERIFY	if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g)) {
+B:math/src/normalize/binop_casewhen.rs:175:0:0	175	VERIFY	if !super::consume_candidate_budget(choice.size(), choice.size()) {
+L:math/src/normalize/binop_casewhen.rs:176	176	VERIFY	return None;
+B:math/src/normalize/binop_casewhen.rs:204:0:0	204	VERIFY	if [case, fixed]
+B:math/src/normalize/binop_casewhen.rs:206:0:0	206	VERIFY	.any(|value| value.size() > 2048 || value.depth() > 48)
+B:math/src/normalize/binop_casewhen.rs:219:0:0	219	VERIFY	if !super::consume_candidate_budget(projected_nodes, projected_nodes) {
+L:math/src/normalize/binop_casewhen.rs:220	220	VERIFY	return None;
+B:math/src/normalize/binop_casewhen.rs:253:0:1	253	VERIFY	!name.starts_with('$') && !name.contains(['[', ']'])
+B:math/src/normalize/binop_casewhen.rs:261:0:1	261	VERIFY	.all(|(guard, value)| acquired_guard(guard) && acquired_integer(value));
+B:math/src/normalize/binop_casewhen.rs:285:0:1	285	VERIFY	"return primitive_type == ""boolean"" && acquired_parameter(name);"
+B:math/src/normalize/binop_casewhen.rs:294:0:1	294	VERIFY	Some((op, left, right)) if op.swapped_comparison().is_some() => {
+B:math/src/normalize/boolean.rs:30:0:1	30	VERIFY	let (absorber, terms, rebuild): (bool, _, fn(&[Expr]) -> Expr) = if op == BinOpKind::And
+L:math/src/normalize/boolean.rs:34	34	VERIFY	(true, flatten_or(expr), rebuild_or)
+B:math/src/normalize/boolean.rs:44:0:0	44	VERIFY	return if remaining.len() < len {
+L:math/src/normalize/boolean.rs:45	45	VERIFY	rebuild(&remaining)
+B:math/src/normalize/boolean.rs:207:0:1	207	VERIFY	&& !common.iter().any(|expr| expr == candidate)
+B:math/src/normalize/boolean.rs:251:0:1	251	VERIFY	if !common.iter().any(|expr| expr == left) {
+L:math/src/normalize/boolean.rs:253	253	VERIFY	}
+B:math/src/normalize/boolean.rs:364:0:0	375	VERIFY	if atom == other {
+L:math/src/normalize/boolean.rs:365	376	VERIFY	return Some(builder::lit_bool(false));
+L:math/src/normalize/boolean.rs:403	-	REMAP	}
+B:math/src/normalize/boolean.rs:492:0:1	502	VERIFY	if canonical != *expr {
+L:math/src/normalize/boolean.rs:494	504	VERIFY	}
+B:math/src/normalize/boolean.rs:602:1:3	612	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+L:math/src/normalize/boolean.rs:1123	1133	VERIFY	std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
+B:math/src/normalize/boolean.rs:1134:1:3	1144	VERIFY	return vec![if lower.inclusive && upper.inclusive {
+L:math/src/normalize/boolean.rs:1193	1203	VERIFY	.map(|(op, subject, id)| (op, subject, EqualityAtom::Allocated(id))),
+B:math/src/normalize/boolean.rs:1445:0:0	1455	VERIFY	if !(left_acquired || right_acquired)
+B:math/src/normalize/boolean.rs:1446:0:0	1456	VERIFY	|| !(left_acquired || left.has_exact_numeric_order())
+B:math/src/normalize/boolean.rs:1446:1:3	1456	VERIFY	|| !(left_acquired || left.has_exact_numeric_order())
+B:math/src/normalize/boolean.rs:1447:0:1	1457	VERIFY	|| !(right_acquired || right.has_exact_numeric_order())
+B:math/src/normalize/boolean.rs:1447:1:2	1457	VERIFY	|| !(right_acquired || right.has_exact_numeric_order())
+B:math/src/normalize/boolean.rs:1447:1:3	1457	VERIFY	|| !(right_acquired || right.has_exact_numeric_order())
+B:math/src/normalize/boolean.rs:1462:1:2	1472	VERIFY	|| (inverse.swapped_comparison() == Some(op) && left == b_right && right == b_left)
+B:math/src/normalize/boolean.rs:1466:0:0	1476	VERIFY	if crate::domains::completion::single_failure_complement(a, b) {
+L:math/src/normalize/boolean.rs:1467	1477	VERIFY	return true;
+B:math/src/normalize/boolean_domains.rs:12:0:1	12	VERIFY	!name.starts_with('$') && !name.contains(['.', '[', ']'])
+L:math/src/normalize/boolean_domains.rs:36	36	VERIFY	_ => None,
+B:math/src/normalize/boolean_domains.rs:103:0:0	96	VERIFY	if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
+L:math/src/normalize/boolean_domains.rs:104	97	VERIFY	return None;
+B:math/src/normalize/boolean_domains.rs:191:0:0	181	VERIFY	if !super::require_candidate_budget(1, groups.len()) {
+L:math/src/normalize/boolean_domains.rs:192	182	VERIFY	return None;
+B:math/src/normalize/boolean_domains.rs:260:0:1	264	VERIFY	let Some(count) = 1usize.checked_shl(u32::try_from(names.len()).unwrap_or(u32::MAX)) else {
+L:math/src/normalize/boolean_domains.rs:261	265	VERIFY	super::stop_candidate_search(usize::MAX);
+L:math/src/normalize/boolean_domains.rs:262	266	VERIFY	return None;
+L:math/src/normalize/boolean_domains.rs:284	288	VERIFY	)?;
+B:math/src/normalize/boolean_domains.rs:285:0:0	289	VERIFY	if active.is_zero() {
+L:math/src/normalize/boolean_domains.rs:288	292	VERIFY	return Some(expr.clone());
+B:math/src/normalize/casewhen.rs:24:0:0	24	VERIFY	if branches
+L:math/src/normalize/casewhen.rs:28	28	VERIFY	let mut unchanged_when = Vec::new();
+L:math/src/normalize/casewhen.rs:29	29	VERIFY	for (guard, value) in branches {
+B:math/src/normalize/casewhen.rs:30:0:0	30	VERIFY	if guard.as_bool() == Some(false) {
+B:math/src/normalize/casewhen.rs:30:0:1	30	VERIFY	if guard.as_bool() == Some(false) {
+L:math/src/normalize/casewhen.rs:30	30	VERIFY	if guard.as_bool() == Some(false) {
+L:math/src/normalize/casewhen.rs:31	31	VERIFY	continue;
+L:math/src/normalize/casewhen.rs:32	32	VERIFY	}
+L:math/src/normalize/casewhen.rs:33	33	VERIFY	unchanged_when.push((guard.clone(), value.clone()));
+B:math/src/normalize/casewhen.rs:34:0:0	34	VERIFY	if guard.as_bool() == Some(true) {
+B:math/src/normalize/casewhen.rs:34:0:1	34	VERIFY	if guard.as_bool() == Some(true) {
+L:math/src/normalize/casewhen.rs:34	34	VERIFY	if guard.as_bool() == Some(true) {
+L:math/src/normalize/casewhen.rs:35	35	VERIFY	break;
+L:math/src/normalize/casewhen.rs:36	36	VERIFY	}
+B:math/src/normalize/casewhen.rs:38:0:0	38	VERIFY	if unchanged_when.len() != branches.len() {
+B:math/src/normalize/casewhen.rs:38:0:1	38	VERIFY	if unchanged_when.len() != branches.len() {
+L:math/src/normalize/casewhen.rs:38	38	VERIFY	if unchanged_when.len() != branches.len() {
+L:math/src/normalize/casewhen.rs:39	39	VERIFY	return Expr::new(ExprKind::CaseWhen {
+L:math/src/normalize/casewhen.rs:40	40	VERIFY	branches: unchanged_when,
+L:math/src/normalize/casewhen.rs:41	41	VERIFY	});
+L:math/src/normalize/casewhen.rs:42	42	VERIFY	}
+L:math/src/normalize/casewhen.rs:43	43	VERIFY	return expr.clone();
+B:math/src/normalize/casewhen.rs:58:0:0	58	VERIFY	if let Some(start) = start {
+L:math/src/normalize/casewhen.rs:59	59	VERIFY	"let skip_reason = (output == *expr).then_some(""no_rewrite"");"
+L:math/src/normalize/casewhen.rs:60	60	VERIFY	crate::profile::rule_event(
+L:math/src/normalize/casewhen.rs:61	61	VERIFY	"""math.casewhen.group"","
+L:math/src/normalize/casewhen.rs:62	62	VERIFY	expr.size(),
+L:math/src/normalize/casewhen.rs:63	63	VERIFY	output.size(),
+L:math/src/normalize/casewhen.rs:64	64	VERIFY	start.elapsed().as_micros(),
+L:math/src/normalize/casewhen.rs:65	65	VERIFY	skip_reason,
+L:math/src/normalize/casewhen.rs:66	66	VERIFY	);
+B:math/src/normalize/casewhen.rs:86:0:1	86	VERIFY	if !matches!(protected.as_binop(), Some((crate::BinOpKind::And, ..))) {
+L:math/src/normalize/casewhen.rs:88	88	VERIFY	}
+L:math/src/normalize/casewhen.rs:90	90	VERIFY	let parts = flatten_and(protected);
+L:math/src/normalize/casewhen.rs:91	91	VERIFY	let (first, rest) = (&parts[0], &parts[1..]);
+B:math/src/normalize/casewhen.rs:92:0:0	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+B:math/src/normalize/casewhen.rs:92:0:1	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+B:math/src/normalize/casewhen.rs:92:1:2	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+B:math/src/normalize/casewhen.rs:92:1:3	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+B:math/src/normalize/casewhen.rs:92:2:4	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+B:math/src/normalize/casewhen.rs:92:2:5	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+L:math/src/normalize/casewhen.rs:92	92	VERIFY	if !matches!(first.as_binop(), Some((Ne, other, rhs)) if other == subject && rhs == nil) {
+L:math/src/normalize/casewhen.rs:93	93	VERIFY	continue;
+L:math/src/normalize/casewhen.rs:94	94	VERIFY	}
+L:math/src/normalize/casewhen.rs:95	95	VERIFY	let mut result = branches.to_vec();
+L:math/src/normalize/casewhen.rs:96	96	VERIFY	result[index] = (null.clone(), on_null.clone());
+L:math/src/normalize/casewhen.rs:97	97	VERIFY	result[index + 1] = (rebuild_and(rest), selected.clone());
+L:math/src/normalize/casewhen.rs:98	98	VERIFY	return Some(result);
+B:math/src/normalize/casewhen.rs:106:0:1	106	VERIFY	let ([(test, yes)], no) = condition.as_total_case_when()? else {
+L:math/src/normalize/casewhen.rs:107	107	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:111:0:0	111	VERIFY	} else if test.is_comparison_complement(is_null) {
+L:math/src/normalize/casewhen.rs:112	112	VERIFY	Some((no, yes))
+L:math/src/normalize/casewhen.rs:114	114	VERIFY	None
+B:math/src/normalize/casewhen.rs:155:3:6	155	VERIFY	if (a.as_heap_ref().is_some() && z.is_null()) || (z.as_heap_ref().is_some() && a.is_null())))
+B:math/src/normalize/casewhen.rs:160:0:0	160	VERIFY	if when_null.as_bool() != Some(false)
+B:math/src/normalize/casewhen.rs:161:0:0	161	VERIFY	|| !clauses.iter().all(|term| {
+L:math/src/normalize/casewhen.rs:167	167	VERIFY	continue;
+B:math/src/normalize/casewhen.rs:205:0:1	205	VERIFY	&& rhs.is_null()
+B:math/src/normalize/casewhen.rs:207:0:0	207	VERIFY	|| (rhs.as_heap_ref().is_some()
+B:math/src/normalize/casewhen.rs:208:0:0	208	VERIFY	&& lhs.is_null()
+B:math/src/normalize/casewhen.rs:208:0:1	208	VERIFY	&& lhs.is_null()
+L:math/src/normalize/casewhen.rs:208	208	VERIFY	&& lhs.is_null()
+B:math/src/normalize/casewhen.rs:209:0:0	209	VERIFY	&& super::boolean_casewhen::total_value_with_context(rhs, ctx)))
+B:math/src/normalize/casewhen.rs:209:0:1	209	VERIFY	&& super::boolean_casewhen::total_value_with_context(rhs, ctx)))
+L:math/src/normalize/casewhen.rs:209	209	VERIFY	&& super::boolean_casewhen::total_value_with_context(rhs, ctx)))
+B:math/src/normalize/casewhen.rs:240:0:1	240	VERIFY	if (op == And && first.as_bool() == Some(false))
+B:math/src/normalize/casewhen.rs:241:0:0	241	VERIFY	|| (op == Or && first.as_bool() == Some(true))
+B:math/src/normalize/casewhen.rs:241:1:2	241	VERIFY	|| (op == Or && first.as_bool() == Some(true))
+B:math/src/normalize/casewhen.rs:241:1:3	241	VERIFY	|| (op == Or && first.as_bool() == Some(true))
+B:math/src/normalize/casewhen.rs:277:0:1	277	VERIFY	if !present_is_closed {
+L:math/src/normalize/casewhen.rs:283	283	VERIFY	}
+B:math/src/normalize/casewhen.rs:284:1:3	284	VERIFY	if present_is_closed && on_null.is_some() {
+B:math/src/normalize/casewhen.rs:292:0:0	292	VERIFY	} else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) {
+L:math/src/normalize/casewhen.rs:293	293	VERIFY	total
+B:math/src/normalize/casewhen.rs:294:0:1	294	VERIFY	} else if b::conditions_cover_all(
+B:math/src/normalize/casewhen.rs:299:0:0	299	VERIFY	) || super::integer_ranges::exhaustive_acquired_suffix(&on_present)
+B:math/src/normalize/casewhen.rs:299:0:1	299	VERIFY	) || super::integer_ranges::exhaustive_acquired_suffix(&on_present)
+L:math/src/normalize/casewhen.rs:299	299	VERIFY	) || super::integer_ranges::exhaustive_acquired_suffix(&on_present)
+L:math/src/normalize/casewhen.rs:304	304	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:326:0:0	326	VERIFY	let reference = if lhs.is_null() {
+L:math/src/normalize/casewhen.rs:327	327	VERIFY	rhs
+B:math/src/normalize/casewhen.rs:334:0:0	334	VERIFY	|| reference.as_heap_ref().is_none()
+B:math/src/normalize/casewhen.rs:341:0:0	341	VERIFY	if !super::boolean_casewhen::total_value_with_context(guard, ctx) {
+L:math/src/normalize/casewhen.rs:342	342	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:345:0:0	345	VERIFY	if !conjunction.contains(nonnull) {
+L:math/src/normalize/casewhen.rs:346	346	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:427:0:1	427	VERIFY	if representative.as_bool() != Some(false) {
+L:math/src/normalize/casewhen.rs:433	433	VERIFY	}
+B:math/src/normalize/casewhen.rs:533:0:1	533	VERIFY	if let Some(((last_guard, fallback), prior)) = filtered.split_last() {
+L:math/src/normalize/casewhen.rs:539	539	VERIFY	}
+B:math/src/normalize/casewhen.rs:558:0:0	558	VERIFY	|| covered_changed
+B:math/src/normalize/casewhen.rs:561:0:0	561	VERIFY	|| filtered.len() != covered_stripped.len()
+B:math/src/normalize/casewhen.rs:563:0:0	563	VERIFY	if filtered.is_empty() {
+L:math/src/normalize/casewhen.rs:565	565	VERIFY	return expr.clone();
+L:math/src/normalize/casewhen.rs:608	608	VERIFY	_ => return None,
+B:math/src/normalize/casewhen.rs:610:1:2	610	VERIFY	if selector.is_some_and(|previous| previous != subject) || !labels.insert(label) {
+B:math/src/normalize/casewhen.rs:633:0:1	633	VERIFY	&& !adjacent_acquired_integer_bounds(yes_guard, no_guard)
+B:math/src/normalize/casewhen.rs:642:0:1	-	REMAP	if no_guard.as_bool() == Some(true) && guard == yes_guard && selected == yes && fallback == no {
+B:math/src/normalize/casewhen.rs:642:2:5	-	REMAP	if no_guard.as_bool() == Some(true) && guard == yes_guard && selected == yes && fallback == no {
+L:math/src/normalize/casewhen.rs:695	695	VERIFY	}
+B:math/src/normalize/casewhen.rs:786:0:1	786	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+B:math/src/normalize/casewhen.rs:786:1:3	786	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+B:math/src/normalize/casewhen.rs:820:0:1	820	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+B:math/src/normalize/casewhen.rs:820:1:3	820	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+B:math/src/normalize/casewhen.rs:820:2:5	820	VERIFY	"if primitive_type == ""boolean"" && !name.starts_with('$') && !name.contains(['.', '[', ']']))"
+B:math/src/normalize/casewhen.rs:827:0:0	827	VERIFY	if !terms.contains(selector) {
+L:math/src/normalize/casewhen.rs:828	828	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:841:0:0	841	VERIFY	if !crate::builder::conditions_cover_all(&guards) {
+L:math/src/normalize/casewhen.rs:842	842	VERIFY	return None;
+B:math/src/normalize/casewhen.rs:982:1:2	982	VERIFY	if raw_covered || effective_covered {
+B:math/src/normalize/casewhen.rs:1028:0:1	1028	VERIFY	if let Some(default) = explicit_default {
+B:math/src/normalize/casewhen.rs:1037:0:1	1037	VERIFY	if let Some(index) = out.iter().position(|(_, value)| value == &default) {
+L:math/src/normalize/casewhen.rs:1039	1039	VERIFY	}
+L:math/src/normalize/casewhen.rs:1041	1041	VERIFY	}
+B:math/src/normalize/casewhen.rs:1204:0:0	1204	VERIFY	.map(|bound| (if op == Ge { Le } else { Ge }, rhs, bound))
+B:math/src/normalize/casewhen.rs:1204:0:1	1204	VERIFY	.map(|bound| (if op == Ge { Le } else { Ge }, rhs, bound))
+L:math/src/normalize/casewhen.rs:1204	1204	VERIFY	.map(|bound| (if op == Ge { Le } else { Ge }, rhs, bound))
+B:math/src/normalize/casewhen.rs:1216:1:3	1216	VERIFY	if subject_a != subject_b || !super::integer_ac::total_integer(subject_a) {
+L:math/src/normalize/casewhen.rs:1218	1218	VERIFY	}
+L:math/src/normalize/casewhen.rs:1219	1219	VERIFY	match (op_a, op_b) {
+L:math/src/normalize/casewhen.rs:1220	1220	VERIFY	(Le, Ge) => bound_a + 1 == bound_b,
+L:math/src/normalize/casewhen.rs:1221	1221	VERIFY	(Ge, Le) => bound_b + 1 == bound_a,
+L:math/src/normalize/casewhen.rs:1222	1222	VERIFY	_ => false,

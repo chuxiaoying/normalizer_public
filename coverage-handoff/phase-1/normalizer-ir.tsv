@@ -1,0 +1,113 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:normalizer-ir/src/carrier.rs:8:0:1	8	VERIFY	if ok {
+L:normalizer-ir/src/carrier.rs:11	11	VERIFY	Err(detail.into())
+L:normalizer-ir/src/carrier.rs:102	102	VERIFY	"b::lit_int(value.as_i64().ok_or(""integer range"")?)"
+B:normalizer-ir/src/carrier.rs:109:0:1	109	VERIFY	!digits.is_empty()
+B:normalizer-ir/src/carrier.rs:110:0:1	110	VERIFY	&& digits.bytes().all(|byte| byte.is_ascii_digit())
+L:normalizer-ir/src/carrier.rs:113	113	VERIFY	)?;
+L:normalizer-ir/src/carrier.rs:117	117	VERIFY	".map_err(|_| ""invalid exact integer constant"")?,"
+B:normalizer-ir/src/carrier.rs:124:0:1	124	VERIFY	!token.digits.is_empty()
+B:normalizer-ir/src/carrier.rs:125:0:1	125	VERIFY	&& token.digits.bytes().all(|digit| digit.is_ascii_digit())
+L:normalizer-ir/src/carrier.rs:128	128	VERIFY	)?;
+B:normalizer-ir/src/carrier.rs:138:0:1	138	VERIFY	"(Ty::Text, serde_json::Value::Null) if raw.typ == ""text?"" => b::lit_null(),"
+L:normalizer-ir/src/carrier.rs:140	140	VERIFY	".map_err(|_| ""invalid text constant"")?"
+L:normalizer-ir/src/carrier.rs:142	142	VERIFY	"_ => return Err(""invalid constant"".into()),"
+L:normalizer-ir/src/carrier.rs:615	615	VERIFY	)?;
+L:normalizer-ir/src/carrier.rs:630	630	VERIFY	_ => Err(serde::de::Error::custom(
+L:normalizer-ir/src/carrier.rs:631	631	VERIFY	"""unsupported port observation contract"","
+L:normalizer-ir/src/carrier.rs:632	632	VERIFY	)),
+L:normalizer-ir/src/carrier.rs:951	950	VERIFY	Source::Bare(text) => (text, String::new()),
+L:normalizer-ir/src/carrier.rs:975	974	VERIFY	_ => None,
+B:normalizer-ir/src/carrier.rs:1003:0:1	1002	VERIFY	expression_is_closed(left) && expression_is_closed(right)
+B:normalizer-ir/src/carrier.rs:1013:0:1	1012	VERIFY	expression_is_closed(value) && expression_is_closed(fallback)
+L:normalizer-ir/src/carrier.rs:1015	1014	VERIFY	_ => false,
+L:normalizer-ir/src/carrier.rs:1079	1078	VERIFY	for group in groups {
+L:normalizer-ir/src/carrier.rs:1080	1079	VERIFY	validate_sync_scope(&group.body)?;
+L:normalizer-ir/src/carrier.rs:1090	1089	VERIFY	validate_sync_scope(setup)?;
+L:normalizer-ir/src/carrier.rs:1091	1090	VERIFY	validate_sync_scope(update)?;
+L:normalizer-ir/src/carrier.rs:1092	1091	VERIFY	validate_sync_scope(body)?;
+L:normalizer-ir/src/carrier.rs:1095	1094	VERIFY	validate_sync_scope(protected)?;
+L:normalizer-ir/src/carrier.rs:1096	1095	VERIFY	validate_sync_scope(cleanup)?;
+L:normalizer-ir/src/carrier.rs:1099	1098	VERIFY	validate_sync_scope(body)?;
+L:normalizer-ir/src/carrier.rs:1100	1099	VERIFY	for handler in handlers {
+L:normalizer-ir/src/carrier.rs:1101	1100	VERIFY	validate_sync_scope(&handler.body)?;
+L:normalizer-ir/src/carrier.rs:1104	1103	VERIFY	Action::Rethrow => {}
+L:normalizer-ir/src/carrier.rs:1105	1104	VERIFY	"_ => return Err(""synchronous scope contains a task or an unadmitted operation"".into()),"
+L:normalizer-ir/src/carrier.rs:1116	1115	VERIFY	Action::CallSync { .. } => {}
+B:normalizer-ir/src/carrier.rs:1119:0:1	-	REMAP	} if expression_is_closed(value)
+B:normalizer-ir/src/carrier.rs:1121:0:1	1117	VERIFY	Action::Let { value, .. } | Action::Return { value } if expression_is_closed(value) => {
+B:normalizer-ir/src/carrier.rs:1123:0:1	1119	VERIFY	Action::Guarded { condition, body } if expression_is_closed(condition) => {
+B:normalizer-ir/src/carrier.rs:1128:0:0	1124	VERIFY	} if args.iter().all(expression_is_closed) => {}
+B:normalizer-ir/src/carrier.rs:1128:0:1	1124	VERIFY	} if args.iter().all(expression_is_closed) => {}
+L:normalizer-ir/src/carrier.rs:1128	1124	VERIFY	} if args.iter().all(expression_is_closed) => {}
+B:normalizer-ir/src/carrier.rs:1129:0:0	1125	VERIFY	Action::StartDetached { args, .. } if args.iter().all(expression_is_closed) => {}
+B:normalizer-ir/src/carrier.rs:1129:0:1	1125	VERIFY	Action::StartDetached { args, .. } if args.iter().all(expression_is_closed) => {}
+L:normalizer-ir/src/carrier.rs:1129	1125	VERIFY	Action::StartDetached { args, .. } if args.iter().all(expression_is_closed) => {}
+B:normalizer-ir/src/carrier.rs:1134:0:1	1130	VERIFY	Action::TaskInvoke { name, args, .. } if args.iter().all(expression_is_closed) => {
+B:normalizer-ir/src/carrier.rs:1135:0:0	1131	VERIFY	if tasks.insert(name, false).is_some() {
+L:normalizer-ir/src/carrier.rs:1136	1132	VERIFY	"return Err(""task binding is not unique"".into());"
+L:normalizer-ir/src/carrier.rs:1148	1144	VERIFY	"_ => return Err(""unclosed operation in settled entry"".into()),"
+L:normalizer-ir/src/executable.rs:43	43	VERIFY	fn fail(reason: impl Into<String>) -> String {
+L:normalizer-ir/src/executable.rs:44	44	VERIFY	reason.into()
+L:normalizer-ir/src/executable.rs:45	45	VERIFY	}
+B:normalizer-ir/src/executable.rs:47:0:1	47	VERIFY	if valid {
+L:normalizer-ir/src/executable.rs:50	50	VERIFY	Err(reason.to_owned())
+B:normalizer-ir/src/executable.rs:54:0:1	54	VERIFY	!name.is_empty()
+B:normalizer-ir/src/executable.rs:56:2:5	56	VERIFY	byte == b'_' || byte.is_ascii_alphabetic() || (i > 0 && byte.is_ascii_digit())
+L:normalizer-ir/src/executable.rs:83	83	VERIFY	)?;
+L:normalizer-ir/src/executable.rs:100	100	VERIFY	"_ => return Err(fail(format!(""unsupported type {s}""))),"
+L:normalizer-ir/src/executable.rs:125	125	VERIFY	| Self::Seq(_) => false,
+B:normalizer-ir/src/executable.rs:141:0:1	141	VERIFY	identifier(name) && typ.state_value()
+L:normalizer-ir/src/executable.rs:162	162	VERIFY	".ok_or_else(|| fail(""unbalanced record field type""))?;"
+L:normalizer-ir/src/executable.rs:174	174	VERIFY	}
+L:normalizer-ir/src/executable.rs:178	178	VERIFY	".ok_or_else(|| fail(""record field needs name:type""))?;"
+B:normalizer-ir/src/executable.rs:181:0:1	181	VERIFY	valid_record_field(name, &typ) && fields.insert(name.into(), typ).is_none(),
+L:normalizer-ir/src/executable.rs:183	183	VERIFY	)?;
+B:normalizer-ir/src/local.rs:105:1:2	105	VERIFY	if token.bytes().all(word_byte) && rest.bytes().next().is_some_and(word_byte) {
+L:normalizer-ir/src/local.rs:106	106	VERIFY	return false;
+L:normalizer-ir/src/local.rs:115	115	VERIFY	".ok_or_else(|| format!(""expected {token}""))"
+L:normalizer-ir/src/local.rs:122	122	VERIFY	.ok_or_else(|| diagnostic.into())
+L:normalizer-ir/src/local.rs:128	128	VERIFY	.ok_or_else(|| diagnostic.into())
+B:normalizer-ir/src/local.rs:137:0:0	137	VERIFY	if n == 0 || source.as_bytes()[0].is_ascii_digit() {
+B:normalizer-ir/src/local.rs:137:1:2	137	VERIFY	if n == 0 || source.as_bytes()[0].is_ascii_digit() {
+L:normalizer-ir/src/local.rs:138	138	VERIFY	"return Err(""expected identifier"".into());"
+B:normalizer-ir/src/local.rs:149:0:1	149	VERIFY	while let Some((i, c)) = chars.next() {
+L:normalizer-ir/src/local.rs:165	165	VERIFY	"return Err(""unterminated string"".into());"
+B:normalizer-ir/src/local.rs:187:0:0	187	VERIFY	"if binding == ""this"" {"
+L:normalizer-ir/src/local.rs:188	188	VERIFY	"return Err(""[NORM-UNSUPPORTED-LOCAL-IR] cannot bind the Java receiver this"".into());"
+L:normalizer-ir/src/local.rs:216	216	VERIFY	"_ => Err(""local map requires a nullable text value"".to_owned()),"
+B:normalizer-ir/src/local.rs:255:0:0	255	VERIFY	_ if accumulate => {
+B:normalizer-ir/src/local.rs:255:0:1	255	VERIFY	_ if accumulate => {
+L:normalizer-ir/src/local.rs:255	255	VERIFY	_ if accumulate => {
+L:normalizer-ir/src/local.rs:256	256	VERIFY	return Err(
+L:normalizer-ir/src/local.rs:257	257	VERIFY	"""[NORM-UNSUPPORTED-LOCAL-IR] unknown accumulating local operation"".into(),"
+L:normalizer-ir/src/local.rs:258	258	VERIFY	)
+L:normalizer-ir/src/local.rs:260	260	VERIFY	"_ => return Err(""[NORM-UNSUPPORTED-LOCAL-IR] unknown local operation"".into()),"
+B:normalizer-ir/src/local.rs:263:0:0	263	VERIFY	if accumulate || !map.rest().is_empty() {
+B:normalizer-ir/src/local.rs:263:1:2	263	VERIFY	if accumulate || !map.rest().is_empty() {
+L:normalizer-ir/src/local.rs:264	264	VERIFY	"return Err(""local map requires a closed = definition"".into());"
+B:normalizer-ir/src/local.rs:272:0:0	272	VERIFY	if accumulate {
+L:normalizer-ir/src/local.rs:273	273	VERIFY	"return Err(""projected union initializes its count with ="".into());"
+B:normalizer-ir/src/local.rs:291:0:0	291	VERIFY	if !union.rest().is_empty() {
+L:normalizer-ir/src/local.rs:292	292	VERIFY	"return Err(""projected union needs at least two closed branches"".into());"
+B:normalizer-ir/src/local.rs:363:0:0	363	VERIFY	if !columns.insert(name.clone()) {
+L:normalizer-ir/src/local.rs:364	364	VERIFY	"return Err(format!(""duplicate column {name}""));"
+B:normalizer-ir/src/local.rs:391:0:0	391	VERIFY	if predicates.is_empty() {
+L:normalizer-ir/src/local.rs:392	392	VERIFY	"return Err(""delete requires an explicit predicate"".into());"
+B:normalizer-ir/src/local/decimal.rs:32:0:0	32	VERIFY	if sign == whole_end {
+L:normalizer-ir/src/local/decimal.rs:33	33	VERIFY	"return Err(""decimal requires digits"".into());"
+B:normalizer-ir/src/local/decimal.rs:38:0:0	38	VERIFY	if fraction == Some(0) {
+L:normalizer-ir/src/local/decimal.rs:39	39	VERIFY	"return Err(""decimal requires digits after the point"".into());"
+B:normalizer-ir/src/local/decimal.rs:63:0:1	63	VERIFY	let ScalarOperand::Integer(scale) = t.value()? else {
+L:normalizer-ir/src/local/decimal.rs:64	64	VERIFY	"return Err(""round scale must be an integer literal"".into());"
+B:normalizer-ir/src/local/decimal.rs:66:0:0	66	VERIFY	if scale.sign() == num_bigint::Sign::Minus {
+L:normalizer-ir/src/local/decimal.rs:67	67	VERIFY	"return Err(""round scale must be nonnegative"".into());"
+B:normalizer-ir/src/local/decimal.rs:69:0:0	69	VERIFY	"if !t.take("","") {"
+L:normalizer-ir/src/local/decimal.rs:70	70	VERIFY	"return Err(""decimal rounding requires an explicit midpoint mode"".into());"
+L:normalizer-ir/src/local/decimal.rs:75	75	VERIFY	"_ => return Err(""unknown decimal rounding mode"".into()),"
+L:normalizer-ir/src/local/decimal.rs:88	88	VERIFY	Err(_) => return Ok(None),
+B:normalizer-ir/src/local/relation.rs:332:0:1	332	VERIFY	(Kind::First, Some(alias)) if !accumulate => {
+B:normalizer-ir/src/local/relation.rs:499:1:2	499	VERIFY	"if t.take(""OR"") || t.take(""or"") {"
+B:normalizer-ir/src/local/relation.rs:544:1:3	544	VERIFY	if inner.source == alias && inner.alias != alias =>
+B:normalizer-ir/src/local/relation.rs:618:0:1	618	VERIFY	if path.as_slice() == std::slice::from_ref(&alias) =>
+L:normalizer-ir/src/local/relation.rs:623	623	VERIFY	"_ => return Err(""incompatible query operation and projection"".into()),"

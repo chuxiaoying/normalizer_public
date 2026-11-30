@@ -1,0 +1,33 @@
+{
+  "baseline_b107_source_commit": "f7550e4883312653d2a0b0d4a07e32b03497f249",
+  "handoff_parent_backup_commit": "ca64f422a8e1658abf323c9d7603521b80825c6b",
+  "scope": {
+    "original_uncovered": {
+      "L": 2587,
+      "B": 2099
+    },
+    "resolved": {
+      "L": 1128,
+      "B": 864
+    },
+    "signed_excluded": {
+      "L": 161,
+      "B": 35
+    },
+    "open": {
+      "L": 1298,
+      "B": 1200
+    }
+  },
+  "phases": {
+    "1": {
+      "L": 699,
+      "B": 556
+    },
+    "2": {
+      "L": 599,
+      "B": 644
+    }
+  },
+  "independent_source_file_ownership": true
+}

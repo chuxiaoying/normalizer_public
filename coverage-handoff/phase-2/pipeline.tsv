@@ -1,0 +1,74 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+L:pipeline/src/bin/input/carrier.rs:17	17	VERIFY	.map_err(|e| fail(e.to_string()))?;
+L:pipeline/src/bin/input/carrier.rs:37	37	VERIFY	.map_err(|e| fail(e.to_string()))?;
+B:pipeline/src/bin/input/carrier.rs:67:0:1	67	VERIFY	!origin.excerpt.trim().is_empty() && original.contains(&origin.excerpt),
+L:pipeline/src/bin/input/carrier.rs:69	69	VERIFY	)?;
+B:pipeline/src/bin/input/diagnostics.rs:22:0:0	22	VERIFY	if line.is_empty() || line.starts_with('#') {
+B:pipeline/src/bin/input/diagnostics.rs:128:0:1	122	VERIFY	".filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with(""[normalizer:""));"
+B:pipeline/src/bin/input/diagnostics.rs:134:0:1	128	VERIFY	if let Some(def) = definition(&frame.code) {
+L:pipeline/src/bin/input/diagnostics.rs:139	133	VERIFY	}
+B:pipeline/src/bin/input/diagnostics.rs:143:0:0	137	VERIFY	"let io = first.starts_with(""ENOENT:"")"
+B:pipeline/src/bin/input/diagnostics.rs:143:0:1	137	VERIFY	"let io = first.starts_with(""ENOENT:"")"
+L:pipeline/src/bin/input/diagnostics.rs:143	137	VERIFY	"let io = first.starts_with(""ENOENT:"")"
+B:pipeline/src/bin/input/diagnostics.rs:144:0:0	138	VERIFY	"|| first.starts_with(""EACCES:"")"
+B:pipeline/src/bin/input/diagnostics.rs:144:0:1	138	VERIFY	"|| first.starts_with(""EACCES:"")"
+L:pipeline/src/bin/input/diagnostics.rs:144	138	VERIFY	"|| first.starts_with(""EACCES:"")"
+B:pipeline/src/bin/input/diagnostics.rs:145:0:0	139	VERIFY	"|| first.starts_with(""ENOTDIR:"")"
+B:pipeline/src/bin/input/diagnostics.rs:145:0:1	139	VERIFY	"|| first.starts_with(""ENOTDIR:"")"
+L:pipeline/src/bin/input/diagnostics.rs:145	139	VERIFY	"|| first.starts_with(""ENOTDIR:"")"
+B:pipeline/src/bin/input/diagnostics.rs:146:0:0	140	VERIFY	"|| first.starts_with(""EISDIR:"")"
+B:pipeline/src/bin/input/diagnostics.rs:146:0:1	140	VERIFY	"|| first.starts_with(""EISDIR:"")"
+L:pipeline/src/bin/input/diagnostics.rs:146	140	VERIFY	"|| first.starts_with(""EISDIR:"")"
+B:pipeline/src/bin/input/diagnostics.rs:147:0:0	141	VERIFY	"|| first.starts_with(""ENOSPC:"")"
+B:pipeline/src/bin/input/diagnostics.rs:147:0:1	141	VERIFY	"|| first.starts_with(""ENOSPC:"")"
+L:pipeline/src/bin/input/diagnostics.rs:147	141	VERIFY	"|| first.starts_with(""ENOSPC:"")"
+L:pipeline/src/bin/input/diagnostics.rs:148	142	VERIFY	"|| first.starts_with(""EPERM:"");"
+B:pipeline/src/bin/input/diagnostics.rs:149:0:0	143	VERIFY	"let fallback = if io && first.contains(""mkdtemp "") {"
+B:pipeline/src/bin/input/diagnostics.rs:149:0:1	143	VERIFY	"let fallback = if io && first.contains(""mkdtemp "") {"
+B:pipeline/src/bin/input/diagnostics.rs:149:1:2	143	VERIFY	"let fallback = if io && first.contains(""mkdtemp "") {"
+B:pipeline/src/bin/input/diagnostics.rs:149:1:3	143	VERIFY	"let fallback = if io && first.contains(""mkdtemp "") {"
+L:pipeline/src/bin/input/diagnostics.rs:149	143	VERIFY	"let fallback = if io && first.contains(""mkdtemp "") {"
+L:pipeline/src/bin/input/diagnostics.rs:150	144	VERIFY	"""NORM-TEMP-IO"""
+B:pipeline/src/bin/input/diagnostics.rs:151:0:0	145	VERIFY	} else if io {
+B:pipeline/src/bin/input/diagnostics.rs:151:0:1	145	VERIFY	} else if io {
+L:pipeline/src/bin/input/diagnostics.rs:151	145	VERIFY	} else if io {
+L:pipeline/src/bin/input/diagnostics.rs:152	146	VERIFY	"""NORM-INPUT-IO"""
+L:pipeline/src/bin/input/diagnostics.rs:154	148	VERIFY	"""NORM-ENGINE-FAILURE"""
+L:pipeline/src/bin/input/diagnostics.rs:156	150	VERIFY	first_detail = first;
+L:pipeline/src/bin/input/diagnostics.rs:157	151	VERIFY	"definition(fallback).expect(""fallback diagnostic"")"
+L:pipeline/src/bin/input/diagnostics.rs:158	152	VERIFY	});
+B:pipeline/src/bin/input/diagnostics.rs:170:0:1	164	VERIFY	!line.trim().is_empty()
+B:pipeline/src/bin/input/diagnostics.rs:172:0:1	166	VERIFY	"&& (!line.starts_with(""note: run with `RUST_BACKTRACE"")"
+L:pipeline/src/bin/input/diagnostics.rs:173	167	VERIFY	"|| std::env::var_os(""NORMALIZER_DIAGNOSTIC_DEBUG"").is_some())"
+B:pipeline/src/bin/input/diagnostics.rs:176:0:0	170	VERIFY	"if def.code == ""NORM-ENGINE-FAILURE"""
+B:pipeline/src/bin/input/diagnostics.rs:177:0:0	171	VERIFY	"&& first.starts_with(""thread "")"
+B:pipeline/src/bin/input/diagnostics.rs:177:0:1	171	VERIFY	"&& first.starts_with(""thread "")"
+L:pipeline/src/bin/input/diagnostics.rs:177	171	VERIFY	"&& first.starts_with(""thread "")"
+B:pipeline/src/bin/input/diagnostics.rs:178:0:0	172	VERIFY	"&& std::env::var_os(""NORMALIZER_DIAGNOSTIC_DEBUG"").is_none()"
+B:pipeline/src/bin/input/diagnostics.rs:178:0:1	172	VERIFY	"&& std::env::var_os(""NORMALIZER_DIAGNOSTIC_DEBUG"").is_none()"
+L:pipeline/src/bin/input/diagnostics.rs:178	172	VERIFY	"&& std::env::var_os(""NORMALIZER_DIAGNOSTIC_DEBUG"").is_none()"
+L:pipeline/src/bin/input/diagnostics.rs:180	174	VERIFY	details.clear();
+B:pipeline/src/bin/input/manifests.rs:56:0:0	56	VERIFY	if !target.starts_with(root) || !target.is_file() {
+B:pipeline/src/bin/input/manifests.rs:56:1:2	56	VERIFY	if !target.starts_with(root) || !target.is_file() {
+L:pipeline/src/bin/input/manifests.rs:57	57	VERIFY	"return Err(""expected a manifest file inside the input directory"".into());"
+L:pipeline/src/bin/input/manifests.rs:82	82	VERIFY	}
+L:pipeline/src/bin/input/manifests.rs:117	117	VERIFY	None
+B:pipeline/src/bin/input/manifests.rs:135:0:0	135	VERIFY	if !directory.is_dir() {
+L:pipeline/src/bin/input/manifests.rs:136	136	VERIFY	return Ok(());
+L:pipeline/src/bin/input/manifests.rs:142	142	VERIFY	.map_err(|e| e.to_string())?
+L:pipeline/src/bin/input/manifests.rs:145	145	VERIFY	.map_err(|e| e.to_string())?;
+L:pipeline/src/bin/normalizer-normalized.rs:27	27	VERIFY	".map_err(|detail| format!(""[NORM-BUDGET-CONFIG] {detail}""))?;"
+B:pipeline/src/bin/normalizer-normalized.rs:30:0:0	30	VERIFY	"[mode] if mode == ""--list-diagnostics"" => print!(""{}"", diagnostics::markdown()),"
+B:pipeline/src/bin/normalizer-normalized.rs:30:0:1	30	VERIFY	"[mode] if mode == ""--list-diagnostics"" => print!(""{}"", diagnostics::markdown()),"
+L:pipeline/src/bin/normalizer-normalized.rs:30	30	VERIFY	"[mode] if mode == ""--list-diagnostics"" => print!(""{}"", diagnostics::markdown()),"
+B:pipeline/src/bin/normalizer-normalized.rs:35:0:1	35	VERIFY	"[mode, root] if mode == ""--check-input-manifests"" => {"
+B:pipeline/src/bin/normalizer-normalized.rs:44:0:1	44	VERIFY	"[mode, root, entry] if mode == ""--source"" => {"
+B:pipeline/src/bin/normalizer-normalized.rs:46:0:0	46	VERIFY	if !path.is_dir() {
+L:pipeline/src/bin/normalizer-normalized.rs:47	47	VERIFY	"return Err(""[NORM-SOURCE] expected existing directory"".into());"
+L:pipeline/src/bin/normalizer-normalized.rs:58	58	VERIFY	return Err(
+L:pipeline/src/bin/normalizer-normalized.rs:59	59	VERIFY	"""invalid kernel invocation; use implementation/tools/normalizer help"".into(),"
+L:pipeline/src/bin/normalizer-normalized.rs:60	60	VERIFY	)
+B:pipeline/src/bin/normalizer-normalized.rs:72:0:0	72	VERIFY	&& !panic.payload().is::<normalizer_engine::AnalysisAbort>()
+L:pipeline/src/bin/normalizer-normalized.rs:74	74	VERIFY	default_hook(panic);
+B:pipeline/src/bin/normalizer-normalized.rs:101:0:1	101	VERIFY	if let Some(limit) = limit {
+L:pipeline/src/bin/normalizer-normalized.rs:104	104	VERIFY	"eprintln!(""[NORM-ENGINE-FAILURE] no successful result produced"");"

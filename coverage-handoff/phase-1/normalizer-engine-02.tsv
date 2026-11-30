@@ -1,0 +1,418 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:normalizer-engine/src/kernel_input/business_entry.rs:222:0:0	222	VERIFY	if !self.matches_adapter_domain(&signature.returns, &self.returns) {
+L:normalizer-engine/src/kernel_input/business_entry.rs:223	223	VERIFY	return Err(format!(
+L:normalizer-engine/src/kernel_input/business_entry.rs:224	224	VERIFY	"""adapter result disagrees with declared domain {}"","
+L:normalizer-engine/src/kernel_input/business_entry.rs:225	225	VERIFY	self.returns
+L:normalizer-engine/src/kernel_input/business_entry.rs:226	226	VERIFY	)
+L:normalizer-engine/src/kernel_input/business_entry.rs:227	227	VERIFY	.into());
+B:normalizer-engine/src/kernel_input/business_entry.rs:234:0:1	234	VERIFY	let Some(domain) = path
+L:normalizer-engine/src/kernel_input/business_entry.rs:238	238	VERIFY	return false;
+L:normalizer-engine/src/kernel_input/business_entry.rs:245	245	VERIFY	_ => false,
+B:normalizer-engine/src/kernel_input/business_entry.rs:264:0:1	264	VERIFY	record.fields.len() == fields.len()
+L:normalizer-engine/src/kernel_input/business_entry.rs:273	273	VERIFY	Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => false,
+L:normalizer-engine/src/kernel_input/business_entry.rs:281	281	VERIFY	".ok_or_else(|| format!(""undeclared input {name}""))?;"
+B:normalizer-engine/src/kernel_input/business_entry.rs:313:0:0	313	VERIFY	if !self.matches_adapter_domain(checked, name) {
+L:normalizer-engine/src/kernel_input/business_entry.rs:314	314	VERIFY	"return Err(""external business result disagrees with port type"".into());"
+B:normalizer-engine/src/kernel_input/business_entry.rs:358:1:3	358	VERIFY	"if !self.types.contains_key(ty) && !(fields.is_none() && ty == ""number[]"") {"
+B:normalizer-engine/src/kernel_input/business_entry.rs:358:2:5	358	VERIFY	"if !self.types.contains_key(ty) && !(fields.is_none() && ty == ""number[]"") {"
+L:normalizer-engine/src/kernel_input/business_entry.rs:359	359	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/business_entry.rs:380:0:0	380	VERIFY	if layout
+L:normalizer-engine/src/kernel_input/business_entry.rs:383	383	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/business_entry.rs:519:1:3	519	VERIFY	} if *binding_id == snapshot && acquired == source)
+B:normalizer-engine/src/kernel_input/business_entry.rs:537:0:1	537	VERIFY	"&& self.returns == ""number[]"")"
+B:normalizer-engine/src/kernel_input/business_entry.rs:662:0:1	662	VERIFY	if let Some(columns) = result.source_tables.get(&table.name) {
+L:normalizer-engine/src/kernel_input/business_entry.rs:667	667	VERIFY	}
+B:normalizer-engine/src/kernel_input/business_entry.rs:675:0:1	675	VERIFY	if let Some((from, element)) = correlated_array_relation(inner) {
+B:normalizer-engine/src/kernel_input/business_entry.rs:676:0:1	676	VERIFY	if from == group && group != element {
+B:normalizer-engine/src/kernel_input/business_entry.rs:676:1:3	676	VERIFY	if from == group && group != element {
+L:normalizer-engine/src/kernel_input/business_entry.rs:678	678	VERIFY	}
+L:normalizer-engine/src/kernel_input/business_entry.rs:679	679	VERIFY	}
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:0:1	746	VERIFY	"if (primitive_type == ""opaque_reference"" || math::domains::source_type_guard::is_native_unknown_parameter(value))"
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:1:2	746	VERIFY	"if (primitive_type == ""opaque_reference"" || math::domains::source_type_guard::is_native_unknown_parameter(value))"
+B:normalizer-engine/src/kernel_input/business_entry.rs:746:1:3	746	VERIFY	"if (primitive_type == ""opaque_reference"" || math::domains::source_type_guard::is_native_unknown_parameter(value))"
+B:normalizer-engine/src/kernel_input/business_entry.rs:747:0:1	747	VERIFY	"&& self.parameter_type(name) == Some(""unknown""))),"
+L:normalizer-engine/src/kernel_input/business_entry.rs:779	779	VERIFY	".map_err(|error| format!(""[NORM-ANALYSIS-INCOMPLETE] {error}""))?"
+B:normalizer-engine/src/kernel_input/business_entry.rs:820:0:0	820	VERIFY	if !returned.is_null() {
+L:normalizer-engine/src/kernel_input/business_entry.rs:821	821	VERIFY	"return Err(""non-void return for void entry"".into());"
+B:normalizer-engine/src/kernel_input/business_entry.rs:843:0:1	843	VERIFY	Some(record) if state.fields.is_empty() =>
+B:normalizer-engine/src/kernel_input/business_entry.rs:855:0:0	855	VERIFY	if self.environment.contains_key(table) {
+L:normalizer-engine/src/kernel_input/business_entry.rs:856	856	VERIFY	return Err(format!(
+L:normalizer-engine/src/kernel_input/business_entry.rs:857	857	VERIFY	"""[NORM-BUSINESS-IDENTITY] state and table share the E name {table}"""
+L:normalizer-engine/src/kernel_input/business_entry.rs:858	858	VERIFY	));
+B:normalizer-engine/src/kernel_input/business_entry.rs:864:0:0	864	VERIFY	"if doc[""E""].get(identity).is_some() {"
+L:normalizer-engine/src/kernel_input/business_entry.rs:865	865	VERIFY	return Err(format!(
+L:normalizer-engine/src/kernel_input/business_entry.rs:866	866	VERIFY	"""[NORM-BUSINESS-IDENTITY] acquired value shadows an E name {identity}"""
+L:normalizer-engine/src/kernel_input/business_entry.rs:867	867	VERIFY	));
+B:normalizer-engine/src/kernel_input/business_event.rs:137:0:0	221	VERIFY	"if primitive_type == ""opaque_reference"" && entry.parameter_type(name) == Some(""unknown""));"
+B:normalizer-engine/src/kernel_input/business_event.rs:137:1:2	221	VERIFY	"if primitive_type == ""opaque_reference"" && entry.parameter_type(name) == Some(""unknown""));"
+B:normalizer-engine/src/kernel_input/business_event.rs:137:1:3	221	VERIFY	"if primitive_type == ""opaque_reference"" && entry.parameter_type(name) == Some(""unknown""));"
+B:normalizer-engine/src/kernel_input/business_event.rs:159:0:1	243	VERIFY	closed
+L:normalizer-engine/src/kernel_input/business_event.rs:202	304	VERIFY	"fail(""SQL acquisition requires an earlier receipt"")"
+L:normalizer-engine/src/kernel_input/business_event.rs:203	305	VERIFY	})?;
+L:normalizer-engine/src/kernel_input/business_event.rs:211	313	VERIFY	.collect::<Result<Vec<_>>>()?;
+L:normalizer-engine/src/kernel_input/business_event.rs:362	469	VERIFY	".ok_or_else(|| fail(""field write needs a declared parameter path""))?,"
+L:normalizer-engine/src/kernel_input/business_event.rs:373	480	VERIFY	".ok_or_else(|| fail(""unbound array write target""))?;"
+L:normalizer-engine/src/kernel_input/business_event.rs:401	508	VERIFY	None
+B:normalizer-engine/src/kernel_input/business_event.rs:421:0:1	531	VERIFY	project.type_only_exception(class)
+L:normalizer-engine/src/kernel_input/business_event.rs:422	532	VERIFY	|| project
+L:normalizer-engine/src/kernel_input/business_event.rs:423	533	VERIFY	.ports
+L:normalizer-engine/src/kernel_input/business_event.rs:424	534	VERIFY	.values()
+L:normalizer-engine/src/kernel_input/business_event.rs:425	535	VERIFY	.any(|port| port.throws.contains(class)),
+L:normalizer-engine/src/kernel_input/business_event.rs:427	537	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/business_event.rs:446:0:1	556	VERIFY	"if entry.parameter_type(name) == Some(""unknown"")),"
+L:normalizer-engine/src/kernel_input/business_event.rs:448	558	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/business_event.rs:451:0:1	561	VERIFY	.find(|(class, payload, _)| class.is_none() && payload.as_ref() == Some(value))
+L:normalizer-engine/src/kernel_input/business_event.rs:484	594	VERIFY	.map_err(|error| fail(error.to_string()))?;
+B:normalizer-engine/src/kernel_input/business_event.rs:551:0:1	661	VERIFY	".filter(|ty| ty.as_str() != ""unit"" && value.as_lit().is_none())"
+L:normalizer-engine/src/kernel_input/business_event.rs:601	711	VERIFY	".map_err(|error| format!(""[NORM-ANALYSIS-INCOMPLETE] {error}""))?;"
+L:normalizer-engine/src/kernel_input/business_event.rs:630	740	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:53:0:1	53	VERIFY	"if primitive_type == ""integer"" && integer_input(name));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:53:1:3	53	VERIFY	"if primitive_type == ""integer"" && integer_input(name));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:90:0:0	90	VERIFY	if owner != table {
+L:normalizer-engine/src/kernel_input/business_relation.rs:91	91	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/business_relation.rs:277:0:0	277	VERIFY	if guard.as_bool() == Some(false) {
+L:normalizer-engine/src/kernel_input/business_relation.rs:278	278	VERIFY	return initial();
+L:normalizer-engine/src/kernel_input/business_relation.rs:322	322	VERIFY	}
+L:normalizer-engine/src/kernel_input/business_relation.rs:371	371	VERIFY	".ok_or_else(|| fail(""unsupported table column type""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:411	411	VERIFY	"Err(fail(""integer bound operations require an integer range""))"
+L:normalizer-engine/src/kernel_input/business_relation.rs:457	457	VERIFY	.scalar()?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:521:0:1	521	VERIFY	let Some(Value::Rows(rows)) = env.get(source) else {
+L:normalizer-engine/src/kernel_input/business_relation.rs:522	522	VERIFY	"return Err(fail(""projected union needs a declared table row source""));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:534:0:1	534	VERIFY	let RelationExpr::Base {
+L:normalizer-engine/src/kernel_input/business_relation.rs:540	540	VERIFY	"return Err(fail(""projected union needs bound table rows""));"
+L:normalizer-engine/src/kernel_input/business_relation.rs:552	552	VERIFY	"fail(""projected union field needs a supported SQL scalar type"")"
+L:normalizer-engine/src/kernel_input/business_relation.rs:553	553	VERIFY	})?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:705:0:1	705	VERIFY	let Some(Value::Sequence {
+L:normalizer-engine/src/kernel_input/business_relation.rs:711	711	VERIFY	return Err(fail(
+L:normalizer-engine/src/kernel_input/business_relation.rs:712	712	VERIFY	"""nested sum requires a directly bound two-dimensional array"","
+L:normalizer-engine/src/kernel_input/business_relation.rs:713	713	VERIFY	));
+L:normalizer-engine/src/kernel_input/business_relation.rs:757	757	VERIFY	".ok_or_else(|| fail(""+= needs an initialized local""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:844	844	VERIFY	.ok_or_else(|| {
+L:normalizer-engine/src/kernel_input/business_relation.rs:845	845	VERIFY	"fail(""join column type differs from its physical declaration"")"
+L:normalizer-engine/src/kernel_input/business_relation.rs:846	846	VERIFY	})?;
+L:normalizer-engine/src/kernel_input/business_relation.rs:936	936	VERIFY	".ok_or_else(|| fail(""collection requires a checked element layout""))?"
+L:normalizer-engine/src/kernel_input/business_relation.rs:945	945	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/business_relation.rs:954	954	VERIFY	.collect::<Result<_>>()?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:981:0:0	981	VERIFY	|| self.source_relations.tables.contains_key(&alias)
+L:normalizer-engine/src/kernel_input/business_relation.rs:996	996	VERIFY	Ty::Integer => b::acquired_integer_row(path),
+L:normalizer-engine/src/kernel_input/business_relation.rs:1096	1096	VERIFY	".ok_or_else(|| fail(""+= needs an initialized local""))?;"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1247:0:1	1247	VERIFY	text_projection
+L:normalizer-engine/src/kernel_input/business_relation.rs:1417	1417	VERIFY	".ok_or_else(|| fail(""unknown selected field""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:1499	1499	VERIFY	_ => None,
+B:normalizer-engine/src/kernel_input/business_relation.rs:1533:1:3	1533	VERIFY	"|| (alias == ""value"" && arrays.contains(name))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1544:0:1	1544	VERIFY	&& matches!(relation, RelationExpr::Grouped(group) if tables.get(&group.table().name)
+B:normalizer-engine/src/kernel_input/business_relation.rs:1548:0:1	1548	VERIFY	if tables.contains_key(&left.0.name) && tables.contains_key(&right.0.name)))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1548:1:3	1548	VERIFY	if tables.contains_key(&left.0.name) && tables.contains_key(&right.0.name)))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1560:0:1	1560	VERIFY	&& table_source(match relation {
+B:normalizer-engine/src/kernel_input/business_relation.rs:1564:0:1	1564	VERIFY	|| (value.is_none()
+B:normalizer-engine/src/kernel_input/business_relation.rs:1573:0:1	1573	VERIFY	|| matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1577:0:1	1577	VERIFY	"if alias == ""value"" && table_source(input))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1577:1:3	1577	VERIFY	"if alias == ""value"" && table_source(input))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1579:0:1	1579	VERIFY	|| matches!(relation, RelationExpr::RecordProjection { source, .. } if record_inputs.contains_key(source))
+B:normalizer-engine/src/kernel_input/business_sql.rs:53:0:1	53	VERIFY	"Ty::Bool if !nullable_text => Some(""bool""),"
+L:normalizer-engine/src/kernel_input/business_sql.rs:56	56	VERIFY	_ => None,
+L:normalizer-engine/src/kernel_input/business_sql.rs:78	78	VERIFY	".ok_or_else(|| fail(format!(""unbound SQL operand {name}"")))?;"
+L:normalizer-engine/src/kernel_input/member_choice.rs:39	39	VERIFY	".ok_or_else(|| fail(""unbound member choice empty fallback""))?;"
+L:normalizer-engine/src/kernel_input/member_choice.rs:89	89	VERIFY	".ok_or_else(|| fail(""independent local member choice requires a certified constant support set""))"
+B:normalizer-engine/src/kernel_input/member_choice.rs:107:0:1	107	VERIFY	let verified = self
+L:normalizer-engine/src/kernel_input/member_choice.rs:120	120	VERIFY	"_ => return Err(fail(""member choice requires a direct integer source array"")),"
+B:normalizer-engine/src/kernel_input/member_choice.rs:154:0:1	154	VERIFY	let Some(Value::Sequence {
+L:normalizer-engine/src/kernel_input/member_choice.rs:161	161	VERIFY	"return Err(fail(""record choice needs its acquired array""));"
+B:normalizer-engine/src/kernel_input/member_choice.rs:165:0:1	165	VERIFY	"context.parameter_type(name) == Some(format!(""{nominal}[]"").as_str())"
+B:normalizer-engine/src/kernel_input/member_choice.rs:166:0:1	166	VERIFY	&& b::path_implies(&path, &b::not(null.clone()))
+L:normalizer-engine/src/kernel_input/member_choice.rs:169	169	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/member_choice.rs:172	172	VERIFY	".ok_or_else(|| fail(""unbound record fallback""))?"
+L:normalizer-engine/src/kernel_input/member_choice.rs:173	173	VERIFY	.scalar()?;
+L:normalizer-engine/src/kernel_input/member_choice.rs:177	177	VERIFY	".ok_or_else(|| fail(""choice requires its acquired record fallback""))?;"
+B:normalizer-engine/src/kernel_input/member_choice.rs:179:0:1	179	VERIFY	owner == nominal && context.parameter_type(fallback) == Some(nominal),
+L:normalizer-engine/src/kernel_input/member_choice.rs:181	181	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:55	-	REMAP	Self::Unreachable => 0,
+L:normalizer-engine/src/kernel_input/source_arrays.rs:64	-	REMAP	Self::Selection { .. } | Self::Unreachable => None,
+B:normalizer-engine/src/kernel_input/source_arrays.rs:69:0:0	79	VERIFY	if !(0..self.length()).contains(&index) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:70	80	VERIFY	return None;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:94	103	VERIFY	".ok_or_else(|| fail(""local array operand must be a closed Java int constant""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:99:0:1	108	VERIFY	let Value::Sequence {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:106	115	VERIFY	return Err(fail(
+L:normalizer-engine/src/kernel_input/source_arrays.rs:107	116	VERIFY	"""operation requires a directly bound exact integer array"","
+L:normalizer-engine/src/kernel_input/source_arrays.rs:108	117	VERIFY	));
+L:normalizer-engine/src/kernel_input/source_arrays.rs:119	128	VERIFY	".ok_or_else(|| fail(""array subscript must be a constant""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:160:0:1	-	REMAP	if let Some(([(guard, written)], _)) = value.as_total_case_when() {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:190	195	VERIFY	.collect::<Result<Vec<_>>>()?;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:249	254	VERIFY	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:294:0:1	301	VERIFY	array(left) && array(right)
+B:normalizer-engine/src/kernel_input/source_arrays.rs:305:0:0	312	VERIFY	if !self.array_roots_may_alias(root, other) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:306	313	VERIFY	return false;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:326	333	VERIFY	".ok_or_else(|| fail(""array comparison requires compatible acquired array identities""))"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:336:0:0	343	VERIFY	if !self.array_roots_may_alias(left, right) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:337	344	VERIFY	return None;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:449	-	REMAP	".ok_or_else(|| fail(""array identity is not acquired""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:484:0:0	492	VERIFY	if path.as_bool() == Some(false) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:485	493	VERIFY	return Ok(());
+L:normalizer-engine/src/kernel_input/source_arrays.rs:509	517	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/source_arrays.rs:514:0:1	522	VERIFY	".filter(|state| state.kind == ""state"" && state.ty.as_deref() == Some(""number[]""))"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:616	624	VERIFY	.is_none_or(|value| value.as_integer().is_some()),
+L:normalizer-engine/src/kernel_input/source_arrays.rs:618	626	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:683	-	REMAP	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:704	713	VERIFY	.ok_or_else(|| {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:705	714	VERIFY	"fail(""local array read has no live element on the bounds domain"")"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:706	715	VERIFY	})?
+L:normalizer-engine/src/kernel_input/source_arrays.rs:741	747	VERIFY	".ok_or_else(|| fail(""array comparison requires an acquired local identity""))"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:761	767	VERIFY	".ok_or_else(|| fail(""local array slot outside the selected domain""))?;"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:870	871	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_arrays.rs:909	910	VERIFY	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+L:normalizer-engine/src/kernel_input/source_decimal.rs:11	11	VERIFY	".ok_or_else(|| fail(""decimal operand is not bound""))?;"
+L:normalizer-engine/src/kernel_input/source_decimal.rs:20	20	VERIFY	"""[NORM-ANALYSIS-INCOMPLETE] exact decimal literal exceeds the scale representation"""
+L:normalizer-engine/src/kernel_input/source_decimal.rs:21	21	VERIFY	})?;
+B:normalizer-engine/src/kernel_input/source_decimal.rs:25:0:0	25	VERIFY	if factors.len() > 32 {
+L:normalizer-engine/src/kernel_input/source_decimal.rs:26	26	VERIFY	return Err(
+L:normalizer-engine/src/kernel_input/source_decimal.rs:27	27	VERIFY	"""[NORM-ANALYSIS-INCOMPLETE] decimal product exceeds its factor budget"".into(),"
+L:normalizer-engine/src/kernel_input/source_decimal.rs:28	28	VERIFY	);
+L:normalizer-engine/src/kernel_input/source_decimal.rs:33	33	VERIFY	".ok_or_else(|| fail(""decimal product requires at least one factor""))??;"
+B:normalizer-engine/src/kernel_input/source_map.rs:19:0:1	19	VERIFY	let Some(Value::Term(Ty::Text, value)) = env.get(name) else {
+L:normalizer-engine/src/kernel_input/source_map.rs:20	20	VERIFY	"return Err(fail(""local map operand must bind acquired text""));"
+L:normalizer-engine/src/kernel_input/source_objects.rs:33	33	VERIFY	_ => None,
+B:normalizer-engine/src/kernel_input/source_objects.rs:167:0:1	167	VERIFY	"if primitive_type == ""opaque_reference"")"
+B:normalizer-engine/src/kernel_input/source_objects.rs:172:0:1	172	VERIFY	arms.iter()
+L:normalizer-engine/src/kernel_input/source_objects.rs:297	292	VERIFY	"_ => return Err(fail(""declared child has no acquired borrowed owner"")),"
+L:normalizer-engine/src/kernel_input/source_objects.rs:302	297	VERIFY	".ok_or_else(|| fail(""child has no checked nominal layout""))?"
+L:normalizer-engine/src/kernel_input/source_objects.rs:310	305	VERIFY	".ok_or_else(|| fail(""lost declared child slot""))?"
+B:normalizer-engine/src/kernel_input/source_objects.rs:326:0:1	318	VERIFY	owner == nominal && matches!(origin, Origin::Assembly),
+L:normalizer-engine/src/kernel_input/source_objects.rs:328	320	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/source_objects.rs:367:0:0	-	REMAP	let id = if let Some(id) = self.source_objects.entry_receiver {
+L:normalizer-engine/src/kernel_input/source_objects.rs:368	358	VERIFY	id
+L:normalizer-engine/src/kernel_input/source_objects.rs:424	413	VERIFY	".ok_or_else(|| fail(""unresolved source receiver""))?;"
+B:normalizer-engine/src/kernel_input/source_objects.rs:477:0:1	466	VERIFY	if let Some(id) = reference.as_heap_ref() {
+B:normalizer-engine/src/kernel_input/source_objects.rs:478:0:1	467	VERIFY	if let Some(layout) = self.local_object_layouts.get(&id) {
+L:normalizer-engine/src/kernel_input/source_objects.rs:481	470	VERIFY	".ok_or_else(|| fail(""unknown executable field""))?;"
+L:normalizer-engine/src/kernel_input/source_objects.rs:493	482	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_objects.rs:494	483	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_objects.rs:495	484	VERIFY	"Err(fail(""unresolved checked heap layout""))"
+B:normalizer-engine/src/kernel_input/source_objects.rs:520:0:1	509	VERIFY	if left_partition
+B:normalizer-engine/src/kernel_input/source_objects.rs:521:1:3	510	VERIFY	&& (self.source_objects.knows_identity(&right) || right_partition) =>
+B:normalizer-engine/src/kernel_input/source_objects.rs:525:0:1	514	VERIFY	(None, Some(arms)) if right_partition && self.source_objects.knows_identity(&left) => {
+B:normalizer-engine/src/kernel_input/source_objects.rs:525:1:3	514	VERIFY	(None, Some(arms)) if right_partition && self.source_objects.knows_identity(&left) => {
+B:normalizer-engine/src/kernel_input/source_objects.rs:623:0:1	612	VERIFY	(Some((id, origin)), None) if SourceObjects::is_open_parameter(b) => {
+B:normalizer-engine/src/kernel_input/source_objects.rs:626:0:1	615	VERIFY	(None, Some((id, origin))) if SourceObjects::is_open_parameter(a) => {
+L:normalizer-engine/src/kernel_input/source_objects.rs:629	618	VERIFY	_ => None,
+L:normalizer-engine/src/kernel_input/source_objects.rs:631	620	VERIFY	".ok_or_else(|| fail(""borrowed identity comparison requires an alias contract""))?;"
+B:normalizer-engine/src/kernel_input/source_objects.rs:662:0:0	651	VERIFY	if completed.contains(&id) {
+L:normalizer-engine/src/kernel_input/source_objects.rs:663	652	VERIFY	return Ok(());
+L:normalizer-engine/src/kernel_input/source_objects.rs:705	694	VERIFY	".ok_or_else(|| fail(""record snapshot requires complete execution""))?;"
+L:normalizer-engine/src/kernel_input/source_objects.rs:721	710	VERIFY	".ok_or_else(|| fail(""record result requires a non-null acquired object""))?;"
+L:normalizer-engine/src/kernel_input/source_objects.rs:733	722	VERIFY	".ok_or_else(|| fail(""record result lacks its declared shape""))?"
+L:normalizer-engine/src/kernel_input/source_range.rs:35	35	VERIFY	".ok_or_else(|| fail(""empty range operand""))?;"
+B:normalizer-engine/src/kernel_input/source_range.rs:244:0:1	246	VERIFY	Scalar::Path(path) if path.len() == 1 && path[0] == alias => Some(1),
+B:normalizer-engine/src/kernel_input/source_range.rs:247:0:1	249	VERIFY	if args.iter().all(|value| slope(value, alias) == Some(0)) =>
+B:normalizer-engine/src/kernel_input/source_range.rs:278:0:1	-	REMAP	if let Some((range, alias)) = integer_domain(relation) {
+B:normalizer-engine/src/kernel_input/source_range.rs:279:0:1	-	REMAP	if selected.as_row_value() == Some(alias) {
+B:normalizer-engine/src/kernel_input/source_range.rs:281:0:1	-	REMAP	return upper_bounded_by(end, limit, active)
+L:normalizer-engine/src/kernel_input/source_range.rs:283	-	REMAP	}
+L:normalizer-engine/src/kernel_input/source_range.rs:284	284	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_range.rs:285	285	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_range.rs:353	353	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:85:0:1	85	VERIFY	} if acquired_table(name, *snapshot) => Some(RowSlot::Table {
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:93:1:3	93	VERIFY	"} if alias == ""value"" && sources.arrays.contains(name) => Some(RowSlot::Scalar(alias)),"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:106:0:1	106	VERIFY	if value
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:119:0:1	119	VERIFY	} if alias == name => Some(RowSlot::Table {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:123	123	VERIFY	_ => None,
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:132:0:0	132	VERIFY	if table
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:136	136	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:150:0:0	150	VERIFY	if !closed {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:151	151	VERIFY	return false;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:157:1:3	157	VERIFY	"if sources.arrays.contains(name) && alias == ""value"")"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:158:0:1	158	VERIFY	&& select.is_none()
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:167:0:1	166	VERIFY	"if sources.arrays.contains(name) && alias == ""value"")"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:167:1:3	166	VERIFY	"if sources.arrays.contains(name) && alias == ""value"")"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:177:0:1	175	VERIFY	closed = counts_rows
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:192:0:1	190	VERIFY	let Some(columns) = acquired_columns(table, sources.tables, acquired_table)
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:194	192	VERIFY	closed = false;
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:195	193	VERIFY	return false;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:199:0:1	197	VERIFY	closed = counts_rows
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:206:0:1	204	VERIFY	closed = kind == Count
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:207:0:1	205	VERIFY	&& select.is_none()
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:210:0:1	207	VERIFY	let Some(columns) =
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:213	210	VERIFY	return false;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:215:0:0	212	VERIFY	if !columns.contains_key(&branch.column) {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:216	213	VERIFY	return false;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:238:0:1	235	VERIFY	RelationExpr::Distinct(input) if kind == Count => input,
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:245:0:1	242	VERIFY	let Some(row) = supported
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:249	246	VERIFY	closed = false;
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:250	247	VERIFY	return false;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:333:0:1	326	VERIFY	if let Some(expression) = expression {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:337	330	VERIFY	}
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:342	335	VERIFY	".ok_or_else(|| fail(""undefined temporal definition""))?;"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:363	356	VERIFY	".ok_or_else(|| fail(""temporal source requires a published array parameter""))"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:384	374	VERIFY	".ok_or_else(|| fail(""invalid record fallback name""))?,"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:410	398	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:415	403	VERIFY	".ok_or_else(|| fail(""invalid temporal input name""))?,"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:428	416	VERIFY	"fail(""temporal input requires an acquired declared integer"")"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:429	417	VERIFY	})?)
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:437:0:1	425	VERIFY	if b::path_implies(&current.guard, &prior.guard) {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:440	428	VERIFY	well_bound = false;
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:464	452	VERIFY	_ => return false,
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:466:0:1	454	VERIFY	domains.get(name).is_some_and(|kind| kind == domain)
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:474:0:1	462	VERIFY	well_bound
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:483	471	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:497:0:1	486	VERIFY	"if matches!(primitive_type.as_str(), ""integer"" | ""boolean"") && names.contains_key(name))"
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:511	500	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:515	504	VERIFY	".ok_or_else(|| fail(""invalid record array name""))?"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:572:0:0	561	VERIFY	if left == right {
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:573	562	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:580:0:1	569	VERIFY	let (Fallback::Integer(left_empty), Fallback::Integer(right_empty)) =
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:583	572	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:590:2:4	579	VERIFY	proved &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:593:0:1	582	VERIFY	&& !name.starts_with('$') && !name.contains(['.', '[', ']']));
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:593:1:3	582	VERIFY	&& !name.starts_with('$') && !name.contains(['.', '[', ']']));
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:601:0:0	590	VERIFY	if !b::path_implies(condition, &left.guard)
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:603:0:0	592	VERIFY	|| !b::path_implies(&complement, &right.guard)
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:604:0:0	593	VERIFY	|| !b::path_implies(&right.guard, &complement)
+L:normalizer-engine/src/kernel_input/temporal_graph.rs:632	621	VERIFY	".ok_or_else(|| fail(""unknown temporal reference""))?;"
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:665:0:1	654	VERIFY	if result.is_ok() && temporal_definition_id(part).is_some() {
+L:normalizer-engine/src/kernel_input/tuple_observation.rs:30	30	VERIFY	"Plan::NoResult => Err(fail(""reachable tuple helper completed without a tuple"")),"
+L:normalizer-engine/src/kernel_input/tuple_observation.rs:91	91	VERIFY	"return Err(""optional tuple property is not Boolean"".into())"
+L:normalizer-engine/src/kernel_input/tuple_observation.rs:94	94	VERIFY	"_ => return Err(""optional tuple receiver is not a record"".to_owned()),"
+B:normalizer-engine/src/normalized_actions.rs:22:0:1	30	VERIFY	!name.is_empty()
+L:normalizer-engine/src/normalized_actions.rs:28	36	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:32:1:3	40	VERIFY	"ty == ""unit"" || (ty == ""text"" && matches!(name.as_str(), ""Error"" | ""TypeError"")),"
+L:normalizer-engine/src/normalized_actions.rs:34	42	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:39:0:1	47	VERIFY	name.split('.').all(identifier) && !p.endpoint.trim().is_empty(),
+L:normalizer-engine/src/normalized_actions.rs:41	49	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:45	53	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:61	69	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:69:0:0	77	VERIFY	(builtin_exception(exception) || self.exceptions.contains_key(exception))
+B:normalizer-engine/src/normalized_actions.rs:69:1:3	77	VERIFY	(builtin_exception(exception) || self.exceptions.contains_key(exception))
+L:normalizer-engine/src/normalized_actions.rs:72	80	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:106	118	VERIFY	_ => return None,
+L:normalizer-engine/src/normalized_actions.rs:146	158	VERIFY	".ok_or_else(|| fail(""action has a normal path without method return""))?;"
+L:normalizer-engine/src/normalized_actions.rs:166	178	VERIFY	".ok_or_else(|| fail(""assignment requires an existing frame slot""))?;"
+B:normalizer-engine/src/normalized_actions.rs:184:0:0	196	VERIFY	if let Some(taken) = condition.as_bool() {
+B:normalizer-engine/src/normalized_actions.rs:185:0:0	197	VERIFY	return Ok(if taken { yes } else { no });
+B:normalizer-engine/src/normalized_actions.rs:185:0:1	197	VERIFY	return Ok(if taken { yes } else { no });
+L:normalizer-engine/src/normalized_actions.rs:185	197	VERIFY	return Ok(if taken { yes } else { no });
+B:normalizer-engine/src/normalized_actions.rs:206:0:1	218	VERIFY	binding_identifier(name) && !env.contains_key(name),
+L:normalizer-engine/src/normalized_actions.rs:208	220	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:222	234	VERIFY	".ok_or_else(|| fail(""undeclared external port""))?;"
+B:normalizer-engine/src/normalized_actions.rs:224:0:1	-	REMAP	identifier(site) && args.len() == p.parameters.len(),
+L:normalizer-engine/src/normalized_actions.rs:246	258	VERIFY	".ok_or_else(|| fail(""missing sync call contract""))?;"
+B:normalizer-engine/src/normalized_actions.rs:251:0:1	263	VERIFY	&& contract.endpoint == target
+B:normalizer-engine/src/normalized_actions.rs:252:0:1	264	VERIFY	"&& contract.effect == ""sync"""
+B:normalizer-engine/src/normalized_actions.rs:253:0:1	-	REMAP	&& checked.parameters.is_empty()
+B:normalizer-engine/src/normalized_actions.rs:254:0:1	266	VERIFY	&& spec.returns == Ty::Unit
+L:normalizer-engine/src/normalized_actions.rs:257	269	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:295	310	VERIFY	".ok_or_else(|| fail(""empty state read path""))?;"
+L:normalizer-engine/src/normalized_actions.rs:299	314	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:329	340	VERIFY	".ok_or_else(|| fail(""unsupported state field read type""))?;"
+L:normalizer-engine/src/normalized_actions.rs:432	443	VERIFY	".ok_or_else(|| fail(""pattern binding was not acquired""))?;"
+L:normalizer-engine/src/normalized_actions.rs:494	504	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:513:0:1	523	VERIFY	group.labels.is_empty() && group.text_labels.is_empty() && !fallback,
+B:normalizer-engine/src/normalized_actions.rs:513:1:3	523	VERIFY	group.labels.is_empty() && group.text_labels.is_empty() && !fallback,
+L:normalizer-engine/src/normalized_actions.rs:515	525	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:520:0:1	530	VERIFY	!group.labels.is_empty() && group.text_labels.is_empty()
+B:normalizer-engine/src/normalized_actions.rs:522:0:1	532	VERIFY	group.labels.is_empty() && !group.text_labels.is_empty()
+L:normalizer-engine/src/normalized_actions.rs:525	535	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:628	638	VERIFY	return Err(fail(
+L:normalizer-engine/src/normalized_actions.rs:629	639	VERIFY	"""escaping resource failure requires suppressed-exception semantics"","
+L:normalizer-engine/src/normalized_actions.rs:630	640	VERIFY	))
+L:normalizer-engine/src/normalized_actions.rs:635	645	VERIFY	"_ => return Err(fail(""invalid completion of resource release"")),"
+B:normalizer-engine/src/normalized_actions.rs:728:0:1	735	VERIFY	if guard.as_bool() != Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:730	737	VERIFY	}
+B:normalizer-engine/src/normalized_actions.rs:799:0:1	806	VERIFY	if escaped.as_bool() != Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:801	808	VERIFY	}
+B:normalizer-engine/src/normalized_actions.rs:863:2:5	870	VERIFY	if max_iterations == 0 && setup.is_empty() && update.is_empty() {
+B:normalizer-engine/src/normalized_actions.rs:901:0:1	908	VERIFY	if max_iterations == 0 {
+L:normalizer-engine/src/normalized_actions.rs:909	916	VERIFY	}
+L:normalizer-engine/src/normalized_actions.rs:910	917	VERIFY	return Err(format!(
+L:normalizer-engine/src/normalized_actions.rs:911	918	VERIFY	"""[NORM-ANALYSIS-INCOMPLETE] fixed loop proof did not discharge at {}"","
+L:normalizer-engine/src/normalized_actions.rs:912	919	VERIFY	self.selected_entry.id
+L:normalizer-engine/src/normalized_actions.rs:913	920	VERIFY	)
+L:normalizer-engine/src/normalized_actions.rs:914	921	VERIFY	.into());
+B:normalizer-engine/src/normalized_actions.rs:953:0:0	960	VERIFY	if live.as_bool() == Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:954	961	VERIFY	break;
+B:normalizer-engine/src/normalized_actions.rs:956:0:1	963	VERIFY	let Some((test, active)) = self.node_operand(condition, &mut frame, live.clone())?
+L:normalizer-engine/src/normalized_actions.rs:958	965	VERIFY	"return Err(fail(""certified induction test has an abrupt completion""));"
+B:normalizer-engine/src/normalized_actions.rs:970:0:0	977	VERIFY	if live.as_bool() == Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:971	978	VERIFY	break;
+B:normalizer-engine/src/normalized_actions.rs:973:0:0	980	VERIFY	if n == max_iterations {
+L:normalizer-engine/src/normalized_actions.rs:974	981	VERIFY	return Err(crate::preprocess::required(
+L:normalizer-engine/src/normalized_actions.rs:975	982	VERIFY	"""NORM-LOOP"","
+L:normalizer-engine/src/normalized_actions.rs:976	983	VERIFY	self.selected_entry.id,
+L:normalizer-engine/src/normalized_actions.rs:977	984	VERIFY	"""a live induction path has no proved termination within the supported finite prefix"","
+L:normalizer-engine/src/normalized_actions.rs:978	985	VERIFY	"""保留原循环及效果，补齐可验证的有限边界或等价语义；不得截断。"","
+L:normalizer-engine/src/normalized_actions.rs:979	986	VERIFY	).into());
+B:normalizer-engine/src/normalized_actions.rs:990:0:1	997	VERIFY	[only] if only.guard.as_bool() == Some(true) => match only.outcome {
+L:normalizer-engine/src/normalized_actions.rs:997	1004	VERIFY	"_ => return Err(fail(""certified induction body has an unmodeled transfer"")),"
+L:normalizer-engine/src/normalized_actions.rs:1000	1007	VERIFY	return Err(fail(
+L:normalizer-engine/src/normalized_actions.rs:1001	1008	VERIFY	"""certified induction must have one acquired body outcome"","
+L:normalizer-engine/src/normalized_actions.rs:1002	1009	VERIFY	))
+L:normalizer-engine/src/normalized_actions.rs:1030	1037	VERIFY	.collect::<Result<Vec<_>>>()?;
+B:normalizer-engine/src/normalized_actions.rs:1038:0:0	1045	VERIFY	*slot = if parent.has_pending_region_exit() {
+L:normalizer-engine/src/normalized_actions.rs:1039	1046	VERIFY	self.choose(parent.continuing_guard(), acquired, slot.clone())?
+B:normalizer-engine/src/normalized_actions.rs:1124:0:1	1131	VERIFY	let Value::Sequence {
+L:normalizer-engine/src/normalized_actions.rs:1131	1138	VERIFY	".ok_or_else(|| fail(""eager projection needs an acquired input array""))?"
+L:normalizer-engine/src/normalized_actions.rs:1133	1140	VERIFY	"return Err(fail(""eager projection needs its bound record array""));"
+B:normalizer-engine/src/normalized_actions.rs:1137:0:1	1144	VERIFY	if path.as_bool() != Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:1140	1147	VERIFY	}
+B:normalizer-engine/src/normalized_actions.rs:1158:0:1	1165	VERIFY	let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
+L:normalizer-engine/src/normalized_actions.rs:1159	1166	VERIFY	"return Err(fail(""map put needs its local map slot""));"
+B:normalizer-engine/src/normalized_actions.rs:1179:0:1	1186	VERIFY	let Some(Value::LocalTextMap(map)) = env.get(source) else {
+L:normalizer-engine/src/normalized_actions.rs:1180	1187	VERIFY	"return Err(fail(""map get needs its local map slot""));"
+L:normalizer-engine/src/normalized_actions.rs:1209	1200	VERIFY	".ok_or_else(|| fail(""empty state write path""))?;"
+L:normalizer-engine/src/normalized_actions.rs:1213	1204	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:1216	1207	VERIFY	crate::preprocess::required(
+L:normalizer-engine/src/normalized_actions.rs:1217	1208	VERIFY	"""NORM-STATE-DECLARATION"","
+L:normalizer-engine/src/normalized_actions.rs:1218	1209	VERIFY	"&format!(""{root}.{}"", fields.join(""."")),"
+L:normalizer-engine/src/normalized_actions.rs:1219	1210	VERIFY	&detail,
+L:normalizer-engine/src/normalized_actions.rs:1220	1211	VERIFY	"""请在当前入口声明真实的状态字段和类型。"","
+L:normalizer-engine/src/normalized_actions.rs:1221	1212	VERIFY	)
+L:normalizer-engine/src/normalized_actions.rs:1222	1213	VERIFY	})?;
+L:normalizer-engine/src/normalized_actions.rs:1224	1215	VERIFY	".ok_or_else(|| fail(""unsupported state field type""))?;"
+B:normalizer-engine/src/normalized_actions.rs:1228:0:1	1219	VERIFY	|| (expected == Ty::Decimal && value.ty() == Ty::Integer),
+L:normalizer-engine/src/normalized_actions.rs:1230	1221	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:1297	1288	VERIFY	.ok_or_else(|| {
+L:normalizer-engine/src/normalized_actions.rs:1298	1289	VERIFY	"fail(""entry receiver field requires declared scalar state"")"
+L:normalizer-engine/src/normalized_actions.rs:1299	1290	VERIFY	})?
+L:normalizer-engine/src/normalized_actions.rs:1332	1323	VERIFY	"fail(""write must use a field from the local object's layout"")"
+L:normalizer-engine/src/normalized_actions.rs:1333	1324	VERIFY	})?;
+L:normalizer-engine/src/normalized_actions.rs:1381	1372	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:1388	1379	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:1442:0:0	1433	VERIFY	if !self.source_objects.allocation_owner(&acquired).is_some()
+B:normalizer-engine/src/normalized_actions.rs:1509:0:1	1500	VERIFY	if path.as_bool() != Some(false) {
+L:normalizer-engine/src/normalized_actions.rs:1512	1503	VERIFY	}
+L:normalizer-engine/src/normalized_actions.rs:1521	1512	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:1532:0:1	-	REMAP	"self.project.ports[port].effect == ""async-barrier"""
+B:normalizer-engine/src/normalized_actions.rs:1533:0:1	-	REMAP	&& completion.returns == Ty::Unit
+L:normalizer-engine/src/normalized_actions.rs:1536	1527	VERIFY	)?;
+B:normalizer-engine/src/normalized_actions.rs:1610:0:1	1601	VERIFY	&& self
+L:normalizer-engine/src/normalized_actions.rs:1619	1610	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:1627	1618	VERIFY	)?;
+L:normalizer-engine/src/normalized_actions.rs:1648	1639	VERIFY	}
+B:normalizer-engine/src/normalized_actions.rs:1652:0:1	1643	VERIFY	let Node::Const(_) = value else {
+L:normalizer-engine/src/normalized_actions.rs:1653	1644	VERIFY	"return Err(fail(""this native throw profile requires a scalar literal""));"
+L:normalizer-engine/src/normalized_actions.rs:1670	1661	VERIFY	".ok_or_else(|| fail(""rethrow requires an enclosing catch handler""))?;"
+L:normalizer-engine/src/normalized_tasks.rs:11	11	VERIFY	".ok_or_else(|| fail(""unknown task handle""))?;"
+B:normalizer-engine/src/normalized_tasks.rs:58:0:1	59	VERIFY	let Ty::Task(ty) = task.ty() else {
+L:normalizer-engine/src/normalized_tasks.rs:59	60	VERIFY	"return Err(fail(""task_wait requires task<T>""));"
+B:normalizer-engine/src/normalized_tasks.rs:62:0:1	63	VERIFY	let Some(SymVarOrigin::Temporal { binding_id, .. }) = handle.as_sym_var() else {
+L:normalizer-engine/src/normalized_tasks.rs:63	64	VERIFY	"return Err(fail(""task identity is not closed at this operation""));"
+L:normalizer-engine/src/normalized_values.rs:14	14	VERIFY	"_ => return Err(fail(""state values cannot erase source sequence contracts"")),"
+L:normalizer-engine/src/normalized_values.rs:24	24	VERIFY	".ok_or_else(|| fail(""unknown record field""))?"
+B:normalizer-engine/src/normalized_values.rs:34:0:1	34	VERIFY	let number = if ty == Ty::Integer {
+L:normalizer-engine/src/normalized_values.rs:37	37	VERIFY	ScalarSymbolType::ExactDecimal
+B:normalizer-engine/src/realtime_state.rs:78:0:1	81	VERIFY	}] if guard.as_bool() == Some(true) => Some(value),
+B:normalizer-engine/src/realtime_state.rs:187:0:0	193	VERIFY	expr.as_bool().is_some()
+B:normalizer-engine/src/realtime_state.rs:260:0:0	266	VERIFY	|| first.may_observe_sql_unknown()
+B:normalizer-engine/src/realtime_state.rs:261:0:0	267	VERIFY	|| last.may_observe_sql_unknown()
+B:normalizer-engine/src/realtime_state.rs:319:1:3	-	REMAP	let (input, literal) = if unknown(a) && text(z) {
+B:normalizer-engine/src/realtime_state.rs:321:0:0	-	REMAP	} else if unknown(z) && text(a) {
+B:normalizer-engine/src/realtime_state.rs:321:1:3	-	REMAP	} else if unknown(z) && text(a) {
+L:normalizer-engine/src/realtime_state.rs:423	425	VERIFY	CompletionOutcome::Continue | CompletionOutcome::RegionExit(_) => return None,
+L:normalizer-engine/src/realtime_state.rs:435	437	VERIFY	.collect::<Option<Vec<_>>>()?;
+B:normalizer-engine/src/realtime_state.rs:544:0:0	546	VERIFY	if guard.as_bool() == Some(false) {
+L:normalizer-engine/src/realtime_state.rs:545	547	VERIFY	return Self::Continue;
+B:normalizer-engine/src/realtime_state.rs:640:0:1	642	VERIFY	|| value.as_binop().is_some_and(|(op, _, _)| {
+L:normalizer-engine/src/realtime_state.rs:643	645	VERIFY	|| matches!(value.as_sym_var(),
+B:normalizer-engine/src/realtime_state.rs:647:0:0	649	VERIFY	"if primitive_type == ""boolean"")"
+B:normalizer-engine/src/realtime_state.rs:647:0:1	649	VERIFY	"if primitive_type == ""boolean"")"
+L:normalizer-engine/src/realtime_state.rs:647	649	VERIFY	"if primitive_type == ""boolean"")"
+B:normalizer-engine/src/realtime_state.rs:650:0:0	652	VERIFY	if *budget == 0 || !value.has_case_when() {
+B:normalizer-engine/src/realtime_state.rs:655:0:1	657	VERIFY	if proof_boolean(yes) && proof_boolean(no) {
