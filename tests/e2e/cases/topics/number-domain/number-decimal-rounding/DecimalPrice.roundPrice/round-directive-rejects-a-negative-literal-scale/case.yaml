@@ -1,0 +1,8 @@
+entry: src/DecimalRound.java#DecimalRound.run
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/DecimalRound.java:6:9"
+    - "round scale must be nonnegative"
+    - "entry=src/DecimalRound.java#DecimalRound.run"
+    - "result=not-produced"
