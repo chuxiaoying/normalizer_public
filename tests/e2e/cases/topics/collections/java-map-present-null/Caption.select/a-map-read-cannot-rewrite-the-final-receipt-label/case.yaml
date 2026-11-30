@@ -1,0 +1,8 @@
+entry: src/Caption.java#Caption.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Caption.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - cannot update final local label
+    - location=Caption.select
