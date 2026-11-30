@@ -838,7 +838,7 @@ impl Lowering<'_> {
                 args,
             } if !self.instance
                 && matches!(receiver.as_ref(), J::FieldAccess { target, .. }
-                    if matches!(target.as_ref(), J::Ident(holder) if !scope.contains_key(holder))) =>
+                    if matches!(target.as_ref(), J::Ident(_))) =>
             {
                 let J::FieldAccess { target, field } = receiver.as_ref() else {
                     unreachable!()
@@ -846,6 +846,10 @@ impl Lowering<'_> {
                 let J::Ident(holder) = target.as_ref() else {
                     unreachable!()
                 };
+                // Admission rejects a lexical binding shadowing this exact owner.
+                if scope.contains_key(holder) {
+                    unreachable!("source admission rejected the shadowed static receiver owner");
+                }
                 // StaticReceiver admission resolves this exact qualifier and
                 // proves the field is a statically assembled singleton.
                 let owner = self.program.find_class(holder).unwrap_or_else(|| {
