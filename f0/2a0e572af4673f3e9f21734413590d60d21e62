@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  h_bb56ff37721d4f 79-83,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f02a0e572af4673f3e9f21734413590d60d21e62",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
