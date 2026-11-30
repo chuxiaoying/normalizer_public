@@ -67,3 +67,12 @@ L:normalizer-ir/src/local/decimal.rs:33	HIT	7c784d52614ebc4ce045a82cd9c255242cbd
 B:normalizer-ir/src/local/decimal.rs:38:0:0	HIT	a5393442fc2db3618aba464bfa298e6ee9d0a8e4	rounding-decimal-with-missing-fraction-digits-is-rejected	PASS	isolated target hits=1
 L:normalizer-ir/src/local/decimal.rs:39	HIT	a5393442fc2db3618aba464bfa298e6ee9d0a8e4	rounding-decimal-with-missing-fraction-digits-is-rejected	PASS	isolated target hits=1
 L:normalizer-ir/src/local/decimal.rs:88	HIT	661f922b4b33cc9b05aa1130b3d401e03d53a055	empty-local-definition-cannot-infer-the-decimal-value	PASS	isolated target hits=1
+B:normalizer-engine/src/realtime_state.rs:699:0:1	HIT	2a811beb516521a3d072c345a3be7b25df306c15	nested-boolean-choice-and-its-complement-exhaust-the-entry	FAIL	isolated target hits=3
+L:normalizer-ir/src/local.rs:216	HIT	d977ec989393904eb661c24fd9c56f352b698287	local-text-map-does-not-coerce-a-numeric-value	PASS	isolated target hits=1
+B:normalizer-ir/src/local.rs:263:0:0	HIT	787289b88d6bf6265ab584d88db3439032e46a42	local-text-map-put-is-not-accumulation	PASS	isolated target hits=1
+L:normalizer-ir/src/local.rs:264	HIT	787289b88d6bf6265ab584d88db3439032e46a42	local-text-map-put-is-not-accumulation	PASS	isolated target hits=1
+B:normalizer-ir/src/local.rs:149:0:1	HIT	1f5e6081110e84485317209bf7218f5bbf4da2b9	local-text-map-requires-a-closed-key-literal	PASS	isolated target hits=1
+L:normalizer-ir/src/local.rs:165	HIT	1f5e6081110e84485317209bf7218f5bbf4da2b9	local-text-map-requires-a-closed-key-literal	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/business_event.rs:137:0:0	HIT	1391aeb1301d383ec0ea92570ff9bcdb9611a46b	guarded-call-keeps-wide-input-alias-test	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/business_event.rs:137:1:2	HIT	1391aeb1301d383ec0ea92570ff9bcdb9611a46b	guarded-call-keeps-wide-input-alias-test	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/business_entry.rs:855:0:0	REVIEW	design/chapters/07-PERS登场.md#pers-08-观察身份先于显示编号	Java instance entry: @N.EntryState long bill plus a physical table bill; count physical rows, return bill + count	N/A	B179 reaches this direction and L856–858 but rejects with NORM-BUSINESS-IDENTITY. The two sources have distinct identities. PERS-04/08 do not specify a unique spelling for colliding names within E or require rejecting this source. Hold pending naming decision; not counted.
