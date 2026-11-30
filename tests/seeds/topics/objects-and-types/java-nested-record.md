@@ -61,3 +61,5 @@ R: outer.inner.value
 ```
 
 **PERS 验收要点**：嵌套对象的类型路径是业务来源的一部分。PERS 需要完整声明中间记录，不能只凭最终字段名猜测来源。
+
+**静态声明不属于借入对象的字段。** 若 `Inner` 另有无外部效果的静态单例 `static final Inner DEFAULT = new Inner();`，它不是任何 `Inner` 实例的一部分。入口只读已有的 `outer.inner.value`；P 的实例布局仍只有 `Inner.value` 及 `Outer.inner`，R 仍是 `outer.inner.value`，没有新的 E 或 S。
