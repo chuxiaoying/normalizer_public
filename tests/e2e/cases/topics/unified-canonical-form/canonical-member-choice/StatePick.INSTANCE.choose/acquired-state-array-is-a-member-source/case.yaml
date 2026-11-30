@@ -1,0 +1,13 @@
+entry: src/StatePick.java#Beans.ENTRY.select
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/StatePick.java#Beans.ENTRY.select, returns: number}
+  P:
+    parameters:
+      backup: {position: 0, type: number}
+  E:
+    values:
+      kind: state
+      source: src/StatePick.java#Beans.ENTRY.values
+      type: number[]
+  R: CHOOSE(values DEFAULT backup AS member0 YIELD member0)
