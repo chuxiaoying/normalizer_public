@@ -468,28 +468,29 @@ pub(super) fn canonical_guard(
         high: Endpoint,
         truth: bool,
     }
-    let mut parts: Vec<Segment> = Vec::new();
-    for (low, high) in cells(cuts) {
+    let mut reachable = cells(cuts).filter_map(|(low, high)| {
         let representative = cell_representative(&low, &high);
-        if !domain.at(&representative) {
-            continue;
+        domain.at(&representative).then(|| Segment {
+            low,
+            high,
+            truth: predicate.at(&representative),
+        })
+    });
+    let mut current = reachable.next()?;
+    let mut parts = Vec::new();
+    for next in reachable {
+        // Holes outside the domain do not split equal truth segments.
+        if current.truth == next.truth {
+            current.high = next.high;
+        } else {
+            parts.push(current);
+            current = next;
         }
-        let truth = predicate.at(&representative);
-        if let Some(last) = parts.last_mut() {
-            // Holes outside the domain do not split equal truth segments.
-            if last.truth == truth {
-                last.high = high;
-                continue;
-            }
-        }
-        parts.push(Segment { low, high, truth });
     }
     if parts.is_empty() {
-        return None;
+        return Some(b::lit_bool(current.truth));
     }
-    if parts.len() == 1 {
-        return Some(b::lit_bool(parts[0].truth));
-    }
+    parts.push(current);
 
     let point = |segment: &Segment| {
         segment
