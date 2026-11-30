@@ -1,0 +1,14 @@
+entry: src/Dispatch.java#Dispatch.recordCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dispatch.java#Dispatch.recordCount, returns: bool}
+  types:
+    Manifest:
+      fields: {shipmentCount: number}
+  P:
+    parameters:
+      shipments: {position: 0, type: 'number[][]'}
+      manifest: {position: 1, type: Manifest}
+  S:
+    - write: {target: manifest.shipmentCount, value: LENGTH(shipments)}
+  R: 'true'
