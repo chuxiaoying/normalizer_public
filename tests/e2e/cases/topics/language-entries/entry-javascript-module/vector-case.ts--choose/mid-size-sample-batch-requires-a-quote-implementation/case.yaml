@@ -1,0 +1,7 @@
+entry: src/vector-case.ts#choose
+reject:
+  kind: ABORT
+  location: src/vector-case.ts
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - target=review.quote
