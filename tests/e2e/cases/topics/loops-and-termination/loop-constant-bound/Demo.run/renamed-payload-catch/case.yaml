@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-EXCEPTION-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=PortError
