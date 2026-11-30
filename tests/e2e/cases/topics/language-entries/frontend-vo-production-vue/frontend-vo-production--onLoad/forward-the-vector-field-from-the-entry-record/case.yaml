@@ -1,0 +1,17 @@
+entry: src/Entry.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  types:
+    Stats:
+      fields: {values: 'number[]'}
+  P:
+    parameters:
+      input: {position: 0, type: Stats}
+  S:
+    - call:
+        external: src/Entry.ts#reporter.send
+        args: [input.values]
+        returns: void
+        result: $e_0
+  R: void
