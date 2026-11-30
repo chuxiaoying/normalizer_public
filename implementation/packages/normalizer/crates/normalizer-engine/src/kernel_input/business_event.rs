@@ -475,9 +475,9 @@ pub(super) fn observations(
                     arrays.contains(root),
                     "array write needs a declared P or E root",
                 )?;
-                let name = names
-                    .get(root)
-                    .ok_or_else(|| fail("unbound array write target"))?;
+                let Some(name) = names.get(root) else {
+                    unreachable!("a borrowed array write uses its acquired parameter or state name");
+                };
                 let value = ctx.with_business_evaluation_guard(&event.guard, |ctx| {
                     crate::formatting::sql::business_value::format_value(value, ctx)
                 });
