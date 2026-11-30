@@ -1,5 +1,5 @@
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
-profile: math-coverage-proof
+profile: math-proof-budget
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}

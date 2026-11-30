@@ -65,7 +65,7 @@ export function assertProfile(mode, input) {
     assert.ok(shrank, file + ': expected a CASE grouping rewrite to reduce the expression size');
     return;
   }
-  if (mode === 'math-coverage-proof') {
+  if (mode === 'math-coverage-proof' || mode === 'math-proof-budget') {
     const category = /^math\.proof\.conditions_cover_all(?:[. ]|$)/m;
     assert.doesNotMatch(run.stderr, category, file + ': proof profiling must be opt-in');
     const { profiled, events } = profileRun(input, log => ({
@@ -74,6 +74,19 @@ export function assertProfile(mode, input) {
     assert.doesNotMatch(profiled.stderr, category, file + ': proof events belong in the log');
     const summary = /^math\.proof\.conditions_cover_all input_size=[1-9]\d* output_size=([01]) elapsed_us=\d+ budget_remaining=\d+ skip_reason=\S+$/;
     assert.ok(events.some(event => summary.test(event)), file + ': expected a coverage proof summary');
+    if (mode === 'math-proof-budget') {
+      const limited = profileRun(input, log => ({
+        NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+        NORMALIZER_MATH_MAX_PROOF_NODES: '0',
+      }));
+      for (const proof of ['conditions_cover_all', 'path_implies']) {
+        const prefix = 'math.proof.' + proof + ' ';
+        assert.ok(limited.events.some(event =>
+          event.startsWith(prefix) &&
+          / input_size=[1-9]\d* output_size=0 elapsed_us=\d+ budget_remaining=\d+ skip_reason=run_proof_budget$/.test(event)
+        ), file + ': expected a conservative proof-budget decline for ' + proof);
+      }
+    }
     return;
   }
   if (mode === 'kernel-node-path') {
