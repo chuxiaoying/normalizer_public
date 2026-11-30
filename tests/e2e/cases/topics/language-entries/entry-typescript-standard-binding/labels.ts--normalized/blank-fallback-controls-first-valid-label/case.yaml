@@ -1,0 +1,18 @@
+entry: src/labels.ts#normalized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/labels.ts#normalized, returns: text}
+  P:
+    parameters:
+      left: {position: 0, type: text}
+      fallback: {position: 1, type: text}
+      right: {position: 2, type: text}
+  R: |-
+    CASE
+      WHEN "ready" == N.defaultIfBlank(left, fallback) THEN "release"
+      ELSE "manual"
+    END
+  throws:
+    - type: TypeError
+      payload: '"unsupported"'
+      when: 'right != "review" AND "ready" != N.defaultIfBlank(left, fallback)'
