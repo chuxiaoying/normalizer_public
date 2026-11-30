@@ -1577,9 +1577,14 @@ pub(super) fn is_table_expression(
                                 matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
                         })
                     || is_scalar_array_relation(relation, arrays)
+                    // Java array length counts the positions of an acquired record input.
+                    || matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
             }
             NthValue => {
-                unreachable!("a published nth value carries its bounds effect")
+                matches!(relation, RelationExpr::Project { input, alias, .. }
+                    if alias == "value" && table_source(input))
+                    || is_scalar_array_relation(relation, arrays)
+                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if record_inputs.contains_key(source))
             }
         };
     }
