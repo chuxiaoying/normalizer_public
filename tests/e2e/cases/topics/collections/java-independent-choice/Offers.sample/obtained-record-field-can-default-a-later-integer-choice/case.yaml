@@ -1,0 +1,12 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  types:
+    Offer: {fields: {price: number}}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      backup: {position: 1, type: Offer}
+      values: {position: 2, type: 'number[]'}
+  R: CHOOSE(offers DEFAULT backup AS member0 YIELD CHOOSE(values DEFAULT member0.price AS member1 YIELD member1))
