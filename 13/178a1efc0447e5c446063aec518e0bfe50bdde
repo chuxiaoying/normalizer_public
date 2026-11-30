@@ -1,0 +1,16 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  h_bb56ff37721d4f 836
+implementation/packages/normalizer/crates/normalizer-engine/src/lib.rs
+  h_bb56ff37721d4f 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "13178a1efc0447e5c446063aec518e0bfe50bdde",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
