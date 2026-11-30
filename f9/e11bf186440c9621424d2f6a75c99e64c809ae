@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_86ef4e1bb8bc29 432
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-empty-status-from-count-of-distinct-accounts-in-both-bill-tables/case.yaml
+  s_ba834f4c8e14dc::t_d4901a39f277d6 1-28
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-empty-status-from-count-of-distinct-accounts-in-both-bill-tables/src/BillReport.java
+  s_ba834f4c8e14dc::t_3ad461beb54df6 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f9e11bf186440c9621424d2f6a75c99e64c809ae",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
