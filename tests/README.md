@@ -36,7 +36,7 @@ node --test --test-name-pattern='^control-early-return / Early\.choose / origina
 | `entry` | 分析工程相对路径和精确调用定位。以 [CLI 的入口格式](../usage/cli.md)为准。 |
 | `expected` 或 `reject` | 二选一：独立推导的完整 PERS，或 `reject.fragments` 精确核对诊断。拒绝首项必须是期望的主诊断码，后续项匹配该诊断的内容；`reject.kind` 核对诊断类别；`reject.location` 独立核对诊断中的源码位置，不依赖是否登记类别。 |
 | `projectRoot: entry-file` | 仅用于 Java 准入拒绝变体，把现有入口源码文件而非工程目录交给正式 CLI。仍须声明 `reject` 和合法入口定位。 |
-| `profile` | 成功 Java 用例可选的性能日志合同：`kernel-input-prepare` 验证入口准备事件；`kernel-node-path` 验证早返回和继续路径的节点记录；`math-normalize` 验证数学化简定点摘要及缓存权重受限时的同一 PERS；`math-casewhen-group` 验证多臂 CASE 分组日志。`math-coverage-proof` 验证条件覆盖证明摘要；`math-proof-budget` 验证证明额度不足时记录跳过，且既有备用路径能生成同一 PERS；`math-path-proof` 核对路径蕴含转用一般化简时的日志。使用同一入口分别关闭、开启日志，PERS 必须字节相同；不以耗时大小判输赢。 |
+| `profile` | 成功 Java 用例可选的性能日志合同：`kernel-input-prepare` 验证入口准备事件；`kernel-node-path` 验证早返回和继续路径的节点记录；`math-normalize` 验证数学化简定点摘要及缓存权重受限时的同一 PERS；`math-casewhen-group` 验证多臂 CASE 分组日志。`math-coverage-proof` 验证条件覆盖证明摘要；`math-proof-budget` 验证证明额度不足时记录跳过，且既有备用路径能生成同一 PERS；`math-path-proof` 核对路径蕴含转用一般化简时的日志。使用同一入口分别关闭、开启日志，PERS 必须字节相同；不以耗时大小判输赢。另有 `math-budget-config` 对照错误的 CLI 预算配置：正常配置核对完整 PERS，非法配置明确拒绝且不产出 PERS。 |
 
 测试包清单准入的变体可在用例根目录放置 `package.json` 或 `pom.xml`，执行器将它与源码一起复制到分析工程。若考察本地 Maven 父 POM，Java 用例可随根 `pom.xml` 附上只含父 `pom.xml` 的子目录，保留原相对路径。每个用例目录的 `src/` 保存真实源码与完整路径，不放框架原件；`case.yaml` 只登记上表中的入口和断言，不进入 CLI 输入。用例不保存相对原例的补丁；同一语言和场景下，入口、分析源码及包清单均相同的用例不可重复登记。执行器把 `src/` 原样复制到独立临时工程，用[正式 CLI](../usage/cli.md)运行，不从种子 Markdown 拼接源码、不重放预处理补丁，也不调用 AI。成功时先验证结构，再逐字段比较完整 PERS；拒绝时核对非零退出、空 stdout 和具体诊断。
 

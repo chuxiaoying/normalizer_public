@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { assertRejection } from './rejection.mjs';
 
 export function withoutProfile(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
@@ -29,6 +30,18 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 
 export function assertProfile(mode, input) {
   const { run, file } = input;
+  if (mode === 'math-budget-config') {
+    const { root, args } = input;
+    const rejected = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
+      cwd: root, encoding: 'utf8', timeout: 120_000,
+      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_PROOF_NODES: 'not-a-number' },
+    });
+    if (rejected.error) throw rejected.error;
+    assert.equal(rejected.signal, null, file + ': CLI terminated by signal');
+    assertRejection(rejected, file, ['[NORM-BUDGET-CONFIG]', 'kind=ENVIRONMENT',
+      'NORMALIZER_MATH_MAX_PROOF_NODES']);
+    return;
+  }
   if (mode === 'math-normalize') {
     const { profiled, events } = profileRun(input, log => ({
       NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',

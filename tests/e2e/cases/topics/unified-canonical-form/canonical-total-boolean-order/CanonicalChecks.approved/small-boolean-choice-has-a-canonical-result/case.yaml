@@ -1,4 +1,5 @@
 entry: src/BooleanBudget.java#BooleanBudget.classify
+profile: math-budget-config
 expected:
   schema: normalizer.pers/1
   entry: {function: src/BooleanBudget.java#BooleanBudget.classify, returns: number}
