@@ -68,22 +68,18 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
                 .map(|compare| builder::lit_bool(compare(&x, &y))),
         };
     }
-    if a.is_text() && b.is_text() {
-        return match op {
-            Add => {
-                let mut joined = a.text_units()?;
-                joined.extend(b.text_units()?);
-                Some(builder::lit(Lit::from_text_units(joined)))
-            }
-            Eq | Ne => Some(builder::lit_bool((a == b) == (op == Eq))),
-            _ => None,
-        };
-    }
+    let text_pair = a.is_text() && b.is_text();
     match (op, a, b) {
-        (Eq | Ne, Null, _) | (Eq | Ne, _, Null) | (Eq | Ne, Bool(_), Bool(_)) => {
+        (Add, _, _) if text_pair => {
+            let mut joined = a.text_units()?;
+            joined.extend(b.text_units()?);
+            Some(builder::lit(Lit::from_text_units(joined)))
+        }
+        (Eq | Ne, _, _)
+            if text_pair || matches!((a, b), (Null, _) | (_, Null) | (Bool(_), Bool(_))) =>
+        {
             Some(builder::lit_bool((a == b) == (op == Eq)))
         }
-
         (And, Bool(x), Bool(y)) => Some(builder::lit_bool(*x && *y)),
         (Or, Bool(x), Bool(y)) => Some(builder::lit_bool(*x || *y)),
 
