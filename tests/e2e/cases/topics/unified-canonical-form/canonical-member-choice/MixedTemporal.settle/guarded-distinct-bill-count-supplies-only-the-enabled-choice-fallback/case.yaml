@@ -1,0 +1,19 @@
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      enabled: {position: 1, type: bool}
+  E:
+    open_bill: {kind: table, source: open_bill, columns: {id: number}}
+    paid_bill: {kind: table, source: paid_bill, columns: {id: number}}
+    $a_0: {kind: acquisition, source: open_bill, when: enabled}
+    $a_1: {kind: acquisition, source: paid_bill, when: enabled}
+  R: |-
+    CASE WHEN enabled THEN CHOOSE(options DEFAULT SELECT COUNT(*) FROM (
+      SELECT id FROM $a_0 AS open_bill
+      UNION
+      SELECT id FROM $a_1 AS paid_bill
+    ) AS accounts AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END
