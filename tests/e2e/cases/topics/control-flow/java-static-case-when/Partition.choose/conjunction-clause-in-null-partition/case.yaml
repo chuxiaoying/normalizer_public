@@ -1,0 +1,29 @@
+entry: src/N167.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/N167.java#Beans.ENTRY.run", returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+  E:
+    pair:
+      kind: state
+      source: src/N167.java#Beans.ENTRY.pair
+      fields: {inner: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN pair.inner == null THEN false
+        ELSE 3 < pair.inner.value
+      END THEN 1
+      WHEN flag AND pair.inner == null AND CASE
+        WHEN pair.inner == null THEN true
+        ELSE 3 >= pair.inner.value
+      END THEN 2
+      WHEN (pair.inner != null OR NOT (flag)) AND CASE
+        WHEN pair.inner == null THEN true
+        ELSE 3 >= pair.inner.value
+      END THEN 3
+    END
