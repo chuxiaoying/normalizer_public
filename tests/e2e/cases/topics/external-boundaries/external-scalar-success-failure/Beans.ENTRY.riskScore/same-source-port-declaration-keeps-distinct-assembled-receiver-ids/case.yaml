@@ -1,0 +1,19 @@
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/RiskService.java#Beans.ENTRY.riskScore, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.probe.read
+        args: [value]
+        returns: number
+        result: $e_0
+    - call:
+        external: src/RiskService.java#Beans.BACKUP.probe.read
+        args: ['value + 1']
+        returns: number
+        result: $e_1
+  R: $e_0

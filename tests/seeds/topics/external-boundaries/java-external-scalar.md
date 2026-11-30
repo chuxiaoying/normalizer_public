@@ -125,3 +125,5 @@ R: |-
 **把已取得的值交给下一次调用。** 先把成功分数存入局部变量，捕获 `Timeout` 时改为 `-1`，再调用 `publish(score)`。第二条 S 的实参同样遵循 [PERS-07](../../../../design/chapters/07-PERS登场.md#pers-07-完成的互补只在已取得域内成立)：它是 `CASE WHEN completion.is_return($e_0) THEN $e_0 ELSE -1 END`。只有 catch 覆盖该回执上全部声明故障时，才可用成功标签替换所有失败标签。若首调只在 `enabled` 时发生，实参先以 `WHEN NOT (enabled) THEN 0` 表达未调用路径；其余路径才读这一次已取得的回执。两条 S 保持顺序，第二次调用自身的结果是 R。
 
 **未被捕获的失败不会给后续调用虚构一个实参。** 若端口还声明 `Unavailable`，入口只捕获 `Timeout`，未捕获的分支直接进 `throws`，没有第二次调用。第二条 S 的实参只在它实际发生的域化简为「成功取原值，超时取 −1」。若首调由 `enabled` 保护，未调用路径仍传原定的 0，不能用某种失败标签代表它。
+
+**同一端口声明可以落在两个装配实例上。** `Beans.ENTRY` 和 `Beans.BACKUP` 分别装配自己的 `Probe`。入口先通过 `ENTRY.probe.read(value)` 取得首个回执，再经静态辅助方法执行 `BACKUP.probe.read(value + 1)`，最后返回首个回执。S 按实际顺序记录 `src/RiskService.java#Beans.ENTRY.probe.read` 和 `src/RiskService.java#Beans.BACKUP.probe.read`，R 为 `$e_0`。接口合同相同不代表接收实例相同；第二个回执未用于 R 也不删除第二次调用。
