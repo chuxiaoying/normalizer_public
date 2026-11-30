@@ -134,21 +134,10 @@ fn diagnose(raw: &str) -> Diagnostic {
     }
     let (code, mut first_detail) = strip_known_envelope(first);
     let def = definition(code).unwrap_or_else(|| {
-        let io = first.starts_with("ENOENT:")
-            || first.starts_with("EACCES:")
-            || first.starts_with("ENOTDIR:")
-            || first.starts_with("EISDIR:")
-            || first.starts_with("ENOSPC:")
-            || first.starts_with("EPERM:");
-        let fallback = if io && first.contains("mkdtemp ") {
-            "NORM-TEMP-IO"
-        } else if io {
-            "NORM-INPUT-IO"
-        } else {
-            "NORM-ENGINE-FAILURE"
-        };
+        // Node and the launcher already classify I/O at the source.
+        // Untagged failures are not a second transport protocol.
         first_detail = first;
-        definition(fallback).expect("fallback diagnostic")
+        definition("NORM-ENGINE-FAILURE").expect("fallback diagnostic")
     });
     // Older semantically tagged errors keep their detail. The renderer owns
     // the only public kind field; do not echo the legacy prefix twice.
