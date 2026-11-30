@@ -1,0 +1,16 @@
+coverage-handoff/phase-6/README.md
+  h_bb56ff37721d4f 5,16
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "088a416a87d765610c2ef0f879e4deb3d79a5a65",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
