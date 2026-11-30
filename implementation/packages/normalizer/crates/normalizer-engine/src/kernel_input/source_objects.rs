@@ -461,29 +461,31 @@ impl Engine<'_> {
         Ok(Value::Term(initial.ty(), value))
     }
 
-    pub(super) fn read_source_field_on_path(
+    fn read_source_field_on_path(
         &self,
         reference: &Expr,
         name: &str,
         path: &Expr,
     ) -> Result<Value> {
-        if let Some(id) = reference.as_heap_ref() {
-            if let Some(layout) = self.local_object_layouts.get(&id) {
-                let initial = layout
-                    .get(name)
-                    .ok_or_else(|| fail("unknown executable field"))?;
-                let value = if self.source_objects.allocation_owner(reference).is_some() {
-                    self.realtime_store.read_with_initial(
-                        reference,
-                        name,
-                        path,
-                        initial.value.clone(),
-                    )
-                } else {
-                    initial.value.clone()
-                };
-                return Ok(Value::Term(initial.ty.clone(), value));
-            }
+        // Every caller forwards a reference already paired with its heap ID.
+        let Some(id) = reference.as_heap_ref() else {
+            unreachable!("source field read requires its checked heap reference");
+        };
+        if let Some(layout) = self.local_object_layouts.get(&id) {
+            let initial = layout
+                .get(name)
+                .ok_or_else(|| fail("unknown executable field"))?;
+            let value = if self.source_objects.allocation_owner(reference).is_some() {
+                self.realtime_store.read_with_initial(
+                    reference,
+                    name,
+                    path,
+                    initial.value.clone(),
+                )
+            } else {
+                initial.value.clone()
+            };
+            return Ok(Value::Term(initial.ty.clone(), value));
         }
         Err(fail("unresolved checked heap layout"))
     }
