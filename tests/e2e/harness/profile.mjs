@@ -138,6 +138,27 @@ export function assertProfile(mode, input) {
     }
     return;
   }
+  if (mode === 'math-coverage-input-size') {
+    const { events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log,
+      NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+    }));
+    assert.ok(events.some(event =>
+      /^math\.proof\.conditions_cover_all input_size=[1-9]\d* output_size=0 elapsed_us=\d+ budget_remaining=\d+ skip_reason=input_size_budget$/.test(event)),
+    file + ': decline the oversized combined guards without changing the business result');
+    return;
+  }
+  if (mode === 'math-proof-at-input-limit') {
+    const { events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log,
+      NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+      NORMALIZER_MATH_MAX_PROOF_NODES: '1000000',
+    }));
+    assert.ok(events.some(event =>
+      /^math\.proof\.path_implies input_size=32768 output_size=[01] elapsed_us=\d+ budget_remaining=\d+ skip_reason=null$/.test(event)),
+    file + ': at the single-input bound, continue without the extra NOT proof candidate');
+    return;
+  }
   if (mode === 'math-proof-input-size') {
     const proof = /^math\.proof\.path_implies input_size=([1-9]\d*) output_size=0 elapsed_us=\d+ budget_remaining=\d+ skip_reason=(\S+)$/;
     const read = proofNodes => profileRun(input, log => ({
