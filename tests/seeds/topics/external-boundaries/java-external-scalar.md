@@ -127,3 +127,5 @@ R: |-
 **未被捕获的失败不会给后续调用虚构一个实参。** 若端口还声明 `Unavailable`，入口只捕获 `Timeout`，未捕获的分支直接进 `throws`，没有第二次调用。第二条 S 的实参只在它实际发生的域化简为「成功取原值，超时取 −1」。若首调由 `enabled` 保护，未调用路径仍传原定的 0，不能用某种失败标签代表它。
 
 **同一端口声明可以落在两个装配实例上。** `Beans.ENTRY` 和 `Beans.BACKUP` 分别装配自己的 `Probe`。入口先通过 `ENTRY.probe.read(value)` 取得首个回执，再经静态辅助方法执行 `BACKUP.probe.read(value + 1)`，最后返回首个回执。S 按实际顺序记录 `src/RiskService.java#Beans.ENTRY.probe.read` 和 `src/RiskService.java#Beans.BACKUP.probe.read`，R 为 `$e_0`。接口合同相同不代表接收实例相同；第二个回执未用于 R 也不删除第二次调用。
+
+**同名重载的源码默认方法不是外部调用。** 若 `RemoteProbe` 只声明无参的 `native int read()`，却从源码接口继承有方法体的 `read(int value)`，`this.Probe.read(value)` 绑定到实际字段和有参默认体。即使工程中另有同名类 `Probe`，也不会改派给它的静态 `read(int)`，更不能沿用无参端口的合同。若默认体返回 `value + 7`，R 即为 `value + 7`，没有 S；真正调用无参端口时才记录它的外部完成。
