@@ -269,6 +269,7 @@ seeds:
   relation-read-after-write:
     source:
       - Snapshot.delta
+      - WriteDemo.run
   relation-batch-write:
     source:
       - PayableService.close
