@@ -1,0 +1,12 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+      cap: {position: 2, type: number}
+  R: |-
+    CHOOSE(values DEFAULT backup AS member0 YIELD
+      CHOOSE(values DEFAULT cap AS member1 YIELD CASE WHEN member0 > member1 THEN member0 ELSE member1 END))
