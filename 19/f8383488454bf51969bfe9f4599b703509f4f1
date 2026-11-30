@@ -1,0 +1,25 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_6685f65125c955 405
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-price-service-can-name-its-static-quote-through-the-field/case.yaml
+  s_ba834f4c8e14dc::t_1887aa32cfb190 1-6
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-price-service-can-name-its-static-quote-through-the-field/src/Beans.java
+  s_ba834f4c8e14dc::t_75aea6df768995 1-8
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-price-service-can-name-its-static-quote-through-the-field/src/QuoteController.java
+  s_ba834f4c8e14dc::t_a6f1d4dc9fb19d 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "19f8383488454bf51969bfe9f4599b703509f4f1",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
