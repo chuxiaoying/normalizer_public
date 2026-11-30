@@ -977,7 +977,6 @@ impl<'a> Engine<'a> {
                 let mut alias = String::from("row");
                 while self.entry_context.parameters.contains_key(&alias)
                     || self.entry_context.environment.contains_key(&alias)
-                    || self.source_relations.tables.contains_key(&alias)
                 {
                     alias.push('_');
                 }
