@@ -391,8 +391,7 @@ fn lower_graph<'a>(
                     ty: public,
                 })
             })
-            .collect::<Option<Vec<_>>>()
-            .expect("the function guard proved every entry parameter"),
+            .collect::<Option<Vec<_>>>()?,
         returns: lowering.public_domain(domain)?,
     };
     let mut context = normalizer_ir::carrier::EntryContext::from_scalar_signature(
@@ -734,8 +733,7 @@ impl<'a> Lowering<'a> {
                             }
                             Some(format!("{}:{}", field.name(), ty.wire()))
                         })
-                        .collect::<Option<Vec<_>>>()
-                        .expect("admitted record fields resolve")
+                        .collect::<Option<Vec<_>>>()?
                         .join(",");
                     format!("record<{fields}>")
                 } else {
@@ -779,8 +777,7 @@ impl<'a> Lowering<'a> {
                     self.formal_domain(owner, method, ty, name)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<Vec<_>>>()?;
         if method.is_native() {
             let returns = self.local_domain(method.return_type())?;
             return Some((
@@ -940,8 +937,7 @@ impl<'a> Lowering<'a> {
             .iter()
             .zip(signature.params())
             .map(|(arg, (ty, _))| self.destination_expression(arg, scope, self.local_domain(ty)?))
-            .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<Vec<_>>>()?;
         let returns = self.local_domain(signature.return_type())?;
         if !matches!(
             returns,
@@ -1039,8 +1035,7 @@ impl<'a> Lowering<'a> {
                     self.formal_domain(owner, method, ty, name)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<Vec<_>>>()?;
         let source = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect("a source file lives under the project root")
@@ -1106,8 +1101,7 @@ impl<'a> Lowering<'a> {
                     let expected = self.field_domain(owner, field)?;
                     self.destination_expression(argument, scope, expected)
                 })
-                .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+                .collect::<Option<Vec<_>>>()?;
             return Some((
                 Domain::Object(layout),
                 Node::ConstructRecord {
@@ -1136,8 +1130,7 @@ impl<'a> Lowering<'a> {
                 };
                 Some((field.name().to_owned(), default.admit(domain.ty())))
             })
-            .collect::<Option<BTreeMap<_, _>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<BTreeMap<_, _>>>()?;
         let domain = Domain::Object(layout);
         if !owner.methods().iter().any(|method| method.is_constructor()) {
             return source_args.is_empty().then_some((
@@ -1160,8 +1153,7 @@ impl<'a> Lowering<'a> {
                     self.local_domain(ty)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<Vec<_>>>()?;
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect("a source file lives under the project root")
