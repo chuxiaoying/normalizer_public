@@ -1,0 +1,7 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "var initializer has no supported standalone source type"
+    - "entry=src/HelloWorld.java#HelloWorld.addOne"
