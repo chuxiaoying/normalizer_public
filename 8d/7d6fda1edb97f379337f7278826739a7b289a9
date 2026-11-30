@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_06225644825fec 209
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ReceiptPick.INSTANCE.choose/acquired-record-amount-minus-code-is-the-empty-choice-fallback/case.yaml
+  s_ba834f4c8e14dc::t_e081ea43ca0c20 1-18
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ReceiptPick.INSTANCE.choose/acquired-record-amount-minus-code-is-the-empty-choice-fallback/src/ReceiptPick.java
+  s_ba834f4c8e14dc::t_1a1397dc271f12 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8d7d6fda1edb97f379337f7278826739a7b289a9",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
