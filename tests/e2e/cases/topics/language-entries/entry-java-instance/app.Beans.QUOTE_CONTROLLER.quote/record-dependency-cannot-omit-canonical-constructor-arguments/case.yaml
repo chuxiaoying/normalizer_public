@@ -1,0 +1,3 @@
+entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
+reject:
+  fragments: ["[NORM-ENTRY]", "app.Beans.QUOTE_CONTROLLER"]
