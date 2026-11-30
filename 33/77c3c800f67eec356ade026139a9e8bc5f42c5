@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 64
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/native-implementation/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/native-implementation/src/NativeImpl.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/original/src/NativeImpl.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 247
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3377c3c800f67eec356ade026139a9e8bc5f42c5",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
