@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 143
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/operand-must-be-bound/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/operand-must-be-bound/src/DecimalPrice.java
+  h_bb56ff37721d4f 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b18d9801160e2d59526cdbd6bce1d47798c8b98d",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
