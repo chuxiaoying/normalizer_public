@@ -659,12 +659,12 @@ impl Expr {
                     }
                 }
                 // The business vector sum has zero for empty input. A raw
-                // SQL table SUM does not get totality from result shape;
-                // only its own checked fallback can establish it.
+                // SQL table SUM does not get totality from result shape.
+                // An explicit aggregate default belongs to FIRST, not SUM.
                 selected.has_dense_number_type()
                     && selected.has_exact_numeric_order()
                     && match default_expr {
-                        Some(fallback) => fallback.has_exact_numeric_order(),
+                        Some(_) => unreachable!("a SUM aggregate cannot carry an explicit default"),
                         None => immutable_vector(relation),
                     }
             }
