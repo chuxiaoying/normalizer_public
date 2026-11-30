@@ -1,0 +1,14 @@
+implementation/packages/normalizer/docs/ir-syntax.md
+  h_bb56ff37721d4f 1-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "efb46d16d8ecf5c2856fcab87da357d19b132d2c",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
