@@ -701,9 +701,11 @@ impl Engine<'_> {
             let fallback = match array {
                 ConcreteLocalArray::Initialized { .. } => {
                     arms.pop()
-                        .ok_or_else(|| {
-                            fail("local array read has no live element on the bounds domain")
-                        })?
+                        .unwrap_or_else(|| {
+                            unreachable!(
+                                "an initialized array has a live slot on its in-bounds domain"
+                            )
+                        })
                         .1
                 }
                 ConcreteLocalArray::Zeroed { .. } => b::lit_int(0),
