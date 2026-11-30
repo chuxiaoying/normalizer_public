@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 62-63
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/BadIface.MainB.run/non-default-interface-body/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/BadIface.MainB.run/non-default-interface-body/src/BadIface.java
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/BadIface.MainB.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/BadIface.MainB.run/original/src/BadIface.java
+  h_bb56ff37721d4f 1-10
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 246
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7d0082a0c18e63d9f0b3f89f1b192e52fbab7c54",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
