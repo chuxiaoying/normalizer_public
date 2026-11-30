@@ -159,3 +159,9 @@
 `normalizer-ir/src/local/relation.rs:197-199` 把下标解析为 `sum(t)`（任意算术表达式）后放进 `Scalar::Indexed`，因此"下标非常量"在语法上是可能的，`source_arrays.rs` 里要求常量下标的检查**真实可达**，不得按二道防御改为 `unreachable!()`。
 
 尚未解决的只是"如何写出通过准入、又保留下标表达式"的坏程序：已试 `values[i]`（区间变量）、`values[offset]`（参数）、`values[offset] = 7`（写），三者都停在 `[NORM-PROJECT] stage=carrier` 的预处理提示（`skill=usage/skills/normalizer-preprocess/SKILL.md`），未到该检查。
+
+### 诊断消息 → 冻结点 索引（`rejection-index.tsv`）
+
+为了用"反例"追防御点，生成了 `rejection-index.tsv`：每个 REVIEW 冻结点一行，列出它当前解析到的行号与附近提取到的诊断消息。用途是**从消息反查该写哪种坏程序**。
+
+局限（使用时必须注意）：①消息是从行号 ±4 行内抓的第一个字符串，锚点漂移的点会抓错（例如 `business_relation.rs:711` 解析到 670 行、抓到的是 `scalar first needs a bound numeric array`）；②152 条里只有 17 条抓到消息，其余是纯计算分支、没有诊断文本。因此该索引只作**起点**，真正落账前仍要用插桩确认计数与方向。
