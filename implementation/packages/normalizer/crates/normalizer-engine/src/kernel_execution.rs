@@ -409,9 +409,8 @@ impl<'a> Engine<'a> {
         fields: &BTreeMap<String, AdmittedConstant>,
     ) -> Result<i64> {
         need(
-            fields.iter().all(|(name, constant)| {
-                binding_identifier(name)
-                    && matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
+            fields.values().all(|constant| {
+                matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
             }),
             "local object layout needs closed scalar fields",
         )?;
