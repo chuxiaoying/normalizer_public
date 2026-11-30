@@ -1,0 +1,10 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: number}
+  P:
+    parameters:
+      offers: {position: 0, type: 'number[]'}
+      current: {position: 1, type: unknown}
+      original: {position: 2, type: unknown}
+  R: CHOOSE(offers DEFAULT CASE WHEN current == original THEN 10 ELSE 20 END AS member0 YIELD member0)
