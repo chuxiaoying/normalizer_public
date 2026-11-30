@@ -269,7 +269,7 @@ L:normalizer-engine/src/kernel_input/business_entry.rs:65	REVIEW	n/a	combined co
 B:normalizer-engine/src/kernel_input/business_entry.rs:264:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
 L:normalizer-engine/src/kernel_input/business_entry.rs:273	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
 L:normalizer-engine/src/kernel_input/business_entry.rs:281	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 适配器域与 IR 域的类型映射：bool/数值/文本不一致的方向在两套前端下不成立（类型检查先行）。
-B:normalizer-engine/src/kernel_input/business_entry.rs:156:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 参数类型查询的回退方向：合法入口的参数名总能查到类型，未命中的方向计数 0。
+B:normalizer-engine/src/kernel_input/business_entry.rs:156:0:1	REMOVED	f1cb65797f73860277d3a60547e9065e2f4b83a6	topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/captured-text-prefix-survives-the-state-replacement	N/A	[上游保证] 冻结 be2cbd74b 的 156:24 的 state.kind == "state"，正式读取并更新文本状态根的用例隔离 LLVM 真 2、假 0。f1cb65797 将原 String 改为只有 State 的 StateKind；Java 直接构造该变体，TS 载体只接受 state 标签，物理表经独立 SQL 观察发布。该提交已删除此种类比较，来源和字段形状仍分别校验。冻结与现行完整 PERS 均通过。
 B:normalizer-engine/src/kernel_input/business_entry.rs:159:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 参数类型查询的回退方向：合法入口的参数名总能查到类型，未命中的方向计数 0。
 B:normalizer-engine/src/kernel_input/business_entry.rs:519:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 时间定义发布：需要时间/成员选择形态；日期运算本仓未实现、成员选择的正路只覆盖主路径。
 B:normalizer-engine/src/kernel_input/business_entry.rs:537:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 时间定义发布：需要时间/成员选择形态；日期运算本仓未实现、成员选择的正路只覆盖主路径。
