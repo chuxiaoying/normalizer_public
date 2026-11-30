@@ -1,0 +1,8 @@
+entry: src/PairFactory.java#PairFactory.make
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/PairFactory.java#PairFactory.make, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: '11'
