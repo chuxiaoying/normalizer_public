@@ -1,0 +1,25 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_5bdc202e088e77 366
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_ba834f4c8e14dc::t_4a1375f08f3d21 1189-1192
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/one-shared-rate-and-one-chosen-member-determine-the-spread/case.yaml
+  s_ba834f4c8e14dc::t_4d646a343f535b 1-14
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/one-shared-rate-and-one-chosen-member-determine-the-spread/src/Rate.java
+  s_ba834f4c8e14dc::t_4dbc4677b007b9 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2a1c4b9172f9a6d12126952205a8a0e5b302b6ac",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
