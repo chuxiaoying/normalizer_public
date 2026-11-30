@@ -1,0 +1,18 @@
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: number}
+  E:
+    retained: {kind: state, source: src/ReceiptPick.java#ReceiptPick.INSTANCE.retained, type: number}
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args: [retained]
+        result: $e_0
+        returns: number
+  throws:
+    - {type: RemoteFailure, when: 'true'}
