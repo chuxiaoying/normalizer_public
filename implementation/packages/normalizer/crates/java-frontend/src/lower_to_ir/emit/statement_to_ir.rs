@@ -110,7 +110,10 @@ impl Lowering<'_> {
                                 }
                                 Operation::OnRows(RowOperation::FirstRow) => match expected {
                                     Domain::Object(layout) => Domain::OrderedRow(layout),
-                                    _ => return None,
+                                    // The enclosing guard derives `expected` from
+                                    // `declared_row_owner`, which is always
+                                    // `Domain::Object` for a first-row relation.
+                                    _ => unreachable!("first-row expected domain is Object by construction"),
                                 },
                                 _ => Domain::Integer,
                             };
