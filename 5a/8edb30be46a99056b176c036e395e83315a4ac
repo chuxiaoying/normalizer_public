@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 181
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-named-value-does-not-hide-the-state-and-table-collision/case.yaml
+  h_c70aa1407e9daa 1-7
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-named-value-does-not-hide-the-state-and-table-collision/src/BillEntry.java
+  h_c70aa1407e9daa 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5a8edb30be46a99056b176c036e395e83315a4ac",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
