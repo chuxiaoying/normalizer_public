@@ -1,0 +1,18 @@
+entry: src/NestedValues.java#NestedValues.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
+  P:
+    parameters:
+      costs: {position: 0, type: 'number[]'}
+      bill: {position: 1, type: 'number[][]'}
+  E:
+    bill: {kind: table, source: bill, columns: {id: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT COALESCE(SUM(SELECT value FROM costs), 0)
+        FROM bill
+      ),
+      0
+    )
