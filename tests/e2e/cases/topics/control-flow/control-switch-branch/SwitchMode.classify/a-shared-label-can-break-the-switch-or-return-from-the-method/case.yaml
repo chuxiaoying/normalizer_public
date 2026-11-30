@@ -1,0 +1,14 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SwitchMode.java#SwitchMode.classify, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+      fast: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN fast AND (code == 1 OR code == 3) THEN 11
+      WHEN code == 1 OR code == 3 THEN 23
+      ELSE 41
+    END
