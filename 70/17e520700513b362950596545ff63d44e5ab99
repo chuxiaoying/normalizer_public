@@ -1,0 +1,29 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_67d7c8fa13f667 228
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_ba834f4c8e14dc::t_7b5c02a267c9f1 693-694,696
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-agrees-with-the-ordinary-tariff/case.yaml
+  s_ba834f4c8e14dc::t_8dc17b3f4ff7f0 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-agrees-with-the-ordinary-tariff/src/Tariff.java
+  s_ba834f4c8e14dc::t_973566680668ff 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-differs-from-the-ordinary-tariff/case.yaml
+  s_ba834f4c8e14dc::t_02147d1be27990 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-differs-from-the-ordinary-tariff/src/Tariff.java
+  s_ba834f4c8e14dc::t_b78a9f0ff90d74 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7017e520700513b362950596545ff63d44e5ab99",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
