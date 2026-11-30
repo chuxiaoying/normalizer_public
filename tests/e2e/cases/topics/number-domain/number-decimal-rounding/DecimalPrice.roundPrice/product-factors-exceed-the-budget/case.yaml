@@ -1,0 +1,5 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "decimal product exceeds its factor budget"
