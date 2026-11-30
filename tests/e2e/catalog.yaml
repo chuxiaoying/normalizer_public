@@ -507,4 +507,7 @@ seeds:
   composition-relation-distinct-aggregate:
     source:
       - DistinctMemo.count
+  java-external-failure-conjunction:
+    source:
+      - Nest.INSTANCE.run
 pending: []

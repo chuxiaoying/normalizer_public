@@ -156,3 +156,4 @@ seeds:
   composition-relation-distinct-aggregate: { kind: composition, topic: relational-data-and-collections, related: [relational-data, collections] }
   entry-frontend-refactor: { kind: topic, topic: language-entries, related: [state-and-aliasing, expression-simplification] }
   composition-callback-and-state: { kind: composition, topic: external-boundaries-and-control-flow, related: [external-boundaries, control-flow, state-and-aliasing] }
+  java-external-failure-conjunction: { kind: topic, topic: external-boundaries, related: [expression-simplification] }

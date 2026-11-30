@@ -1,0 +1,73 @@
+entry: src/Nest.java#Nest.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Nest.java#Nest.INSTANCE.run
+    returns: bool
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN $e_0 THEN $e_1
+        ELSE false
+      END THEN $e_2
+      ELSE false
+    END
+  S:
+    - call:
+        args:
+          - id
+        external: src/Nest.java#Nest.INSTANCE.client.ok
+        result: $e_0
+        returns: bool
+    - call:
+        args:
+          - id
+        external: src/Nest.java#Nest.INSTANCE.client.ok2
+        result: $e_1
+        returns: bool
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN $e_0
+            ELSE false
+          END
+    - call:
+        args:
+          - id
+        external: src/Nest.java#Nest.INSTANCE.client.ok3
+        result: $e_2
+        returns: bool
+        when: |-
+          CASE
+            WHEN CASE
+              WHEN CASE
+                WHEN completion.is_return($e_0) THEN $e_0
+                ELSE false
+              END THEN completion.is_throw($e_1, NErr)
+              ELSE true
+            END THEN false
+            ELSE $e_1
+          END
+  throws:
+    - type: NErr
+      when: |-
+        CASE
+          WHEN CASE
+            WHEN completion.is_return($e_0) THEN CASE
+              WHEN $e_0 THEN completion.is_throw($e_1, NErr)
+              ELSE false
+            END
+            ELSE true
+          END THEN true
+          ELSE CASE
+            WHEN CASE
+              WHEN $e_0 THEN $e_1
+              ELSE false
+            END THEN completion.is_throw($e_2, NErr)
+            ELSE false
+          END
+        END

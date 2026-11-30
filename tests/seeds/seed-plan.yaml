@@ -2,8 +2,8 @@ version: 1
 model:
   name: normalizer-semantic-seed-denominator-v1
   rule: 每个条目代表一个需要独立人机对齐的语义场景，planned 只占分母，不生成源码、PERS 或 CLI 测试。
-  total: 129
-  seeded: 129
+  total: 130
+  seeded: 130
   planned: 0
 topics:
   expression-simplification:
@@ -383,6 +383,11 @@ topics:
         test_status: covered
         surface: java
         focus: Apache 文本库调用转换为标准表达式
+      - id: java-external-failure-conjunction
+        status: seeded
+        test_status: covered
+        surface: java
+        focus: 三个外部端口的失败合取与回执守卫
       - id: frontend-deferred-listener
         status: seeded
         test_status: covered
