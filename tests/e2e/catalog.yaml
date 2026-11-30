@@ -244,6 +244,7 @@ seeds:
     source:
       - Billing.charge
       - BadIface.MainB.run
+      - NativeImpl.Main.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
