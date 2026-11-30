@@ -1,0 +1,5 @@
+entry: src/Service.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - kind=PREPROCESS_REQUIRED
