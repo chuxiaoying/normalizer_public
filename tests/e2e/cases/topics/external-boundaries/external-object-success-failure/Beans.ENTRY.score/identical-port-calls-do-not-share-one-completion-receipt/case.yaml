@@ -1,0 +1,31 @@
+entry: src/ProfileService.java#Beans.ENTRY.score
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ProfileService.java#Beans.ENTRY.score
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      expedited: {position: 1, type: bool}
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.verify
+        args: [accountId]
+        result: $e_0
+        returns: number
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.verify
+        args: [accountId]
+        result: $e_1
+        returns: number
+        when: completion.is_return($e_0)
+  R: |-
+    CASE
+      WHEN expedited THEN 41
+      WHEN CASE
+        WHEN completion.is_return($e_0) THEN completion.is_throw($e_1, VerificationFailed)
+        ELSE true
+      END THEN -7
+      ELSE 0
+    END
