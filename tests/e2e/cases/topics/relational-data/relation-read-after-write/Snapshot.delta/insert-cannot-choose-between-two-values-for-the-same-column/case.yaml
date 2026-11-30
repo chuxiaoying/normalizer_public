@@ -1,0 +1,8 @@
+entry: src/Snapshot.java#Snapshot.delta
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Snapshot.java:6:9"
+    - "duplicate column account_id"
+    - "entry=src/Snapshot.java#Snapshot.delta"
+    - "result=not-produced"
