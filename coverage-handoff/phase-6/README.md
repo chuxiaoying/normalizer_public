@@ -2,7 +2,7 @@
 
 在 `backup/coverage-fast-check` 上从[总交接说明](../README.md)开始，按 AGENTS 读设计章节原文。只处理本目录分配 TSV 中的 B107 点，其他阶段各自处理。不动 main，不跑全量回归。
 
-本期接一期的 **464 个未处理点**：218 个源码行、246 个分支方向，覆盖下列 17 个完整源码文件的**剩余**工作。一期已有 HIT、REMOVED 和已排除记录留在原处；这里已有一条 `REVIEW` 只是传递待裁决信息，不是已处理。文件边界按未来工作划分，不按既有成果重新计数。
+本期接一期的 **464 个未处理点**：218 个源码行、246 个分支方向，覆盖下列 17 个完整源码文件的**剩余**工作。一期已有 HIT、REMOVED 和已排除记录留在原处；这里已有一条 `REVIEW` 已裁决为保留拒绝，等六期补正式用例销账（见下方"怎么接手"第 4 条）。文件边界按未来工作划分，不按既有成果重新计数。
 
 ## 怎么接手
 
@@ -13,7 +13,7 @@
    - `normalizer-engine/src/kernel_input/business_entry.rs`（88 点）——入口对象组装，种子 `java-static-object`、`java-name-collision`；
    - `temporal_graph.rs`（57 点）、`boolean.rs`（23 点）、`composite.rs`（19 点）等按剩余点数和耦合度排。
    单文件内先做有现成种子的路径，再做需要新造业务场景的路径。
-4. 已有 1 个 `REVIEW [待裁]`：`business_entry.rs:855:0:0` 的同名冲突等负责人裁决；裁决前不销账、不改设计。
+4. `business_entry.rs:855:0:0` 的同名冲突已裁决：保留 `NORM-BUSINESS-IDENTITY` 拒绝。E 按名字索引，state 与物理表同名时两个来源无法在同一键下唯一表达；按 PERS-04/08 与[已文档化的 output 拒绝](../../implementation/docs/cli-error-codes.md)报缺口，不新增唯一拼写。补一个 `@N.EntryState long bill` + 物理表 `bill` 的正式用例，断言精确诊断、源码定位、不产出 PERS，即可转 `HIT`/`PASS`。
 
 ## 负责文件
 
