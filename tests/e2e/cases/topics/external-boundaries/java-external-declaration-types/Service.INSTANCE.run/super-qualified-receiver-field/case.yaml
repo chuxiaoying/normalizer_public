@@ -1,0 +1,6 @@
+entry: src/Service.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "ambiguous receiver field initialization"
