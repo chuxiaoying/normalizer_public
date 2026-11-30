@@ -19,7 +19,8 @@ struct Definition<'a> {
 
 fn definitions() -> impl Iterator<Item = Definition<'static>> {
     CATALOG.lines().filter_map(|line| {
-        if line.is_empty() || line.starts_with('#') {
+        // The compiled registry contains comments and complete records only.
+        if line.starts_with('#') {
             return None;
         }
         let mut fields = line.split('|');
