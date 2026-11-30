@@ -1,0 +1,6 @@
+entry: src/ProductDemo.java#ProductDemo.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "generic constructor Product needs explicit s"
