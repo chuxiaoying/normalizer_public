@@ -58,5 +58,6 @@ frozen_id  disposition  commit_or_ref  case_or_proof  assertion  note
 
 - 允许把诊断形式的兜底改成 `unreachable!`，前提是能从唯一准入点证明：任何被接收的输入都不会走到它；
 - 改动必须同时给出三样证据：原来的拒绝消息、更早阶段（如 `stage=carrier`）以同条件拒绝的观测、以及全量回归有/无该改动的对照结果；
-- 这类分支记 `REMOVED`，note 写明"改为 `unreachable!`，按本节不计入分母"，不再作为未覆盖点登记；
+- **二道检查或已确认不可达的防御分支，统一改作 `unreachable` Panic；这种已知不可达的 Panic 不计入未覆盖点。**
+- 这类分支记 `REMOVED`，note 写明"改为 `unreachable`，按本节不计入分母"，不再作为未覆盖点登记；
 - 没有准入证据的分支不适用本节。"一次没命中"不是不可达证明，真可能走到的防护仍按未覆盖计。
