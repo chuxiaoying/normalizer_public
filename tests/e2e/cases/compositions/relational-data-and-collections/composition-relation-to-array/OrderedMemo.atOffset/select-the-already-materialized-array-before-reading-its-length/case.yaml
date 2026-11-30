@@ -1,0 +1,33 @@
+entry: src/OrderedMemo.java#OrderedMemo.atOffset
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/OrderedMemo.java#OrderedMemo.atOffset
+    returns: number
+  P:
+    parameters:
+      pick: {position: 0, type: bool}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns: {id: number}
+    $a_0:
+      kind: acquisition
+      source: bill
+  R: |-
+    CASE WHEN pick THEN COALESCE(
+      SUM(
+        SELECT 1
+        FROM bill
+        WHERE bill.id > 0
+      ),
+      0
+    ) ELSE COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE bill.id < 0
+      ),
+      0
+    ) END
