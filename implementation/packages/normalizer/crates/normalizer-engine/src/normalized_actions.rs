@@ -525,7 +525,7 @@ impl Engine<'_> {
             } else {
                 need(
                     if ty == Ty::Integer {
-                        !group.labels.is_empty() && group.text_labels.is_empty()
+                        group.text_labels.is_empty()
                     } else {
                         group.labels.is_empty() && !group.text_labels.is_empty()
                     },
