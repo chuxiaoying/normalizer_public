@@ -115,3 +115,7 @@
 ### 盲点清单的统计口径（统一为 export region）
 
 `blind-spots-current.tsv` 现按 `llvm-cov export` 的 **region 起点**统计：`is_region_entry && count == 0` 记为未执行行，`branches` 中 `True+False == 0` 记为未求值分支。早先一版按 `llvm-cov show` 的文本过滤得到 170 条，口径不同、不可与新版比较，已以新版为准（当前条目数见文件行数）。
+
+### 行号位移提醒
+
+`source_arrays.rs` 在把 `get()` 的越界守卫改为 `unreachable!()` 时新增了 6 行注释，该文件自此行号整体下移 6 行。按行号定位本文件的点时，请以锚点解析（`resolve.py`）为准，不要直接套用旧清单里的行号。
