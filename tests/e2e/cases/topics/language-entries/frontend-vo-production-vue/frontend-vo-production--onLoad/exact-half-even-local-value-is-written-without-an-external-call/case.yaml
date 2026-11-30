@@ -1,0 +1,10 @@
+entry: src/Event.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Event.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state: {kind: state, source: src/Event.ts#state, fields: {total: number}}
+  S:
+    - write: {target: state.total, value: "1.12"}
+  R: void
