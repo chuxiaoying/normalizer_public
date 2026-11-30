@@ -1,0 +1,12 @@
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  P:
+    parameters:
+      fee:
+        position: 0
+        type: unknown
+  R: '7'
