@@ -328,7 +328,7 @@ impl Loaded {
             let value = if p.ty == Ty::Ref {
                 let (nominal, fields, nullable) = context.borrowed_object_layout(&p.name)?;
                 engine.bind_executable_parameter(&p.name, nominal, fields, nullable)?
-            } else if context.is_open_reference(&p.name) && p.ty == Ty::UnknownInput {
+            } else if context.is_open_reference(&p.name) {
                 Value::Term(
                     Ty::UnknownInput,
                     b::param(&p.name, ScalarSymbolType::OpaqueReference),
