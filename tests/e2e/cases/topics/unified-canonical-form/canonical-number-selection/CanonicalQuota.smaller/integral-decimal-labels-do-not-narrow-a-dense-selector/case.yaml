@@ -1,0 +1,13 @@
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
+  P:
+    parameters:
+      ratio: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN ratio == 1 THEN 7
+      WHEN ratio == 3 THEN 5
+      ELSE 1
+    END
