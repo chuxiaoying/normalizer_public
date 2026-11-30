@@ -1,0 +1,32 @@
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+      selected: {position: 1, type: bool}
+      code: {position: 2, type: number}
+      note: {position: 3, type: 'text?'}
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.observeScore
+        args: [accountId]
+        result: $e_0
+        returns: number
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.riskClient.submit
+        args: ['CASE WHEN selected THEN 22 ELSE 11 END']
+        result: $e_1
+        returns: number
+        when: code != 0 AND note != null AND 0 >= QUOTIENT($e_0, code)
+  R: |-
+    CASE
+      WHEN code != 0 AND note != null AND 0 >= QUOTIENT($e_0, code) THEN $e_1
+      ELSE 0
+    END
+  throws:
+    - type: java.lang.ArithmeticException
+      when: code == 0
