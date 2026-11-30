@@ -524,16 +524,6 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
         other => other,
     };
-    if matches!(ty, Ty::Integer | Ty::Decimal) {
-        if let Some(extremum) = math::case_orientation::ordered_number_selection(
-            &c,
-            &yes.scalar()?,
-            &no.scalar()?,
-            &math::DefaultSortContext,
-        ) {
-            return Ok(Value::Term(ty, math::normalize(extremum)));
-        }
-    }
     let (yes, no) = (yes.scalar()?, no.scalar()?);
     if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
