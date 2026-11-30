@@ -313,7 +313,7 @@ B:normalizer-engine/src/realtime_state.rs:78:0:1	REMOVED	048a8c1e29d0e1474909ece
 B:normalizer-engine/src/realtime_state.rs:187:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 输入谓词全性：布尔字面量守卫在到达前被折叠。
 B:normalizer-engine/src/realtime_state.rs:260:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。
 B:normalizer-engine/src/realtime_state.rs:261:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。
-L:normalizer-engine/src/realtime_state.rs:423	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 终止分支枚举：完成度记账内部，合并语料计数 0。
+L:normalizer-engine/src/realtime_state.rs:423	HIT	ca3435f7da4e7b8f208f07496c5ccf6e994b3624	topics/control-flow/java-static-case-when/Decision.choose/priority-shipping-helper-returns-on-its-entire-call-domain	FAIL	旧 423 对应现 425，同一加急标记选择调用完整的含默认 return 的运费助手；助手仅在 priority 为真时被调用，其本域没有继续态。正式 source 单例 DA:425,1，内核误将域外的 Continue 算作缺返回而报 NORM-PROJECT，定位 Shipping.handlingFee → Shipping.quote，无 PERS。原生 Java 的两档收费分别 8/4；无条件调用同一助手、直接选择两种对照均完整通过且 DA:425,0。保留独立 expected，FAIL。
 L:normalizer-engine/src/realtime_state.rs:435	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 终止分支枚举：完成度记账内部，合并语料计数 0。
 B:normalizer-engine/src/realtime_state.rs:544:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 调用域判定：需要特定回执域形态，计数 0。
 L:normalizer-engine/src/realtime_state.rs:545	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 调用域判定：需要特定回执域形态，计数 0。

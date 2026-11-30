@@ -1,0 +1,8 @@
+entry: src/Shipping.java#Shipping.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Shipping.java#Shipping.quote, returns: number}
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  R: CASE WHEN priority THEN 8 ELSE 4 END
