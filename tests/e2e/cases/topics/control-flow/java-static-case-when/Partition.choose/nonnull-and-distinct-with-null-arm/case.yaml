@@ -1,0 +1,20 @@
+entry: src/Partition.java#Beans.ENTRY.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Partition.java#Beans.ENTRY.choose, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+  E:
+    pair:
+      kind: state
+      source: src/Partition.java#Beans.ENTRY.pair
+      fields: {inner: "Box?", other: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN pair.inner != pair.other AND pair.inner != null THEN 1
+      WHEN pair.inner == null THEN 2
+      WHEN pair.inner == pair.other THEN 3
+    END
