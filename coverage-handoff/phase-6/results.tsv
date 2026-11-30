@@ -319,7 +319,7 @@ B:normalizer-engine/src/realtime_state.rs:544:0:0	REVIEW	n/a	combined corpus cou
 L:normalizer-engine/src/realtime_state.rs:545	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 调用域判定：需要特定回执域形态，计数 0。
 B:normalizer-engine/src/realtime_state.rs:647:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 布尔参数证明：需要无美元符的布尔参数名，合法入口已覆盖主路径。
 B:normalizer-engine/src/realtime_state.rs:650:0:0	HIT	048a8c1e29d0e1474909ece40e5a4fc842c9fe21	topics/external-boundaries/external-clock-read/ClockRead.run/complementary-dispatch-checks-keep-the-fixed-fee-and-guarded-clock	FAIL	MA-03/04、PERS-03/08：调度条件与其逐项否定互补，两路费用均为 10，时钟仅在 live 时取得一次。直接保留受守卫的时钟再返回 10 的同签名源码产出相同完整 PERS。冻结 650 对应现 652 的预算为零方向，隔离 BRDA 652:0:0=18；实际 NORM-PROJECT 称存在无返回路径。
-B:normalizer-engine/src/realtime_state.rs:655:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:655:0:1	HIT	048a8c1e29d0e1474909ece40e5a4fc842c9fe21	topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-conjunction-and-its-complement-keep-the-fixed-fee	FAIL	MA-03、PERS-03/08：先取允许标志，timed 时再读一次时钟；ready AND permitted 及其反面均收费 10。仅保留原观察并直接返回 10 的同签名对照完整 PERS 一致。冻结 655 左操作数对应现 657:16，隔离 BRDA 657:0:1=5；正式 source 误报存在无返回路径。
 B:normalizer-engine/src/realtime_state.rs:655:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
 L:normalizer-engine/src/realtime_state.rs:674	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
 B:normalizer-engine/src/realtime_state.rs:690:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。

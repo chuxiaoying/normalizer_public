@@ -1,0 +1,23 @@
+entry: src/Nest.java#Nest.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: number}
+  P:
+    parameters:
+      timed: {position: 0, type: bool}
+      express: {position: 1, type: bool}
+      amount: {position: 2, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: timed
+      afterS: 1
+  R: '10'
+  S:
+    - call:
+        external: src/Nest.java#Nest.INSTANCE.permits.allows
+        args: [amount]
+        result: $e_0
+        returns: bool
