@@ -1,0 +1,8 @@
+entry: src/DecimalPrice.java#DecimalPrice.roundPrice
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - '[SOURCE-PARSE-FAILED]'
+    - 'src/DecimalPrice.java:6:9'
+    - 'entry=src/DecimalPrice.java#DecimalPrice.roundPrice'
+    - 'result=not-produced'
