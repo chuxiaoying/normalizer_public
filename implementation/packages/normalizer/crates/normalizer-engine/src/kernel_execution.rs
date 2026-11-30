@@ -2178,7 +2178,7 @@ impl<'a> Engine<'a> {
                 let (name, target) = program
                     .functions
                     .get_key_value(function)
-                    .ok_or_else(|| fail("unbound closure function"))?;
+                    .unwrap_or_else(|| unreachable!("a source closure carries its registered function key"));
                 need(
                     captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
                     "closure captures and invocation arity do not match its function",
