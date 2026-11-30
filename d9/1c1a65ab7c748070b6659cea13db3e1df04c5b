@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 263
+tests/e2e/cases/topics/relational-data/relation-batch-write/PayableService.close/an-update-count-cannot-replace-the-final-approved-amount/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/relational-data/relation-batch-write/PayableService.close/an-update-count-cannot-replace-the-final-approved-amount/src/PayableService.java
+  h_c70aa1407e9daa 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d91c1a65ab7c748070b6659cea13db3e1df04c5b",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
