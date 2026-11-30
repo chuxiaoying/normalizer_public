@@ -1,0 +1,16 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/src/Settlement.java
+  h_bb56ff37721d4f 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "75f8cfc068a793cc9f1b0d939ab6b3733389b056",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/src/ReviewTotals.java
+  h_bb56ff37721d4f 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bed0dcff744e32f45d8fd74f37d3ec6226aa3fb0",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}

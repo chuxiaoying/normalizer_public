@@ -1,0 +1,16 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/src/Payments.java
+  h_bb56ff37721d4f 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ab728b43256ad73cb9625d9332521558342b5342",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
