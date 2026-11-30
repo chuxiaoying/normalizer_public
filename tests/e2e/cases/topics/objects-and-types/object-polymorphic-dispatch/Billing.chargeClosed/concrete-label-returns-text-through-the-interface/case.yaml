@@ -1,0 +1,6 @@
+entry: src/Billing.java#Billing.readLabel
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Billing.java#Billing.readLabel, returns: text}
+  P: {parameters: {}}
+  R: '"label"'
