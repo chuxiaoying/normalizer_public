@@ -1,0 +1,15 @@
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  S:
+    - call:
+        external: src/SmallLoop.java#SmallLoop.INSTANCE.audit.note
+        args: [code]
+        result: $e_0
+        returns: void
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: 'true'}
