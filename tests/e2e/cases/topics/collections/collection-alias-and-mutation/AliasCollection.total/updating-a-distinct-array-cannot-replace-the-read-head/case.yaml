@@ -1,0 +1,17 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      left: {position: 0, type: 'number[]'}
+      right: {position: 1, type: 'number[]'}
+  S:
+    - write:
+        target: left[0]
+        value: '7'
+        when: left != right AND 0 < LENGTH(left)
+  R: FIRST(value FROM right)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(right)
