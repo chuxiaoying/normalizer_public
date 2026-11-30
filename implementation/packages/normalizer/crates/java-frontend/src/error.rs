@@ -4,8 +4,6 @@
 
 #[derive(Debug)]
 pub enum PipelineError {
-    /// 源码加载/读取 IO 错误
-    Io(String),
     /// resolve 阶段错误（字符串承载底层错误文本；不得吞错或降级）
     Resolve(String),
 }
@@ -13,7 +11,6 @@ pub enum PipelineError {
 impl std::fmt::Display for PipelineError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            PipelineError::Io(msg) => write!(f, "[PIPELINE-IO] {}", msg),
             PipelineError::Resolve(msg) => f.write_str(msg),
         }
     }
