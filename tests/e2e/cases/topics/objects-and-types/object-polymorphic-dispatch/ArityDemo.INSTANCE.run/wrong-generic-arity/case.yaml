@@ -1,0 +1,6 @@
+entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-METHOD-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Calc.compute

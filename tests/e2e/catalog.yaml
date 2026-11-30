@@ -252,6 +252,7 @@ seeds:
       - Diamond.Main.run
       - Cyclic.Main.run
       - Conflict.Main.run
+      - ArityDemo.INSTANCE.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
