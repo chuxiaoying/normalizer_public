@@ -367,6 +367,7 @@ seeds:
       - CanonicalPick.total
       - StatePick.INSTANCE.choose
       - ReceiptPick.INSTANCE.choose
+      - ChoiceDemo.run
       - MixedTemporal.settle
   canonical-ordinary-case-reuse:
     source:

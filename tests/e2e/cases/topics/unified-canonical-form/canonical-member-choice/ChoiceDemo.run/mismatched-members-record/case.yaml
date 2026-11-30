@@ -1,0 +1,6 @@
+entry: src/ChoiceDemo.java#ChoiceDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "same-type record parameter fallback"

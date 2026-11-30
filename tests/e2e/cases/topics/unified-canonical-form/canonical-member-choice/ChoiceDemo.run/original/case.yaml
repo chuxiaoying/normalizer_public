@@ -1,0 +1,15 @@
+entry: src/ChoiceDemo.java#ChoiceDemo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ChoiceDemo.java#ChoiceDemo.run
+    returns: number
+  P:
+    parameters:
+      items: {position: 0, type: "Item[]"}
+      empty: {position: 1, type: Item}
+  R: "CHOOSE(items DEFAULT empty AS member0 YIELD member0.amount)"
+  types:
+    Item:
+      fields:
+        amount: number
