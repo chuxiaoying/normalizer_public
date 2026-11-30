@@ -1529,11 +1529,9 @@ impl Admission<'_> {
                 }
             }
             match statement {
-                S::VarDecl { java_type, name, initializer, is_final, nullable, .. }
+                S::VarDecl { java_type, name, initializer: Some(value), is_final, nullable, .. }
                     if java_type.is_inferred_local() => {
                     self.check_local_name(name, scope)?;
-                    let value = initializer.as_ref()
-                        .ok_or_else(|| self.diagnostic("NORM-SOURCE-TYPE", "var requires an initializer"))?;
                     if uses_inferred_name(value, name) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "var initializer cannot use its own binding"));
                     }
