@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 228
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/renamed-payload-catch/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/renamed-payload-catch/src/Demo.java
+  h_bb56ff37721d4f 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "de6ec7156817454304aee0d6e46d67c9bdca53d2",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
