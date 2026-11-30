@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 325
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/src/Demo.java
+  h_bb56ff37721d4f 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "81c9f74b79290bf6473d80983986eeed6c1f0a88",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
