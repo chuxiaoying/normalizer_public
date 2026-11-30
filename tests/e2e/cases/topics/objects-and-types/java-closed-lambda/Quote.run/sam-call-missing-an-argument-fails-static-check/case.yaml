@@ -1,0 +1,7 @@
+entry: src/Quote.java#Quote.run
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "stage=admission"
+    - "[JAVA-LOCAL-LAMBDA] call does not match the local closure's declared SAM"
