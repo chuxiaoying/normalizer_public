@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_5302e3fc3a02b9 407
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-handling-review-is-required-for-the-combined-express-fee/case.yaml
+  s_ba834f4c8e14dc::t_d5a83b9f7a3d23 1-9
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-handling-review-is-required-for-the-combined-express-fee/src/Shipment.java
+  s_ba834f4c8e14dc::t_6c1a2f157b4e6a 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "381e554fe6f15d60d0eb9c466348045312de183b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
