@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_05fddf1cfd15c9 412
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/count-each-distinct-pair-of-four-teams-once/case.yaml
+  s_ba834f4c8e14dc::t_14778accc50bca 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/count-each-distinct-pair-of-four-teams-once/src/NestedLoop.java
+  s_ba834f4c8e14dc::t_49ee7a9141228d 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a6f26d99fe88c56ba89e5cf769b890524c36ad68",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
