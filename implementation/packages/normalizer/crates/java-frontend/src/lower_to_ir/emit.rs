@@ -179,14 +179,15 @@ struct Lowering<'a> {
     functions: BTreeMap<String, Function>,
 }
 
-fn primitive_array_component(ty: &JavaType) -> Option<&str> {
-    let JavaType::Array(component) = ty else {
-        return None;
-    };
-    let JavaType::Primitive(name) = component.as_ref() else {
-        return None;
-    };
-    Some(name)
+fn primitive_array_component(source: crate::admission::IntegralSource) -> &'static str {
+    use crate::admission::IntegralSource as I;
+    match source {
+        I::Int => "int",
+        I::Byte => "byte",
+        I::Short => "short",
+        I::Char => "char",
+        I::Long => "long",
+    }
 }
 
 pub(super) struct Evidence<'a> {
@@ -347,7 +348,7 @@ fn lower_graph<'a>(
         )
         .filter_map(|ty| match ty {
             JavaType::Array(item) if crate::admission::integral(item) => {
-                primitive_array_component(ty)
+                crate::admission::integral_source(item).map(primitive_array_component)
             }
             _ => None,
         })
