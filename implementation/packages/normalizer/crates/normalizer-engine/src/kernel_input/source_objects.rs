@@ -289,7 +289,9 @@ impl Engine<'_> {
                     .chain(std::iter::once(field.to_owned()))
                     .collect(),
             ),
-            _ => return Err(fail("declared child has no acquired borrowed owner")),
+            // The sole slot installer registers this exact borrowed owner
+            // before returning; failed installation stops execution.
+            _ => unreachable!("registered child slot has no borrowed owner"),
         };
         let fields = self
             .entry_context
@@ -408,9 +410,11 @@ impl Engine<'_> {
         field: &str,
         path: &Expr,
     ) -> Result<Value> {
-        let id = reference
-            .as_heap_ref()
-            .ok_or_else(|| fail("unresolved source receiver"))?;
+        // Field access, port snapshots and result snapshots already separate
+        // heap-backed receivers from null or unsupported source values.
+        let Some(id) = reference.as_heap_ref() else {
+            unreachable!("checked source receiver is not an acquired heap object");
+        };
         if matches!(self.source_objects.objects[&id].1, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
         }
