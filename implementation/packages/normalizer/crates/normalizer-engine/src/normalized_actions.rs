@@ -324,7 +324,7 @@ impl Engine<'_> {
         }
         let domain = context.state_field(root, fields)?;
         let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers)
-            .ok_or_else(|| fail("unsupported state field read type"))?;
+            .unwrap_or_else(|| unreachable!("a bound state read has a checked scalar domain"));
         if guard.as_bool() == Some(false) {
             return Ok(Value::Term(ty, b::lit_null()));
         }
