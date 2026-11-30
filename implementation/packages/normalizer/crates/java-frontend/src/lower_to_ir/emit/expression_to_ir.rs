@@ -892,8 +892,10 @@ impl Lowering<'_> {
                 if !matches!(
                     returns,
                     Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_)
-                ) || declared.params.len() != args.len()
-                {
+                ) {
+                    unreachable!("external return family was checked before expression lowering");
+                }
+                if declared.params.len() != args.len() {
                     return None;
                 }
                 let mut record_arguments = BTreeMap::new();
