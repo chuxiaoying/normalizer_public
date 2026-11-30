@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 18
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/updating-a-field-does-not-advance-the-declared-loop-counter/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/updating-a-field-does-not-advance-the-declared-loop-counter/src/SmallLoop.java
+  h_c70aa1407e9daa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "206fa2598b271b527fc1612f0ccf208e987198f7",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
