@@ -1,0 +1,3 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments: ['[SOURCE-LINK-FAILED]', 'src/Mismatched.java', 'PublicPrice']
