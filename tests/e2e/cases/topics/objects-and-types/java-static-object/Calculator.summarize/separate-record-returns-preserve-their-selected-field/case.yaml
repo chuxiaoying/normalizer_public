@@ -1,0 +1,22 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Calculator.java#Calculator.summarize
+    returns: Receipt
+  types:
+    Receipt:
+      fields: {units: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+      primary: {position: 1, type: bool}
+      secondary: {position: 2, type: bool}
+  R: |-
+    {
+      units: CASE
+        WHEN primary AND units > 0 OR units < 0 AND NOT (primary) THEN 1
+        WHEN (secondary OR units > -2) AND (units < 2 OR NOT (secondary)) THEN 0
+        ELSE 2
+      END
+    }
