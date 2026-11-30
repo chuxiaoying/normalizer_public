@@ -1123,7 +1123,12 @@ fn validate_protected_try(
 /// A call-site proof stays inside the one parsed program. The transient
 /// reference key is never serialized or used to order declaration identities.
 #[derive(Default)]
-pub(crate) struct FreshCallBindings(BTreeMap<usize, String>);
+pub(crate) struct FreshCallBindings(BTreeMap<usize, FreshCallBinding>);
+
+struct FreshCallBinding {
+    key: String,
+    has_body: bool,
+}
 
 impl FreshCallBindings {
     fn site(expression: &E) -> usize {
@@ -1131,7 +1136,7 @@ impl FreshCallBindings {
     }
 
     pub(crate) fn selected(&self, expression: &E) -> Option<&str> {
-        self.0.get(&Self::site(expression)).map(String::as_str)
+        self.0.get(&Self::site(expression)).map(|binding| binding.key.as_str())
     }
 }
 
@@ -1548,18 +1553,9 @@ pub(crate) fn validate_with_receiver(
                     member,
                     site,
                 } => {
-                    if let Some(key) = fresh_call_bindings.0.get(&site) {
-                        let method = program
-                            .find_class(&name)
-                            .and_then(|owner| method_for_key(owner, key))
-                            .ok_or_else(|| {
-                                error(
-                                    "NORM-UNBOUND-CALL",
-                                    &format!("{id} -> {name}.{member}/{arity}"),
-                                )
-                            })?;
-                        if method.body().is_some() {
-                            targets.push(key.clone());
+                    if let Some(binding) = fresh_call_bindings.0.get(&site) {
+                        if binding.has_body {
+                            targets.push(binding.key.clone());
                         }
                         continue;
                     }

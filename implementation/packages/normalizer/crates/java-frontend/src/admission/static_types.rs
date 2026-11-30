@@ -843,10 +843,14 @@ impl Admission<'_> {
                 let callee = if let Some((key, member)) =
                     self.exact_fresh_method(target.as_deref(), method, args, scope)
                 {
+                    let binding = super::FreshCallBinding {
+                        key,
+                        has_body: member.body().is_some(),
+                    };
                     self.fresh_calls
                         .borrow_mut()
                         .0
-                        .insert(super::FreshCallBindings::site(expr), key);
+                        .insert(super::FreshCallBindings::site(expr), binding);
                     Some(member)
                 } else {
                     self.method(target.as_deref(), method, args.len(), scope)
