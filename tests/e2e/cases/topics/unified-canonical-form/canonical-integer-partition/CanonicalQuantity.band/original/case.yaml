@@ -1,4 +1,5 @@
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+profile: math-step-exhaustion
 expected:
   schema: normalizer.pers/1
   entry:
