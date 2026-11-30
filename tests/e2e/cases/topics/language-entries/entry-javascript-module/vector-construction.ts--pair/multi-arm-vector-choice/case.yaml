@@ -1,0 +1,14 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/vector-construction.ts#pair", returns: "number[]"}
+  P:
+    parameters:
+      a: {position: 0, type: bool}
+      b: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN a THEN [1]
+      WHEN b THEN [2]
+      ELSE [3]
+    END
