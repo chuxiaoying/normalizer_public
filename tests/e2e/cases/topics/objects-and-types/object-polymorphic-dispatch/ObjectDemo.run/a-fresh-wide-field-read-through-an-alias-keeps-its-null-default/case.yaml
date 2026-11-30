@@ -1,0 +1,10 @@
+entry: src/ObjectDemo.java#ObjectDemo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ObjectDemo.java#ObjectDemo.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x

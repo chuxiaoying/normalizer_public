@@ -111,3 +111,7 @@ class Billing {
 即使变量声明为 `Parent`，只要实际对象实现 `Specific`，普通调用仍选择 `Specific.read`。默认本体内写普通调用或 `this` 调用，仍通过同一接收者虚分派；它不会变成静态地调用默认声明的接口。菱形路径若继承的是同一个声明，只算一个默认实现。
 
 默认本体的显式限定调用不借用 `this`：`Holder.INSTANCE.adjust(input)` 的接收者是源码装配的 `Holder.INSTANCE`，不是本次默认方法的接收对象。若前者执行 `input + 7`、后者的同名方法执行 `input * 2`，入口返回 `value + 7`，不会错派给实现默认方法的对象。
+
+### 通过别名读取新对象的宽类型字段
+
+在 `ObjectDemo.run(x)` 中创建一张工单，将局部变量 `alias` 指向同一张工单。其 `Object assignedTo` 字段尚未赋值，按 Java 规则初始值为 null。通过 `alias` 检查该字段，未分配时返回 `x`，否则返回 `-1`。没有状态或外部调用，返回值恒为 `x`。这次判断只观察引用是否为空，遵循 SE-01 和 SE-03。
