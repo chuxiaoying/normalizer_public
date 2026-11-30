@@ -1530,7 +1530,12 @@ pub(super) fn is_table_expression(
     let table_source = |relation: &RelationExpr| {
         relation_base(relation).is_some_and(|(name, alias)| {
             (name == alias && tables.contains_key(name))
-                || (alias == "value" && arrays.contains(name))
+                || (alias == "value" && {
+                    if !arrays.contains(name) {
+                        unreachable!("the value row alias belongs to a declared scalar array");
+                    }
+                    true
+                })
                 || record_inputs.contains_key(name)
         })
     };
