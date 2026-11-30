@@ -132,7 +132,13 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                     number
                 }
             }
-            (Ty::Text, serde_json::Value::Null) if raw.typ == "text?" => b::lit_null(),
+            (Ty::Text, serde_json::Value::Null) => {
+                // parse_ir_type produces Text only for the nullable wire token.
+                if raw.typ != "text?" {
+                    unreachable!("parsed wire text must come from the nullable text token");
+                }
+                b::lit_null()
+            }
             (Ty::Text, value) => serde_json::from_value::<WireText>(value)
                 .map_err(|_| "invalid text constant")?
                 .to_expression(),
