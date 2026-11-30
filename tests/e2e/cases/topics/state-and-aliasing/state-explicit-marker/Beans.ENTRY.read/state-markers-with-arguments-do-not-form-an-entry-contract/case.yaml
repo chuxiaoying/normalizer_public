@@ -1,0 +1,8 @@
+entry: src/Account.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - "location=Account"
+    - result=not-produced
