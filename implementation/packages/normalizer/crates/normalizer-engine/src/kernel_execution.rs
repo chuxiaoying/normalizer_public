@@ -2003,10 +2003,6 @@ impl<'a> Engine<'a> {
                 let Some((name, function)) = checked.functions.get_key_value(initializer) else {
                     unreachable!("a constructor invocation carries its compiled function key");
                 };
-                need(
-                    function.signature.parameters.first().is_some_and(|p| p.ty == Ty::Ref),
-                    "initializer signature does not accept this allocated receiver",
-                )?;
                 let id = self.allocate_executable_object(nominal, fields)?;
                 let reference = Value::Term(Ty::Ref, b::heap_ref(id));
                 let mut values = Vec::with_capacity(args.len() + 1);
