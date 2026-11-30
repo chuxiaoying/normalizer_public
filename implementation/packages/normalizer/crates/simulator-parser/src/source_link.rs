@@ -465,12 +465,7 @@ impl Names<'_> {
             });
         } else if !self.qualify_names {
             return;
-        } else if matches!(name.as_str(), "Object" | "String")
-            && self
-                .imports
-                .get(name)
-                .is_none_or(|path| path.strip_prefix("java.lang.") == Some(name.as_str()))
-        {
+        } else if matches!(name.as_str(), "Object" | "String") {
             // The implicit java.lang import is considered only after lexical
             // and explicit application bindings. Another package's short
             // name cannot shadow it.
