@@ -1,0 +1,6 @@
+entry: src/ZeroTrip.java#ZeroTrip.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=ZeroTrip.run
