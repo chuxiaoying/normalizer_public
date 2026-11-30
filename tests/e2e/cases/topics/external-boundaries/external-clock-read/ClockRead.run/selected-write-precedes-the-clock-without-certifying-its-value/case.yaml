@@ -1,0 +1,26 @@
+entry: src/ClockRead.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ClockRead.java#Beans.ENTRY.run
+    returns: number
+  P:
+    parameters:
+      persistent: {position: 0, type: bool}
+  E:
+    box:
+      kind: state
+      source: src/ClockRead.java#Beans.ENTRY.box
+      fields:
+        value: number
+    $a_0:
+      afterS: 1
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+  S:
+    - write:
+        target: box.value
+        value: "19"
+        when: persistent
+  R: "19"
