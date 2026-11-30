@@ -1,0 +1,6 @@
+entry: src/EmptyIface.java#MainE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Empty
