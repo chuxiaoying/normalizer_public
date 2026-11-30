@@ -1,0 +1,14 @@
+implementation/docs/ir-syntax.md
+  h_bb56ff37721d4f 105,107-115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "64f1131af8ccd1232a2756eb7c1bac1c2f36cbbf",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
