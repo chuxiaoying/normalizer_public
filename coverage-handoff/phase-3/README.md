@@ -202,3 +202,9 @@
 `Unreachable` 的构造点只有三处：`source_arrays.rs:214`、`kernel_execution.rs:1770`、`:1789`，都在 `node_operand(...)?` 返回 `None`（路径已死）时产生——即"数组创建发生在死路径上"。消费该值的聚合又要求当前路径存活，两者矛盾。
 
 据此该点**倾向二道防御**，但还需一条证明：不存在"把 Unreachable 存进状态/字段、再在存活路径上读出"的途径。在有这条证明之前，仍按 `待补回归` 保留，不改 `unreachable!()`。
+
+### 补充：`Unreachable` 的路径语义（签名层面）
+
+`kernel_execution.rs:327-340` 的 `node_operand` 返回 `Result<Option<(Value, Expr)>>`：路径可证为假时返回 `Ok(None)`（334-335 行），否则返回值连同更新后的路径。`NewIntegerArray` / `ZeroIntegerArray` 在拿到 `None` 时返回 `Value::LocalIntArray(Unreachable)`（1770、1789 行）。
+
+因此 `Unreachable` 的语义是"该语句所在的路径已死"。要把 `source_arrays.rs:257` 定为二道防御，还差一条不变量证明：**死路径上的值不会被写进 `Env` 并被活路径读出**（即在 `Env` 写入处同样按路径守卫）。在补上这条之前，该点保持 `待补回归`。
