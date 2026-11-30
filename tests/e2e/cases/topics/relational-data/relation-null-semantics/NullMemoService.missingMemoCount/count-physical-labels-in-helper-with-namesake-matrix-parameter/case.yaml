@@ -1,0 +1,18 @@
+entry: src/Inventory.java#Inventory.countTagged
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Inventory.java#Inventory.countTagged
+    returns: number
+  P:
+    parameters:
+      orders:
+        position: 0
+        type: number[][]
+  E:
+    orders:
+      kind: table
+      source: orders
+      columns:
+        label: text?
+  R: SELECT COUNT(orders.label) FROM orders
