@@ -187,6 +187,7 @@ seeds:
     source:
       - SmallLoop.total
       - ZeroTrip.run
+      - Demo.run
   loop-nested:
     source:
       - NestedLoop.count
