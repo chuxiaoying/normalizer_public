@@ -23,6 +23,7 @@ seeds:
     source:
       - TicketCode.read
       - MissingReturn.run
+      - StaticContext.run
       - TicketCode.readValid
       - TicketCode.Nested.readNested
   java-source-name-closure:
