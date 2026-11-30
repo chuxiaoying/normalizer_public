@@ -71,3 +71,20 @@
 | `(flag ? ok() : ok2()) && more` | 同上 |
 
 判据（来自该函数 docstring）：它要分解的是 **positive failure conjunction**——由失败条件构成的合取，而非任意三元 CASE。因此需要 `first … else` 一类由内核生成 total CASE、且分支是失败测试的形态。
+
+### `protected_failure_prefix` 的进入条件（读码 + 实测钉定）
+
+`business_value.rs:378-381`：
+
+```
+378  if matches!(op, ShortCircuit::And) {
+379      if !receipts_available(guard, domain, ctx) || guard.as_case_when().is_some() {
+380          if let Some(tests) =
+381              protected_failure_prefix(guard, domain, ctx).filter(|tests| tests.len() > 1)
+```
+
+要进入 381，`guard` 必须满足二者之一：**其回执在当前域不可用**，或**它本身是一个 total CASE-WHEN**。
+
+已实测：以 `first … else` 生成的布尔、三元 CASE、端口回执、依赖式三段式作 guard 时，379 一律为假（guard 可用且非 CASE）。因此下一步应构造"回执不可用"或"字面 total CASE"的 guard。
+
+配套语法更正：`first` 作用于**已物化行**时不要再写 `order by`，否则载体阶段失败（单变量对照 M0/M5 通过、M3/M4 失败）。
