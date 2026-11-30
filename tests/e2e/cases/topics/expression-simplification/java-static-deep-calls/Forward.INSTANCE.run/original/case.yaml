@@ -1,0 +1,10 @@
+entry: src/Forward.java#Forward.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Forward.java#Forward.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 1

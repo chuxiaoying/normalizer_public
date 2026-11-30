@@ -254,6 +254,7 @@ seeds:
   java-static-deep-calls:
     source:
       - Pricing.calculate
+      - Forward.INSTANCE.run
   relation-read-after-write:
     source:
       - Snapshot.delta
