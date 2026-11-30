@@ -1,0 +1,14 @@
+entry: src/Partition.java#Partition.choose
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Partition.java#Partition.choose, returns: number}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      memo: {position: 1, type: text?}
+  R: |-
+    CASE
+      WHEN rush THEN 10
+      WHEN memo != null THEN 20
+      ELSE 30
+    END
