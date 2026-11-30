@@ -1,0 +1,15 @@
+entry: src/DollarAnchor.java#DollarAnchor.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DollarAnchor.java#DollarAnchor.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      add: {position: 0, type: number}
+  E:
+    $a:
+      kind: state
+      source: src/DollarAnchor.java#DollarAnchor.INSTANCE.$a
+      type: number
+  R: $a + add

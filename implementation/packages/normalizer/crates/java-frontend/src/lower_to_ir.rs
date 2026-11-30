@@ -15,10 +15,11 @@ use std::{
     path::Path,
 };
 fn identifier(s: &str) -> bool {
-    !s.is_empty()
-        && s.bytes()
-            .enumerate()
-            .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
+    // A Java member name is never empty (the parser rejects it), so only the
+    // character shape needs a check.
+    s.bytes()
+        .enumerate()
+        .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
 }
 fn fail(message: impl AsRef<str>) -> String {
     required(

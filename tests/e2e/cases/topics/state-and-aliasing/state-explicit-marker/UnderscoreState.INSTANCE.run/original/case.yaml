@@ -1,0 +1,15 @@
+entry: src/UnderscoreState.java#UnderscoreState.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/UnderscoreState.java#UnderscoreState.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      add: {position: 0, type: number}
+  E:
+    _x:
+      kind: state
+      source: src/UnderscoreState.java#UnderscoreState.INSTANCE._x
+      type: number
+  R: _x + add

@@ -1,0 +1,15 @@
+entry: src/DollarState.java#DollarState.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DollarState.java#DollarState.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      add: {position: 0, type: number}
+  E:
+    a$b:
+      kind: state
+      source: src/DollarState.java#DollarState.INSTANCE.a$b
+      type: number
+  R: a$b + add
