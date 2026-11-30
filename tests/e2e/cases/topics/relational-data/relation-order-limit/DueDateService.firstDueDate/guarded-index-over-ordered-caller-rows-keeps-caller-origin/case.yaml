@@ -1,0 +1,11 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
+  types:
+    PendingRow: {fields: {id: number, priority: number, amount: number}}
+  P:
+    parameters:
+      pending: {position: 0, type: 'PendingRow[]'}
+      fallback: {position: 1, type: number}
+  R: COALESCE(FIRST(r.amount FROM pending AS r ORDER BY r.priority, r.id, r.amount), fallback)
