@@ -779,8 +779,9 @@ impl<'a> Lowering<'a> {
         }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .ok()?
-            .to_str()?;
+            .expect("a source file lives under the project root")
+            .to_str()
+            .expect("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, false);
@@ -860,8 +861,9 @@ impl<'a> Lowering<'a> {
         }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .ok()?
-            .to_str()?;
+            .expect("a source file lives under the project root")
+            .to_str()
+            .expect("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
@@ -893,8 +895,9 @@ impl<'a> Lowering<'a> {
         }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .ok()?
-            .to_str()?;
+            .expect("a source file lives under the project root")
+            .to_str()
+            .expect("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
@@ -1001,8 +1004,9 @@ impl<'a> Lowering<'a> {
             "{}#{}.{field}",
             Path::new(holder.source_file())
                 .strip_prefix(self.root)
-                .ok()?
-                .to_str()?,
+                .expect("a source file lives under the project root")
+                .to_str()
+                .expect("a source path under the project root is UTF-8"),
             holder.full_name()
         );
         if self
@@ -1026,8 +1030,9 @@ impl<'a> Lowering<'a> {
             .collect::<Option<Vec<_>>>()?;
         let source = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .ok()?
-            .to_str()?;
+            .expect("a source file lives under the project root")
+            .to_str()
+            .expect("a source path under the project root is UTF-8");
         let old_owner = std::mem::replace(&mut self.owner, owner);
         let old_file = std::mem::replace(&mut self.source, source);
         let old_instance = std::mem::replace(&mut self.instance, true);
@@ -1142,8 +1147,9 @@ impl<'a> Lowering<'a> {
             .collect::<Option<Vec<_>>>()?;
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .ok()?
-            .to_str()?;
+            .expect("a source file lives under the project root")
+            .to_str()
+            .expect("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
