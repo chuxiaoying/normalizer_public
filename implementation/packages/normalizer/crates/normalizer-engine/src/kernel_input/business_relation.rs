@@ -992,7 +992,9 @@ impl<'a> Engine<'a> {
                             })
                             .flatten();
                         let field = match kind {
-                            Ty::Integer => b::acquired_integer_row(path),
+                            Ty::Integer => unreachable!(
+                                "an admitted external record vector has no integer field"
+                            ),
                             Ty::Decimal => b::acquired_decimal_row(path),
                             Ty::Text if domain == Some("text?") => b::acquired_text_row(path, true),
                             Ty::Text if domain == Some("text") => b::acquired_text_row(path, false),
