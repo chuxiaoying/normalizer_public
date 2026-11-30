@@ -114,7 +114,9 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
         ..
     } = value
     else {
-        unreachable!("operation requires a directly bound exact integer array");
+        return Err(fail(
+            "operation requires a directly bound exact integer array",
+        ));
     };
     Ok((name, null))
 }

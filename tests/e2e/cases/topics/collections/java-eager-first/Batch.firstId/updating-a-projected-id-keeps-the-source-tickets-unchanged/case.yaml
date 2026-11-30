@@ -1,0 +1,13 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  types:
+    Row:
+      fields: {ticket: Ticket}
+    Ticket:
+      fields: {id: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: "7"
