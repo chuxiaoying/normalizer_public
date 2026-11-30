@@ -243,39 +243,3 @@ B:java-frontend/src/lower_to_ir/port_binding.rs:26:0:1	26	VERIFY	&& class.fields
 L:java-frontend/src/lower_to_ir/port_binding.rs:39	39	VERIFY	".ok_or_else(|| fail(""port record field requires a supported scalar""))?;"
 L:java-frontend/src/lower_to_ir/port_binding.rs:42	42	VERIFY	.collect::<Result<_>>()?;
 L:java-frontend/src/lower_to_ir/port_binding.rs:45	45	VERIFY	"_ => Err(fail(""unsupported source port type"")),"
-L:java-frontend/src/stages/load.rs:13	13	VERIFY	"|error| PipelineError::Io(format!(""[SOURCE-WALK-FAILED] {}: {error}"", dir.display()));"
-B:java-frontend/src/stages/load.rs:20:0:0	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
-B:java-frontend/src/stages/load.rs:20:1:2	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
-B:java-frontend/src/stages/load.rs:20:1:3	20	VERIFY	} else if kind.is_symlink() && path.is_dir() {
-L:java-frontend/src/stages/load.rs:21	21	VERIFY	return Err(PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:22	22	VERIFY	"""[SOURCE-SYMLINK-DIRECTORY] source walk does not follow {}"","
-L:java-frontend/src/stages/load.rs:23	23	VERIFY	path.display()
-L:java-frontend/src/stages/load.rs:24	24	VERIFY	)));
-L:java-frontend/src/stages/load.rs:34	34	VERIFY	"PipelineError::Io(format!(""[SOURCE-WALK-FAILED] {}: {error}"", root.display()))"
-L:java-frontend/src/stages/load.rs:35	35	VERIFY	})?;
-B:java-frontend/src/stages/load.rs:38:0:0	38	VERIFY	if paths.is_empty() {
-L:java-frontend/src/stages/load.rs:39	39	VERIFY	return Err(PipelineError::Io(
-L:java-frontend/src/stages/load.rs:40	40	VERIFY	"""[SOURCE-EMPTY] no Java sources supplied"".into(),"
-L:java-frontend/src/stages/load.rs:41	41	VERIFY	));
-L:java-frontend/src/stages/load.rs:49	49	VERIFY	PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:50	50	VERIFY	"""[SOURCE-PATH-FAILED] source path is not valid UTF-8: {}"","
-L:java-frontend/src/stages/load.rs:51	51	VERIFY	path.display()
-L:java-frontend/src/stages/load.rs:52	52	VERIFY	))
-L:java-frontend/src/stages/load.rs:53	53	VERIFY	})?;
-L:java-frontend/src/stages/load.rs:54	54	VERIFY	"let read_error = |error| PipelineError::Io(format!(""[SOURCE-READ-FAILED] {file}: {error}""));"
-B:java-frontend/src/stages/load.rs:56:0:0	56	VERIFY	if !resolved.starts_with(&scope) {
-L:java-frontend/src/stages/load.rs:57	57	VERIFY	return Err(PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:58	58	VERIFY	"""[SOURCE-OUTSIDE-ROOT] {file} resolves outside the selected source directory"""
-L:java-frontend/src/stages/load.rs:59	59	VERIFY	)));
-B:java-frontend/src/stages/load.rs:61:0:0	61	VERIFY	if !fs::metadata(&resolved).map_err(read_error)?.is_file() {
-L:java-frontend/src/stages/load.rs:62	62	VERIFY	return Err(PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:63	63	VERIFY	"""[SOURCE-READ-FAILED] {file} is not a regular source file"""
-L:java-frontend/src/stages/load.rs:64	64	VERIFY	)));
-B:java-frontend/src/stages/load.rs:66:0:0	66	VERIFY	if let Some(previous) = sources.insert(resolved.clone(), file.to_owned()) {
-L:java-frontend/src/stages/load.rs:67	67	VERIFY	return Err(PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:68	68	VERIFY	"""[SOURCE-ALIAS] {previous} and {file} identify the same source file"""
-L:java-frontend/src/stages/load.rs:69	69	VERIFY	)));
-L:java-frontend/src/stages/load.rs:73	73	VERIFY	PipelineError::Io(format!(
-L:java-frontend/src/stages/load.rs:74	74	VERIFY	"""[SOURCE-DECODE-FAILED] failed to decode {file} as UTF-8"""
-L:java-frontend/src/stages/load.rs:75	75	VERIFY	))
-L:java-frontend/src/stages/load.rs:76	76	VERIFY	})?;

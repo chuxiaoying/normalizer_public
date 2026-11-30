@@ -25,16 +25,20 @@
       "B": 469
     },
     "2": {
-      "L": 599,
-      "B": 644
+      "L": 506,
+      "B": 558
     },
     "3": {
       "L": 129,
       "B": 87
+    },
+    "4": {
+      "L": 93,
+      "B": 86
     }
   },
   "independent_source_file_ownership": true,
-  "phase_split_revision": 2,
+  "phase_split_revision": 3,
   "phase_3_transfer": {
     "original_handoff_backup_commit": "d5ac786993679557e4ff92e5832d0405abfc76f0",
     "files": [
@@ -52,5 +56,22 @@
     "verified_backup_parent_before_split": "9f5c3456660ba983c13e22bc043515612d05c7b5",
     "phase_1_completed_lines": 14,
     "phase_1_completed_branches": 16
+  },
+  "phase_4_transfer": {
+    "from_phase": 2,
+    "verified_backup_parent_before_split": "FETCH_HEAD",
+    "files": [
+      "java-frontend/src/lower_to_ir/emit.rs",
+      "java-frontend/src/lower_to_ir.rs",
+      "java-frontend/src/stages/load.rs"
+    ],
+    "transferred_lines": 93,
+    "transferred_branches": 86,
+    "remaining_ids_at_split_only": true,
+    "historical_phase_2_results_unchanged": true,
+    "phase_2_original_allocation": {
+      "L": 599,
+      "B": 644
+    }
   }
 }
