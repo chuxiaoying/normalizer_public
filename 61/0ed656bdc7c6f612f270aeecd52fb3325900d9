@@ -1,0 +1,16 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs
+  h_bb56ff37721d4f 78
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  h_bb56ff37721d4f 103-104,115
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "610ed656bdc7c6f612f270aeecd52fb3325900d9",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
