@@ -1,0 +1,14 @@
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/annotated-constructor/case.yaml
+  h_bb56ff37721d4f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2c346ebf5a2d57dd4974b50df468ed5cc11ed49d",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
