@@ -148,3 +148,6 @@ B:normalizer-engine/src/kernel_execution.rs:2265:0:0	HIT	this commit	saving-and-
 L:normalizer-engine/src/kernel_execution.rs:2266	HIT	this commit	saving-and-loading-must-both-hold	PASS	closed TS projection, isolated AND count=1, existing OR control count=0
 B:normalizer-engine/src/kernel_execution.rs:2276:0:0	HIT	this commit	saving-and-loading-must-both-hold	PASS	closed TS projection, isolated AND count=1, existing OR control count=0
 L:normalizer-engine/src/kernel_execution.rs:2277	HIT	this commit	saving-and-loading-must-both-hold	PASS	closed TS projection, isolated AND count=1, existing OR control count=0
+B:normalizer-engine/src/kernel_execution.rs:913:0:0	HIT	this commit	nullable-arm-cannot-satisfy-the-nonnull-result	PASS	isolated CASE arm rejected, count=1; old full AssertPresentText block independently aligned at be2cbd74
+L:normalizer-engine/src/kernel_execution.rs:914	HIT	this commit	nullable-arm-cannot-satisfy-the-nonnull-result	PASS	isolated CASE arm rejected, count=1; old full AssertPresentText block independently aligned at be2cbd74
+L:normalizer-engine/src/kernel_execution.rs:925	HIT	this commit	nullable-arm-cannot-satisfy-the-nonnull-result	PASS	isolated CASE arm rejected, count=1; old full AssertPresentText block independently aligned at be2cbd74

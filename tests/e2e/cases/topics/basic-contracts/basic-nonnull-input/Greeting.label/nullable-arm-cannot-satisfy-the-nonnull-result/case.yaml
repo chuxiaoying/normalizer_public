@@ -1,0 +1,8 @@
+entry: src/Greeting.java#Greeting.label
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - stage=carrier
+    - non-null text result needs a proved present value
+    - result=not-produced
