@@ -1,0 +1,13 @@
+entry: src/Parcels.java#Parcels.adjusted
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Parcels.java#Parcels.adjusted, returns: number}
+  types:
+    Parcel:
+      fields: {units: number}
+  P:
+    parameters:
+      parcels: {position: 0, type: 'Parcel[]'}
+      insured: {position: 1, type: bool}
+      fee: {position: 2, type: number}
+  R: COALESCE(SUM(SELECT r.units + CASE WHEN insured THEN fee ELSE 0 END FROM parcels AS r), 0)
