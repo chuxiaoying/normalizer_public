@@ -264,6 +264,7 @@ seeds:
       - AnnotatedDemo.run
       - GenAnnotated.run
       - ProductDemo.run
+      - Demo.INSTANCE.run
       - Demo.run
       - ObjectDemo.run
       - EmptyIface.MainE.run
