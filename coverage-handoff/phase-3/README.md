@@ -105,7 +105,7 @@
 
 1. **种子文档**：`tests/seeds/topics/<topic>/<seed-id>/README.md`（是**目录 + README.md**，不是单个 md 文件）。四节结构：设计意图 / 输入原始代码 / AI 预处理结果 / 归一化最终结果（贴实测 PERS）。
 2. `tests/seeds/seeds.yaml`：`<seed-id>: topics/<topic>/<seed-id>`（写目录路径，**不带 `.md`**）。
-3. `tests/seeds/seed-manifest.yaml`：在 **`topics:` 映射内**插入 `  <seed-id>: { kind: topic, topic: <topic>, related: [...] }`（注意文件后面还有 `compositions:` 映射，追加到文件末尾会落错位置）。
+3. `tests/seeds/seed-manifest.yaml`：顶层依次是 `topics:`（主题→路径）、`compositions:`、**`seeds:`**；种子条目要放进末尾的 `seeds:` 映射，形如 `  <seed-id>: { kind: topic, topic: <topic>, related: [...] }`。放进 `topics:` 会写坏主题表。
 4. `tests/seeds/seed-plan.yaml`：在对应主题的 `seeds:` 列表内插入 `id/status: seeded/test_status: covered/surface/focus`，并把文件头部 `total` 与 `seeded` **各 +1**。
 5. `tests/e2e/catalog.yaml`：在 `seeds:` 映射内、`pending: []` **之前**插入 `  <seed-id>:\n    source:\n      - <Entry>`。
 6. 案例目录：`tests/e2e/cases/topics/<topic>/<seed-id>/<Entry>/original/{case.yaml, src/*.java}`；`case.yaml` 的 `expected` 与 PERS 一致。
