@@ -2007,10 +2007,9 @@ impl<'a> Engine<'a> {
                 args,
             } => {
                 let checked = self.executable;
-                let (name, function) = checked
-                    .functions
-                    .get_key_value(initializer)
-                    .ok_or_else(|| fail("missing compiled object initializer"))?;
+                let Some((name, function)) = checked.functions.get_key_value(initializer) else {
+                    unreachable!("a constructor invocation carries its compiled function key");
+                };
                 need(
                     function.signature.returns == Ty::Unit
                         && function.signature.parameters.len() == args.len() + 1
