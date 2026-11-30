@@ -1,0 +1,6 @@
+entry: src/BadIface.java#MainB.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=BadIface

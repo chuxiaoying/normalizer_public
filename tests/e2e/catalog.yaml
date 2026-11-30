@@ -243,6 +243,7 @@ seeds:
   object-polymorphic-dispatch:
     source:
       - Billing.charge
+      - BadIface.MainB.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
