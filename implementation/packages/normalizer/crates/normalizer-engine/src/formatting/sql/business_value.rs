@@ -406,7 +406,7 @@ pub(crate) fn format_guarded_boolean(
                     return None;
                 }
                 let (math::UnaryOpKind::Not, failure) = normal.as_unary_op()? else {
-                    return None;
+                    unreachable!("a normal-completion predicate cannot be a numeric negation");
                 };
                 let (_, class) = math::domains::completion::throw_tag(failure)?;
                 Some((id, vec![class]))
