@@ -257,7 +257,7 @@ impl Lowering<'_> {
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
                 if proof.arity() != args.len() {
-                    return None;
+                    unreachable!("source admission checked the generic product constructor arity");
                 }
                 let arguments = args
                     .iter()
