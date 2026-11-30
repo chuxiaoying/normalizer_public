@@ -186,3 +186,5 @@ R: CHOOSE(values DEFAULT backup AS member0 YIELD member0 + COALESCE(SUM(SELECT v
 ### 任选的缺省必须引用已取得的关系值
 
 将表关系的结果作为整数缺省时，仍要区分按行计数、按非空列计数和按排序取首项。若 `bill.label` 可空，`count from rows as r` 数所有行，`count from rows as r yield r.label` 只数非空标签；带 `where r.label is null` 的按行计数恰恰数空标签所在的行。作为缺省不改变原来的列、谓词或排序。若表快照只在 `enabled` 路径取得，缺省仍只能在该路径引用这次快照；另一条路径直接返回 `backup`，不新造一次取得或一次选择。
+
+**指令边界**　`choose from values else backup` 已完整指定了候选和缺省。在缺省引用后追加未定义的词不是另一种合法写法；应拒绝整条指令，不得忽略尾部后产生选择结果。
