@@ -621,8 +621,7 @@ impl Keys<'_> {
                         1,
                     );
                 }
-                let class = if crate::domains::composite::field_intrinsic_result(*key).is_some()
-                    || crate::domains::composite::vector_length_input(expression).is_some()
+                let class = if crate::domains::composite::vector_length_input(expression).is_some()
                 {
                     Class::Read
                 } else if crate::domains::composite::ordered_text_map_entries(expression).is_some()
