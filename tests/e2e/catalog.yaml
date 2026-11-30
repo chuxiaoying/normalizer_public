@@ -181,6 +181,7 @@ seeds:
   loop-constant-bound:
     source:
       - SmallLoop.total
+      - ZeroTrip.run
   loop-nested:
     source:
       - NestedLoop.count

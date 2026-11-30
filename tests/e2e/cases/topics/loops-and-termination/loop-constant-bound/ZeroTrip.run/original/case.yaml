@@ -1,0 +1,10 @@
+entry: src/ZeroTrip.java#ZeroTrip.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ZeroTrip.java#ZeroTrip.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x
