@@ -1,0 +1,7 @@
+entry: src/Event.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - void
+    - result=not-produced
