@@ -1107,20 +1107,13 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let owner = self.program.classes().get(layout)?;
         if owner.is_record() && !owner.methods().iter().any(|m| m.is_constructor()) {
-            if source_args.len() != owner.fields().len() {
-                return None;
-            }
+            // Record canonical arity and component types are already proved by
+            // the admission pass before lowering; only the arguments remain.
             let arguments = source_args
                 .iter()
                 .zip(owner.fields())
                 .map(|(argument, field)| {
                     let expected = self.field_domain(owner, field)?;
-                    if !matches!(
-                        expected,
-                        Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
-                    ) {
-                        return None;
-                    }
                     self.destination_expression(argument, scope, expected)
                 })
                 .collect::<Option<Vec<_>>>()?;
