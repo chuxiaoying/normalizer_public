@@ -59,7 +59,7 @@
   },
   "phase_4_transfer": {
     "from_phase": 2,
-    "verified_backup_parent_before_split": "FETCH_HEAD",
+    "verified_backup_parent_before_split": "317966119b8c1246bb707dbd91b339b804932564",
     "files": [
       "java-frontend/src/lower_to_ir/emit.rs",
       "java-frontend/src/lower_to_ir.rs",
