@@ -79,16 +79,10 @@ pub fn field_at(source: &str, index: Expr, field: &str, ty: Primitive) -> Expr {
 pub fn range_bounds(expression: &Expr) -> Option<(Option<&Expr>, &Expr)> {
     let (key, args) = expression.as_call()?;
     if INDICES.get() == Some(&key) {
-        let [upper] = args else {
-            return None;
-        };
-        return Some((None, upper));
+        return Some((None, &args[0]));
     }
     if RANGE.get() == Some(&key) {
-        let [lower, upper] = args else {
-            return None;
-        };
-        return Some((Some(lower), upper));
+        return Some((Some(&args[0]), &args[1]));
     }
     None
 }
@@ -133,9 +127,7 @@ pub fn field_projection(expression: &Expr) -> Option<(&str, &Expr, &str, Primiti
     } else {
         return None;
     };
-    let [source, index, field] = args else {
-        return None;
-    };
+    let (source, index, field) = (&args[0], &args[1], &args[2]);
     let (Lit::Str(source), Lit::Str(field)) = (source.as_lit()?, field.as_lit()?) else {
         return None;
     };
