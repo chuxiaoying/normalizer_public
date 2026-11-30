@@ -1,0 +1,14 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      authorized: {position: 0, type: bool}
+      offered: {position: 1, type: number}
+      reserved: {position: 2, type: number}
+  R: CASE WHEN authorized THEN 20 ELSE 10 END
+  throws:
+    - type: java.lang.RuntimeException
+      when: offered <= reserved AND NOT (authorized)
+      payload: '"insufficient"'
