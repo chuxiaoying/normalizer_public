@@ -973,7 +973,7 @@ impl<'a> Engine<'a> {
                     .flatten();
                 // A vector binds one canonical row slot; source aliases
                 // resolve paths but must not escape into PERS. Do not
-                // shadow a public input or a declared state/table name.
+                // shadow a public input or a declared state name.
                 let mut alias = String::from("row");
                 while self.entry_context.parameters.contains_key(&alias)
                     || self.entry_context.environment.contains_key(&alias)
