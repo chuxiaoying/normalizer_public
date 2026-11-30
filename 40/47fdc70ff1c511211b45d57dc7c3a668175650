@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_05c134a393c1e4 389
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/per-shipment-fee-multiplies-readonly-length-by-one-and-a-half/case.yaml
+  s_ba834f4c8e14dc::t_d973258667048b 1-8
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/per-shipment-fee-multiplies-readonly-length-by-one-and-a-half/src/vector-case.ts
+  s_ba834f4c8e14dc::t_a50e157d632eea 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4047fdc70ff1c511211b45d57dc7c3a668175650",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
