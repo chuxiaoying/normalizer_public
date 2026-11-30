@@ -119,3 +119,16 @@
 ### 行号位移提醒
 
 `source_arrays.rs` 在把 `get()` 的越界守卫改为 `unreachable!()` 时新增了 6 行注释，该文件自此行号整体下移 6 行。按行号定位本文件的点时，请以锚点解析（`resolve.py`）为准，不要直接套用旧清单里的行号。
+
+## 已筛过并排除的"二道防御"候选
+
+以下位置看似防御性返回，但读码后确认**可达**，不得按第 72 行改为 `unreachable!()`：
+
+| 位置 | 为什么可达 |
+| --- | --- |
+| `business_relation.rs` `owned_column_domain` 的 `owner != table` | 调用点的限定名来自行值路径，与声明表名可以不同 |
+| `source_arrays.rs` `concrete()` 的 `Selection｜Unreachable => None` | 这两个变体存在且会被构造，`None` 是它们的正常语义 |
+| `business_value.rs` `plan_short_circuit` 的 `may_observe_sql_unknown → None` | 任一项可能观察 SQL UNKNOWN 即触发，属正常拒绝 |
+| `sql.rs` `array_name` 的 `!Lit::Int(i) → None`、`i<0` 等 | 非字面量/负下标是合法拒绝路径 |
+
+已确认可改的两处：`source_range.rs` 的 `empty range operand`（`Scalar::Path` 唯一构造为 `vec![n]`）、`source_arrays.rs` 的槽位越界（常量下标＋具体长度＋可证越界写被丢弃）。
