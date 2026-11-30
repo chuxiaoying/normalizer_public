@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/reversing-two-slot-deductions-preserves-the-guarded-total/case.yaml
+  s_ba834f4c8e14dc::t_45904a799d8548 1-13
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/reversing-two-slot-deductions-preserves-the-guarded-total/src/AliasCollection.java
+  s_ba834f4c8e14dc::t_45904a799d8548 1-10
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_86eaaa4c82baa9 335
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7edf018780c29df9814240f9da76b91c5fabddd6",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
