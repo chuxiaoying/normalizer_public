@@ -48,8 +48,8 @@ fn rewrite_empty_aggregate(expr: &Expr) -> Option<Expr> {
     match kind {
         Count | Sum => Some(builder::lit_int(0)),
         Exists => Some(builder::lit_bool(false)),
-        FirstValue => default.cloned(),
-        NthValue => None,
+        // A positional read has no explicit fallback; FIRST carries its declared default.
+        FirstValue | NthValue => default.cloned(),
     }
 }
 
