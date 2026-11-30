@@ -89,3 +89,5 @@ R: fee + value
 **实例入口中的泛型局部接收者。** 对 `record Caption<T>(T text)` 里的字段类型，在 `Caption<String> caption = new Caption<String>("ready")` 处按 `String` 实例化。此后的 `caption.text()` 调用由本次创建的局部记录接收，不访问入口对象的字段；生成的访问器返回已写入的 `"ready"`，所以 `caption.text() == null ? 0 : value + 1` 的 R 为 `value + 1`，没有 E 或 S。
 
 如果实例入口写 `return CaptionReader.read(requested);`，而这个类限定的静态辅助方法在自己的词法作用域内用 `new Caption<String>(requested)` 暂存文本并调用生成的 `caption.text()`，R 就是原入参 `requested`。辅助方法的本地记录与入口对象无关；不能把调用改派给入口接收者，也不能用固定字面量代替收到的文本。
+
+将 `CaptionReader` 声明成接口，而 `read` 仍带普通静态方法体时，`CaptionReader.read(requested)` 没有接口接收实例；方法里的 `caption.text()` 仍是局部记录的实例调用。两种接收者不能混用：R 仍为 `requested`，空串也保持为空串，不产生 E 或 S。
