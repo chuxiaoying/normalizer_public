@@ -1,0 +1,9 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
+  P:
+    parameters:
+      quantity: {position: 0, type: number}
+      overrideAllowed: {position: 1, type: bool}
+  R: quantity > 2
