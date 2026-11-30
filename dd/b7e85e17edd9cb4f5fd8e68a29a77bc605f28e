@@ -1,0 +1,16 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 350
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  h_c70aa1407e9daa 1580-1581,1584-1587
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ddb7e85e17edd9cb4f5fd8e68a29a77bc605f28e",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
