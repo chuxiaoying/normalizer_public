@@ -29,16 +29,16 @@ L:normalizer-engine/src/kernel_input/business_entry.rs:857	HIT	n/a	topics/basic-
 L:normalizer-engine/src/kernel_input/business_entry.rs:858	HIT	n/a	topics/basic-contracts/java-name-collision/Beans.ENTRY.run/original	PASS	HIT with a green rejection assertion. The new formal case triggers the documented state/table E-name collision, so this error-construction line executes (instrumented line count 1); the assertion checks the exact diagnostic and that no PERS is produced.
 B:math/src/case_orientation.rs:255:0:1	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 L:math/src/case_orientation.rs:257	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:math/src/domains/completion.rs:43:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:math/src/domains/completion.rs:43:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:math/src/domains/completion.rs:43:2:5	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:math/src/domains/completion.rs:115:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
+B:math/src/domains/completion.rs:43:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
+B:math/src/domains/completion.rs:43:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
+B:math/src/domains/completion.rs:43:2:5	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
+B:math/src/domains/completion.rs:115:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
 L:math/src/normalize/boolean.rs:403	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:math/src/normalize/casewhen.rs:642:0:1	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:math/src/normalize/casewhen.rs:642:2:5	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:normalizer-engine/src/realtime_state.rs:319:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:normalizer-engine/src/realtime_state.rs:321:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
-B:normalizer-engine/src/realtime_state.rs:321:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
+B:normalizer-engine/src/realtime_state.rs:319:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
+B:normalizer-engine/src/realtime_state.rs:321:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
+B:normalizer-engine/src/realtime_state.rs:321:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
 L:normalizer-engine/src/kernel_input/business_entry.rs:138	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
 L:normalizer-engine/src/kernel_input/business_entry.rs:215	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
 L:normalizer-engine/src/kernel_input/business_entry.rs:216	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
