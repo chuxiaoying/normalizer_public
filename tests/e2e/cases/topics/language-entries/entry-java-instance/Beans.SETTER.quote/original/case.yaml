@@ -1,0 +1,10 @@
+entry: src/SelfSetter.java#Beans.SETTER.quote
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SelfSetter.java#Beans.SETTER.quote
+    returns: number
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: units + 7
