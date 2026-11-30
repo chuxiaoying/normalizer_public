@@ -76,8 +76,13 @@ impl ConcreteLocalArray {
     }
 
     fn get(&self, index: i64) -> Option<Expr> {
+        // Slots reaching this method come from source_local_array_positions,
+        // which only enumerates 0..length. Writes need a constant subscript
+        // (see index_value) and a provably out-of-range constant makes
+        // check_source_bounds return `false`, dropping the write, so this
+        // branch cannot be taken.
         if !(0..self.length()).contains(&index) {
-            return None;
+            unreachable!("local array slot outside the array");
         }
         match self {
             Self::Initialized { values, .. } => Some(values[index as usize].clone()),
