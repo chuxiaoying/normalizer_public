@@ -332,7 +332,7 @@ L:normalizer-engine/src/realtime_state.rs:1081	REVIEW	n/a	combined corpus counts
 B:normalizer-engine/src/realtime_state.rs:1161:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 写回可达性：路径蕴含结构未在语料中出现，计数 0。
 B:normalizer-engine/src/realtime_state.rs:1260:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
 B:normalizer-engine/src/realtime_state.rs:1268:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
-B:normalizer-engine/src/realtime_state.rs:1269:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
+B:normalizer-engine/src/realtime_state.rs:1269:0:1	HIT	048a8c1e29d0e1474909ece40e5a4fc842c9fe21	topics/collections/collection-alias-and-mutation/AliasCollection.total/reversing-two-slot-deductions-preserves-the-guarded-total	FAIL	MA-02、CF-02/03：同一已取得总和分别扣第 2、第 1 项，非调整路径只返回总和；共同总和可提出，两项仍受长度守卫。显式差额源码对照产出相同完整 expected。冻结 best 条件对应现 1273，后一个候选未胜出，隔离 BRDA 1273:0:1=1；实际 R 仍在 CASE 两侧重复总和。
 L:normalizer-engine/src/realtime_state.rs:1274	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
 L:math/src/normalize/boolean.rs:34	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] SQL UNKNOWN 化简块：设计裁决 1 排除该形态，计数 0。
 L:math/src/normalize/boolean.rs:45	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] SQL UNKNOWN 化简块：设计裁决 1 排除该形态，计数 0。
