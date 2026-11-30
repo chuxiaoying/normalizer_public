@@ -837,9 +837,8 @@ impl Lowering<'_> {
                 method,
                 args,
             } if !self.instance
-                && matches!(receiver.as_ref(),J::FieldAccess {target,field}
-                    if matches!(target.as_ref(),J::Ident(holder) if !scope.contains_key(holder)
-                        && self.program.find_class(holder).is_some_and(|c|c.fields().iter().any(|f|f.is_static()&&f.name()==field)))) =>
+                && matches!(receiver.as_ref(), J::FieldAccess { target, .. }
+                    if matches!(target.as_ref(), J::Ident(holder) if !scope.contains_key(holder))) =>
             {
                 let J::FieldAccess { target, field } = receiver.as_ref() else {
                     unreachable!()
@@ -847,13 +846,15 @@ impl Lowering<'_> {
                 let J::Ident(holder) = target.as_ref() else {
                     unreachable!()
                 };
-                return self.static_receiver_call(
-                    self.program.find_class(holder)?,
-                    field,
-                    method,
-                    args,
-                    scope,
-                );
+                // StaticReceiver admission resolves this exact qualifier and
+                // proves the field is a statically assembled singleton.
+                let owner = self.program.find_class(holder).unwrap_or_else(|| {
+                    unreachable!("source admission resolved the static receiver owner")
+                });
+                if !owner.fields().iter().any(|f| f.is_static() && f.name() == field) {
+                    unreachable!("source admission resolved the static receiver field");
+                }
+                return self.static_receiver_call(owner, field, method, args, scope);
             }
             J::MethodCall {
                 target: Some(receiver),
