@@ -75,13 +75,26 @@
 
 签字只改变分母口径，不改变"这些分支仍会保留在代码里"的事实；每条都要写复审条件（例如前端支持可空数值/日期后重新评估）。
 
-## 待裁清单（第 121 轮，378 点）
+## 已验证的构造技巧：让守卫保留为 CASE
 
-464 个冻结点已全部有归宿：63 HIT、23 REMOVED、378 REVIEW、0 未记录。378 个 REVIEW 按文件分布：
+GPT 提供并被实测验证：让三元式的**分支值读取受保护的可空字段成员**（如 `pair.inner.value`，只能在非空路径读），守卫不会被扁平化成 `AND/OR/NOT` 公式，而是保留为多臂 CASE。配合紧随其后的 `pair.inner == null` 臂，`factor_short_circuit_null_test` 会把该守卫交给 `null_boolean_arms`，从而执行到"非单臂"方向（106:0:1，计数 3）。
+
+```java
+if (pair.inner != null &&
+    (a ? pair.inner.value > 3 : (b ? pair.inner.value > 7 : flag))) return 1;
+if (pair.inner == null) return 2;
+return 3;
+```
+
+此前把这族方向判为"前置规范化挡掉"是错的；纯布尔参数的三元式才会被化成布尔公式。同类方向（112、155、167、208/209、293/299/304）需要用同一思路重新构造，不能沿用旧结论。
+
+## 待裁清单（第 122 轮，376 点）
+
+464 个冻结点已全部有归宿：65 HIT、23 REMOVED、376 REVIEW、0 未记录。378 个 REVIEW 按文件分布：
 
 | 文件 | 待裁 | 主要证据类型 |
 | --- | --- | --- |
-| `casewhen.rs` | 71 | 前置归并挡掉的单臂/复合守卫（含 SQL UNKNOWN 块 20 点） |
+| `casewhen.rs` | 69 | 前置归并挡掉的单臂/复合守卫（含 SQL UNKNOWN 块 20 点） |
 | `business_entry.rs` | 57 | 渲染内部方向、状态路径回退、类型/绑定二道防御 |
 | `temporal_graph.rs` | 56 | 成员选择图的未执行路径（同一 definition、记录身份、时间运算） |
 | `realtime_state.rs` | 28 | 完成度证明、失败分区、求和差分（手写 IR 与循环均被拒） |
