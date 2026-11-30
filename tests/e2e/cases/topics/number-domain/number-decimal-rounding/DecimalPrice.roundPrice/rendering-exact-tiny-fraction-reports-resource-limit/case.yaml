@@ -1,0 +1,7 @@
+entry: src/DecimalRound.java#DecimalRound.run
+reject:
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "kind=ANALYSIS_INCOMPLETE"
+    - exact decimal expansion exceeded the digit budget
+    - no canonical result was produced
