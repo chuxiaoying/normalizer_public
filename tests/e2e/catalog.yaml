@@ -256,6 +256,7 @@ seeds:
       - Cyclic.Main.run
       - Conflict.Main.run
       - ArityDemo.INSTANCE.run
+      - AnnotatedDemo.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run

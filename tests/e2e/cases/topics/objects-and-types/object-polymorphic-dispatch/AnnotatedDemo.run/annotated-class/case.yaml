@@ -1,0 +1,6 @@
+entry: src/AnnotatedDemo.java#AnnotatedDemo.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Annotated
