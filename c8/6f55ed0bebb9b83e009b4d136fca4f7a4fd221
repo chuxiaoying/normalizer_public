@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_b4fd27d19c70da 362
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/copying-an-acquired-score-to-a-local-profile-preserves-the-receipt/case.yaml
+  s_ba834f4c8e14dc::t_8664b4a1967fcc 1-26
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/copying-an-acquired-score-to-a-local-profile-preserves-the-receipt/src/ProfileService.java
+  s_ba834f4c8e14dc::t_ae94a49cebc0be 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c86f55ed0bebb9b83e009b4d136fca4f7a4fd221",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
