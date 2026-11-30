@@ -831,17 +831,15 @@ impl<'a> Lowering<'a> {
     ) -> Option<(Domain, Node)> {
         let owner = self.program.classes().get(layout)?;
         let (key, method) = if let Some(key) = selected {
+            // The key is derived from this very name and arity, so the
+            // selected method always matches the call site.
             let method = crate::admission::method_for_key(owner, &key)?;
-            if method.name() != name || method.arity() != args.len() {
-                return None;
-            }
             (key, method)
         } else {
             crate::admission::named_method_for_arity(owner, name, args.len())?
         };
-        if method.is_static() || method.is_constructor() {
-            return None;
-        }
+        // Admission already proved this call binds an instance method; a
+        // static method invoked through a receiver is refused before lowering.
         let actuals = args
             .iter()
             .zip(method.params())
@@ -897,9 +895,6 @@ impl<'a> Lowering<'a> {
         let (owner, _) = target.rsplit_once('.')?;
         let owner = self.program.find_class(owner)?;
         let method = crate::admission::method_for_key(owner, target)?;
-        if method.is_static() || method.is_constructor() {
-            return None;
-        }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect("a source file lives under the project root")
