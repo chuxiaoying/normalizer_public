@@ -2470,7 +2470,7 @@ impl<'a> Engine<'a> {
             Value::Term(Ty::Integer, expr) | Value::IntegerFloor { value: expr, .. } => {
                 Value::Term(Ty::Decimal, expr)
             }
-            value => value,
+            _ => unreachable!("checked widening requires an exact integer value"),
         }
     }
 
