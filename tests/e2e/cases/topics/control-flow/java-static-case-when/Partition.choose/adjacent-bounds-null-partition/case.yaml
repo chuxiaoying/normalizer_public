@@ -1,0 +1,20 @@
+entry: src/Partition.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: "src/Partition.java#Beans.ENTRY.run", returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+  E:
+    pair:
+      kind: state
+      source: src/Partition.java#Beans.ENTRY.pair
+      fields: {inner: "Box?", other: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN pair.inner == null THEN 3
+      WHEN 3 >= pair.inner.value THEN 1
+      ELSE 2
+    END
