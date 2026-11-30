@@ -286,11 +286,10 @@ fn lower_graph<'a>(
             .filter(|f| !f.is_static() && !crate::admission::source_ports::marked(owner, f))
         {
             if crate::admission::entry_state(owner, field) {
-                if !identifier(field.name())
-                    || field.is_final()
-                    || (crate::admission::source_nullable_field(owner, field)
-                        && !crate::admission::nullable_text_field(owner, field))
-                {
+                // A final field and a nullable marker outside text are both
+                // refused by the admission pass before lowering; only the
+                // identifier shape still needs a local check.
+                if !identifier(field.name()) {
                     return None;
                 }
                 let domain = lowering.local_domain(field.java_type())?;
