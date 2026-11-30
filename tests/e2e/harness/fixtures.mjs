@@ -56,7 +56,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(language === 'java' && !scene && Boolean(reject) === (profile === 'diagnostic-debug'),
       file + ': diagnostic-debug requires a Java rejection; other profiles require a successful Java source case');
-    assert.ok(['diagnostic-debug', 'kernel-input-prepare', 'kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths', 'math-normalize', 'math-cache-eviction', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion'].includes(profile), file + ': unsupported profile contract');
+    assert.ok(['diagnostic-debug', 'kernel-input-prepare', 'kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths', 'kernel-node-identity-paths', 'math-normalize', 'math-cache-eviction', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion'].includes(profile), file + ': unsupported profile contract');
     keys.push('profile');
   }
   if (Object.hasOwn(fixture, 'nodePaths')) {

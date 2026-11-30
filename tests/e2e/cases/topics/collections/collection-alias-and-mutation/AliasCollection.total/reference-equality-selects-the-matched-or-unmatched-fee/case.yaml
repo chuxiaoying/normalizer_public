@@ -1,0 +1,16 @@
+entry: src/Fee.java#Fee.choose
+profile: kernel-node-identity-paths
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Fee.java#Fee.choose, returns: number}
+  P:
+    parameters:
+      booked: {position: 0, type: 'number[]'}
+      shipped: {position: 1, type: 'number[]'}
+      matchedFee: {position: 2, type: number}
+      unmatchedFee: {position: 3, type: number}
+  R: |-
+    CASE
+      WHEN booked == shipped THEN matchedFee
+      ELSE unmatchedFee
+    END

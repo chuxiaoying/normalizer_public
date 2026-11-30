@@ -237,7 +237,7 @@ export function assertProfile(mode, input) {
       file + ': expected a path implication fallback proof attempt');
     return;
   }
-  if (['kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths'].includes(mode)) {
+  if (['kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths', 'kernel-node-identity-paths'].includes(mode)) {
     const category = 'kernel_execution.node';
     const maxEvents = 32;
     assert.doesNotMatch(run.stderr, /kernel_execution\.node/, file + ': profiling must be opt-in');
@@ -259,6 +259,24 @@ export function assertProfile(mode, input) {
       paths.add(match[3]);
       const call = event.match(/ node=ExternalCall \{ contract: "([^"]+)"/);
       if (call) calls.push({ contract: call[1], path: match[3] });
+    }
+    if (mode === 'kernel-node-identity-paths') {
+      const identities = (name, operator) => {
+        const marker = ' node=Var { name: "' + name + '" } path=';
+        const event = events.find(line => line.includes(marker));
+        assert.ok(event, file + ': missing path for ' + name);
+        const operands = event.split(marker)[1].split(' ' + operator + ' ');
+        assert.equal(operands.length, 2, file + ': wrong identity comparison for ' + name);
+        return operands.map(operand => {
+          const reference = /HeapRef\((-?\d+)\)/.exec(operand);
+          assert.ok(reference, file + ': missing heap identity in ' + operand);
+          return reference[1];
+        });
+      };
+      const same = identities('matchedFee', '==');
+      assert.notEqual(same[0], same[1], file + ': the inputs need distinct symbolic identities');
+      assert.deepEqual(identities('unmatchedFee', '!='), same);
+      return;
     }
     if (mode === 'kernel-node-choice-paths') {
       const zeroPath = [...paths].find(path => /^\$t_\d+ == 0$/.test(path));
