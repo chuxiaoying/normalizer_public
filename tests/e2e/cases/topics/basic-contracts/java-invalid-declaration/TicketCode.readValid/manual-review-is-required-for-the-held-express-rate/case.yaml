@@ -1,0 +1,9 @@
+entry: src/Shipment.java#Shipment.price
+reject:
+  kind: ABORT
+  location: src/Shipment.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - stage=execution
+    - location=src/Shipment.java#Shipment.price
+    - target=Shipment.manualReview
