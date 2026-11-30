@@ -1,0 +1,20 @@
+entry: src/PayloadDemo.java#Service.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayloadDemo.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id: {position: 0, type: number}
+  R: $e_0
+  S:
+    - call:
+        args:
+          - id
+        external: src/PayloadDemo.java#Service.INSTANCE.client.fetch
+        result: $e_0
+        returns: number
+  throws:
+    - type: PortError
+      when: completion.is_throw($e_0, PortError)

@@ -135,6 +135,7 @@ seeds:
   java-external-declaration-types:
     source:
       - Beans.ENTRY.label
+      - Service.INSTANCE.run
   external-callback-order:
     source:
       - Beans.ENTRY.send
