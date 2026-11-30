@@ -101,3 +101,9 @@ affected = delete from bill as b
 - 入口为实例方法时用 `Class.INSTANCE.method`。
 - 参考用例：`composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original`。
 - 本次尝试把该写指令放进 `if (step > 0)`（`step` 来自三元）以形成带 CASE 的守卫，在载体阶段被拒（`NORM-PROJECT`, `stage=carrier`，无具体码），说明"条件写 + 含 CASE 守卫"这一组合当前不可用。
+
+### 条件写：不受支持（已按三项取证）
+
+- 先例：整个用例库只有一处写指令用例（`CleanupLog.INSTANCE.removeClosed`），其中**没有 `if`**。
+- 最小实验：把写指令放进 `if (flag)`、以及放进 `if (step > 0)`（`step` 来自三元），两者都在 `stage=carrier` 被拒（`NORM-PROJECT`，无具体码）。
+- 结论：写指令须在方法顶层直接出现；"条件写"当前写不出来。因此依赖"带 CASE 的写守卫"的渲染分支（`business_value` 的布尔域证明一簇）在用户层缺少入口。
