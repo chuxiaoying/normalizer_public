@@ -1,0 +1,6 @@
+entry: src/CanonicalArray.java#CanonicalArray.digits
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/CanonicalArray.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
