@@ -1,0 +1,6 @@
+entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=LoopDemo.run
