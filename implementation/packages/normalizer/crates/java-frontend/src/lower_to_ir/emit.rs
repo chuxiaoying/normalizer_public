@@ -1385,7 +1385,12 @@ impl<'a> Lowering<'a> {
 
     fn entry_field(&self, expression: &J, scope: &Scope) -> Option<String> {
         let name = match expression {
-            J::Ident(name) if !scope.contains_key(name) => name,
+            J::Ident(name) => {
+                if scope.contains_key(name) {
+                    unreachable!("local reads and writes resolve before entry state fields");
+                }
+                name
+            }
             J::FieldAccess { target, field } if matches!(target.as_ref(), J::Ident(name) if name == "this") => {
                 field
             }
