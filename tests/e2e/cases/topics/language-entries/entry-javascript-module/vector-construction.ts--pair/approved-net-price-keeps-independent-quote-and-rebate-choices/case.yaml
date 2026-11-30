@@ -1,0 +1,10 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      approved: {position: 0, type: bool}
+      quoted: {position: 1, type: bool}
+      member: {position: 2, type: bool}
+  R: '[(CASE WHEN approved THEN CASE WHEN quoted THEN 20 ELSE 30 END - CASE WHEN member THEN 2 ELSE 7 END ELSE 0 END)]'
