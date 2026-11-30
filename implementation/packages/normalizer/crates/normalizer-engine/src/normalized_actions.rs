@@ -615,7 +615,7 @@ impl Engine<'_> {
                     (_, CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)) => {
                         secondary.outcome.clone()
                     }
-                    _ => return Err(fail("invalid completion of resource release")),
+                    _ => unreachable!("a closed resource call resumes normally or propagates its throw"),
                 };
                 combined.push(CompletionAlternative {
                     guard: both,
