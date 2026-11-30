@@ -297,7 +297,7 @@ impl Loaded {
                 let single = signature.parameters.len() == 1;
                 need(context.is_open_reference(&p.name) || match function.body {
                     Node::Action {returns:Ty::Text,..} => context.return_type() == "text",
-                    Node::ThrowUnknownInput {name} if single && name == &p.name => context.return_type() == "void",
+                    Node::ThrowUnknownInput {name} if name == &p.name => context.return_type() == "void",
                     Node::Var {name} if single && name == &p.name => signature.returns == Ty::UnknownInput,
                     _ => false,
                 }, "unknown slot requires a checked native type guard or the original thrown input")?;
