@@ -55,11 +55,9 @@ impl Engine<'_> {
     }
 
     pub(super) fn task_wait(&mut self, name: &str, task: &Node, env: &mut Env) -> Result<()> {
-        let task = self.action_value(task, env)?;
-        let Ty::Task(ty) = task.ty() else {
-            return Err(fail("task_wait requires task<T>"));
+        let Value::Term(Ty::Task(ty), handle) = self.action_value(task, env)? else {
+            unreachable!("a settled wait reads its checked task binding");
         };
-        let handle = task.scalar()?;
         let Some(SymVarOrigin::Temporal { binding_id, .. }) = handle.as_sym_var() else {
             return Err(fail("task identity is not closed at this operation"));
         };
