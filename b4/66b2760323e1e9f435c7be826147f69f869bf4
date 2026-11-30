@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 120-121
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/multi-arm-vector-choice/case.yaml
+  h_bb56ff37721d4f 1-14
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/multi-arm-vector-choice/src/vector-construction.ts
+  h_bb56ff37721d4f 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b466b2760323e1e9f435c7be826147f69f869bf4",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
