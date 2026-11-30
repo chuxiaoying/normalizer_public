@@ -35,6 +35,24 @@
 - `normalizer-engine/src/kernel_input/tuple_observation.rs`
 - `normalizer-engine/src/realtime_state.rs`
 
+## 当前进展与剩余工作
+
+截至本轮，464 个冻结点里 62 个已有归宿：21 个 HIT（其中 1 个断言红、预期已核）、23 个 REMOVED（前端语义保证的二道防线）、18 个 REVIEW（12 个 REMAP 定位不明、3 个回执字段 fallback 待裁、2 个 SQL UNKNOWN 方向待裁、1 个控制字符检查可达但不可测）；其余 402 个未记录，最新基线为 406 未命中、10 定位不明、4 无区间。
+
+**可复用的做法**（前 23 个 REMOVED 都是这样来的）：
+
+- 先重建插桩内核再探测。改过任何 Rust 代码后必须重跑一次 `cargo +nightly build --locked --target-dir <dir> -m ... -p pipeline --bin normalizer-normalized`，否则行号错位会把命中看成未命中。
+- 锚文本唯一才自动定位；`}`、`)`、`return self` 这类通用锚必须手工核当前行。
+- 命中要缩到单个用例：按主题 → 子目录 → 单例逐层跑并合并 profile，最后用正式用例确认绿断言；红例只有在预期被独立确认后才记 `FAIL`。
+- 每次同步共享分支后重采一次全量覆盖并重扫，能捡回"已被覆盖但没记账"的点。
+
+**已知阻塞簇**（不要再重复试）：
+
+- 可空堆引用的 null 分区：可空 `@N.EntryState` 对象、嵌套静态装配、状态整体改写三种写法都被适配器拒绝；
+- SQL UNKNOWN 的 Or 方向：IR 解析器明确拒绝本地关系谓词里的 OR；
+- 极端 size/depth 与候选预算：需要 `profile:` 契约或专用预算配置，普通表达式会先被 `NORM-ANALYSIS-INCOMPLETE` 拦住；
+- 入口身份/域一致性之外的 carrier 形态：只能由内部 `--project` 传输产生，不是公开入口，不能拿人工 IR 补用例。
+
 ## 验收与推送
 
 - 先核对设计和源程序的完整业务语义，再写独立 expected。用种子派生正式 CLI E2E，分别校验实际 LLVM 目标计数及完整断言。命中但断言红时保留正确 expected，明确登记 FAIL；不能用相邻行或外层闭包计数替代目标路径。
