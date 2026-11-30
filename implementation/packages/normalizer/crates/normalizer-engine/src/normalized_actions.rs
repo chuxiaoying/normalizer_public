@@ -1643,7 +1643,7 @@ impl Engine<'_> {
                 }
                 Action::ThrowValue { value } => {
                     let Node::Const(_) = value else {
-                        return Err(fail("this native throw profile requires a scalar literal"));
+                        unreachable!("sync scope admits only literal throw operands");
                     };
                     let value = self.action_value(value, env)?.scalar()?;
                     need(
