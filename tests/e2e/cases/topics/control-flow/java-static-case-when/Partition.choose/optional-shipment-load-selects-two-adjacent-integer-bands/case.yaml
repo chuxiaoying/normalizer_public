@@ -1,0 +1,16 @@
+entry: src/Pricing.java#Pricing.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Pricing.java#Pricing.band, returns: number}
+  P:
+    parameters:
+      parcel: {position: 0, type: Shipment}
+  types:
+    Shipment: {fields: {load: "Load?"}}
+    Load: {fields: {units: number}}
+  R: |-
+    CASE
+      WHEN null == parcel.load THEN 7
+      WHEN 4 > parcel.load.units THEN 1
+      ELSE 2
+    END
