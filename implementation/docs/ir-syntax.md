@@ -74,3 +74,4 @@
 - **布尔字段可作为投影**：记录含 `boolean` 字段时，`yield r.active` 合法，返回类型声明为 `boolean` 即可，PERS 正常生成。
 - **范围**：普通布尔 first 不触发业务布尔计划的域证明（`proof_boolean_domain`），该函数只服务业务计划中的布尔取值。
 - **区间上界要先用 Java 局部变量接住 `.length`**：`count from [0, values.length) as i` 会被当作记录字段访问而报 `field requires immutable record`；正确写法是先 `int length = values.length;`，再在指令里写 `first from [0, length) as i where values[i] > cutoff yield values[i] else fallback`（可参考 `tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove`）。
+- **早停选择必须写成指令，不能用纯 Java 循环**：`for (i…) { if (values[i] > cutoff) return values[i]; } return fallback;` 会被拒绝（`输入不满足当前规范 Java 合同`）；正确做法是像 `PrefixSelection` 那样用 `first from [0, length) as i where values[i] > cutoff yield values[i] else fallback`。注意 `external-boundaries` 下的用例不写指令，是因为它们的行为由 native 调用直接建模，不代表普通循环会被自动降级。
