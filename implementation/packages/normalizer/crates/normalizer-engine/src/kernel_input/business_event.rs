@@ -300,9 +300,9 @@ pub(super) fn observations(
                         let after = after
                             .iter()
                             .map(|(receipt, guard)| {
-                                let receipt = ctx.receipt_name(*receipt).ok_or_else(|| {
-                                    fail("SQL acquisition requires an earlier receipt")
-                                })?;
+                                let Some(receipt) = ctx.receipt_name(*receipt) else {
+                                    unreachable!("SQL acquisition dependencies name earlier ledger receipts");
+                                };
                                 validate_ids(guard, &issued, None)?;
                                 let mut dependency = json!({"result": receipt});
                                 if guard.as_bool() != Some(true) {
