@@ -325,32 +325,31 @@ impl Keys<'_> {
         if let Some((
             RelationAggregateKind::Exists,
             relation @ RelationExpr::Base { .. },
-            Some(witness),
+            Some(_),
             None,
         )) = cardinality.as_relation_aggregate()
         {
-            if witness.as_bool() == Some(true) {
-                let comparison = if negative.is_some() {
-                    BinOpKind::Eq
-                } else {
-                    BinOpKind::Lt
-                };
-                let zero = crate::builder::lit_int(0);
-                let count = crate::domains::relation::relation_count(relation.clone());
-                let left = self.expr(&zero);
-                let right = self.expr(&count);
-                return node(
-                    Class::Scalar,
-                    bin_op(comparison),
-                    vec!["bool".into()],
-                    vec![],
-                    vec![],
-                    vec![Some(left), Some(right)],
-                    None,
-                    0,
-                    1,
-                );
-            }
+            // Exists carries a fixed true witness from relation_exists.
+            let comparison = if negative.is_some() {
+                BinOpKind::Eq
+            } else {
+                BinOpKind::Lt
+            };
+            let zero = crate::builder::lit_int(0);
+            let count = crate::domains::relation::relation_count(relation.clone());
+            let left = self.expr(&zero);
+            let right = self.expr(&count);
+            return node(
+                Class::Scalar,
+                bin_op(comparison),
+                vec!["bool".into()],
+                vec![],
+                vec![],
+                vec![Some(left), Some(right)],
+                None,
+                0,
+                1,
+            );
         }
         if let Some(decimal::View::Literal(coefficient, scale)) = decimal::view(expression) {
             return literal("number", vec![Payload::Number(Exact(coefficient, scale))]);
