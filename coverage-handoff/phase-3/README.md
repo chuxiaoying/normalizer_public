@@ -153,3 +153,9 @@
 - **全量计数为 0（5 条）**：`sql.rs:599`、`sql.rs:1035`、`source_range.rs:285`、`business_relation.rs:1247:0:1`、`business_value.rs:219:0:1`。这些记录的 `case_or_proof` 写的是探针（probe-*），全量套件并未覆盖；按总交接"以正式种子派生测试"的要求，它们应补成正式用例，或按手册降级为 `REVIEW [待补回归]`。
 
 未改动台账：先记录，待决定探针命中是否保留为 HIT。
+
+### 记录：`array subscript must be a constant` 不是二道防御
+
+`normalizer-ir/src/local/relation.rs:197-199` 把下标解析为 `sum(t)`（任意算术表达式）后放进 `Scalar::Indexed`，因此"下标非常量"在语法上是可能的，`source_arrays.rs` 里要求常量下标的检查**真实可达**，不得按二道防御改为 `unreachable!()`。
+
+尚未解决的只是"如何写出通过准入、又保留下标表达式"的坏程序：已试 `values[i]`（区间变量）、`values[offset]`（参数）、`values[offset] = 7`（写），三者都停在 `[NORM-PROJECT] stage=carrier` 的预处理提示（`skill=usage/skills/normalizer-preprocess/SKILL.md`），未到该检查。
