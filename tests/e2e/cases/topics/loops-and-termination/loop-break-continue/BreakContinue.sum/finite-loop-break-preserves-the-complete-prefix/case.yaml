@@ -1,0 +1,9 @@
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BreakContinue.java#BreakContinue.sum
+    returns: number
+  P:
+    parameters: {}
+  R: "32896"
