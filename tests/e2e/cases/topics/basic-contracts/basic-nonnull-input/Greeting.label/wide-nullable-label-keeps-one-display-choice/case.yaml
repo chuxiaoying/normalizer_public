@@ -1,0 +1,213 @@
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      show: {position: 0, type: bool}
+      token: {position: 1, type: text}
+  R: >-
+    CASE WHEN show THEN token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))))))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))))))) + (token + token + (token + token) + (token
+    + token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))))))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))))) + (token + token + (token + token) + (token + token + (token + token))
+    + (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))))))))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))))))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))))))) + (token + token + (token + token) + (token + token + (token + token)) + (token
+    + token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token)))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token)))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))))))) + (token + token + (token + token) + (token + token + (token + token))
+    + (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token)))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token)))))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token))) + (token + token + (token + token) + (token + token +
+    (token + token)) + (token + token + (token + token) + (token + token + (token + token)))) +
+    (token + token + (token + token) + (token + token + (token + token)) + (token + token + (token
+    + token) + (token + token + (token + token))) + (token + token + (token + token) + (token +
+    token + (token + token)) + (token + token + (token + token) + (token + token + (token +
+    token))))) + (token + token + (token + token) + (token + token + (token + token)) + (token +
+    token + (token + token) + (token + token + (token + token))) + (token + token + (token +
+    token) + (token + token + (token + token)) + (token + token + (token + token) + (token + token
+    + (token + token)))) + (token + token + (token + token) + (token + token + (token + token)) +
+    (token + token + (token + token) + (token + token + (token + token))) + (token + token +
+    (token + token) + (token + token + (token + token)) + (token + token + (token + token) +
+    (token + token + (token + token)))))))))) + "]" ELSE "null]" END
