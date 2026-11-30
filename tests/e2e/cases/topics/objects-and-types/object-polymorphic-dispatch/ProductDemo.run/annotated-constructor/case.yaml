@@ -1,0 +1,6 @@
+entry: src/ProductDemo.java#ProductDemo.run
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Box

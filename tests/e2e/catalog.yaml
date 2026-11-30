@@ -258,6 +258,7 @@ seeds:
       - ArityDemo.INSTANCE.run
       - AnnotatedDemo.run
       - GenAnnotated.run
+      - ProductDemo.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
