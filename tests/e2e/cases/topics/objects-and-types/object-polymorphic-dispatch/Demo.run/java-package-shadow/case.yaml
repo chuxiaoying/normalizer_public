@@ -1,0 +1,6 @@
+entry: src/java/Demo.java#java.Demo.run
+reject:
+  fragments:
+    - "[NORM-INTRINSIC-SHADOW]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=java.Demo
