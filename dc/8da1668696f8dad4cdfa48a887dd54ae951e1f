@@ -1,0 +1,30 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 38-42,49
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarState.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-15
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarAnchor.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-15
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarAnchor.INSTANCE.run/original/src/DollarAnchor.java
+  h_bb56ff37721d4f 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/UnderscoreState.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-15
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 311-313
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir.rs
+  h_bb56ff37721d4f 18-22
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarState.INSTANCE.run/original/src/DollarState.java
+  h_bb56ff37721d4f 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/UnderscoreState.INSTANCE.run/original/src/UnderscoreState.java
+  h_bb56ff37721d4f 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dc8da1668696f8dad4cdfa48a887dd54ae951e1f",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
