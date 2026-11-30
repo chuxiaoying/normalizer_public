@@ -1,0 +1,7 @@
+entry: src/Quote.java#Quote.select
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Quote.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Offer.read"
