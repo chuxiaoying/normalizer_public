@@ -2011,12 +2011,7 @@ impl<'a> Engine<'a> {
                     unreachable!("a constructor invocation carries its compiled function key");
                 };
                 need(
-                    function.signature.returns == Ty::Unit
-                        && function
-                            .signature
-                            .parameters
-                            .first()
-                            .is_some_and(|p| p.ty == Ty::Ref),
+                    function.signature.parameters.first().is_some_and(|p| p.ty == Ty::Ref),
                     "initializer signature does not accept this allocated receiver",
                 )?;
                 let id = self.allocate_executable_object(nominal, fields)?;
