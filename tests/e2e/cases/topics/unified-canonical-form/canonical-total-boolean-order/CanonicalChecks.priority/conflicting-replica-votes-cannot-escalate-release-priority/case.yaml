@@ -1,0 +1,11 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.priority
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.priority, returns: number}
+  P:
+    parameters:
+      primary: {position: 0, type: bool}
+      mirror: {position: 1, type: bool}
+      witness: {position: 2, type: bool}
+      urgent: {position: 3, type: bool}
+  R: '10'
