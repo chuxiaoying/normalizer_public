@@ -1,0 +1,6 @@
+entry: src/FinalSetter.java#Beans.SETTER.quote
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "static assembly setter needs a plain internal object field"
