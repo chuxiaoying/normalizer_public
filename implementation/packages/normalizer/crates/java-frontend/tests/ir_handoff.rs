@@ -28,6 +28,21 @@ fn lower(source: &str) -> LoweredEntry {
 }
 
 #[test]
+fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
+    let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
+    fs::create_dir(&root).unwrap();
+    let project = Project(root);
+    let missing = project.0.join("missing");
+    let Err(error) = java_frontend::lower(&missing, "src/HelloWorld.java#HelloWorld.addOne") else {
+        panic!("a missing source root produced IR");
+    };
+    assert!(
+        error.starts_with(&format!("[SOURCE-WALK-FAILED] {}:", missing.display())),
+        "{error}"
+    );
+}
+
+#[test]
 fn literal_condition_preserves_both_arms_and_the_unavailable_call() {
     let lowered = lower(
         "class Entry {
