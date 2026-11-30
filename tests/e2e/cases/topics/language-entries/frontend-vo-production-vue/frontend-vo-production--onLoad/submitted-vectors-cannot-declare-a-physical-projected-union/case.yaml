@@ -1,0 +1,7 @@
+entry: src/Invoices.ts#onLoad
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Invoices.ts
+  fragments:
+    - "[NORM-PROJECT]"
+    - "expected a typed relation @normalizer-ir query"

@@ -1,0 +1,6 @@
+entry: src/InvoiceReport.java#InvoiceReport.accounts
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "projected union requires an unordered read-only table"
