@@ -238,3 +238,5 @@ B:normalizer-engine/src/kernel_execution.rs:2098:0:0	HIT	this commit	throwing-te
 L:normalizer-engine/src/kernel_execution.rs:2099	HIT	this commit	throwing-ternary-condition-does-not-increment-a-slot	PASS	current L2156:28-71 exact early-exit region count=1
 B:normalizer-engine/src/kernel_execution.rs:814:0:0	HIT	this commit	throwing-ternary-condition-does-not-demand-an-unavailable-body	PASS	current B854:20 true count=1; original source exception only
 L:normalizer-engine/src/kernel_execution.rs:815	HIT	this commit	throwing-ternary-condition-does-not-demand-an-unavailable-body	PASS	current L855:28-41 exact early-exit region count=1
+B:normalizer-engine/src/kernel_execution.rs:1668:0:0	HIT	this commit	throwing-ternary-condition-does-not-call-a-zero-argument-port	PASS	current B1725:20 true count=1; original source exception only
+L:normalizer-engine/src/kernel_execution.rs:1669	HIT	this commit	throwing-ternary-condition-does-not-call-a-zero-argument-port	PASS	current L1726:28-67 exact early-exit region count=1

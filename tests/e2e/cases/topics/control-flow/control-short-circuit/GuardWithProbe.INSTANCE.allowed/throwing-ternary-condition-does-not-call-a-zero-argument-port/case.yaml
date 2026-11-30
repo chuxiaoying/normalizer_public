@@ -1,0 +1,11 @@
+entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
+    returns: number
+  P:
+    parameters: {}
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: 'true'
