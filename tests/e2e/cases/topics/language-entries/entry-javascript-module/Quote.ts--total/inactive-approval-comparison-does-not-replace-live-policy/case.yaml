@@ -1,0 +1,12 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: bool}
+  P:
+    parameters:
+      delegated: {position: 0, type: bool}
+      ownerReview: {position: 1, type: bool}
+      delegateReview: {position: 2, type: bool}
+      qualified: {position: 3, type: bool}
+      frozen: {position: 4, type: bool}
+  R: qualified AND NOT (frozen)
