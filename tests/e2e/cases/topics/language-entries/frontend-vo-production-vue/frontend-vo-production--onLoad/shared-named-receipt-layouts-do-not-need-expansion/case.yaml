@@ -1,0 +1,27 @@
+entry: src/Event.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Event.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state: {kind: state, source: src/Event.ts#state, fields: {total: number}}
+  types:
+    Leaf: {fields: {count: number}}
+    Quote: {fields: {nested: R12}}
+    R0: {fields: {left: Leaf, right: Leaf}}
+    R1: {fields: {left: R0, right: R0}}
+    R2: {fields: {left: R1, right: R1}}
+    R3: {fields: {left: R2, right: R2}}
+    R4: {fields: {left: R3, right: R3}}
+    R5: {fields: {left: R4, right: R4}}
+    R6: {fields: {left: R5, right: R5}}
+    R7: {fields: {left: R6, right: R6}}
+    R8: {fields: {left: R7, right: R7}}
+    R9: {fields: {left: R8, right: R8}}
+    R10: {fields: {left: R9, right: R9}}
+    R11: {fields: {left: R10, right: R10}}
+    R12: {fields: {left: R11, right: R11}}
+  S:
+    - call: {external: src/Event.ts#reader.read, args: [], returns: Quote, result: $e_0}
+    - write: {target: state.total, value: "1"}
+  R: void
