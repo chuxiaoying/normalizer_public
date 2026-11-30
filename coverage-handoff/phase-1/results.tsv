@@ -163,3 +163,5 @@ L:normalizer-engine/src/normalized_actions.rs:971	HIT	5800910b31142f948780c6f4c8
 B:normalizer-engine/src/normalized_actions.rs:184:0:0	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
 B:normalizer-engine/src/normalized_actions.rs:185:0:1	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
 L:normalizer-engine/src/normalized_actions.rs:185	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+B:normalizer-engine/src/normalized_actions.rs:1038:0:0	HIT	this commit	outer-continue-does-not-run-the-inner-loop	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+L:normalizer-engine/src/normalized_actions.rs:1039	HIT	this commit	outer-continue-does-not-run-the-inner-loop	PASS	isolate count=1; exact portable B107 anchor be2cbd74
