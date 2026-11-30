@@ -1,0 +1,11 @@
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BreakContinue.java#BreakContinue.sum
+    returns: bool
+  P:
+    parameters:
+      limit: {position: 0, type: number}
+      selected: {position: 1, type: bool}
+  R: selected AND limit > 0
