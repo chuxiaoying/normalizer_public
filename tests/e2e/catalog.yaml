@@ -224,6 +224,7 @@ seeds:
     source:
       - Calculator.summarize
       - AssembledSum.run
+      - SelfField.run
       - steps.Entry.read
       - steps.Suite.Entry.read
   object-collection-records:
