@@ -1321,9 +1321,13 @@ impl Lowering<'_> {
                     else_block,
                 } if cond.direct_type_pattern().is_some() => {
                     let pattern = cond.direct_type_pattern()?;
-                    if !crate::admission::platform_string_type(self.program, pattern.target)
-                        || scope.contains_key(pattern.name)
-                    {
+                    // Admission already refuses a direct pattern whose target
+                    // is not a platform string; only the scope collision below
+                    // needs a local rejection.
+                    if !crate::admission::platform_string_type(self.program, pattern.target) {
+                        unreachable!("admission refuses a non-text direct pattern")
+                    }
+                    if scope.contains_key(pattern.name) {
                         return None;
                     }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
