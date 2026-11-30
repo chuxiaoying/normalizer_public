@@ -940,21 +940,17 @@ where
     D: serde::Deserializer<'de>,
 {
     #[derive(Deserialize)]
-    #[serde(untagged)]
-    enum Source {
-        Located { text: String, location: String },
-        Bare(String),
+    struct LocatedSource {
+        text: String,
+        location: String,
     }
-    let (source, location) = match Source::deserialize(decoder)? {
-        Source::Located { text, location } => (text, format!(" at {location}")),
-        Source::Bare(text) => (text, String::new()),
-    };
-    match crate::local::parse(&source) {
+    let LocatedSource { text, location } = LocatedSource::deserialize(decoder)?;
+    match crate::local::parse(&text) {
         Ok(local) => {
-            accept(local).ok_or_else(|| serde::de::Error::custom(format!("{expected}{location}")))
+            accept(local).ok_or_else(|| serde::de::Error::custom(format!("{expected} at {location}")))
         }
         Err(error) => Err(serde::de::Error::custom(format!(
-            "{expected}{location}: {error}"
+            "{expected} at {location}: {error}"
         ))),
     }
 }
