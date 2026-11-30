@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 316
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/missing-eager-leaf/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/missing-eager-leaf/src/Batch.java
+  h_bb56ff37721d4f 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d7767f3caf6b93c6eb02bb9aed4c6859bc72b041",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
