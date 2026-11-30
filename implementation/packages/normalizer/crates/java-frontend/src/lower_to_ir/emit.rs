@@ -48,8 +48,7 @@ impl Domain {
             use PrimitiveArrayComponent as C;
             if let Some(component) = crate::admission::integral_source(item) {
                 return Some(match component {
-                    // int[] is intercepted by local_domain before declared().
-                    I::Int => unreachable!("int arrays are handled before declared()"),
+                    I::Int => Self::Array,
                     I::Byte => Self::NonIntArray(C::Byte),
                     I::Short => Self::NonIntArray(C::Short),
                     I::Char => Self::NonIntArray(C::Char),
@@ -1289,12 +1288,6 @@ impl<'a> Lowering<'a> {
     }
 
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
-        if matches!(ty, JavaType::Array(item) if matches!(item.as_ref(),
-            JavaType::Primitive(name) if name=="int"))
-        {
-            return Some(Domain::Array);
-        }
-
         if let Some(domain) = Domain::declared(ty, self.program) {
             return Some(domain);
         }
