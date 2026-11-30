@@ -1,0 +1,24 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 161-163
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationArray.run/original/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationArray.run/original/src/BadArrayTarget.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationTarget.run/original/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationTarget.run/original/src/BadTarget.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 27-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a3234a3cc41743cdbd1a331ecf62dc62c5d6f5f4",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
