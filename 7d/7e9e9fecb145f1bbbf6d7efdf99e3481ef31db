@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 368
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/src/Service.java
+  h_bb56ff37721d4f 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7d7e9e9fecb145f1bbbf6d7efdf99e3481ef31db",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
