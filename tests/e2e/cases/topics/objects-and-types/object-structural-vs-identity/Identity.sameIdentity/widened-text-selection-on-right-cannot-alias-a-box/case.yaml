@@ -1,0 +1,13 @@
+entry: src/Identity.java#Identity.sameIdentity
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Identity.java#Identity.sameIdentity, returns: bool}
+  types:
+    Box: {fields: {value: number}}
+  P:
+    parameters:
+      left: {position: 0, type: Box}
+      label: {position: 1, type: text}
+      fallback: {position: 2, type: text}
+      choose: {position: 3, type: bool}
+  R: 'false'
