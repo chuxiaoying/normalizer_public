@@ -102,8 +102,14 @@ affected = delete from bill as b
 - 参考用例：`composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original`。
 - 本次尝试把该写指令放进 `if (step > 0)`（`step` 来自三元）以形成带 CASE 的守卫，在载体阶段被拒（`NORM-PROJECT`, `stage=carrier`，无具体码），说明"条件写 + 含 CASE 守卫"这一组合当前不可用。
 
-### 条件写：不受支持（已按三项取证）
+### 写指令的两条硬边界（单变量对照实验）
 
-- 先例：整个用例库只有一处写指令用例（`CleanupLog.INSTANCE.removeClosed`），其中**没有 `if`**。
-- 最小实验：把写指令放进 `if (flag)`、以及放进 `if (step > 0)`（`step` 来自三元），两者都在 `stage=carrier` 被拒（`NORM-PROJECT`，无具体码）。
-- 结论：写指令须在方法顶层直接出现；"条件写"当前写不出来。因此依赖"带 CASE 的写守卫"的渲染分支（`business_value` 的布尔域证明一簇）在用户层缺少入口。
+以 `CleanupLog` 的写法为基线（可用），每次只改一处：
+
+| 改动 | 结果 |
+| --- | --- |
+| 基线：`int affected;` + 顶层写指令 | ✅ 通过 |
+| 只把 `int affected;` 改成 `int affected = 0;` | ❌ `NORM-PROJECT` / `stage=carrier` |
+| 只把顶层写指令包进 `if (flag) { … }`（不初始化） | ❌ `NORM-PROJECT` / `stage=carrier` |
+
+因此：写指令的目标变量**不能预先初始化**；写指令**不能放在条件分支里**——即"条件写"在用户层写不出来。这条是按"入口、先例、对照实验"三项取证得出的，不是"试几次没成"。
