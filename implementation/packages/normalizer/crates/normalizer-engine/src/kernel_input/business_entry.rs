@@ -830,7 +830,10 @@ impl EntryContext {
                     render_value(&aggregate, Some(record))?
                 } else if self.returns == "void" {
                     if !returned.is_null() {
-                        return Err("non-void return for void entry".into());
+                        // Both source frontends lower a void entry to a null
+                        // literal (Java emit.rs Unit arm, TypeScript voidReturn),
+                        // so a value here would be an adapter invariant break.
+                        unreachable!("non-void return for void entry");
                     }
                     "void".into()
                 } else {
