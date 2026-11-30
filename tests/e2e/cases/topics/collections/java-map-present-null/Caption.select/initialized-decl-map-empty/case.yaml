@@ -1,0 +1,6 @@
+entry: src/Caption.java#Caption.select
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "could not build a checked executable"
