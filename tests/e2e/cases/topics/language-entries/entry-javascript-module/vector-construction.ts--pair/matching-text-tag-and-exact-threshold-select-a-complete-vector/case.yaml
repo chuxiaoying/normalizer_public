@@ -1,0 +1,14 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      label: {position: 0, type: text}
+      amount: {position: 1, type: number}
+      estimate: {position: 2, type: number}
+  R: |-
+    CASE
+      WHEN label == "urgent" AND amount > 0 THEN [amount, 2]
+      ELSE [estimate, 1]
+    END
