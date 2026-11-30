@@ -515,7 +515,8 @@ impl<'a> Lowering<'a> {
                 };
                 Some((field.name().into(), ty))
             })
-            .collect::<Option<Vec<_>>>()?;
+            .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
         context.declare_nominal_type(declaration.full_name(), fields);
         Some(())
     }
@@ -771,7 +772,8 @@ impl<'a> Lowering<'a> {
                     self.formal_domain(owner, method, ty, name)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()?;
+            .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
         if method.is_native() {
             let returns = self.local_domain(method.return_type())?;
             return Some((
@@ -931,7 +933,8 @@ impl<'a> Lowering<'a> {
             .iter()
             .zip(signature.params())
             .map(|(arg, (ty, _))| self.destination_expression(arg, scope, self.local_domain(ty)?))
-            .collect::<Option<Vec<_>>>()?;
+            .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
         let returns = self.local_domain(signature.return_type())?;
         if !matches!(
             returns,
@@ -1029,7 +1032,8 @@ impl<'a> Lowering<'a> {
                     self.formal_domain(owner, method, ty, name)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()?;
+            .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
         let source = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect("a source file lives under the project root")
@@ -1095,7 +1099,8 @@ impl<'a> Lowering<'a> {
                     let expected = self.field_domain(owner, field)?;
                     self.destination_expression(argument, scope, expected)
                 })
-                .collect::<Option<Vec<_>>>()?;
+                .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
             return Some((
                 Domain::Object(layout),
                 Node::ConstructRecord {
@@ -1124,7 +1129,8 @@ impl<'a> Lowering<'a> {
                 };
                 Some((field.name().to_owned(), default.admit(domain.ty())))
             })
-            .collect::<Option<BTreeMap<_, _>>>()?;
+            .collect::<Option<BTreeMap<_, _>>>()
+            .expect("admission already proved this shape");
         let domain = Domain::Object(layout);
         if !owner.methods().iter().any(|method| method.is_constructor()) {
             return source_args.is_empty().then_some((
@@ -1147,7 +1153,8 @@ impl<'a> Lowering<'a> {
                     self.local_domain(ty)?,
                 )
             })
-            .collect::<Option<Vec<_>>>()?;
+            .collect::<Option<Vec<_>>>()
+            .expect("admission already proved this shape");
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect("a source file lives under the project root")
