@@ -1,0 +1,7 @@
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-FIELD]"
+    - kind=PREPROCESS_REQUIRED
+    - location=ExternalTypeDemo.label
+    - external receiver port cannot be reassigned after its certified assembly
