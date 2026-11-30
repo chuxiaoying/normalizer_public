@@ -165,3 +165,5 @@ B:normalizer-engine/src/normalized_actions.rs:185:0:1	HIT	594be9c47ca65f58a0c0b1
 L:normalizer-engine/src/normalized_actions.rs:185	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
 B:normalizer-engine/src/normalized_actions.rs:1038:0:0	HIT	this commit	outer-continue-does-not-run-the-inner-loop	PASS	isolate count=1; exact portable B107 anchor be2cbd74
 L:normalizer-engine/src/normalized_actions.rs:1039	HIT	this commit	outer-continue-does-not-run-the-inner-loop	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+B:normalizer-engine/src/normalized_actions.rs:953:0:0	REMOVED	this commit	dispatch-and-backedge-only-enter-on-a-live-path	N/A	NOT-IN-DENOMINATOR: sole dispatch rejects false before call; only live reassignment exits immediately on false; new branch true zero, false 10
+L:normalizer-engine/src/normalized_actions.rs:954	REMOVED	this commit	dispatch-and-backedge-only-enter-on-a-live-path	N/A	NOT-IN-DENOMINATOR: four targeted controls before/after PASS; known cap case refusal unchanged; new panic zero

@@ -957,8 +957,10 @@ impl Engine<'_> {
         let mut live = entry.clone();
         for n in 0..=max_iterations {
             self.budget()?;
+            // Dispatch enters with a live path; a false induction condition
+            // exits below before the loop can reach another iteration.
             if live.as_bool() == Some(false) {
-                break;
+                unreachable!("induction iteration must enter on a live path");
             }
             let Some((test, active)) = self.node_operand(condition, &mut frame, live.clone())?
             else {
