@@ -1179,12 +1179,45 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
         ExprKind::UnaryOp {
             op: UnaryOpKind::Not,
             operand,
-        } => operand == expected_inner,
+        } => operand == expected_inner || boolean_case_complement(operand, expected_inner),
         _ => {
             cond.is_comparison_complement(expected_inner)
                 || super::integer_ranges::adjacent_acquired_integer_bounds(cond, expected_inner)
                 || adjacent_integer_complement(cond, expected_inner)
+                || boolean_case_complement(cond, expected_inner)
         }
+    }
+}
+
+/// Recognize the complement produced when Boolean CASE negation is
+/// canonicalized arm-by-arm. boolean::simplify may turn
+/// NOT(CASE ...) into another total CASE with identical guards and
+/// inverted Boolean results, so structural NOT matching alone misses
+/// the first-match domain proof.
+fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
+    if cond.may_observe_sql_unknown() || expected.may_observe_sql_unknown() {
+        return false;
+    }
+    let Some((cond_arms, cond_fallback)) = cond.as_total_case_when() else {
+        return false;
+    };
+    let Some((expected_arms, expected_fallback)) = expected.as_total_case_when() else {
+        return false;
+    };
+    cond_arms.len() == expected_arms.len()
+        && cond_arms
+            .iter()
+            .zip(expected_arms)
+            .all(|((cond_guard, cond_value), (expected_guard, expected_value))| {
+                cond_guard == expected_guard && boolean_value_complement(cond_value, expected_value)
+            })
+        && boolean_value_complement(cond_fallback, expected_fallback)
+}
+
+fn boolean_value_complement(left: &Expr, right: &Expr) -> bool {
+    match (left.as_bool(), right.as_bool()) {
+        (Some(left), Some(right)) => left != right,
+        _ => is_not_of(left, right) || is_not_of(right, left),
     }
 }
 
