@@ -19,6 +19,7 @@ seeds:
   java-invalid-declaration:
     source:
       - TicketCode.read
+      - MissingReturn.run
       - TicketCode.readValid
       - TicketCode.Nested.readNested
   java-source-name-closure:
