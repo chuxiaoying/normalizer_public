@@ -1,0 +1,9 @@
+entry: src/Counter.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  R: '2'

@@ -60,6 +60,10 @@ R: value + 1
 
 如果 `app.Beans` 的静态块在启动时把另一包内公开的 `@N.EntryState` 字段 `ENTRY.units` 设为 10，分析 `Beans.ENTRY.read` 时仍从该次入口的 E 读取 `units`。启动值不是本次输入，启动写入也不是本次 S。字段标记只定义状态边界，不改变 Java 可见性；把这项跨包字段改成私有，原静态块不能再直接写入。
 
+## 未观察的字段不参与局部语义指令
+
+已装配的 `Counter` 里保留一个未被选中方法读取或写入的普通整数字段。若入口仅按[关系代数的区间计数](../../../../design/chapters/05-关系代数.md)求 `count from [12, 14)` 并返回局部结果，指令的符号全部就地绑定，不需要入口字段快照。按 [AI-11](../../../../design/chapters/04-AI救赎.md#ai-11-分析副本先通过静态校验) 验证实际绑定；R 是 2，没有 E 或 S。不应因为同一类恰有一个未观察字段就拒绝，也不应加标记将它伪装成被读取的状态。
+
 ## 提前返回的路径不写状态
 
 把入口改为 `void incrementIfRequested(boolean apply, int amount)`。当 `!apply` 时立即 `return;`，其余路径执行 `this.value = amount + this.value;`。两条路径都正常完成，所以 R 是 `void`；按 [PERS-02](../../../../design/chapters/07-PERS登场.md#pers-02-动作的时点与顺序)，S 只在 `apply` 为真时写入 `value + amount`，不在另一条路径写回旧值。这里 `value` 是入口快照，`amount` 是参数；两者的类型和结构相同时，先按[绑定身份](../../../../design/chapters/08-统一定形.md#cf-02-共享结构与顺序)比较来源类别，再比同类的名字。
