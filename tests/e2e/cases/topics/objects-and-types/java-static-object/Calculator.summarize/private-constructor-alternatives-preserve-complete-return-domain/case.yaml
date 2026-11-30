@@ -1,0 +1,24 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: Box}
+  P:
+    parameters:
+      g0: {position: 0, type: bool}
+      g1: {position: 1, type: bool}
+      g2: {position: 2, type: bool}
+      b0: {position: 3, type: bool}
+      b1: {position: 4, type: bool}
+      b2: {position: 5, type: bool}
+      b3: {position: 6, type: bool}
+  types:
+    Box:
+      fields:
+        amount: number
+  R: |-
+    {
+      amount: 7
+    }
+  throws:
+    - type: Bad
+      when: b0 AND g0 OR NOT (g0) AND (b1 AND g1 OR NOT (g1) AND (b2 AND g2 OR b3 AND NOT (g2)))
