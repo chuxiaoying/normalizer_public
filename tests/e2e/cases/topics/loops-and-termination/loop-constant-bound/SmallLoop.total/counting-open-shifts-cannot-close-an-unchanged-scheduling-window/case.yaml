@@ -1,0 +1,6 @@
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-LOOP]"
+    - location=SmallLoop.total
