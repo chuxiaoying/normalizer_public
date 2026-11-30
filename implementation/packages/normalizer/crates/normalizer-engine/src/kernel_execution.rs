@@ -2012,7 +2012,6 @@ impl<'a> Engine<'a> {
                 };
                 need(
                     function.signature.returns == Ty::Unit
-                        && function.signature.parameters.len() == args.len() + 1
                         && function
                             .signature
                             .parameters
