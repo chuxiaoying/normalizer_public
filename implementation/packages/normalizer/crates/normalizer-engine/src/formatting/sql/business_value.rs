@@ -184,10 +184,12 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
             let registered = math::func_name(key);
             match (completion::output_name(&registered), args) {
                 ("completion.value", [response]) => {
-                    if let Some(SymVarOrigin::External { binding_id, .. }) = response.as_sym_var() {
-                        if let Some(normal) = ctx.business_normal_completions.get(binding_id) {
-                            available &= proves(normal);
-                        }
+                    let Some(SymVarOrigin::External { binding_id, .. }) = response.as_sym_var()
+                    else {
+                        unreachable!("a completion value keeps its external receipt operand");
+                    };
+                    if let Some(normal) = ctx.business_normal_completions.get(binding_id) {
+                        available &= proves(normal);
                     }
                 }
                 _ => {}
