@@ -248,3 +248,5 @@ B:normalizer-engine/src/kernel_execution.rs:1932:0:1	HIT	this commit	condition-f
 L:normalizer-engine/src/kernel_execution.rs:1933	HIT	this commit	condition-failure-does-not-initialize-the-unselected-object	PASS	current L1989:32-71 exact early-exit region count=1
 B:normalizer-engine/src/kernel_execution.rs:2186:0:1	HIT	this commit	condition-failure-does-not-invoke-an-acquired-local-closure	PASS	current B2249:21 false count=1; original conditional exception only
 L:normalizer-engine/src/kernel_execution.rs:2187	HIT	this commit	condition-failure-does-not-invoke-an-acquired-local-closure	PASS	current L2250:28-75 exact early-exit region count=1
+B:normalizer-engine/src/kernel_execution.rs:2158:0:1	HIT	this commit	throwing-closure-factory-does-not-acquire-captures	PASS	current B2215:25 false count=1; source factory exits before the arrow can capture
+L:normalizer-engine/src/kernel_execution.rs:2159	HIT	this commit	throwing-closure-factory-does-not-acquire-captures	PASS	current L2216:32-71 exact early-return region count=1; original Error payload only

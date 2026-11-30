@@ -1,0 +1,13 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      seed: {position: 0, type: number}
+  throws:
+    - type: Error
+      payload: '"not available"'
+      when: 'true'
