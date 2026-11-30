@@ -45,6 +45,19 @@ test('dispatch failures are structured and preserve quotes and control character
   assert.deepEqual(diagnostic.details, ['unknown command: ' + command]);
 });
 
+test('a manifest on a new detail line retains its relative path', {skip: process.platform === 'win32'}, t => {
+  const path = project(t, {'HelloWorld.java': helloSource});
+  const folder = join(path, '\nreceipts');
+  mkdirSync(folder);
+  writeFileSync(join(folder, 'package.json'), JSON.stringify({dependencies: {receipt: '1'}}));
+  const diagnostic = failure(run([json, 'source', path, 'src/HelloWorld.java#HelloWorld.addOne']),
+    'NORM-INPUT-MANIFEST', 'INPUT');
+  assert.equal(diagnostic.stage, 'manifest');
+  assert.ok(diagnostic.details.every(detail => detail.trim().length > 0));
+  assert.ok(diagnostic.details.some(detail => detail.includes('receipts/package.json')
+    && detail.includes('dependencies.receipt')));
+});
+
 test('bootstrap failures are structured before the kernel can start', t => {
   const path = project(t, {});
   failure(run([json, 'source', path, 'src/Entry.java#Entry.run'], {
