@@ -133,6 +133,8 @@ R: |-
 
 **返回已装配实例本身。** 若入口由 `Beans.ENTRY` 定位，实例的 `final int amount = 7` 已由可见源码确定，`return this` 的记录快照必须包含 `amount: 7`。入口不接收参数，不读取外部状态，不触发新的构造或写入。不能因为入口接收者预先装配，就把它的字段快照当成空布局。
 
+**类名限定的装配字段。** `Holder.INSTANCE.adjust(value)` 先选择 `Holder` 声明的静态装配字段 `INSTANCE`，再按实参选择该对象的方法。即使在 `INSTANCE` 前另声明了普通实例字段，它也不是该限定名的候选，且调用没有构造 `Holder`。若同一对象的 `adjust(value)` 返回 `value + 3`、`adjust()` 返回 4，两次返回值相加仍是 `value + 7`。
+
 ### 被调用的装配实例保留自己的 `this`
 
 `Calculator` 用 `Tariff.RETAIL.quote(units)` 调用已装配对象。`Tariff.selected()` 返回的是这次报价的接收实例，不是静态入口对象；因此在 `quote` 中，`selected() == this` 恒真，正常返回仍为 `units * 2`。例如输入 3 必须返回 6，且不会产生新的环境读取或写入。
