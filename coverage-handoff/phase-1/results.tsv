@@ -244,3 +244,5 @@ B:normalizer-engine/src/kernel_execution.rs:262:0:0	HIT	this commit	throwing-con
 L:normalizer-engine/src/kernel_execution.rs:263	HIT	this commit	throwing-condition-does-not-acquire-the-clock	PASS	current L304 early-return region count=1; only original IllegalArgumentException, no E/S/R
 B:normalizer-engine/src/kernel_execution.rs:1458:0:1	HIT	this commit	condition-failure-leaves-no-virtual-receiver-call	PASS	current B1519:21 false count=1; original conditional exception only
 L:normalizer-engine/src/kernel_execution.rs:1459	HIT	this commit	condition-failure-leaves-no-virtual-receiver-call	PASS	current L1520:28-75 exact early-exit region count=1
+B:normalizer-engine/src/kernel_execution.rs:1932:0:1	HIT	this commit	condition-failure-does-not-initialize-the-unselected-object	PASS	current B1988:25 false count=1; original conditional exception only
+L:normalizer-engine/src/kernel_execution.rs:1933	HIT	this commit	condition-failure-does-not-initialize-the-unselected-object	PASS	current L1989:32-71 exact early-exit region count=1
