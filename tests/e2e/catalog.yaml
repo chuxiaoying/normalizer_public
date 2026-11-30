@@ -243,6 +243,7 @@ seeds:
   object-collection-records:
     source:
       - ProfileScores.total
+      - Demo.run
   object-external-return-type:
     source:
       - Beans.ENTRY.load
