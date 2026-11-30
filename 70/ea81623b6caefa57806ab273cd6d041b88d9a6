@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 153
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/weekend-fare-vector-requires-an-approval-implementation/case.yaml
+  h_c70aa1407e9daa 1-9
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/weekend-fare-vector-requires-an-approval-implementation/src/vector-case.ts
+  h_c70aa1407e9daa 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "70ea81623b6caefa57806ab273cd6d041b88d9a6",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
