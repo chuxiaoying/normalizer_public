@@ -634,14 +634,15 @@ fn orient_adjacent_integer_suffix(
     {
         return None;
     }
-    let (guard, selected, fallback) =
-        crate::case_orientation::orient_binary_arms(yes_guard, yes, no, ctx, None).map_or_else(
-            || (yes_guard.clone(), yes.clone(), no.clone()),
-            |pair| (pair.guard, pair.selected, pair.fallback),
-        );
-    if no_guard.as_bool() == Some(true) && &guard == yes_guard && &selected == yes {
+    let oriented = crate::case_orientation::orient_binary_arms(yes_guard, yes, no, ctx, None);
+    // With an explicit default, only a changed orientation needs rebuilding.
+    if no_guard.as_bool() == Some(true) && oriented.is_none() {
         return None;
     }
+    let (guard, selected, fallback) = oriented.map_or_else(
+        || (yes_guard.clone(), yes.clone(), no.clone()),
+        |pair| (pair.guard, pair.selected, pair.fallback),
+    );
     let mut arms = prefix.to_vec();
     arms.push((guard, selected));
     Some(crate::builder::case_when(arms, fallback))
