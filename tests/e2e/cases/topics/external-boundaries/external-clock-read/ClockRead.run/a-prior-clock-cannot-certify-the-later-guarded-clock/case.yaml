@@ -1,0 +1,20 @@
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      reject: {position: 0, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+    $a_1:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: NOT (reject)
+  R: '0'
+  throws:
+    - {type: Rejected, when: reject}
