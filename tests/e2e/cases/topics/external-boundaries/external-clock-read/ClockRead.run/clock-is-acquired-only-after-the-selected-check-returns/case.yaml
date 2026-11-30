@@ -1,0 +1,23 @@
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      g0: {position: 0, type: bool}
+      g1: {position: 1, type: bool}
+      g2: {position: 2, type: bool}
+      b0: {position: 3, type: bool}
+      b1: {position: 4, type: bool}
+      b2: {position: 5, type: bool}
+      b3: {position: 6, type: bool}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: (NOT (b0) OR NOT (g0)) AND (g0 OR (NOT (b1) OR NOT (g1)) AND (g1 OR (g2 OR NOT (b3)) AND (NOT (b2) OR NOT (g2))))
+  R: $a_0 + 7
+  throws:
+    - type: Declined
+      when: b0 AND g0 OR NOT (g0) AND (b1 AND g1 OR NOT (g1) AND (b2 AND g2 OR b3 AND NOT (g2)))
