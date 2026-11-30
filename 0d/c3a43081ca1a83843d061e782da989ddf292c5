@@ -1,0 +1,28 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 148-149
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/bare-object-field/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/bare-object-field/src/ObjectDemo.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/original/src/ObjectDemo.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/qualified-object-field/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/qualified-object-field/src/ObjectDemo.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 264
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0dc3a43081ca1a83843d061e782da989ddf292c5",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
