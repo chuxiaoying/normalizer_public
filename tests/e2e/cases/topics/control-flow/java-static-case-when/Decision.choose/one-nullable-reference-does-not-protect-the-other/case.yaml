@@ -11,9 +11,9 @@ expected:
   R: |-
     CASE
       WHEN CASE
-      WHEN request == null THEN false
-      ELSE 4 < request.value
-    END THEN 10
+        WHEN request == null THEN false
+        ELSE 4 < request.value
+      END THEN 10
       WHEN fallback == null THEN 20
       ELSE 30
     END
