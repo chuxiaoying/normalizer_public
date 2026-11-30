@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 125-126
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/non-recursive-body/case.yaml
+  h_bb56ff37721d4f 1-14
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/non-recursive-body/src/Rec.java
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/original/case.yaml
+  h_bb56ff37721d4f 1-14
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/original/src/Rec.java
+  h_bb56ff37721d4f 1-6
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4b876eb523df12e674ee5b3524dade574205d875",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
