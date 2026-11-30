@@ -1,0 +1,17 @@
+entry: src/Entry.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Entry.ts#onLoad, returns: void}
+  P:
+    parameters:
+      数量: {position: 0, type: number}
+  E:
+    state:
+      kind: state
+      source: src/Entry.ts#state
+      fields: {count: number}
+  S:
+    - write:
+        target: state.count
+        value: 数量 + 1
+  R: void
