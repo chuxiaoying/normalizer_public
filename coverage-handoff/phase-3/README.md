@@ -92,3 +92,7 @@
 **再精确一层**：379 行用的是 `guard.as_case_when()`（部分 CASE，无 ELSE），不是 `as_total_case_when()`。因此带 ELSE 的三元/完整 CASE 永远不满足该条件；已实测 `((flag ? x : y) && ok()) && ok2()` 仍在 327 处因 `stopped != Some(false)` 返回 None（331 命中、328/329 为 0），说明 first-match 归一化产生的分支带"停止"语义，进不到 328 之后。
 
 **`stopped` 的实质**：全仓检索 `stopped` 只出现在 `business_value.rs`，可见它是 `as_total_case_when()` 返回的分支**取值表达式**；`stopped.as_bool() == Some(false)` 即"该分支的值是字面 false"。因此 328–337 这些点要求守卫 CASE 的每个分支取值都是字面 `false`（非停止分支），而 `(a&&b)&&c`、`(flag&&ok)&&ok2` 等形态归一化出的分支取值是 `true`，一律在 327 处返回 None。
+
+### `sql.rs:335` col43 的入口（`business_inputs.is_none()`）
+
+全仓检索 `format_expr_sql(` 只有一个调用点：`kernel_execution.rs:846` 的 profiling 分支，参数是 `&path`（关系路径表达式）；而 `FormatCtx::new()` 是唯一把 `business_inputs` 置为 `None` 的构造（`sql.rs:51`）。因此 `335` 的 col43 为真只可能发生在**"对含 CASE 的路径表达式调用 profiling 渲染"**时——路径里出现 CASE 的唯一位置是**下标表达式含三元**（如 `values[flag ? 1 : 0]`）。实测：普通含 CASE 用例、开启 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node` 后 col43 仍为 T0/F1。
