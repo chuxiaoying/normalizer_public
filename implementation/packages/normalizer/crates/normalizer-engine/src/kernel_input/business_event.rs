@@ -731,12 +731,9 @@ pub(super) fn observations(
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {
-                    need(
-                        returned
-                            .as_array_lit()
-                            .is_some_and(|values| values.len() == fields.len()),
-                        "projected record lost its declared fields",
-                    )?;
+                    if !returned.as_array_lit().is_some_and(|values| values.len() == fields.len()) {
+                        unreachable!("normalization preserves the projected array and its field count");
+                    }
                     crate::formatting::sql::business_value::format_record(&returned, fields, ctx)
                 } else if entry.return_type() == "void" {
                     need(returned.is_null(), "non-void return in void event")?;
