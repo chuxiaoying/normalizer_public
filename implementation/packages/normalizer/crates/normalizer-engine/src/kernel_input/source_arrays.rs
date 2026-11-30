@@ -503,24 +503,21 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        let parameters = self
+        // Borrowed integer sequences retain the identity assigned at entry or state acquisition.
+        let input_arrays = self
             .selected_entry
             .signature
             .parameters
             .iter()
-            .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer));
-        need(
-            parameters.clone().any(|p| p.name == root)
-                || self.entry_context.is_bound_state_array(&root),
-            "borrowed array mutation needs a declared entry binding",
-        )?;
+            .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer))
+            .count();
         let state_arrays = self
             .entry_context
             .environment
             .values()
             .filter(|state| state.ty.as_deref() == Some("number[]"))
             .count();
-        let may_alias_state = state_arrays != 0 && state_arrays + parameters.count() > 1;
+        let may_alias_state = state_arrays != 0 && state_arrays + input_arrays > 1;
         let index = index_value(index)?;
         let value = rhs.scalar()?;
         let path = self.normal_path(path);

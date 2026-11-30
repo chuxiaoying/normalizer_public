@@ -91,12 +91,6 @@ impl EntryContext {
             .flatten()
     }
 
-    pub(super) fn is_bound_state_array(&self, key: &str) -> bool {
-        self.environment.iter().any(|(root, state)| {
-            state.ty.as_deref() == Some("number[]") && super::source_state_symbol(root) == key
-        })
-    }
-
     pub(super) fn nominal_fields(&self, nominal: &str) -> Option<&BTreeMap<String, String>> {
         self.types.get(nominal).map(|shapes| &shapes.fields)
     }
