@@ -1,0 +1,10 @@
+entry: src/DecimalConcat.java#DecimalConcat.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DecimalConcat.java#DecimalConcat.run
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: "N.round(value, 0, N.HALF_UP)"

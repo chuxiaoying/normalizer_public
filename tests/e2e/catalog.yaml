@@ -212,6 +212,7 @@ seeds:
   number-decimal-rounding:
     source:
       - DecimalPrice.roundPrice
+      - DecimalConcat.run
   number-division-zero:
     source:
       - Ratio.safeDivide
