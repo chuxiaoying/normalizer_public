@@ -1,0 +1,7 @@
+entry: src/ParcelGroups.java#ParcelGroups.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ParcelGroups.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "group key requires a declared table column"
