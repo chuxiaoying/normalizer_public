@@ -1201,14 +1201,16 @@ pub(crate) fn named_method_for_arity<'a>(
 }
 
 pub(crate) fn interface_super_qualifier(target: &E) -> Option<&str> {
-    if let E::FieldAccess { target, field } = target {
-        if field == "super" {
-            if let E::Ident(name) = target.as_ref() {
-                return Some(name);
-            }
-        }
+    let E::FieldAccess { target, field } = target else {
+        return None;
+    };
+    if field != "super" {
+        return None;
     }
-    None
+    let E::Ident(owner) = target.as_ref() else {
+        unreachable!("call collection checked the qualified super owner");
+    };
+    Some(owner)
 }
 
 /// Qualified super selects a declared default, never the runtime override.
