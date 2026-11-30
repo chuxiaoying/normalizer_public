@@ -833,7 +833,12 @@ impl<'a> Engine<'a> {
         if crate::profile::selected("kernel_execution.node") {
             crate::profile::event(
                 "kernel_execution.node",
-                &format!("step={} node={:?} path={:?}", self.steps, n, path),
+                &format!(
+                    "step={} node={:?} path={}",
+                    self.steps,
+                    n,
+                    crate::format_expr_sql(&path)
+                ),
             );
         }
         match n {

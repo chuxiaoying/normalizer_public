@@ -465,10 +465,20 @@ impl FormatCtx {
             ..Self::default()
         }
     }
+    pub fn new() -> Self {
+        Self::default()
+    }
+
     /// Resolve an external binding for display; closed business expressions are validated before rendering.
     pub(crate) fn e_slot(&self, raw: u64) -> Option<usize> {
         self.e_renumber.get(&raw).copied()
     }
+}
+
+/// Expr → 类 SQL 字符串（单入口，默认新建 ctx，无 heap）
+pub fn format_expr_sql(expr: &Expr) -> String {
+    let mut ctx = FormatCtx::new();
+    format_expr_with_ctx(expr, &mut ctx)
 }
 
 /// Expr → 类 SQL 字符串（带 ctx，外部复用编号/heap）
