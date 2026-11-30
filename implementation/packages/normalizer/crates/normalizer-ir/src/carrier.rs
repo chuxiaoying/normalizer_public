@@ -1128,7 +1128,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             }
             Action::TaskInvoke { name, args, .. } if args.iter().all(expression_is_closed) => {
                 if tasks.insert(name, false).is_some() {
-                    return Err("task binding is not unique".into());
+                    unreachable!("each task invocation receives a fresh transport binding");
                 }
             }
             Action::TaskWait {
