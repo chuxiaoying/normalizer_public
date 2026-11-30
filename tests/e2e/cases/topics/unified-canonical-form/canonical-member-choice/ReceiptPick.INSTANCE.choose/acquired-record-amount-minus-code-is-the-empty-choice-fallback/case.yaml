@@ -1,0 +1,18 @@
+entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  types:
+    Quote:
+      fields: {amount: number}
+  entry: {function: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      code: {position: 1, type: number}
+  S:
+    - call:
+        external: src/ReceiptPick.java#ReceiptPick.INSTANCE.checkpoints.read
+        args: [code]
+        returns: Quote
+        result: $e_0
+  R: CHOOSE(values DEFAULT $e_0.amount - code AS member0 YIELD member0)
