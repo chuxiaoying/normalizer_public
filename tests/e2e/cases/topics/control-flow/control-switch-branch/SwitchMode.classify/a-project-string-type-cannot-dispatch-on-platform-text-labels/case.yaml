@@ -1,0 +1,7 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "switch selector requires a proven byte, short, char or int value or native String"
+    - "entry=src/SwitchMode.java#SwitchMode.classify"
