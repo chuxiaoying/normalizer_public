@@ -1,0 +1,13 @@
+entry: src/BatchSizes.java#BatchSizes.uniqueLength
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BatchSizes.java#BatchSizes.uniqueLength, returns: number}
+  P:
+    parameters:
+      active: {position: 0, type: 'number[]'}
+      backup: {position: 1, type: 'number[]'}
+      reserve: {position: 2, type: 'number[]'}
+  R: LENGTH(active)
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: LENGTH(active) == LENGTH(backup) OR LENGTH(active) == LENGTH(reserve)
