@@ -1,0 +1,17 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN code == -18 OR code == -15 OR code == -12 OR code == -9 OR code == -6 OR code == -3 THEN 10
+      WHEN code == 0 OR code == 3 OR code == 6 OR code == 9 OR code == 12 OR code == 15 THEN 20
+      ELSE 30
+    END
+  throws:
+    - type: java.lang.RuntimeException
+      when: code != -18 AND code != -15 AND code != -12 AND code != -9 AND code != -6 AND code != -3 AND (code > 1 OR code < 0) AND (code > 4 OR code < 3) AND (code > 7 OR code < 6) AND (code > 10 OR code < 9) AND (code > 13 OR code < 12) AND (code > 16 OR code < 15)
+      payload: '"unassigned"'
