@@ -1,0 +1,7 @@
+entry: src/NestedValues.java#NestedValues.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NestedValues.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "nested sum requires a scalar sum from the outer row with a distinct alias"

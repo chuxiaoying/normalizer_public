@@ -1,0 +1,7 @@
+entry: src/First.java#First.first
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/First.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "incompatible query operation and projection"
