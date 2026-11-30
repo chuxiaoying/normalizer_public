@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 92-94
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/non-public-close/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/non-public-close/src/ResourceDemo.java
+  h_bb56ff37721d4f 1-11
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/src/ResourceDemo.java
+  h_bb56ff37721d4f 1-11
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 108
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "09c7c500d5650397a93867825123d12e17f15598",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
