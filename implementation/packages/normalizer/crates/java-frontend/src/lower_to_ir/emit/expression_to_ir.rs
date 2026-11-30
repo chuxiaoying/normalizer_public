@@ -194,7 +194,12 @@ impl Lowering<'_> {
                     let field_info = record
                         .fields()
                         .iter()
-                        .find(|f| !f.is_static() && f.name() == field)?;
+                        .find(|f| {
+                            if f.is_static() {
+                                unreachable!("projected record has only instance fields");
+                            }
+                            f.name() == field
+                        })?;
                     let domain = self.field_domain(record, field_info)?;
                     if !matches!(
                         domain,
