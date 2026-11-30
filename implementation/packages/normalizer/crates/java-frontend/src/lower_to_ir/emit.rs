@@ -242,12 +242,6 @@ fn lower_graph<'a>(
 )> {
     let (owner, _) = entry.target.rsplit_once('.')?;
     let owner = program.find_class(owner)?;
-    // Static fields and static initializers on the entry class are already
-    // refused by the source admission pass, which runs before lowering; only a
-    // superclass still needs a local check here.
-    if owner.supertype().is_some() {
-        return None;
-    }
     let entry_method = crate::admission::method_for_key(owner, &entry.target)?;
     let source = entry.canonical_function.split_once('#')?.0;
     let public_receiver = entry.receiver.as_ref().map(|receiver| {
@@ -766,12 +760,6 @@ impl<'a> Lowering<'a> {
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        // Static fields and static initializers are already refused by the
-        // source admission pass, which runs before lowering; only a superclass
-        // still needs a local check here.
-        if owner.supertype().is_some() {
-            return None;
-        }
         let (key, method) = crate::admission::named_method_for_arity(owner, method, args.len())?;
         if !method.is_static()
             || owner.is_interface()
