@@ -71,3 +71,7 @@ R: CASE WHEN choose THEN value ELSE 1 END
 上述材料只验收源码准入，不声明条件为异型对象的值能够成为公开 PERS 或作为内核运行时值执行。预处理原样保留这些未执行的合法辅助方法，不替换分支也不扩大公开类型。
 
 包名也是这个判断的一部分。若 `demo.Shape` 与 `other.Object` 无导入关系，`Shape` 中的简单名 `Object` 仍指向隐式导入的 `java.lang.Object`；若 `Object` 正是 `demo` 内的类型，则它优先，异型常量不能装箱转换到该工程类。预处理两种情况都不做改写。
+
+### 从宽类型转为原生数值时走原异常路径
+
+`Object stored = null; return (long) stored;` 在 Java 中可编译。把引用转换到可拆箱的类型时，`null` 仍是 `null`；紧接着拆箱才产生 `NullPointerException`。若原入口捕获该异常，执行它已有的处理器并保留该处理器里的条件选择，不把拆箱失败变成静态拒绝或新的顶层异常。
