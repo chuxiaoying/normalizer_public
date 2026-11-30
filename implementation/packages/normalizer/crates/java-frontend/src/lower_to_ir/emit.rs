@@ -603,7 +603,6 @@ impl<'a> Lowering<'a> {
             return Some(returns);
         }
         if method.is_static() == self.instance
-            || (method.is_constructor() && self.receiver_layout.is_none())
             || method
                 .params()
                 .iter()
