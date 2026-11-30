@@ -215,6 +215,7 @@ seeds:
     source:
       - DecimalPrice.roundPrice
       - DecimalConcat.run
+      - Demo.run
   number-division-zero:
     source:
       - Ratio.safeDivide
