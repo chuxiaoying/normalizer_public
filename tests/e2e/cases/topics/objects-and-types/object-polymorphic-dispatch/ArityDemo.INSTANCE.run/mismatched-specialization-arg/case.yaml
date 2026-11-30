@@ -1,0 +1,6 @@
+entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "Java argument type"
