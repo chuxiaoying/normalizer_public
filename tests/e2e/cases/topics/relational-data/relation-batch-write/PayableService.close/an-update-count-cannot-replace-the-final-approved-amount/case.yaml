@@ -1,0 +1,8 @@
+entry: src/PayableService.java#PayableService.close
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/PayableService.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - cannot update final local approvedAmount
+    - location=PayableService.close
