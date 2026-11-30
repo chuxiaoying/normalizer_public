@@ -1,0 +1,17 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: text}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      primaryAllowed: {position: 1, type: bool}
+      backupAllowed: {position: 2, type: bool}
+      closed: {position: 3, type: bool}
+      proposal: {position: 4, type: text}
+      baseline: {position: 5, type: text}
+  R: '"quote:" + baseline'
+  throws:
+    - type: Error
+      payload: '"route closed"'
+      when: closed
