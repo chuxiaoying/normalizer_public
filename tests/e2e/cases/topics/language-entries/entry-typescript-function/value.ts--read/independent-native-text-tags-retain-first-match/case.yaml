@@ -1,0 +1,17 @@
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      left: {position: 0, type: unknown}
+      right: {position: 1, type: unknown}
+  R: |-
+    CASE
+      WHEN "string" == typeof(left) THEN "release"
+      ELSE "manual"
+    END
+  throws:
+    - type: TypeError
+      payload: '"unsupported"'
+      when: '"string" != typeof(left) AND "string" != typeof(right)'
