@@ -1496,7 +1496,7 @@ pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str
     }
     match base {
         RelationExpr::Vector { value, alias } => Some((value.as_row_value()?, alias)),
-        _ => None,
+        _ => unreachable!("correlated array relation requires vector-backed rows"),
     }
 }
 
