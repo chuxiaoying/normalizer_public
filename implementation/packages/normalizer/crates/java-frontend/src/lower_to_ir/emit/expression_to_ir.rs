@@ -304,7 +304,7 @@ impl Lowering<'_> {
 
             J::Assign { target, value, .. } => {
                 let J::Ident(name) = target.as_ref() else {
-                    return None;
+                    unreachable!("assignment expression admission requires a lexical slot target");
                 };
                 let domain = *scope.get(name)?;
                 if !matches!(domain, Integer | Bool) {
