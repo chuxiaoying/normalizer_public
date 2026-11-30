@@ -1,0 +1,16 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/case.yaml
+  h_bb56ff37721d4f 1-8
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/src/PrefixSelection.java
+  h_bb56ff37721d4f 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6b70535f67142db1d6e32b0848faf6f10da070e3",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
