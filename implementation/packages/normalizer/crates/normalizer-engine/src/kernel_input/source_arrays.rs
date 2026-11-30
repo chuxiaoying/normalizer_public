@@ -611,12 +611,10 @@ impl Engine<'_> {
         let Some(index) = literal_integer(&expression) else {
             // A noncompact exact integer can still participate in the
             // same bounds proof. Never truncate it to a machine subscript.
-            need(
-                expression
-                    .as_lit()
-                    .is_none_or(|value| value.as_integer().is_some()),
-                "array subscript must be an exact integer",
-            )?;
+            let exact_integer = expression
+                .as_lit()
+                .is_none_or(|value| value.as_integer().is_some());
+            need(exact_integer, "array subscript must be an exact integer")?;
             return self.read_symbolic_array_slot(&root, expression, path, bounds);
         };
         let guard = self.check_source_bounds(&root, index, &path, bounds);
