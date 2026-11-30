@@ -1,0 +1,10 @@
+entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/CalcDemo.java#CalcDemo.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      x: {position: 0, type: number}
+  R: x + x + 1

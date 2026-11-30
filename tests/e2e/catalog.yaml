@@ -29,6 +29,7 @@ seeds:
       - BadRelationArray.run
       - TicketCode.readValid
       - TicketCode.Nested.readNested
+      - CalcDemo.INSTANCE.run
   java-source-name-closure:
     source:
       - Catalog.price
