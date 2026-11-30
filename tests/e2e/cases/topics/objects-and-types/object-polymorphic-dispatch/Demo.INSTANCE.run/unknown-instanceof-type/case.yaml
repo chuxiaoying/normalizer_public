@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "instanceof needs a supported closed nominal type"
