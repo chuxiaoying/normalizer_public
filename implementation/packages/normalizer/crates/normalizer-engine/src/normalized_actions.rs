@@ -1161,7 +1161,7 @@ impl Engine<'_> {
                 } => {
                     let value = source_map::text_operand(value, env)?;
                     let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
-                        return Err(fail("map put needs its local map slot"));
+                        unreachable!("map put uses the initialized local map binding");
                     };
                     let previous = self
                         .realtime_completion
