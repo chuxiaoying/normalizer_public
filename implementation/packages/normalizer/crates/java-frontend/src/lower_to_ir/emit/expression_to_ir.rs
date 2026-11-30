@@ -26,11 +26,10 @@ impl Lowering<'_> {
                     },
                 )
             }
-            J::Ident(name)
-                if name == "this"
-                    && self.instance
-                    && self.owner.full_name() == self.entry_owner =>
-            {
+            J::Ident(name) if name == "this" && self.owner.full_name() == self.entry_owner => {
+                if !self.instance {
+                    unreachable!("source parsing rejects this in a static body");
+                }
                 let idx = self
                     .program
                     .classes()
