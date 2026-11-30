@@ -1,0 +1,14 @@
+entry: src/Notice.java#Notice.require
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Notice.java#Notice.require, returns: text}
+  types:
+    Appeal:
+      fields: {reason: text}
+  P:
+    parameters:
+      appeal: {position: 0, type: Appeal}
+      approved: {position: 1, type: bool}
+  R: '"accepted"'
+  throws:
+    - {type: java.lang.IllegalArgumentException, when: NOT (approved), payload: appeal.reason}
