@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 414
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/a-projected-account-count-needs-an-integer-destination/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/a-projected-account-count-needs-an-integer-destination/src/BillReport.java
+  h_c70aa1407e9daa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fa23422fb6041dd82c6effb57eff3dd8a0bb7b8d",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
