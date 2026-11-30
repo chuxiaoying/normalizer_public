@@ -1154,8 +1154,7 @@ impl Lowering<'_> {
                 args,
             } if self.owner.is_interface()
                 && self.receiver_layout.is_some()
-                && (target.is_none()
-                    || matches!(target.as_deref(),Some(J::Ident(name)) if name=="this")) =>
+                && target.is_none() =>
             {
                 let (_, _, signature) = crate::admission::interface_member(
                     self.program,
