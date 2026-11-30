@@ -537,7 +537,7 @@ impl<'a> Engine<'a> {
                     snapshot,
                 } = input
                 else {
-                    return Err(fail("projected union needs bound table rows"));
+                    unreachable!("projected union needs bound table rows")
                 };
                 need(
                     rows.ordering.is_empty() && self.source_relations.tables.contains_key(name),
@@ -548,9 +548,8 @@ impl<'a> Engine<'a> {
                         "projected union requires a declared scalar field: {source}.{field}"
                     )));
                 };
-                let ty = super::business_sql::column_type(ty, false).ok_or_else(|| {
-                    fail("projected union field needs a supported SQL scalar type")
-                })?;
+                let ty = super::business_sql::column_type(ty, false)
+                    .unwrap_or_else(|| unreachable!("projected union field needs a supported SQL scalar type"));
                 let column = expression
                     .as_row_value()
                     .and_then(|path| path.split_once('.'))
@@ -839,9 +838,9 @@ impl<'a> Engine<'a> {
                         )?;
                         let declared = super::business_sql::column_type(&ty, false)
                             .filter(|declared| *declared == domain)
-                            .ok_or_else(|| {
-                                fail("join column type differs from its physical declaration")
-                            })?;
+                            .unwrap_or_else(|| {
+                                unreachable!("join column type differs from its physical declaration")
+                            });
                         let table = TableSource {
                             name: name.clone(),
                             snapshot: *snapshot,
