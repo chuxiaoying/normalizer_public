@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 86
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/new-interface/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/new-interface/src/NewIface.java
+  h_bb56ff37721d4f 1-14
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-17
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/original/src/Service.java
+  h_bb56ff37721d4f 1-14
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 164
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4272df13fa29b11d7acf46dc0e5d88626027cf6d",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
