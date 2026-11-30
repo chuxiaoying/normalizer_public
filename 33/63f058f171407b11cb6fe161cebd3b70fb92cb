@@ -1,0 +1,24 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 47-48
+tests/e2e/cases/topics/relational-data/relation-read-after-write/WriteDemo.run/original/case.yaml
+  h_bb56ff37721d4f 1-25
+tests/e2e/cases/topics/relational-data/relation-read-after-write/WriteDemo.run/original/src/WriteDemo.java
+  h_bb56ff37721d4f 1-14
+tests/e2e/cases/topics/relational-data/relation-read-after-write/WriteDemo.run/wrong-binding-domain/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/relational-data/relation-read-after-write/WriteDemo.run/wrong-binding-domain/src/WriteDemo.java
+  h_bb56ff37721d4f 1-14
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 272
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3363f058f171407b11cb6fe161cebd3b70fb92cb",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
