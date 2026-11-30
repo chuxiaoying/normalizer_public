@@ -1166,9 +1166,8 @@ impl<'a> Engine<'a> {
                 };
                 let literal_content = literal.scalar()?;
                 need(
-                    value.ty() == Ty::UnknownInput
-                        && literal_content.as_lit().is_some_and(math::Lit::is_text),
-                    "strict text test requires an acquired wide value and native text literal",
+                    literal_content.as_lit().is_some_and(math::Lit::is_text),
+                    "strict text test requires a native text literal",
                 )?;
                 let test = b::eq(value.scalar()?, literal_content);
                 Ok(Value::Term(
