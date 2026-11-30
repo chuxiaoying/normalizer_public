@@ -135,3 +135,4 @@ L:normalizer-ir/src/local.rs:258	HIT	this commit	adding-an-unrecognized-map-oper
 B:normalizer-ir/src/local.rs:263:1:2	HIT	this commit	map-initialization-cannot-ignore-trailing-input	PASS	LLVM isolated count=1: assignment present with nonempty map suffix
 B:normalizer-ir/src/local.rs:137:1:2	HIT	this commit	digit-cannot-start-a-local-extension-binding	PASS	LLVM isolated count=1: nonempty candidate starts with a digit
 L:normalizer-ir/src/local.rs:138	HIT	this commit	digit-cannot-start-a-local-extension-binding	PASS	LLVM isolated count=1: identifier failure body
+B:normalizer-ir/src/local.rs:137:0:0	HIT	this commit	punctuation-cannot-replace-a-local-extension-binding	PASS	LLVM isolated count=1: no identifier characters at destination
