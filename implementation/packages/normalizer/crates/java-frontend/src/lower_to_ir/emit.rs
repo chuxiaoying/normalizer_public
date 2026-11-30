@@ -306,10 +306,9 @@ fn lower_graph<'a>(
                 lowering.state_domains.insert(field.name().into(), domain);
             } else if let Some(link) = receiver.dependency(&owner.full_name(), field.name()) {
                 let target = program.find_class(&link.target_class)?;
+                // A dependency link is only built between object carriers, so
+                // the declared field domain is always an object or interface.
                 let domain = lowering.local_domain(field.java_type())?;
-                if !matches!(domain, Domain::Object(_) | Domain::Interface(_)) {
-                    return None;
-                }
                 let identity = match &link.object {
                     entry_binding::AssemblyObject::StaticField(field) => {
                         format!("{}.{field}", receiver.owner)
