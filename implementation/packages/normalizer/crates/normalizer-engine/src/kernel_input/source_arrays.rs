@@ -78,9 +78,6 @@ impl ConcreteLocalArray {
     fn initial_value(&self, index: i64) -> Expr {
         // Literal reads check bounds before selecting a slot. Symbolic reads
         // enumerate initialized slots or previously written in-bounds slots.
-        if !(0..self.length()).contains(&index) {
-            unreachable!("local array slot outside the array");
-        }
         match self {
             Self::Initialized { values, .. } => values[index as usize].clone(),
             Self::Zeroed { .. } => b::lit_int(0),
@@ -654,14 +651,14 @@ impl Engine<'_> {
         path: Expr,
         out_of_bounds: &str,
     ) -> Expr {
-        let outside = if length == 0 {
-            b::lit_bool(true)
-        } else {
-            b::or(
-                b::lt(index.clone(), b::lit_int(0)),
-                b::ge(index.clone(), b::lit_int(length)),
-            )
-        };
+        if length == 0 || literal_integer(index).is_some_and(|slot| !(0..length).contains(&slot)) {
+            self.throw_source_on_path(path, out_of_bounds);
+            return b::lit_bool(false);
+        }
+        let outside = b::or(
+            b::lt(index.clone(), b::lit_int(0)),
+            b::ge(index.clone(), b::lit_int(length)),
+        );
         self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
         self.normal_path(path)
     }
