@@ -1,0 +1,6 @@
+entry: src/Rec.java#Rec.count
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-RECURSION]"
+    - location=Rec.count
