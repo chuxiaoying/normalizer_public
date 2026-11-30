@@ -288,12 +288,7 @@ fn factor_acquired_null_partition(
     let on_null = on_null?;
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
-        if super::integer_ranges::exhaustive_acquired_suffix(&on_present) {
-            let ((_, fallback), prefix) = earlier.split_last()?;
-            b::case_when(prefix.to_vec(), fallback.clone())
-        } else {
-            b::case_when(earlier.to_vec(), last.1.clone())
-        }
+        b::case_when(earlier.to_vec(), last.1.clone())
     } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) {
         total
     } else if b::conditions_cover_all(
