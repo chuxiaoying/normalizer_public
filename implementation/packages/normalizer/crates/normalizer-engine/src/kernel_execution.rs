@@ -1164,12 +1164,7 @@ impl<'a> Engine<'a> {
                 else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let literal_content = literal.scalar()?;
-                need(
-                    literal_content.as_lit().is_some_and(math::Lit::is_text),
-                    "strict text test requires a native text literal",
-                )?;
-                let test = b::eq(value.scalar()?, literal_content);
+                let test = b::eq(value.scalar()?, literal.scalar()?);
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(test, &path),
