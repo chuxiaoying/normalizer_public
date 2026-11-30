@@ -294,11 +294,10 @@ impl Loaded {
         context.validate_ir_signature(signature)?;
         for p in &signature.parameters {
             if p.ty == Ty::UnknownInput {
-                let single = signature.parameters.len() == 1;
                 need(context.is_open_reference(&p.name) || match function.body {
                     Node::Action {returns:Ty::Text,..} => context.return_type() == "text",
                     Node::ThrowUnknownInput {..} => context.return_type() == "void",
-                    Node::Var {name} if single && name == &p.name => signature.returns == Ty::UnknownInput,
+                    Node::Var {name} if name == &p.name => signature.returns == Ty::UnknownInput,
                     _ => false,
                 }, "unknown slot requires a checked native type guard or the original thrown input")?;
             }
