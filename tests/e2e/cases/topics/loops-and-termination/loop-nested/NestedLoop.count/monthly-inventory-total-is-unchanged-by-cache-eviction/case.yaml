@@ -1,0 +1,9 @@
+entry: src/NestedLoop.java#NestedLoop.count
+profile: math-cache-eviction
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
+  P:
+    parameters:
+      base: {position: 0, type: number}
+  R: '15713280 + base * 31744'

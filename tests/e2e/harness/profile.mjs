@@ -109,6 +109,17 @@ export function assertProfile(mode, input) {
     assertRejection(nonUtf8, file, invalidBudget);
     return;
   }
+  if (mode === 'math-cache-eviction') {
+    const { profiled, events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '60000',
+    }));
+    assert.doesNotMatch(run.stderr + profiled.stderr, /^math\.cache\.evict /m, file + ': cache diagnostics belong in the profile log');
+    assert.ok(events.some(event => {
+      const fields = /^math\.cache\.evict category=\S+ before=([1-9]\d*) removed=([1-9]\d*) after=(\d+) total=[1-9]\d*$/.exec(event);
+      return fields && Number(fields[1]) - Number(fields[2]) === Number(fields[3]);
+    }), file + ': expected bounded cache eviction without altering the complete PERS');
+    return;
+  }
   if (mode === 'math-normalize') {
     const { profiled, events } = profileRun(input, log => ({
       NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
