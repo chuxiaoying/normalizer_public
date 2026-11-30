@@ -1,0 +1,16 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 459
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/empty-price-choice-cannot-read-its-own-unbound-result/case.yaml
+  h_c70aa1407e9daa 3,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f0a3fce78d01d0ed73bd8214e43e1c7bae5513d2",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
