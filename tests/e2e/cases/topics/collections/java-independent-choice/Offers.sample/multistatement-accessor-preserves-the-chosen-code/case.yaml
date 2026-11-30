@@ -1,0 +1,28 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offer:
+      fields:
+        code: text
+        price: number
+    Pick:
+      fields:
+        firstCode: text
+        firstPrice: number
+        secondCode: text
+  entry:
+    function: src/Offers.java#Offers.sample
+    returns: Pick
+  P:
+    parameters:
+      offers:
+        position: 0
+        type: Offer[]
+      backup:
+        position: 1
+        type: Offer
+  R: |-
+    CHOOSE(offers DEFAULT backup AS member0 YIELD
+      CHOOSE(offers DEFAULT backup AS member1 YIELD
+        {firstCode: member0.code, firstPrice: member0.price, secondCode: member1.code}))
