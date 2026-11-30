@@ -1204,16 +1204,12 @@ impl<'a> Lowering<'a> {
     fn row_layout(&self, row: usize) -> Option<normalizer_ir::local::relation::RowLayout> {
         use normalizer_ir::local::relation::RowLayout;
         let row = self.program.classes().get(row)?;
-        if row.supertype().is_some() || row.fields().iter().any(|field| field.is_static()) {
-            return None;
-        }
+        // The row shape (no superclass, no static field) is already refused by
+        // the source admission pass before lowering.
         let mut fields = BTreeMap::new();
         let mut nullable_text = BTreeSet::new();
         for field in row.fields() {
             let domain = Domain::declared(field.java_type(), self.program)?;
-            if !matches!(domain, Domain::Integer | Domain::Text | Domain::Bool) {
-                return None;
-            }
             if domain == Domain::Text && crate::admission::nullable_text_field(row, field) {
                 nullable_text.insert(field.name().into());
             }
