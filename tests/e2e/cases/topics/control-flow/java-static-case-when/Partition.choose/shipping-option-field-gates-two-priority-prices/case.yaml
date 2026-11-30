@@ -1,0 +1,19 @@
+entry: src/Shipping.java#Shipping.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Shipping.java#Shipping.quote, returns: number}
+  P:
+    parameters:
+      box: {position: 0, type: ShippingOption}
+      urgent: {position: 1, type: bool}
+      held: {position: 2, type: bool}
+  types:
+    ShippingOption: {fields: {rush: bool}}
+  R: |-
+    CASE
+      WHEN NOT (box.rush) THEN 13
+      WHEN urgent THEN 9
+      ELSE 11
+    END
+  throws:
+    - {type: java.lang.RuntimeException, when: 'box.rush AND NOT (held) AND NOT (urgent)', payload: '"unpriced"'}
