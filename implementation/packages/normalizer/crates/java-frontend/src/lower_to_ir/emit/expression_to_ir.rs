@@ -998,7 +998,8 @@ impl Lowering<'_> {
                     crate::admission::interface_super_qualifier(qualifier)?,
                     method,
                     args.len(),
-                )?;
+                )
+                .unwrap_or_else(|| unreachable!("source admission resolved the qualified interface super call"));
                 let values = args
                     .iter()
                     .zip(signature.params())
