@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-native-pricing-method-needs-a-visible-body-or-port/src/QuoteController.java
+  s_ba834f4c8e14dc::t_1f81433f8ca4ee 1-8
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-native-pricing-method-needs-a-visible-body-or-port/case.yaml
+  s_ba834f4c8e14dc::t_1f81433f8ca4ee 1-2,4-6
+  s_ba834f4c8e14dc::t_78a3067c8bfe47 3
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_67a73f208fc506 406
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-native-pricing-method-needs-a-visible-body-or-port/src/Beans.java
+  s_ba834f4c8e14dc::t_7cc24a7aec1df4 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7ec1e40cff2228469465ba2838728b8ac1c79037",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
