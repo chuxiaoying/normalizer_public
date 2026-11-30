@@ -41,7 +41,7 @@
 | 排序 | `… order by b.id …` |
 | 求和 | `sum from bill as b where … yield b.amount` |
 | 计数 | `count from rows as r` |
-| 首次 | `first from rows as r yield r.label else "none"` |
+| 首次 | `first from rows as r order by r.id yield r.label else "none"`（`order by` 必需，缺失报 `first requires an ordered input`） |
 | 切片首次 | `first from values[1:] else 0` |
 | 嵌套求和（二维） | `sum from groups as group yield sum from group as value yield value` |
 
@@ -67,3 +67,9 @@
 
 - 「行已被执行但分支方向为 0」与「该行从未执行」是两种不同状态，报告时必须分开写；分支数据用 `llvm-cov export` 取（`show` 对部分文件不输出分支行）。
 - 同一行可能有多条分支，记账需带分支列号，否则会把相邻分支的命中算到目标点上。
+
+## 8. 追加实测（本轮新增）
+
+- **`first` 必须带 `order by`**：`first from rows as r yield r.active else false` 报 `first requires an ordered input`；写成 `first from rows as r order by r.id yield r.active else false` 才被受理。
+- **布尔字段可作为投影**：记录含 `boolean` 字段时，`yield r.active` 合法，返回类型声明为 `boolean` 即可，PERS 正常生成。
+- **范围**：普通布尔 first 不触发业务布尔计划的域证明（`proof_boolean_domain`），该函数只服务业务计划中的布尔取值。
