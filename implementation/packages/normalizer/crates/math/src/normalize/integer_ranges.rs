@@ -156,9 +156,8 @@ fn guard_with_evidence(
                 .is_some_and(is_input_integer_vector),
         };
         let acquired_input = matches!(proof, GuardProof::AcquiredPartition)
-            && s
-                .as_sym_var()
-                .is_some_and(|origin| origin.primitive_type() == "integer");
+            && matches!(s.as_sym_var(),
+        Some(crate::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "integer");
         if !is_input_integer(s) && !closed_length && !acquired_input {
             return None;
         }
