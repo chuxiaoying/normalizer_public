@@ -284,8 +284,9 @@ export function assertProfile(mode, input) {
         file + ': the third call requires successful, true receipts from the first two calls');
       return;
     }
-    assert.ok(paths.has('useFallback'), file + ': missing early-return path');
-    assert.ok(paths.has('NOT (useFallback)'), file + ': missing continuing path');
+    for (const path of input.nodePaths ?? ['useFallback', 'NOT (useFallback)']) {
+      assert.ok(paths.has(path.replaceAll('\n', '\\n')), file + ': missing node path ' + path);
+    }
     return;
   }
   assert.equal(mode, 'kernel-input-prepare');

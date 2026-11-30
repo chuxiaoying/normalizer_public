@@ -1,0 +1,27 @@
+entry: src/Quota.java#Quota.assess
+profile: kernel-node-path
+nodePaths:
+  - |-
+    limit == CASE
+      WHEN urgent THEN first
+      ELSE second
+    END
+  - |-
+    limit != CASE
+      WHEN urgent THEN first
+      ELSE second
+    END
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quota.java#Quota.assess, returns: number}
+  P:
+    parameters:
+      urgent: {position: 0, type: bool}
+      first: {position: 1, type: number}
+      second: {position: 2, type: number}
+      limit: {position: 3, type: number}
+  R: |-
+    CASE
+      WHEN limit == CASE WHEN urgent THEN first ELSE second END THEN 10
+      ELSE 5
+    END

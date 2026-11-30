@@ -53,7 +53,7 @@ for (const { seedId, entry, scene, language, cases } of entries) {
         assertPers(fixture.expected, fixture.file + ' expected');
         assertPers(actual, fixture.file + ' actual');
         assert.deepEqual(actual, fixture.expected);
-        if (fixture.profile) assertProfile(fixture.profile, { root, args, run, file: fixture.file, t });
+        if (fixture.profile) assertProfile(fixture.profile, { root, args, run, file: fixture.file, nodePaths: fixture.nodePaths, t });
       }
     });
   }

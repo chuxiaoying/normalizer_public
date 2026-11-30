@@ -59,6 +59,12 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
     assert.ok(['diagnostic-debug', 'kernel-input-prepare', 'kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths', 'math-normalize', 'math-cache-eviction', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion'].includes(profile), file + ': unsupported profile contract');
     keys.push('profile');
   }
+  if (Object.hasOwn(fixture, 'nodePaths')) {
+    assert.equal(profile, 'kernel-node-path', file + ': nodePaths requires kernel-node-path');
+    assert.ok(Array.isArray(fixture.nodePaths) && fixture.nodePaths.length > 0 &&
+      fixture.nodePaths.every(path => typeof path === 'string' && path.trim()), file + ': expected node paths');
+    keys.push('nodePaths');
+  }
   if (Object.hasOwn(fixture, 'projectRoot')) {
     assert.ok(reject && !scene, file + ': project root variant requires a standalone entry rejection');
     if (projectRoot === 'module-only') {
