@@ -1,0 +1,11 @@
+entry: src/Dispatch.java#Dispatch.readyUnits
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dispatch.java#Dispatch.readyUnits, returns: number}
+  types:
+    Parcel:
+      fields: {ready: bool, units: number}
+  P:
+    parameters:
+      parcels: {position: 0, type: 'Parcel[]'}
+  R: COALESCE(SUM(SELECT r.units FROM parcels AS r WHERE r.ready), 0)
