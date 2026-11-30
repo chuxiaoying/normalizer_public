@@ -220,10 +220,7 @@ impl Engine<'_> {
         args: &[Node],
         env: &mut Env,
     ) -> Result<Vec<Expr>> {
-        let p = self
-            .checked_ports
-            .get(port)
-            .ok_or_else(|| fail("undeclared external port"))?;
+        let p = &self.checked_ports[port];
         need(
             identifier(site) && args.len() == p.declaration.parameters.len(),
             "invalid call site/arity",
