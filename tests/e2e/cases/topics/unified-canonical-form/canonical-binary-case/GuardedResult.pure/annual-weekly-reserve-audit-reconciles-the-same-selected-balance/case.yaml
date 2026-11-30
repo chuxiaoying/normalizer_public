@@ -1,0 +1,9 @@
+entry: src/ReserveAudit.java#ReserveAudit.difference
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ReserveAudit.java#ReserveAudit.difference, returns: number}
+  P:
+    parameters:
+      applyWeeklyRelease: {position: 0, type: bool}
+      opening: {position: 1, type: number}
+  R: '0'
