@@ -1,0 +1,20 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 52-53,57,103,172
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/ByteState.INSTANCE.length/original/case.yaml
+  h_bb56ff37721d4f 1-13
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/ByteState.INSTANCE.length/original/src/ByteState.java
+  h_bb56ff37721d4f 1-12
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 311
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bf57f537102eebf0c22eee02b9a0adb6a2673868",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
