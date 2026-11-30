@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 279
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/qualified-price-field-beats-its-equal-named-quote-parameter/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/qualified-price-field-beats-its-equal-named-quote-parameter/src/Calculator.java
+  h_c70aa1407e9daa 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b23c4983c9ff3823709cffa4fd0bd1df00eb68ea",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
