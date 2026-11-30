@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-counter-reads-the-weight-of-a-separate-tariff/src/SmallLoop.java
+  s_ba834f4c8e14dc::t_3e0db65f4135cb 1-18
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-counter-reads-the-weight-of-a-separate-tariff/case.yaml
+  s_ba834f4c8e14dc::t_3e0db65f4135cb 1-8
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_41007ad84bf2bd 388
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "79abee1ccbaee551aec44ca171fab0fb98d76bea",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
