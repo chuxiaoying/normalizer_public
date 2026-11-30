@@ -89,6 +89,17 @@ export function assertProfile(mode, input) {
     }
     return;
   }
+  if (mode === 'math-path-proof') {
+    const category = /^math\.proof\.path_implies(?:[. ]|$)/m;
+    assert.doesNotMatch(run.stderr, category, file + ': proof profiling must be opt-in');
+    const { profiled, events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+    }));
+    assert.doesNotMatch(profiled.stderr, category, file + ': proof events belong in the log');
+    assert.ok(events.some(event => /^math\.proof\.path_implies\.normalize_fallback count=[1-9]\d* active_size=[1-9]\d* expr_size=[1-9]\d*$/.test(event)),
+      file + ': expected a path implication fallback proof attempt');
+    return;
+  }
   if (mode === 'kernel-node-path') {
     const category = 'kernel_execution.node';
     const maxEvents = 32;

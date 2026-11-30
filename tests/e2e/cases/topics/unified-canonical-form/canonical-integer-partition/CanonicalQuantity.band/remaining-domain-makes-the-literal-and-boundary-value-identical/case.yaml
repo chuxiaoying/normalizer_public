@@ -1,4 +1,5 @@
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+profile: math-path-proof
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
