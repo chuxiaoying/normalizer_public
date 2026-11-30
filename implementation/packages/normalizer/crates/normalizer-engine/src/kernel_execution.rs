@@ -1692,14 +1692,9 @@ impl<'a> Engine<'a> {
                     declaration.effect == "sync",
                     "expected a synchronous external call",
                 )?;
-                let rooted = self.entry_context.bound_external_location(contract);
-                let resolved = rooted
-                    .or_else(|| {
-                        declaration
-                            .endpoint
-                            .contains('#')
-                            .then_some(declaration.endpoint.as_str())
-                    })
+                let resolved = self
+                    .entry_context
+                    .bound_external_location(contract)
                     .ok_or_else(|| fail("external endpoint requires its lowered source binding"))?;
                 need(
                     resolved == endpoint,
