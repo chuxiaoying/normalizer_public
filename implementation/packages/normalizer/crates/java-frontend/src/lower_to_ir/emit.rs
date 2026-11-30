@@ -723,7 +723,7 @@ impl<'a> Lowering<'a> {
                                     | Domain::Text
                                     | Domain::NullableText
                             ) {
-                                return None;
+                                unreachable!("an admitted projected record field is scalar")
                             }
                             Some(format!("{}:{}", field.name(), ty.wire()))
                         })
