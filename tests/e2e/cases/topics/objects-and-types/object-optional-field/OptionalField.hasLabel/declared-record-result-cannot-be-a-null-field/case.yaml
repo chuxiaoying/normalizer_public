@@ -1,0 +1,8 @@
+entry: src/OptionalField.java#OptionalField.hasLabel
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - problem=record result requires a non-null acquired object
+    - result=not-produced
+    - entry=src/OptionalField.java#OptionalField.hasLabel
