@@ -111,3 +111,7 @@
 6. 案例目录：`tests/e2e/cases/topics/<topic>/<seed-id>/<Entry>/original/{case.yaml, src/*.java}`；`case.yaml` 的 `expected` 与 PERS 一致。
 
 对应报错顺序（便于定位漏了哪一步）：`Seed metadata must cover every test seed exactly once` → `Test seed is missing from the denominator plan` → `Seed plan total does not match its entries` → `Seed plan seeded count does not match its entries` → `Seed plan test status disagrees with the CLI catalog` → `Invalid registry entry`（seeds.yaml 写成文件而非目录）→ `Test seed catalog must cover all seed documents`。
+
+### 盲点清单的统计口径（统一为 export region）
+
+`blind-spots-current.tsv` 现按 `llvm-cov export` 的 **region 起点**统计：`is_region_entry && count == 0` 记为未执行行，`branches` 中 `True+False == 0` 记为未求值分支。早先一版按 `llvm-cov show` 的文本过滤得到 170 条，口径不同、不可与新版比较，已以新版为准（当前条目数见文件行数）。
