@@ -200,12 +200,15 @@ pub(crate) fn consume_candidate_budget(amount: usize, output_nodes: usize) -> bo
 }
 
 fn stop_candidate_search(observed_nodes: usize) {
-    ACTIVE_BUDGET.with(|budget| {
-        if let Some(budget) = budget.borrow_mut().as_mut() {
-            budget.peak_nodes = budget.peak_nodes.max(observed_nodes);
-            if budget.exhausted.is_none() {
-                budget.exhausted = Some(BudgetKind::CandidateNodes);
-            }
+    ACTIVE_BUDGET.with(|active| {
+        let mut active = active.borrow_mut();
+        let Some(budget) = active.as_mut() else {
+            // Canonical candidate search runs inside the budgeted normalization scope.
+            unreachable!("canonical candidate search without an active normalization budget");
+        };
+        budget.peak_nodes = budget.peak_nodes.max(observed_nodes);
+        if budget.exhausted.is_none() {
+            budget.exhausted = Some(BudgetKind::CandidateNodes);
         }
     });
 }
