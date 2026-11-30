@@ -50,7 +50,7 @@ pub(super) struct SqlEffect {
 pub(super) fn column_type(ty: &Ty, nullable_text: bool) -> Option<&'static str> {
     match ty {
         Ty::Integer => Some("number"),
-        Ty::Bool if !nullable_text => Some("bool"),
+        Ty::Bool => Some("bool"),
         Ty::Text if nullable_text => Some("text?"),
         Ty::Text => Some("text"),
         _ => None,
