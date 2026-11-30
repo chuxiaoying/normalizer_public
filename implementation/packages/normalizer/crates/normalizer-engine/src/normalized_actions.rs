@@ -425,9 +425,7 @@ impl Engine<'_> {
                 "pattern export is not valid on every continuing path",
             )?;
             if positive(guard, matched) {
-                let bound = frame
-                    .get(name)
-                    .ok_or_else(|| fail("pattern binding was not acquired"))?;
+                let bound = &frame[name];
                 need(
                     env.insert(name.into(), bound.clone()).is_none(),
                     "pattern export cannot shadow an existing slot",
