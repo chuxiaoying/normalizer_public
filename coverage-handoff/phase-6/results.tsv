@@ -33,7 +33,7 @@ B:math/src/domains/completion.rs:43:0:0	REVIEW	n/a	remap anchor check	N/A	[定�
 B:math/src/domains/completion.rs:43:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
 B:math/src/domains/completion.rs:43:2:5	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
 B:math/src/domains/completion.rs:115:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
-L:math/src/normalize/boolean.rs:403	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
+L:math/src/normalize/boolean.rs:403	REMOVED	27e9ae1166db496f3200018353f56ac948e223b5	1317b84d:simplify_and_multi 392–403；reversed-paired-bounds-exclude-every-integer-difference	N/A	[被替代] 旧树 1317b84d 的 403 收束 393 的成本比较。27e9ae116 的 B107 393:0:1 提交逐行删除此条件及结尾。已证明的替换是 false 或至多一个偏移的等式，严格小于两个比较加一个合取；当前保留前置证明并直接返回。实跑反向成对边界用例完整 PERS 通过，现行收窄返回行 413=1，不计为旧行命中。
 B:math/src/normalize/casewhen.rs:642:0:1	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:math/src/normalize/casewhen.rs:642:2:5	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:normalizer-engine/src/realtime_state.rs:319:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 该点的锚文本在当前源码中已不存在（相关代码被重构成解构/新函数形式），旧基线提交 f7550e48 在本机不可得，无法证明当前代码是同一条件；按总交接的 REMAP 收口规则保留待裁。
