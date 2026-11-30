@@ -1806,7 +1806,7 @@ impl<'a> Engine<'a> {
                     };
                     path = active;
                     let Value::LocalIntArray(row) = row else {
-                        return Err(fail("matrix row must be acquired"));
+                        unreachable!("an inline matrix row is a lowered integer array allocation");
                     };
                     let identity = row
                         .reference()
