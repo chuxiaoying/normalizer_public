@@ -527,7 +527,7 @@ impl Engine<'_> {
                     if ty == Ty::Integer {
                         group.text_labels.is_empty()
                     } else {
-                        group.labels.is_empty() && !group.text_labels.is_empty()
+                        !group.text_labels.is_empty()
                     },
                     "dispatch label must match the selector type",
                 )?;
