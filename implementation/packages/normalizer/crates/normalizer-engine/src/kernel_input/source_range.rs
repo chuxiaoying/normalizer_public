@@ -30,9 +30,12 @@ fn expression(
             if let Some(value) = env.get(&names.join(".")) {
                 return Ok(value.clone());
             }
+            // `Scalar::Path` is built as `vec![n]` and only grows, so an
+            // empty path cannot come from any producer; keep this as an
+            // unreachable marker rather than a reachable rejection.
             let (root, rest) = names
                 .split_first()
-                .ok_or_else(|| fail("empty range operand"))?;
+                .unwrap_or_else(|| unreachable!("empty range operand"));
             let value = env
                 .get(root)
                 .cloned()
