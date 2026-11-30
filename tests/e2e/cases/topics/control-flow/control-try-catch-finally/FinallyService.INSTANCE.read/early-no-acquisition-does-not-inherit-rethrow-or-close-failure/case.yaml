@@ -1,0 +1,16 @@
+entry: src/FinallyService.java#FinallyService.INSTANCE.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/FinallyService.java#FinallyService.INSTANCE.read, returns: number}
+  P:
+    parameters:
+      acquire: {position: 0, type: bool}
+      mode: {position: 1, type: number}
+  E:
+    attempts: {kind: state, source: src/FinallyService.java#FinallyService.INSTANCE.attempts, type: number}
+  R: CASE WHEN acquire THEN 9 ELSE 5 END
+  S:
+    - write: {target: attempts, value: attempts + 1, when: acquire}
+  throws:
+    - {type: BusinessAbort, when: acquire AND mode == 1}
+    - {type: ReleaseFailure, when: acquire AND mode == 2}
