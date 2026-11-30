@@ -1,0 +1,3 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments: ['[NORM-UNBOUND-CALL]', 'app.Checkout.label -> Price.quote/0']
