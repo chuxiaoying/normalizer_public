@@ -1,0 +1,8 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+projectRoot: module-only
+reject:
+  fragments:
+    - "[NORM-INPUT-MANIFEST]"
+    - "kind=INPUT"
+    - "Maven parent ../parent/pom.xml"
+    - "expected a manifest file inside the input directory"

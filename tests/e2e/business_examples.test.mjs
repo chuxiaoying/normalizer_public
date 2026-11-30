@@ -22,14 +22,16 @@ for (const { seedId, entry, scene, language, cases } of entries) {
     test([seedId, entry, fixture.name].join(' / '), t => {
       const project = mkdtempSync(join(tmpdir(), 'normalizer-example-'));
       t.after(() => rmSync(project, { recursive: true, force: true }));
-      cpSync(join(root, fixture.directory, 'src'), join(project, 'src'), { recursive: true });
+      const submittedRoot = fixture.projectRoot === 'module-only' ? join(project, 'module') : project;
+      mkdirSync(submittedRoot, { recursive: true });
+      cpSync(join(root, fixture.directory, 'src'), join(submittedRoot, 'src'), { recursive: true });
       for (const name of fixture.manifests) {
-        const destination = join(project, name);
+        const destination = join(fixture.projectRoot === 'module-only' && name === 'parent/pom.xml' ? project : submittedRoot, name);
         mkdirSync(dirname(destination), { recursive: true });
         cpSync(join(root, fixture.directory, name), destination);
       }
       const locator = fixture.entry;
-      const inputRoot = fixture.projectRoot === 'entry-file' ? join(project, locator.split('#')[0]) : project;
+      const inputRoot = fixture.projectRoot === 'entry-file' ? join(submittedRoot, locator.split('#')[0]) : submittedRoot;
       const args = scene ? ['scenario', scene, inputRoot, '--entry', locator]
         : language === 'typescript' ? ['module', inputRoot, '--entry', locator]
         : ['source', inputRoot, locator];

@@ -59,8 +59,13 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
     keys.push('profile');
   }
   if (Object.hasOwn(fixture, 'projectRoot')) {
-    assert.equal(projectRoot, 'entry-file', file + ': unsupported project root variant');
     assert.ok(reject && !scene, file + ': project root variant requires a standalone entry rejection');
+    if (projectRoot === 'module-only') {
+      assert.ok(language === 'java' && hasMaven && manifests.includes('parent/pom.xml'),
+        file + ': module-only requires a Java Maven module and sibling parent descriptor');
+    } else {
+      assert.equal(projectRoot, 'entry-file', file + ': unsupported project root variant');
+    }
     keys.push('projectRoot');
   }
   assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);
@@ -74,7 +79,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   // Keep normal locators and scenario fixtures on the positive convention.
   const malformedSource = !canonical && !scene && Boolean(reject);
   assert.ok(canonical || malformedSource, file + ': invalid CLI entry locator');
-  if (projectRoot) assert.ok(canonical, file + ': entry-file root requires a valid source locator');
+  if (projectRoot) assert.ok(canonical, file + ': project root variant requires a valid source locator');
   const sources = readSources(root, directory).sort(([left], [right]) => left.localeCompare(right));
   const input = Object.fromEntries(sources);
   if (malformedSource) {
