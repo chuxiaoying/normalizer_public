@@ -521,7 +521,7 @@ impl Engine<'_> {
             .entry_context
             .environment
             .values()
-            .filter(|state| state.kind == "state" && state.ty.as_deref() == Some("number[]"))
+            .filter(|state| state.ty.as_deref() == Some("number[]"))
             .count();
         let may_alias_state = state_arrays != 0 && state_arrays + parameters.count() > 1;
         let index = index_value(index)?;

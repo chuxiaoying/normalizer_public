@@ -1245,10 +1245,16 @@ pub struct PublicParameter {
     pub ty: String,
 }
 
+#[derive(Clone, Copy, Deserialize, Serialize)]
+pub enum StateKind {
+    #[serde(rename = "state")]
+    State,
+}
+
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct State {
-    pub kind: String,
+    pub kind: StateKind,
     pub source: String,
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
     pub ty: Option<String>,
@@ -1328,7 +1334,7 @@ impl EntryContext {
         self.environment.insert(
             name,
             State {
-                kind: "state".into(),
+                kind: StateKind::State,
                 source,
                 ty: Some(ty),
                 fields: BTreeMap::new(),

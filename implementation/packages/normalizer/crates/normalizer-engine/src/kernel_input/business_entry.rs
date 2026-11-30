@@ -86,7 +86,7 @@ impl EntryContext {
 
     pub(super) fn bound_state_root_domain(&self, name: &str) -> Option<&str> {
         let state = self.environment.get(name)?;
-        (state.kind == "state" && !state.source.is_empty() && state.fields.is_empty())
+        (!state.source.is_empty() && state.fields.is_empty())
             .then_some(state.ty.as_deref())
             .flatten()
     }
@@ -162,8 +162,7 @@ impl EntryContext {
             let state = self.environment.get(root).ok_or("undeclared state root")?;
             return match state.ty.as_deref() {
                 Some(ty)
-                    if state.kind == "state"
-                        && !state.source.is_empty()
+                    if !state.source.is_empty()
                         && state.fields.is_empty()
                         && !self.types.contains_key(ty.trim_end_matches('?')) =>
                 {
@@ -185,7 +184,7 @@ impl EntryContext {
     // can instead be a typed leaf without recursively unfolding its shape.
     fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
         let state = self.environment.get(root).ok_or("undeclared state root")?;
-        if state.kind != "state" || state.source.is_empty() {
+        if state.source.is_empty() {
             return Err("invalid state source".into());
         }
         if state.fields.is_empty() {
