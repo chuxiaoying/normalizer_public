@@ -1,0 +1,171 @@
+kind	file	line	current_text
+L	normalizer-engine/src/formatting/sql.rs	229	}
+L	normalizer-engine/src/formatting/sql.rs	290	.unwrap_or_else(|failure| panic!("{failure}"));
+B	normalizer-engine/src/formatting/sql.rs	410	col39
+L	normalizer-engine/src/formatting/sql.rs	597	.unwrap_or_else(|| format!("{expr:?}"));
+L	normalizer-engine/src/formatting/sql.rs	746	}
+L	normalizer-engine/src/formatting/sql.rs	753	}
+L	normalizer-engine/src/formatting/sql.rs	765	(Count, (Count, Base { name, .. }, None, None)) => Some(name),
+L	normalizer-engine/src/formatting/sql.rs	805	let Some(Lit::Int(i)) = index.as_lit() else {
+B	normalizer-engine/src/formatting/sql.rs	805	col13
+L	normalizer-engine/src/formatting/sql.rs	806	return None;
+L	normalizer-engine/src/formatting/sql.rs	808	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+B	normalizer-engine/src/formatting/sql.rs	808	col10
+B	normalizer-engine/src/formatting/sql.rs	808	col22
+L	normalizer-engine/src/formatting/sql.rs	814	if !ctx.scalar_arrays.contains(name) {
+B	normalizer-engine/src/formatting/sql.rs	814	col8
+L	normalizer-engine/src/formatting/sql.rs	815	return None;
+L	normalizer-engine/src/formatting/sql.rs	816	}
+L	normalizer-engine/src/formatting/sql.rs	817	Some(if upper == 0 {
+B	normalizer-engine/src/formatting/sql.rs	817	col13
+L	normalizer-engine/src/formatting/sql.rs	818	format!("0 == LENGTH({})", array_name(name, ctx))
+L	normalizer-engine/src/formatting/sql.rs	820	format!(
+L	normalizer-engine/src/formatting/sql.rs	822	math::Integer::from(upper) + 1,
+L	normalizer-engine/src/formatting/sql.rs	823	array_name(name, ctx)
+L	normalizer-engine/src/formatting/sql.rs	861	BinOpKind::And => "&&",
+L	normalizer-engine/src/formatting/sql.rs	862	BinOpKind::Or => "||",
+L	normalizer-engine/src/formatting/sql.rs	901	(
+L	normalizer-engine/src/formatting/sql.rs	902	math::normalize(b::and(remaining.clone(), guard.clone())),
+L	normalizer-engine/src/formatting/sql.rs	903	remaining.clone(),
+L	normalizer-engine/src/formatting/sql.rs	904	)
+L	normalizer-engine/src/formatting/sql.rs	937	format_expr_with_ctx(value, ctx),
+L	normalizer-engine/src/formatting/sql.rs	938	(guard.as_bool() != Some(true)).then(|| format_expr_with_ctx(guard, ct
+L	normalizer-engine/src/formatting/sql.rs	981	parts
+L	normalizer-engine/src/formatting/sql.rs	1033	*binding_id
+L	normalizer-engine/src/formatting/sql.rs	1043	return format!("$t_{binding_id}");
+L	normalizer-engine/src/formatting/sql/business_value.rs	110	fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Ex
+L	normalizer-engine/src/formatting/sql/business_value.rs	111	*budget = budget.checked_sub(1)?;
+L	normalizer-engine/src/formatting/sql/business_value.rs	112	if let Some((arms, otherwise)) = value.as_total_case_when() {
+B	normalizer-engine/src/formatting/sql/business_value.rs	112	col12
+L	normalizer-engine/src/formatting/sql/business_value.rs	113	let mut remaining = b::lit_bool(true);
+L	normalizer-engine/src/formatting/sql/business_value.rs	114	let mut selected = b::lit_bool(false);
+L	normalizer-engine/src/formatting/sql/business_value.rs	115	for (test, branch) in arms {
+L	normalizer-engine/src/formatting/sql/business_value.rs	116	let test = proof_boolean_domain(test, budget)?;
+L	normalizer-engine/src/formatting/sql/business_value.rs	117	let branch = proof_boolean_domain(branch, budget)?;
+L	normalizer-engine/src/formatting/sql/business_value.rs	118	selected = b::or(
+L	normalizer-engine/src/formatting/sql/business_value.rs	119	selected,
+L	normalizer-engine/src/formatting/sql/business_value.rs	120	b::and(b::and(remaining.clone(), test.clone()), branch),
+L	normalizer-engine/src/formatting/sql/business_value.rs	121	);
+L	normalizer-engine/src/formatting/sql/business_value.rs	122	remaining = b::and(remaining, b::not(test));
+L	normalizer-engine/src/formatting/sql/business_value.rs	124	return Some(b::or(
+L	normalizer-engine/src/formatting/sql/business_value.rs	125	selected,
+L	normalizer-engine/src/formatting/sql/business_value.rs	126	b::and(remaining, proof_boolean_domain(otherwise, budget)?),
+L	normalizer-engine/src/formatting/sql/business_value.rs	128	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	129	if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
+B	normalizer-engine/src/formatting/sql/business_value.rs	129	col12
+L	normalizer-engine/src/formatting/sql/business_value.rs	130	return Some(b::not(proof_boolean_domain(operand, budget)?));
+L	normalizer-engine/src/formatting/sql/business_value.rs	131	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	132	if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = va
+B	normalizer-engine/src/formatting/sql/business_value.rs	132	col12
+L	normalizer-engine/src/formatting/sql/business_value.rs	133	return Some(b::binop_public(
+L	normalizer-engine/src/formatting/sql/business_value.rs	134	op,
+L	normalizer-engine/src/formatting/sql/business_value.rs	135	proof_boolean_domain(left, budget)?,
+L	normalizer-engine/src/formatting/sql/business_value.rs	136	proof_boolean_domain(right, budget)?,
+L	normalizer-engine/src/formatting/sql/business_value.rs	138	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	139	Some(value.clone())
+L	normalizer-engine/src/formatting/sql/business_value.rs	140	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	150	&& !active.may_observe_sql_unknown()
+B	normalizer-engine/src/formatting/sql/business_value.rs	150	col24
+L	normalizer-engine/src/formatting/sql/business_value.rs	151	&& proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
+L	normalizer-engine/src/formatting/sql/business_value.rs	152	proof != *active && b::path_implies(&math::normalize(proof), requireme
+B	normalizer-engine/src/formatting/sql/business_value.rs	152	col25
+L	normalizer-engine/src/formatting/sql/business_value.rs	153	}))
+L	normalizer-engine/src/formatting/sql/business_value.rs	162	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true
+L	normalizer-engine/src/formatting/sql/business_value.rs	163	for (test, selected) in arms {
+L	normalizer-engine/src/formatting/sql/business_value.rs	164	if !receipts_available(test, Some(&remaining), ctx) {
+B	normalizer-engine/src/formatting/sql/business_value.rs	164	col20
+L	normalizer-engine/src/formatting/sql/business_value.rs	165	available = false;
+L	normalizer-engine/src/formatting/sql/business_value.rs	166	return false;
+L	normalizer-engine/src/formatting/sql/business_value.rs	167	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	168	let (arm_domain, next) = super::observation_arm_domains(&remaining, te
+L	normalizer-engine/src/formatting/sql/business_value.rs	169	if !receipts_available(selected, Some(&arm_domain), ctx) {
+B	normalizer-engine/src/formatting/sql/business_value.rs	169	col20
+L	normalizer-engine/src/formatting/sql/business_value.rs	170	available = false;
+L	normalizer-engine/src/formatting/sql/business_value.rs	171	return false;
+L	normalizer-engine/src/formatting/sql/business_value.rs	172	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	173	remaining = next;
+L	normalizer-engine/src/formatting/sql/business_value.rs	175	available = receipts_available(otherwise, Some(&remaining), ctx);
+L	normalizer-engine/src/formatting/sql/business_value.rs	176	return false;
+L	normalizer-engine/src/formatting/sql/business_value.rs	191	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	281	return None;
+L	normalizer-engine/src/formatting/sql/business_value.rs	324	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true
+L	normalizer-engine/src/formatting/sql/business_value.rs	325	let mut prefix = Vec::new();
+L	normalizer-engine/src/formatting/sql/business_value.rs	326	for (test, stopped) in arms {
+L	normalizer-engine/src/formatting/sql/business_value.rs	327	if stopped.as_bool() != Some(false)
+B	normalizer-engine/src/formatting/sql/business_value.rs	327	col16
+L	normalizer-engine/src/formatting/sql/business_value.rs	328	|| test.may_observe_sql_unknown()
+B	normalizer-engine/src/formatting/sql/business_value.rs	328	col20
+L	normalizer-engine/src/formatting/sql/business_value.rs	329	|| !receipts_available(test, Some(&remaining), ctx)
+B	normalizer-engine/src/formatting/sql/business_value.rs	329	col20
+L	normalizer-engine/src/formatting/sql/business_value.rs	331	return None;
+L	normalizer-engine/src/formatting/sql/business_value.rs	332	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	333	remaining = b::first_match_domains(remaining, test).1;
+L	normalizer-engine/src/formatting/sql/business_value.rs	334	prefix.push(test.clone());
+L	normalizer-engine/src/formatting/sql/business_value.rs	336	prefix.extend(protected_failure_prefix(tail, Some(&remaining), ctx)?);
+L	normalizer-engine/src/formatting/sql/business_value.rs	337	return Some(prefix);
+L	normalizer-engine/src/formatting/sql/business_value.rs	409	return None;
+L	normalizer-engine/src/formatting/sql/business_value.rs	421	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	424	let guard_text = super::format_expr_with_ctx(guard, ctx);
+L	normalizer-engine/src/formatting/sql/business_value.rs	425	let value_text = ctx
+L	normalizer-engine/src/formatting/sql/business_value.rs	426	.with_business_evaluation_guard(&selected, |ctx| super::format_expr_wi
+L	normalizer-engine/src/formatting/sql/business_value.rs	427	let (yes, no) = if matches!(op, ShortCircuit::And) {
+L	normalizer-engine/src/formatting/sql/business_value.rs	428	(value_text.as_str(), "false")
+L	normalizer-engine/src/formatting/sql/business_value.rs	430	("true", value_text.as_str())
+L	normalizer-engine/src/formatting/sql/business_value.rs	432	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col8
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col40
+B	normalizer-engine/src/formatting/sql/business_value.rs	432	col63
+L	normalizer-engine/src/formatting/sql/business_value.rs	433	return Some(format!("CASE WHEN {guard_text} THEN {yes} ELSE {no} END")
+L	normalizer-engine/src/formatting/sql/business_value.rs	434	}
+L	normalizer-engine/src/formatting/sql/business_value.rs	435	let guard_text = guard_text.replace('\n', "\n  ");
+L	normalizer-engine/src/formatting/sql/business_value.rs	436	let yes = yes.replace('\n', "\n  ");
+L	normalizer-engine/src/formatting/sql/business_value.rs	437	let no = no.replace('\n', "\n  ");
+L	normalizer-engine/src/formatting/sql/business_value.rs	438	Some(format!(
+L	normalizer-engine/src/formatting/sql/business_value.rs	439	"CASE\n  WHEN {guard_text} THEN {yes}\n  ELSE {no}\nEND"
+L	normalizer-engine/src/formatting/sql/business_value.rs	440	))
+L	normalizer-engine/src/kernel_input/business_relation.rs	91	return None;
+L	normalizer-engine/src/kernel_input/business_relation.rs	278	return initial();
+L	normalizer-engine/src/kernel_input/business_relation.rs	457	.scalar()?;
+L	normalizer-engine/src/kernel_input/business_relation.rs	522	unreachable!("projected union needs a declared table row source")
+L	normalizer-engine/src/kernel_input/business_relation.rs	540	unreachable!("projected union needs bound table rows")
+L	normalizer-engine/src/kernel_input/business_relation.rs	552	.unwrap_or_else(|| unreachable!("projected union field needs a support
+L	normalizer-engine/src/kernel_input/business_relation.rs	710	unreachable!("nested sum requires a directly bound two-dimensional arr
+L	normalizer-engine/src/kernel_input/business_relation.rs	754	.unwrap_or_else(|| unreachable!("+= needs an initialized local"));
+L	normalizer-engine/src/kernel_input/business_relation.rs	841	.unwrap_or_else(|| {
+L	normalizer-engine/src/kernel_input/business_relation.rs	842	unreachable!("join column type differs from its physical declaration")
+L	normalizer-engine/src/kernel_input/business_relation.rs	933	.unwrap_or_else(|| unreachable!("collection requires a checked element
+L	normalizer-engine/src/kernel_input/business_relation.rs	942	)?;
+L	normalizer-engine/src/kernel_input/business_relation.rs	951	.collect::<Result<_>>()?;
+L	normalizer-engine/src/kernel_input/business_relation.rs	993	Ty::Integer => b::acquired_integer_row(path),
+L	normalizer-engine/src/kernel_input/business_relation.rs	1093	.unwrap_or_else(|| unreachable!("+= needs an initialized local"));
+B	normalizer-engine/src/kernel_input/business_relation.rs	1237	col95
+L	normalizer-engine/src/kernel_input/business_relation.rs	1414	.ok_or_else(|| fail("unknown selected field"))?;
+L	normalizer-engine/src/kernel_input/business_relation.rs	1496	_ => None,
+L	normalizer-engine/src/kernel_input/business_sql.rs	78	.unwrap_or_else(|| unreachable!("unbound SQL operand {name}"));
+L	normalizer-engine/src/kernel_input/business_sql.rs	174	_ => unreachable!("SQL assignment checked scalar column type"),
+L	normalizer-engine/src/kernel_input/source_arrays.rs	46	Self::Unreachable => b::lit_int(0),
+L	normalizer-engine/src/kernel_input/source_arrays.rs	57	Self::Selection { .. } | Self::Unreachable => None,
+L	normalizer-engine/src/kernel_input/source_arrays.rs	80	return None;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	103	.unwrap_or_else(|| unreachable!("local array operand must be a closed 
+L	normalizer-engine/src/kernel_input/source_arrays.rs	115	unreachable!("operation requires a directly bound exact integer array"
+L	normalizer-engine/src/kernel_input/source_arrays.rs	126	.ok_or_else(|| fail("array subscript must be a constant"))?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	193	.collect::<Result<Vec<_>>>()?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	252	.ok_or_else(|| fail("local array identity is not acquired"))?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	311	return false;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	331	.ok_or_else(|| fail("array comparison requires compatible acquired arr
+L	normalizer-engine/src/kernel_input/source_arrays.rs	342	return None;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	491	return Ok(());
+L	normalizer-engine/src/kernel_input/source_arrays.rs	515	)?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	622	.is_none_or(|value| value.as_integer().is_some()),
+L	normalizer-engine/src/kernel_input/source_arrays.rs	624	)?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	711	.ok_or_else(|| {
+L	normalizer-engine/src/kernel_input/source_arrays.rs	712	fail("local array read has no live element on the bounds domain")
+L	normalizer-engine/src/kernel_input/source_arrays.rs	713	})?
+L	normalizer-engine/src/kernel_input/source_arrays.rs	745	.ok_or_else(|| fail("array comparison requires an acquired local ident
+L	normalizer-engine/src/kernel_input/source_arrays.rs	765	.ok_or_else(|| fail("local array slot outside the selected domain"))?;
+L	normalizer-engine/src/kernel_input/source_arrays.rs	908	.ok_or_else(|| fail("local array identity is not acquired"))?;
+L	normalizer-engine/src/kernel_input/source_map.rs	21	unreachable!("local map operand must bind acquired text")
+L	normalizer-engine/src/kernel_input/source_range.rs	35	.ok_or_else(|| fail("empty range operand"))?;
+L	normalizer-engine/src/kernel_input/source_range.rs	284	}
+L	normalizer-engine/src/kernel_input/source_range.rs	353	)?;
+L	normalizer-ir/src/local/relation.rs	623	_ => return Err("incompatible query operation and projection".into()),
