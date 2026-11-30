@@ -1,0 +1,20 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 118,120
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/StaticContext.run/original/case.yaml
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/StaticContext.run/original/src/StaticContext.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "49084718e5a734e383603eef0704c575e125d8f1",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
