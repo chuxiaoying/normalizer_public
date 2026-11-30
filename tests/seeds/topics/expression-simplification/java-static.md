@@ -69,3 +69,9 @@ R: value + 1
 ## 嵌套声明按词法作用域绑定
 
 没有 package 声明也按 Java 的嵌套声明找到构造器和类型。当前或外层类中的同名嵌套类型优先于同包顶层类型；已经完整限定的静态调用绑定到它所指明的实际声明。作为接收者的同名局部变量仍是值，不被重新解释成类型限定名。完成这些静态绑定后，构造、读字段和调用全部交给共享内核执行。
+
+## 性能诊断不改变业务结果
+
+把原例改写为先将 `value + 1` 存入局部变量，再返回该变量，仍得到相同的完整 PERS。对同一个闭合入口，用正式 CLI 单独执行两次：默认关闭性能诊断；再通过 `NORMALIZER_PROFILE_LOG` 指定独立文件，同时用 `NORMALIZER_DEBUG_CATEGORIES=kernel_input.stage` 只选加载准备事件。
+
+开启后，日志文件包含一条 `schema=normalizer.profile/1`、类别 `kernel_input.stage` 的 `stage=prepare` 事件，带运行标识、序号、时间戳、耗时及单入口的方法计数。事件不混进标准输出或标准错误；两次 PERS 的原始字节必须相同。只验证耗时是非负整数，不以固定耗时断言性能。参见[排查归一化错误与性能](../../../../implementation/docs/troubleshooting.md)。

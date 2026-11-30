@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { assertKernelInputPrepare, withoutProfile } from './harness/profile.mjs';
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -33,6 +34,7 @@ for (const { seedId, entry, scene, language, cases } of entries) {
         : ['source', project, locator];
       const run = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
         cwd: root, encoding: 'utf8', timeout: 120_000,
+        env: fixture.profile ? withoutProfile(process.env) : process.env,
       });
       if (run.error) throw run.error;
       assert.equal(run.signal, null, fixture.file + ': CLI terminated by signal');
@@ -45,6 +47,7 @@ for (const { seedId, entry, scene, language, cases } of entries) {
         assertPers(fixture.expected, fixture.file + ' expected');
         assertPers(actual, fixture.file + ' actual');
         assert.deepEqual(actual, fixture.expected);
+        if (fixture.profile) assertKernelInputPrepare({ root, args, run, file: fixture.file, t });
       }
     });
   }

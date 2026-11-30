@@ -49,11 +49,16 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const manifests = rootManifests.concat(mavenDirectories.flatMap(item =>
     readParentPoms(root, directory, item.name))).sort();
   const fixture = YAML.parse(readFileSync(join(root, file), 'utf8'));
-  const { entry: locator, expected, reject } = fixture;
+  const { entry: locator, expected, reject, profile } = fixture;
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
-  assert.deepEqual(Object.keys(fixture).sort(),
-    ['entry', reject ? 'reject' : 'expected'], file);
+  const keys = ['entry', reject ? 'reject' : 'expected'];
+  if (Object.hasOwn(fixture, 'profile')) {
+    assert.ok(!reject && language === 'java' && !scene, file + ': profile requires a successful Java source case');
+    assert.equal(profile, 'kernel-input-prepare', file + ': unsupported profile contract');
+    keys.push('profile');
+  }
+  assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);
   assert.equal(typeof locator, 'string', file + ': expected a CLI entry string');
   const [main, symbol, extra] = locator.split('#');
   const tsInvocation = /^[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*$/;

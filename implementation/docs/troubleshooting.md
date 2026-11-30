@@ -11,7 +11,7 @@ NORMALIZER_PROFILE_LOG="$evidence/profile.log" \
 
 | 要观察 | 开关与类别 |
 |---|---|
-| 加载与校验 | `NORMALIZER_PROFILE_LOG` 中的 `kernel_input.stage`（走内部 JSON 装载的入口；上面的 Java 例子查看执行阶段） |
+| 加载与校验 | `NORMALIZER_PROFILE_LOG` 中的 `kernel_input.stage`（包括上面的 Java 源码入口；可用 `NORMALIZER_DEBUG_CATEGORIES=kernel_input.stage` 单独选择） |
 | 执行、分支与节点 | `NORMALIZER_DEBUG_CATEGORIES` 可选择 `kernel_execution.stage,kernel_execution.metrics`；使用 `kernel_execution.node` 时设置 `NORMALIZER_DEBUG_MAX_EVENTS` |
 | 数学化简与缓存 | `NORMALIZER_MATH_PROFILE_LOG`、`NORMALIZER_MATH_PROFILE_SLOW_MS`；缓存回收可查 `math.cache.evict` |
 
