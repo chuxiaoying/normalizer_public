@@ -1,0 +1,16 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.firstId, returns: bool}
+  types:
+    Row:
+      fields: {ticket: 'Ticket?'}
+    Ticket:
+      fields: {id: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+  R: 'false'
+  throws:
+    - type: java.lang.NullPointerException
+      when: 0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)
