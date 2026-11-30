@@ -102,7 +102,7 @@ fn exact_java_int(value: Value) -> Result<i32> {
     )?;
     let folded = math::normalize(value.scalar()?);
     let value = literal_integer(&folded)
-        .unwrap_or_else(|| unreachable!("local array operand must be a closed Java int constant"));
+        .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
     i32::try_from(value).map_err(|_| unreachable!("local array operand exceeds Java int range"))
 }
 

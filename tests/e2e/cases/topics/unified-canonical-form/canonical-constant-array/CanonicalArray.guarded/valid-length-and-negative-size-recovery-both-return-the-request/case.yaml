@@ -1,0 +1,8 @@
+entry: src/Capacity.java#Capacity.checkedLength
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Capacity.java#Capacity.checkedLength, returns: number}
+  P:
+    parameters:
+      requested: {position: 0, type: number}
+  R: requested
