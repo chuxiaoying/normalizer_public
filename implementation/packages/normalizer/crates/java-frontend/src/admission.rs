@@ -202,7 +202,7 @@ pub(crate) fn source_record_accessor<'a>(
     if arity != 0 {
         return None;
     }
-    let field_name = if let Some((_, method)) = named_method_for_arity(class, member, arity) {
+    if let Some((_, method)) = named_method_for_arity(class, member, arity) {
         if method.is_static() {
             return None;
         }
@@ -222,15 +222,15 @@ pub(crate) fn source_record_accessor<'a>(
             .find(|field| !field.is_static() && field.name() == name)?;
         return (method.return_type() == field.java_type())
             .then(|| (field.name(), field.java_type()));
-    } else if class.is_record() {
-        member
-    } else {
+    }
+    if !class.is_record() {
         return None;
-    };
+    }
+    // Parsed record fields are exactly its non-static header components.
     class
         .fields()
         .iter()
-        .find(|field| !field.is_static() && field.name() == field_name)
+        .find(|field| field.name() == member)
         .map(|field| (field.name(), field.java_type()))
 }
 
