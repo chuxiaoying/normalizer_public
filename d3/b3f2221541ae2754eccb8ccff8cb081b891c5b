@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_1e2a1321ae3a03 264
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-running-total-continues-while-a-rounding-target-is-pending/case.yaml
+  s_ba834f4c8e14dc::t_aa647ca0bb8a9a 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-running-total-continues-while-a-rounding-target-is-pending/src/SmallLoop.java
+  s_ba834f4c8e14dc::t_bae2712f3fed48 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d3b3f2221541ae2754eccb8ccff8cb081b891c5b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
