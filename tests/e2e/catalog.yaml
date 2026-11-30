@@ -244,6 +244,7 @@ seeds:
     source:
       - Billing.charge
       - EmptyIface.MainE.run
+      - AnnPort.MainA.run
       - Service.INSTANCE.run
       - Billing.chargeClosed
   object-structural-vs-identity:

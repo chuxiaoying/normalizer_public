@@ -1,0 +1,6 @@
+entry: src/AnnPort.java#MainA.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=AnnPort
