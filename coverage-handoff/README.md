@@ -25,6 +25,7 @@
 - `L:<crate>/src/<file>:<line>` 是 B107 的源码行；`B:<crate>/src/<file>:<line>:<block>:<direction>` 是 B107 的某个分支结果。文件位于 `implementation/packages/normalizer/crates/` 下。分母永远按冻结 ID，不能拿当前行号作去重键。
 - `snapshot_line_hint` 是交接时的候选映射，`frozen_anchor` 是定位线索；`VERIFY` 还要核对当前源码上下文和实际 LLVM 条件范围。**`REMAP` 不等于已删除或已覆盖**，先对齐行为和旧分支方向，再判断归宿。匹配到相同行文本、邻支或一个右括号都不够；改行、合行、提取 helper 时，需证明同一条件和原判定入口。
 - 账本是冻结交接清单，不覆盖对方的文件。用提交尾注 `Coverage-Target:` 按点记当前路径和冻结 ID；[结果登记格式](#结果登记格式)用于各期独立记录进度。已签字例外未发生变化时不另造触发用例；没有签字的疑点仍在工作清单内。
+- 分支 ID 里的 `block`/`direction` 是采集那一刻 LLVM 的编号，函数被重构（哪怕只是上方增删几行）就可能整体位移；源码行号同样会漂。销账时以锚文本和源码语义（这个方向代表"条件真"还是"条件假"）为准，编号只作辅助；不能只凭 `(行, block, direction)` 数字对上就记命中。
 - `REMAP` 的收口：先按 `snapshot.json` 的 `baseline_b107_source_commit` 取旧源；取不到时，只有"当前源码 + 交接 `frozen_anchor` + 行为（条件、入口、分支方向）"三项一致才可转 `VERIFY` 销账，note 写对齐证据（条件原文、入口、方向）。三项不齐记 `REVIEW [定位不明]`，不能只凭当前行号或锚文本归档。签字排除仍只由负责人决定。
 
 ## 设计裁决的边界
