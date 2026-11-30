@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 279
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-namesake-batch-matrix-keeps-the-physical-bill-total/case.yaml
+  h_c70aa1407e9daa 1-18
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-namesake-batch-matrix-keeps-the-physical-bill-total/src/NestedValues.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7ecce43277660f17b4991b80bfaa002fd5b3e020",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
