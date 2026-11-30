@@ -1,0 +1,7 @@
+entry: src/BooleanBudget.java#BooleanBudget.classify
+reject:
+  kind: ANALYSIS_INCOMPLETE
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - candidate_nodes budget exhausted
+    - no canonical result was produced
