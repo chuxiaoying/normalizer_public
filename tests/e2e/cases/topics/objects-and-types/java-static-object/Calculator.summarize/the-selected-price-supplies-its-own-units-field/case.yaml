@@ -1,0 +1,8 @@
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      retail: {position: 0, type: bool}
+  R: CASE WHEN retail THEN 11 ELSE 7 END
