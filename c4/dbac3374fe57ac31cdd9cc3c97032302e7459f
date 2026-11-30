@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 319
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/failed-recovery-rethrows-the-primary-error-instead-of-its-own/case.yaml
+  h_c70aa1407e9daa 1-10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/failed-recovery-rethrows-the-primary-error-instead-of-its-own/src/FinallyService.java
+  h_c70aa1407e9daa 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c4dbac3374fe57ac31cdd9cc3c97032302e7459f",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
