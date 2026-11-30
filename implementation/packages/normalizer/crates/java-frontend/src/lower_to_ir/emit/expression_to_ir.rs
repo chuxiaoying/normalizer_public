@@ -938,7 +938,7 @@ impl Lowering<'_> {
                         && self.program.find_class(name).is_some()) =>
             {
                 let J::Ident(name) = receiver.as_ref() else {
-                    return None;
+                    unreachable!("a class-qualified receiver matched by the guard must be an identifier");
                 };
                 let owner = self.program.find_class(name)?;
                 return self.static_call(owner, method, args, scope);
