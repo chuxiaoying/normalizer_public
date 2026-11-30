@@ -1,0 +1,12 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+profile: math-proof-input-size
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
+  P:
+    parameters:
+      factor: {position: 0, type: number}
+      reserve: {position: 1, type: number}
+      high: {position: 2, type: number}
+      low: {position: 3, type: number}
+  R: 'true'

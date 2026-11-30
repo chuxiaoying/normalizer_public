@@ -138,6 +138,20 @@ export function assertProfile(mode, input) {
     }
     return;
   }
+  if (mode === 'math-proof-input-size') {
+    const proof = /^math\.proof\.path_implies input_size=([1-9]\d*) output_size=0 elapsed_us=\d+ budget_remaining=\d+ skip_reason=(\S+)$/;
+    const read = proofNodes => profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log,
+      NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+      NORMALIZER_MATH_MAX_PROOF_NODES: proofNodes,
+    })).events.map(event => event.match(proof)).filter(Boolean);
+    const ordinary = read('32768');
+    const larger = read('1000000');
+    const size = ordinary.find(event => event[2] === 'run_proof_budget'
+      && larger.some(other => other[1] === event[1] && other[2] === 'input_size_budget'));
+    assert.ok(size, file + ': a larger cumulative budget must expose the per-proof size decision without changing PERS');
+    return;
+  }
   if (mode === 'math-path-proof') {
     const category = /^math\.proof\.path_implies(?:[. ]|$)/m;
     assert.doesNotMatch(run.stderr, category, file + ': proof profiling must be opt-in');
