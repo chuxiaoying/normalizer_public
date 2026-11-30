@@ -1,0 +1,14 @@
+entry: src/Rec.java#Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n: {position: 0, type: number}
+  R: |-
+    CASE
+      WHEN n > 0 THEN n
+      ELSE 0
+    END

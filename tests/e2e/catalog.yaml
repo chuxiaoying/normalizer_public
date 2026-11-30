@@ -194,6 +194,7 @@ seeds:
     source:
       - Recursive.down
       - Recursive.finiteDown
+      - Rec.count
   java-loop-post-test-once:
     source:
       - PostTest.run
