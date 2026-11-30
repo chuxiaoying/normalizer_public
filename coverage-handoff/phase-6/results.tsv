@@ -310,3 +310,45 @@ B:normalizer-engine/src/kernel_input/business_entry.rs:234:0:1	REVIEW	n/a	combin
 L:normalizer-engine/src/kernel_input/business_entry.rs:238	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] IR 签名校验：与适配器签名一致性检查重复，属二道防御。
 L:normalizer-engine/src/kernel_input/business_entry.rs:131	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
 L:normalizer-engine/src/kernel_input/business_entry.rs:133	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
+B:normalizer-engine/src/realtime_state.rs:78:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 总返回值提取：需要"所有分支都返回值"的 CASE，语料中的形态被更早折叠。
+B:normalizer-engine/src/realtime_state.rs:187:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 输入谓词全性：布尔字面量守卫在到达前被折叠。
+B:normalizer-engine/src/realtime_state.rs:260:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。
+B:normalizer-engine/src/realtime_state.rs:261:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。
+L:normalizer-engine/src/realtime_state.rs:423	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 终止分支枚举：完成度记账内部，合并语料计数 0。
+L:normalizer-engine/src/realtime_state.rs:435	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 终止分支枚举：完成度记账内部，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:544:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 调用域判定：需要特定回执域形态，计数 0。
+L:normalizer-engine/src/realtime_state.rs:545	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 调用域判定：需要特定回执域形态，计数 0。
+B:normalizer-engine/src/realtime_state.rs:647:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 布尔参数证明：需要无美元符的布尔参数名，合法入口已覆盖主路径。
+B:normalizer-engine/src/realtime_state.rs:650:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:655:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:655:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+L:normalizer-engine/src/realtime_state.rs:674	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:690:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 完成度证明的预算/形状守卫：只在特定回执形态下触发，合并语料计数 0。
+B:normalizer-engine/src/realtime_state.rs:845:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 活跃状态推送：事件/写回内部，计数 0。
+L:normalizer-engine/src/realtime_state.rs:847	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 活跃状态推送：事件/写回内部，计数 0。
+B:normalizer-engine/src/realtime_state.rs:1076:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 失败类分区在路径上的判定：需要 SQL/回执失败分区形态，探查到的红例只覆盖部分方向。
+B:normalizer-engine/src/realtime_state.rs:1077:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 失败类分区在路径上的判定：需要 SQL/回执失败分区形态，探查到的红例只覆盖部分方向。
+B:normalizer-engine/src/realtime_state.rs:1080:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 失败类分区在路径上的判定：需要 SQL/回执失败分区形态，探查到的红例只覆盖部分方向。
+L:normalizer-engine/src/realtime_state.rs:1081	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 失败类分区在路径上的判定：需要 SQL/回执失败分区形态，探查到的红例只覆盖部分方向。
+B:normalizer-engine/src/realtime_state.rs:1161:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 写回可达性：路径蕴含结构未在语料中出现，计数 0。
+B:normalizer-engine/src/realtime_state.rs:1260:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
+B:normalizer-engine/src/realtime_state.rs:1268:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
+B:normalizer-engine/src/realtime_state.rs:1269:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
+L:normalizer-engine/src/realtime_state.rs:1274	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 数组求和差分因子化：需要"和 + (和 − 首值)"结构；手写 IR 的 `first from` 被拒（非已取得序列/未知长度操作数），Java 循环被 NORM-LOOP 拒绝。
+L:math/src/normalize/boolean.rs:34	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] SQL UNKNOWN 化简块：设计裁决 1 排除该形态，计数 0。
+L:math/src/normalize/boolean.rs:45	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] SQL UNKNOWN 化简块：设计裁决 1 排除该形态，计数 0。
+B:math/src/normalize/boolean.rs:207:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] OR 下提取公共 AND 项：同公共项家族，计数 0。
+B:math/src/normalize/boolean.rs:251:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] AND 下提取公共 OR 项：15 个布尔变体未构造出该形态，计数 0。
+L:math/src/normalize/boolean.rs:253	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] AND 下提取公共 OR 项：15 个布尔变体未构造出该形态，计数 0。
+B:math/src/normalize/boolean.rs:364:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 多合取化简：公共项/互补项在到达前被更早规则消化。
+L:math/src/normalize/boolean.rs:365	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 多合取化简：公共项/互补项在到达前被更早规则消化。
+B:math/src/normalize/boolean.rs:602:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 布尔参数谓词：参数名已规范化，无点号/美元符，计数 0。
+L:math/src/normalize/boolean.rs:1123	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 区间转约束：需要同一已取得精确整数的多比较，语料未触发。
+B:math/src/normalize/boolean.rs:1134:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 区间转约束：需要同一已取得精确整数的多比较，语料未触发。
+L:math/src/normalize/boolean.rs:1193	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 分配对象相等原子：`new` 两次的相等被上游直接折成 false，到不了原子规则。
+B:math/src/normalize/boolean.rs:1446:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
+B:math/src/normalize/boolean.rs:1447:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
+B:math/src/normalize/boolean.rs:1447:1:2	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
+B:math/src/normalize/boolean.rs:1447:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
+B:math/src/normalize/boolean.rs:1466:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 互补判定：Demorgan/比较互补分支；探针显示前置规则已消化对应形态。
+L:math/src/normalize/boolean.rs:1467	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 互补判定：Demorgan/比较互补分支；探针显示前置规则已消化对应形态。
