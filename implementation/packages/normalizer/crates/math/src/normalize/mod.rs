@@ -155,7 +155,7 @@ pub fn validate_budget_environment() -> Result<(), String> {
 
 pub(crate) fn env_budget(name: &str, default: usize) -> usize {
     configured_budget(name)
-        .unwrap_or_else(|error| panic!("{error}"))
+        .unwrap_or_else(|error| unreachable!("analysis starts with validated budgets: {error}"))
         .unwrap_or(default)
 }
 
