@@ -1,0 +1,5 @@
+entry: src/BillEntry.java#Beans.ENTRY.run
+reject:
+  fragments:
+    - "[NORM-BUSINESS-IDENTITY]"
+    - "state and table share the E name bill"

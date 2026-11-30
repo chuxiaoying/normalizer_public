@@ -231,6 +231,7 @@ seeds:
   java-name-collision:
     source:
       - QuotaService.INSTANCE.difference
+      - Beans.ENTRY.run
   java-static-object:
     source:
       - Calculator.summarize
