@@ -1,0 +1,6 @@
+entry: src/PayloadDemo.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-EXCEPTION-DECLARATION]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=PortError
