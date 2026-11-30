@@ -90,3 +90,5 @@
 配套语法更正：`first` 作用于**已物化行**时不要再写 `order by`，否则载体阶段失败（单变量对照 M0/M5 通过、M3/M4 失败）。
 
 **再精确一层**：379 行用的是 `guard.as_case_when()`（部分 CASE，无 ELSE），不是 `as_total_case_when()`。因此带 ELSE 的三元/完整 CASE 永远不满足该条件；已实测 `((flag ? x : y) && ok()) && ok2()` 仍在 327 处因 `stopped != Some(false)` 返回 None（331 命中、328/329 为 0），说明 first-match 归一化产生的分支带"停止"语义，进不到 328 之后。
+
+**`stopped` 的实质**：全仓检索 `stopped` 只出现在 `business_value.rs`，可见它是 `as_total_case_when()` 返回的分支**取值表达式**；`stopped.as_bool() == Some(false)` 即"该分支的值是字面 false"。因此 328–337 这些点要求守卫 CASE 的每个分支取值都是字面 `false`（非停止分支），而 `(a&&b)&&c`、`(flag&&ok)&&ok2` 等形态归一化出的分支取值是 `true`，一律在 327 处返回 None。
