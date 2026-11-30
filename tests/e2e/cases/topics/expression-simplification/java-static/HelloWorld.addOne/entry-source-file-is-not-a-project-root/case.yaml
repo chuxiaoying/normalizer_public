@@ -1,0 +1,8 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+projectRoot: entry-file
+reject:
+  fragments:
+  - '[NORM-SOURCE]'
+  - kind=INPUT
+  - stage=load
+  - expected existing directory

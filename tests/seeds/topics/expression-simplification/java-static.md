@@ -75,3 +75,7 @@ R: value + 1
 把原例改写为先将 `value + 1` 存入局部变量，再返回该变量，仍得到相同的完整 PERS。对同一个闭合入口，用正式 CLI 单独执行两次：默认关闭性能诊断；再通过 `NORMALIZER_PROFILE_LOG` 指定独立文件，同时用 `NORMALIZER_DEBUG_CATEGORIES=kernel_input.stage` 只选加载准备事件。
 
 开启后，日志文件包含一条 `schema=normalizer.profile/1`、类别 `kernel_input.stage` 的 `stage=prepare` 事件，带运行标识、序号、时间戳、耗时及单入口的方法计数。事件不混进标准输出或标准错误；两次 PERS 的原始字节必须相同。只验证耗时是非负整数，不以固定耗时断言性能。参见[排查归一化错误与性能](../../../../implementation/docs/troubleshooting.md)。
+
+### 工程根目录不是入口源码文件
+
+用同一个可编译的静态入口，保留相对入口定位不变，但误把该 Java 文件作为工程根路径。CLI 应在加载时拒绝 `NORM-SOURCE`，说明需要工程目录，不产出 PERS；这里不考察 Java 文件本身是否可执行。

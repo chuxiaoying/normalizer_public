@@ -49,7 +49,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const manifests = rootManifests.concat(mavenDirectories.flatMap(item =>
     readParentPoms(root, directory, item.name))).sort();
   const fixture = YAML.parse(readFileSync(join(root, file), 'utf8'));
-  const { entry: locator, expected, reject, profile } = fixture;
+  const { entry: locator, expected, reject, profile, projectRoot } = fixture;
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
   const keys = ['entry', reject ? 'reject' : 'expected'];
@@ -57,6 +57,11 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
     assert.ok(!reject && language === 'java' && !scene, file + ': profile requires a successful Java source case');
     assert.ok(['kernel-input-prepare', 'kernel-node-path', 'math-normalize', 'math-casewhen-group', 'math-coverage-proof', 'math-proof-budget'].includes(profile), file + ': unsupported profile contract');
     keys.push('profile');
+  }
+  if (Object.hasOwn(fixture, 'projectRoot')) {
+    assert.equal(projectRoot, 'entry-file', file + ': unsupported project root variant');
+    assert.ok(reject && language === 'java' && !scene, file + ': project root variant requires Java source rejection');
+    keys.push('projectRoot');
   }
   assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);
   assert.equal(typeof locator, 'string', file + ': expected a CLI entry string');
@@ -69,6 +74,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   // Keep normal locators and scenario fixtures on the positive convention.
   const malformedSource = !canonical && !scene && Boolean(reject);
   assert.ok(canonical || malformedSource, file + ': invalid CLI entry locator');
+  if (projectRoot) assert.ok(canonical, file + ': entry-file root requires a valid source locator');
   const sources = readSources(root, directory).sort(([left], [right]) => left.localeCompare(right));
   const input = Object.fromEntries(sources);
   if (malformedSource) {
@@ -99,7 +105,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   }
 
   const manifestFiles = manifests.map(name => [name, readFileSync(join(root, directory, name), 'utf8')]);
-  const key = JSON.stringify([language, scene ?? null, locator, sources, manifestFiles]);
+  const key = JSON.stringify([language, scene ?? null, projectRoot ?? null, locator, sources, manifestFiles]);
   assert.ok(!inputs.has(key), 'Duplicate CLI input: ' + inputs.get(key) + ' and ' + file);
   inputs.set(key, file);
   return { file, directory, input, manifests, ...fixture };

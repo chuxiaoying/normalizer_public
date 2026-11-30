@@ -31,7 +31,7 @@ for (const { seedId, entry, scene, language, cases } of entries) {
       const locator = fixture.entry;
       const args = scene ? ['scenario', scene, project, '--entry', locator]
         : language === 'typescript' ? ['module', project, '--entry', locator]
-        : ['source', project, locator];
+        : ['source', fixture.projectRoot === 'entry-file' ? join(project, locator.split('#')[0]) : project, locator];
       const run = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
         cwd: root, encoding: 'utf8', timeout: 120_000,
         env: fixture.profile ? withoutProfile(process.env) : process.env,
