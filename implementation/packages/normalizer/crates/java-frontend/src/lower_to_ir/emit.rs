@@ -466,7 +466,7 @@ impl<'a> Lowering<'a> {
 
     fn declared_row_owner(&self, ty: &JavaType) -> Option<usize> {
         let JavaType::Class(name) = ty else {
-            return None;
+            unreachable!("a row element is a nominal type")
         };
         self.program
             .classes()
@@ -501,7 +501,7 @@ impl<'a> Lowering<'a> {
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
                     ) {
-                        return None;
+                        unreachable!("an admitted record field is scalar")
                     }
                     domain.public().to_owned()
                 } else {
@@ -1327,7 +1327,7 @@ impl<'a> Lowering<'a> {
             return Some(Domain::GenericTextProduct(class));
         }
         let JavaType::Class(name) = ty else {
-            return None;
+            unreachable!("local_domain receives an admitted nominal type")
         };
         let (id, class) = self
             .program
