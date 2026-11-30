@@ -1,0 +1,7 @@
+entry: src/BadArrayTarget.java#BadArrayTarget.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "the adapter could not build a checked executable for the admitted source"
+  kind: PREPROCESS_REQUIRED
+  location: src/BadArrayTarget.java

@@ -24,6 +24,8 @@ seeds:
       - TicketCode.read
       - MissingReturn.run
       - StaticContext.run
+      - BadRelationTarget.run
+      - BadRelationArray.run
       - TicketCode.readValid
       - TicketCode.Nested.readNested
   java-source-name-closure:
