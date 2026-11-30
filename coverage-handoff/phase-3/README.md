@@ -194,3 +194,11 @@
 2. 这类静默放弃本身是适配器的诊断缺口（`preprocess::required` 的指引里也写着"如果原代码符合纯净工程规范，请报告适配器缺口"）。
 
 因此后续构造反例时，若看到这条文案，应判定为"此入口走不通"，改换入口，而不是当作已命中的拒绝。
+
+### 记录：`local array identity is not acquired`（`source_arrays.rs:257`）的触发条件
+
+走到该 fail 时数组只可能是 `Concrete` 或 `Unreachable`（`Selection` 已在 228 行单独分发进 `yes`/`no`），而 `Concrete` 必返回 `Some`，故**唯一触发变体是 `LocalIntArray::Unreachable`**。
+
+`Unreachable` 的构造点只有三处：`source_arrays.rs:214`、`kernel_execution.rs:1770`、`:1789`，都在 `node_operand(...)?` 返回 `None`（路径已死）时产生——即"数组创建发生在死路径上"。消费该值的聚合又要求当前路径存活，两者矛盾。
+
+据此该点**倾向二道防御**，但还需一条证明：不存在"把 Unreachable 存进状态/字段、再在存活路径上读出"的途径。在有这条证明之前，仍按 `待补回归` 保留，不改 `unreachable!()`。
