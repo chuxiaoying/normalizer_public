@@ -382,7 +382,7 @@ impl Lowering<'_> {
                     Domain::Object(_) | Domain::NullReference | Domain::KnownWideReference
                 ) {
                     let JavaType::Class(name) = target else {
-                        return None;
+                        unreachable!("instanceof admission requires a nominal Java target");
                     };
                     self.program.find_class(name)?;
                     let accepted = self
