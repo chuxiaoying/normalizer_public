@@ -1,0 +1,7 @@
+entry: src/ReviewTotals.java#ReviewTotals.underBothCaps
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/ReviewTotals.java
+  fragments:
+    - "[NORM-PROJECT]"
+    - "integer bound operations require an integer range"
