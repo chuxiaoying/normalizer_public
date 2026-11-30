@@ -19,29 +19,30 @@ fn source_request(error: String, locator: &str) -> String {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    if matches!(
-        args.first().map(String::as_str),
-        Some("--source" | "--project" | "--check-input-manifests")
-    ) {
+    let (mode, operands) = args
+        .split_first()
+        .unwrap_or_else(|| unreachable!("the private executor always receives a request verb"));
+    let mode = mode.as_str();
+    if matches!(mode, "--source" | "--project" | "--check-input-manifests") {
         math::normalize::validate_budget_environment()
             .map_err(|detail| format!("[NORM-BUDGET-CONFIG] {detail}"))?;
     }
-    match args.as_slice() {
-        [mode] if mode == "--list-diagnostics" => print!("{}", diagnostics::markdown()),
-        [mode, format] if mode == "--format-diagnostic" => {
+    match (mode, operands) {
+        ("--list-diagnostics", []) => print!("{}", diagnostics::markdown()),
+        ("--format-diagnostic", [format]) => {
             let text = std::io::read_to_string(std::io::stdin()).map_err(|e| e.to_string())?;
             eprint!("{}", diagnostics::render(&text, format == "json"));
         }
-        [mode, root] if mode == "--check-input-manifests" => {
+        ("--check-input-manifests", [root]) => {
             manifests::check(std::path::Path::new(root))?
         }
-        [mode, path, entry] if mode == "--project" => {
+        ("--project", [path, entry]) => {
             print!(
                 "{}",
                 carrier::read_project(std::path::Path::new(path))?.render_entry(entry)?
             );
         }
-        [mode, root, entry] if mode == "--source" => {
+        ("--source", [root, entry]) => {
             let path = std::path::Path::new(root);
             if !path.is_dir() {
                 return Err("[NORM-SOURCE] expected existing directory".into());
