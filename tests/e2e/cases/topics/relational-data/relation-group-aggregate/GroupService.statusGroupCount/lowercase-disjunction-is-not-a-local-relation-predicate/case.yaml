@@ -1,0 +1,8 @@
+entry: src/GroupService.java#GroupService.statusGroupCount
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/GroupService.java:4:9"
+    - "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+    - "entry=src/GroupService.java#GroupService.statusGroupCount"
+    - "result=not-produced"
