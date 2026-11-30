@@ -208,3 +208,9 @@
 `kernel_execution.rs:327-340` 的 `node_operand` 返回 `Result<Option<(Value, Expr)>>`：路径可证为假时返回 `Ok(None)`（334-335 行），否则返回值连同更新后的路径。`NewIntegerArray` / `ZeroIntegerArray` 在拿到 `None` 时返回 `Value::LocalIntArray(Unreachable)`（1770、1789 行）。
 
 因此 `Unreachable` 的语义是"该语句所在的路径已死"。要把 `source_arrays.rs:257` 定为二道防御，还差一条不变量证明：**死路径上的值不会被写进 `Env` 并被活路径读出**（即在 `Env` 写入处同样按路径守卫）。在补上这条之前，该点保持 `待补回归`。
+
+### 补充二：`Env` 是普通映射，没有统一写入收口
+
+`type Env = BTreeMap<String, …>`（`kernel_input.rs:500`），写入是各语句执行点直接对映射插入，**没有单一收口可用来证明"死路径上的值不会写入"**。因此 `source_arrays.rs:257` 的二道防御证明需要逐写入点审计，成本高于本阶段单点处置的预期。
+
+处置建议：该点保持 `待补回归`；若后续要定论，应先给 `Env` 增加带路径守卫的写入接口（或在执行器层统一收敛），再回来说明"死值不会复活"。
