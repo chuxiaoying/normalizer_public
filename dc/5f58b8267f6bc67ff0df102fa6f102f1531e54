@@ -1,0 +1,14 @@
+coverage-handoff/phase-3/blind-spots-current.tsv
+  h_bb56ff37721d4f 1-171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dc5f58b8267f6bc67ff0df102fa6f102f1531e54",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
