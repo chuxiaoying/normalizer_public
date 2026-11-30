@@ -1,0 +1,7 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - kind=PREPROCESS_REQUIRED
+    - location=TicketCode.readValid -> Format.score/0
+    - result=not-produced
