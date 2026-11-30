@@ -448,12 +448,10 @@ fn lower_graph<'a>(
 
 impl<'a> Lowering<'a> {
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
-        if self.rejection.borrow().is_none() {
-            self.rejection.replace(Some(Rejection {
-                code,
-                detail: detail.into(),
-            }));
-        }
+        // A refusal ends the current lowering attempt, so at most one is
+        // recorded per run and no first-wins guard is needed.
+        self.rejection
+            .replace(Some(Rejection { code, detail: detail.into() }));
         None
     }
 
