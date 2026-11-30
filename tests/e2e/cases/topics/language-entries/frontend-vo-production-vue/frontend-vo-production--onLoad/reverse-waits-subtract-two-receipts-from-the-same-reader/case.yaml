@@ -1,0 +1,15 @@
+entry: src/Amounts.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Amounts.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state:
+      kind: state
+      source: src/Amounts.ts#state
+      fields: {total: number}
+  S:
+    - call: {external: src/Amounts.ts#reader.read, args: ['1'], returns: number, result: $e_0}
+    - call: {external: src/Amounts.ts#reader.read, args: ['2'], returns: number, result: $e_1}
+    - write: {target: state.total, value: '$e_1 - $e_0'}
+  R: void
