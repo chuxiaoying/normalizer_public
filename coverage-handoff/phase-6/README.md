@@ -53,6 +53,7 @@
 - 极端 size/depth 与候选预算：需要 `profile:` 契约或专用预算配置，普通表达式会先被 `NORM-ANALYSIS-INCOMPLETE` 拦住；
 - 入口身份/域一致性之外的 carrier 形态：只能由内部 `--project` 传输产生，不是公开入口，不能拿人工 IR 补用例。
 - `casewhen` 的复合首臂方向（`find_test` 的 And/Or 分支、`null_boolean_arms` 的单臂分支）：规范化器会先把判空臂归并到前面，复合守卫在到达这些函数前已被改写；用 10 个变体验证过仍不可达，属"被前置规则挡掉"而非"没造对用例"。
+- 疑似规范化缺口：相邻闭区间守卫（`value <= 3` / `value >= 4`）+ 显式判空臂会让 `factor_acquired_null_partition` 展开成嵌套 CASE 守卫，其中一条臂 `4 > value AND 3 < value` 恒假却未被裁掉（CF-03/03 章"删不可达臂"）。语义仍等价，是否算缺陷需设计确认；两处判定按待裁登记，未把该输出固化为回归预期。
 - `completion` 的数组形态（`multi_failure_return`）：函数入口可达（76 次调用），但 `is_return` 的 `[A,B]` 数组形态从未被构造；`closed_return` 的多类分支缺一个"此前守卫已含闭条件"的前置场景。
 
 ## 验收与推送
