@@ -75,18 +75,15 @@ impl ConcreteLocalArray {
         }
     }
 
-    fn get(&self, index: i64) -> Option<Expr> {
-        // Slots reaching this method come from source_local_array_positions,
-        // which only enumerates 0..length. Writes need a constant subscript
-        // (see index_value) and a provably out-of-range constant makes
-        // check_source_bounds return `false`, dropping the write, so this
-        // branch cannot be taken.
+    fn initial_value(&self, index: i64) -> Expr {
+        // Literal reads check bounds before selecting a slot. Symbolic reads
+        // enumerate initialized slots or previously written in-bounds slots.
         if !(0..self.length()).contains(&index) {
             unreachable!("local array slot outside the array");
         }
         match self {
-            Self::Initialized { values, .. } => Some(values[index as usize].clone()),
-            Self::Zeroed { .. } => Some(b::lit_int(0)),
+            Self::Initialized { values, .. } => values[index as usize].clone(),
+            Self::Zeroed { .. } => b::lit_int(0),
         }
     }
 }
@@ -265,7 +262,7 @@ impl Engine<'_> {
         }
         for slot in positions {
             self.budget()?;
-            values.push(self.read_local_array_slot(array, &reference, slot, path)?);
+            values.push(self.read_local_array_slot(array, &reference, slot, path));
         }
         Ok(values)
     }
@@ -694,7 +691,7 @@ impl Engine<'_> {
         let array = array.ok_or_else(|| fail("local array identity is not acquired"))?;
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
-            self.read_local_array_slot(array, &reference, slot, &live)?
+            self.read_local_array_slot(array, &reference, slot, &live)
         } else {
             let positions = self.source_local_array_positions(array, &reference);
             let mut arms = Vec::new();
@@ -707,7 +704,7 @@ impl Engine<'_> {
                 }
                 arms.push((
                     selected,
-                    self.read_local_array_slot(array, &reference, position, &domain)?,
+                    self.read_local_array_slot(array, &reference, position, &domain),
                 ));
             }
             let fallback = match array {
@@ -764,13 +761,10 @@ impl Engine<'_> {
         reference: &Expr,
         slot: i64,
         domain: &Expr,
-    ) -> Result<Expr> {
-        let initial = array
-            .get(slot)
-            .ok_or_else(|| fail("local array slot outside the selected domain"))?;
-        Ok(self
-            .realtime_store
-            .read_with_initial(reference, &slot.to_string(), domain, initial))
+    ) -> Expr {
+        let initial = array.initial_value(slot);
+        self.realtime_store
+            .read_with_initial(reference, &slot.to_string(), domain, initial)
     }
 
     fn source_local_array_positions(
@@ -921,7 +915,7 @@ impl Engine<'_> {
                 self.budget()?;
                 total = b::add(
                     total,
-                    self.read_local_array_slot(local, &reference, slot, &path)?,
+                    self.read_local_array_slot(local, &reference, slot, &path),
                 );
             }
             return Ok(Value::Term(
