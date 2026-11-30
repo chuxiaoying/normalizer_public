@@ -725,7 +725,7 @@ impl Engine<'_> {
         let metadata = self
             .entry_context
             .nominal_fields(self.entry_context.return_type())
-            .ok_or_else(|| fail("record result lacks its declared shape"))?
+            .unwrap_or_else(|| unreachable!("an executable return layout has its declared nominal fields"))
             .clone();
         let projected = fields
             .iter()
