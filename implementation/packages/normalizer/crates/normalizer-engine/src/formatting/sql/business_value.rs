@@ -362,7 +362,7 @@ pub(crate) fn format_guarded_boolean(
     if receipts_available(left, domain, ctx) && receipts_available(right, domain, ctx) {
         return None;
     }
-    let Some((guard, value, selected)) = lazy_operands(op, left, right, domain, ctx) else {
+    let Some((guard, value, _)) = lazy_operands(op, left, right, domain, ctx) else {
         let operation = match op {
             ShortCircuit::And => BinOpKind::And,
             ShortCircuit::Or => BinOpKind::Or,
@@ -414,30 +414,16 @@ pub(crate) fn format_guarded_boolean(
             .collect();
         let mut order = ctx.bound_order();
         order.completion_classes = Some(&completions);
-        math::normalize_with(lazy, &order)
+        math::normalize_with(lazy.clone(), &order)
     };
-    if ready.as_case_when().is_some() {
-        return Some(super::format_expr_with_ctx(&ready, ctx));
-    }
-    // A non-CASE rewrite would reenter Boolean rendering without the
-    // acquisition proof above. Retain the guarded expression instead.
-    let guard_text = super::format_expr_with_ctx(guard, ctx);
-    let value_text = ctx
-        .with_business_evaluation_guard(&selected, |ctx| super::format_expr_with_ctx(value, ctx));
-    let (yes, no) = if matches!(op, ShortCircuit::And) {
-        (value_text.as_str(), "false")
+    // A non-CASE rewrite would lose the acquisition guard. Render the
+    // original CASE through the same arm-domain and layout rules.
+    let protected = if ready.as_case_when().is_some() {
+        &ready
     } else {
-        ("true", value_text.as_str())
+        &lazy
     };
-    if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
-        return Some(format!("CASE WHEN {guard_text} THEN {yes} ELSE {no} END"));
-    }
-    let guard_text = guard_text.replace('\n', "\n  ");
-    let yes = yes.replace('\n', "\n  ");
-    let no = no.replace('\n', "\n  ");
-    Some(format!(
-        "CASE\n  WHEN {guard_text} THEN {yes}\n  ELSE {no}\nEND"
-    ))
+    Some(super::format_expr_with_ctx(protected, ctx))
 }
 
 pub(crate) fn format_record(
