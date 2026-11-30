@@ -1,0 +1,16 @@
+coverage-handoff/phase-3/results.tsv
+  h_bb56ff37721d4f 59
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  h_bb56ff37721d4f 33-35,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9b04cdc2784edda6aead658d9c44498016c9d18c",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
