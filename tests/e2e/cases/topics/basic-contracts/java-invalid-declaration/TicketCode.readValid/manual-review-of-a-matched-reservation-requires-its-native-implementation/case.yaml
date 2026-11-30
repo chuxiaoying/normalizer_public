@@ -1,0 +1,7 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  kind: ABORT
+  location: src/TicketCode.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - target=TicketCode.manualReview
