@@ -86,3 +86,18 @@
 - `[PARSE] … invalid @normalizer-ir`：指令语法错误，报错行号列号直接可读。
 
 因此"输入不满足当前规范 Java 合同。"**不是无信息兜底**，它总是伴随一个具体错误码；只 grep `problem=` 会丢掉关键信息。
+
+## 10. 写指令（实测自仓库现有用例）
+
+```
+affected = delete from bill as b
+    where b.account_id == accountId and b.status == "CLOSED"
+    returning affected_rows
+    atomic throws DatabaseWriteError
+```
+
+- 需要先声明异常类型：`class DatabaseWriteError extends RuntimeException {}`。
+- `returning affected_rows` 取得影响行数；后续可 `this.removed += affected;` 写入口状态（`@N.EntryState`）。
+- 入口为实例方法时用 `Class.INSTANCE.method`。
+- 参考用例：`composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original`。
+- 本次尝试把该写指令放进 `if (step > 0)`（`step` 来自三元）以形成带 CASE 的守卫，在载体阶段被拒（`NORM-PROJECT`, `stage=carrier`，无具体码），说明"条件写 + 含 CASE 守卫"这一组合当前不可用。
