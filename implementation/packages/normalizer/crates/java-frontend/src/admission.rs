@@ -1689,7 +1689,9 @@ pub(crate) fn validate_with_receiver(
             if source_record_local(program, m, local, member.as_ref(), arity) {
                 continue;
             }
-            if local == "this" && !m.is_static() {
+            // The parser rejects an explicit this in a static body. A bound
+            // source type or local cannot contribute this reserved receiver name.
+            if local == "this" {
                 if let Some((key, _)) = lexical_interface_method(owner, member.as_ref(), arity)
                     .filter(|(_, helper)| !helper.is_static())
                 {
