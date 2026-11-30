@@ -1,0 +1,18 @@
+entry: src/NestedValues.java#NestedValues.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedValues.java#NestedValues.total, returns: number}
+  P:
+    parameters:
+      addBonus: {position: 0, type: bool}
+      bonus: {position: 1, type: number}
+  E:
+    bill: {kind: table, source: bill, columns: {id: number}}
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT bill.id
+        FROM bill
+      ),
+      0
+    ) + CASE WHEN addBonus THEN bonus ELSE 0 END
