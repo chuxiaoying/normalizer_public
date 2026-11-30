@@ -72,8 +72,8 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
         )),
         (PRODUCT, [a, b]) => Some(View::Multiply(a, b)),
         (ROUND, [value, scale, mode]) => {
-            let crate::Lit::Str(mode) = mode.as_lit()? else {
-                return None;
+            let Some(crate::Lit::Str(mode)) = mode.as_lit() else {
+                unreachable!("decimal round intrinsic must carry a literal rounding mode");
             };
             Some(View::Round(
                 value,
@@ -81,7 +81,7 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
                 match mode.as_str() {
                     "HALF_UP" => Mode::HalfUp,
                     "HALF_EVEN" => Mode::HalfEven,
-                    _ => return None,
+                    _ => unreachable!("decimal round intrinsic must carry an admitted rounding mode"),
                 },
             ))
         }
