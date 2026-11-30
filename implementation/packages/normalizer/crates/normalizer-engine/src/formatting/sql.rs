@@ -744,14 +744,12 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             _ => {}
         }
     }
+    if let Some(input) = math::domains::composite::input_name(expr) {
+        return input.to_owned();
+    }
     let name = math::domains::completion::output_name(math::domains::composite::output_name(
         &registered_name,
     ));
-    if name == "value.input" {
-        if let Some(input) = math::domains::composite::input_name(expr) {
-            return input.to_owned();
-        }
-    }
     let args_str: Vec<String> = args.iter().map(|a| format_expr_with_ctx(a, ctx)).collect();
     format!("{}({})", name, args_str.join(", "))
 }
