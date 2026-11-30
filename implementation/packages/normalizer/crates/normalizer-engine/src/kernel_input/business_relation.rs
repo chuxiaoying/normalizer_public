@@ -782,7 +782,7 @@ impl<'a> Engine<'a> {
                         "join alias would shadow a local value",
                     )?;
                     let Some(Value::Rows(rows)) = env.get(source) else {
-                        return Err(fail("join requires two typed table bindings"));
+                        unreachable!("join requires two typed table bindings")
                     };
                     let mut input = &rows.input;
                     let mut source_filters = Vec::new();
