@@ -1,0 +1,10 @@
+entry: src/Deep.java#Deep.f130
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Deep.java#Deep.f130
+    returns: number
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value
