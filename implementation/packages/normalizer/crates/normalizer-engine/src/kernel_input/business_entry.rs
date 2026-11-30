@@ -113,7 +113,9 @@ impl EntryContext {
     }
 
     // Native source constructs this identity and dense parameter positions
-    // from its selected AST. Only the adapter accepts supplied values.
+    // from its selected AST. Only the adapter accepts supplied values, and both
+    // source frontends reject a non-canonical locator before lowering, so a
+    // malformed identity here is an internal invariant break, not user input.
     fn validate_public_bindings(&self) -> Result<()> {
         let (source, target) = self
             .function
@@ -125,8 +127,15 @@ impl EntryContext {
                 .any(|part| part.is_empty() || matches!(part, "." | ".."))
             || target.is_empty()
             || target.contains('#')
-            || self.function.chars().any(char::is_control)
         {
+            unreachable!(
+                "the source frontend admits only canonical project-relative entries: {}",
+                self.function
+            );
+        }
+        // Control characters are not rejected by either locator rule set; the
+        // kernel still refuses them before rendering a source path.
+        if self.function.chars().any(char::is_control) {
             return Err(
                 "business entry needs an unambiguous project-relative source path and invocation"
                     .into(),
@@ -135,7 +144,7 @@ impl EntryContext {
         let mut positions: Vec<_> = self.parameters.values().map(|p| p.position).collect();
         positions.sort_unstable();
         if !positions.into_iter().eq(0..self.parameters.len()) {
-            return Err("invalid business parameter positions".into());
+            unreachable!("the source frontend numbers business parameters densely");
         }
         Ok(())
     }
