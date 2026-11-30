@@ -1,0 +1,25 @@
+entry: src/ClockRead.java#ClockRead.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ClockRead.java#ClockRead.run, returns: number}
+  P:
+    parameters:
+      live: {position: 0, type: bool}
+      scheduled: {position: 1, type: bool}
+      staffed: {position: 2, type: bool}
+      approved: {position: 3, type: bool}
+      funded: {position: 4, type: bool}
+      stocked: {position: 5, type: bool}
+      packed: {position: 6, type: bool}
+      labeled: {position: 7, type: bool}
+      routed: {position: 8, type: bool}
+      cleared: {position: 9, type: bool}
+      released: {position: 10, type: bool}
+      cutoff: {position: 11, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: live
+  R: "10"
