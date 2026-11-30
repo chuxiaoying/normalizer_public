@@ -109,24 +109,9 @@ impl math::SortContext for ExecutionOrder<'_> {
     }
 
     fn is_total_receipt_value(&self, binding: u64) -> bool {
-        self.effects.events().iter().any(|event| {
-            if event.guard.as_bool() != Some(true) {
-                return false;
-            }
-            match &event.operation {
-                super::realtime_state::EffectOperation::Port { receipt, completion, .. }
-                    if receipt.binding_id() == binding =>
-                {
-                    // The caller only asks about bare scalar receipt symbols.
-                    // Throwing ports yield a tagged completion projection, not one.
-                    if completion.throwing() {
-                        unreachable!("a throwing port cannot supply a bare scalar receipt");
-                    }
-                    true
-                }
-                _ => false,
-            }
-        })
+        self.effects.events().iter().any(|event| event.guard.as_bool() == Some(true)
+            && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
+                if receipt.binding_id() == binding && !completion.throwing()))
     }
 }
 
