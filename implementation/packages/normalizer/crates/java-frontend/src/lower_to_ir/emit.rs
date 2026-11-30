@@ -1298,38 +1298,32 @@ impl<'a> Lowering<'a> {
     }
 
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
+        let name = match ty {
+            JavaType::Void | JavaType::Primitive(_) => return Domain::declared(ty, self.program),
+            JavaType::Array(element) => {
+                return Domain::declared(ty, self.program)
+                    .or_else(|| self.declared_row_owner(element).map(Domain::RecordArray));
+            }
+            JavaType::Generic(owner, _) => {
+                if let Some(interface) = crate::admission::specialized_interface(self.program, ty) {
+                    let declaration = self.program.classes().iter()
+                        .position(|c| c.full_name() == interface.full_name())?;
+                    let witness = self.program.classes().iter().position(|c| {
+                        !c.is_interface()
+                            && crate::admission::implements_specialization(self.program, c, ty)
+                    })?;
+                    return Some(Domain::SpecializedInterface(declaration, witness));
+                }
+                crate::admission::generic_product::instantiated(self.program, ty)?;
+                let class = self.program.classes().iter()
+                    .position(|class| class.full_name() == *owner)?;
+                return Some(Domain::GenericTextProduct(class));
+            }
+            JavaType::Class(name) => name,
+        };
         if let Some(domain) = Domain::declared(ty, self.program) {
             return Some(domain);
         }
-        if let JavaType::Array(element) = ty {
-            return Some(Domain::RecordArray(self.declared_row_owner(element)?));
-        }
-        if let JavaType::Generic(_, _) = ty {
-            if let Some(interface) = crate::admission::specialized_interface(self.program, ty) {
-                let declaration = self
-                    .program
-                    .classes()
-                    .iter()
-                    .position(|c| c.full_name() == interface.full_name())?;
-                let witness = self.program.classes().iter().position(|c| {
-                    !c.is_interface()
-                        && crate::admission::implements_specialization(self.program, c, ty)
-                })?;
-                return Some(Domain::SpecializedInterface(declaration, witness));
-            }
-        }
-        if let JavaType::Generic(owner, _) = ty {
-            crate::admission::generic_product::instantiated(self.program, ty)?;
-            let class = self
-                .program
-                .classes()
-                .iter()
-                .position(|class| class.full_name() == *owner)?;
-            return Some(Domain::GenericTextProduct(class));
-        }
-        let JavaType::Class(name) = ty else {
-            return None;
-        };
         let (id, class) = self
             .program
             .classes()
