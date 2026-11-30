@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_af30fb7eb0f389 346
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/half-quantity-cannot-be-both-under-and-at-the-reorder-point/case.yaml
+  s_ba834f4c8e14dc::t_4ed2623a107785 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/half-quantity-cannot-be-both-under-and-at-the-reorder-point/src/CanonicalQuantity.java
+  s_ba834f4c8e14dc::t_34e82a6ae7dc2e 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ce64d6fbf968e023592cf0af677ff6a598a71534",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
