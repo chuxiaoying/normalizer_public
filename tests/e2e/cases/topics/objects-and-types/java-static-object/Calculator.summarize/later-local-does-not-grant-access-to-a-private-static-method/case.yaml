@@ -1,0 +1,6 @@
+entry: src/Calculator.java#Calculator.summarize
+reject:
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - kind=PREPROCESS_REQUIRED
+    - private member Rule.shift is not accessible from Calculator
