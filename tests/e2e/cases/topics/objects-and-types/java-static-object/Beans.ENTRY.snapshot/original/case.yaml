@@ -1,0 +1,11 @@
+entry: src/Quote.java#Beans.ENTRY.snapshot
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.java#Beans.ENTRY.snapshot, returns: Quote}
+  types:
+    Quote: {fields: {amount: number}}
+  P: {parameters: {}}
+  R: |-
+    {
+      amount: 7
+    }

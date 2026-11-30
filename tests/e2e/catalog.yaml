@@ -226,6 +226,7 @@ seeds:
   java-static-object:
     source:
       - Calculator.summarize
+      - Beans.ENTRY.snapshot
       - AssembledSum.run
       - SelfField.run
       - steps.Entry.read
