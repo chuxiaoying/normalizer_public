@@ -221,19 +221,20 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             if !self.matches_adapter_domain(&parameter.ty, domain) {
-                return Err(format!(
+                // Both descriptions come from the same advertised entry
+                // signature, so a disagreement is an adapter invariant break.
+                unreachable!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,
-                )
-                .into());
+                );
             }
         }
         if !self.matches_adapter_domain(&signature.returns, &self.returns) {
-            return Err(format!(
+            // The declared result domain is derived from this same signature.
+            unreachable!(
                 "adapter result disagrees with declared domain {}",
                 self.returns
-            )
-            .into());
+            );
         }
         Ok(())
     }
@@ -320,7 +321,9 @@ impl EntryContext {
             .get(port)
             .ok_or("missing business return type for port")?;
         if !self.matches_adapter_domain(checked, name) {
-            return Err("external business result disagrees with port type".into());
+            // The host type checker fixes every call to its declared port
+            // contract, so the call type cannot drift from the port type.
+            unreachable!("external business result disagrees with port type");
         }
         Ok(name)
     }
