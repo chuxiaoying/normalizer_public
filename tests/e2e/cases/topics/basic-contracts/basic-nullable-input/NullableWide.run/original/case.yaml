@@ -1,0 +1,12 @@
+entry: src/NullableWide.java#NullableWide.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullableWide.java#NullableWide.run
+    returns: unknown
+  P:
+    parameters:
+      value:
+        position: 0
+        type: unknown?
+  R: value

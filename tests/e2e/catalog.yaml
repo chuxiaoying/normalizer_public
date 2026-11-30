@@ -8,6 +8,7 @@ seeds:
     source:
       - OptionalText.isMissing
       - NullableAmount.read
+      - NullableWide.run
   basic-return-shape:
     source:
       - PairFactory.make
