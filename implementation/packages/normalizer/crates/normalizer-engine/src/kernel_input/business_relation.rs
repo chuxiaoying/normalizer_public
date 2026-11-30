@@ -274,9 +274,7 @@ impl<'a> Engine<'a> {
             name: table.into(),
             snapshot: None,
         };
-        if guard.as_bool() == Some(false) {
-            return initial();
-        }
+        // Action dispatch has already excluded a false continuing path.
         // A plain table binding can represent the unconditional initial
         // snapshot. It has no occurrence condition: a guarded first read
         // needs an acquisition even if no prior write could affect it.
