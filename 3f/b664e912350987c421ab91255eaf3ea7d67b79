@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 174
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/record-priority-selects-distinct-empty-fallbacks/case.yaml
+  h_c70aa1407e9daa 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/record-priority-selects-distinct-empty-fallbacks/src/CanonicalPick.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3fb664e912350987c421ab91255eaf3ea7d67b79",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
