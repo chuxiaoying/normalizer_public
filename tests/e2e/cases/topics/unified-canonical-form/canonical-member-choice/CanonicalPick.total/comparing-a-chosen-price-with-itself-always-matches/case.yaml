@@ -1,0 +1,8 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalPick.java#CanonicalPick.total, returns: bool}
+  P:
+    parameters:
+      price: {position: 0, type: number}
+  R: 'true'
