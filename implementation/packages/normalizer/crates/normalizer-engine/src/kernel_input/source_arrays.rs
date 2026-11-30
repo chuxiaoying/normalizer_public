@@ -896,9 +896,9 @@ impl Engine<'_> {
                     },
                 );
             }
-            let local = local
-                .concrete()
-                .ok_or_else(|| fail("local array identity is not acquired"))?;
+            let local = local.concrete().unwrap_or_else(|| {
+                unreachable!("a live local array fold keeps an acquired array identity")
+            });
             let reference = local.reference();
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
