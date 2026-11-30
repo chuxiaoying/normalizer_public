@@ -1,0 +1,14 @@
+frozen_id	disposition	commit_or_ref	case_or_proof	assertion	note
+B:math/src/domains/composite.rs:218:0:1	HIT	de79e29807688013dee0c11a3b8de31ecb1a9be4	matching-text-tag-and-exact-threshold-select-a-complete-vector	PASS	isolated target hits=2
+B:normalizer-engine/src/realtime_state.rs:1234:0:0	HIT	67c1d94596c85591442df7898da8913b178f273c	guarded-bonus-keeps-one-acquired-table-total	FAIL	isolated target hits=1
+L:normalizer-engine/src/realtime_state.rs:677	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=1
+L:normalizer-engine/src/realtime_state.rs:643	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=3
+L:normalizer-engine/src/realtime_state.rs:647	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=3
+L:normalizer-engine/src/realtime_state.rs:673	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=5
+L:normalizer-engine/src/realtime_state.rs:681	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=5
+L:normalizer-engine/src/realtime_state.rs:682	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=5
+B:normalizer-engine/src/realtime_state.rs:640:0:1	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=3
+B:normalizer-engine/src/realtime_state.rs:647:0:0	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=3
+B:normalizer-engine/src/realtime_state.rs:665:0:1	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=5
+B:normalizer-engine/src/realtime_state.rs:676:0:0	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=1
+B:normalizer-engine/src/realtime_state.rs:679:0:1	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=5
