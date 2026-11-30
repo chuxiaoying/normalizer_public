@@ -1,0 +1,6 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/HelloWorld.java:3:"
+    - "invalid numeric literal suffix"
