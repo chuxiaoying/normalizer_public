@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 322
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-conjunction-and-its-complement-keep-the-fixed-fee/case.yaml
+  h_c70aa1407e9daa 1-23
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-conjunction-and-its-complement-keep-the-fixed-fee/src/Nest.java
+  h_c70aa1407e9daa 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b341581d26331f81aadf50b3b9500bca2340d611",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
