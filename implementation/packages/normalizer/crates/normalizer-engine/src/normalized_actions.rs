@@ -216,13 +216,12 @@ impl Engine<'_> {
     pub(super) fn invocation_arguments(
         &mut self,
         port: &str,
-        site: &str,
         args: &[Node],
         env: &mut Env,
     ) -> Result<Vec<Expr>> {
         let p = &self.checked_ports[port];
         need(
-            identifier(site) && args.len() == p.declaration.parameters.len(),
+            args.len() == p.declaration.parameters.len(),
             "invalid call site/arity",
         )?;
         // Evaluating an argument may update the engine's effects.
@@ -1495,7 +1494,7 @@ impl Engine<'_> {
                     )?;
                 }
                 Action::StartDetached { port, site, args } => {
-                    let args = self.invocation_arguments(port, site, args, env)?;
+                    let args = self.invocation_arguments(port, args, env)?;
                     let checked = self.checked_ports[port].clone();
                     if checked.declaration.effect != "async-barrier"
                         || checked.completion.returns != Ty::Unit

@@ -26,7 +26,7 @@ impl Engine<'_> {
         args: &[Node],
         env: &mut Env,
     ) -> Result<()> {
-        let args = self.invocation_arguments(port, site, args, env)?;
+        let args = self.invocation_arguments(port, args, env)?;
         let checked = self.checked_ports[port].clone();
         let completion = checked.completion.clone();
         let ty = completion.returns.clone();
