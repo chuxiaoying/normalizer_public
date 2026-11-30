@@ -352,3 +352,115 @@ B:math/src/normalize/boolean.rs:1447:1:2	REVIEW	n/a	combined corpus counts 0; pe
 B:math/src/normalize/boolean.rs:1447:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
 B:math/src/normalize/boolean.rs:1466:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 互补判定：Demorgan/比较互补分支；探针显示前置规则已消化对应形态。
 L:math/src/normalize/boolean.rs:1467	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 互补判定：Demorgan/比较互补分支；探针显示前置规则已消化对应形态。
+B:math/src/canonical_order.rs:102:1:3	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:548:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:549:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:555:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:555:1:3	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+L:math/src/canonical_order.rs:574	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+L:math/src/canonical_order.rs:575	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:626:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+L:math/src/canonical_order.rs:747	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+L:math/src/canonical_order.rs:777	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:795:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:912:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/canonical_order.rs:1194:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 排序权重的特定类/操作/完成度分区方向：需要构造/完成度等特定表达式形态；已用可空字段、闭区间、已取得算术等探针覆盖了主路径，这些方向计数 0。
+B:math/src/case_orientation.rs:10:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+B:math/src/case_orientation.rs:102:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+L:math/src/case_orientation.rs:106	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+B:math/src/case_orientation.rs:172:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+L:math/src/case_orientation.rs:176	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+B:math/src/case_orientation.rs:209:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+L:math/src/case_orientation.rs:210	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 方向化的完成度/时间/SQL 守卫：需要回执分区的特定形态；日期运算未实现、SQL 三值形态被裁决 1 排除，相关方向计数 0。
+B:math/src/domains/completion.rs:28:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:29	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+B:math/src/domains/completion.rs:31:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:32	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+B:math/src/domains/completion.rs:153:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:154	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:161	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:163	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/completion.rs:189	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 完成度调用的参数形态过滤（非二参、非字符串类、数组类）：引擎构造的调用总是二参字符串形态；双异常端口、多异常 catch 探针均未触发，计数 0。
+L:math/src/domains/composite.rs:13	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:34:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:35	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:37:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:38	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:116	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:145	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:189:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:192:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:204	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:262:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+L:math/src/domains/composite.rs:263	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/normalize/binop_casewhen.rs:22:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:23:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:71:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:73:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:82:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+L:math/src/normalize/binop_casewhen.rs:83	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:125:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+L:math/src/normalize/binop_casewhen.rs:126	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:175:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+L:math/src/normalize/binop_casewhen.rs:176	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:219:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+L:math/src/normalize/binop_casewhen.rs:220	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:253:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:285:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/binop_casewhen.rs:294:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 二元 CASE 的大小/深度/预算守卫：只有 2048 次折叠的巨型红例能触发，预期是一整段不可读的折叠表达式，无法独立复算；其余方向计数 0，按现有证据登记待裁。
+B:math/src/normalize/boolean_domains.rs:12:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:36	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+B:math/src/normalize/boolean_domains.rs:103:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:104	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+B:math/src/normalize/boolean_domains.rs:191:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:192	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+B:math/src/normalize/boolean_domains.rs:260:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:261	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:262	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:284	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+B:math/src/normalize/boolean_domains.rs:285:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+L:math/src/normalize/boolean_domains.rs:288	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 布尔域的区间/真集推理方向：需要同一已取得精确整数的多比较组合，语料未触发。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:89:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:90:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:91	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:97	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:101:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:122	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:127	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:177:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:200:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:201:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:233	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:294:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:324:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:326:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:327:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/formatting/sql/relation_query.rs:340:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+L:normalizer-engine/src/formatting/sql/relation_query.rs:341	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] SQL 格式化的中间形态（投影别名、有序 first、并集计数、标量数组）：普通查询在到达这些分支前已被更早的规则消化；已试 12 种查询形态（含 `count distinct union`、`sum from values as value`），这些方向计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:137:1:3	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:159:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:202	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:203	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:211	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:362	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:373	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:421:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:422	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:423	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:424	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:425	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:427	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:446:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:448	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:451:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:484	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+B:normalizer-engine/src/kernel_input/business_event.rs:551:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:601	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/business_event.rs:630	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 事件路径的检查（SQL 取得前置回执、字段写入路径、异常类型过滤、堆操作数扫描）：普通入口返回不经过事件扫描；端口参数比较、事件取值等探针均未走到这些分支，合并语料计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:39	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:89	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:120	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:161	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:169	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:172	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
+L:normalizer-engine/src/kernel_input/member_choice.rs:173	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 记录型成员选择的类型校验与回退：类型不匹配在适配器 lowering 阶段就被拒绝，内核这些分支计数 0。
