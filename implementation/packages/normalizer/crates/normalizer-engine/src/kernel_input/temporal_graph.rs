@@ -491,11 +491,8 @@ pub(super) fn publish(
                 let members = match &choice.members {
                     Candidates::Input(name) => match &choice.empty {
                         Fallback::Integer(_) => array_name(name)?.clone(),
-                        // Record choices carry the array checked against the element type at acquisition.
-                        Fallback::RecordParameter { .. } => names
-                            .get(name)
-                            .cloned()
-                            .ok_or_else(|| fail("invalid record array name"))?,
+                        // A record sequence keeps the original entry parameter, including through local aliases.
+                        Fallback::RecordParameter { .. } => names[name].clone(),
                     },
                     Candidates::Literal(values) => format!(
                         "[{}]",
