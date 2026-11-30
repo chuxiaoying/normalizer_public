@@ -1,0 +1,12 @@
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      rows: {position: 1, type: 'Row[]'}
+  types:
+    Row:
+      fields: {amount: number}
+  R: 'CHOOSE(options DEFAULT LENGTH(rows) AS member0 YIELD member0)'
