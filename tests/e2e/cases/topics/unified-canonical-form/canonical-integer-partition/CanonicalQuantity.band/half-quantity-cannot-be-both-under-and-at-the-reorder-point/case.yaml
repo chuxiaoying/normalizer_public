@@ -1,0 +1,8 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: number}
+  P:
+    parameters:
+      quantity: {position: 0, type: number}
+  R: "2"

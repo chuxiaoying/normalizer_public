@@ -343,7 +343,7 @@ B:math/src/normalize/boolean.rs:364:0:0	REVIEW	n/a	combined corpus counts 0; per
 L:math/src/normalize/boolean.rs:365	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 多合取化简：公共项/互补项在到达前被更早规则消化。
 B:math/src/normalize/boolean.rs:602:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 布尔参数谓词：参数名已规范化，无点号/美元符，计数 0。
 L:math/src/normalize/boolean.rs:1123	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 区间转约束：需要同一已取得精确整数的多比较，语料未触发。
-B:math/src/normalize/boolean.rs:1134:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 区间转约束：需要同一已取得精确整数的多比较，语料未触发。
+B:math/src/normalize/boolean.rs:1134:1:3	HIT	be2cbd74b	topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/half-quantity-cannot-be-both-under-and-at-the-reorder-point	PASS	已算出的 half = quantity / 2 同时满足 half >= 8 与 half < 8 的区间为空，按数学化简与 CF-01/02 得完整 R=2。原生 Java 布尔 & 保证比较都求值。参照旧 1134:51、现 1144:51 的上界含端点均真 0 假 1。仅将上界改为 <= 后，公开 CLI 在 half=8 返回 7；JDK 对原式和对照的 11 个取值全部符合独立预期。
 L:math/src/normalize/boolean.rs:1193	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 分配对象相等原子：`new` 两次的相等被上游直接折成 false，到不了原子规则。
 B:math/src/normalize/boolean.rs:1446:1:3	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 已取得数值的逆比较：`is_complement` 会先处理同序比较，逆序形态只在高阶规则里才用到；探针（交换比较的 Or）走到了入口但方向计数 0。
 B:math/src/normalize/boolean.rs:1447:0:1	HIT	15a520b801189a87e72eeb7829cdf9d02e0a7bc4	topics/collections/java-eager-first/Batch.firstId/projected-sum-reserves-the-final-capacity-slot	PASS	预留最后一个容量位，所需件数为 LENGTH(cap) - 1；件数超过已取得投影长度则返回 -1，否则累加前段。独立 expected 由相邻投影求和种子和该预留规则推出，完整断言通过。旧 1447 和现 1457 的 inverse_acquired_comparison 判定相同。右侧容量算式不是独立登记的已取得长度，现 BRDA 1457:0:1=1；参照旧版尚未将本例的已取得长度送入此判定，旧例计数 0。
