@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 93-95
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/heap-ref-equality-with-null-arm/case.yaml
+  h_bb56ff37721d4f 1-20
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/heap-ref-equality-with-null-arm/src/Partition.java
+  h_bb56ff37721d4f 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b864eb0e11ef43289d5efdb0a697801ae30e2589",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
