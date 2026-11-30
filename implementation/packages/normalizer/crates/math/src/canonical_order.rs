@@ -1139,7 +1139,6 @@ struct LetSearch<'a> {
     value: &'a Expr,
     ctx: &'a dyn SortContext,
     inline: Rc<CanonicalKey>,
-    inline_full: Rc<CanonicalKey>,
     choices: &'a [ChoiceOperands],
     candidates: Vec<(Expr, Rc<CanonicalKey>)>,
     best: (Rc<CanonicalKey>, Vec<Expr>),
@@ -1187,12 +1186,10 @@ impl LetSearch<'_> {
                 result.arms += &value.arms;
                 result.operations += &value.operations;
                 result.tail = Some(value);
-                // The shared structure key only breaks ties between plans
-                // that have already beaten the inline value in complexity.
-                if (&key.arms, &key.operations)
-                    < (&self.inline_full.arms, &self.inline_full.operations)
-                    && key < self.best.0
-                {
+                // Each retained definition owns CASE arms and has at least two
+                // uses. Inlining its body at every use adds arms; LET and its
+                // references add none. The shared CHOOSE prefix has equal cost.
+                if key < self.best.0 {
                     self.best = (key, bindings.clone());
                 }
             }
@@ -1292,7 +1289,6 @@ pub fn canonical_let_plan(
         value,
         ctx,
         inline,
-        inline_full: inline_full.clone(),
         choices,
         candidates,
         best: (inline_full, vec![]),
