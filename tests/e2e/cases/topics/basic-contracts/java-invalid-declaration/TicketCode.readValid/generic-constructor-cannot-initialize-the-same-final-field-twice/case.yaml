@@ -1,0 +1,8 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-FIELD-DECLARATION]"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - "location=Pair"
+    - result=not-produced
