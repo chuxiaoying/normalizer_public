@@ -1,0 +1,24 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 228
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  h_c70aa1407e9daa 693-694,696
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-agrees-with-the-ordinary-tariff/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-agrees-with-the-ordinary-tariff/src/Tariff.java
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-differs-from-the-ordinary-tariff/case.yaml
+  h_c70aa1407e9daa 1-12
+tests/e2e/cases/topics/unified-canonical-form/canonical-integer-partition/CanonicalQuantity.band/two-unit-promotion-differs-from-the-ordinary-tariff/src/Tariff.java
+  h_c70aa1407e9daa 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "09e035dc34bdfb43311a8bee986fdf41c75deff4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
