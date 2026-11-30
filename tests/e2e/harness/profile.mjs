@@ -77,6 +77,15 @@ export function assertProfile(mode, input) {
     assert.ok(!constrained.events.some(event => cacheHit.test(event)), file + ': oversized entries must not be retained');
     return;
   }
+  if (mode === 'math-affine-budget') {
+    const limited = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+      NORMALIZER_MATH_MAX_PROOF_NODES: '1',
+    }));
+    assert.ok(limited.events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* /.test(event)),
+      file + ': expected normalization to complete without the optional affine proof');
+    return;
+  }
   if (mode === 'math-casewhen-group') {
     const category = 'math.casewhen.group';
     assert.ok(!run.stderr.includes(category), file + ': profiling must be opt-in');

@@ -1,4 +1,5 @@
 entry: src/System.java#System.consistent
+profile: math-affine-budget
 expected:
   schema: normalizer.pers/1
   entry: {function: src/System.java#System.consistent, returns: bool}
