@@ -32,9 +32,19 @@ export function assertProfile(mode, input) {
   if (mode === 'math-normalize') {
     const { profiled, events } = profileRun(input, log => ({
       NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+      NORMALIZER_MATH_MAX_CACHE_ENTRY_NODES: '65536',
     }));
     assert.doesNotMatch(profiled.stderr, /^math\.normalize /m, file + ': math events belong in the log');
     assert.ok(events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* input_size=\d+ input_depth=\d+ output_size=\d+ output_depth=\d+$/.test(event)), file + ': expected a math fixed-point summary');
+    const cacheHit = /^math\.normalize\.cache_hit count=[1-9]\d* size=\d+ depth=\d+$/;
+    const cacheMiss = /^math\.normalize\.cache_miss count=[1-9]\d* size=\d+ depth=\d+$/;
+    assert.ok(events.some(event => cacheHit.test(event)), file + ': expected normal retention to reuse an expression');
+    const constrained = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+      NORMALIZER_MATH_MAX_CACHE_ENTRY_NODES: '1',
+    }));
+    assert.ok(constrained.events.some(event => cacheMiss.test(event)), file + ': expected recomputation under the cache entry limit');
+    assert.ok(!constrained.events.some(event => cacheHit.test(event)), file + ': oversized entries must not be retained');
     return;
   }
   if (mode === 'math-casewhen-group') {
