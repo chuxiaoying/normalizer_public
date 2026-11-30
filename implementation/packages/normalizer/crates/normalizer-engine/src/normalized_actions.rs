@@ -633,9 +633,7 @@ impl Engine<'_> {
                         primary.outcome.clone()
                     }
                     (CompletionOutcome::ThrowValue(_), _) => {
-                        return Err(fail(
-                            "escaping resource failure requires suppressed-exception semantics",
-                        ))
+                        unreachable!("Java resource bodies throw classed exceptions");
                     }
                     (_, CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)) => {
                         secondary.outcome.clone()
