@@ -795,21 +795,18 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(E::FieldAccess { target, field }) = target.as_deref() {
-                    if matches!(target.as_ref(), E::Ident(name) if name == "this") {
+                    let E::Ident(owner) = target.as_ref() else {
+                        unreachable!("call collection checked the field receiver owner");
+                    };
+                    if owner == "this" {
                         self.check_receiver_use(field)?;
-                    }
-                }
-                if let Some(E::FieldAccess { target, .. }) = target.as_deref() {
-                    if let E::Ident(name) = target.as_ref() {
-                        if name != "this"
-                            && self.program.find_class(name).is_some()
-                            && self.binding(name, scope).is_some()
-                        {
-                            return Err(self.diagnostic(
-                                "NORM-CALL-TARGET",
-                                "local or receiver binding shadows the static receiver owner",
-                            ));
-                        }
+                    } else if self.program.find_class(owner).is_some()
+                        && self.binding(owner, scope).is_some()
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-CALL-TARGET",
+                            "local or receiver binding shadows the static receiver owner",
+                        ));
                     }
                 }
                 if let Some(declaration) = target
