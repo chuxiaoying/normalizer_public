@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 332
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/updating-a-distinct-array-cannot-replace-the-read-head/case.yaml
+  h_c70aa1407e9daa 1-17
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/updating-a-distinct-array-cannot-replace-the-read-head/src/AliasCollection.java
+  h_c70aa1407e9daa 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2ffb47390ad6cd3b792a1b45b933e46f3c87412d",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
