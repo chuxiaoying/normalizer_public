@@ -161,6 +161,7 @@ seeds:
     source:
       - InstanceEntry.INSTANCE.add
       - Beans.SETTER.quote
+      - Service.INSTANCE.run
       - Beans.ORDERS.quote
       - app.Beans.QUOTE_CONTROLLER.quote
       - steps.Beans.QUOTE_CONTROLLER.quote

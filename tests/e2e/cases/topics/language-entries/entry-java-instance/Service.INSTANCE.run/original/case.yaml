@@ -1,0 +1,17 @@
+entry: src/Service.java#Service.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Service.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id: {position: 0, type: number}
+  R: $e_0
+  S:
+    - call:
+        args:
+          - id
+        external: src/Service.java#Service.INSTANCE.client.fetch
+        result: $e_0
+        returns: number
