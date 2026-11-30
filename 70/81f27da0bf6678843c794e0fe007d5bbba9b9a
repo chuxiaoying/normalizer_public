@@ -1,0 +1,16 @@
+tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/case.yaml
+  h_bb56ff37721d4f 1-8
+tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/src/GroupService.java
+  h_bb56ff37721d4f 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7081f27da0bf6678843c794e0fe007d5bbba9b9a",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
