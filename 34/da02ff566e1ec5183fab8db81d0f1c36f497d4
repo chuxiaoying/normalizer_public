@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 262
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/a-member-choice-cannot-replace-a-final-approved-quantity/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/a-member-choice-cannot-replace-a-final-approved-quantity/src/CanonicalPick.java
+  h_c70aa1407e9daa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "34da02ff566e1ec5183fab8db81d0f1c36f497d4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
