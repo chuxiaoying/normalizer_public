@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "Helper constructor/1"
