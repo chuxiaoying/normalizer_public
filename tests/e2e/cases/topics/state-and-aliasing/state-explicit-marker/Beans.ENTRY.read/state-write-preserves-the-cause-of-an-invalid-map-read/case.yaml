@@ -1,0 +1,6 @@
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - '[NORM-PROJECT]'
+    - 'local map carrier can only be used through declared map operators'

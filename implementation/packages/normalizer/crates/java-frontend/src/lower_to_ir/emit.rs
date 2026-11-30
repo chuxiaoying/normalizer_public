@@ -447,10 +447,11 @@ fn lower_graph<'a>(
 
 impl<'a> Lowering<'a> {
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
-        // A refusal ends the current lowering attempt, so at most one is
-        // recorded per run and no first-wins guard is needed.
-        self.rejection
-            .replace(Some(Rejection { code, detail: detail.into() }));
+        // A caller may supply a broader diagnostic after a nested expression fails.
+        let mut rejection = self.rejection.borrow_mut();
+        if rejection.is_none() {
+            *rejection = Some(Rejection { code, detail: detail.into() });
+        }
         None
     }
 
