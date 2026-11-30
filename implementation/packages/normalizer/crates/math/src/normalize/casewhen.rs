@@ -1205,12 +1205,11 @@ fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
         return false;
     };
     cond_arms.len() == expected_arms.len()
-        && cond_arms
-            .iter()
-            .zip(expected_arms)
-            .all(|((cond_guard, cond_value), (expected_guard, expected_value))| {
+        && cond_arms.iter().zip(expected_arms).all(
+            |((cond_guard, cond_value), (expected_guard, expected_value))| {
                 cond_guard == expected_guard && boolean_value_complement(cond_value, expected_value)
-            })
+            },
+        )
         && boolean_value_complement(cond_fallback, expected_fallback)
 }
 
