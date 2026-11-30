@@ -50,18 +50,11 @@ pub(crate) fn fold_default_if_blank(key: crate::FuncKey, args: &[Expr]) -> Optio
     if value == fallback {
         return Some(value.clone());
     }
-    match value.as_lit()? {
-        Lit::Null => Some(fallback.clone()),
-        text if text.is_text() => Some(
-            if text.text_units()?.into_iter().all(whitespace) {
-                fallback
-            } else {
-                value
-            }
-            .clone(),
-        ),
-        _ => None,
-    }
+    let blank = match value.as_lit()? {
+        Lit::Null => true,
+        literal => literal.text_units()?.into_iter().all(whitespace),
+    };
+    Some(if blank { fallback } else { value }.clone())
 }
 
 /// Remove an explicit null branch only if the same acquired value and the
