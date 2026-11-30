@@ -286,6 +286,7 @@ seeds:
   java-static-case-when:
     source:
       - Decision.choose
+      - Partition.choose
   java-static-deep-calls:
     source:
       - Pricing.calculate
