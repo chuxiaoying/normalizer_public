@@ -1,0 +1,16 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      ready: {position: 1, type: bool}
+      urgent: {position: 2, type: bool}
+      price: {position: 3, type: number}
+      fallback: {position: 4, type: number}
+  R: |-
+    CASE
+      WHEN enabled == (enabled AND (ready OR urgent)) THEN [fallback, 7]
+      ELSE [price, 3]
+    END
