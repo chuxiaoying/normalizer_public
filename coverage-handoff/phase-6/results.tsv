@@ -39,3 +39,16 @@ B:math/src/normalize/casewhen.rs:642:2:5	REVIEW	n/a	remap anchor check	N/A	[定�
 B:normalizer-engine/src/realtime_state.rs:319:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:normalizer-engine/src/realtime_state.rs:321:0:0	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
 B:normalizer-engine/src/realtime_state.rs:321:1:3	REVIEW	n/a	remap anchor check	N/A	[定位不明] 交接锚文本在当前源码中已不存在或出现多次、无法唯一定位；旧基线提交 f7550e48 不可得，按总交接的 REMAP 收口规则无法证明同一条件，保留待复核，不计作已处理。
+L:normalizer-engine/src/kernel_input/business_entry.rs:138	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:215	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:216	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:217	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:218	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:219	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:223	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:224	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:225	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:226	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:227	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:314	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
+L:normalizer-engine/src/kernel_input/business_entry.rs:821	REMOVED	n/a	converted to unreachable!()	N/A	[不可达] 该错误构造已随判定改为 unreachable!（提交 bbe6d829 / 11738f8f / 5d497a9b），按主动不可达不计入分母；原诊断见账本锚文本，改为显式不变量后不再返回干净错误。
