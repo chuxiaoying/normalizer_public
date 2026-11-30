@@ -201,6 +201,10 @@ const javaInputs = [
     writeFileSync(Buffer.concat([Buffer.from(join(path, 'src') + '/'), Buffer.from([0xff]), Buffer.from('.java')]), helloSource)],
   ['directory link', 'SOURCE-SYMLINK-DIRECTORY', 'linked-dir', path =>
     symlinkSync('src', join(path, 'linked-dir'), 'dir')],
+  ['source in a different project', 'SOURCE-OUTSIDE-ROOT', 'Neighbor.java', (path, t) => {
+    const neighbor = project(t, {'Neighbor.java': 'class Neighbor {}'});
+    symlinkSync(join(neighbor, 'src/Neighbor.java'), join(path, 'src/Neighbor.java'));
+  }],
   ['duplicate source identity', 'SOURCE-ALIAS', 'src/HelloWorld.java', path =>
     symlinkSync('HelloWorld.java', join(path, 'src/Alias.java'))],
   ['missing source link target', 'SOURCE-READ-FAILED', 'Missing.java', path =>
@@ -211,7 +215,7 @@ for (const [name, code, detail, prepare] of javaInputs) {
   const portable = code === 'SOURCE-EMPTY' || code === 'SOURCE-DECODE-FAILED';
   test('Java source loader rejects ' + name, {skip: !portable && process.platform === 'win32'}, t => {
     const path = project(t, {'HelloWorld.java': helloSource});
-    prepare(path);
+    prepare(path, t);
     const entry = 'src/HelloWorld.java#HelloWorld.addOne';
     const diagnostic = failure(run([json, 'source', path, entry]), code, 'INPUT');
     assert.equal(diagnostic.stage, 'load');
