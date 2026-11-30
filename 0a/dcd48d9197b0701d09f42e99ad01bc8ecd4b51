@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 460
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/comparing-a-chosen-price-with-itself-always-matches/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/comparing-a-chosen-price-with-itself-always-matches/src/CanonicalPick.java
+  h_c70aa1407e9daa 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0adcd48d9197b0701d09f42e99ad01bc8ecd4b51",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
