@@ -312,9 +312,6 @@ impl Lowering<'_> {
                         Some(Domain::RecordArray(row)),
                     ) = (&query.operation, destination, source)
                     {
-                        if !query.clauses.is_empty() {
-                            return None;
-                        }
                         let row = self.program.classes().get(row)?;
                         let member = row.fields().iter().find(|f| f.name() == link)?;
                         let child = self
