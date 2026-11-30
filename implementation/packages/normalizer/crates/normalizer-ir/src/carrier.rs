@@ -98,9 +98,6 @@ impl TryFrom<WireConstant> for AdmittedConstant {
         let value = match (&ty, raw.value) {
             (Ty::Unit | Ty::Ref, serde_json::Value::Null) => b::lit_null(),
             (Ty::Bool, serde_json::Value::Bool(value)) => b::lit_bool(value),
-            (Ty::Integer, serde_json::Value::Number(value)) => {
-                b::lit_int(value.as_i64().ok_or("integer range")?)
-            }
             (Ty::Integer, serde_json::Value::String(value)) => {
                 // The source adapter uses a canonical decimal string so the
                 // JSON transport cannot round an admitted integer.
