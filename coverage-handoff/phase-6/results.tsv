@@ -387,7 +387,7 @@ B:math/src/domains/composite.rs:37:0:1	REVIEW	n/a	combined corpus counts 0; per-
 L:math/src/domains/composite.rs:38	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
 L:math/src/domains/composite.rs:116	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
 L:math/src/domains/composite.rs:145	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
-B:math/src/domains/composite.rs:189:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
+B:math/src/domains/composite.rs:189:0:1	HIT	n/a	topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-clock-is-the-fallback-of-one-nested-vector-slot	FAIL	已取得的时钟值只当嵌套选择的缺省值，分支内无读取。CF-02/06：首项恒为 1，第二项按三个互斥结果取值；按槽写法给出同一份完整 PERS。冻结锚、旧树 1317b84dc 与当前行一致；正式 module 单例 BRDA:189,0,1,1（假 1、真 0）。实际保留两层 CASE 并重复构造向量，完整 PERS 断言 FAIL。
 B:math/src/domains/composite.rs:192:0:1	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
 L:math/src/domains/composite.rs:204	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
 B:math/src/domains/composite.rs:262:0:0	REVIEW	n/a	combined corpus counts 0; per-file analysis	N/A	[待裁] 向量选择的守卫方向（非数字臂、非布尔参数、带点号名字、元素含 CASE、等值守卫）：TS 向量用例已覆盖主路径，这些方向被规范化顺序或类型挡掉。
