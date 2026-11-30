@@ -60,7 +60,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   }
   if (Object.hasOwn(fixture, 'projectRoot')) {
     assert.equal(projectRoot, 'entry-file', file + ': unsupported project root variant');
-    assert.ok(reject && language === 'java' && !scene, file + ': project root variant requires Java source rejection');
+    assert.ok(reject && !scene, file + ': project root variant requires a standalone entry rejection');
     keys.push('projectRoot');
   }
   assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);

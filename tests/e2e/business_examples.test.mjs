@@ -29,9 +29,10 @@ for (const { seedId, entry, scene, language, cases } of entries) {
         cpSync(join(root, fixture.directory, name), destination);
       }
       const locator = fixture.entry;
-      const args = scene ? ['scenario', scene, project, '--entry', locator]
-        : language === 'typescript' ? ['module', project, '--entry', locator]
-        : ['source', fixture.projectRoot === 'entry-file' ? join(project, locator.split('#')[0]) : project, locator];
+      const inputRoot = fixture.projectRoot === 'entry-file' ? join(project, locator.split('#')[0]) : project;
+      const args = scene ? ['scenario', scene, inputRoot, '--entry', locator]
+        : language === 'typescript' ? ['module', inputRoot, '--entry', locator]
+        : ['source', inputRoot, locator];
       const run = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
         cwd: root, encoding: 'utf8', timeout: 120_000,
         env: fixture.profile ? withoutProfile(process.env) : process.env,

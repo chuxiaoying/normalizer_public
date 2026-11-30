@@ -77,3 +77,7 @@ export function run(event: KeyboardEvent): boolean { return event.key === "Enter
 ## 已解析的辅助函数也执行原生分支
 
 入口调用工程源码中导出的 `read(value, reason)` 时，若辅助函数在 `value === 0` 抛出 `new Error(reason + "!")`，正常域照常返回 `value`，失败域保留该 `Error` 和实际消息表达式。导入解析只确定调用目标，不能在编译前端执行辅助函数或提前取得消息。
+
+### 模块入口文件不是工程根目录
+
+`module` 接受闭合的 TypeScript 工程目录；`src/main.ts#run` 另行定位其中的导出。若错误地把实际的 `src/main.ts` 文件作为工程根目录，即使该模块和依赖本身都合法，也应在加载阶段报告输入不是目录，不执行入口、不交付 PERS。

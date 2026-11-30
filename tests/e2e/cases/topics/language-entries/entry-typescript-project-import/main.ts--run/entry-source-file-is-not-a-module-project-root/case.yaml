@@ -1,0 +1,8 @@
+entry: src/main.ts#run
+projectRoot: entry-file
+reject:
+  fragments:
+    - "[NORM-INPUT-IO]"
+    - kind=INPUT
+    - "ENOTDIR"
+    - "main.ts"
