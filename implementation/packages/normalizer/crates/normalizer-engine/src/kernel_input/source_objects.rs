@@ -294,7 +294,7 @@ impl Engine<'_> {
         let fields = self
             .entry_context
             .nominal_fields(&nominal)
-            .ok_or_else(|| fail("child has no checked nominal layout"))?
+            .unwrap_or_else(|| unreachable!("registered borrowed child must retain its checked nominal layout"))
             .clone();
         let child = self.heap.new_path_object().id();
         self.install_borrowed_executable_layout(child, &nominal, origin, nullable, &fields)?;
@@ -302,7 +302,7 @@ impl Engine<'_> {
         self.local_object_layouts
             .get_mut(&parent)
             .and_then(|layout| layout.get_mut(field))
-            .ok_or_else(|| fail("lost declared child slot"))?
+            .unwrap_or_else(|| unreachable!("registered borrowed child must retain its parent field slot"))
             .value = b::heap_ref(child);
         Ok(())
     }
