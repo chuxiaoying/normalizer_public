@@ -41,7 +41,7 @@
 | 排序 | `… order by b.id …` |
 | 求和 | `sum from bill as b where … yield b.amount` |
 | 计数 | `count from rows as r` |
-| 首次 | `first from rows as r order by r.id yield r.label else "none"`（`order by` 必需，缺失报 `first requires an ordered input`） |
+| 首次 | 源为**已物化行**时不要重复 `order by`：`first from rows as r yield r.label else "none"`（物化时已排序）；源无序时才需要排序，否则报 `first requires an ordered input` |
 | 切片首次 | `first from values[1:] else 0` |
 | 嵌套求和（二维） | `sum from groups as group yield sum from group as value yield value` |
 
@@ -113,3 +113,4 @@ affected = delete from bill as b
 | 只把顶层写指令包进 `if (flag) { … }`（不初始化） | ❌ `NORM-PROJECT` / `stage=carrier` |
 
 因此：写指令的目标变量**不能预先初始化**；写指令**不能放在条件分支里**——即"条件写"在用户层写不出来。这条是按"入口、先例、对照实验"三项取证得出的，不是"试几次没成"。
+- **对已物化行再写 `order by` 会导致载体阶段失败**：`first from rows as r order by r.id yield …` 在 `stage=carrier` 报 `NORM-PROJECT`；去掉 `order by` 立即通过。单变量对照：M0（无指令）通过、M5（无 order by）通过、M3/M4（有 order by）失败。
