@@ -63,8 +63,11 @@ pub(super) fn read_project(path: &Path) -> Result<Loaded> {
             original = read(&path)?;
             origin_path = Some(path);
         }
+        if origin.excerpt.trim().is_empty() {
+            unreachable!("the TypeScript adapter emits nonempty declaration excerpts");
+        }
         need(
-            !origin.excerpt.trim().is_empty() && original.contains(&origin.excerpt),
+            original.contains(&origin.excerpt),
             "origin excerpt missing or changed",
         )?;
     }
