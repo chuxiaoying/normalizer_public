@@ -1,0 +1,7 @@
+entry: src/receipt.ts#traceCount
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - "tool_code=TS2366"
+    - "src/receipt.ts:4:55"
+    - "Function lacks ending return statement"
