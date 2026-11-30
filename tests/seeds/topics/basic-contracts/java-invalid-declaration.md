@@ -106,6 +106,10 @@ R: value + 1
 
 显式导入按编译单元解释。入口编译单元导入 `java.math.BigDecimal` 或 `java.time.LocalDate` 时，另一个包的同名工程类不会冒充该标准类型；入口分别保留 `number`、`date` 载体。反例是同一编译单元又声明同名的顶层类，输入必须拒绝，不因这个类未使用而跳过。
 
+## 泛型对象也可带普通基本类型字段
+
+工程自有的 `Label<T>` 可以同时声明 `final T text` 和 `final int revision`，构造器照真实形参分别写入。对 `Label<String>("invoice", 3)`，`revision == 3` 为真，返回 `"invoice"`。这个入口不观察局部对象的身份，也无对外动作；不能因为一个构造形参不是类型变量就拒绝合法输入。依据是[按源码执行](../../../../design/chapters/01-符号执行.md#se-01-按源码执行并维护真实状态)与 [AI-11](../../../../design/chapters/04-AI救赎.md#ai-11-分析副本先通过静态校验)。
+
 ## 未使用的导入也要通过白名单
 
 给合法的 `readValid` 编译单元加上 `import java.util.*;`、`import static java.lang.Math.abs;` 或 `import java.time.Clock;`，即使没有使用，入口也应报告该引用不在白名单，不生成 PERS。在限定名的组成部分之间插入注释不改变它实际绑定的类型。
