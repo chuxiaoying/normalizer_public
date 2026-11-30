@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/empty-text-slot-short-circuits-before-reading-the-reply-flag/case.yaml
+  s_ba834f4c8e14dc::t_da4ed53ba42fa2 8
+  s_ba834f4c8e14dc::t_ef67acf4966474 1-7
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_5ec4ef8403ac38 147
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/empty-text-slot-short-circuits-before-reading-the-reply-flag/src/receipt.ts
+  s_ba834f4c8e14dc::t_4abf95e88ae1f2 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "379d9929853cfa51032f51475f4e4305b2d40e36",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
