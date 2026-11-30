@@ -1679,11 +1679,15 @@ impl<'a> Parser<'a> {
 
     /// Read one scalar or escape. Literal callers consume mapped surrogate units separately.
     fn read_literal_scalar(&mut self) -> Result<char, ParseError> {
-        let value = self
+        let Some(value) = self
             .source
             .get(self.pos..)
             .and_then(|rest| rest.chars().next())
-            .ok_or_else(|| self.err("unexpected end in Java literal"))?;
+        else {
+            // The balanced source scan already checked the closing delimiter.
+            // Literal readers advance by whole scalars or source escapes.
+            unreachable!("validated Java literal must contain its closing delimiter");
+        };
         match value {
             '\n' | '\r' => Err(self.err("line terminator in Java literal")),
             '\\' => {
