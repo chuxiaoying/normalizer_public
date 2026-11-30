@@ -1,5 +1,6 @@
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
+  kind: PREPROCESS_REQUIRED
   fragments:
     - "[NORM-PROJECT]"
-    - kind=PREPROCESS_REQUIRED
+    - location=src/Demo.java#Demo.INSTANCE.run
