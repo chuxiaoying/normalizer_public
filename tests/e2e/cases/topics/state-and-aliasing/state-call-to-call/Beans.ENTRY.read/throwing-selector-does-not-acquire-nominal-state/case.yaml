@@ -1,0 +1,7 @@
+entry: src/Account.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Account.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {x: {position: 0, type: number}}}
+  throws:
+    - {type: java.lang.ArithmeticException, when: 'true'}
