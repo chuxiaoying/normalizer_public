@@ -75,7 +75,7 @@ impl Engine<'_> {
                 ScalarOperand::Local(name) => {
                     let value = env
                         .get(name)
-                        .ok_or_else(|| fail(format!("unbound SQL operand {name}")))?;
+                        .unwrap_or_else(|| unreachable!("unbound SQL operand {name}"));
                     (value.ty(), value.scalar()?)
                 }
                 ScalarOperand::Integer(n) => (Ty::Integer, b::lit_integer(n.clone())),

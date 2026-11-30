@@ -100,8 +100,8 @@ fn exact_java_int(value: Value) -> Result<i32> {
     )?;
     let folded = math::normalize(value.scalar()?);
     let value = literal_integer(&folded)
-        .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
-    i32::try_from(value).map_err(|_| fail("local array operand exceeds Java int range"))
+        .unwrap_or_else(|| unreachable!("local array operand must be a closed Java int constant"));
+    i32::try_from(value).map_err(|_| unreachable!("local array operand exceeds Java int range"))
 }
 
 fn array_root(value: Value) -> Result<(String, Expr)> {
@@ -112,9 +112,7 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
         ..
     } = value
     else {
-        return Err(fail(
-            "operation requires a directly bound exact integer array",
-        ));
+        unreachable!("operation requires a directly bound exact integer array");
     };
     Ok((name, null))
 }
