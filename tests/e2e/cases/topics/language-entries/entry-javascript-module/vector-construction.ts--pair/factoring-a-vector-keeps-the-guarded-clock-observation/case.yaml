@@ -1,0 +1,20 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  P:
+    parameters:
+      timed: {position: 0, type: bool}
+      deadline: {position: 1, type: number}
+      estimate: {position: 2, type: number}
+  E:
+    $a_0:
+      kind: acquisition
+      operation: normalizer.intrinsics.N.currentTimeMillis
+      type: number
+      when: timed
+  R: |-
+    [1, (CASE
+      WHEN CASE WHEN timed THEN deadline < $a_0 ELSE false END THEN estimate
+      ELSE 9
+    END)]
