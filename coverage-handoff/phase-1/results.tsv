@@ -52,3 +52,11 @@ L:normalizer-engine/src/kernel_execution.rs:1682	HIT	e2855d65b4a2b021249e00028d9
 B:normalizer-engine/src/kernel_execution.rs:2624:0:1	HIT	494dae96e75848947e21b287d1524f2e9fa9b627	a-prior-clock-cannot-certify-the-later-guarded-clock	PASS	isolated target hits=1
 B:normalizer-engine/src/kernel_input/member_choice.rs:107:0:1	HIT	9ce8488a9257f801707541d09df8eb525bf0e75a	acquired-state-array-is-a-member-source	FAIL	isolated target hits=1
 L:normalizer-engine/src/kernel_input/member_choice.rs:177	HIT	a65dc373ee6fea57ba332ad35fbc23eb393a3855	known-empty-record-choice-uses-the-actual-allocated-fallback	FAIL	isolated target hits=1
+L:normalizer-engine/src/kernel_input/member_choice.rs:181	HIT	882da73198c674d0e7622d59d7a6228859511ed3	known-empty-record-choice-uses-acquired-policy-field	FAIL	isolated target hits=1
+B:normalizer-engine/src/kernel_execution.rs:2627:0:1	HIT	ac740adbdd7cabd6b2162fdb1f82b33d5d7975d4	selected-write-precedes-the-clock-without-certifying-its-value	PASS	isolated target hits=1
+L:normalizer-engine/src/kernel_execution.rs:2633	HIT	ac740adbdd7cabd6b2162fdb1f82b33d5d7975d4	selected-write-precedes-the-clock-without-certifying-its-value	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/source_objects.rs:367:0:0	HIT	46a825866734139b5f67e92144d5f14bf3bbbb38	receiver-identity-survives-a-write-through-this	PASS	isolated target hits=1
+L:normalizer-engine/src/kernel_input/source_objects.rs:368	HIT	46a825866734139b5f67e92144d5f14bf3bbbb38	receiver-identity-survives-a-write-through-this	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/temporal_graph.rs:333:0:1	HIT	0e389ea86c58859d00d759b03600db7a47ec51ff	only-observed-snapshot-and-effect-survive-the-total-rethrow	PASS	isolated target hits=1
+B:math/src/case_orientation.rs:57:0:0	HIT	ce96c18c4afbe47cd633cec353e707c9fe3f30d3	same-source-choices-remain-distinct-when-picking-the-larger	FAIL	isolated target hits=2
+B:math/src/case_orientation.rs:281:1:3	HIT	54d5d938365ab46799d71506cede8fac726d9125	declared-quota-equality-does-not-identify-the-other-minimum-operand	PASS	isolated target hits=1
