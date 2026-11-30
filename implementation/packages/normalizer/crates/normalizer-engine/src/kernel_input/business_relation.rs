@@ -1579,10 +1579,7 @@ pub(super) fn is_table_expression(
                     || is_scalar_array_relation(relation, arrays)
             }
             NthValue => {
-                matches!(relation, RelationExpr::Project { input, alias, .. }
-                    if alias == "value" && table_source(input))
-                    || is_scalar_array_relation(relation, arrays)
-                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if record_inputs.contains_key(source))
+                unreachable!("a published nth value carries its bounds effect")
             }
         };
     }
