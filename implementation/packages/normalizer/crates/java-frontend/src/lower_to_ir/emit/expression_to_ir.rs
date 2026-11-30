@@ -951,7 +951,7 @@ impl Lowering<'_> {
             {
                 let (Domain::OpenInterface(layout), acquired) = self.expression(receiver, scope)?
                 else {
-                    return None;
+                    unreachable!("a scoped open-interface identifier lowers with its bound domain");
                 };
                 let interface = self.program.classes().get(layout)?;
                 let (_, _, declaration) = crate::admission::interface_member(
