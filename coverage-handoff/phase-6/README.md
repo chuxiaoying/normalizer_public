@@ -97,19 +97,20 @@ return 3;
 | Java `if (c) return a; return b;` / 三元式 | `Node::If { cond, then, otherwise }` → `conditional_value` → `choose(cond, yes, no)` → `b::case_when([(cond, yes)], no)`，即**单臂总 CASE** | 总是先成为单臂 CASE；后续化简可能把它化成布尔公式或与相邻 CASE 合并 |
 | 嵌套三元 / if 链 | 内层 CASE 作为外层 then 值；数学层会把嵌套 CASE 展平成多臂 CASE（`WHEN a THEN … WHEN b THEN … ELSE …`） | 展平后成为多臂；`null_boolean_arms` 的"非单臂"分支正是这样被触发的 |
 | 三元式分支值读取受保护的可空字段（`pair.inner.value`） | 分支值依赖非空路径，布尔化简**不会**把它化成 `AND/OR/NOT`，守卫保留为 CASE | ✅ 这是让守卫保持 CASE 的关键（已验证，106:0:1 计数 3） |
+| 合取判空臂（`inner == null && flag`） | 守卫保留为合取；`factor_short_circuit_null_test` 里 `null_boolean_arms` 返回 Some 后，子句检查因 `flag` 失败而 `continue` | ✅ 已验证，161:0:0 与 167 行各计数 2 |
 | 纯布尔参数的三元式（`a ? b : c`） | 被布尔化简为 `a AND b OR NOT(a) AND c` 之类的公式 | ❌ 守卫不再是 CASE |
 | `as_total_case_when` | 有 fallback 的 CASE 才返回 `Some((arms, fallback))`；无 fallback 或非 CASE 返回 `None`（`?` 直接提前返回） | 需要"带 else 的 CASE" |
 | 循环 / 查询 | `first from …`、`count from …` 等由适配器从合规循环/查询降出；手写 IR 的 `first from [0, length)` 需已取得序列 | 与 CASE 无关，但常被混为一谈 |
 
 结论：造"多臂布尔 CASE 守卫"不能靠纯布尔参数嵌套，必须让分支值携带**受保护读取**；造"单臂 CASE"则要保证 then 值是简单值且不被提前合并。
 
-## 待裁清单（第 122 轮，376 点）
+## 待裁清单（第 123 轮，374 点）
 
-464 个冻结点已全部有归宿：65 HIT、23 REMOVED、376 REVIEW、0 未记录。378 个 REVIEW 按文件分布：
+464 个冻结点已全部有归宿：67 HIT、23 REMOVED、374 REVIEW、0 未记录。378 个 REVIEW 按文件分布：
 
 | 文件 | 待裁 | 主要证据类型 |
 | --- | --- | --- |
-| `casewhen.rs` | 69 | 前置归并挡掉的单臂/复合守卫（含 SQL UNKNOWN 块 20 点） |
+| `casewhen.rs` | 67 | 前置归并挡掉的单臂/复合守卫（含 SQL UNKNOWN 块 20 点） |
 | `business_entry.rs` | 57 | 渲染内部方向、状态路径回退、类型/绑定二道防御 |
 | `temporal_graph.rs` | 56 | 成员选择图的未执行路径（同一 definition、记录身份、时间运算） |
 | `realtime_state.rs` | 28 | 完成度证明、失败分区、求和差分（手写 IR 与循环均被拒） |
