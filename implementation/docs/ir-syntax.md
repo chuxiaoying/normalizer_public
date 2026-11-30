@@ -114,3 +114,5 @@ affected = delete from bill as b
 
 因此：写指令的目标变量**不能预先初始化**；写指令**不能放在条件分支里**——即"条件写"在用户层写不出来。这条是按"入口、先例、对照实验"三项取证得出的，不是"试几次没成"。
 - **对已物化行再写 `order by` 会导致载体阶段失败**：`first from rows as r order by r.id yield …` 在 `stage=carrier` 报 `NORM-PROJECT`；去掉 `order by` 立即通过。单变量对照：M0（无指令）通过、M5（无 order by）通过、M3/M4（有 order by）失败。
+
+- **Java 源码里的文本比较不可用**：`label == "x"` 报 `NORM-PROJECT`（`stage=carrier`，与 `@N.Nullable` 无关，普通 `String` 同样失败）；`label.equals("x")` 报 `NORM-UNBOUND-CALL`（库方法不在可受理范围）。文本比较只能写在 `@normalizer-ir` 的谓词里，例如 `where b.status == "CLOSED"`。
