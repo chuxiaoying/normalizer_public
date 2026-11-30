@@ -1,0 +1,5 @@
+entry: src/ChoiceDemo.java#ChoiceDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "unbound member choice empty fallback"
