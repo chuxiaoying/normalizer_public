@@ -26,13 +26,6 @@ impl Project {
             need(ty.state_value(), "heap field needs a closed value type")?;
         }
         for (name, ty) in &self.exceptions {
-            need(
-                !matches!(
-                    name.as_str(),
-                    "java.lang.NullPointerException" | "java.lang.IndexOutOfBoundsException"
-                ),
-                "invalid/reserved exception",
-            )?;
             // External declarations carry a class only. The only
             // additional declaration is a checked native text constructor.
             need(
