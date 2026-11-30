@@ -1,0 +1,6 @@
+entry: src/PairFactory.java#PairFactory.make
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - '[NORM-RECORD-CONSTRUCTOR]'
+    - 'location=PairFactory.make -> Pair'

@@ -85,3 +85,7 @@ class PairFactory {
 ```
 
 `value != 0` 时，调用先算出 `next = 1`，返回 `{left: 1, right: value + 1}`；`value == 0` 时只有 `java.lang.ArithmeticException`，对象字段不属于正常结果。直接调用 `Object` 的无参构造器也可以有接收者无关的标量前置计算；在显式委托前读取 `this.left` 不合法。本例依据 [JLS §8.8.7](https://docs.oracle.com/javase/specs/jls/se25/html/jls-8.html#jls-8.8.7) 区分前置语句和委托后的语句，不证明复杂的早期字段写入。
+
+### 隐式记录构造器按分量顺序绑定实参
+
+将本例的返回类型写成 `record Pair(int left, int right) {}`。`PairFactory.make(value)` 返回 `new Pair(value + 1, value)` 时，完整结果中的 `left` 为 `value + 1`，`right` 为 `value`。入口只读取参数，没有外部调用或状态写入。若源程序只传第一个实参，隐式构造器缺少第二个分量，应在该构造调用处拒绝，且不产生 PERS。
