@@ -1,0 +1,16 @@
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/case.yaml
+  h_c70aa1407e9daa 1-7
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/src/ReviewMetrics.java
+  h_c70aa1407e9daa 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "796d23c136e183d764f1a51f0d1b8a6d064026c8",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
