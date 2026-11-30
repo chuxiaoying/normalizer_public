@@ -1,0 +1,6 @@
+entry: src/GenAnnotated.java#GenAnnotated.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Box

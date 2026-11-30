@@ -257,6 +257,7 @@ seeds:
       - Conflict.Main.run
       - ArityDemo.INSTANCE.run
       - AnnotatedDemo.run
+      - GenAnnotated.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
