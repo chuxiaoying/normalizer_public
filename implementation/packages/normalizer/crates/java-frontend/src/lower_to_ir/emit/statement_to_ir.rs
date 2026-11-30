@@ -891,9 +891,6 @@ impl Lowering<'_> {
                                 (Domain::Integer, J::Lit(JavaLit::Int(n))) => {
                                     labels.push(i64::from(*n))
                                 }
-                                (Domain::Integer, J::Lit(JavaLit::Char(n))) => {
-                                    labels.push(i64::from(*n))
-                                }
                                 (Domain::Text | Domain::NullableText, J::Lit(JavaLit::Str(s))) => {
                                     text_labels.push(b::lit_str(s).admit(Ty::Text))
                                 }
