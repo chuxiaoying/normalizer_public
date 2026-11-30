@@ -1,0 +1,28 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 39-44
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/mismatched-fallback-record/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/mismatched-fallback-record/src/ChoiceDemo.java
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/mismatched-members-record/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/mismatched-members-record/src/ChoiceDemo.java
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/original/case.yaml
+  h_bb56ff37721d4f 1-15
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/original/src/ChoiceDemo.java
+  h_bb56ff37721d4f 1-9
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 370
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "23a46dec763fb7d0db4d8008003681165f085dd4",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
