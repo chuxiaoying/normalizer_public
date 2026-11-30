@@ -870,7 +870,6 @@ impl<'a> Engine<'a> {
             Node::ExactNumericTruth { radix, digits } => {
                 need(
                     matches!(radix, 2 | 8 | 10 | 16)
-                        && !digits.is_empty()
                         && digits.chars().all(|digit| digit.is_digit(*radix)),
                     "exact numeric truth requires a checked significand",
                 )?;
