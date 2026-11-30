@@ -1,0 +1,12 @@
+entry: src/System.java#System.consistent
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      approved: {position: 0, type: number}
+      threshold: {position: 1, type: number}
+      shipped: {position: 2, type: number}
+      capacity: {position: 3, type: number}
+      units: {position: 4, type: number}
+  R: units == 4 AND capacity > shipped == approved < threshold
