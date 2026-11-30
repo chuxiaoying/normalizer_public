@@ -239,6 +239,7 @@ seeds:
   object-polymorphic-dispatch:
     source:
       - Billing.charge
+      - Service.INSTANCE.run
       - Billing.chargeClosed
   object-structural-vs-identity:
     source:
