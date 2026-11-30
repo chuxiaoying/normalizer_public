@@ -1,0 +1,11 @@
+entry: src/Quote.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Quote.ts#total, returns: bool}
+  P:
+    parameters:
+      preferred: {position: 0, type: bool}
+      primaryAllowed: {position: 1, type: bool}
+      backupAllowed: {position: 2, type: bool}
+      retained: {position: 3, type: bool}
+  R: retained
