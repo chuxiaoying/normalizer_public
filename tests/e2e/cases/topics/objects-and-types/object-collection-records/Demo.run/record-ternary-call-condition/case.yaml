@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-RECORD-CONSTRUCTOR]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Point.Point
