@@ -1182,7 +1182,7 @@ impl Engine<'_> {
                 } => {
                     let fallback = source_map::text_operand(fallback, env)?;
                     let Some(Value::LocalTextMap(map)) = env.get(source) else {
-                        return Err(fail("map get needs its local map slot"));
+                        unreachable!("map get reads the initialized local map binding");
                     };
                     let value = map.get_or(key, fallback);
 
