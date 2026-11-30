@@ -88,3 +88,5 @@
 已实测：以 `first … else` 生成的布尔、三元 CASE、端口回执、依赖式三段式作 guard 时，379 一律为假（guard 可用且非 CASE）。因此下一步应构造"回执不可用"或"字面 total CASE"的 guard。
 
 配套语法更正：`first` 作用于**已物化行**时不要再写 `order by`，否则载体阶段失败（单变量对照 M0/M5 通过、M3/M4 失败）。
+
+**再精确一层**：379 行用的是 `guard.as_case_when()`（部分 CASE，无 ELSE），不是 `as_total_case_when()`。因此带 ELSE 的三元/完整 CASE 永远不满足该条件；已实测 `((flag ? x : y) && ok()) && ok2()` 仍在 327 处因 `stopped != Some(false)` 返回 None（331 命中、328/329 为 0），说明 first-match 归一化产生的分支带"停止"语义，进不到 328 之后。
