@@ -1,0 +1,3 @@
+frozen_id	disposition	commit_or_ref	case_or_proof	assertion	note
+L:pipeline/src/bin/input/manifests.rs:82	HIT	21465d63a55bd01ec5b97063706668bee9d3d9d9	java-static / HelloWorld.addOne / manifest-metadata-does-not-hide-a-profile-dependency	PASS	LLVM line 82 count 1; metadata skipped, profile package dependency rejected under AI救赎.
+L:pipeline/src/bin/input/manifests.rs:117	HIT	21465d63a55bd01ec5b97063706668bee9d3d9d9	java-static / HelloWorld.addOne / manifest-reject-local-parent-without-artifact-id	PASS	LLVM line 117 count 1; existing formal case rejects a parent whose artifactId is absent, no duplicate fixture.
