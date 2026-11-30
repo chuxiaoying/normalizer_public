@@ -1569,14 +1569,13 @@ pub(super) fn is_table_expression(
                         }
                         true
                     })
-                    || (value.is_none()
-                        && matches!(relation, RelationExpr::ProjectedUnion(branches) if {
+                    || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
                             let mut domains = branches.iter().map(|branch| {
                                 tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)
                             });
                             domains.next().flatten().is_some_and(|first|
                                 matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
-                        }))
+                        })
                     || is_scalar_array_relation(relation, arrays)
                     || matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
             }
