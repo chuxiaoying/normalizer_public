@@ -1,0 +1,15 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  types:
+    Offer: {fields: {fee: number}}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      fallbackFee: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(offers) THEN fallbackFee
+      ELSE 0
+    END
