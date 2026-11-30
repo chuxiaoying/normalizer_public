@@ -49,7 +49,7 @@ class Offers {
  }
 ```
 
-注释中的 choose 是原位关系指令：两个源码位置分别代表独立的选择位置、候选和缺省值；下方 R 中的 `CHOOSE` 每次选一整条记录。只允许已声明的标量字段投影；不能把选中的记录当作可写引用。
+注释中的 choose 是原位关系指令：两个源码位置分别代表独立的选择位置、候选和缺省值；下方 R 中的 `CHOOSE` 每次选一整条记录。投影只读已声明的字段值；不能把选中的记录当作可写引用。
 
 ## 归一化最终结果
 
@@ -75,6 +75,8 @@ R: |-
 **判别例**　候选为 (A,7)、(B,9) 时，(A,7,B) 和 (A,7,A) 都允许，(A,9,B) 不允许。
 
 增加布尔字段 `available` 时，`Offer` 的公开形状包含 `available: bool`，而没有读取它的 `Pick` 结果保持不变。不因字段类型变化而重排或合并两个选择。
+
+若源类型声明 `class Offer { Object payload; }`，先从 `offers` 任选一条（为空则取 `backup`），再原样返回选中记录的 `payload`。按[宽类型值](../../../../design/chapters/01-符号执行.md#se-03-宽类型值按源码语义执行)保留字段和返回类型 `unknown`，R 为 `CHOOSE(offers DEFAULT backup AS member0 YIELD member0.payload)`，不猜测值的具体类型，也不追加一次选择。
 
 备用记录经由局部别名 `Offer same = backup` 仍是同一个已取得的入口值。首个选择若从 `same` 取得备用值，R 仍写 `DEFAULT backup`，不新增参数或第三次选择。
 

@@ -1,0 +1,12 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  types:
+    Offer:
+      fields: {payload: unknown}
+  entry: {function: src/Offers.java#Offers.sample, returns: unknown}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      backup: {position: 1, type: Offer}
+  R: CHOOSE(offers DEFAULT backup AS member0 YIELD member0.payload)
