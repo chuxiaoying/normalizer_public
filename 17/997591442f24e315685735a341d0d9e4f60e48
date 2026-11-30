@@ -1,0 +1,32 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 112-117
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/empty-fields/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/empty-fields/src/Demo.java
+  h_bb56ff37721d4f 1-7
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/non-constructor-method/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/non-constructor-method/src/Demo.java
+  h_bb56ff37721d4f 1-8
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/original/src/Demo.java
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/throwing-constructor/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/throwing-constructor/src/Demo.java
+  h_bb56ff37721d4f 1-8
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "17997591442f24e315685735a341d0d9e4f60e48",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
