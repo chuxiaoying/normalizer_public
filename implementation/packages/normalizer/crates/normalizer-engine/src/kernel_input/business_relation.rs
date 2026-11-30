@@ -1559,10 +1559,16 @@ pub(super) fn is_table_expression(
             Exists => table_source(relation),
             Count => {
                 (value.is_some()
-                    && table_source(match relation {
-                        RelationExpr::Distinct(input) => input,
-                        other => other,
-                    }))
+                    && {
+                        let source = match relation {
+                            RelationExpr::Distinct(input) => input,
+                            other => other,
+                        };
+                        if !table_source(source) {
+                            unreachable!("a projected count keeps its admitted row source");
+                        }
+                        true
+                    })
                     || (value.is_none()
                         && matches!(relation, RelationExpr::ProjectedUnion(branches) if {
                             let mut domains = branches.iter().map(|branch| {
