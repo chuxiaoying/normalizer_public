@@ -1,0 +1,20 @@
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
+  P:
+    parameters:
+      code: {position: 0, type: number}
+  E:
+    due: {kind: table, source: due, columns: {amount: number, id: number, priority: number}}
+  R: |-
+    CASE
+      WHEN code > 0 THEN COALESCE(
+        FIRST(due.amount
+          FROM due
+          ORDER BY due.priority, due.id
+        ),
+        20
+      )
+      ELSE 40
+    END
