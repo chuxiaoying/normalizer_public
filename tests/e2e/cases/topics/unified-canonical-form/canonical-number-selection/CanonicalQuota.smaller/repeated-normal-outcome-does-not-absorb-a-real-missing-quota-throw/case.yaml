@@ -1,0 +1,19 @@
+entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
+  P:
+    parameters:
+      manual: {position: 0, type: bool}
+      verified: {position: 1, type: bool}
+      retry: {position: 2, type: bool}
+      deferred: {position: 3, type: bool}
+  R: |-
+    CASE
+      WHEN manual != (manual OR verified) THEN 9
+      WHEN manual OR retry THEN 7
+      ELSE 3
+    END
+  throws:
+    - type: MissingQuota
+      when: NOT (deferred) AND NOT (manual) AND NOT (retry) AND NOT (verified)
