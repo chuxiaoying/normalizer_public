@@ -1,0 +1,6 @@
+entry: src/Conflict.java#Main.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-CLASS-SHAPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Impl

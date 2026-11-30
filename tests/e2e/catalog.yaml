@@ -251,6 +251,7 @@ seeds:
       - NativeImpl.Main.run
       - Diamond.Main.run
       - Cyclic.Main.run
+      - Conflict.Main.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run
