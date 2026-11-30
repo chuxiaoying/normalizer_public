@@ -1107,7 +1107,6 @@ fn continuing_try_body(body: &[S]) -> bool {
 fn validate_protected_try(
     body: &[S],
     catches: &[simulator_parser::ast::CatchClause],
-    finally: Option<&[S]>,
     id: &str,
 ) -> Result<(), String> {
     let closed_handlers = catches.iter().all(|handler| {
@@ -1115,7 +1114,7 @@ fn validate_protected_try(
     });
     let terminal = closed_terminal_block(body);
     let continuing = continuing_try_body(body);
-    if closed_handlers && (!catches.is_empty() || finally.is_some()) && (terminal || continuing) {
+    if closed_handlers && (terminal || continuing) {
         return Ok(());
     }
     Err(error("NORM-CATCH-BODY", id))
@@ -2011,7 +2010,8 @@ fn statements(
                     }
                 }
                 if resource.is_none() || !catches.is_empty() {
-                    validate_protected_try(body, catches, finally_block.as_deref(), at)?;
+                    // The parser requires a handler or finally on every resource-free try.
+                    validate_protected_try(body, catches, at)?;
                 }
                 statements(body, at, calls, catch_admission)?;
                 let mut prior_types: Vec<String> = Vec::new();
