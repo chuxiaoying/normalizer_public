@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 export function withoutProfile(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
-    !/^(NORMALIZER_(?:PROFILE_|DEBUG_|MATH_PROFILE_))/.test(key)));
+    !/^NORMALIZER_(?:PROFILE_|DEBUG_|MATH_PROFILE(?:_|$))/.test(key)));
 }
 
 function profileRun({ root, args, run, file, t }, profileEnv) {
@@ -35,6 +35,24 @@ export function assertProfile(mode, input) {
     }));
     assert.doesNotMatch(profiled.stderr, /^math\.normalize /m, file + ': math events belong in the log');
     assert.ok(events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* input_size=\d+ input_depth=\d+ output_size=\d+ output_depth=\d+$/.test(event)), file + ': expected a math fixed-point summary');
+    return;
+  }
+  if (mode === 'math-casewhen-group') {
+    const category = 'math.casewhen.group';
+    assert.ok(!run.stderr.includes(category), file + ': profiling must be opt-in');
+    const { profiled, events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+    }));
+    assert.ok(!profiled.stderr.includes(category), file + ': math events belong in the log');
+    const groups = events.filter(event => event.startsWith(category + ' '));
+    assert.ok(groups.length > 0, file + ': missing CASE grouping events');
+    let shrank = false;
+    for (const event of groups) {
+      const fields = event.match(/^math\.casewhen\.group input_size=([1-9]\d*) output_size=([1-9]\d*) elapsed_us=\d+ budget_remaining=\d+ skip_reason=(null|no_rewrite)$/);
+      assert.ok(fields, file + ': malformed CASE grouping event: ' + event);
+      shrank ||= fields[3] === 'null' && Number(fields[2]) < Number(fields[1]);
+    }
+    assert.ok(shrank, file + ': expected a CASE grouping rewrite to reduce the expression size');
     return;
   }
   if (mode === 'kernel-node-path') {
