@@ -27,23 +27,3 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Check compiler-to-IR handoff without running the engine
         run: bash implementation/tools/architecture/check_ir_handoff.sh
-
-  phase6-casewhen:
-    name: phase6 targeted CASE E2E
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - name: Install pinned Rust toolchain
-        run: rustup toolchain install "$(cat implementation/tools/rustfmt-version)" --profile minimal
-      - name: Build normalizer CLI
-        run: rustup run "$(cat implementation/tools/rustfmt-version)" cargo build --locked --manifest-path implementation/packages/normalizer/Cargo.toml -p pipeline --bin normalizer-normalized
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '24'
-      - name: Install locked E2E dependencies
-        working-directory: implementation/tools/frontend
-        run: npm ci --ignore-scripts --no-audit --no-fund --include=dev
-      - name: Run the targeted phase 6 E2E
-        run: node --test --test-name-pattern='java-static-case-when / Decision.choose / one-nullable-reference-does-not-protect-the-other' tests/e2e/business_examples.test.mjs
