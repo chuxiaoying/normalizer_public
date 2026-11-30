@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 204
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/initialized-decl-map-get/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/initialized-decl-map-get/src/Caption.java
+  h_bb56ff37721d4f 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0fa4282f949553e6808eb280a4049c33a04c9a00",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
