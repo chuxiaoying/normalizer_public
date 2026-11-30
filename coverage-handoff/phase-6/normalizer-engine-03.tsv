@@ -1,0 +1,15 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:normalizer-engine/src/realtime_state.rs:655:1:3	657	VERIFY	if proof_boolean(yes) && proof_boolean(no) {
+L:normalizer-engine/src/realtime_state.rs:674	676	VERIFY	}
+B:normalizer-engine/src/realtime_state.rs:690:0:0	692	VERIFY	|| guards.iter().any(|guard| guard.may_observe_sql_unknown())
+B:normalizer-engine/src/realtime_state.rs:845:0:1	848	VERIFY	if event.guard.as_bool() != Some(false) {
+L:normalizer-engine/src/realtime_state.rs:847	850	VERIFY	}
+B:normalizer-engine/src/realtime_state.rs:1076:0:1	1080	VERIFY	!domain.may_observe_sql_unknown()
+B:normalizer-engine/src/realtime_state.rs:1077:0:1	1081	VERIFY	&& domain.as_bool() != Some(false)
+B:normalizer-engine/src/realtime_state.rs:1080:0:0	1084	VERIFY	if !acquired {
+L:normalizer-engine/src/realtime_state.rs:1081	1085	VERIFY	return None;
+B:normalizer-engine/src/realtime_state.rs:1161:0:0	1165	VERIFY	if guard.as_bool() == Some(false) || b::path_implies(path, &b::not(guard.clone())) {
+B:normalizer-engine/src/realtime_state.rs:1260:1:2	1264	VERIFY	"if source != name || alias != ""value"" {"
+B:normalizer-engine/src/realtime_state.rs:1268:0:1	1272	VERIFY	if math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()
+B:normalizer-engine/src/realtime_state.rs:1269:0:1	1273	VERIFY	&& best
+L:normalizer-engine/src/realtime_state.rs:1274	1278	VERIFY	}

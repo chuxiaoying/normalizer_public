@@ -1,0 +1,2 @@
+frozen_id	disposition	commit_or_ref	case_or_proof	assertion	note
+B:normalizer-engine/src/kernel_input/business_entry.rs:855:0:0	REVIEW	design/chapters/07-PERS登场.md#pers-08-观察身份先于显示编号	Java instance entry: @N.EntryState long bill plus a physical table bill; count physical rows, return bill + count	N/A	B179 reaches this direction and L856–858 but rejects with NORM-BUSINESS-IDENTITY. The two sources have distinct identities. PERS-04/08 do not specify a unique spelling for colliding names within E or require rejecting this source. Hold pending naming decision; not counted.

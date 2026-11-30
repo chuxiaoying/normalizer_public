@@ -21,8 +21,8 @@
   },
   "phases": {
     "1": {
-      "L": 570,
-      "B": 469
+      "L": 352,
+      "B": 223
     },
     "2": {
       "L": 358,
@@ -39,10 +39,14 @@
     "5": {
       "L": 148,
       "B": 266
+    },
+    "6": {
+      "L": 218,
+      "B": 246
     }
   },
   "independent_source_file_ownership": true,
-  "phase_split_revision": 4,
+  "phase_split_revision": 5,
   "phase_3_transfer": {
     "original_handoff_backup_commit": "d5ac786993679557e4ff92e5832d0405abfc76f0",
     "files": [
@@ -105,5 +109,46 @@
       "L": 4,
       "B": 5
     }
+  },
+  "phase_6_transfer": {
+    "from_phase": 1,
+    "verified_backup_parent_before_split": "2ff46a4b7d7bc098c186f63a5376b7e36b76cdc3",
+    "files": [
+      "math/src/canonical_order.rs",
+      "math/src/case_orientation.rs",
+      "math/src/domains/completion.rs",
+      "math/src/domains/composite.rs",
+      "math/src/normalize/binop_casewhen.rs",
+      "math/src/normalize/boolean.rs",
+      "math/src/normalize/boolean_domains.rs",
+      "math/src/normalize/casewhen.rs",
+      "normalizer-engine/src/canonical_names.rs",
+      "normalizer-engine/src/formatting/sql/relation_query.rs",
+      "normalizer-engine/src/kernel_input/business_entry.rs",
+      "normalizer-engine/src/kernel_input/business_event.rs",
+      "normalizer-engine/src/kernel_input/member_choice.rs",
+      "normalizer-engine/src/kernel_input/source_decimal.rs",
+      "normalizer-engine/src/kernel_input/temporal_graph.rs",
+      "normalizer-engine/src/kernel_input/tuple_observation.rs",
+      "normalizer-engine/src/realtime_state.rs"
+    ],
+    "transferred": {
+      "L": 218,
+      "B": 246
+    },
+    "phase_1_remaining": {
+      "L": 280,
+      "B": 174
+    },
+    "phase_1_completed": {
+      "L": 68,
+      "B": 49
+    },
+    "phase_1_excluded": {
+      "L": 4,
+      "B": 0
+    },
+    "review_rows_moved": 1,
+    "historical_phase_1_results_unchanged": true
   }
 }
