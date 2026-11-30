@@ -80,4 +80,8 @@ L:normalizer-ir/src/local.rs:273	HIT	67562d52daa6842082521eec6322aff64d29d112	pr
 L:normalizer-ir/src/local.rs:128	HIT	50a9cdcee388be266e10e90db9c08a77d8821b79	delete-predicate-cannot-use-an-undeclared-row-alias	PASS	isolated target hits=1
 B:math/src/domains/composite.rs:341:1:2	HIT	b6468ba9c379e1ff634c90ebf576a67239bdd669	nested-fallback-only-changes-its-own-vector-slot	FAIL	isolated target hits=2
 L:math/src/domains/composite.rs:223	HIT	afe758d95297ef8d633ac4f936df012019597baf	factoring-a-vector-keeps-the-guarded-clock-observation	FAIL	isolated target hits=2
+L:normalizer-ir/src/local.rs:115	HIT	70401e58184b8e55f1520fa02d2aef4676d948ea	delete-rejects-a-write-predicate-outside-the-equality-contract	PASS	isolated target hits=1
+L:math/src/normalize/casewhen.rs:608	HIT	01a8a03bea3dd5ab3dc23510aca9ae0b1cad1628	integral-decimal-labels-do-not-narrow-a-dense-selector	PASS	isolated target hits=3
+B:math/src/normalize/boolean.rs:492:0:1	HIT	4bed3168ea440900e07f0e0ca6d217c97f023521	dense-mixed-endpoints-fix-the-same-closed-open-window	PASS	isolated target hits=1
+L:math/src/normalize/boolean.rs:494	HIT	4bed3168ea440900e07f0e0ca6d217c97f023521	dense-mixed-endpoints-fix-the-same-closed-open-window	PASS	isolated target hits=1
 B:normalizer-engine/src/kernel_input/business_entry.rs:855:0:0	REVIEW	design/chapters/07-PERS登场.md#pers-08-观察身份先于显示编号	Java instance entry: @N.EntryState long bill plus a physical table bill; count physical rows, return bill + count	N/A	B179 reaches this direction and L856–858 but rejects with NORM-BUSINESS-IDENTITY. The two sources have distinct identities. PERS-04/08 do not specify a unique spelling for colliding names within E or require rejecting this source. Hold pending naming decision; not counted.
