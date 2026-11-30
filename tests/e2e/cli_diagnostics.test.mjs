@@ -280,6 +280,15 @@ test('invalid budgets do not fall back; valid budget exhaustion stays distinct',
   failure(run(args, {NORMALIZER_MATH_MAX_STEPS: '1'}), 'NORM-ANALYSIS-INCOMPLETE', 'ANALYSIS_INCOMPLETE');
 });
 
+test('exhausting the LET plan search reports incomplete analysis without a partial result', () => {
+  const path = join(root, 'tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.difference/original');
+  const args = [json, 'source', path, 'src/CaseReuse.java#CaseReuse.difference'];
+  // This budget permits operand normalization and reaches LET planning for the two repeated sums.
+  const diagnostic = failure(run(args, { NORMALIZER_MATH_MAX_CANDIDATE_NODES: '150' }),
+    'NORM-ANALYSIS-INCOMPLETE', 'ANALYSIS_INCOMPLETE');
+  assert.match(diagnostic.details.join('\n'), /LET candidate budget exhausted/);
+});
+
 test('linked helper arguments acquire in source order even when unused', t => {
   const path = project(t, {
     'helper.ts': 'export function ignore(first: string, second: string): string { return "fixed"; }\n'

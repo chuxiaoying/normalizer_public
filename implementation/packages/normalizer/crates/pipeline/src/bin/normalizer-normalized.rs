@@ -7,6 +7,7 @@ mod diagnostics;
 mod manifests;
 
 use math::domains::decimal::DecimalResourceLimit;
+use normalizer_engine::formatting::sql::LetPlanLimit;
 use normalizer_engine::kernel_input::Loaded;
 
 fn source_request(error: String, locator: &str) -> String {
@@ -66,6 +67,7 @@ fn main() {
     std::panic::set_hook(Box::new(move |panic| {
         if !panic.payload().is::<math::NormalizationLimit>()
             && !panic.payload().is::<DecimalResourceLimit>()
+            && !panic.payload().is::<LetPlanLimit>()
             && !panic.payload().is::<normalizer_engine::AnalysisAbort>()
         {
             default_hook(panic);
@@ -93,6 +95,11 @@ fn main() {
                 .or_else(|| {
                     payload
                         .downcast_ref::<DecimalResourceLimit>()
+                        .map(ToString::to_string)
+                })
+                .or_else(|| {
+                    payload
+                        .downcast_ref::<LetPlanLimit>()
                         .map(ToString::to_string)
                 });
             if let Some(limit) = limit {

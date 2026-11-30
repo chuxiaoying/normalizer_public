@@ -19,6 +19,16 @@ use std::collections::HashMap;
 
 use math::{BinOpKind, Expr, Lit, RelationAggregateKind, SymVarOrigin, UnaryOpKind};
 
+/// The complete search for a canonical LET plan exceeded its candidate budget.
+#[derive(Debug)]
+pub struct LetPlanLimit(&'static str);
+
+impl std::fmt::Display for LetPlanLimit {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
 /// Formatting context shared by one business result and its boundary events.
 pub struct FormatCtx {
     projected_table: Option<String>,
@@ -293,7 +303,7 @@ impl FormatCtx {
         let plan = math::canonical_let_plan(&payload, &compare, &keys.prefix, |expr| {
             business_value::closed_candidate(expr, self)
         })
-        .unwrap_or_else(|failure| panic!("{failure}"));
+        .unwrap_or_else(|failure| std::panic::panic_any(LetPlanLimit(failure)));
         if let Some(cache) = cache {
             cache.borrow_mut().insert(location, plan.clone());
         }
