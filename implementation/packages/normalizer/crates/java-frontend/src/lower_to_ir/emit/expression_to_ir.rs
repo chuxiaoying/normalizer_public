@@ -761,7 +761,7 @@ impl Lowering<'_> {
                             },
                         )
                     }
-                    _ => return None,
+                    _ => unreachable!("exact decimal intrinsic arity was validated in source admission"),
                 }
             }
             J::MethodCall {
