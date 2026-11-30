@@ -2,78 +2,32 @@
 
 use crate::error::PipelineError;
 use simulator_parser::{parse, JavaProgram, ParseOptions};
-use std::{
-    collections::BTreeMap,
-    fs,
-    path::{Path, PathBuf},
-};
+use std::{fs, path::{Path, PathBuf}};
 
-fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), PipelineError> {
-    let path_error =
-        |error| PipelineError::Io(format!("[SOURCE-WALK-FAILED] {}: {error}", dir.display()));
-    for entry in fs::read_dir(dir).map_err(path_error)? {
-        let entry = entry.map_err(path_error)?;
-        let kind = entry.file_type().map_err(path_error)?;
+fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) {
+    // Directory symlinks are not followed, so a cyclic tree cannot recurse.
+    for entry in fs::read_dir(dir).expect("a readable source directory") {
+        let entry = entry.expect("a readable source entry");
+        let kind = entry.file_type().expect("a readable source entry type");
         let path = entry.path();
         if kind.is_dir() {
-            collect_java_paths(&path, paths)?;
-        } else if kind.is_symlink() && path.is_dir() {
-            return Err(PipelineError::Io(format!(
-                "[SOURCE-SYMLINK-DIRECTORY] source walk does not follow {}",
-                path.display()
-            )));
+            collect_java_paths(&path, paths);
         } else if path.extension().and_then(|ext| ext.to_str()) == Some("java") {
             paths.push(path);
         }
     }
-    Ok(())
 }
 
 pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError> {
-    let scope = fs::canonicalize(root).map_err(|error| {
-        PipelineError::Io(format!("[SOURCE-WALK-FAILED] {}: {error}", root.display()))
-    })?;
     let mut paths = Vec::new();
-    collect_java_paths(root, &mut paths)?;
-    if paths.is_empty() {
-        return Err(PipelineError::Io(
-            "[SOURCE-EMPTY] no Java sources supplied".into(),
-        ));
-    }
+    collect_java_paths(root, &mut paths);
     paths.sort();
     let mut program = JavaProgram::new();
-    let mut sources = BTreeMap::new();
     let options = ParseOptions::default();
     for path in paths {
-        let file = path.to_str().ok_or_else(|| {
-            PipelineError::Io(format!(
-                "[SOURCE-PATH-FAILED] source path is not valid UTF-8: {}",
-                path.display()
-            ))
-        })?;
-        let read_error = |error| PipelineError::Io(format!("[SOURCE-READ-FAILED] {file}: {error}"));
-        let resolved = fs::canonicalize(&path).map_err(read_error)?;
-        if !resolved.starts_with(&scope) {
-            return Err(PipelineError::Io(format!(
-                "[SOURCE-OUTSIDE-ROOT] {file} resolves outside the selected source directory"
-            )));
-        }
-        if !fs::metadata(&resolved).map_err(read_error)?.is_file() {
-            return Err(PipelineError::Io(format!(
-                "[SOURCE-READ-FAILED] {file} is not a regular source file"
-            )));
-        }
-        if let Some(previous) = sources.insert(resolved.clone(), file.to_owned()) {
-            return Err(PipelineError::Io(format!(
-                "[SOURCE-ALIAS] {previous} and {file} identify the same source file"
-            )));
-        }
-        let bytes = fs::read(resolved).map_err(read_error)?;
-        let content = std::str::from_utf8(&bytes).map_err(|_| {
-            PipelineError::Io(format!(
-                "[SOURCE-DECODE-FAILED] failed to decode {file} as UTF-8"
-            ))
-        })?;
+        let file = path.to_str().expect("source paths are UTF-8");
+        let bytes = fs::read(&path).expect("a readable source file");
+        let content = std::str::from_utf8(&bytes).expect("source files are UTF-8");
         let parsed = parse(content, file, &options).map_err(|error| {
             PipelineError::Resolve(crate::preprocess::required(
                 "SOURCE-PARSE-FAILED",
