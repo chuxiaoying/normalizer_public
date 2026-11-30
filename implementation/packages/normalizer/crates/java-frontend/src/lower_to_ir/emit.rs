@@ -242,19 +242,10 @@ fn lower_graph<'a>(
 )> {
     let (owner, _) = entry.target.rsplit_once('.')?;
     let owner = program.find_class(owner)?;
-    // This profile emits no class initialization instructions. Only admit a
-    // class whose static invocation has no implicit initializer to execute.
-    if owner.supertype().is_some()
-        || !owner.static_initializers().is_empty()
-        || owner.fields().iter().any(|field| {
-            field.is_static()
-                && field.has_initializer()
-                && !entry.receiver.as_ref().is_some_and(|receiver| {
-                    receiver.owner == owner.full_name() && receiver.field == field.name()
-                })
-                && !entry_binding::inert_singleton(program, owner, field)
-        })
-    {
+    // Static fields and static initializers on the entry class are already
+    // refused by the source admission pass, which runs before lowering; only a
+    // superclass still needs a local check here.
+    if owner.supertype().is_some() {
         return None;
     }
     let entry_method = crate::admission::method_for_key(owner, &entry.target)?;
@@ -776,13 +767,10 @@ impl<'a> Lowering<'a> {
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        if owner.supertype().is_some()
-            || !owner.static_initializers().is_empty()
-            || owner
-                .fields()
-                .iter()
-                .any(|field| field.is_static() && field.has_initializer())
-        {
+        // Static fields and static initializers are already refused by the
+        // source admission pass, which runs before lowering; only a superclass
+        // still needs a local check here.
+        if owner.supertype().is_some() {
             return None;
         }
         let (key, method) = crate::admission::named_method_for_arity(owner, method, args.len())?;
