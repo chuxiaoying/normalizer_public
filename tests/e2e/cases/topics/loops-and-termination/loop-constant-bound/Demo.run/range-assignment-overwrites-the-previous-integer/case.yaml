@@ -1,0 +1,8 @@
+entry: src/Batch.java#Batch.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Batch.java#Batch.total, returns: number}
+  P:
+    parameters:
+      previous: {position: 0, type: number}
+  R: "6"

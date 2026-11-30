@@ -341,19 +341,13 @@ impl Engine<'_> {
         range: &IntegerRange,
         env: &mut Env,
         path: &Expr,
-        declared: bool,
     ) -> Result<()> {
-        let target_error = "range operation requires a declared integer output";
-        let prior = env.get(&range.binding);
         let initial = if range.accumulate {
-            let prior = prior.ok_or_else(|| fail(target_error))?;
+            let target_error = "range operation requires a declared integer output";
+            let prior = env.get(&range.binding).ok_or_else(|| fail(target_error))?;
             need(prior.ty() == Ty::Integer, target_error)?;
             Some(prior.scalar()?)
         } else {
-            need(
-                prior.is_some_and(|value| value.ty() == Ty::Integer) || declared,
-                target_error,
-            )?;
             None
         };
         let lower = integer(expression(&range.lower, env, None, path)?)?;

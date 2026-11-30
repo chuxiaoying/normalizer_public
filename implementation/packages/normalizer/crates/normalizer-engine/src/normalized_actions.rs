@@ -1192,8 +1192,8 @@ impl Engine<'_> {
                     Self::bind_local(env, binding, Value::Term(Ty::Text, value))?;
                 }
                 Action::LocalDecimal { operation } => self.execute_exact_decimal(operation, env)?,
-                Action::LocalRange { range, fresh } => {
-                    self.source_integer_range(range, env, &self.action_path.clone(), *fresh)?;
+                Action::LocalRange { range, .. } => {
+                    self.source_integer_range(range, env, &self.action_path.clone())?;
                 }
                 Action::WriteState { target, value } => {
                     let (root, fields) = target
