@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "var initializer cannot use its own binding"
