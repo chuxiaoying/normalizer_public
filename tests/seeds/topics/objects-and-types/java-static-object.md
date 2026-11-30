@@ -142,3 +142,5 @@ R: |-
 ### 被调用的装配实例保留自己的 `this`
 
 `Calculator` 用 `Tariff.RETAIL.quote(units)` 调用已装配对象。`Tariff.selected()` 返回的是这次报价的接收实例，不是静态入口对象；因此在 `quote` 中，`selected() == this` 恒真，正常返回仍为 `units * 2`。例如输入 3 必须返回 6，且不会产生新的环境读取或写入。
+
+**无接收者的重载不借用同名局部变量。** 在 `Calculator` 内，`adjust(value)` 没有显式接收者，按当前类的声明和 `value: int` 绑定到 `Calculator.adjust(int)`。即使该作用域有变量 `Worker Calculator`，且 `Worker.adjust(int)` 也存在，这个调用不变成 `Calculator.adjust(value)` 的实例调用，也不改选同元数的 `Calculator.adjust(boolean)`。若正确的方法加 7、Worker 的方法加 100，入口结果为 `value + 7`；局部的空对象构造不产生外部观察。
