@@ -1,0 +1,20 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 2-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/ZeroTrip.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/ZeroTrip.run/original/src/ZeroTrip.java
+  h_bb56ff37721d4f 1-8
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6f4e52d0bfc704d620a029145b53d9a04d10700e",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
