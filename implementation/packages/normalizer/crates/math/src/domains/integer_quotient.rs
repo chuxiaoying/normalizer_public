@@ -17,11 +17,7 @@ fn key() -> FuncKey {
                 let [dividend, divisor] = args else {
                     unreachable!("registered integer quotient always has two operands");
                 };
-                let divisor = divisor.as_integer()?;
-                if divisor.sign() == Sign::NoSign {
-                    return None;
-                }
-                let quotient = dividend.as_integer()? / divisor;
+                let quotient = dividend.as_integer()?.checked_div(&divisor.as_integer()?)?;
                 b::lit_integer(quotient).as_lit().cloned()
             })),
         )
