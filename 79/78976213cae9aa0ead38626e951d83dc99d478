@@ -1,0 +1,16 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 8
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  h_bb56ff37721d4f 1324-1330
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7978976213cae9aa0ead38626e951d83dc99d478",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
