@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_78e558b750fdec 287
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/an-instance-account-field-provides-the-nested-price-receiver/case.yaml
+  s_ba834f4c8e14dc::t_1582a8e8d4db94 1-8
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/an-instance-account-field-provides-the-nested-price-receiver/src/Calculator.java
+  s_ba834f4c8e14dc::t_df84e8c6756d66 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "168d4224bf3aac630b3a27c02cdf3256fe8338b9",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
