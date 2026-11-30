@@ -54,7 +54,9 @@
 - 入口身份/域一致性之外的 carrier 形态：只能由内部 `--project` 传输产生，不是公开入口，不能拿人工 IR 补用例。
 - `casewhen` 的复合首臂方向（`find_test` 的 And/Or 分支、`null_boolean_arms` 的单臂分支）：规范化器会先把判空臂归并到前面，复合守卫在到达这些函数前已被改写；用 10 个变体验证过仍不可达，属"被前置规则挡掉"而非"没造对用例"。
 - 疑似规范化缺口：相邻闭区间守卫（`value <= 3` / `value >= 4`）+ 显式判空臂会让 `factor_acquired_null_partition` 展开成嵌套 CASE 守卫，其中一条臂 `4 > value AND 3 < value` 恒假却未被裁掉（CF-03/03 章"删不可达臂"）。语义仍等价，是否算缺陷需设计确认；两处判定按待裁登记，未把该输出固化为回归预期。
-- `temporal_graph` 的名不副实：模块自述是"独立的成员选择身份与发布图"，处理 `member_choice` 的候选与 fallback，与日期无关。54 个未覆盖点要按"同一成员在多处出现、聚合结果作为选择"的形态构造；普通查询（如 `count distinct ... yield row.memo`）与成员选择 IR（`x = choose from <数组> else <整数|局部变量>`，产出 `CHOOSE(values DEFAULT 0 AS member0 YIELD member0)`）都能走到 `same_support_choice` 入口，但冻结方向还要求"两侧落在同一 definition"或"记录型 fallback"等更特殊的结构。
+- `temporal_graph` 的名不副实：模块自述是"独立的成员选择身份与发布图"，处理 `member_choice` 的候选与 fallback，与日期无关。54 个未覆盖点要按"同一成员在多处出现、聚合结果作为选择"的形态构造；普通查询（如 `count distinct ... yield row.memo`）与成员选择 IR（`x = choose from <数组> else <整数|局部变量>`，产出 `CHOOSE(values DEFAULT 0 AS member0 YIELD member0)`）都能走到 `same_support_choice` 入口，但冻结方向还要求"两侧落在同一 definition"或"记录型 fallback"等更特殊的结构。补充两条已确认的边界：
+记录型成员选择只能投影字段（`chosen.amount`），返回记录或做引用比较都被适配器拒绝（"member choice record has content but no Java reference identity"）；
+每次 `choose` 按绑定独立发布 definition id，内容相同的两次选择也不共享 id，所以 `left == right` 需要"同一 definition 被两处引用"的形态，尚未找到合规写法。
 - 向量值选择（`composite::number_vector_choice` / `settled_number_vector_choice`）：入口要求"三元式返回 `int[]`/`decimal[]`"，而 Java 适配器直接拒绝返回数组的三元式；这两个函数只服务 TS 的 `number[]` 选择，而本仓没有 TS 前端。
 - `completion` 的数组形态（`multi_failure_return`）：函数入口可达（76 次调用），但 `is_return` 的 `[A,B]` 数组形态从未被构造；`closed_return` 的多类分支缺一个"此前守卫已含闭条件"的前置场景。
 
