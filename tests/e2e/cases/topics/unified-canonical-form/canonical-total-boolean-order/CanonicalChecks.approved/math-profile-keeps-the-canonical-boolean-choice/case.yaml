@@ -1,0 +1,14 @@
+entry: src/ProfiledDecision.java#ProfiledDecision.classify
+profile: math-normalize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ProfiledDecision.java#ProfiledDecision.classify, returns: number}
+  P:
+    parameters:
+      available: {position: 0, type: bool}
+      fallback: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN available OR fallback THEN 1
+      ELSE 0
+    END

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { assertKernelInputPrepare, withoutProfile } from './harness/profile.mjs';
+import { assertProfile, withoutProfile } from './harness/profile.mjs';
 import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -47,7 +47,7 @@ for (const { seedId, entry, scene, language, cases } of entries) {
         assertPers(fixture.expected, fixture.file + ' expected');
         assertPers(actual, fixture.file + ' actual');
         assert.deepEqual(actual, fixture.expected);
-        if (fixture.profile) assertKernelInputPrepare({ root, args, run, file: fixture.file, t });
+        if (fixture.profile) assertProfile(fixture.profile, { root, args, run, file: fixture.file, t });
       }
     });
   }

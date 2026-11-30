@@ -9,8 +9,7 @@ export function withoutProfile(env) {
     !/^(NORMALIZER_(?:PROFILE_|DEBUG_|MATH_PROFILE_))/.test(key)));
 }
 
-export function assertKernelInputPrepare({ root, args, run, file, t }) {
-  assert.doesNotMatch(run.stderr, /kernel_input\.stage/, file + ': profiling must be opt-in');
+function profileRun({ root, args, run, file, t }, profileEnv) {
   const evidence = mkdtempSync(join(tmpdir(), 'normalizer-profile-'));
   t.after(() => rmSync(evidence, { recursive: true, force: true }));
   const log = join(evidence, 'profile.log');
@@ -18,16 +17,32 @@ export function assertKernelInputPrepare({ root, args, run, file, t }) {
     cwd: root, encoding: 'utf8', timeout: 120_000,
     env: {
       ...withoutProfile(process.env),
-      NORMALIZER_PROFILE_LOG: log,
-      NORMALIZER_DEBUG_CATEGORIES: 'kernel_input.stage',
+      ...profileEnv(log),
     },
   });
   if (profiled.error) throw profiled.error;
   assert.equal(profiled.signal, null, file + ': profiled CLI terminated by signal');
   assert.equal(profiled.status, 0, profiled.stderr.trim() || file + ': profiled CLI failed');
   assert.equal(profiled.stdout, run.stdout, file + ': profiling must not change any PERS bytes');
+  return { profiled, events: readFileSync(log, 'utf8').trimEnd().split('\n') };
+}
+
+export function assertProfile(mode, input) {
+  const { run, file } = input;
+  if (mode === 'math-normalize') {
+    const { profiled, events } = profileRun(input, log => ({
+      NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',
+    }));
+    assert.doesNotMatch(profiled.stderr, /^math\.normalize /m, file + ': math events belong in the log');
+    assert.ok(events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* input_size=\d+ input_depth=\d+ output_size=\d+ output_depth=\d+$/.test(event)), file + ': expected a math fixed-point summary');
+    return;
+  }
+  assert.equal(mode, 'kernel-input-prepare');
+  assert.doesNotMatch(run.stderr, /kernel_input\.stage/, file + ': profiling must be opt-in');
+  const { profiled, events } = profileRun(input, log => ({
+    NORMALIZER_PROFILE_LOG: log, NORMALIZER_DEBUG_CATEGORIES: 'kernel_input.stage',
+  }));
   assert.doesNotMatch(profiled.stderr, /kernel_input\.stage/, file + ': selected events belong in the log');
-  const events = readFileSync(log, 'utf8').trimEnd().split('\n');
   assert.equal(events.length, 1, file + ': expected exactly one selected prepare event');
   assert.match(events[0],
     /^schema=normalizer\.profile\/1 run_id=\S+ seq=1 ts_ms=\d+ category=kernel_input\.stage stage=prepare elapsed_us=\d+ methods=1$/,
