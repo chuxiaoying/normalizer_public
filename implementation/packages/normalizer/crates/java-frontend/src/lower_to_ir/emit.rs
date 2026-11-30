@@ -726,7 +726,8 @@ impl<'a> Lowering<'a> {
                             }
                             Some(format!("{}:{}", field.name(), ty.wire()))
                         })
-                        .collect::<Option<Vec<_>>>()?
+                        .collect::<Option<Vec<_>>>()
+                        .expect("admitted record fields resolve")
                         .join(",");
                     format!("record<{fields}>")
                 } else {
@@ -1117,8 +1118,9 @@ impl<'a> Lowering<'a> {
                 let default = match domain {
                     Domain::Integer => b::lit_int(0),
                     Domain::Bool => b::lit_bool(false),
-                    Domain::Text | Domain::NullableText | Domain::Object(_) => b::lit_null(),
-                    _ => return None,
+                    // Text, references and the remaining admitted domains all
+                    // start as an unset value.
+                    _ => b::lit_null(),
                 };
                 Some((field.name().to_owned(), default.admit(domain.ty())))
             })
