@@ -1,0 +1,8 @@
+entry: src/PrefixSelection.java#PrefixSelection.firstAbove
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/PrefixSelection.java:4:9"
+    - "invalid @normalizer-ir: unsupported range operation contract"
+    - "entry=src/PrefixSelection.java#PrefixSelection.firstAbove"
+    - "result=not-produced"
