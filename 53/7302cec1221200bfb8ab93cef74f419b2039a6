@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-receipt-method-adds-the-promotional-bonus-on-success/src/ProfileService.java
+  s_ba834f4c8e14dc::t_196a0eb1842594 7-18
+  s_ba834f4c8e14dc::t_7f65bc7f442363 1-6,19-32
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_2a63e241ca201d 76
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-receipt-method-adds-the-promotional-bonus-on-success/case.yaml
+  s_ba834f4c8e14dc::t_5591db63db6fa3 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "537302cec1221200bfb8ab93cef74f419b2039a6",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
