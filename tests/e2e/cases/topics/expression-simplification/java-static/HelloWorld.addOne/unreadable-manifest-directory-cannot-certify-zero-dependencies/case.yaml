@@ -1,0 +1,9 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: manifest-directory-unreadable
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/HelloWorld.java#HelloWorld.addOne, returns: number}
+  P:
+    parameters:
+      baseCharge: {position: 0, type: number}
+  R: baseCharge + 1

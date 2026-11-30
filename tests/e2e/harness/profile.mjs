@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertRejection } from './rejection.mjs';
@@ -45,6 +45,36 @@ export function assertProfile(mode, input) {
     assertRejection(limited, file, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE',
       candidate ? 'normalization candidate_nodes budget exhausted'
         : nested ? 'normalization steps budget exhausted' : 'normalization steps budget exhausted after 0 steps']);
+    return;
+  }
+  if (mode === 'manifest-directory-unreadable') {
+    const { root, args, t } = input;
+    const directory = join(args[1], 'private-dependencies');
+    if (typeof process.geteuid !== 'function' || process.geteuid() === 0) {
+      t.diagnostic('The permission contrast requires an unprivileged POSIX account');
+      return;
+    }
+    const originalMode = statSync(directory).mode & 0o777;
+    chmodSync(directory, 0);
+    try {
+      try {
+        readdirSync(directory);
+        t.diagnostic('This filesystem does not enforce the requested directory mode');
+        return;
+      } catch (error) {
+        if (error.code !== 'EACCES' && error.code !== 'EPERM') throw error;
+      }
+      const denied = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
+        cwd: root, encoding: 'utf8', timeout: 120_000, env: withoutProfile(process.env),
+      });
+      if (denied.error) throw denied.error;
+      assert.equal(denied.signal, null, file + ': CLI terminated by signal');
+      assertRejection(denied, file, [
+        '[NORM-INPUT-MANIFEST]', 'kind=INPUT', 'stage=manifest', 'private-dependencies',
+      ]);
+    } finally {
+      chmodSync(directory, originalMode);
+    }
     return;
   }
   if (mode === 'math-budget-config') {
