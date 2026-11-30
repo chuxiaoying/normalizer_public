@@ -55,3 +55,19 @@
 `business_value.rs` 的 `proof_boolean_domain`（110–122 行一带）只由 `receipts_available`（同文件 144 行起）调用；进入该证明要求：**域（active）含 CASE、且该域不会观察 SQL UNKNOWN**。所以要覆盖这一簇，需要构造"带 CASE 守卫的布尔取值"这一形态；普通的 `throws … when <含 CASE 的比较>` 只会让它出现在 throws 条件里，不会进入该函数。进一步追查：入口在 `sql.rs:502`——只有当一个表达式命中**业务观察投影**（`ctx.business_observation_projections`）且 `receipts_available(value, ctx.business_evaluation_guard, ctx)` 成立时才会进入；也就是说需要"带 CASE 的业务求值守卫 + 业务观察投影"，这是业务计划（第六章）的形态，普通查询与 throws 守卫都到不了。
 
 - 设计核对：第六章未对该"业务观察投影 + CASE 求值守卫"组合给出规定（全文只讨论可观察性判断，不涉及该渲染构造）。按总交接的归宿表，"设计未覆盖、两种理解都说得通"应记 `[待裁]` 而非 `[待补回归]`；建议由负责人裁定该簇是否属设计义务。
+
+## `protected_failure_prefix` 一簇的入口结论（实测）
+
+调用链：`sql.rs:617` 渲染任一 `&&`/`||` → `business_value::format_guarded_boolean` → `lazy_operands` → 条件满足时 `protected_failure_prefix`。
+
+已测形态（均未进入 381 行，即从未调用 `protected_failure_prefix`）：
+
+| 形态 | 结果 |
+| --- | --- |
+| `client.ok() && affected > 0`（端口回执 + 写回执） | 362 判定后提前返回 |
+| `(flag ? client.ok() : false) && affected > 0` | 同上 |
+| `a = ok(); if (a) b = ok2(); return a && b;` | `lazy_operands` 返回 None |
+| `(flag ? x : y) && client.ok()` | guard 被选为可用的非 CASE 操作数，379 为假 |
+| `(flag ? ok() : ok2()) && more` | 同上 |
+
+判据（来自该函数 docstring）：它要分解的是 **positive failure conjunction**——由失败条件构成的合取，而非任意三元 CASE。因此需要 `first … else` 一类由内核生成 total CASE、且分支是失败测试的形态。
