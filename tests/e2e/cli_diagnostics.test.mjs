@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { closeSync, openSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, openSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -188,6 +188,47 @@ test('checked-in error documentation matches the live CLI catalog', () => {
   const result = run(['errors']);
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, readFileSync(join(root, 'implementation/docs/cli-error-codes.md'), 'utf8'));
+});
+
+// Derive each filesystem input from the HelloWorld.addOne source fixture.
+const helloFixture = join(root, 'tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/original');
+const helloSource = readFileSync(join(helloFixture, 'src/HelloWorld.java'));
+const javaInputs = [
+  ['empty source tree', 'SOURCE-EMPTY', 'no Java sources', path => rmSync(join(path, 'src/HelloWorld.java'))],
+  ['invalid source bytes', 'SOURCE-DECODE-FAILED', 'Extra.java', path =>
+    writeFileSync(join(path, 'src/Extra.java'), Buffer.from([0xff]))],
+  ['invalid source path encoding', 'SOURCE-PATH-FAILED', '.java', path =>
+    writeFileSync(Buffer.concat([Buffer.from(join(path, 'src') + '/'), Buffer.from([0xff]), Buffer.from('.java')]), helloSource)],
+  ['directory link', 'SOURCE-SYMLINK-DIRECTORY', 'linked-dir', path =>
+    symlinkSync('src', join(path, 'linked-dir'), 'dir')],
+  ['duplicate source identity', 'SOURCE-ALIAS', 'src/HelloWorld.java', path =>
+    symlinkSync('HelloWorld.java', join(path, 'src/Alias.java'))],
+  ['missing source link target', 'SOURCE-READ-FAILED', 'Missing.java', path =>
+    symlinkSync('absent', join(path, 'src/Missing.java'))],
+];
+
+for (const [name, code, detail, prepare] of javaInputs) {
+  const portable = code === 'SOURCE-EMPTY' || code === 'SOURCE-DECODE-FAILED';
+  test('Java source loader rejects ' + name, {skip: !portable && process.platform === 'win32'}, t => {
+    const path = project(t, {'HelloWorld.java': helloSource});
+    prepare(path);
+    const entry = 'src/HelloWorld.java#HelloWorld.addOne';
+    const diagnostic = failure(run([json, 'source', path, entry]), code, 'INPUT');
+    assert.equal(diagnostic.stage, 'load');
+    assert.ok(diagnostic.details.join('\n').includes(detail), JSON.stringify(diagnostic));
+  });
+}
+
+test('Java source loader rejects non-regular source', {skip: process.platform === 'win32'}, t => {
+  const path = project(t, {'HelloWorld.java': helloSource});
+  const fifo = join(path, 'src/Extra.java');
+  const create = spawnSync('mkfifo', [fifo], {encoding: 'utf8'});
+  if (create.error) throw create.error;
+  assert.equal(create.status, 0, create.stderr);
+  const result = run([json, 'source', path, 'src/HelloWorld.java#HelloWorld.addOne']);
+  const diagnostic = failure(result, 'SOURCE-READ-FAILED', 'INPUT');
+  assert.equal(diagnostic.stage, 'load');
+  assert.ok(diagnostic.details.join('\n').includes(fifo));
 });
 
 test('invalid UTF-8 is rejected before every TypeScript source path parses it', t => {
