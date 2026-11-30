@@ -1,0 +1,7 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-RECORD-CONSTRUCTOR]"
+    - kind=PREPROCESS_REQUIRED
+    - "location=TicketCode.readValid -> Receipt"
+    - result=not-produced
