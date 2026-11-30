@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 360
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/counting-open-shifts-cannot-close-an-unchanged-scheduling-window/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/counting-open-shifts-cannot-close-an-unchanged-scheduling-window/src/SmallLoop.java
+  h_c70aa1407e9daa 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "00b356306bc34525645b6decc8c613bea6549bee",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
