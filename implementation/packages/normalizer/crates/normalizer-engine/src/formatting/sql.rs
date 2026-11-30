@@ -199,6 +199,13 @@ impl FormatCtx {
         }
     }
 
+    fn published_temporal_slot(&self, id: &u64) -> usize {
+        *self
+            .temporal_names
+            .get(id)
+            .expect("closed temporal definition")
+    }
+
     fn relation_slot(&mut self, slot: usize) -> String {
         use scoped_relation::Slot;
         let slots = self.relation_scope.slots.clone();
@@ -224,9 +231,8 @@ impl FormatCtx {
         }
         expression.walk(&mut |part| {
             if let Some(SymVarOrigin::Temporal { binding_id, .. }) = part.as_sym_var() {
-                if let Some(&slot) = self.temporal_names.get(binding_id) {
-                    scoped_relation::add_dependencies(&slots, slot, &mut needed);
-                }
+                let slot = self.published_temporal_slot(binding_id);
+                scoped_relation::add_dependencies(&slots, slot, &mut needed);
             }
         });
         needed
@@ -1041,11 +1047,7 @@ fn format_sym_var(origin: &SymVarOrigin, ctx: &mut FormatCtx) -> String {
                 return format!("$t_{binding_id}");
             }
             // Publication may only refer to a certified lexical binding.
-            let slot = ctx
-                .temporal_names
-                .get(binding_id)
-                .copied()
-                .expect("closed temporal definition");
+            let slot = ctx.published_temporal_slot(binding_id);
             ctx.relation_slot(slot)
         }
     }
