@@ -289,7 +289,7 @@ impl Loaded {
         let (name, function) = executable
             .functions
             .get_key_value(entry)
-            .ok_or_else(|| fail("entry missing executable body"))?;
+            .unwrap_or_else(|| unreachable!("validated entry must have an executable body"));
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
         for p in &signature.parameters {
