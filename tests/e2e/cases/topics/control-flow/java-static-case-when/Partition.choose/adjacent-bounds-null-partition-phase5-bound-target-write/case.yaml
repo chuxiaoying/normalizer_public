@@ -1,0 +1,6 @@
+entry: src/Partition.java#Partition.choose
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Partition.choose
