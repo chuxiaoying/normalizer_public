@@ -1,0 +1,6 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/TicketCode.java:3:"
+    - "[JAVA-DECLARATION-DEFAULT] expected a nonstatic public interface method"
