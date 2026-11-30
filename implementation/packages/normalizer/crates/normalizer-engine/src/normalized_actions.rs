@@ -251,22 +251,21 @@ impl Engine<'_> {
         let guard = self.action_path.clone();
         let entry = self.selected_entry.id;
         let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
-        let contract = self
-            .project
-            .ports
+        let checked = self
+            .checked_ports
             .get(id)
-            .ok_or_else(|| fail("missing sync call contract"))?;
-        let checked = self.checked_ports[id].clone();
-        let spec = &checked.completion;
-        need(
-            identifier(site)
-                && contract.endpoint == target
-                && contract.effect == "sync"
-                && checked.declaration.parameters.is_empty()
-                && spec.returns == Ty::Unit
-                && !spec.throwing(),
-            "listener call requires a declared normal zero-argument void sync port",
-        )?;
+            .cloned()
+            .unwrap_or_else(|| unreachable!("bound synchronous call must name a checked port"));
+        let contract = &checked.declaration;
+        if !identifier(site)
+            || contract.endpoint != target
+            || contract.effect != "sync"
+            || !contract.parameters.is_empty()
+            || checked.completion.returns != Ty::Unit
+            || checked.completion.throwing()
+        {
+            unreachable!("bound synchronous call must preserve its declared void port");
+        }
         let binding = self.fresh_binding();
         self.realtime_effects.record_port(
             guard,
