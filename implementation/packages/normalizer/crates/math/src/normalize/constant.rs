@@ -13,9 +13,7 @@ pub(crate) fn fold(expr: &Expr) -> Expr {
             .as_lit()
             .zip(right.as_lit())
             .and_then(|(a, b)| fold_binop(*op, a, b)),
-        ExprKind::UnaryOp { op, operand } => {
-            operand.as_lit().and_then(|value| fold_unary(*op, value))
-        }
+        ExprKind::UnaryOp { op, operand } => fold_unary(*op, operand),
         ExprKind::Call { key, args } => fold_call(*key, args),
         _ => None,
     };
@@ -87,13 +85,9 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
     }
 }
 
-fn fold_unary(op: UnaryOpKind, v: &Lit) -> Option<Expr> {
-    use Lit::*;
-    use UnaryOpKind::*;
-    match (op, v) {
-        (Neg, Int(n)) => Some(builder::lit_integer(-num_bigint::BigInt::from(*n))),
-        (Neg, BigInt(n)) => Some(builder::lit_integer(-n.clone())),
-        (Not, Bool(x)) => Some(builder::lit_bool(!x)),
-        _ => None,
+fn fold_unary(op: UnaryOpKind, operand: &Expr) -> Option<Expr> {
+    match op {
+        UnaryOpKind::Neg => Some(builder::lit_integer(-operand.as_lit()?.as_integer()?)),
+        UnaryOpKind::Not => operand.as_bool().map(|value| builder::lit_bool(!value)),
     }
 }
