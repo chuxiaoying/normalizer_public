@@ -1,0 +1,6 @@
+entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "constructor prologue requires receive"
