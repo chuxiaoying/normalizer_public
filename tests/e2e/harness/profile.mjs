@@ -30,16 +30,17 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 
 export function assertProfile(mode, input) {
   const { run, file } = input;
-  if (mode === 'math-step-exhaustion') {
+  if (mode === 'math-step-exhaustion' || mode === 'math-nested-step-exhaustion') {
+    const nested = mode === 'math-nested-step-exhaustion';
     const { root, args } = input;
     const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
       cwd: root, encoding: 'utf8', timeout: 120_000,
-      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_STEPS: '0' },
+      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_STEPS: nested ? '2' : '0' },
     });
     if (limited.error) throw limited.error;
     assert.equal(limited.signal, null, file + ': CLI terminated by signal');
     assertRejection(limited, file, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE',
-      'normalization steps budget exhausted after 0 steps']);
+      nested ? 'normalization steps budget exhausted' : 'normalization steps budget exhausted after 0 steps']);
     return;
   }
   if (mode === 'math-budget-config') {
