@@ -1,0 +1,7 @@
+entry: src/LocalCycle.java#LocalCycle.exportSelf
+reject:
+  kind: ABORT
+  fragments:
+    - '[NORM-CYCLIC-CONTENT-EXIT]'
+    - 'location=LocalCycle.exportSelf'
+    - 'problem=cyclic content at the return boundary'
