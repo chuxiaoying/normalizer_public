@@ -1,0 +1,20 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 107
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Deep.f130/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Deep.f130/original/src/Deep.java
+  h_bb56ff37721d4f 1-133
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 259
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a88d5f6707d3063ca7b70b851cee3e746b4e7c55",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
