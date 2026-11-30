@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-matrix-cannot-turn-the-physical-bill-table-into-an-array/src/BillEntry.java
+  s_ba834f4c8e14dc::t_4406fdefbba9dc 1-11
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-matrix-cannot-turn-the-physical-bill-table-into-an-array/case.yaml
+  s_ba834f4c8e14dc::t_4406fdefbba9dc 1-17
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_ea219f4179770d 435
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a9eea5b99adbc06c06840d0ef1ad8772d373d9ac",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
