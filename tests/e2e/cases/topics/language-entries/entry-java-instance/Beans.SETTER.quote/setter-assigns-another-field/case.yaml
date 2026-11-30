@@ -1,0 +1,6 @@
+entry: src/OtherSetter.java#Beans.SETTER.quote
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "static assembly setter must resolve to one visible direct field assignment"
