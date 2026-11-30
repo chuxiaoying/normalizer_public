@@ -719,7 +719,6 @@ pub(super) fn observations(
         };
         ctx.set_temporal_names(publication.aliases);
         ctx.set_relation_slots(publication.slots);
-        ctx.set_total_temporals(publication.total);
         let normal_domain = math::normalize(
             alternatives
                 .as_slice()

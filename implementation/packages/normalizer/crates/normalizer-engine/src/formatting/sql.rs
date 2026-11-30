@@ -37,7 +37,6 @@ pub struct FormatCtx {
     nested_arrays: std::collections::BTreeSet<String>,
     record_arrays: std::collections::BTreeSet<String>,
     temporal_names: std::collections::BTreeMap<u64, usize>,
-    total_temporals: std::collections::BTreeSet<u64>,
     relation_scope: scoped_relation::Scope,
     scoped_plans: Option<scoped_relation::ScopedPlans>,
     business_identities: std::collections::BTreeMap<i64, String>,
@@ -63,7 +62,6 @@ impl Default for FormatCtx {
             nested_arrays: Default::default(),
             record_arrays: Default::default(),
             temporal_names: Default::default(),
-            total_temporals: Default::default(),
             relation_scope: Default::default(),
             scoped_plans: None,
             business_identities: Default::default(),
@@ -177,9 +175,6 @@ impl FormatCtx {
         self.temporal_names = names;
     }
 
-    pub(crate) fn set_total_temporals(&mut self, total: std::collections::BTreeSet<u64>) {
-        self.total_temporals = total;
-    }
     pub(crate) fn set_relation_slots(&mut self, slots: Vec<scoped_relation::Slot>) {
         self.relation_scope.slots = slots.into();
     }
@@ -292,7 +287,7 @@ impl FormatCtx {
                 heap: &self.heap_bindings,
                 completion_classes: None,
                 external: (!external.is_empty()).then_some(external),
-                total_temporals: Some(&self.total_temporals),
+                total_temporals: None,
                 acquired_lengths: None,
                 temporals: Some(&self.temporal_names),
             },

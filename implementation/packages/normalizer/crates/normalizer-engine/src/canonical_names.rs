@@ -70,7 +70,4 @@ impl math::SortContext for ScopedValueKeys<'_> {
     fn choice_slots(&self) -> Option<&BTreeMap<u64, usize>> {
         (!self.slots.is_empty()).then_some(self.slots)
     }
-    fn temporal_is_total(&self, id: u64) -> bool {
-        self.base.temporal_is_total(id)
-    }
 }

@@ -798,7 +798,6 @@ impl EntryContext {
             }
             ctx.set_temporal_names(definition_names.clone());
             ctx.set_relation_slots(publication.slots.clone());
-            ctx.set_total_temporals(publication.total.clone());
             ctx.set_scalar_arrays(arrays.clone());
             ctx.set_nested_arrays(nested_arrays.clone());
             ctx.set_record_arrays(record_inputs.keys().cloned().collect());
