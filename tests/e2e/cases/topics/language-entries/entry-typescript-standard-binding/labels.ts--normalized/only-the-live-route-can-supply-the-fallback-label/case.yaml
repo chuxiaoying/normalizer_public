@@ -1,0 +1,12 @@
+entry: src/labels.ts#normalized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/labels.ts#normalized, returns: text}
+  P:
+    parameters:
+      primary: {position: 0, type: bool}
+      primaryReady: {position: 1, type: bool}
+      backupReady: {position: 2, type: bool}
+      label: {position: 3, type: text}
+      fallback: {position: 4, type: text}
+  R: fallback
