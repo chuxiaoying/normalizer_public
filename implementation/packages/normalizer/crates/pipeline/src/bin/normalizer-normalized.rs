@@ -54,11 +54,7 @@ fn run() -> Result<(), String> {
                 .map_err(|e| source_request(e, entry))?;
             print!("{result}");
         }
-        _ => {
-            return Err(
-                "invalid kernel invocation; use implementation/tools/normalizer help".into(),
-            )
-        }
+        _ => unreachable!("the public CLI and TypeScript adapter emit only known kernel requests"),
     }
     Ok(())
 }
