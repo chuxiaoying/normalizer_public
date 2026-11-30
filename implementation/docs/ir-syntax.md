@@ -73,4 +73,4 @@
 - **`first` 必须带 `order by`**：`first from rows as r yield r.active else false` 报 `first requires an ordered input`；写成 `first from rows as r order by r.id yield r.active else false` 才被受理。
 - **布尔字段可作为投影**：记录含 `boolean` 字段时，`yield r.active` 合法，返回类型声明为 `boolean` 即可，PERS 正常生成。
 - **范围**：普通布尔 first 不触发业务布尔计划的域证明（`proof_boolean_domain`），该函数只服务业务计划中的布尔取值。
-- **区间上界不能写 `values.length`**：`count from [0, values.length) as i` 报 `field requires immutable record`——该写法被当作记录字段访问，不是数组长度。设计里的 `length(sequence)` 在 IR 层没有对应的直接写法（至少不是这种）。
+- **区间上界要先用 Java 局部变量接住 `.length`**：`count from [0, values.length) as i` 会被当作记录字段访问而报 `field requires immutable record`；正确写法是先 `int length = values.length;`，再在指令里写 `first from [0, length) as i where values[i] > cutoff yield values[i] else fallback`（可参考 `tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove`）。
