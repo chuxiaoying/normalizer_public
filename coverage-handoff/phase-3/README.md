@@ -96,3 +96,5 @@
 ### `sql.rs:335` col43 的入口（`business_inputs.is_none()`）
 
 全仓检索 `format_expr_sql(` 只有一个调用点：`kernel_execution.rs:846` 的 profiling 分支，参数是 `&path`（关系路径表达式）；而 `FormatCtx::new()` 是唯一把 `business_inputs` 置为 `None` 的构造（`sql.rs:51`）。因此 `335` 的 col43 为真只可能发生在**"对含 CASE 的路径表达式调用 profiling 渲染"**时——路径里出现 CASE 的唯一位置是**下标表达式含三元**（如 `values[flag ? 1 : 0]`）。实测：普通含 CASE 用例、开启 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node` 后 col43 仍为 T0/F1。
+
+**已排除**：`values[flag ? 1 : 0]`（下标含三元）+ 开启 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node`——profiling 分支确实执行（日志有 `kernel_execution.node#1 … node=ArrayRead`），但 `335` 的判定为 col12 T8/F2、col43 T0/F2：含 CASE 的那两次里 `business_inputs` 仍是 `Some`，说明路径表达式中的三元在进入渲染前已被归一化折叠。要命中 col43，需要"不被折叠的 CASE 出现在路径表达式里"。
