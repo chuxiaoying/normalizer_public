@@ -1,0 +1,9 @@
+entry: src/Snapshot.java#Snapshot.delta
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Snapshot.java:10:9"
+    - "invalid @normalizer-ir: expected =="
+    - "entry=src/Snapshot.java#Snapshot.delta"
+    - "result=not-produced"
