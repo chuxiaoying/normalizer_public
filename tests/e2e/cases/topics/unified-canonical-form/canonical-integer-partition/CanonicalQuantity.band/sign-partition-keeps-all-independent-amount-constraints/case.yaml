@@ -1,0 +1,16 @@
+entry: src/CanonicalQuantity.java#CanonicalQuantity.band
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalQuantity.java#CanonicalQuantity.band, returns: bool}
+  P:
+    parameters:
+      quantity: {position: 0, type: number}
+      a0: {position: 1, type: number}
+      a1: {position: 2, type: number}
+      a2: {position: 3, type: number}
+      a3: {position: 4, type: number}
+      a4: {position: 5, type: number}
+      a5: {position: 6, type: number}
+      a6: {position: 7, type: number}
+      a7: {position: 8, type: number}
+  R: a0 > 0 AND a1 > 0 AND a2 > 0 AND a3 > 0 AND a4 > 0 AND a5 > 0 AND a6 > 0 AND a7 > 0
