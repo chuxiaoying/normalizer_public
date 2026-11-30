@@ -1,0 +1,8 @@
+entry: src/CanonicalPick.java#CanonicalPick.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/CanonicalPick.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - cannot update final local approved
+    - location=CanonicalPick.total
