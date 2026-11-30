@@ -1,0 +1,17 @@
+entry: src/Batch.java#Batch.firstId
+expected:
+  schema: normalizer.pers/1
+  types:
+    Ticket: {fields: {id: number}}
+    Row: {fields: {ticket: Ticket}}
+  entry: {function: src/Batch.java#Batch.firstId, returns: number}
+  P:
+    parameters:
+      rows: {position: 0, type: 'Row[]'}
+      cap: {position: 1, type: 'number[]'}
+      priority: {position: 2, type: bool}
+  R: |-
+    CASE
+      WHEN priority OR LENGTH(rows) < QUOTIENT(LENGTH(cap), 2) THEN -1
+      ELSE 8
+    END
