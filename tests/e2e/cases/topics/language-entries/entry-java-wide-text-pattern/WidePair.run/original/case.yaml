@@ -1,0 +1,11 @@
+entry: src/WidePair.java#WidePair.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/WidePair.java#WidePair.run
+    returns: unknown
+  P:
+    parameters:
+      a: {position: 0, type: unknown}
+      b: {position: 1, type: unknown}
+  R: a

@@ -149,6 +149,8 @@ seeds:
   entry-java-wide-text-pattern:
     source:
       - Entry.read
+      - WidePair.run
+      - WideBox.run
   entry-java-instance:
     source:
       - InstanceEntry.INSTANCE.add
