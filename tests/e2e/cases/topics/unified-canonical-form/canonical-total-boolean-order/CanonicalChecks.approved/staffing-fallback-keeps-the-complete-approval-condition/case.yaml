@@ -1,0 +1,59 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+profile: math-path-proof
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      a00: {position: 0, type: bool}
+      a01: {position: 1, type: bool}
+      a02: {position: 2, type: bool}
+      a03: {position: 3, type: bool}
+      a04: {position: 4, type: bool}
+      a05: {position: 5, type: bool}
+      a06: {position: 6, type: bool}
+      a07: {position: 7, type: bool}
+      a08: {position: 8, type: bool}
+      a09: {position: 9, type: bool}
+      a10: {position: 10, type: bool}
+      a11: {position: 11, type: bool}
+      a12: {position: 12, type: bool}
+      a13: {position: 13, type: bool}
+      a14: {position: 14, type: bool}
+      z00: {position: 15, type: bool}
+      z01: {position: 16, type: bool}
+      z02: {position: 17, type: bool}
+      z03: {position: 18, type: bool}
+      z04: {position: 19, type: bool}
+      z05: {position: 20, type: bool}
+      z06: {position: 21, type: bool}
+      z07: {position: 22, type: bool}
+      z08: {position: 23, type: bool}
+      z09: {position: 24, type: bool}
+      z10: {position: 25, type: bool}
+      z11: {position: 26, type: bool}
+      z12: {position: 27, type: bool}
+      z13: {position: 28, type: bool}
+      z14: {position: 29, type: bool}
+      leadA: {position: 30, type: bool}
+      leadB: {position: 31, type: bool}
+      leadC: {position: 32, type: bool}
+  R: >-
+    (a00 OR z00)
+    AND (a01 OR z01)
+    AND (a02 OR z02)
+    AND (a03 OR z03)
+    AND (a04 OR z04)
+    AND (a05 OR z05)
+    AND (a06 OR z06)
+    AND (a07 OR z07)
+    AND (a08 OR z08)
+    AND (a09 OR z09)
+    AND (a10 OR z10)
+    AND (a11 OR z11)
+    AND (a12 OR z12)
+    AND (a13 OR z13)
+    AND (a14 OR z14)
+    AND (leadA OR leadB)
+    AND (leadA OR leadC)
+    AND (leadB OR leadC)
