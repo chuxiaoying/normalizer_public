@@ -1,0 +1,8 @@
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/receipt.ts#traceCount, returns: number}
+  P:
+    parameters:
+      failed: {position: 0, type: bool}
+  R: CASE WHEN failed THEN 0 ELSE 1 END
