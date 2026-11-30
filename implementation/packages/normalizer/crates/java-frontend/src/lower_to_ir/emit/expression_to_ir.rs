@@ -738,10 +738,10 @@ impl Lowering<'_> {
                 ) {
                     (DecimalIntrinsic::Multiply, [left, right]) => {
                         let (Domain::Decimal, left) = self.expression(left, scope)? else {
-                            return None;
+                            unreachable!("source admission requires an exact decimal operand");
                         };
                         let (Domain::Decimal, right) = self.expression(right, scope)? else {
-                            return None;
+                            unreachable!("source admission requires an exact decimal operand");
                         };
                         (
                             Domain::Decimal,
@@ -754,7 +754,7 @@ impl Lowering<'_> {
                     (DecimalIntrinsic::Round, [value, scale, mode]) => {
                         let mode = round_mode(mode)?;
                         let (Domain::Decimal, value) = self.expression(value, scope)? else {
-                            return None;
+                            unreachable!("source admission requires an exact decimal operand");
                         };
                         let (Integer, scale) = self.expression(scale, scope)? else {
                             return None;
