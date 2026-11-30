@@ -1,0 +1,14 @@
+coverage-handoff/phase-3/results.tsv
+  h_c70aa1407e9daa 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7ad8ee9cdf3ded649d08804357cbb79256cde362",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
