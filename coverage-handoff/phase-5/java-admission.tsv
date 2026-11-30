@@ -1,0 +1,294 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:java-frontend/src/admission.rs:159:0:1	163	VERIFY	&& class.fields().is_empty()
+B:java-frontend/src/admission.rs:160:1:3	164	VERIFY	&& (!class.methods().is_empty() || !class.interfaces().is_empty())
+B:java-frontend/src/admission.rs:163:0:1	167	VERIFY	method.body().is_some() && !method.is_default()
+B:java-frontend/src/admission.rs:167:0:1	171	VERIFY	has_correct_body
+B:java-frontend/src/admission.rs:168:0:1	172	VERIFY	&& !method.is_native()
+B:java-frontend/src/admission.rs:170:0:1	174	VERIFY	&& method.annotations().is_empty()
+B:java-frontend/src/admission.rs:184:0:1	188	VERIFY	&& concrete.body().is_some()
+B:java-frontend/src/admission.rs:202:0:0	206	VERIFY	if method.is_static() {
+B:java-frontend/src/admission.rs:218:0:1	222	VERIFY	.find(|field| !field.is_static() && field.name() == name)?;
+B:java-frontend/src/admission.rs:229:0:1	233	VERIFY	.find(|field| !field.is_static() && field.name() == field_name)
+B:java-frontend/src/admission.rs:246:1:2	250	VERIFY	if method.is_static() || method.body().is_none() {
+L:java-frontend/src/admission.rs:256	-	REMAP	return false;
+B:java-frontend/src/admission.rs:258:0:1	-	REMAP	let Some(
+L:java-frontend/src/admission.rs:266	-	REMAP	return false;
+B:java-frontend/src/admission.rs:269:0:1	276	VERIFY	E::Ident(field) if field != input => field,
+B:java-frontend/src/admission.rs:270:0:1	277	VERIFY	"E::FieldAccess { target, field } if matches!(target.as_ref(), E::Ident(name) if name == ""this"") => {"
+L:java-frontend/src/admission.rs:273	-	REMAP	_ => return false,
+B:java-frontend/src/admission.rs:275:0:1	-	REMAP	value == input
+B:java-frontend/src/admission.rs:328:0:1	336	VERIFY	if seen.insert(name) {
+B:java-frontend/src/admission.rs:329:0:1	337	VERIFY	if let Some(class) = program
+L:java-frontend/src/admission.rs:334	342	VERIFY	}
+L:java-frontend/src/admission.rs:335	343	VERIFY	}
+B:java-frontend/src/admission.rs:354:1:2	362	VERIFY	if !plain_source_interface(interface) || interface.supertype().is_some() {
+B:java-frontend/src/admission.rs:358:0:0	366	VERIFY	if active.contains(&name) {
+L:java-frontend/src/admission.rs:359	367	VERIFY	return None;
+B:java-frontend/src/admission.rs:370:0:0	378	VERIFY	if !interface.interface_arguments(parent).is_empty()
+B:java-frontend/src/admission.rs:371:0:0	379	VERIFY	|| !declaration.type_parameters().is_empty()
+L:java-frontend/src/admission.rs:373	381	VERIFY	return None;
+B:java-frontend/src/admission.rs:402:0:0	410	VERIFY	if method.return_type() != candidate.return_type() {
+L:java-frontend/src/admission.rs:403	411	VERIFY	return None;
+B:java-frontend/src/admission.rs:420:0:1	428	VERIFY	matches.next().is_some()
+B:java-frontend/src/admission.rs:453:0:0	461	VERIFY	if conflicting_default(&members, selected.2)
+B:java-frontend/src/admission.rs:482:0:0	490	VERIFY	if conflicting_default(&members, signature) {
+L:java-frontend/src/admission.rs:483	491	VERIFY	return None;
+L:java-frontend/src/admission.rs:500	508	VERIFY	_ => return None,
+B:java-frontend/src/admission.rs:504:0:0	512	VERIFY	if members
+L:java-frontend/src/admission.rs:508	516	VERIFY	return None;
+B:java-frontend/src/admission.rs:510:0:1	518	VERIFY	(class.type_parameters().len() == args.len() && args.iter().all(|arg|
+L:java-frontend/src/admission.rs:525	533	VERIFY	_ => return false,
+B:java-frontend/src/admission.rs:527:1:3	535	VERIFY	class.interfaces().contains(name) && class.interface_arguments(name) == args
+B:java-frontend/src/admission.rs:562:0:0	570	VERIFY	if !class
+L:java-frontend/src/admission.rs:567	575	VERIFY	return None;
+B:java-frontend/src/admission.rs:574:0:0	582	VERIFY	if !method.is_public()
+B:java-frontend/src/admission.rs:575:0:0	583	VERIFY	|| method.is_static()
+B:java-frontend/src/admission.rs:576:0:0	584	VERIFY	|| *method.return_type() != JavaType::Void
+B:java-frontend/src/admission.rs:577:0:0	585	VERIFY	|| method.body().is_none()
+L:java-frontend/src/admission.rs:579	587	VERIFY	return None;
+B:java-frontend/src/admission.rs:585:0:0	593	VERIFY	if field.has_initializer() {
+L:java-frontend/src/admission.rs:586	594	VERIFY	return false;
+B:java-frontend/src/admission.rs:592:0:1	600	VERIFY	let Some(constructor) = all.next() else {
+L:java-frontend/src/admission.rs:593	601	VERIFY	return false;
+B:java-frontend/src/admission.rs:603:0:1	611	VERIFY	let S::Assign { target, value, is_compound: false } = stmt else {
+L:java-frontend/src/admission.rs:604	612	VERIFY	return false;
+B:java-frontend/src/admission.rs:615:0:0	623	VERIFY	if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned)
+B:java-frontend/src/admission.rs:615:1:3	623	VERIFY	if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned)
+B:java-frontend/src/admission.rs:732:0:0	740	VERIFY	"if n == ""Object"""
+B:java-frontend/src/admission.rs:733:0:0	741	VERIFY	"|| n == ""java.lang.Object"""
+B:java-frontend/src/admission.rs:763:0:0	771	VERIFY	".find(|class| class.package() == ""java"" || class.package().starts_with(""java.""))"
+B:java-frontend/src/admission.rs:922:0:1	930	VERIFY	"field.name() == ""payload"""
+B:java-frontend/src/admission.rs:923:0:1	931	VERIFY	&& !field.is_static()
+B:java-frontend/src/admission.rs:930:0:1	938	VERIFY	&& official_marker(class, field.annotations(), NULLABLE) =>
+B:java-frontend/src/admission.rs:934:1:3	942	VERIFY	"ty if integral(ty) && field.annotations().is_empty() => Some(""number""),"
+B:java-frontend/src/admission.rs:936:0:1	944	VERIFY	if field.annotations().is_empty()
+B:java-frontend/src/admission.rs:938:0:1	946	VERIFY	"|| name == ""Object"" && program.find_class(name).is_none()) =>"
+B:java-frontend/src/admission.rs:938:1:3	946	VERIFY	"|| name == ""Object"" && program.find_class(name).is_none()) =>"
+L:java-frontend/src/admission.rs:944	952	VERIFY	_ => None,
+B:java-frontend/src/admission.rs:969:0:0	977	VERIFY	|| !class.annotations().is_empty()
+B:java-frontend/src/admission.rs:970:0:0	978	VERIFY	|| !class.interfaces().is_empty()
+L:java-frontend/src/admission.rs:994	1002	VERIFY	".ok_or_else(|| error(""NORM-EXCEPTION-BASE"", name))?;"
+B:java-frontend/src/admission.rs:1018:0:1	1026	VERIFY	S::While { cond, body } if local_pre_test_operand(cond) => body.iter().all(isolated),
+B:java-frontend/src/admission.rs:1054:0:1	1062	VERIFY	closed_terminal_block(body)
+B:java-frontend/src/admission.rs:1064:0:1	1072	VERIFY	matches!(handler.body(), [S::Throw(E::Ident(name))] if name == handler.var_name())
+B:java-frontend/src/admission.rs:1110:2:5	1118	VERIFY	if closed_handlers && (!catches.is_empty() || finally.is_some()) && (terminal || continuing) {
+B:java-frontend/src/admission.rs:1183:0:1	1202	VERIFY	if let E::Ident(name) = target.as_ref() {
+L:java-frontend/src/admission.rs:1185	1204	VERIFY	}
+B:java-frontend/src/admission.rs:1200:0:0	1219	VERIFY	if !interface.is_interface()
+B:java-frontend/src/admission.rs:1221:0:1	1240	VERIFY	(method.is_default() && method.body().is_some())
+B:java-frontend/src/admission.rs:1232:0:1	1251	VERIFY	!method.is_static()
+B:java-frontend/src/admission.rs:1233:0:1	1252	VERIFY	&& method.body().is_some()
+B:java-frontend/src/admission.rs:1253:0:1	1272	VERIFY	return class.is_public_top_level() && public && !private;
+B:java-frontend/src/admission.rs:1311:2:5	1331	VERIFY	|| matches!(ty, JavaType::Array(item) if integral(item) || declared_reference(item, &layouts) || matches!(item.as_ref(), JavaType::Array(scalar) if integral(scalar)))
+B:java-frontend/src/admission.rs:1333:0:1	1353	VERIFY	&& local.name() == inherited.name()
+B:java-frontend/src/admission.rs:1356:0:1	1376	VERIFY	|| closed_resource_close(program, c).is_some())
+L:java-frontend/src/admission.rs:1375	1395	VERIFY	_ => false,
+B:java-frontend/src/admission.rs:1383:1:3	1403	VERIFY	&& !(c.fields().is_empty() && c.methods().is_empty())
+B:java-frontend/src/admission.rs:1384:0:0	1404	VERIFY	&& generic_product::prove(c).is_none())
+B:java-frontend/src/admission.rs:1387:1:2	1407	VERIFY	&& (!is_port_interface(&name) || !c.fields().is_empty()))
+B:java-frontend/src/admission.rs:1388:0:0	1408	VERIFY	|| !c.annotations().is_empty()
+L:java-frontend/src/admission.rs:1401	-	REMAP	_ => true,
+B:java-frontend/src/admission.rs:1417:1:2	1438	VERIFY	}) || (!m.annotations().is_empty() && !nullable_text_return(c, m))
+B:java-frontend/src/admission.rs:1444:0:0	1465	VERIFY	if !methods.contains_key(entry) {
+L:java-frontend/src/admission.rs:1445	1466	VERIFY	"return Err(error(""NORM-ENTRY"", entry));"
+L:java-frontend/src/admission.rs:1520	1556	VERIFY	.ok_or_else(|| {
+L:java-frontend/src/admission.rs:1521	1557	VERIFY	error(
+L:java-frontend/src/admission.rs:1522	1558	VERIFY	"""NORM-UNBOUND-CALL"","
+L:java-frontend/src/admission.rs:1523	1559	VERIFY	"&format!(""{id} -> {name}.{member}/{arity}""),"
+L:java-frontend/src/admission.rs:1524	1560	VERIFY	)
+L:java-frontend/src/admission.rs:1525	1561	VERIFY	})?;
+L:java-frontend/src/admission.rs:1566	1602	VERIFY	"error(""NORM-UNBOUND-CALL"", &format!(""{id} -> {member}/{arity}""))"
+L:java-frontend/src/admission.rs:1567	1603	VERIFY	})?;
+B:java-frontend/src/admission.rs:1620:1:3	1656	VERIFY	if !class.methods().iter().any(|m| m.is_constructor()) && arity == 0 {
+B:java-frontend/src/admission.rs:1658:0:0	1694	VERIFY	if source_record_local(program, m, local, member.as_ref(), arity) {
+L:java-frontend/src/admission.rs:1659	1695	VERIFY	continue;
+B:java-frontend/src/admission.rs:1661:1:3	1697	VERIFY	"if local == ""this"" && !m.is_static() {"
+B:java-frontend/src/admission.rs:1683:0:0	1719	VERIFY	if let Some((key, _)) = source_local_class(program, m, local)
+B:java-frontend/src/admission.rs:1685:0:0	1721	VERIFY	.filter(|(_, method)| !method.is_static() && method.body().is_some())
+L:java-frontend/src/admission.rs:1687	1723	VERIFY	targets.push(key);
+L:java-frontend/src/admission.rs:1688	1724	VERIFY	continue;
+B:java-frontend/src/admission.rs:1744:0:0	1780	VERIFY	if !instance_member_visible(owner, class, target) {
+B:java-frontend/src/admission.rs:1850:0:1	1887	VERIFY	if platform_string_type(program, target_type) && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
+B:java-frontend/src/admission.rs:1869:0:0	1906	VERIFY	"|| self.program.find_class(&format!(""{owner}.{raw}"")).is_some()"
+B:java-frontend/src/admission.rs:1979:0:0	2023	VERIFY	subtype(&class, other, catch_admission.parents)
+B:java-frontend/src/admission.rs:2024:0:0	-	REMAP	} if host_collection_allocation(java_type, init) => {}
+L:java-frontend/src/admission.rs:2065	2104	VERIFY	".ok_or_else(|| error(""NORM-STATEMENT"", at))?"
+L:java-frontend/src/admission.rs:2080	2119	VERIFY	".ok_or_else(|| error(""NORM-STATEMENT"", at))?"
+B:java-frontend/src/admission.rs:2174:0:1	2213	VERIFY	let E::BinOp { op, left, right } = value else {
+L:java-frontend/src/admission.rs:2175	2214	VERIFY	return None;
+B:java-frontend/src/admission.rs:2183:0:1	2222	VERIFY	let E::BinOp { op, left, right } = value else {
+L:java-frontend/src/admission.rs:2184	2223	VERIFY	return None;
+B:java-frontend/src/admission.rs:2209:0:0	2248	VERIFY	if item == total.as_str() {
+L:java-frontend/src/admission.rs:2210	2249	VERIFY	return None;
+B:java-frontend/src/admission.rs:2222:0:1	2261	VERIFY	E::Ident(name) if name == item => Some(0),
+B:java-frontend/src/admission.rs:2232:0:1	2271	VERIFY	} if names(right, item) => integer_token(left),
+L:java-frontend/src/admission.rs:2233	2272	VERIFY	_ => None,
+L:java-frontend/src/admission.rs:2234	2273	VERIFY	}?;
+B:java-frontend/src/admission.rs:2258:0:1	2297	VERIFY	matches!(e, E::ArrayInitializer { element_type, .. } if java_int(element_type))
+B:java-frontend/src/admission.rs:2271:0:1	2310	VERIFY	local_pre_test_operand(left) && local_pre_test_operand(right)
+B:java-frontend/src/admission.rs:2274:0:1	2313	VERIFY	local_pre_test_operand(target) && local_pre_test_operand(index)
+B:java-frontend/src/admission.rs:2297:0:1	2336	VERIFY	let E::Ident(name) = operand.as_ref() else {
+L:java-frontend/src/admission.rs:2298	2337	VERIFY	return None;
+B:java-frontend/src/admission.rs:2370:0:1	2409	VERIFY	} if java_int(element_type) => {
+B:java-frontend/src/admission/affine_recursion.rs:24:0:1	24	VERIFY	let is_parameter = |expr: &E| matches!(expr, E::Ident(value) if value == name);
+B:java-frontend/src/admission/affine_recursion.rs:43:0:1	43	VERIFY	let [S::Return(Some(base))] = then_block.as_slice() else {
+L:java-frontend/src/admission/affine_recursion.rs:44	44	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:56:0:1	56	VERIFY	let E::MethodCall {
+L:java-frontend/src/admission/affine_recursion.rs:62	62	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:64:0:0	64	VERIFY	if callee != method.name() {
+L:java-frontend/src/admission/affine_recursion.rs:65	65	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:75:0:0	75	VERIFY	if !is_parameter(left) {
+L:java-frontend/src/admission/affine_recursion.rs:76	76	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:80:0:0	80	VERIFY	if step <= 0 || increment % step != 0 {
+B:java-frontend/src/admission/affine_recursion.rs:90:0:1	90	VERIFY	let S::If {
+L:java-frontend/src/admission/affine_recursion.rs:101	101	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:103:0:0	103	VERIFY	if !is_parameter(left) {
+L:java-frontend/src/admission/affine_recursion.rs:104	104	VERIFY	return None;
+B:java-frontend/src/admission/affine_recursion.rs:110:0:0	110	VERIFY	if point <= boundary
+B:java-frontend/src/admission/affine_recursion.rs:111:0:0	111	VERIFY	|| point >= boundary + step
+B:java-frontend/src/admission/affine_recursion.rs:112:0:0	112	VERIFY	|| !covered.insert(point)
+B:java-frontend/src/admission/affine_recursion.rs:113:0:0	113	VERIFY	|| (literal(value)? - base).checked_mul(step)?
+L:java-frontend/src/admission/affine_recursion.rs:116	116	VERIFY	return None;
+B:java-frontend/src/admission/entry_binding.rs:104:0:1	110	VERIFY	&& setter.annotations().is_empty()
+B:java-frontend/src/admission/entry_binding.rs:121:0:1	121	VERIFY	&& !field.is_final()
+B:java-frontend/src/admission/entry_binding.rs:202:1:3	202	VERIFY	"if !matches!(target.as_ref(), JavaExpr::Ident(name) if name == ""this"")"
+B:java-frontend/src/admission/entry_binding.rs:219:0:0	219	VERIFY	if !matches!(checked_args[index], AssemblyArgument::Object(_)) {
+L:java-frontend/src/admission/entry_binding.rs:220	220	VERIFY	return Err(
+L:java-frontend/src/admission/entry_binding.rs:221	221	VERIFY	"""external receiver field must be bound to a declared port object"""
+L:java-frontend/src/admission/entry_binding.rs:222	222	VERIFY	.into(),
+L:java-frontend/src/admission/entry_binding.rs:223	223	VERIFY	);
+B:java-frontend/src/admission/entry_binding.rs:264:1:2	-	REMAP	if root.is_interface() || root.supertype().is_some() {
+B:java-frontend/src/admission/entry_binding.rs:379:0:0	379	VERIFY	|| owner.supertype().is_some()
+B:java-frontend/src/admission/entry_binding.rs:380:0:0	380	VERIFY	|| !owner.static_initializers().is_empty()
+B:java-frontend/src/admission/entry_binding.rs:487:0:1	487	VERIFY	|| crate::admission::specialized_interface(program, declared).is_some()
+B:java-frontend/src/admission/entry_binding.rs:499:0:1	499	VERIFY	!class.is_interface()
+B:java-frontend/src/admission/entry_binding.rs:506:0:1	506	VERIFY	.all(|f| !f.is_static() && !f.has_initializer())
+B:java-frontend/src/admission/entry_binding.rs:531:0:0	535	VERIFY	|| !Path::new(file)
+L:java-frontend/src/admission/entry_binding.rs:704	715	VERIFY	"JavaType::Void => ""void"".into(),"
+L:java-frontend/src/admission/external_polling.rs:80	71	VERIFY	_ => None,
+B:java-frontend/src/admission/external_polling.rs:107:0:1	98	VERIFY	"JavaExpr::FieldAccess { target, field } if matches!(target.as_ref(), JavaExpr::Ident(name) if name == ""this"") => {"
+B:java-frontend/src/admission/fixed_for.rs:50:1:3	50	VERIFY	} => name != counter || mutable_counter && literal(value).is_some(),
+B:java-frontend/src/admission/fixed_for.rs:58:0:1	58	VERIFY	closed_assignment_counter(then_block, counter, mutable_counter)
+L:java-frontend/src/admission/fixed_for.rs:63	63	VERIFY	_ => false,
+B:java-frontend/src/admission/fixed_for.rs:90:0:1	-	REMAP	let (
+L:java-frontend/src/admission/fixed_for.rs:98	168	VERIFY	return None;
+L:java-frontend/src/admission/fixed_for.rs:113	180	VERIFY	_ => return None,
+B:java-frontend/src/admission/fixed_for.rs:134:0:0	-	REMAP	if !eligible_type(ty) {
+L:java-frontend/src/admission/fixed_for.rs:135	-	REMAP	return None;
+B:java-frontend/src/admission/fixed_for.rs:139:0:1	-	REMAP	let E::UnaryOp { operand, .. } = update? else {
+L:java-frontend/src/admission/fixed_for.rs:140	-	REMAP	return None;
+B:java-frontend/src/admission/fixed_for.rs:142:0:1	-	REMAP	let E::Ident(induction_name) = operand.as_ref() else {
+L:java-frontend/src/admission/fixed_for.rs:143	221	VERIFY	return None;
+B:java-frontend/src/admission/fixed_for.rs:148:0:0	-	REMAP	if !eligible_type(ty) {
+L:java-frontend/src/admission/fixed_for.rs:149	-	REMAP	return None;
+B:java-frontend/src/admission/fixed_for.rs:152:0:0	228	VERIFY	if induction.replace((name, value)).is_some() {
+L:java-frontend/src/admission/fixed_for.rs:153	229	VERIFY	return None;
+B:java-frontend/src/admission/fixed_for.rs:202:0:1	337	VERIFY	} => is_induction_guard(left, counter) && is_induction_guard(right, counter),
+B:java-frontend/src/admission/fixed_for.rs:207:0:1	342	VERIFY	} => scalar(left.as_ref()) && scalar(right.as_ref()),
+L:java-frontend/src/admission/fixed_for.rs:208	343	VERIFY	_ => false,
+B:java-frontend/src/admission/fixed_for.rs:220:0:1	355	VERIFY	} => closed_integer_value(left) && closed_integer_value(right),
+B:java-frontend/src/admission/fixed_for.rs:237:0:0	372	VERIFY	if !is_induction_guard(cond, counter) {
+L:java-frontend/src/admission/fixed_for.rs:238	373	VERIFY	return None;
+B:java-frontend/src/admission/fixed_for.rs:251:1:3	386	VERIFY	} if name != counter && bound != Some(name.as_str()) && closed_integer_value(value) => {
+B:java-frontend/src/admission/fixed_for.rs:272:0:1	-	REMAP	let JavaType::Primitive(host) = ty else {
+L:java-frontend/src/admission/fixed_for.rs:273	-	REMAP	return None;
+B:java-frontend/src/admission/fixed_for.rs:281:0:0	410	VERIFY	if !fits(start) {
+L:java-frontend/src/admission/fixed_for.rs:282	411	VERIFY	return None;
+B:java-frontend/src/admission/fixed_for.rs:288:0:1	415	VERIFY	E::Ident(name) if name != counter => (Some(name.as_str()), None),
+B:java-frontend/src/admission/fixed_for.rs:318:0:1	-	REMAP	"let host_end = if host == ""int"" {"
+L:java-frontend/src/admission/fixed_for.rs:321	-	REMAP	i128::from(i64::MAX)
+B:java-frontend/src/admission/fixed_for.rs:372:0:1	-	REMAP	let E::BinOp { op, left, right } = cond.as_ref()? else {
+L:java-frontend/src/admission/fixed_for.rs:373	500	VERIFY	return None;
+L:java-frontend/src/admission/fixed_for.rs:383	510	VERIFY	_ => return None,
+B:java-frontend/src/admission/fixed_for.rs:387:0:1	-	REMAP	let E::UnaryOp {
+L:java-frontend/src/admission/fixed_for.rs:392	-	REMAP	return None;
+B:java-frontend/src/admission/fixed_for.rs:395:1:2	516	VERIFY	if member != tested || member != stepped {
+L:java-frontend/src/admission/fixed_for.rs:400	-	REMAP	(B::Le, U::PostInc | U::PreInc) => (1, true),
+L:java-frontend/src/admission/fixed_for.rs:401	-	REMAP	(B::Gt, U::PostDec | U::PreDec) => (-1, false),
+L:java-frontend/src/admission/fixed_for.rs:402	-	REMAP	(B::Ge, U::PostDec | U::PreDec) => (-1, true),
+L:java-frontend/src/admission/fixed_for.rs:403	-	REMAP	_ => return None,
+B:java-frontend/src/admission/fixed_for.rs:413:0:1	531	VERIFY	.is_some_and(|(root, access)| receivers.contains(&root) && access == member),
+B:java-frontend/src/admission/fixed_for.rs:429:0:1	547	VERIFY	if !receivers.contains(&name.as_str()) && integer_scalar(value, receivers, member)
+B:java-frontend/src/admission/fixed_for.rs:495:0:1	613	VERIFY	let offset = (bounds.len() >= 2
+B:java-frontend/src/admission/fixed_for.rs:496:0:1	614	VERIFY	&& !counters.contains(target.as_str())
+B:java-frontend/src/admission/fixed_for.rs:499:0:1	617	VERIFY	.all(|(end, _)| !counters.contains(end) && end != target))
+B:java-frontend/src/admission/generic_product.rs:17:0:0	17	VERIFY	|| class.supertype().is_some()
+B:java-frontend/src/admission/generic_product.rs:19:0:0	19	VERIFY	|| !class.static_initializers().is_empty()
+B:java-frontend/src/admission/generic_product.rs:20:0:0	20	VERIFY	|| !class.annotations().is_empty()
+B:java-frontend/src/admission/generic_product.rs:27:0:0	27	VERIFY	if !constructor.is_constructor()
+B:java-frontend/src/admission/generic_product.rs:29:0:0	28	VERIFY	|| !constructor.throws().is_empty()
+B:java-frontend/src/admission/generic_product.rs:30:0:0	29	VERIFY	|| !constructor.annotations().is_empty()
+B:java-frontend/src/admission/generic_product.rs:32:0:0	31	VERIFY	|| class.fields().is_empty()
+B:java-frontend/src/admission/generic_product.rs:37:0:0	36	VERIFY	if !constructor
+L:java-frontend/src/admission/generic_product.rs:42	41	VERIFY	return None;
+B:java-frontend/src/admission/generic_product.rs:65:0:0	64	VERIFY	"if !matches!(target.as_ref(), E::Ident(receiver) if receiver == ""this"")"
+B:java-frontend/src/admission/generic_product.rs:65:1:3	64	VERIFY	"if !matches!(target.as_ref(), E::Ident(receiver) if receiver == ""this"")"
+B:java-frontend/src/admission/generic_product.rs:81:0:0	80	VERIFY	if field.is_static()
+B:java-frontend/src/admission/generic_product.rs:83:0:0	82	VERIFY	|| field.has_initializer()
+B:java-frontend/src/admission/generic_product.rs:84:0:0	83	VERIFY	|| !field.annotations().is_empty()
+B:java-frontend/src/admission/generic_product.rs:85:0:0	84	VERIFY	|| param_slot(field.java_type()) != Some(argument_type_parameter[index])
+B:java-frontend/src/admission/generic_product.rs:91:0:0	90	VERIFY	if field_from_argument.len() != class.fields().len() {
+L:java-frontend/src/admission/generic_product.rs:92	91	VERIFY	return None;
+B:java-frontend/src/admission/generic_product.rs:116:0:0	115	VERIFY	|| !args.iter().all(|arg| {
+B:java-frontend/src/admission/generic_product.rs:118:1:3	117	VERIFY	"if name == ""java.lang.String"" || name == ""String"" && program.find_class(name).is_none())"
+B:java-frontend/src/admission/generic_product.rs:118:2:5	117	VERIFY	"if name == ""java.lang.String"" || name == ""String"" && program.find_class(name).is_none())"
+B:java-frontend/src/admission/generic_product.rs:130:0:1	160	VERIFY	let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
+L:java-frontend/src/admission/generic_product.rs:131	161	VERIFY	return false;
+B:java-frontend/src/admission/source_ports.rs:26:0:1	26	VERIFY	.filter(|method| method.name() == member && method.arity() == arity);
+B:java-frontend/src/admission/source_ports.rs:27:0:1	27	VERIFY	declarations
+B:java-frontend/src/admission/source_ports.rs:35:0:1	-	REMAP	&& !method.is_static()
+B:java-frontend/src/admission/static_types.rs:192:0:1	193	VERIFY	&& !self.method.is_static()
+L:java-frontend/src/admission/static_types.rs:237	238	VERIFY	_ => None,
+B:java-frontend/src/admission/static_types.rs:272:1:3	273	VERIFY	if (!self.method.is_static() || member.is_static())
+B:java-frontend/src/admission/static_types.rs:273:1:3	274	VERIFY	&& (target.is_none() || !member.is_static())
+L:java-frontend/src/admission/static_types.rs:276	277	VERIFY	}
+B:java-frontend/src/admission/static_types.rs:294:1:3	295	VERIFY	if !scope.contains_key(name) && self.binding(name, scope).is_none() =>
+B:java-frontend/src/admission/static_types.rs:413:1:3	422	VERIFY	"E::Ident(name) if name == ""this"" && !self.method.is_static() => {"
+B:java-frontend/src/admission/static_types.rs:435:0:1	450	VERIFY	let JavaType::Class(owner) = target else {
+L:java-frontend/src/admission/static_types.rs:436	451	VERIFY	return None;
+B:java-frontend/src/admission/static_types.rs:446:0:1	461	VERIFY	let JavaType::Array(element) = self.declared_type(target, scope)? else {
+L:java-frontend/src/admission/static_types.rs:447	462	VERIFY	return None;
+B:java-frontend/src/admission/static_types.rs:492:0:1	507	VERIFY	return (!ty.is_inferred_local() && ty != JavaType::Void).then_some(ty);
+B:java-frontend/src/admission/static_types.rs:562:0:1	577	VERIFY	|| self.program.find_class(target).is_some())
+B:java-frontend/src/admission/static_types.rs:577:0:1	592	VERIFY	&& source.supertype().is_none()
+B:java-frontend/src/admission/static_types.rs:578:0:1	593	VERIFY	&& target.supertype().is_none()
+B:java-frontend/src/admission/static_types.rs:598:0:1	613	VERIFY	let E::Ident(name) = target else {
+L:java-frontend/src/admission/static_types.rs:599	614	VERIFY	return None;
+B:java-frontend/src/admission/static_types.rs:672:0:1	688	VERIFY	if let Some(target_type) = self.declared_type(target, scope) {
+B:java-frontend/src/admission/static_types.rs:673:0:1	689	VERIFY	if let Some(declaration) = self.source_class(&target_type) {
+L:java-frontend/src/admission/static_types.rs:700	716	VERIFY	}
+L:java-frontend/src/admission/static_types.rs:701	717	VERIFY	}
+L:java-frontend/src/admission/static_types.rs:702	718	VERIFY	}
+B:java-frontend/src/admission/static_types.rs:787:0:1	803	VERIFY	if let E::Ident(name) = target.as_ref() {
+L:java-frontend/src/admission/static_types.rs:797	813	VERIFY	}
+L:java-frontend/src/admission/static_types.rs:893	941	VERIFY	_ => None,
+B:java-frontend/src/admission/static_types.rs:955:0:1	1003	VERIFY	&& !text_concat
+B:java-frontend/src/admission/static_types.rs:988:1:3	1036	VERIFY	_ if left == Kind::Number && right == Kind::Number => Kind::Number,
+L:java-frontend/src/admission/static_types.rs:1100	1148	VERIFY	"_ => return Err(super::error(""NORM-EXPRESSION"", self.id)),"
+B:java-frontend/src/admission/static_types.rs:1240:2:5	1288	VERIFY	if self.closed_receiver && !self.method.is_constructor() && !self.method.is_static() {
+B:java-frontend/src/admission/static_types.rs:1279:0:1	1327	VERIFY	if let Some(JavaType::Class(owner)) = self.declared_type(value, scope) {
+B:java-frontend/src/admission/static_types.rs:1280:0:1	1328	VERIFY	if let Some(declaration) = self.program.find_class(&owner) {
+L:java-frontend/src/admission/static_types.rs:1302	1350	VERIFY	}
+L:java-frontend/src/admission/static_types.rs:1303	1351	VERIFY	}
+B:java-frontend/src/admission/static_types.rs:1362:0:1	-	REMAP	if let Some(target_ty) = self.declared_type(target, scope) {
+B:java-frontend/src/admission/static_types.rs:1476:0:1	1523	VERIFY	} => scope.contains_key(name) && pure(value),
+L:java-frontend/src/admission/static_types.rs:1477	1524	VERIFY	_ => false,
+B:java-frontend/src/admission/static_types.rs:1508:0:0	-	REMAP	if super::host_collection_allocation(java_type, value) {
+L:java-frontend/src/admission/static_types.rs:1509	-	REMAP	scope.insert(name.clone(), Binding::plain(java_type.clone()));
+L:java-frontend/src/admission/static_types.rs:1510	-	REMAP	continue;
+L:java-frontend/src/admission/static_types.rs:1543	1584	VERIFY	".ok_or_else(|| self.diagnostic(""NORM-UNBOUND-CALL"", ""unresolved same-class constructor""))?;"
+B:java-frontend/src/admission/static_types.rs:1749:0:0	1803	VERIFY	target.as_deref().is_some_and(used) || args.iter().any(used)
+B:java-frontend/src/admission/static_types.rs:1757:0:0	1811	VERIFY	} => used(cond) || used(then_expr) || used(else_expr),
+B:java-frontend/src/admission/static_types.rs:1757:1:2	1811	VERIFY	} => used(cond) || used(then_expr) || used(else_expr),
+L:java-frontend/src/admission/static_types.rs:1758	1812	VERIFY	E::LocalLambda { value, .. } => used(value),
+L:java-frontend/src/admission/static_types.rs:1759	1813	VERIFY	E::LocalBoundMethodReference { receiver, .. } => receiver == name,
+B:java-frontend/src/admission/static_types.rs:1793:0:1	1847	VERIFY	available(cond, bindings)
+B:java-frontend/src/admission/static_types.rs:1794:0:1	1848	VERIFY	&& available(then_expr, bindings)
+B:java-frontend/src/admission/static_types.rs:1814:0:0	1868	VERIFY	if !bindings.insert(name.clone()) {
+L:java-frontend/src/admission/static_types.rs:1815	1869	VERIFY	return Err(());
+B:java-frontend/src/admission/static_types.rs:1822:0:1	1876	VERIFY	} if available(value, &bindings) => match target {
+B:java-frontend/src/admission/static_types.rs:1823:0:1	1877	VERIFY	E::Ident(name) if bindings.contains(name) => {}
+B:java-frontend/src/admission/static_types.rs:1825:0:1	1879	VERIFY	if !is_compound
+B:java-frontend/src/admission/static_types.rs:1826:0:1	1880	VERIFY	"&& matches!(target.as_ref(), E::Ident(name) if name == ""this"")"
+B:java-frontend/src/admission/static_types.rs:1827:0:1	1881	VERIFY	&& fields.contains(field)
+B:java-frontend/src/admission/static_types.rs:1857:0:1	1911	VERIFY	if args.iter().all(|value| available(value, &bindings)) =>

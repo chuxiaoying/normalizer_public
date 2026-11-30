@@ -25,8 +25,8 @@
       "B": 469
     },
     "2": {
-      "L": 506,
-      "B": 558
+      "L": 358,
+      "B": 292
     },
     "3": {
       "L": 129,
@@ -35,10 +35,14 @@
     "4": {
       "L": 93,
       "B": 86
+    },
+    "5": {
+      "L": 148,
+      "B": 266
     }
   },
   "independent_source_file_ownership": true,
-  "phase_split_revision": 3,
+  "phase_split_revision": 4,
   "phase_3_transfer": {
     "original_handoff_backup_commit": "d5ac786993679557e4ff92e5832d0405abfc76f0",
     "files": [
@@ -72,6 +76,34 @@
     "phase_2_original_allocation": {
       "L": 599,
       "B": 644
+    }
+  },
+  "phase_5_transfer": {
+    "from_phase": 2,
+    "verified_backup_parent_before_split": "fa99a4639258d6f13280fb94ffedec76fd581c32",
+    "files": [
+      "java-frontend/src/admission.rs",
+      "java-frontend/src/admission/affine_recursion.rs",
+      "java-frontend/src/admission/entry_binding.rs",
+      "java-frontend/src/admission/external_polling.rs",
+      "java-frontend/src/admission/fixed_for.rs",
+      "java-frontend/src/admission/generic_product.rs",
+      "java-frontend/src/admission/source_ports.rs",
+      "java-frontend/src/admission/static_types.rs",
+      "java-frontend/src/lower_to_ir/emit/statement_to_ir.rs"
+    ],
+    "transferred_lines": 148,
+    "transferred_branches": 266,
+    "remaining_ids_at_split_only": true,
+    "historical_phase_2_results_unchanged": true,
+    "phase_2_previous_allocation": {
+      "L": 506,
+      "B": 558
+    },
+    "phase_2_completed_at_split": 255,
+    "phase_2_active_exclusions_at_split": {
+      "L": 4,
+      "B": 5
     }
   }
 }
