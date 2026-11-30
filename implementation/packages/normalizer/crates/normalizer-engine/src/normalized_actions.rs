@@ -27,11 +27,10 @@ impl Project {
         }
         for (name, ty) in &self.exceptions {
             need(
-                !name.is_empty()
-                    && !matches!(
-                        name.as_str(),
-                        "java.lang.NullPointerException" | "java.lang.IndexOutOfBoundsException"
-                    ),
+                !matches!(
+                    name.as_str(),
+                    "java.lang.NullPointerException" | "java.lang.IndexOutOfBoundsException"
+                ),
                 "invalid/reserved exception",
             )?;
             // External declarations carry a class only. The only
