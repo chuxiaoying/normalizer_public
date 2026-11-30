@@ -8,9 +8,6 @@
 /// Symbols admit established scalar encodings, not arbitrary host objects.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Primitive {
-    /// Closed identity tokens inside immutable values, represented by HeapRef.
-    /// Never inferred from Object/Pojo types; does not expose object behavior.
-    ReferenceIdentity,
     /// Immutable record/sequence/map values; never an opaque Java object.
     Composite,
     /// 数值代数根基（覆盖 Java 所有整数/浮点/Wrapper）
@@ -33,7 +30,6 @@ impl Primitive {
             Primitive::String => "string",
             Primitive::Boolean => "boolean",
             Primitive::Composite => "composite",
-            Primitive::ReferenceIdentity => "identity",
         }
     }
 }
