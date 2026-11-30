@@ -4,7 +4,7 @@
 
 | 工作 | 入口 |
 |---|---|
-| 改 CLI、语言前端、IR 或引擎 | [三模块开发规范](docs/architecture-three-modules.md) · [语言适配](tools/frontend/README.md) |
+| 改 CLI、语言前端、IR 或引擎 | [三模块开发规范](docs/architecture-three-modules.md) · [语言适配](tools/frontend/README.md) · [`@normalizer-ir` 语法标准](docs/ir-syntax.md) |
 | 准备分析工程 | [预处理 Skill（使用区）](../usage/skills/normalizer-preprocess/SKILL.md) |
 | 改内部交接或 PERS 发布 | [规范源码交接](contracts/normalized-source-contract.md) · [PERS 机器接口](contracts/business-pers.md) |
 | 改 CLI 异常处理或新增错误码 | [诊断架构](docs/cli-diagnostics.md) · [错误码表](docs/cli-error-codes.md) |
