@@ -1,0 +1,18 @@
+entry: src/ProfileService.java#Beans.ENTRY.load
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ProfileService.java#Beans.ENTRY.load, returns: number}
+  types:
+    Profile: {fields: {score: number}}
+  P:
+    parameters:
+      selected: {position: 0, type: Profile}
+      candidate: {position: 1, type: unknown}
+  S:
+    - call:
+        external: src/ProfileService.java#Beans.ENTRY.client.note
+        args: ['4']
+        returns: void
+        result: $e_0
+        when: candidate == selected
+  R: '0'
