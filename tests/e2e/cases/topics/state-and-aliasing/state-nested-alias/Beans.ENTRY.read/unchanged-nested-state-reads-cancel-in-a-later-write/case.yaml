@@ -1,0 +1,15 @@
+entry: src/Alias.java#Beans.ENTRY.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Alias.java#Beans.ENTRY.read, returns: number}
+  P: {parameters: {}}
+  types:
+    Box: {fields: {value: number}}
+  E:
+    outer:
+      kind: state
+      source: src/Alias.java#Beans.ENTRY.outer
+      fields: {box: Box, reported: number}
+  R: outer.box.value
+  S:
+    - write: {target: outer.reported, value: "0"}
