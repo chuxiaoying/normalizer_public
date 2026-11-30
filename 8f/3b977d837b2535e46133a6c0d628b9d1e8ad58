@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 171-172
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/array-element-increment/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/array-element-increment/src/Demo.java
+  h_bb56ff37721d4f 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8f3b977d837b2535e46133a6c0d628b9d1e8ad58",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
