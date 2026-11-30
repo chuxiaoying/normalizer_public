@@ -55,7 +55,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const keys = ['entry', reject ? 'reject' : 'expected'];
   if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(!reject && language === 'java' && !scene, file + ': profile requires a successful Java source case');
-    assert.ok(['kernel-input-prepare', 'kernel-node-path', 'math-normalize', 'math-casewhen-group'].includes(profile), file + ': unsupported profile contract');
+    assert.ok(['kernel-input-prepare', 'kernel-node-path', 'math-normalize', 'math-casewhen-group', 'math-coverage-proof'].includes(profile), file + ': unsupported profile contract');
     keys.push('profile');
   }
   assert.deepEqual(Object.keys(fixture).sort(), keys.sort(), file);

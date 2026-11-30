@@ -13,7 +13,7 @@ NORMALIZER_PROFILE_LOG="$evidence/profile.log" \
 |---|---|
 | 加载与校验 | `NORMALIZER_PROFILE_LOG` 中的 `kernel_input.stage`（包括上面的 Java 源码入口；可用 `NORMALIZER_DEBUG_CATEGORIES=kernel_input.stage` 单独选择） |
 | 执行、分支与节点 | `NORMALIZER_DEBUG_CATEGORIES` 可选择 `kernel_execution.stage,kernel_execution.metrics`；使用 `kernel_execution.node` 时设置 `NORMALIZER_DEBUG_MAX_EVENTS` |
-| 数学化简与缓存 | `NORMALIZER_MATH_PROFILE_LOG`、`NORMALIZER_MATH_PROFILE_SLOW_MS`；缓存回收可查 `math.cache.evict` |
+| 数学化简与缓存 | `NORMALIZER_MATH_PROFILE_LOG`、`NORMALIZER_MATH_PROFILE_SLOW_MS`；缓存回收可查 `math.cache.evict`，条件覆盖证明可查 `math.proof.conditions_cover_all`（输入大小、结果、剩余预算与跳过原因） |
 
 `NORMALIZER_PROFILE_LOG` 文件中的事件带 `schema=normalizer.profile/1`、`run_id`、序号、时间戳和类别。只开类别、不指定日志文件时，事件写到 stderr，格式不同；数学 profile 也是独立日志，不按这个 schema 读取。性能比较固定源码提交、输入、构建模式和工具链，先构建再计时；慢输入要有相邻规模，不能只比较一次耗时。
 
