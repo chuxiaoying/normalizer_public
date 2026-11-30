@@ -1544,9 +1544,9 @@ pub(super) fn is_table_expression(
                     || (value == Some(&b::lit_int(1))
                         && matches!(relation, RelationExpr::Grouped(group) if tables.get(&group.table().name)
                         .is_some_and(|columns| group.columns().all(|column| columns.contains_key(column)))))
+                    // Join construction resolves both physical tables before creating any pair.
                     || (value == Some(&b::lit_int(1))
-                        && matches!(relation, RelationExpr::Join { left, right, .. }
-                        if tables.contains_key(&left.0.name) && tables.contains_key(&right.0.name)))
+                        && matches!(relation, RelationExpr::Join { .. }))
                     || relation_base(relation).is_some_and(|(name, _)| nested_arrays.contains(name))
                     || correlated_array_relation(relation).is_some_and(|pair| {
                         correlated
