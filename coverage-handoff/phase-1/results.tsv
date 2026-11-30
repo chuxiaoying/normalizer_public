@@ -127,3 +127,8 @@ B:normalizer-ir/src/local.rs:105:1:2	HIT	this commit	keyword-prefix-is-not-a-mem
 L:normalizer-ir/src/local.rs:106	HIT	this commit	keyword-prefix-is-not-a-member-choice-token	PASS	LLVM isolated count=1: keyword-prefix rejection
 B:normalizer-ir/src/local.rs:255:0:1	HIT	this commit	namespaced-map-operation-must-be-declared	PASS	LLVM isolated count=1: unknown map operation with assignment
 L:normalizer-ir/src/local.rs:260	HIT	this commit	namespaced-map-operation-must-be-declared	PASS	LLVM isolated count=1: unknown map assignment reject
+B:normalizer-ir/src/local.rs:255:0:0	HIT	this commit	adding-an-unrecognized-map-operation-does-not-define-it	PASS	LLVM isolated count=1: unknown map operation with accumulation
+L:normalizer-ir/src/local.rs:255	HIT	this commit	adding-an-unrecognized-map-operation-does-not-define-it	PASS	LLVM isolated count=1: unknown accumulating map arm
+L:normalizer-ir/src/local.rs:256	HIT	this commit	adding-an-unrecognized-map-operation-does-not-define-it	PASS	LLVM isolated count=1: return in unknown accumulating map arm
+L:normalizer-ir/src/local.rs:257	HIT	this commit	adding-an-unrecognized-map-operation-does-not-define-it	PASS	LLVM isolated count=1: diagnostic in unknown accumulating map arm
+L:normalizer-ir/src/local.rs:258	HIT	this commit	adding-an-unrecognized-map-operation-does-not-define-it	PASS	LLVM isolated count=1: terminal region in unknown accumulating map arm
