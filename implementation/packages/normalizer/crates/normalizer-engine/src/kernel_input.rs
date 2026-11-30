@@ -297,7 +297,7 @@ impl Loaded {
                 need(context.is_open_reference(&p.name) || match function.body {
                     Node::Action {returns:Ty::Text,..} => context.return_type() == "text",
                     Node::ThrowUnknownInput {..} => context.return_type() == "void",
-                    Node::Var {name} if name == &p.name => signature.returns == Ty::UnknownInput,
+                    Node::Var {..} => signature.returns == Ty::UnknownInput,
                     _ => false,
                 }, "unknown slot requires a checked native type guard or the original thrown input")?;
             }
