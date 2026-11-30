@@ -519,10 +519,9 @@ impl Engine<'_> {
         let mut guards = Vec::with_capacity(groups.len());
         for group in groups {
             if group.fallback {
-                need(
-                    group.labels.is_empty() && group.text_labels.is_empty() && !fallback,
-                    "dispatch fallback must be unique",
-                )?;
+                if fallback || !group.labels.is_empty() || !group.text_labels.is_empty() {
+                    unreachable!("the sole default group carries no case labels");
+                }
                 fallback = true;
             } else {
                 need(
