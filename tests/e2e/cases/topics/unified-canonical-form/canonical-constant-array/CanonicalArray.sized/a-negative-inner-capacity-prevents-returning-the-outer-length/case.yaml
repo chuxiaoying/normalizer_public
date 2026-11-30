@@ -1,0 +1,8 @@
+entry: src/CanonicalArray.java#CanonicalArray.sized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.sized, returns: number}
+  P: {parameters: {rejectCapacity: {position: 0, type: bool}}}
+  R: '3'
+  throws:
+    - {type: java.lang.NegativeArraySizeException, when: rejectCapacity}
