@@ -1,0 +1,6 @@
+entry: src/Service.java#Service.INSTANCE.run
+reject:
+  fragments:
+    - "[NORM-LOOP]"
+    - "kind=PREPROCESS_REQUIRED"
+    - location=Service.run
