@@ -1,0 +1,13 @@
+entry: src/SnapshotEntry.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SnapshotEntry.java#Beans.ENTRY.run, returns: number}
+  P: {parameters: {}}
+  E:
+    counter:
+      kind: state
+      source: src/SnapshotEntry.java#Beans.ENTRY.counter
+      fields: {count: number}
+  S:
+    - write: {target: counter.count, value: '4'}
+  R: '4'
