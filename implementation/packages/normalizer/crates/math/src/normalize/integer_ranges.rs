@@ -282,9 +282,6 @@ pub(super) fn paired_guard_implies(left: &Expr, right: &Expr) -> bool {
 /// A conjunction on an acquired difference can fix exactly one point
 /// without fixing either input separately. Preserve the pair as an equality.
 pub(super) fn collapse_paired_intersection(left: &Expr, right: &Expr) -> Option<Expr> {
-    if left.size().saturating_add(right.size()) > 64 {
-        return None;
-    }
     let difference = super::integer_equations::exact_difference_comparison;
     let left = difference(left)?;
     let right = difference(right)?;

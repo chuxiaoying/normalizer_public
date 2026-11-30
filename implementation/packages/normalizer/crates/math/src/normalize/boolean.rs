@@ -392,7 +392,8 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
 
     // Exact lattice cells can reduce two bounds to one equality without
     // assigning either input. Keep the other acquired facts unchanged.
-    if out.iter().map(Expr::size).sum::<usize>() <= 64 {
+    let total_size = out.iter().map(Expr::size).fold(0, usize::saturating_add);
+    if total_size <= 64 {
         for i in 0..out.len() {
             for j in i + 1..out.len() {
                 let Some(replacement) =
