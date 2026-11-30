@@ -128,8 +128,8 @@ pub fn field_projection(expression: &Expr) -> Option<(&str, &Expr, &str, Primiti
         return None;
     };
     let (source, index, field) = (&args[0], &args[1], &args[2]);
-    let (Lit::Str(source), Lit::Str(field)) = (source.as_lit()?, field.as_lit()?) else {
-        return None;
+    let (Some(Lit::Str(source)), Some(Lit::Str(field))) = (source.as_lit(), field.as_lit()) else {
+        unreachable!("ordered field projection must carry literal source and field names");
     };
     Some((source, index, field, ty))
 }
