@@ -92,3 +92,5 @@ R: N.defaultIfBlank(N.trim(raw), fallback)
 直接给纯文本内建操作传 `null` 与经 `trim(null)` 取得的空值同属文本语义：第一实参为空时选备用文本。后备值按本入口约定非空，不用一个永远不选中的值绕过类型检查。两种情况都不生成 S。
 
 **保留 null 的裁剪对照**　`raw == null ? null : N.trim(raw)`（TypeScript 的严格比较写成 `===`）和 `N.trim(raw)` 具有同一个可空结果：只有非 null 文本才会裁剪。显式改用空串作 null 的结果，或裁剪另一个参数，则必须保留条件，不能套用该等式。
+
+**同名本地类型不是标准文本。** 若工程另有 `record String(int code) {}`，`new String(7)` 创建的是业务记录，不能传给接收 `java.lang.String` 的 `N.trim`。准入时报告源码类型错误，不执行文本操作或生成 PERS。入口保留真正的文本时用全名 `java.lang.String` 区分两者。

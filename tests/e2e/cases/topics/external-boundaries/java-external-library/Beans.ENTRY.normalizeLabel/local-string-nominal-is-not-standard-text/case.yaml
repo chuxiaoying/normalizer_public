@@ -1,0 +1,6 @@
+entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/LabelService.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
