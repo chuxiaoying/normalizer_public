@@ -45,7 +45,7 @@ pub(crate) fn fold_default_if_blank(key: crate::FuncKey, args: &[Expr]) -> Optio
         return None;
     }
     let [value, fallback] = args else {
-        return None;
+        unreachable!("defaultIfBlank intrinsic must have exactly two operands");
     };
     if value == fallback {
         return Some(value.clone());
