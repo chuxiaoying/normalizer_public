@@ -1,0 +1,20 @@
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 26
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/original/case.yaml
+  h_bb56ff37721d4f 1-5
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/original/src/BillEntry.java
+  h_bb56ff37721d4f 1-28
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0bfe5d0d6d7fa3447fc22f46de6e1261e9a69a38",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
