@@ -5,11 +5,10 @@ use realtime_state::Completion;
 
 impl Engine<'_> {
     fn settled_task_observation(&self, bind: u64) -> Result<(Completion, Expr)> {
-        // task_invoke inserts the completion before making the corresponding
-        // handle available. Neither waiting nor leaving a scope removes it.
-        let Some(spec) = self.pending_completions.get(&bind) else {
-            unreachable!("acquired task handle has no recorded completion");
-        };
+        let spec = self
+            .pending_completions
+            .get(&bind)
+            .ok_or_else(|| fail("unknown task handle"))?;
         let response = b::external_completion(bind);
         let mut outcome = Completion::Continue;
         for (class, guard) in spec.throw_variants(&response) {
