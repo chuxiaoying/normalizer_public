@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 91
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ArityDemo.INSTANCE.run/mismatched-specialization-arg/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ArityDemo.INSTANCE.run/mismatched-specialization-arg/src/ArityDemo.java
+  h_bb56ff37721d4f 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2159ebabf5e55a659a0a76c474408fedc37baa20",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
