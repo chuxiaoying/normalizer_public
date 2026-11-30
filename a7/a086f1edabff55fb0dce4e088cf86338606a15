@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_446ba700b51fe5 157
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/approved-net-price-keeps-independent-quote-and-rebate-choices/case.yaml
+  s_ba834f4c8e14dc::t_0488c8a7b0b77a 1-10
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/approved-net-price-keeps-independent-quote-and-rebate-choices/src/vector-construction.ts
+  s_ba834f4c8e14dc::t_ae0893c2cfc9c2 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a7a086f1edabff55fb0dce4e088cf86338606a15",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
