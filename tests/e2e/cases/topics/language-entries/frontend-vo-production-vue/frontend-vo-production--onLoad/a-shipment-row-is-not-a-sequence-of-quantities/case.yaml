@@ -1,0 +1,6 @@
+entry: src/Shipments.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "nested sum requires a directly bound two-dimensional array"

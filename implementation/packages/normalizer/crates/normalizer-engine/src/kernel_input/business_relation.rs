@@ -707,7 +707,9 @@ impl<'a> Engine<'a> {
                     ..
                 }) = env.get(&query.source)
                 else {
-                    unreachable!("nested sum requires a directly bound two-dimensional array")
+                    return Err(fail(
+                        "nested sum requires a directly bound two-dimensional array",
+                    ));
                 };
                 need(
                     **element == Ty::Integer,

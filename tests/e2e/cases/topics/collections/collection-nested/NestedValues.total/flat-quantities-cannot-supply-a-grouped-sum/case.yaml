@@ -1,0 +1,7 @@
+entry: src/Stock.java#Stock.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "could not build a checked executable"
+    - "result=not-produced"
