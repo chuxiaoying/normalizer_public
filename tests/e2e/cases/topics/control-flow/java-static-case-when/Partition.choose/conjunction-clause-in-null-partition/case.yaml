@@ -14,16 +14,7 @@ expected:
     Box: {fields: {value: number}}
   R: |-
     CASE
-      WHEN CASE
-        WHEN pair.inner == null THEN false
-        ELSE 3 < pair.inner.value
-      END THEN 1
-      WHEN flag AND pair.inner == null AND CASE
-        WHEN pair.inner == null THEN true
-        ELSE 3 >= pair.inner.value
-      END THEN 2
-      WHEN (pair.inner != null OR NOT (flag)) AND CASE
-        WHEN pair.inner == null THEN true
-        ELSE 3 >= pair.inner.value
-      END THEN 3
+      WHEN flag AND pair.inner == null THEN 2
+      WHEN pair.inner != null AND 3 < pair.inner.value THEN 1
+      ELSE 3
     END
