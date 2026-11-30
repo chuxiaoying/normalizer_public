@@ -1,0 +1,20 @@
+coverage-handoff/phase-4/results.tsv
+  h_bb56ff37721d4f 135-136
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Service.INSTANCE.run/original/case.yaml
+  h_bb56ff37721d4f 1-10
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Service.INSTANCE.run/original/src/Service.java
+  h_bb56ff37721d4f 1-18
+tests/e2e/catalog.yaml
+  h_bb56ff37721d4f 242
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "274d6de47873102936e0360c28e8b8b8f6249d12",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
