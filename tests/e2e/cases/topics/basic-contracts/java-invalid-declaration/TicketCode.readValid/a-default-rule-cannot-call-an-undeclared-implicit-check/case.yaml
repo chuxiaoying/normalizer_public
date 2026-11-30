@@ -1,0 +1,8 @@
+entry: src/TicketCode.java#TicketCode.readValid
+reject:
+  fragments:
+    - "[NORM-UNBOUND-CALL]"
+    - kind=PREPROCESS_REQUIRED
+    - stage=admission
+    - "location=FeeRule.read -> checkedValue/1"
+    - result=not-produced
