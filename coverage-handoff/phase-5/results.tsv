@@ -400,3 +400,16 @@ B:java-frontend/src/admission/static_types.rs:787:0:1	REVIEW	n/a	no admissible t
 L:java-frontend/src/admission/static_types.rs:797	REVIEW	n/a	no admissible two-level receiver construct; regression needed	N/A	REVIEW [待补回归]。该行是限定符遮蔽检查块的收尾，需要同上的两级接收者用例才能取得正计数；现有探针都在更早路径被拒。
 B:java-frontend/src/admission.rs:1110:2:5	REVIEW	n/a	mapping/construct not demonstrable	N/A	REVIEW [定位不明]。该分支的块编号与当前源码对不上：当前 1118 行（hint）的块 2 在探针 tcr8 中无方向区域（BRDA (2,4)/(2,5) 均为 "-"），数据无法证明映射一致。
 B:java-frontend/src/admission/static_types.rs:492:0:1	REVIEW	n/a	mapping/construct not demonstrable	N/A	REVIEW [待补回归]。该方向要求表达式声明类型为 var 或 void；var 初始化器走的是推断分支、void 调用作初始化器在 NORM-SOURCE-TYPE 即被拒（探针 vv2），现有语料无法构造出到达该判断的输入。
+B:java-frontend/src/admission.rs:218:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。记录访问器的字段查找只在“静态记录访问器调用”路径上求值；语料里的访问器调用走闭包降级（rr3：`t.id()` 接受、该路径未插桩）。需要一条静态访问器调用用例。
+B:java-frontend/src/admission.rs:229:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。嵌套访问器（`fee().net()`）的第二次查找；现有探针都在 NORM-RECORD-ACCESS 或闭包路径被拒，需要专门的嵌套访问器用例。
+B:java-frontend/src/admission.rs:1232:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。汇编实例方法的静态过滤；探针 sr4（静态成员经汇编字段调用）报 NORM-UNBOUND-CALL、bs5（native 成员作入口）报 NORM-PROJECT，均未到达该过滤。需要能通过入口解析的静态成员用例。
+B:java-frontend/src/admission.rs:1233:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。汇编实例方法的“有体”过滤；native/无体成员在更早的入口解析或 NORM-PROJECT 处失败（探针 bs5），需要专门用例。
+B:java-frontend/src/admission.rs:1658:0:0	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。记录本地调用路径（source_record_local 为真）在现有语料与探针中均未经过该绑定循环（rr3/rrr3 走闭包路径），需要静态记录本地访问器用例。
+B:java-frontend/src/admission.rs:2232:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。求和偏移第三臂的假方向；探针 as5 命中的是 2222:0:1 与 2233/2234，该臂自身的方向未被映射，需要能同时让前两臂为假的输入。
+B:java-frontend/src/admission/fixed_for.rs:152:0:0	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。归纳映射重复键（同一变量两次归纳更新）；重复计数写被闭体检查先拒（探针 dp2/fb3），需要专门用例。
+B:java-frontend/src/admission/fixed_for.rs:220:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。闭合整数值合取的右操作数假方向；更新式含调用被更早检查拒（探针 cv2），需要能通过准入的非法闭合值输入。
+B:java-frontend/src/admission/fixed_for.rs:251:1:3	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。归纳守卫“界等于循环变量名”的假方向；探针 fb4（`i = n + 1`）停在 387，需要专门用例。
+B:java-frontend/src/admission/fixed_for.rs:499:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。矩形计数的界与目标同名假方向；探针 rc21（`i < total`）停在 387，需要专门用例。
+L:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:78	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。局部域回退的 `?` 失败分支；现有语料里非支持类型的绑定在准入层即被拒（探针 ex7/rg14），需要能进入降级层的、域不可得的绑定。
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:446:0:0	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。区间动作绑定非 Integer 的方向；long 计数循环在准入被拒（探针 rg18 → 387/495），需要专门用例。
+B:java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:655:0:1	REVIEW	n/a	no construct reached the site; regression case needed	N/A	REVIEW [待补回归]。非 FieldAccess 目标进入字段写分支的方向；数组目标走更早的数组臂（探针 ac2 接受）、字段目标走 648，需要专门用例。
