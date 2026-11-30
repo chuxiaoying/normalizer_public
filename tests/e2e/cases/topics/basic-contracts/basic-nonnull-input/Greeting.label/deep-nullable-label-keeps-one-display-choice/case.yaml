@@ -1,0 +1,18 @@
+entry: src/Greeting.java#Greeting.label
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Greeting.java#Greeting.label
+    returns: text
+  P:
+    parameters:
+      takeName: {position: 0, type: bool}
+      first: {position: 1, type: text}
+      second: {position: 2, type: text}
+  R: >-
+    CASE WHEN takeName THEN "[" + (first + first + second + first + second + first + second +
+    first + second + first + second + first + second + first + second + first + second + first +
+    second + first + second + first + second + first + second + first + second + first + second +
+    first + second + first + second + first + second + first + second + first + second + first +
+    second + first + second + first + second + first + second + first + second + first + second +
+    first + second + first + second) + "]" ELSE "[null]" END
