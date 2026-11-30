@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 338
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/raising-a-local-before-subtracting-one-leaves-the-recursive-count-unchanged/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/raising-a-local-before-subtracting-one-leaves-the-recursive-count-unchanged/src/Rec.java
+  h_c70aa1407e9daa 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "510cbdd2e526072b3a4070f22f488363ab666abc",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
