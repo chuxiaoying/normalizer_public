@@ -1,0 +1,6 @@
+entry: src/NestedLoop.java#NestedLoop.count
+reject:
+  kind: ANALYSIS_INCOMPLETE
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - execution step budget exhausted
