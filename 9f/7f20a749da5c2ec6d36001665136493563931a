@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_bb56ff37721d4f 371
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-throw-field-argument/case.yaml
+  h_bb56ff37721d4f 1-6
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-throw-field-argument/src/Demo.java
+  h_bb56ff37721d4f 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9f7f20a749da5c2ec6d36001665136493563931a",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
