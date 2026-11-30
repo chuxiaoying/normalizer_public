@@ -1434,10 +1434,9 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer",
                 )?;
-                need(
-                    *step > 0 && increment % step == 0,
-                    "invalid affine induction contract",
-                )?;
+                if *step <= 0 || increment % step != 0 {
+                    unreachable!("affine proof certifies the step and slope");
+                }
                 let slope = increment / step;
                 let input = value.scalar()?;
                 let boundary = b::lit_integer(*boundary);
