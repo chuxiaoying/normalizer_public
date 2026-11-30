@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_3f425976e0b08a 298
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-nullable-reviewer-name-matches-text-only-when-present/case.yaml
+  s_ba834f4c8e14dc::t_4b0fc2828c5a80 1-6
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-nullable-reviewer-name-matches-text-only-when-present/src/Entry.java
+  s_ba834f4c8e14dc::t_252e86b36c3cdf 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b84fe257e3ea748679bbc0414a79b4269dc461af",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
