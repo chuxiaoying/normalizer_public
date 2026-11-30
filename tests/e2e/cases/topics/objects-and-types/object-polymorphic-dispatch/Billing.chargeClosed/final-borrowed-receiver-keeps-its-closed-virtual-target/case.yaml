@@ -1,0 +1,14 @@
+entry: src/Billing.java#Billing.chargeClosed
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Billing.java#Billing.chargeClosed
+    returns: number
+  types:
+    FinalQuote:
+      fields:
+        units: number
+  P:
+    parameters:
+      quote: {position: 0, type: FinalQuote}
+  R: quote.units
