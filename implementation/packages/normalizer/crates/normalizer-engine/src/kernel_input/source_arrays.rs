@@ -487,10 +487,7 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<()> {
-        let path = self.normal_path(path);
-        if path.as_bool() == Some(false) {
-            return Ok(());
-        }
+        // The RHS operand supplies the continuing path after all three operands.
         need(
             rhs.ty() == Ty::Integer,
             "source array update requires an exact integer value",
