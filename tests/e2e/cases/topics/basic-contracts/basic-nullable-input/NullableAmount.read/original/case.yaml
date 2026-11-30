@@ -1,0 +1,12 @@
+entry: src/NullableAmount.java#NullableAmount.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullableAmount.java#NullableAmount.read
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number?
+  R: CASE WHEN amount == null THEN 0 ELSE 1 END

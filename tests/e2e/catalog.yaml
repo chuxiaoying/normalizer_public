@@ -7,6 +7,7 @@ seeds:
   basic-nullable-input:
     source:
       - OptionalText.isMissing
+      - NullableAmount.read
   basic-return-shape:
     source:
       - PairFactory.make
