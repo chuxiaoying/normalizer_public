@@ -177,3 +177,9 @@
 | `first from [0, length(values)) as i yield values[i] else 0` | 无拒绝，正常产出 PERS | 区间变量下标**合法**，此路不通 |
 
 尚未尝试的入口：数组**写**路径（`values[offset] = v`）与数组**比较**（`left == right`）。另记：区间上界必须写成 `length(values)`，写 `length` 会报 `unknown integer range operand length`。
+
+### 记录：`unsupported collection row field type` 可达，不是二道防御
+
+判据是 `matches!(ty, Ty::Integer | Ty::Bool | Ty::Text)` 不成立（`business_relation.rs` 当前 940）。IR 的类型系统本身允许数组类型：`normalizer-ir/src/executable.rs:71` 有 `Seq(Box<ValueType>)`，`"seq<number>"` 等写法可解析。因此"行字段是数组"在语义上可达，该检查**不得**按二道防御改为 `unreachable!()`。
+
+构造入口尚未找到：`yield { id: b.id, tags: values }`（数组参数投进行字段）在准入即 `[SOURCE-PARSE-FAILED]`。待试方向：记录字面量里放局部数组、或经既有记录的数组字段。
