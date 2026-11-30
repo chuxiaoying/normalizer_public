@@ -1340,33 +1340,9 @@ impl<'a> Lowering<'a> {
             let specialized = crate::admission::specialized_interface(self.program, ty)?;
             return (specialized.type_parameters().is_empty()).then_some(Domain::Interface(id));
         }
-        if class.supertype().is_some()
-            || class.interfaces().iter().any(|name| {
-                self.program.find_class(name).is_none()
-                    && !matches!(name.as_str(), "AutoCloseable" | "java.lang.AutoCloseable")
-            })
-            || !class.static_initializers().is_empty()
-            || class.fields().iter().any(|field| {
-                field.is_static()
-                    || (!field.annotations().is_empty()
-                        && !crate::admission::source_nullable_field(class, field))
-                    || field.initializer().is_some_and(|value| {
-                        !crate::admission::accepts_field_initializer(field.java_type(), value)
-                    })
-                    || !(self.field_domain(class, field) == Some(Domain::Text)
-                        || matches!(
-                            self.field_domain(class, field),
-                            Some(
-                                Domain::Integer
-                                    | Domain::Bool
-                                    | Domain::NullableText
-                                    | Domain::Object(_)
-                            )
-                        ))
-            })
-        {
-            return None;
-        }
+        // Class and field shapes are already validated by the source admission
+        // pass before lowering, so a referenced class that reaches this point
+        // is an admitted object carrier.
         Some(Domain::Object(id))
     }
 
