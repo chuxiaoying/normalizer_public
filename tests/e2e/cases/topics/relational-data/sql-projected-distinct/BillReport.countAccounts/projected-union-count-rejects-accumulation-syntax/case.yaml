@@ -1,0 +1,9 @@
+entry: src/BillReport.java#BillReport.countAccounts
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/BillReport.java:9:9"
+    - "invalid @normalizer-ir: projected union initializes its count with ="
+    - "entry=src/BillReport.java#BillReport.countAccounts"
+    - "result=not-produced"
