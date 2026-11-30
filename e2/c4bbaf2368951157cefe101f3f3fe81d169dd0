@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 255
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/optional-shipment-load-selects-two-adjacent-integer-bands/case.yaml
+  h_c70aa1407e9daa 1-16
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/optional-shipment-load-selects-two-adjacent-integer-bands/src/Pricing.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e2c4bbaf2368951157cefe101f3f3fe81d169dd0",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
