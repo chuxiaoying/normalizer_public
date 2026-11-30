@@ -1,0 +1,5 @@
+entry: src/IntProj3.java#IntProj3.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "non-null text first requires non-null projection and fallback"

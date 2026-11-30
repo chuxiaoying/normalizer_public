@@ -158,3 +158,4 @@ seeds:
   composition-callback-and-state: { kind: composition, topic: external-boundaries-and-control-flow, related: [external-boundaries, control-flow, state-and-aliasing] }
   java-external-failure-conjunction: { kind: topic, topic: external-boundaries, related: [expression-simplification] }
   java-nonnull-text-first-projection: { kind: topic, topic: relational-data, related: [basic-contracts] }
+  java-nonnull-text-first-integer-projection: { kind: topic, topic: relational-data, related: [basic-contracts] }

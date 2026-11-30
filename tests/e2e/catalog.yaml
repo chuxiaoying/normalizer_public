@@ -514,4 +514,7 @@ seeds:
   java-nonnull-text-first-projection:
     source:
       - NullProj.run
+  java-nonnull-text-first-integer-projection:
+    source:
+      - IntProj3.run
 pending: []

@@ -131,3 +131,4 @@ entry-frontend-refactor: topics/language-entries/frontend-quote-refactor.md
 composition-callback-and-state: compositions/external-boundaries-and-control-flow/typescript-callback-and-state.md
 java-external-failure-conjunction: topics/external-boundaries/java-external-failure-conjunction.md
 java-nonnull-text-first-projection: topics/relational-data/java-nonnull-text-first-projection.md
+java-nonnull-text-first-integer-projection: topics/relational-data/java-nonnull-text-first-integer-projection.md
