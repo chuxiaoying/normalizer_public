@@ -1,0 +1,5 @@
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - kind=PREPROCESS_REQUIRED
