@@ -237,7 +237,7 @@ export function assertProfile(mode, input) {
       file + ': expected a path implication fallback proof attempt');
     return;
   }
-  if (mode === 'kernel-node-path' || mode === 'kernel-node-receipt-paths') {
+  if (['kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths'].includes(mode)) {
     const category = 'kernel_execution.node';
     const maxEvents = 32;
     assert.doesNotMatch(run.stderr, /kernel_execution\.node/, file + ': profiling must be opt-in');
@@ -259,6 +259,16 @@ export function assertProfile(mode, input) {
       paths.add(match[3]);
       const call = event.match(/ node=ExternalCall \{ contract: "([^"]+)"/);
       if (call) calls.push({ contract: call[1], path: match[3] });
+    }
+    if (mode === 'kernel-node-choice-paths') {
+      const zeroPath = [...paths].find(path => /^\$t_\d+ == 0$/.test(path));
+      assert.ok(zeroPath, file + ': missing zero branch for the first choice');
+      const choice = zeroPath.split(' ')[0];
+      assert.ok(events.some(event => event.endsWith('node=Var { name: "second" } path=' + zeroPath)),
+        file + ': the zero branch must return the second choice');
+      assert.ok(events.some(event => event.endsWith('node=Var { name: "first" } path=' + choice + ' != 0')),
+        file + ': the nonzero branch must return the same first choice');
+      return;
     }
     if (mode === 'kernel-node-receipt-paths') {
       assert.deepEqual(calls.map(call => call.contract), ['Nest.client.ok', 'Nest.client.ok2', 'Nest.client.ok3'],

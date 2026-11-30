@@ -1,4 +1,5 @@
 entry: src/CanonicalPick.java#CanonicalPick.total
+profile: kernel-node-choice-paths
 expected:
   schema: normalizer.pers/1
   entry:
