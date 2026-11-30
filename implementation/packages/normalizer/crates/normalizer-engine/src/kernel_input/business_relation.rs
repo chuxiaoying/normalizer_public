@@ -519,7 +519,7 @@ impl<'a> Engine<'a> {
         let projection =
             |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &'static str)> {
                 let Some(Value::Rows(rows)) = env.get(source) else {
-                    return Err(fail("projected union needs a declared table row source"));
+                    unreachable!("projected union needs a declared table row source")
                 };
                 let mut input = &rows.input;
                 let mut filters = Vec::new();
@@ -708,9 +708,7 @@ impl<'a> Engine<'a> {
                     ..
                 }) = env.get(&query.source)
                 else {
-                    return Err(fail(
-                        "nested sum requires a directly bound two-dimensional array",
-                    ));
+                    unreachable!("nested sum requires a directly bound two-dimensional array")
                 };
                 need(
                     **element == Ty::Integer,
@@ -754,7 +752,7 @@ impl<'a> Engine<'a> {
                 let summed = if query.accumulate {
                     let prior = env
                         .get(&query.binding)
-                        .ok_or_else(|| fail("+= needs an initialized local"))?;
+                        .unwrap_or_else(|| unreachable!("+= needs an initialized local"));
                     need(prior.ty() == Ty::Integer, "+= requires a number")?;
                     add_closed_integer_sum(prior.scalar()?, summed, |name| {
                         self.declared_relation_input(name, "integer")
@@ -933,7 +931,7 @@ impl<'a> Engine<'a> {
                     alias.push('_');
                 }
                 let fields = source_layout
-                    .ok_or_else(|| fail("collection requires a checked element layout"))?
+                    .unwrap_or_else(|| unreachable!("collection requires a checked element layout"))
                     .fields
                     .clone();
                 let fields = fields
@@ -1093,7 +1091,7 @@ impl<'a> Engine<'a> {
                 let sum = if query.accumulate {
                     let prior = env
                         .get(&query.binding)
-                        .ok_or_else(|| fail("+= needs an initialized local"))?;
+                        .unwrap_or_else(|| unreachable!("+= needs an initialized local"));
                     need(
                         matches!(prior.ty(), Ty::Integer | Ty::Decimal),
                         "+= requires a number",
