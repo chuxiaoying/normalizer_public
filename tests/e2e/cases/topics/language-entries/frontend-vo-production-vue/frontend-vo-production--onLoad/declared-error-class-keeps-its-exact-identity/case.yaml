@@ -1,0 +1,26 @@
+entry: src/Account.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Account.ts#onLoad, returns: void}
+  P:
+    parameters:
+      accountId: {position: 0, type: number}
+  E:
+    page:
+      kind: state
+      source: src/Account.ts#page
+      fields: {score: number}
+  S:
+    - call:
+        external: src/Account.ts#profileClient.refresh
+        args: [accountId]
+        returns: number
+        result: $e_0
+    - write:
+        target: page.score
+        when: completion.is_return($e_0)
+        value: $e_0
+  R: void
+  throws:
+    - type: __proto__
+      when: completion.is_throw($e_0, __proto__)
