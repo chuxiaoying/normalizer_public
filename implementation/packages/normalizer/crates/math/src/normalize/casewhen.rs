@@ -690,10 +690,10 @@ fn redundant_integer_point_arm(branches: &[(Expr, Expr)]) -> Option<Expr> {
         if value == subject {
             return point.clone();
         }
+        // Both roots passed total_integer, which admits only Add, Sub and Mul
+        // as binary nodes and checks both operands recursively.
         if let Some((op, left, right)) = value.as_binop() {
-            if matches!(op, B::Add | B::Sub | B::Mul) {
-                return b::binop_public(op, at(left, subject, point), at(right, subject, point));
-            }
+            return b::binop_public(op, at(left, subject, point), at(right, subject, point));
         }
         value.clone()
     }

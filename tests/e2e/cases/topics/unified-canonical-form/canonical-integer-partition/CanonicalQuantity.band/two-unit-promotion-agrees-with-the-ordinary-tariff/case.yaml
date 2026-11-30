@@ -1,0 +1,8 @@
+entry: src/Tariff.java#Tariff.price
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Tariff.java#Tariff.price, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+  R: 3 + units * 2
