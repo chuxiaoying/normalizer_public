@@ -55,7 +55,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const keys = ['entry', reject ? 'reject' : 'expected'];
   if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(!reject && language === 'java' && !scene, file + ': profile requires a successful Java source case');
-    assert.ok(['kernel-input-prepare', 'kernel-node-path', 'math-normalize', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion'].includes(profile), file + ': unsupported profile contract');
+    assert.ok(['kernel-input-prepare', 'kernel-node-path', 'kernel-node-receipt-paths', 'math-normalize', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion'].includes(profile), file + ': unsupported profile contract');
     keys.push('profile');
   }
   if (Object.hasOwn(fixture, 'projectRoot')) {

@@ -214,7 +214,7 @@ export function assertProfile(mode, input) {
       file + ': expected a path implication fallback proof attempt');
     return;
   }
-  if (mode === 'kernel-node-path') {
+  if (mode === 'kernel-node-path' || mode === 'kernel-node-receipt-paths') {
     const category = 'kernel_execution.node';
     const maxEvents = 32;
     assert.doesNotMatch(run.stderr, /kernel_execution\.node/, file + ': profiling must be opt-in');
@@ -225,6 +225,7 @@ export function assertProfile(mode, input) {
     assert.doesNotMatch(profiled.stderr, /kernel_execution\.node/, file + ': node events belong in the log');
     assert.ok(events.length <= maxEvents, file + ': node profile exceeds the requested event bound');
     const paths = new Set();
+    const calls = [];
     let runId;
     for (const [index, event] of events.entries()) {
       const match = event.match(/^schema=normalizer\.profile\/1 run_id=(\S+) seq=(\d+) ts_ms=\d+ category=kernel_execution\.node step=\d+ node=.+ path=(.+)$/);
@@ -233,6 +234,22 @@ export function assertProfile(mode, input) {
       assert.equal(match[1], runId, file + ': all events must belong to the profiled run');
       assert.equal(Number(match[2]), index + 1, file + ': node events must be sequential');
       paths.add(match[3]);
+      const call = event.match(/ node=ExternalCall \{ contract: "([^"]+)"/);
+      if (call) calls.push({ contract: call[1], path: match[3] });
+    }
+    if (mode === 'kernel-node-receipt-paths') {
+      assert.deepEqual(calls.map(call => call.contract), ['Nest.client.ok', 'Nest.client.ok2', 'Nest.client.ok3'],
+        file + ': expected one event for each external call in evaluation order');
+      assert.equal(calls[0].path, 'true');
+      const firstValue = 'completion.value($e_0)';
+      const secondValue = 'completion.value($e_1)';
+      const firstReturned = 'NOT (completion.is_throw($e_0, "NErr"))';
+      const secondReturned = 'NOT (completion.is_throw($e_1, "NErr"))';
+      assert.equal(calls[1].path, firstValue + ' && ' + firstReturned);
+      const bothTrue = ['CASE', '  WHEN ' + firstValue + ' THEN ' + secondValue, '  ELSE false', 'END'].join('\\n');
+      assert.equal(calls[2].path, firstReturned + ' && (' + secondReturned + ' || NOT (' + firstValue + ')) && ' + bothTrue,
+        file + ': the third call requires successful, true receipts from the first two calls');
+      return;
     }
     assert.ok(paths.has('useFallback'), file + ': missing early-return path');
     assert.ok(paths.has('NOT (useFallback)'), file + ': missing continuing path');

@@ -1,4 +1,5 @@
 entry: src/Nest.java#Nest.INSTANCE.run
+profile: kernel-node-receipt-paths
 expected:
   schema: normalizer.pers/1
   entry:
