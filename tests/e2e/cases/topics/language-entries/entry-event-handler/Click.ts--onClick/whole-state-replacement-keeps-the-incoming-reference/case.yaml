@@ -1,0 +1,20 @@
+entry: src/Click.ts#onClick
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  types:
+    Input:
+      fields: {units: number}
+  P:
+    parameters:
+      input: {position: 0, type: Input}
+  E:
+    state:
+      kind: state
+      source: src/Click.ts#state
+      fields: {inner: {units: number}}
+  S:
+    - write: {target: state.inner, value: input}
+  R: void
