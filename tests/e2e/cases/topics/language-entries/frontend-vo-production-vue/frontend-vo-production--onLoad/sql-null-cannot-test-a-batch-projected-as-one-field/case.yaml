@@ -1,0 +1,7 @@
+entry: src/Shipments.ts#onLoad
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "location=kernel-input/1"
+    - "SQL NULL predicate requires a scalar table column: m.cargo"

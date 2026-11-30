@@ -454,7 +454,12 @@ impl<'a> Engine<'a> {
                     .get(column)
                     .filter(|_| owner == alias)
                     .ok_or_else(|| fail("SQL NULL predicate requires a bound row column"))?
-                    .scalar()?;
+                    .scalar()
+                    .map_err(|_| {
+                        fail(format!(
+                            "SQL NULL predicate requires a scalar table column: {owner}.{column}"
+                        ))
+                    })?;
                 need(
                     value.as_row_value().is_some(),
                     "SQL NULL predicate requires a table column",
