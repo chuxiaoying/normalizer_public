@@ -1988,11 +1988,13 @@ impl<'a> Engine<'a> {
                         return Ok(Value::Term(Ty::Ref, b::lit_null()));
                     };
                     path = active;
-                    let slot = self
+                    let Some(slot) = self
                         .local_object_layouts
                         .get_mut(&id)
                         .and_then(|layout| layout.get_mut(field))
-                        .ok_or_else(|| fail("initializer lacks a declared object field"))?;
+                    else {
+                        unreachable!("Java lowers each initializer with its declared field");
+                    };
                     need(
                         value.ty() == slot.ty,
                         "initializer disagrees with its field type",
