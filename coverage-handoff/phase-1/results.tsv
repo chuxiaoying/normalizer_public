@@ -123,3 +123,5 @@ L:math/src/canonical_order.rs:176	HIT	53eb8ea9d3e89afb17b0bc667a61971708d77311	f
 L:normalizer-ir/src/local.rs:122	HIT	this commit	a-choice-cannot-ignore-trailing-input	PASS	isolated Tokens::end error closure regions 122:28 and 122:39 each hit=1; untouched anchor
 B:normalizer-ir/src/local.rs:291:0:0	HIT	this commit	a-projected-union-cannot-ignore-trailing-input	PASS	LLVM isolated count=1: union suffix condition true
 L:normalizer-ir/src/local.rs:292	HIT	this commit	a-projected-union-cannot-ignore-trailing-input	PASS	LLVM isolated count=1: trailing union error return
+B:normalizer-ir/src/local.rs:105:1:2	HIT	this commit	keyword-prefix-is-not-a-member-choice-token	PASS	LLVM isolated count=1: reserved keyword followed by identifier character
+L:normalizer-ir/src/local.rs:106	HIT	this commit	keyword-prefix-is-not-a-member-choice-token	PASS	LLVM isolated count=1: keyword-prefix rejection
