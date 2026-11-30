@@ -1519,12 +1519,12 @@ impl Engine<'_> {
                 Action::StartDetached { port, site, args } => {
                     let args = self.invocation_arguments(port, site, args, env)?;
                     let checked = self.checked_ports[port].clone();
-                    need(
-                        checked.declaration.effect == "async-barrier"
-                            && checked.completion.returns == Ty::Unit
-                            && !checked.completion.throwing(),
-                        "detached action requires a declared nonthrowing void async port",
-                    )?;
+                    if checked.declaration.effect != "async-barrier"
+                        || checked.completion.returns != Ty::Unit
+                        || checked.completion.throwing()
+                    {
+                        unreachable!("detached calls require a bound nonthrowing void async port");
+                    }
                     let guard = self.normal_path(self.action_path.clone());
                     let args = self.normalize_acquired_port_arguments(args, &guard);
                     let binding = self.fresh_binding();
