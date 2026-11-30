@@ -183,3 +183,14 @@
 判据是 `matches!(ty, Ty::Integer | Ty::Bool | Ty::Text)` 不成立（`business_relation.rs` 当前 940）。IR 的类型系统本身允许数组类型：`normalizer-ir/src/executable.rs:71` 有 `Seq(Box<ValueType>)`，`"seq<number>"` 等写法可解析。因此"行字段是数组"在语义上可达，该检查**不得**按二道防御改为 `unreachable!()`。
 
 构造入口尚未找到：`yield { id: b.id, tags: values }`（数组参数投进行字段）在准入即 `[SOURCE-PARSE-FAILED]`。待试方向：记录字面量里放局部数组、或经既有记录的数组字段。
+
+### 记录：泛化错误 `the adapter could not build a checked executable` 是适配器诊断缺口
+
+该文案是 `java-frontend/src/lower_to_ir/emit.rs:232-239` 的**兜底**：`lower_graph` 返回 `None` 且没有通过 `rejection` 记录具体原因时才用它。也就是说它表示**适配器静默放弃**，不是内核的语义拒绝。
+
+含义有两条：
+
+1. 用它写反例**打不到内核的防御点**——程序在适配器阶段就没了，内核检查根本不会执行；
+2. 这类静默放弃本身是适配器的诊断缺口（`preprocess::required` 的指引里也写着"如果原代码符合纯净工程规范，请报告适配器缺口"）。
+
+因此后续构造反例时，若看到这条文案，应判定为"此入口走不通"，改换入口，而不是当作已命中的拒绝。
