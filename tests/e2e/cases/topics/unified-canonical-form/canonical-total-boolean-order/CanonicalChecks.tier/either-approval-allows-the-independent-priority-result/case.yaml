@@ -1,0 +1,14 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.tier
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.tier, returns: number}
+  P:
+    parameters:
+      authorized: {position: 0, type: bool}
+      review: {position: 1, type: bool}
+      priority: {position: 2, type: bool}
+  R: CASE WHEN priority THEN 20 ELSE 10 END
+  throws:
+    - type: java.lang.RuntimeException
+      when: NOT (authorized) AND NOT (review)
+      payload: '"not approved"'
