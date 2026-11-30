@@ -1,0 +1,22 @@
+entry: src/MixedTemporal.java#MixedTemporal.settle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/MixedTemporal.java#MixedTemporal.settle, returns: number}
+  P:
+    parameters:
+      options: {position: 0, type: 'number[]'}
+      enabled: {position: 1, type: bool}
+  E:
+    account: {kind: table, source: account, columns: {id: number}}
+    bill: {kind: table, source: bill, columns: {account_id: number}}
+    $a_0: {kind: acquisition, source: account, when: enabled}
+    $a_1: {kind: acquisition, source: bill, when: enabled}
+  R: |-
+    CASE WHEN enabled THEN CHOOSE(options DEFAULT COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS a
+        JOIN $a_1 AS b ON a.id == b.account_id
+      ),
+      0
+    ) AS member0 YIELD member0) ELSE CHOOSE(options DEFAULT 3 AS member0 YIELD member0) END
