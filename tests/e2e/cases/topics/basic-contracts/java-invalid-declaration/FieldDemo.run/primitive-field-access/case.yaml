@@ -1,0 +1,6 @@
+entry: src/FieldDemo.java#FieldDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "could not build a checked executable"

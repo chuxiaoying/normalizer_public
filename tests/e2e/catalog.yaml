@@ -25,6 +25,7 @@ seeds:
       - MissingReturn.run
       - StaticContext.run
       - BadRelationTarget.run
+      - FieldDemo.run
       - BadRelationArray.run
       - TicketCode.readValid
       - TicketCode.Nested.readNested
