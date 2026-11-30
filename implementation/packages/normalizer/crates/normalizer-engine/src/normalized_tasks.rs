@@ -57,7 +57,7 @@ impl Engine<'_> {
             unreachable!("a settled wait reads its checked task binding");
         };
         let Some(SymVarOrigin::Temporal { binding_id, .. }) = handle.as_sym_var() else {
-            return Err(fail("task identity is not closed at this operation"));
+            unreachable!("a pending task handle carries its temporal binding identity");
         };
         let (completion, value) = self.settled_task_observation(*binding_id)?;
         self.realtime_completion = self.realtime_completion.replace_continue(completion);
