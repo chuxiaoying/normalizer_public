@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 29
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/delegating-matrix-total-keeps-the-caller-rows/case.yaml
+  h_c70aa1407e9daa 1-12
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/delegating-matrix-total-keeps-the-caller-rows/src/NestedValues.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "040e06bd88d8cd50d170fd6544c2bf7556ed9902",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
