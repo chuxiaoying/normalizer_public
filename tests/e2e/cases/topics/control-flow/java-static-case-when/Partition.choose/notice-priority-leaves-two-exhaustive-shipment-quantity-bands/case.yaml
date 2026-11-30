@@ -1,0 +1,25 @@
+entry: src/Shipping.java#Beans.ENTRY.quote
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Shipping.java#Beans.ENTRY.quote, returns: number}
+  P:
+    parameters:
+      units: {position: 0, type: number}
+      urgent: {position: 1, type: bool}
+  E:
+    account:
+      kind: state
+      source: src/Shipping.java#Beans.ENTRY.account
+      fields: {notice: "Notice?"}
+  types:
+    Notice: {fields: {code: number}}
+  R: |-
+    CASE
+      WHEN account.notice == null THEN 15
+      WHEN CASE
+        WHEN 77 < account.notice.code THEN units > 3
+        ELSE urgent
+      END THEN 9
+      WHEN units > 3 THEN 11
+      ELSE 13
+    END
