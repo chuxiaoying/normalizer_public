@@ -491,18 +491,11 @@ pub(super) fn publish(
                 let members = match &choice.members {
                     Candidates::Input(name) => match &choice.empty {
                         Fallback::Integer(_) => array_name(name)?.clone(),
-                        Fallback::RecordParameter { owner, .. } => {
-                            need(
-                                domains
-                                    .get(name)
-                                    .is_some_and(|domain| domain == &format!("{owner}[]")),
-                                "record choice needs its published record array parameter",
-                            )?;
-                            names
-                                .get(name)
-                                .cloned()
-                                .ok_or_else(|| fail("invalid record array name"))?
-                        }
+                        // Record choices carry the array checked against the element type at acquisition.
+                        Fallback::RecordParameter { .. } => names
+                            .get(name)
+                            .cloned()
+                            .ok_or_else(|| fail("invalid record array name"))?,
                     },
                     Candidates::Literal(values) => format!(
                         "[{}]",
