@@ -522,15 +522,6 @@ impl Engine<'_> {
                     unreachable!("the sole default group carries no case labels");
                 }
                 fallback = true;
-            } else {
-                need(
-                    if ty == Ty::Integer {
-                        group.text_labels.is_empty()
-                    } else {
-                        !group.text_labels.is_empty()
-                    },
-                    "dispatch label must match the selector type",
-                )?;
             }
             let mut guard = b::lit_bool(false);
             for label in group
