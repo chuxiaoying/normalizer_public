@@ -1,0 +1,6 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+B:normalizer-ir/src/local/relation.rs:332:0:1	332	VERIFY	(Kind::First, Some(alias)) if !accumulate => {
+B:normalizer-ir/src/local/relation.rs:499:1:2	499	VERIFY	"if t.take(""OR"") || t.take(""or"") {"
+B:normalizer-ir/src/local/relation.rs:544:1:3	544	VERIFY	if inner.source == alias && inner.alias != alias =>
+B:normalizer-ir/src/local/relation.rs:618:0:1	618	VERIFY	if path.as_slice() == std::slice::from_ref(&alias) =>
+L:normalizer-ir/src/local/relation.rs:623	623	VERIFY	"_ => return Err(""incompatible query operation and projection"".into()),"

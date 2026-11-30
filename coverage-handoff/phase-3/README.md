@@ -1,0 +1,32 @@
+# 三期：关系代数、SQL 与序列范围
+
+三期接 **216 个尚未处理的 B107 冻结点**（129 行、87 个分支方向）。按这里两份 TSV 工作，入口、证据、断言和备份要求见[总交接与完整处置原则](../README.md)。先从当前备份分支同步，按 AGENTS 要求读官方设计原文；第五章是关系与范围的直接依据，PERS、业务至上和统一定形同样不能绕过。
+
+## 负责文件
+
+均位于 `implementation/packages/normalizer/crates/`，只负责其中账本列出的点；在移交前已销账的历史点仍由原期记录。
+
+- `normalizer-engine/src/kernel_input/business_relation.rs`
+- `normalizer-engine/src/kernel_input/business_sql.rs`
+- `normalizer-engine/src/kernel_input/source_range.rs`
+- `normalizer-engine/src/kernel_input/source_arrays.rs`
+- `normalizer-engine/src/kernel_input/source_map.rs`
+- `normalizer-engine/src/formatting/sql.rs`
+- `normalizer-engine/src/formatting/sql/business_value.rs`
+- `normalizer-ir/src/local/relation.rs`
+
+## 待复验候选
+
+这些是未提交到正式用例树的 **7 份草稿**，随本次交接一起备份，不算已攻克。先核对每个 ID 的当前归宿及是否重复，再通过 `git apply --check` 后单独应用所选补丁，运行本期正式 CLI fast check，按实际断言和精确正计数销账。已有同名或同目标用例时不要叠加。变动过的行号必须证明同一条件、路径和方向，不要只拿相邻行代替。
+
+| 候选补丁 | 目标和已有证据 | 接手动作 |
+| --- | --- | --- |
+| [01：原生记录不能推成物理列类型](candidates/01-reject-physical-record-column.patch) | `business_relation.rs` L371、`business_sql.rs` L56 均命中。完整拒绝断言通过；先读出标量字段的对照合法。 | 复验正式拒绝定位，不产出 PERS。 |
+| [02：整数范围 min 不是 SQL 行标量函数](candidates/02-reject-range-minimum-as-sql-row-scalar.patch) | `business_relation.rs` L411 命中；先用正确的原生标量表示求 cap，再进入行谓词，对照通过。 | 复验该明确范围限制，不把它扩大成不能比较标量。 |
+| [03：包含关闭标记的范围](candidates/03-review-inclusive-closing-index.patch) | `source_range.rs` B279:0:1、L284 候选命中；关闭标记的索引来自同一已取得数组，`i+1 <= length`。当前实现拒绝。 | **待复核预期**。上下界和查找语义有对照；应再独立证明完整定形唯一，不能仅凭几个对照槽直接销账。 |
+| [04：一个数组的界不能证明另一个数组](candidates/04-reject-bound-from-a-different-array.patch) | `source_range.rs` B281:0:1 候选映射到 282 并命中。归属仍是上界失败条件；换成第二数组自身上界的对照通过。 | 重核移位后的分支身份、源位置和明确拒绝归因。 |
+| [05：SQL FIRST 不自动提供数组下标的域](candidates/05-reject-sql-first-as-array-domain.patch) | `source_range.rs` B278:0:1 候选映射到 280，L285 同行，两个候选计数均命中。以数组自己的长度约束的对照通过。 | 检查从 SQL 选出的标量和真实数组位置域是两件事。 |
+| [06：小写 or 也按局部关系谓词限制拒绝](candidates/06-reject-lowercase-disjunction.patch) | `local/relation.rs` B499:1:2 命中，完整拒绝断言通过。 | 保留 SQL UNKNOWN，不改成宿主布尔语义。 |
+| [07：first 不能写成累计赋值](candidates/07-reject-accumulating-first.patch) | `local/relation.rs` B332:0:1 命中，完整拒绝断言通过。 | `first` 只选择一次，不能擅自变成 `+=`。 |
+
+三期只记自己的 `results.tsv`，每条结果附对应已备份的源码提交。不得把本交接或草稿目录带入 main。

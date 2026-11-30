@@ -1,0 +1,29 @@
+diff --git a/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/case.yaml b/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/case.yaml
+new file mode 100644
+index 0000000..8d3b887
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/case.yaml
+@@ -0,0 +1,7 @@
++entry: src/ReviewTotals.java#ReviewTotals.underBothCaps
++reject:
++  kind: PREPROCESS_REQUIRED
++  location: src/ReviewTotals.java
++  fragments:
++    - "[NORM-PROJECT]"
++    - "integer bound operations require an integer range"
+diff --git a/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/src/ReviewTotals.java b/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/src/ReviewTotals.java
+new file mode 100644
+index 0000000..44531d0
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/sql-filter-minimum-is-not-a-row-local-range-bound/src/ReviewTotals.java
+@@ -0,0 +1,10 @@
++class ReviewRow { int amount; }
++class ReviewTotals {
++    static int underBothCaps(int quotedCap, int policyCap) {
++        ReviewRow[] rows;
++        /* @normalizer-ir rows = from review as r yield { amount: r.amount } */
++        int total;
++        /* @normalizer-ir total = sum from rows as r where r.amount <= min(quotedCap, policyCap) yield r.amount */
++        return total;
++    }
++}

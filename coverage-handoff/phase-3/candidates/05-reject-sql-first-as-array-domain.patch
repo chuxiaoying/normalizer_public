@@ -1,0 +1,32 @@
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/case.yaml b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/case.yaml
+new file mode 100644
+index 0000000..09797df
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/case.yaml
+@@ -0,0 +1,7 @@
++entry: src/Payments.java#Payments.total
++reject:
++  kind: PREPROCESS_REQUIRED
++  location: src/Payments.java
++  fragments:
++    - "[NORM-PROJECT]"
++    - "index projection cannot prove its subscript stays within the sequence"
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/src/Payments.java b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/src/Payments.java
+new file mode 100644
+index 0000000..e9a89d3
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/src/Payments.java
+@@ -0,0 +1,13 @@
++// stop_rule.id is an immutable unique primary key.
++class StopRule { int id; int maximum; }
++class Payments {
++    static int total(int[] values) {
++        StopRule[] rules;
++        /* @normalizer-ir rules = from stop_rule as row yield { id: row.id, maximum: row.max_payments } */
++        int limit;
++        /* @normalizer-ir limit = first from rules as row order by row.id yield row.maximum else 0 */
++        int settled;
++        /* @normalizer-ir settled = sum from [0,limit) as i yield values[i] */
++        return settled;
++    }
++}

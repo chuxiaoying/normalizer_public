@@ -1,0 +1,30 @@
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/case.yaml b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/case.yaml
+new file mode 100644
+index 0000000..b70025e
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/case.yaml
+@@ -0,0 +1,8 @@
++entry: src/Settlement.java#Settlement.totalThroughClosingCredit
++expected:
++  schema: normalizer.pers/1
++  entry: {function: src/Settlement.java#Settlement.totalThroughClosingCredit, returns: number}
++  P:
++    parameters:
++      credits: {position: 0, type: 'number[]'}
++  R: COALESCE(SUM(SELECT credits[i] FROM indices(COALESCE(FIRST(i + 1 FROM indices(LENGTH(credits)) AS i WHERE -7 == credits[i] ORDER BY i), LENGTH(credits))) AS i), 0)
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/src/Settlement.java b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/src/Settlement.java
+new file mode 100644
+index 0000000..7d1c152
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/src/Settlement.java
+@@ -0,0 +1,10 @@
++class Settlement {
++    static int totalThroughClosingCredit(int[] credits) {
++        int end;
++        /* @normalizer-ir end = first from [0,length(credits)) as i
++           where credits[i] == -7 yield i + 1 else length(credits) */
++        int settled;
++        /* @normalizer-ir settled = sum from [0,end) as j yield credits[j] */
++        return settled;
++    }
++}

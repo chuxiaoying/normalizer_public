@@ -1,0 +1,25 @@
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/case.yaml b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/case.yaml
+new file mode 100644
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/case.yaml
+@@ -0,0 +1,8 @@
++entry: src/PrefixSelection.java#PrefixSelection.firstAbove
++reject:
++  fragments:
++    - "[SOURCE-PARSE-FAILED]"
++    - "src/PrefixSelection.java:4:9"
++    - "invalid @normalizer-ir: unsupported range operation contract"
++    - "entry=src/PrefixSelection.java#PrefixSelection.firstAbove"
++    - "result=not-produced"
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/src/PrefixSelection.java b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/src/PrefixSelection.java
+new file mode 100644
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/src/PrefixSelection.java
+@@ -0,0 +1,7 @@
++class PrefixSelection {
++    static int firstAbove(int hi) {
++        int selected = 10;
++        /* @normalizer-ir selected += first from [0, hi) as i yield i else 0 */
++        return selected;
++    }
++}

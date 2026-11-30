@@ -1,0 +1,25 @@
+diff --git a/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/case.yaml b/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/case.yaml
+new file mode 100644
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/case.yaml
+@@ -0,0 +1,8 @@
++entry: src/GroupService.java#GroupService.statusGroupCount
++reject:
++  fragments:
++    - "[SOURCE-PARSE-FAILED]"
++    - "src/GroupService.java:4:9"
++    - "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
++    - "entry=src/GroupService.java#GroupService.statusGroupCount"
++    - "result=not-produced"
+diff --git a/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/src/GroupService.java b/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/src/GroupService.java
+new file mode 100644
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/lowercase-disjunction-is-not-a-local-relation-predicate/src/GroupService.java
+@@ -0,0 +1,7 @@
++class GroupService {
++    static int statusGroupCount(int first, int second) {
++        int total;
++        /* @normalizer-ir total = count from bill as b where b.account_id == first or b.account_id == second */
++        return total;
++    }
++}

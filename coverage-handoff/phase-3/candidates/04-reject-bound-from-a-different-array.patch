@@ -1,0 +1,29 @@
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/case.yaml b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/case.yaml
+new file mode 100644
+index 0000000..6e0752d
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/case.yaml
+@@ -0,0 +1,7 @@
++entry: src/Settlement.java#Settlement.totalBeforeStop
++reject:
++  kind: PREPROCESS_REQUIRED
++  location: src/Settlement.java
++  fragments:
++    - "[NORM-PROJECT]"
++    - "index projection cannot prove its subscript stays within the sequence"
+diff --git a/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/src/Settlement.java b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/src/Settlement.java
+new file mode 100644
+index 0000000..323cae9
+--- /dev/null
++++ b/tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/src/Settlement.java
+@@ -0,0 +1,10 @@
++class Settlement {
++    static int totalBeforeStop(int[] markers, int[] credits) {
++        int end;
++        /* @normalizer-ir end = first from [0,length(markers)) as i
++           where markers[i] == 0 yield i else length(markers) */
++        int settled;
++        /* @normalizer-ir settled = sum from [0,end) as j yield credits[j] */
++        return settled;
++    }
++}

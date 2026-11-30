@@ -1,0 +1,212 @@
+frozen_id	snapshot_line_hint	status	frozen_anchor
+L:normalizer-engine/src/formatting/sql.rs:119	-	REMAP	}
+B:normalizer-engine/src/formatting/sql.rs:229:0:1	227	VERIFY	if let Some(&slot) = self.temporal_names.get(binding_id) {
+L:normalizer-engine/src/formatting/sql.rs:231	229	VERIFY	}
+L:normalizer-engine/src/formatting/sql.rs:292	290	VERIFY	".unwrap_or_else(|failure| panic!(""{failure}""));"
+L:normalizer-engine/src/formatting/sql.rs:295	293	VERIFY	}
+B:normalizer-engine/src/formatting/sql.rs:337:1:2	335	VERIFY	if !expression.has_case_when() || self.business_inputs.is_none() {
+L:normalizer-engine/src/formatting/sql.rs:470	468	VERIFY	pub fn new() -> Self {
+L:normalizer-engine/src/formatting/sql.rs:471	469	VERIFY	Self::default()
+L:normalizer-engine/src/formatting/sql.rs:472	470	VERIFY	}
+L:normalizer-engine/src/formatting/sql.rs:481	479	VERIFY	pub fn format_expr_sql(expr: &Expr) -> String {
+L:normalizer-engine/src/formatting/sql.rs:482	480	VERIFY	let mut ctx = FormatCtx::new();
+L:normalizer-engine/src/formatting/sql.rs:483	481	VERIFY	format_expr_with_ctx(expr, &mut ctx)
+L:normalizer-engine/src/formatting/sql.rs:484	482	VERIFY	}
+B:normalizer-engine/src/formatting/sql.rs:525:0:1	523	VERIFY	if ctx.business_inputs.is_some() {
+L:normalizer-engine/src/formatting/sql.rs:564	562	VERIFY	}
+B:normalizer-engine/src/formatting/sql.rs:577:0:1	575	VERIFY	if ctx.business_inputs.is_some() && item.as_case_when().is_some() {
+L:normalizer-engine/src/formatting/sql.rs:599	597	VERIFY	".unwrap_or_else(|| format!(""{expr:?}""));"
+B:normalizer-engine/src/formatting/sql.rs:702:0:1	700	VERIFY	if ctx.business_inputs.is_some() {
+L:normalizer-engine/src/formatting/sql.rs:748	746	VERIFY	}
+B:normalizer-engine/src/formatting/sql.rs:753:0:1	751	VERIFY	if let Some(input) = math::domains::composite::input_name(expr) {
+L:normalizer-engine/src/formatting/sql.rs:755	753	VERIFY	}
+L:normalizer-engine/src/formatting/sql.rs:767	765	VERIFY	(Count, (Count, Base { name, .. }, None, None)) => Some(name),
+B:normalizer-engine/src/formatting/sql.rs:807:0:0	805	VERIFY	let Some(Lit::Int(i)) = index.as_lit() else {
+B:normalizer-engine/src/formatting/sql.rs:807:0:1	805	VERIFY	let Some(Lit::Int(i)) = index.as_lit() else {
+L:normalizer-engine/src/formatting/sql.rs:807	805	VERIFY	let Some(Lit::Int(i)) = index.as_lit() else {
+L:normalizer-engine/src/formatting/sql.rs:808	806	VERIFY	return None;
+B:normalizer-engine/src/formatting/sql.rs:810:0:0	808	VERIFY	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+B:normalizer-engine/src/formatting/sql.rs:810:0:1	808	VERIFY	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+B:normalizer-engine/src/formatting/sql.rs:810:1:2	808	VERIFY	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+B:normalizer-engine/src/formatting/sql.rs:810:1:3	808	VERIFY	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+L:normalizer-engine/src/formatting/sql.rs:810	808	VERIFY	(*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+B:normalizer-engine/src/formatting/sql.rs:816:0:0	814	VERIFY	if !ctx.scalar_arrays.contains(name) {
+B:normalizer-engine/src/formatting/sql.rs:816:0:1	814	VERIFY	if !ctx.scalar_arrays.contains(name) {
+L:normalizer-engine/src/formatting/sql.rs:816	814	VERIFY	if !ctx.scalar_arrays.contains(name) {
+L:normalizer-engine/src/formatting/sql.rs:817	815	VERIFY	return None;
+L:normalizer-engine/src/formatting/sql.rs:818	816	VERIFY	}
+B:normalizer-engine/src/formatting/sql.rs:819:0:0	817	VERIFY	Some(if upper == 0 {
+B:normalizer-engine/src/formatting/sql.rs:819:0:1	817	VERIFY	Some(if upper == 0 {
+L:normalizer-engine/src/formatting/sql.rs:819	817	VERIFY	Some(if upper == 0 {
+L:normalizer-engine/src/formatting/sql.rs:820	818	VERIFY	"format!(""0 == LENGTH({})"", array_name(name, ctx))"
+L:normalizer-engine/src/formatting/sql.rs:822	820	VERIFY	format!(
+L:normalizer-engine/src/formatting/sql.rs:824	822	VERIFY	math::Integer::from(upper) + 1,
+L:normalizer-engine/src/formatting/sql.rs:825	823	VERIFY	array_name(name, ctx)
+L:normalizer-engine/src/formatting/sql.rs:863	861	VERIFY	"BinOpKind::And => ""&&"","
+L:normalizer-engine/src/formatting/sql.rs:864	862	VERIFY	"BinOpKind::Or => ""||"","
+B:normalizer-engine/src/formatting/sql.rs:902:0:0	900	VERIFY	if guard.may_observe_sql_unknown() {
+L:normalizer-engine/src/formatting/sql.rs:903	901	VERIFY	(
+L:normalizer-engine/src/formatting/sql.rs:904	902	VERIFY	math::normalize(b::and(remaining.clone(), guard.clone())),
+L:normalizer-engine/src/formatting/sql.rs:905	903	VERIFY	remaining.clone(),
+L:normalizer-engine/src/formatting/sql.rs:906	904	VERIFY	)
+B:normalizer-engine/src/formatting/sql.rs:918:0:0	916	VERIFY	(Some(a), Some(z)) if a != z => math::normalize(math::builder::and(a.clone(), z.clone())),
+B:normalizer-engine/src/formatting/sql.rs:923:0:1	921	VERIFY	let (text, test) = if business {
+L:normalizer-engine/src/formatting/sql.rs:939	937	VERIFY	format_expr_with_ctx(value, ctx),
+L:normalizer-engine/src/formatting/sql.rs:940	938	VERIFY	(guard.as_bool() != Some(true)).then(|| format_expr_with_ctx(guard, ctx)),
+B:normalizer-engine/src/formatting/sql.rs:951:0:1	949	VERIFY	let array_index_arm = business
+B:normalizer-engine/src/formatting/sql.rs:957:0:1	955	VERIFY	if ctx.scalar_arrays.contains(name))
+B:normalizer-engine/src/formatting/sql.rs:960:0:1	958	VERIFY	if business
+B:normalizer-engine/src/formatting/sql.rs:963:0:0	961	VERIFY	"part.contains(""\nLET"") || part.contains(""THEN LET"") || part.contains(""ELSE LET"")"
+B:normalizer-engine/src/formatting/sql.rs:970:0:1	968	VERIFY	let parts = if business {
+L:normalizer-engine/src/formatting/sql.rs:983	981	VERIFY	parts
+B:normalizer-engine/src/formatting/sql.rs:1031:0:1	1029	VERIFY	let n = if ctx.business_inputs.is_some() {
+L:normalizer-engine/src/formatting/sql.rs:1035	1033	VERIFY	*binding_id
+B:normalizer-engine/src/formatting/sql.rs:1050:0:1	-	REMAP	) && ctx.business_inputs.is_some()
+L:normalizer-engine/src/formatting/sql.rs:1057	-	REMAP	*binding_id as usize
+B:normalizer-engine/src/formatting/sql.rs:1059:0:1	-	REMAP	if ctx.business_inputs.is_some() && ctx.temporal_names.contains_key(binding_id) {
+L:normalizer-engine/src/formatting/sql.rs:1062	-	REMAP	"format!(""$t_{slot}"")"
+B:normalizer-engine/src/formatting/sql/business_value.rs:6:0:1	6	VERIFY	&& !name.starts_with('$') && !name.contains(['.', '[', ']'])
+B:normalizer-engine/src/formatting/sql/business_value.rs:7:0:1	7	VERIFY	&& ctx.business_inputs.as_ref().is_some_and(|inputs| inputs.contains_key(name)))
+B:normalizer-engine/src/formatting/sql/business_value.rs:52:0:1	52	VERIFY	return !name.starts_with('$')
+B:normalizer-engine/src/formatting/sql/business_value.rs:53:0:1	53	VERIFY	&& ctx.scalar_arrays.contains(name)
+B:normalizer-engine/src/formatting/sql/business_value.rs:132:0:1	187	VERIFY	if let Some(SymVarOrigin::External { binding_id, .. }) = response.as_sym_var() {
+L:normalizer-engine/src/formatting/sql/business_value.rs:136	191	VERIFY	}
+B:normalizer-engine/src/formatting/sql/business_value.rs:215:0:0	323	VERIFY	if let Some((arms, tail)) = test.as_total_case_when() {
+L:normalizer-engine/src/formatting/sql/business_value.rs:216	324	VERIFY	let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
+L:normalizer-engine/src/formatting/sql/business_value.rs:217	325	VERIFY	let mut prefix = Vec::new();
+L:normalizer-engine/src/formatting/sql/business_value.rs:218	326	VERIFY	for (test, stopped) in arms {
+B:normalizer-engine/src/formatting/sql/business_value.rs:219:0:0	327	VERIFY	if stopped.as_bool() != Some(false)
+B:normalizer-engine/src/formatting/sql/business_value.rs:219:0:1	327	VERIFY	if stopped.as_bool() != Some(false)
+L:normalizer-engine/src/formatting/sql/business_value.rs:219	327	VERIFY	if stopped.as_bool() != Some(false)
+B:normalizer-engine/src/formatting/sql/business_value.rs:220:0:0	328	VERIFY	|| test.may_observe_sql_unknown()
+B:normalizer-engine/src/formatting/sql/business_value.rs:220:0:1	328	VERIFY	|| test.may_observe_sql_unknown()
+L:normalizer-engine/src/formatting/sql/business_value.rs:220	328	VERIFY	|| test.may_observe_sql_unknown()
+B:normalizer-engine/src/formatting/sql/business_value.rs:221:0:0	329	VERIFY	|| !receipts_available(test, Some(&remaining), ctx)
+B:normalizer-engine/src/formatting/sql/business_value.rs:221:0:1	329	VERIFY	|| !receipts_available(test, Some(&remaining), ctx)
+L:normalizer-engine/src/formatting/sql/business_value.rs:221	329	VERIFY	|| !receipts_available(test, Some(&remaining), ctx)
+L:normalizer-engine/src/formatting/sql/business_value.rs:223	331	VERIFY	return None;
+L:normalizer-engine/src/formatting/sql/business_value.rs:224	332	VERIFY	}
+L:normalizer-engine/src/formatting/sql/business_value.rs:225	333	VERIFY	remaining = b::first_match_domains(remaining, test).1;
+L:normalizer-engine/src/formatting/sql/business_value.rs:226	334	VERIFY	prefix.push(test.clone());
+L:normalizer-engine/src/formatting/sql/business_value.rs:228	336	VERIFY	prefix.extend(protected_failure_prefix(tail, Some(&remaining), ctx)?);
+L:normalizer-engine/src/formatting/sql/business_value.rs:229	337	VERIFY	return Some(prefix);
+L:normalizer-engine/src/formatting/sql/business_value.rs:233	-	REMAP	return None;
+B:normalizer-engine/src/formatting/sql/business_value.rs:236:0:1	341	VERIFY	(math::normalize(b::not(test.clone())) == *normal && receipts_available(test, domain, ctx))
+B:normalizer-engine/src/formatting/sql/business_value.rs:267:1:2	379	VERIFY	if !receipts_available(guard, domain, ctx) || guard.as_case_when().is_some() {
+B:normalizer-engine/src/formatting/sql/business_value.rs:296:0:1	408	VERIFY	let (math::UnaryOpKind::Not, failure) = normal.as_unary_op()? else {
+L:normalizer-engine/src/formatting/sql/business_value.rs:297	409	VERIFY	return None;
+B:normalizer-engine/src/formatting/sql/business_value.rs:307:0:1	419	VERIFY	if ready.as_case_when().is_some() {
+L:normalizer-engine/src/formatting/sql/business_value.rs:309	421	VERIFY	}
+L:normalizer-engine/src/formatting/sql/business_value.rs:312	424	VERIFY	let guard_text = super::format_expr_with_ctx(guard, ctx);
+L:normalizer-engine/src/formatting/sql/business_value.rs:313	425	VERIFY	let value_text = ctx
+L:normalizer-engine/src/formatting/sql/business_value.rs:314	426	VERIFY	.with_business_evaluation_guard(&selected, |ctx| super::format_expr_with_ctx(value, ctx));
+L:normalizer-engine/src/formatting/sql/business_value.rs:315	427	VERIFY	let (yes, no) = if matches!(op, ShortCircuit::And) {
+L:normalizer-engine/src/formatting/sql/business_value.rs:316	428	VERIFY	"(value_text.as_str(), ""false"")"
+L:normalizer-engine/src/formatting/sql/business_value.rs:318	430	VERIFY	"(""true"", value_text.as_str())"
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:0:0	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:0:1	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:1:2	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:1:3	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:2:4	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+B:normalizer-engine/src/formatting/sql/business_value.rs:320:2:5	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+L:normalizer-engine/src/formatting/sql/business_value.rs:320	432	VERIFY	if guard.as_sym_var().is_some() && !yes.contains('\n') && !no.contains('\n') {
+L:normalizer-engine/src/formatting/sql/business_value.rs:321	433	VERIFY	"return Some(format!(""CASE WHEN {guard_text} THEN {yes} ELSE {no} END""));"
+L:normalizer-engine/src/formatting/sql/business_value.rs:322	434	VERIFY	}
+L:normalizer-engine/src/formatting/sql/business_value.rs:323	435	VERIFY	"let guard_text = guard_text.replace('\n', ""\n "");"
+L:normalizer-engine/src/formatting/sql/business_value.rs:324	436	VERIFY	"let yes = yes.replace('\n', ""\n "");"
+L:normalizer-engine/src/formatting/sql/business_value.rs:325	437	VERIFY	"let no = no.replace('\n', ""\n "");"
+L:normalizer-engine/src/formatting/sql/business_value.rs:326	438	VERIFY	Some(format!(
+L:normalizer-engine/src/formatting/sql/business_value.rs:327	439	VERIFY	"""CASE\n WHEN {guard_text} THEN {yes}\n ELSE {no}\nEND"""
+L:normalizer-engine/src/formatting/sql/business_value.rs:328	440	VERIFY	))
+B:normalizer-engine/src/kernel_input/business_relation.rs:53:0:1	53	VERIFY	"if primitive_type == ""integer"" && integer_input(name));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:53:1:3	53	VERIFY	"if primitive_type == ""integer"" && integer_input(name));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:90:0:0	90	VERIFY	if owner != table {
+L:normalizer-engine/src/kernel_input/business_relation.rs:91	91	VERIFY	return None;
+B:normalizer-engine/src/kernel_input/business_relation.rs:277:0:0	277	VERIFY	if guard.as_bool() == Some(false) {
+L:normalizer-engine/src/kernel_input/business_relation.rs:278	278	VERIFY	return initial();
+L:normalizer-engine/src/kernel_input/business_relation.rs:322	322	VERIFY	}
+L:normalizer-engine/src/kernel_input/business_relation.rs:371	371	VERIFY	".ok_or_else(|| fail(""unsupported table column type""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:411	411	VERIFY	"Err(fail(""integer bound operations require an integer range""))"
+L:normalizer-engine/src/kernel_input/business_relation.rs:457	457	VERIFY	.scalar()?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:521:0:1	521	VERIFY	let Some(Value::Rows(rows)) = env.get(source) else {
+L:normalizer-engine/src/kernel_input/business_relation.rs:522	522	VERIFY	"return Err(fail(""projected union needs a declared table row source""));"
+B:normalizer-engine/src/kernel_input/business_relation.rs:534:0:1	534	VERIFY	let RelationExpr::Base {
+L:normalizer-engine/src/kernel_input/business_relation.rs:540	540	VERIFY	"return Err(fail(""projected union needs bound table rows""));"
+L:normalizer-engine/src/kernel_input/business_relation.rs:552	552	VERIFY	"fail(""projected union field needs a supported SQL scalar type"")"
+L:normalizer-engine/src/kernel_input/business_relation.rs:553	553	VERIFY	})?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:705:0:1	705	VERIFY	let Some(Value::Sequence {
+L:normalizer-engine/src/kernel_input/business_relation.rs:711	711	VERIFY	return Err(fail(
+L:normalizer-engine/src/kernel_input/business_relation.rs:712	712	VERIFY	"""nested sum requires a directly bound two-dimensional array"","
+L:normalizer-engine/src/kernel_input/business_relation.rs:713	713	VERIFY	));
+L:normalizer-engine/src/kernel_input/business_relation.rs:757	757	VERIFY	".ok_or_else(|| fail(""+= needs an initialized local""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:844	844	VERIFY	.ok_or_else(|| {
+L:normalizer-engine/src/kernel_input/business_relation.rs:845	845	VERIFY	"fail(""join column type differs from its physical declaration"")"
+L:normalizer-engine/src/kernel_input/business_relation.rs:846	846	VERIFY	})?;
+L:normalizer-engine/src/kernel_input/business_relation.rs:936	936	VERIFY	".ok_or_else(|| fail(""collection requires a checked element layout""))?"
+L:normalizer-engine/src/kernel_input/business_relation.rs:945	945	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/business_relation.rs:954	954	VERIFY	.collect::<Result<_>>()?;
+B:normalizer-engine/src/kernel_input/business_relation.rs:981:0:0	981	VERIFY	|| self.source_relations.tables.contains_key(&alias)
+L:normalizer-engine/src/kernel_input/business_relation.rs:996	996	VERIFY	Ty::Integer => b::acquired_integer_row(path),
+L:normalizer-engine/src/kernel_input/business_relation.rs:1096	1096	VERIFY	".ok_or_else(|| fail(""+= needs an initialized local""))?;"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1247:0:1	1247	VERIFY	text_projection
+L:normalizer-engine/src/kernel_input/business_relation.rs:1417	1417	VERIFY	".ok_or_else(|| fail(""unknown selected field""))?;"
+L:normalizer-engine/src/kernel_input/business_relation.rs:1499	1499	VERIFY	_ => None,
+B:normalizer-engine/src/kernel_input/business_relation.rs:1533:1:3	1533	VERIFY	"|| (alias == ""value"" && arrays.contains(name))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1544:0:1	1544	VERIFY	&& matches!(relation, RelationExpr::Grouped(group) if tables.get(&group.table().name)
+B:normalizer-engine/src/kernel_input/business_relation.rs:1548:0:1	1548	VERIFY	if tables.contains_key(&left.0.name) && tables.contains_key(&right.0.name)))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1548:1:3	1548	VERIFY	if tables.contains_key(&left.0.name) && tables.contains_key(&right.0.name)))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1560:0:1	1560	VERIFY	&& table_source(match relation {
+B:normalizer-engine/src/kernel_input/business_relation.rs:1564:0:1	1564	VERIFY	|| (value.is_none()
+B:normalizer-engine/src/kernel_input/business_relation.rs:1573:0:1	1573	VERIFY	|| matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
+B:normalizer-engine/src/kernel_input/business_relation.rs:1577:0:1	1577	VERIFY	"if alias == ""value"" && table_source(input))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1577:1:3	1577	VERIFY	"if alias == ""value"" && table_source(input))"
+B:normalizer-engine/src/kernel_input/business_relation.rs:1579:0:1	1579	VERIFY	|| matches!(relation, RelationExpr::RecordProjection { source, .. } if record_inputs.contains_key(source))
+B:normalizer-engine/src/kernel_input/business_sql.rs:53:0:1	53	VERIFY	"Ty::Bool if !nullable_text => Some(""bool""),"
+L:normalizer-engine/src/kernel_input/business_sql.rs:56	56	VERIFY	_ => None,
+L:normalizer-engine/src/kernel_input/business_sql.rs:78	78	VERIFY	".ok_or_else(|| fail(format!(""unbound SQL operand {name}"")))?;"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:55	-	REMAP	Self::Unreachable => 0,
+L:normalizer-engine/src/kernel_input/source_arrays.rs:64	-	REMAP	Self::Selection { .. } | Self::Unreachable => None,
+B:normalizer-engine/src/kernel_input/source_arrays.rs:69:0:0	79	VERIFY	if !(0..self.length()).contains(&index) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:70	80	VERIFY	return None;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:94	103	VERIFY	".ok_or_else(|| fail(""local array operand must be a closed Java int constant""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:99:0:1	108	VERIFY	let Value::Sequence {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:106	115	VERIFY	return Err(fail(
+L:normalizer-engine/src/kernel_input/source_arrays.rs:107	116	VERIFY	"""operation requires a directly bound exact integer array"","
+L:normalizer-engine/src/kernel_input/source_arrays.rs:108	117	VERIFY	));
+L:normalizer-engine/src/kernel_input/source_arrays.rs:119	128	VERIFY	".ok_or_else(|| fail(""array subscript must be a constant""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:160:0:1	-	REMAP	if let Some(([(guard, written)], _)) = value.as_total_case_when() {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:190	195	VERIFY	.collect::<Result<Vec<_>>>()?;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:249	254	VERIFY	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:294:0:1	301	VERIFY	array(left) && array(right)
+B:normalizer-engine/src/kernel_input/source_arrays.rs:305:0:0	312	VERIFY	if !self.array_roots_may_alias(root, other) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:306	313	VERIFY	return false;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:326	333	VERIFY	".ok_or_else(|| fail(""array comparison requires compatible acquired array identities""))"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:336:0:0	343	VERIFY	if !self.array_roots_may_alias(left, right) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:337	344	VERIFY	return None;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:449	-	REMAP	".ok_or_else(|| fail(""array identity is not acquired""))?;"
+B:normalizer-engine/src/kernel_input/source_arrays.rs:484:0:0	492	VERIFY	if path.as_bool() == Some(false) {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:485	493	VERIFY	return Ok(());
+L:normalizer-engine/src/kernel_input/source_arrays.rs:509	517	VERIFY	)?;
+B:normalizer-engine/src/kernel_input/source_arrays.rs:514:0:1	522	VERIFY	".filter(|state| state.kind == ""state"" && state.ty.as_deref() == Some(""number[]""))"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:616	624	VERIFY	.is_none_or(|value| value.as_integer().is_some()),
+L:normalizer-engine/src/kernel_input/source_arrays.rs:618	626	VERIFY	)?;
+L:normalizer-engine/src/kernel_input/source_arrays.rs:683	-	REMAP	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:704	713	VERIFY	.ok_or_else(|| {
+L:normalizer-engine/src/kernel_input/source_arrays.rs:705	714	VERIFY	"fail(""local array read has no live element on the bounds domain"")"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:706	715	VERIFY	})?
+L:normalizer-engine/src/kernel_input/source_arrays.rs:741	747	VERIFY	".ok_or_else(|| fail(""array comparison requires an acquired local identity""))"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:761	767	VERIFY	".ok_or_else(|| fail(""local array slot outside the selected domain""))?;"
+L:normalizer-engine/src/kernel_input/source_arrays.rs:870	871	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_arrays.rs:909	910	VERIFY	".ok_or_else(|| fail(""local array identity is not acquired""))?;"
+B:normalizer-engine/src/kernel_input/source_map.rs:19:0:1	19	VERIFY	let Some(Value::Term(Ty::Text, value)) = env.get(name) else {
+L:normalizer-engine/src/kernel_input/source_map.rs:20	20	VERIFY	"return Err(fail(""local map operand must bind acquired text""));"
+L:normalizer-engine/src/kernel_input/source_range.rs:35	35	VERIFY	".ok_or_else(|| fail(""empty range operand""))?;"
+B:normalizer-engine/src/kernel_input/source_range.rs:244:0:1	246	VERIFY	Scalar::Path(path) if path.len() == 1 && path[0] == alias => Some(1),
+B:normalizer-engine/src/kernel_input/source_range.rs:247:0:1	249	VERIFY	if args.iter().all(|value| slope(value, alias) == Some(0)) =>
+B:normalizer-engine/src/kernel_input/source_range.rs:278:0:1	-	REMAP	if let Some((range, alias)) = integer_domain(relation) {
+B:normalizer-engine/src/kernel_input/source_range.rs:279:0:1	-	REMAP	if selected.as_row_value() == Some(alias) {
+B:normalizer-engine/src/kernel_input/source_range.rs:281:0:1	-	REMAP	return upper_bounded_by(end, limit, active)
+L:normalizer-engine/src/kernel_input/source_range.rs:283	-	REMAP	}
+L:normalizer-engine/src/kernel_input/source_range.rs:284	284	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_range.rs:285	285	VERIFY	}
+L:normalizer-engine/src/kernel_input/source_range.rs:353	353	VERIFY	)?;

@@ -1,0 +1,30 @@
+diff --git a/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/case.yaml b/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/case.yaml
+new file mode 100644
+index 0000000..d51db8c
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/case.yaml
+@@ -0,0 +1,7 @@
++entry: src/ReviewMetrics.java#ReviewMetrics.matchingOwner
++reject:
++  kind: PREPROCESS_REQUIRED
++  location: src/ReviewMetrics.java
++  fragments:
++    - "[NORM-PROJECT]"
++    - "unsupported table column type"
+diff --git a/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/src/ReviewMetrics.java b/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/src/ReviewMetrics.java
+new file mode 100644
+index 0000000..415f7d1
+--- /dev/null
++++ b/tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/sql-filter-cannot-infer-a-physical-column-type-from-a-native-record/src/ReviewMetrics.java
+@@ -0,0 +1,11 @@
++record Owner(int id) {}
++class ReviewRow { int id; }
++class ReviewMetrics {
++    static int matchingOwner(Owner owner) {
++        ReviewRow[] rows;
++        /* @normalizer-ir rows = from review as r where r.owner_id == owner yield { id: r.id } */
++        int count;
++        /* @normalizer-ir count = count from rows as row */
++        return count;
++    }
++}
