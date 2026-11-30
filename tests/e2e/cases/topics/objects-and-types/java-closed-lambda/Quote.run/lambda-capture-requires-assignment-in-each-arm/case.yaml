@@ -1,0 +1,3 @@
+entry: src/Quote.java#Quote.run
+reject:
+  fragments: ["[SOURCE-LINK-FAILED]", "captured blank local is not definitely assigned in both if arms"]
