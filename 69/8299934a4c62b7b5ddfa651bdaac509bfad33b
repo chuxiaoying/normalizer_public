@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.sized/record-the-outer-shipment-count-without-reading-any-matrix-row/case.yaml
+  s_ba834f4c8e14dc::t_469eb47acc7bfa 1-14
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.sized/record-the-outer-shipment-count-without-reading-any-matrix-row/src/Dispatch.java
+  s_ba834f4c8e14dc::t_469eb47acc7bfa 1-10
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_34ce21da84be81 426
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "698299934a4c62b7b5ddfa651bdaac509bfad33b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
