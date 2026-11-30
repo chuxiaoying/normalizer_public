@@ -1,0 +1,6 @@
+entry: src/BillReport.java#BillReport.countAccounts
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - integer
