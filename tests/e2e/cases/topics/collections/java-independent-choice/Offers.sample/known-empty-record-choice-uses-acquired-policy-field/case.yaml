@@ -1,0 +1,16 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  types:
+    Offer: {fields: {fee: number}}
+    QuotePolicy: {fields: {standard: Offer}}
+  P:
+    parameters:
+      offers: {position: 0, type: 'Offer[]'}
+      policy: {position: 1, type: QuotePolicy}
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(offers) THEN policy.standard.fee
+      ELSE 0
+    END
