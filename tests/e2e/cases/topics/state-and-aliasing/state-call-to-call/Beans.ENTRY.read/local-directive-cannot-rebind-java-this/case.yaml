@@ -1,0 +1,8 @@
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/Counter.java:3:9"
+    - "[NORM-UNSUPPORTED-LOCAL-IR] cannot bind the Java receiver this"
+    - "entry=src/Counter.java#Beans.ENTRY.read"
+    - "result=not-produced"
