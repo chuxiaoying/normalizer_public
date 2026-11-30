@@ -653,28 +653,15 @@ impl<'a> Lowering<'a> {
                 statements => {
                     let mut lexical = scope.clone();
                     let mut steps = Vec::new();
-                    let mut remaining = statements;
+                    let remaining = statements;
                     if method.is_constructor()
                         && !statements
                             .iter()
                             .any(|step| matches!(step, S::ThisConstructor(_)))
                     {
                         // A delegating constructor does not initialize fields a
-                        // second time. At the terminal constructor, preserve
-                        // any prologue before explicit super().
-                        if let Some(super_at) = statements
-                            .iter()
-                            .position(|step| matches!(step, S::ObjectSuperConstructor))
-                        {
-                            let (start, end) = statements.split_at(super_at + 1);
-                            let (prologue, exits) =
-                                self.statements(start, &mut lexical, returns, key)?;
-                            if exits {
-                                return None;
-                            }
-                            steps.extend(prologue);
-                            remaining = end;
-                        }
+                        // second time; an explicit super() call never reaches
+                        // lowering because the parser refuses that form.
                         steps.extend(self.instance_initializers(self.owner)?.into_iter().map(
                             |(field, value)| Action::StoreObjectField {
                                 object: Node::Var {
