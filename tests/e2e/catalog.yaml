@@ -261,6 +261,7 @@ seeds:
       - GenAnnotated.run
       - ProductDemo.run
       - Demo.run
+      - ObjectDemo.run
       - EmptyIface.MainE.run
       - AnnPort.MainA.run
       - Service.INSTANCE.run

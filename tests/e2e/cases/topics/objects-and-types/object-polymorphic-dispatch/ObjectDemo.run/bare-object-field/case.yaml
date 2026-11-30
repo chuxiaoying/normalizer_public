@@ -1,0 +1,6 @@
+entry: src/ObjectDemo.java#ObjectDemo.run
+reject:
+  fragments:
+    - "[NORM-PROJECT]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "local object layout"
