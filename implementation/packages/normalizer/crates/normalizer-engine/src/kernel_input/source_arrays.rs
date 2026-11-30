@@ -248,9 +248,9 @@ impl Engine<'_> {
                 }
             };
         }
-        let array = array
-            .concrete()
-            .ok_or_else(|| fail("local array identity is not acquired"))?;
+        let array = array.concrete().unwrap_or_else(|| {
+            unreachable!("a live local member choice keeps an acquired array identity")
+        });
         let reference = array.reference();
         let positions = self.source_local_array_positions(array, &reference);
         let remaining_zeroes = matches!(array, ConcreteLocalArray::Zeroed { .. })
