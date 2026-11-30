@@ -1068,7 +1068,7 @@ impl Lowering<'_> {
             {
                 let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
                 else {
-                    return None;
+                    unreachable!("a scoped projected-record identifier lowers with its bound domain");
                 };
                 let owner = self.program.classes().get(layout)?;
                 let (_, declaration) = crate::admission::named_method_for_arity(owner, method, 0)?;
