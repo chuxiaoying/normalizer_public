@@ -1034,7 +1034,7 @@ impl Lowering<'_> {
                 let (layout, projected) = match kind {
                     Domain::Object(i) => (i, false),
                     Domain::ProjectedRecord(i) => (i, true),
-                    _ => return None,
+                    _ => unreachable!("record accessor receiver lowers with its selected carrier domain"),
                 };
                 let declaration = self.program.classes().get(layout)?;
                 let component = declaration.fields().iter().find(|f| f.name() == method)?;
