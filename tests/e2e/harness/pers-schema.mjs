@@ -89,7 +89,7 @@ export function assertPers(document, label) {
   const types = document.types ?? {};
   const typeRef = (type, location) => {
     const base = type.replace(/\[\]|\?/g, '');
-    assert.ok(scalar.has(base) || Object.hasOwn(types, base), label + ': undeclared type ' + type + ' at ' + location);
+    assert.ok(type === 'unknown' || scalar.has(base) || Object.hasOwn(types, base), label + ': undeclared type ' + type + ' at ' + location);
   };
   const fields = (object, location) => {
     for (const [name, type] of Object.entries(object)) {
@@ -98,12 +98,10 @@ export function assertPers(document, label) {
       else fields(type, field);
     }
   };
-  // SE-03: a wide value can leave the entry unchanged. Allow the exact
-  // declared wide return type, without admitting arbitrary undeclared types.
-  if (document.entry.returns !== 'unknown') typeRef(document.entry.returns, 'entry.returns');
+  typeRef(document.entry.returns, 'entry.returns');
   for (const [name, declaration] of Object.entries(types)) fields(declaration.fields, 'types.' + name);
   for (const [name, parameter] of Object.entries(document.P.parameters)) {
-    if (parameter.type !== 'unknown') typeRef(parameter.type, 'P.' + name);
+    typeRef(parameter.type, 'P.' + name);
   }
   for (const [name, source] of Object.entries(document.E ?? {})) {
     if (source.type) typeRef(source.type, 'E.' + name);

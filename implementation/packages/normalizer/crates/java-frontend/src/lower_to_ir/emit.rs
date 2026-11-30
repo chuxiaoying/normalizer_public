@@ -514,8 +514,7 @@ impl<'a> Lowering<'a> {
                 };
                 Some((field.name().into(), ty))
             })
-            .collect::<Option<Vec<_>>>()
-            .expect("admission already proved this shape");
+            .collect::<Option<Vec<_>>>()?;
         context.declare_nominal_type(declaration.full_name(), fields);
         Some(())
     }

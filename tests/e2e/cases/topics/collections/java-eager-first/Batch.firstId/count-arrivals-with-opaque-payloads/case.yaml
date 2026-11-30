@@ -1,0 +1,12 @@
+entry: src/Batch.java#Batch.countArrivals
+expected:
+  schema: normalizer.pers/1
+  types:
+    Arrival:
+      fields:
+        payload: unknown
+  entry: {function: src/Batch.java#Batch.countArrivals, returns: number}
+  P:
+    parameters:
+      arrivals: {position: 0, type: 'Arrival[]'}
+  R: LENGTH(arrivals)
