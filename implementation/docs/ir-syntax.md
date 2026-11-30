@@ -116,3 +116,18 @@ affected = delete from bill as b
 - **对已物化行再写 `order by` 会导致载体阶段失败**：`first from rows as r order by r.id yield …` 在 `stage=carrier` 报 `NORM-PROJECT`；去掉 `order by` 立即通过。单变量对照：M0（无指令）通过、M5（无 order by）通过、M3/M4（有 order by）失败。
 
 - **Java 源码里的文本比较不可用**：`label == "x"` 报 `NORM-PROJECT`（`stage=carrier`，与 `@N.Nullable` 无关，普通 `String` 同样失败）；`label.equals("x")` 报 `NORM-UNBOUND-CALL`（库方法不在可受理范围）。文本比较只能写在 `@normalizer-ir` 的谓词里，例如 `where b.status == "CLOSED"`。
+
+## 实测补充：会被准入/预处理挡住的写法（第三期探索）
+
+以下写法**到不了内核的语义检查**，会在更早的阶段被拒，不能用来触发内核诊断：
+
+| 写法 | 实际输出 |
+| --- | --- |
+| `values[true]`（布尔下标） | `integer range requires an exact integer` |
+| `values[label]`（文本参数下标） | 同上，区间整数性先拦 |
+| `values["x"]`（文本字面量下标） | `the adapter could not build a checked executable for the admitted source` |
+| `values[i + 0]`（区间变量参与算术的下标） | `index projection cannot prove its subscript stays within the sequence` |
+| `sum from bill as b yield b.label`（文本求和） | `the adapter could not build a checked executable for the admitted source` |
+| 区间上界写 `length` 而非 `length(values)` | `unknown integer range operand length` |
+
+相反，`first from [0, length(values)) as i yield values[i] else 0` 是**合法**的，会正常产出 PERS。写反例时应先避开上表这些形态，否则只会撞到更早的拒绝。
