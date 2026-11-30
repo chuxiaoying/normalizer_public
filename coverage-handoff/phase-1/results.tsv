@@ -160,3 +160,6 @@ L:normalizer-engine/src/normalized_actions.rs:978	HIT	this commit	finite-loop-br
 L:normalizer-engine/src/normalized_actions.rs:979	HIT	this commit	finite-loop-break-preserves-the-complete-prefix	FAIL	current L986 count=1 in unmodified engine; correct full expected retained for later repair
 B:normalizer-engine/src/normalized_actions.rs:970:0:0	HIT	5800910b31142f948780c6f4c8a477f5c64af92c	native-literal-stride-still-updates-after-continue	PASS	isolate count=1; exact portable B107 anchor be2cbd74
 L:normalizer-engine/src/normalized_actions.rs:971	HIT	5800910b31142f948780c6f4c8a477f5c64af92c	native-literal-stride-still-updates-after-continue	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+B:normalizer-engine/src/normalized_actions.rs:184:0:0	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+B:normalizer-engine/src/normalized_actions.rs:185:0:1	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+L:normalizer-engine/src/normalized_actions.rs:185	HIT	594be9c47ca65f58a0c0b19201c1df472ff75416	checked-array-read-and-caught-bounds-transfer-separate-loop-results	PASS	isolate count=1; exact portable B107 anchor be2cbd74
