@@ -1,0 +1,24 @@
+entry: src/BillEntry.java#BillEntry.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BillEntry.java#BillEntry.run, returns: number}
+  P:
+    parameters:
+      bills: {position: 0, type: "number[]"}
+  E:
+    bills: {kind: table, source: bills, columns: {id: number, price: number}}
+    $a_0: {kind: acquisition, source: bills}
+  R: |-
+    COALESCE(
+      FIRST(bills.price
+        FROM $a_0 AS bills
+        ORDER BY bills.id
+      ),
+      0
+    ) - COALESCE(
+      FIRST(bills.price
+        FROM bills
+        ORDER BY bills.id
+      ),
+      0
+    )
