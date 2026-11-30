@@ -1,0 +1,6 @@
+entry: src/Demo.java#Demo.run
+reject:
+  fragments:
+    - "[NORM-CATCH-TYPE]"
+    - "kind=PREPROCESS_REQUIRED"
+    - "overlap"
