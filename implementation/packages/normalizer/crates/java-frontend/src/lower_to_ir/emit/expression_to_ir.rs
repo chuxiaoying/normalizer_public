@@ -411,7 +411,10 @@ impl Lowering<'_> {
             J::Cast {
                 target_type: JavaType::Primitive(target),
                 operand,
-            } if target == "long" => {
+            } => {
+                if target != "long" {
+                    unreachable!("source expression admission only lowers the primitive long cast");
+                }
                 let (Integer, operand) = self.expression(operand, scope)? else {
                     return None;
                 };
