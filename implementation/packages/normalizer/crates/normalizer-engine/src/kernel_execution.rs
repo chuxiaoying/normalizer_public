@@ -1920,7 +1920,7 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
             Node::AssemblyReference { identity, nominal } => {
-                self.executable_assembly_object(identity, nominal)
+                Ok(self.executable_assembly_object(identity, nominal))
             }
             Node::ConstructRecord {
                 nominal,

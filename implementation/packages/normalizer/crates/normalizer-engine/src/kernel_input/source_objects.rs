@@ -309,24 +309,14 @@ impl Engine<'_> {
         Ok(())
     }
 
-    pub(super) fn executable_assembly_object(
-        &mut self,
-        identity: &str,
-        nominal: &str,
-    ) -> Result<Value> {
+    pub(super) fn executable_assembly_object(&mut self, identity: &str, nominal: &str) -> Value {
         let id = self.acquire_source_state_root_id(format!("assembly:{identity}"));
-        if let Some((_, origin)) = self.source_objects.objects.get(&id) {
-            need(
-                matches!(origin, Origin::Assembly),
-                "inconsistent declared assembly binding",
-            )?;
-        } else {
-            self.source_objects
-                .objects
-                .insert(id, (nominal.to_owned(), Origin::Assembly));
+        if let std::collections::btree_map::Entry::Vacant(slot) = self.source_objects.objects.entry(id)
+        {
+            slot.insert((nominal.to_owned(), Origin::Assembly));
             self.local_object_layouts.insert(id, BTreeMap::new());
         }
-        Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+        Value::Term(Ty::Ref, b::heap_ref(id))
     }
 
     pub(super) fn register_executable_allocation(&mut self, identity: i64, nominal: &str) {
