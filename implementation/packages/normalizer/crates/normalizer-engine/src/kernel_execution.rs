@@ -142,7 +142,8 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
         return match (yes.as_bool(), no.as_bool()) {
             (Some(true), Some(false)) => condition.clone(),
             (Some(false), Some(true)) => b::not(condition.clone()),
-            (Some(a), Some(z)) if a == z => b::lit_bool(a),
+            // The previous two rows exhaust the unequal literal pairs.
+            (Some(a), Some(_)) => b::lit_bool(a),
             _ => b::case_when(vec![(condition.clone(), yes)], no),
         };
     }
