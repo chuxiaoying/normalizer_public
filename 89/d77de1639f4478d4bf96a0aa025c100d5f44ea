@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  h_bb56ff37721d4f 1189-1190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "89d77de1639f4478d4bf96a0aa025c100d5f44ea",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
