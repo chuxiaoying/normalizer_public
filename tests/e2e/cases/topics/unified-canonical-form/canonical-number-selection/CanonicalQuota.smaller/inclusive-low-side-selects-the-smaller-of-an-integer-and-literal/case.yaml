@@ -1,4 +1,5 @@
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
+profile: math-candidate-exhaustion
 expected:
   schema: normalizer.pers/1
   entry: {function: src/CanonicalQuota.java#CanonicalQuota.smaller, returns: number}
