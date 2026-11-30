@@ -28,12 +28,8 @@ impl Project {
         for (name, ty) in &self.exceptions {
             // External declarations carry a class only. The only
             // additional declaration is a checked native text constructor.
-            match ty.as_str() {
-                "unit" => {}
-                "text" => need(
-                    matches!(name.as_str(), "Error" | "TypeError"),
-                    "exception declaration requires a class or a checked native text constructor",
-                )?,
+            match (ty.as_str(), name.as_str()) {
+                ("unit", _) | ("text", "Error" | "TypeError") => {}
                 _ => unreachable!("source exception declarations carry a class or native text"),
             }
         }
