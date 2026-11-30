@@ -1135,10 +1135,10 @@ impl Lowering<'_> {
                 method,
                 args,
             } if matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::Object(_))))
-                || matches!(receiver.as_ref(), J::New { .. }) =>
+                || matches!(receiver.as_ref(), J::New { java_type: JavaType::Class(_), .. }) =>
             {
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
-                    return None;
+                    unreachable!("an object slot or a successful class construction has an object domain");
                 };
                 let selected = self
                     .evidence
