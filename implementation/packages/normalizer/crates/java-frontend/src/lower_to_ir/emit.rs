@@ -1186,9 +1186,8 @@ impl<'a> Lowering<'a> {
     fn projected_row_domain(&self, ty: &JavaType) -> Option<Domain> {
         let element = match ty {
             JavaType::Array(item) => item.as_ref(),
-            JavaType::Generic(owner, args) if owner == "java.util.List" && args.len() == 1 => {
-                &args[0]
-            }
+            // List declarations never reach lowering: admission refuses the
+            // java.util.List binding before this point.
             _ => return None,
         };
         let JavaType::Class(owner) = element else {
