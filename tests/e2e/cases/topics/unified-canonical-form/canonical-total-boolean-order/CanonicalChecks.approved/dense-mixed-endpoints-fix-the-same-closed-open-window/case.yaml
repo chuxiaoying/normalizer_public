@@ -1,0 +1,8 @@
+entry: src/CanonicalChecks.java#CanonicalChecks.approved
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalChecks.java#CanonicalChecks.approved, returns: bool}
+  P:
+    parameters:
+      weight: {position: 0, type: number}
+  R: weight < 1.5 AND weight >= 0.5
