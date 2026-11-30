@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 207
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/record-field-minus-fee-is-an-acquired-choice-fallback/case.yaml
+  h_c70aa1407e9daa 1-13
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/record-field-minus-fee-is-an-acquired-choice-fallback/src/CanonicalPick.java
+  h_c70aa1407e9daa 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5de195a3493ee8a7caea4bdeb217369e97bf76c6",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
