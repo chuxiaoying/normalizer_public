@@ -1427,12 +1427,12 @@ impl<'a> Lowering<'a> {
                 )
                 .then_some(node)
             }
-            (Domain::KnownWideReference, node) if expected == Domain::WideValue => Some(node),
+            (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected, Domain::Object(_)) => Some(node),
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }
-            (Domain::Text, node) if expected == Domain::NullableText => Some(node),
+            (Domain::Text, node) => Some(node),
             (Domain::NullReference | Domain::Object(_) | Domain::Interface(_), node)
                 if expected == Domain::WideValue =>
             {
