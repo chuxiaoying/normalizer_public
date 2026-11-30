@@ -37,6 +37,30 @@ export function assertProfile(mode, input) {
     assert.ok(events.some(event => /^math\.normalize elapsed_ms=\d+ iterations=[1-9]\d* input_size=\d+ input_depth=\d+ output_size=\d+ output_depth=\d+$/.test(event)), file + ': expected a math fixed-point summary');
     return;
   }
+  if (mode === 'kernel-node-path') {
+    const category = 'kernel_execution.node';
+    const maxEvents = 32;
+    assert.doesNotMatch(run.stderr, /kernel_execution\.node/, file + ': profiling must be opt-in');
+    const { profiled, events } = profileRun(input, log => ({
+      NORMALIZER_PROFILE_LOG: log, NORMALIZER_DEBUG_CATEGORIES: category,
+      NORMALIZER_DEBUG_MAX_EVENTS: String(maxEvents),
+    }));
+    assert.doesNotMatch(profiled.stderr, /kernel_execution\.node/, file + ': node events belong in the log');
+    assert.ok(events.length <= maxEvents, file + ': node profile exceeds the requested event bound');
+    const paths = new Set();
+    let runId;
+    for (const [index, event] of events.entries()) {
+      const match = event.match(/^schema=normalizer\.profile\/1 run_id=(\S+) seq=(\d+) ts_ms=\d+ category=kernel_execution\.node step=\d+ node=.+ path=(.+)$/);
+      assert.ok(match, file + ': malformed node event: ' + event);
+      runId ??= match[1];
+      assert.equal(match[1], runId, file + ': all events must belong to the profiled run');
+      assert.equal(Number(match[2]), index + 1, file + ': node events must be sequential');
+      paths.add(match[3]);
+    }
+    assert.ok(paths.has('useFallback'), file + ': missing early-return path');
+    assert.ok(paths.has('NOT (useFallback)'), file + ': missing continuing path');
+    return;
+  }
   assert.equal(mode, 'kernel-input-prepare');
   assert.doesNotMatch(run.stderr, /kernel_input\.stage/, file + ': profiling must be opt-in');
   const { profiled, events } = profileRun(input, log => ({
