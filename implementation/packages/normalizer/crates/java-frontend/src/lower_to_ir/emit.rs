@@ -48,7 +48,8 @@ impl Domain {
             use PrimitiveArrayComponent as C;
             if let Some(component) = crate::admission::integral_source(item) {
                 return Some(match component {
-                    I::Int => Self::Array,
+                    // int[] is intercepted by local_domain before declared().
+                    I::Int => unreachable!("int arrays are handled before declared()"),
                     I::Byte => Self::NonIntArray(C::Byte),
                     I::Short => Self::NonIntArray(C::Short),
                     I::Char => Self::NonIntArray(C::Char),
