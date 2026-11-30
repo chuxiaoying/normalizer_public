@@ -1,0 +1,11 @@
+entry: src/System.java#System.consistent
+profile: math-affine-budget
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/System.java#System.consistent, returns: bool}
+  P:
+    parameters:
+      allocated: {position: 0, type: number}
+      requested: {position: 1, type: number}
+      units: {position: 2, type: number}
+  R: units == 4
