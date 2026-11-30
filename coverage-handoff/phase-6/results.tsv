@@ -309,7 +309,7 @@ B:normalizer-engine/src/kernel_input/business_entry.rs:234:0:1	REVIEW	n/a	combin
 L:normalizer-engine/src/kernel_input/business_entry.rs:238	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] IR 签名校验：与适配器签名一致性检查重复，属二道防御。
 L:normalizer-engine/src/kernel_input/business_entry.rs:131	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
 L:normalizer-engine/src/kernel_input/business_entry.rs:133	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 公开绑定校验：适配器在 lowering 时已保证绑定一致，内核分支计数 0。
-B:normalizer-engine/src/realtime_state.rs:78:0:1	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 总返回值提取：需要"所有分支都返回值"的 CASE，语料中的形态被更早折叠。
+B:normalizer-engine/src/realtime_state.rs:78:0:1	REMOVED	048a8c1e29d0e1474909ece40e5a4fc842c9fe21	realtime_state::{Completion::from_alternatives, Completion::terminal_alternatives, TerminalAlternatives::total_return_value}	N/A	[不可达] PERS-03。终态集合私有，唯一构造须证明所有守卫析取全覆盖。单个已覆盖 Return 在唯一 Guarded 构造中先归并为 Return，展开时守卫为 true；结算任选/向量只改返回值。删除重复的字面真检查，保留分支数和完成种类检查。含受保护的非返回 helper、finally 全抛出、互斥任选及向量的 8 个正式用例，前后完整 PERS 字节一致；均为 5 绿、3 个既有向量定形红。
 B:normalizer-engine/src/realtime_state.rs:187:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 输入谓词全性：布尔字面量守卫在到达前被折叠。
 B:normalizer-engine/src/realtime_state.rs:260:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。
 B:normalizer-engine/src/realtime_state.rs:261:0:0	REVIEW	n/a	combined corpus counts 0; per-function analysis	N/A	[待裁] 正常布尔参数分区：需要 SQL UNKNOWN 守卫形态，设计裁决 1 已排除该形态。

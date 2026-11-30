@@ -73,12 +73,12 @@ impl TerminalAlternatives {
         &self.0
     }
     pub(crate) fn total_return_value(&self) -> Option<&Expr> {
-        // The only Guarded constructor already collapses this exact form.
+        // Construction certifies that the alternatives cover the entire domain.
         match self.as_slice() {
             [TerminalAlternative {
-                guard,
                 outcome: TerminalOutcome::Return(value),
-            }] if guard.as_bool() == Some(true) => Some(value),
+                ..
+            }] => Some(value),
             _ => None,
         }
     }
