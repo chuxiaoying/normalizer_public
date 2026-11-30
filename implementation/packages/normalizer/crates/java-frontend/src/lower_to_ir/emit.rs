@@ -92,10 +92,11 @@ impl Domain {
             | Self::NullReference
             | Self::OrderedRow(_)
             | Self::GenericTextProduct(_) => "ref?",
-            Self::Rows(_) => "local-relation",
             Self::ProjectedRecord(_) => unreachable!("external record is a typed local projection"),
-            Self::LocalTextMap => "local-text-map",
-            Self::WideValue | Self::KnownWideReference | Self::OpenInterface(_) => "unknown",
+            // Rows and local text maps stay inside local relation lowering and
+            // never reach a serialized signature or field type.
+            Self::Rows(_) | Self::LocalTextMap | Self::WideValue | Self::KnownWideReference
+            | Self::OpenInterface(_) => "unknown",
         }
     }
 
@@ -119,19 +120,24 @@ impl Domain {
             Self::Text | Self::NullableText => Ty::Text,
             Self::Decimal | Self::NativeDecimal => Ty::Decimal,
             Self::Date => Ty::CalendarDate,
-            Self::Array | Self::NonIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
-            Self::NestedArray => Ty::Seq(Box::new(Ty::Seq(Box::new(Ty::Integer)))),
-            Self::RecordArray(_) => Ty::Seq(Box::new(Ty::Ref)),
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
             | Self::NullReference
             | Self::OrderedRow(_)
             | Self::GenericTextProduct(_) => Ty::Ref,
-            Self::Rows(_) => Ty::LocalRelation,
             Self::ProjectedRecord(_) => unreachable!("external record retains its contract layout"),
-            Self::LocalTextMap => Ty::LocalTextMap,
-            Self::WideValue | Self::KnownWideReference | Self::OpenInterface(_) => Ty::UnknownInput,
+            // Array, relation and map domains are local lowering artefacts; a
+            // serialized value never carries them at these call sites.
+            Self::Array
+            | Self::NonIntArray(_)
+            | Self::NestedArray
+            | Self::RecordArray(_)
+            | Self::Rows(_)
+            | Self::LocalTextMap
+            | Self::WideValue
+            | Self::KnownWideReference
+            | Self::OpenInterface(_) => Ty::UnknownInput,
         }
     }
 }
