@@ -1,0 +1,31 @@
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/RiskService.java#Beans.ENTRY.riskScore
+    returns: number
+  P:
+    parameters:
+      publish: {position: 0, type: bool}
+      unit0: {position: 1, type: number}
+      unit1: {position: 2, type: number}
+      unit2: {position: 3, type: number}
+      unit3: {position: 4, type: number}
+      unit4: {position: 5, type: number}
+      unit5: {position: 6, type: number}
+      unit6: {position: 7, type: number}
+      unit7: {position: 8, type: number}
+      unit8: {position: 9, type: number}
+  S:
+    - call:
+        external: src/RiskService.java#Beans.ENTRY.client.fetchScore
+        args:
+          - |-
+            CASE
+              WHEN unit8 > 9 AND (unit7 > 8 OR unit6 < 7 AND (unit5 > 6 OR unit4 > 5 AND (unit3 < 4 OR unit2 > 3 AND (unit0 > 1 OR unit1 > 2)))) THEN 3
+              ELSE 7
+            END
+        result: $e_0
+        returns: number
+        when: publish
+  R: CASE WHEN publish THEN $e_0 ELSE 0 END
