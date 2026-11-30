@@ -616,45 +616,27 @@ impl Expr {
     /// aggregate/relationship boundaries: an acquired COUNT is not a row value.
     pub fn may_observe_sql_unknown(&self) -> bool {
         let mut nullable = false;
-        let sql_column =
-            |value: &Expr| matches!(value.kind(), ExprKind::RowValue { sql: Some(_), .. });
-        let nullable_symbol = |value: &Expr| {
-            value
-                .as_sym_var()
-                .is_some_and(|symbol| symbol.primitive_type() == "text?")
-        };
         self.walk_pruned(&mut |node| match node.kind() {
             ExprKind::RelationAggregate { .. } | ExprKind::Relation(_) => false,
-            ExprKind::BinOp {
-                op: BinOpKind::Eq | BinOpKind::Ne,
-                left,
-                right,
-            } if (left.is_null()
-                && matches!(right.kind(), ExprKind::RowValue { sql: Some(_), .. }))
-                || (right.is_null()
-                    && matches!(left.kind(), ExprKind::RowValue { sql: Some(_), .. })) =>
-            {
-                // The relational front end encodes the explicit IS [NOT]
-                // NULL predicate this way. It is total over nullable columns,
-                // unlike SQL equality with an arbitrary nullable operand.
-                false
-            }
-            ExprKind::BinOp { op, left, right }
-                if matches!(
-                    op,
-                    BinOpKind::Eq
-                        | BinOpKind::Ne
-                        | BinOpKind::Gt
-                        | BinOpKind::Lt
-                        | BinOpKind::Ge
-                        | BinOpKind::Le
-                ) && ((sql_column(left) && nullable_symbol(right))
-                    || (sql_column(right) && nullable_symbol(left))) =>
-            {
-                // A non-null physical column can still compare to a
-                // nullable parameter or captured field in SQL.
-                nullable = true;
-                false
+            ExprKind::BinOp { op, left, right } if op.comparison().is_some() => {
+                let peer = if left.sql_column_type().is_some() {
+                    right
+                } else if right.sql_column_type().is_some() {
+                    left
+                } else {
+                    return !nullable;
+                };
+                // The front end encodes IS [NOT] NULL as equality with null.
+                // The whole predicate is total, even for a nullable column.
+                if matches!(op, BinOpKind::Eq | BinOpKind::Ne) && peer.is_null() {
+                    return false;
+                }
+                // A nullable parameter can make comparison with a non-null
+                // column unknown. Otherwise inspect the column's own domain.
+                nullable |= peer
+                    .as_sym_var()
+                    .is_some_and(|symbol| symbol.primitive_type() == "text?");
+                !nullable
             }
             ExprKind::RowValue {
                 sql: Some(column), ..
