@@ -43,6 +43,9 @@ for (const { seedId, entry, scene, language, cases } of entries) {
       assert.equal(run.signal, null, fixture.file + ': CLI terminated by signal');
       if (fixture.reject) {
         const { fragments, kind, location } = fixture.reject;
+        if (fixture.profile) {
+          assertProfile(fixture.profile, { root, args, file: fixture.file, locator, rejection: fixture.reject });
+        }
         assertRejection(run, locator, fragments, kind, location);
       } else {
         assert.equal(run.status, 0, run.stderr.trim() || 'Normalizer failed without a diagnostic');

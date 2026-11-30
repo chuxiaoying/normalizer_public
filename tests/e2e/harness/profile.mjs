@@ -7,6 +7,7 @@ import { assertRejection } from './rejection.mjs';
 
 export function withoutProfile(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
+    key !== 'NORMALIZER_DIAGNOSTIC_DEBUG' &&
     !/^NORMALIZER_(?:PROFILE_|DEBUG_|MATH_PROFILE(?:_|$))/.test(key)));
 }
 
@@ -30,6 +31,17 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 
 export function assertProfile(mode, input) {
   const { run, file } = input;
+  if (mode === 'diagnostic-debug') {
+    const { root, args, locator, rejection } = input;
+    const debug = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
+      cwd: root, encoding: 'utf8', timeout: 120_000,
+      env: { ...withoutProfile(process.env), NORMALIZER_DIAGNOSTIC_DEBUG: '1' },
+    });
+    if (debug.error) throw debug.error;
+    assert.equal(debug.signal, null, file + ': diagnostic debug terminated by signal');
+    assertRejection(debug, locator, rejection.fragments, rejection.kind, rejection.location);
+    return;
+  }
   if (mode === 'math-step-exhaustion' || mode === 'math-nested-step-exhaustion' || mode === 'math-candidate-exhaustion') {
     const nested = mode === 'math-nested-step-exhaustion';
     const candidate = mode === 'math-candidate-exhaustion';

@@ -1,4 +1,5 @@
 entry: src/CanonicalLabel.java#CanonicalLabel.label
+profile: diagnostic-debug
 reject:
   fragments:
     - "[SOURCE-DECODE-FAILED]"
