@@ -1,0 +1,12 @@
+entry: src/Offers.java#Offers.sample
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Offers.java#Offers.sample, returns: number}
+  types:
+    Offer: {fields: {code: text, price: number}}
+  P:
+    parameters:
+      quotes: {position: 0, type: 'Offer[]'}
+      backup: {position: 1, type: Offer}
+      adjustments: {position: 2, type: 'number[]'}
+  R: CHOOSE(quotes DEFAULT backup AS member0 YIELD member0.price + COALESCE(SUM(SELECT value FROM adjustments), 0))
