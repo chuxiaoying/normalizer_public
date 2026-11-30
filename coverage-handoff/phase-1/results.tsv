@@ -158,3 +158,5 @@ L:normalizer-engine/src/normalized_actions.rs:976	HIT	this commit	finite-loop-br
 L:normalizer-engine/src/normalized_actions.rs:977	HIT	this commit	finite-loop-break-preserves-the-complete-prefix	FAIL	current L984 count=1 in unmodified engine; correct full expected retained for later repair
 L:normalizer-engine/src/normalized_actions.rs:978	HIT	this commit	finite-loop-break-preserves-the-complete-prefix	FAIL	current L985 count=1 in unmodified engine; correct full expected retained for later repair
 L:normalizer-engine/src/normalized_actions.rs:979	HIT	this commit	finite-loop-break-preserves-the-complete-prefix	FAIL	current L986 count=1 in unmodified engine; correct full expected retained for later repair
+B:normalizer-engine/src/normalized_actions.rs:970:0:0	HIT	5800910b31142f948780c6f4c8a477f5c64af92c	native-literal-stride-still-updates-after-continue	PASS	isolate count=1; exact portable B107 anchor be2cbd74
+L:normalizer-engine/src/normalized_actions.rs:971	HIT	5800910b31142f948780c6f4c8a477f5c64af92c	native-literal-stride-still-updates-after-continue	PASS	isolate count=1; exact portable B107 anchor be2cbd74
