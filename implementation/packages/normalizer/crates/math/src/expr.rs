@@ -233,7 +233,7 @@ pub(crate) enum AcquiredRowNumber {
     Decimal,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum ExprKind {
     /// 字面量常量
     Lit(Lit),
@@ -312,78 +312,6 @@ pub(crate) struct SqlColumnBinding {
     pub(crate) column: String,
     pub(crate) scalar_type: &'static str,
 }
-
-// ===== 手写 PartialEq/Eq/Hash =====
-//
-// 其他变体按字段结构正常比较。
-
-impl PartialEq for ExprKind {
-    fn eq(&self, other: &Self) -> bool {
-        use ExprKind::*;
-        match (self, other) {
-            (Lit(a), Lit(b)) => a == b,
-            (SymVar { origin: a }, SymVar { origin: b }) => a == b,
-            (HeapRef(a), HeapRef(b)) => a == b,
-            (
-                RowValue {
-                    alias: a,
-                    acquired_number: left,
-                    acquired_text_nullable: text_left,
-                    sql: sql_left,
-                },
-                RowValue {
-                    alias: b,
-                    acquired_number: right,
-                    acquired_text_nullable: text_right,
-                    sql: sql_right,
-                },
-            ) => a == b && left == right && text_left == text_right && sql_left == sql_right,
-            (Call { key: k1, args: a1 }, Call { key: k2, args: a2 }) => k1 == k2 && a1 == a2,
-            (
-                BinOp {
-                    op: o1,
-                    left: l1,
-                    right: r1,
-                },
-                BinOp {
-                    op: o2,
-                    left: l2,
-                    right: r2,
-                },
-            ) => o1 == o2 && l1 == l2 && r1 == r2,
-            (
-                UnaryOp {
-                    op: o1,
-                    operand: op1,
-                },
-                UnaryOp {
-                    op: o2,
-                    operand: op2,
-                },
-            ) => o1 == o2 && op1 == op2,
-            (CaseWhen { branches: a }, CaseWhen { branches: b }) => a == b,
-            (ArrayLit(a), ArrayLit(b)) => a == b,
-            (
-                RelationAggregate {
-                    kind: k1,
-                    relation: r1,
-                    select_expr: se1,
-                    default_expr: d1,
-                },
-                RelationAggregate {
-                    kind: k2,
-                    relation: r2,
-                    select_expr: se2,
-                    default_expr: d2,
-                },
-            ) => k1 == k2 && r1 == r2 && se1 == se2 && d1 == d2,
-            (Relation(a), Relation(b)) => a == b,
-            _ => false, // 不同变体不等
-        }
-    }
-}
-
-impl Eq for ExprKind {}
 
 impl PartialEq for Expr {
     fn eq(&self, other: &Self) -> bool {
