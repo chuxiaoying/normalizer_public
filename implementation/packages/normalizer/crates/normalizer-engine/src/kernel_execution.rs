@@ -117,8 +117,13 @@ impl math::SortContext for ExecutionOrder<'_> {
 
 /// A branch is reduced only inside its existing lazy evaluation domain.
 fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
-    if depth == 0 || value.may_observe_sql_unknown() {
+    if depth == 0 {
         return value.clone();
+    }
+    // The caller screens the whole guard; recursion only descends through
+    // CASE and AND/OR children, never into a sealed SQL relation or null test.
+    if value.may_observe_sql_unknown() {
+        unreachable!("effect guard specialization requires a screened two-valued guard");
     }
     if b::path_implies(domain, value) {
         return b::lit_bool(true);
