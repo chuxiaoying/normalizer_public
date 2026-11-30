@@ -1,4 +1,5 @@
 frozen_id	disposition	commit_or_ref	case_or_proof	assertion	note
+B:math/src/canonical_order.rs:333:0:1	REMOVED	038f92619005d477d2c8be4f801b6105b4b637e5	see commit proof	N/A	4 targeted controls
 B:math/src/domains/composite.rs:218:0:1	HIT	de79e29807688013dee0c11a3b8de31ecb1a9be4	matching-text-tag-and-exact-threshold-select-a-complete-vector	PASS	isolated target hits=2
 B:normalizer-engine/src/realtime_state.rs:1234:0:0	HIT	67c1d94596c85591442df7898da8913b178f273c	guarded-bonus-keeps-one-acquired-table-total	FAIL	isolated target hits=1
 L:normalizer-engine/src/realtime_state.rs:677	HIT	c204801534a1b82abb69e528b9fb04d4e6c0ec19	guarded-clock-keeps-exhaustive-normal-return-paths	PASS	isolated target hits=1
@@ -29,3 +30,25 @@ L:math/src/domains/composite.rs:229	HIT	54545807394bbb79a1a9989e1ea0ccaef0931524
 B:math/src/domains/composite.rs:272:0:0	HIT	54545807394bbb79a1a9989e1ea0ccaef0931524	three-range-price-slot-stays-independent-of-urgent-slot	PASS	isolated target hits=1
 L:normalizer-engine/src/kernel_execution.rs:1497	HIT	d79c7c214c5aab7fd03538e6e2d54e3abb1bbf46	abrupt-virtual-dispatch-does-not-fabricate-a-normal-receiver-result	PASS	isolated target hits=1
 B:normalizer-engine/src/normalized_actions.rs:1442:0:0	HIT	9f5c3456660ba983c13e22bc043515612d05c7b5	zero-trip-field-header-still-writes-entry-state	FAIL	isolated target hits=1
+B:math/src/normalize/casewhen.rs:1028:0:1	HIT	468b745ba743e4394c45f5cb1891e8bb8f2daefe	repeated-normal-outcome-does-not-absorb-a-real-missing-quota-throw	PASS	isolated target hits=1
+L:math/src/normalize/casewhen.rs:1041	HIT	468b745ba743e4394c45f5cb1891e8bb8f2daefe	repeated-normal-outcome-does-not-absorb-a-real-missing-quota-throw	PASS	isolated target hits=1
+B:math/src/normalize/casewhen.rs:841:0:0	HIT	1aafcfad6d6eb8fd5b26dc62a294270e01ad8526	manual-selector-tail-does-not-cover-an-abrupt-inner-hole	PASS	isolated target hits=2
+L:math/src/normalize/casewhen.rs:842	HIT	1aafcfad6d6eb8fd5b26dc62a294270e01ad8526	manual-selector-tail-does-not-cover-an-abrupt-inner-hole	PASS	isolated target hits=2
+B:normalizer-engine/src/kernel_execution.rs:2649:0:0	HIT	8955a1c6a414f9062b74ebc400c0e58e9f9f0036	finally-overrides-the-result-but-not-the-acquired-score-field	PASS	isolated target hits=1
+L:normalizer-engine/src/kernel_execution.rs:2664	HIT	8955a1c6a414f9062b74ebc400c0e58e9f9f0036	finally-overrides-the-result-but-not-the-acquired-score-field	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_execution.rs:2645:0:1	HIT	b47eecdd2fef3a85a5e34578b4dd8663a6dfd5ab	a-record-preview-does-not-certify-the-later-scalar-completion	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_execution.rs:2646:0:1	HIT	3075aae2e052fe0c3e8b6c3753343c88cca5eb0f	identical-port-calls-do-not-share-one-completion-receipt	PASS	isolated target hits=1
+B:normalizer-engine/src/normalized_actions.rs:1610:0:1	HIT	b108213a34e5d5976259f9f171becf477f13d3cd	a-java-source-error-is-not-a-native-text-completion	PASS	isolated target hits=1
+B:normalizer-ir/src/local/decimal.rs:63:0:1	HIT	cc255053720cb513d1ac43c746eac284fb343e7f	round-directive-requires-a-literal-scale	PASS	isolated target hits=1
+L:normalizer-ir/src/local/decimal.rs:64	HIT	cc255053720cb513d1ac43c746eac284fb343e7f	round-directive-requires-a-literal-scale	PASS	isolated target hits=1
+B:normalizer-ir/src/local/decimal.rs:66:0:0	HIT	623a71dd3b4c1ff4de0a9b8414bb9d948c97c47b	round-directive-rejects-a-negative-literal-scale	PASS	isolated target hits=1
+L:normalizer-ir/src/local/decimal.rs:67	HIT	623a71dd3b4c1ff4de0a9b8414bb9d948c97c47b	round-directive-rejects-a-negative-literal-scale	PASS	isolated target hits=1
+B:normalizer-ir/src/local/decimal.rs:69:0:0	HIT	317966119b8c1246bb707dbd91b339b804932564	round-directive-cannot-guess-a-rounding-mode	PASS	isolated target hits=1
+L:normalizer-ir/src/local/decimal.rs:70	HIT	317966119b8c1246bb707dbd91b339b804932564	round-directive-cannot-guess-a-rounding-mode	PASS	isolated target hits=1
+L:normalizer-ir/src/local/decimal.rs:75	HIT	20217c40e035be2445593039c6685b839c684b76	round-directive-does-not-admit-floor-mode	PASS	isolated target hits=1
+B:normalizer-ir/src/local.rs:187:0:0	HIT	5950006126420351a71ce4f91d0a9c40340b910e	local-directive-cannot-rebind-java-this	PASS	isolated target hits=1
+L:normalizer-ir/src/local.rs:188	HIT	5950006126420351a71ce4f91d0a9c40340b910e	local-directive-cannot-rebind-java-this	PASS	isolated target hits=1
+L:normalizer-engine/src/kernel_execution.rs:1682	HIT	e2855d65b4a2b021249e00028d9fafa4c5845c8b	a-selected-record-keeps-the-paired-fields-in-its-port-snapshot	FAIL	isolated target hits=1
+B:normalizer-engine/src/kernel_execution.rs:2624:0:1	HIT	494dae96e75848947e21b287d1524f2e9fa9b627	a-prior-clock-cannot-certify-the-later-guarded-clock	PASS	isolated target hits=1
+B:normalizer-engine/src/kernel_input/member_choice.rs:107:0:1	HIT	9ce8488a9257f801707541d09df8eb525bf0e75a	acquired-state-array-is-a-member-source	FAIL	isolated target hits=1
+L:normalizer-engine/src/kernel_input/member_choice.rs:177	HIT	a65dc373ee6fea57ba332ad35fbc23eb393a3855	known-empty-record-choice-uses-the-actual-allocated-fallback	FAIL	isolated target hits=1
