@@ -734,15 +734,16 @@ impl Engine<'_> {
                 self.local_array_identity_eq(left, no)?,
             ),
             _ => {
-                let reference = |array: &LocalIntArray| {
-                    array
-                        .reference()
-                        .ok_or_else(|| fail("array comparison requires an acquired local identity"))
-                };
+                let left = left.concrete().unwrap_or_else(|| {
+                    unreachable!("array comparison keeps an acquired local identity")
+                });
+                let right = right.concrete().unwrap_or_else(|| {
+                    unreachable!("array comparison keeps an acquired local identity")
+                });
                 // These references come from actual simulated allocations.
                 // Their contents and the order of allocation do not decide
                 // equality, and no internal address is published.
-                b::lit_bool(reference(left)? == reference(right)?)
+                b::lit_bool(left.reference() == right.reference())
             }
         };
         Ok(self.normalize_execution_value(result))
