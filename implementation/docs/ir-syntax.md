@@ -76,3 +76,13 @@
 - **区间上界要先用 Java 局部变量接住 `.length`**：`count from [0, values.length) as i` 会被当作记录字段访问而报 `field requires immutable record`；正确写法是先 `int length = values.length;`，再在指令里写 `first from [0, length) as i where values[i] > cutoff yield values[i] else fallback`（可参考 `tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove`）。
 - **早停选择必须写成指令，不能用纯 Java 循环**：`for (i…) { if (values[i] > cutoff) return values[i]; } return fallback;` 会被拒绝（`输入不满足当前规范 Java 合同`）；正确做法是像 `PrefixSelection` 那样用 `first from [0, length) as i where values[i] > cutoff yield values[i] else fallback`。注意 `external-boundaries` 下的用例不写指令，是因为它们的行为由 native 调用直接建模，不代表普通循环会被自动降级。
 - **区间内按标量下标读文本数组不被受理**：`first from [0, length) as i where i > cutoff yield labels[i] else fallback`（`String[] labels`）报「输入不满足当前规范 Java 合同」。照 `PrefixSelection` 的结构用 **`int[]`** 可以通过；文本数组的区间投影目前没有可用的写法。
+
+## 9. 读懂拒绝：错误码在首行
+
+被拒时 stderr 首行是 `[NORM-XXX] kind=… stage=…`，**具体原因在码和 location 首行**，`problem=` 那行只是通用措辞。排查时不要只取 `problem=`：
+
+- `[NORM-EXPLICIT-THROW]`：抛出的是 JDK 异常时要求先声明类型化异常。示例：`throw new IllegalStateException()` 被拒；改为自定义 `class X extends RuntimeException {}` 再 `throw new X()` 即可受理。
+- `[NORM-METHOD-SHAPE]`：方法签名形态不受支持（例如 `String[]` 参数做区间投影）。
+- `[PARSE] … invalid @normalizer-ir`：指令语法错误，报错行号列号直接可读。
+
+因此"输入不满足当前规范 Java 合同。"**不是无信息兜底**，它总是伴随一个具体错误码；只 grep `problem=` 会丢掉关键信息。
