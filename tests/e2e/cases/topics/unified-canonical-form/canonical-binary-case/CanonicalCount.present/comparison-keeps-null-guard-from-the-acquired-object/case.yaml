@@ -1,0 +1,17 @@
+entry: src/CanonicalCount.java#CanonicalCount.present
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalCount.java#CanonicalCount.present, returns: bool}
+  P:
+    parameters:
+      gate: {position: 0, type: 'Gate?'}
+      limit: {position: 1, type: number}
+  types:
+    Gate:
+      fields:
+        code: number
+  R: |-
+    limit > CASE
+      WHEN gate == null THEN 10
+      ELSE 20
+    END
