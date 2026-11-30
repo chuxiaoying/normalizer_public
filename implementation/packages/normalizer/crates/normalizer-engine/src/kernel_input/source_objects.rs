@@ -315,9 +315,9 @@ impl Engine<'_> {
         nominal: &str,
     ) -> Result<Value> {
         let id = self.acquire_source_state_root_id(format!("assembly:{identity}"));
-        if let Some((owner, origin)) = self.source_objects.objects.get(&id) {
+        if let Some((_, origin)) = self.source_objects.objects.get(&id) {
             need(
-                owner == nominal && matches!(origin, Origin::Assembly),
+                matches!(origin, Origin::Assembly),
                 "inconsistent declared assembly binding",
             )?;
         } else {
