@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 126,249
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/guarded-field-comparison-ternary/case.yaml
+  h_bb56ff37721d4f 1-27
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/guarded-field-comparison-ternary/src/Partition.java
+  h_bb56ff37721d4f 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cde29a8165c45cb6e2a0948310e9477ee91eadbe",
+  "prompts": {},
+  "humans": {
+    "h_bb56ff37721d4f": {
+      "author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}
