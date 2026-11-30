@@ -1,0 +1,6 @@
+entry: src/ProfileService.java#Beans.ENTRY.load
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - kind=PREPROCESS_REQUIRED
+    - location=ProfileService.load
