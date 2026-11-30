@@ -1,0 +1,21 @@
+entry: src/Dispatch.java#Beans.ENTRY.send
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Dispatch.java#Beans.ENTRY.send
+    returns: number
+  P:
+    parameters:
+      priority: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args:
+          - |-
+            {
+              sku: CASE WHEN priority THEN 37 ELSE 23 END,
+              units: CASE WHEN priority THEN 11 ELSE 5 END
+            }
+        result: $e_0
+        returns: void
+  R: CASE WHEN priority THEN 11 ELSE 5 END
