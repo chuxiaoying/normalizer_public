@@ -178,7 +178,7 @@ impl Lowering<'_> {
                 if let Domain::GenericTextProduct(layout) = shape {
                     let declaration = self.program.classes().get(layout)?;
                     if !declaration.fields().iter().any(|f| f.name() == field) {
-                        return None;
+                        unreachable!("generic product field was resolved in source admission");
                     }
                     return Some((
                         Domain::NullableText,
