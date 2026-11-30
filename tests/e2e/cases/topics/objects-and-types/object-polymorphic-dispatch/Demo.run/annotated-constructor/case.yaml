@@ -1,6 +1,5 @@
-entry: src/Demo.java#Demo.run
+entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   fragments:
     - "[NORM-METHOD-SHAPE]"
     - "kind=PREPROCESS_REQUIRED"
-    - "Item.Item"
