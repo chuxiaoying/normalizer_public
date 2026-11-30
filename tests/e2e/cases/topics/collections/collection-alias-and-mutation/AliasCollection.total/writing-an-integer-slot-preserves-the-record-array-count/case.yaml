@@ -1,0 +1,17 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  types:
+    Review:
+      fields: {id: number}
+  P:
+    parameters:
+      reviews: {position: 0, type: 'Review[]'}
+      next: {position: 1, type: number}
+      values: {position: 2, type: 'number[]'}
+  S:
+    - write: {target: 'values[0]', value: next, when: '0 < LENGTH(values)'}
+  R: COALESCE(SUM(SELECT 1 FROM reviews AS r), 0)
+  throws:
+    - {type: java.lang.ArrayIndexOutOfBoundsException, when: '0 == LENGTH(values)'}
