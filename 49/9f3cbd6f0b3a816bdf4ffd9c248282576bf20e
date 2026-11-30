@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_0a757f95e08c90 440
+tests/e2e/cases/topics/unified-canonical-form/canonical-exception-payload/CanonicalFailure.validate/rejected-appeal-keeps-the-source-record-reason-as-the-exception-payload/case.yaml
+  s_ba834f4c8e14dc::t_27cd6290780678 1-14
+tests/e2e/cases/topics/unified-canonical-form/canonical-exception-payload/CanonicalFailure.validate/rejected-appeal-keeps-the-source-record-reason-as-the-exception-payload/src/Notice.java
+  s_ba834f4c8e14dc::t_618b63092e021d 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "499f3cbd6f0b3a816bdf4ffd9c248282576bf20e",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
