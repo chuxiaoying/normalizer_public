@@ -68,6 +68,7 @@ seeds:
   collection-nested:
     source:
       - NestedValues.total
+      - NestedLongs.rows
   collection-order-and-duplicates:
     source:
       - DistinctValues.distinctCount
