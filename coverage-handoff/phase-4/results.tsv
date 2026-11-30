@@ -20,7 +20,7 @@ L:java-frontend/src/stages/load.rs:52	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs
 L:java-frontend/src/stages/load.rs:53	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects invalid source path encoding	PASS	Java source CLI 隔离插桩 DA:53,1；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
 L:java-frontend/src/stages/load.rs:54	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects missing source link target	PASS	Java source CLI 隔离插桩 DA:54,2；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
 B:java-frontend/src/stages/load.rs:56:0:0	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects source in a different project	PASS	相邻临时测试工程触发源码根目录校验；正式 CLI 的 SOURCE-OUTSIDE-ROOT、INPUT/load、路径与无 PERS 均通过。独立 LLVM BRDA:56,0,0,1。
-L:java-frontend/src/stages/load.rs:57	REVIEW	a75db63c	usage/cli.md：工程封闭校验	N/A	[待补回归] 已恢复源码真实路径须位于根目录内的公开输入检查。未采得拒绝方向的独立正式用例计数，保留在分母。
+L:java-frontend/src/stages/load.rs:57	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects source in a different project	PASS	相邻临时测试工程触发源码根目录校验；正式 CLI 的 SOURCE-OUTSIDE-ROOT、INPUT/load、路径与无 PERS 均通过。独立 LLVM DA:57,1。
 L:java-frontend/src/stages/load.rs:58	REVIEW	a75db63c	usage/cli.md：工程封闭校验	N/A	[待补回归] 已恢复源码真实路径须位于根目录内的公开输入检查。未采得拒绝方向的独立正式用例计数，保留在分母。
 L:java-frontend/src/stages/load.rs:59	REVIEW	a75db63c	usage/cli.md：工程封闭校验	N/A	[待补回归] 已恢复源码真实路径须位于根目录内的公开输入检查。未采得拒绝方向的独立正式用例计数，保留在分母。
 B:java-frontend/src/stages/load.rs:61:0:0	HIT	n/a	tests/e2e/cli_diagnostics.test.mjs / Java source loader rejects non-regular source	PASS	Java source CLI 隔离插桩 BRDA:61,0,0,1；恢复原冻结条件与方向。检查 INPUT/load、错误码及明细、无 PERS。
