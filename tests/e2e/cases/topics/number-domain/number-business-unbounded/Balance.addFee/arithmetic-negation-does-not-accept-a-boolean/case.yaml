@@ -1,0 +1,6 @@
+entry: src/Balance.java#Balance.addFee
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Balance.java
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
