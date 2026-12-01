@@ -1,3 +1,4 @@
+# 测试意图：监听器被派发时，对同一嵌套布尔字段的置位和复位分处通知两侧；归一化应保留字段路径、写入值和顺序。
 entry: src/Dispatch.ts#dispatch
 expected:
   schema: normalizer.pers/1

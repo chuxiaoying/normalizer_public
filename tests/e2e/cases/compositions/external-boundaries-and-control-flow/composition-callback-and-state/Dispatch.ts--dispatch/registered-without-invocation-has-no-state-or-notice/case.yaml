@@ -1,3 +1,4 @@
+# 测试意图：单纯注册监听器只产生注册审计；从未调用的回调不能给入口增加状态写入或通知。
 entry: src/Dispatch.ts#dispatch
 expected:
   schema: normalizer.pers/1

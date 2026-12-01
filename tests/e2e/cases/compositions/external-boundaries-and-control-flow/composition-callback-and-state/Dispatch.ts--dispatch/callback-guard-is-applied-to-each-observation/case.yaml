@@ -1,3 +1,4 @@
+# 测试意图：注册始终可观察；回调内的两次写入和中间通知分别受同一个反向派发条件约束，三者的先后关系也应保留。
 entry: src/Dispatch.ts#dispatch
 expected:
   schema: normalizer.pers/1

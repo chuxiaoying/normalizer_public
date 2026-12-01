@@ -1,3 +1,4 @@
+# 测试意图：常量假条件排除派发路径；注册仍有审计记录，监听器中的状态写入和通知均不可观察。
 entry: src/Dispatch.ts#dispatch
 expected:
   schema: normalizer.pers/1

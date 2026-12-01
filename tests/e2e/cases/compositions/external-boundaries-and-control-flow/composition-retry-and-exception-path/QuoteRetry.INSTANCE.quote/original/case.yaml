@@ -1,3 +1,4 @@
+# 测试意图：暂时性异常只允许重试一次；任一次成功均返回该次回执，两次暂时性失败才使用备用值，终止性异常直接传播。
 entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
 expected:
   schema: normalizer.pers/1
