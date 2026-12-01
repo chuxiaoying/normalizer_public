@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/prior-conditional-throw-keeps-bounded-loop-on-the-live-path/src/BreakContinue.java
+  s_bf25257a817dfa::t_7a9c2123670e74 1-11
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/prior-conditional-throw-keeps-bounded-loop-on-the-live-path/case.yaml
+  s_bf25257a817dfa::t_7a9c2123670e74 1-13
+tests/seeds/topics/loops-and-termination/java-break-continue.md
+  s_bf25257a817dfa::t_7a9c2123670e74 60-61
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_4e5ea69f56c491 550
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c7b5e512ae695a8e1da2d83dd42c00c513cba79e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
