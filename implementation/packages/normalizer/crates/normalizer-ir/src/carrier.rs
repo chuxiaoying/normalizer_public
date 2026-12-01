@@ -1010,7 +1010,7 @@ pub fn expression_is_closed(node: &Node) -> bool {
         Node::TextNullFallback { value, fallback } => {
             expression_is_closed(value) && expression_is_closed(fallback)
         }
-        _ => false,
+        _ => unreachable!("the TypeScript adapters emit closed observation expressions"),
     }
 }
 
