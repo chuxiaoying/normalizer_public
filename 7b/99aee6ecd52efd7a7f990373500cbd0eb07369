@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_ordered_row_fields.rs
+  s_f8560e4e0e1283::t_d71c90141f942d 1-23,28-60,71-74,77-78,82,87-88
+  s_f8560e4e0e1283::t_7e52b6f4589836 24-27,61-70,75-76,79-81,83-86
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_7e52b6f4589836 46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7b99aee6ecd52efd7a7f990373500cbd0eb07369",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
