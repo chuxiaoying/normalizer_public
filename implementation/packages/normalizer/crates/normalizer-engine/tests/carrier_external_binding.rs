@@ -6,6 +6,23 @@ use normalizer_ir::carrier::{EntryContext, Parameter, Port};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn invoke(has_port: bool, has_binding: bool, invalid_snapshot: bool) -> Result<String, String> {
+    invoke_with_argument(
+        has_port,
+        has_binding,
+        invalid_snapshot,
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(3),
+        }),
+    )
+}
+
+fn invoke_with_argument(
+    has_port: bool,
+    has_binding: bool,
+    invalid_snapshot: bool,
+    argument: Node,
+) -> Result<String, String> {
     let origin = || Origin {
         path: "src/Probe.java".into(),
         excerpt: String::new(),
@@ -24,10 +41,7 @@ fn invoke(has_port: bool, has_binding: bool, invalid_snapshot: bool) -> Result<S
     let body = Node::ExternalCall {
         contract: "remote".into(),
         endpoint: "Remote.read".into(),
-        args: vec![Node::Const(AdmittedConstant {
-            ty: Ty::Integer,
-            value: math::builder::lit_int(3),
-        })],
+        args: vec![argument],
         record_arguments: if invalid_snapshot {
             BTreeMap::from([(0, "Record".into())])
         } else {
@@ -99,4 +113,20 @@ fn external_call_requires_contract_binding_and_matching_record_snapshot() {
     }
     let result = invoke(true, true, false).unwrap();
     assert!(result.contains("Remote.read"), "{result}");
+}
+
+#[test]
+fn external_argument_must_match_the_bound_parameter_domain() {
+    let wrong = Node::Const(AdmittedConstant {
+        ty: Ty::Bool,
+        value: math::builder::lit_bool(true),
+    });
+    let error = invoke_with_argument(true, true, false, wrong).unwrap_err();
+    assert!(
+        error.contains("external argument disagrees with its bound domain"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let expected = "P:\n  parameters: {}\nR: $e_0\nS:\n- call:\n    args:\n    - '3'\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(invoke(true, true, false).unwrap(), expected);
 }
