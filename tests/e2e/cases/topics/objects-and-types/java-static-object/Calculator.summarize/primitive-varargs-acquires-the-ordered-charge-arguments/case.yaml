@@ -1,3 +1,4 @@
+intent: "原生变参按调用顺序建立有序数组；不同位置的电荷分别参与计算，条件选中的实参仍只影响第二项。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

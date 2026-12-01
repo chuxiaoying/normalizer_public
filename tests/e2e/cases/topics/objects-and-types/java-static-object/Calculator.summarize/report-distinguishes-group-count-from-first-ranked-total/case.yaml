@@ -1,3 +1,4 @@
+intent: "按状态分组的组数与按优先级稳定排序的首项金额是不同关系运算；返回对象须随业务守卫保留正确聚合或后备值。"
 entry: src/InvoiceReport.java#InvoiceReport.summarize
 expected:
   schema: normalizer.pers/1

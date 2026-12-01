@@ -1,3 +1,4 @@
+intent: "排序取首项及空集后备共同决定拒绝理由，稳定标识区分同优先级行；入口始终抛出该理由，不发布正常记录返回。"
 entry: src/RefusedInvoice.java#RefusedInvoice.describeRefusal
 expected:
   schema: normalizer.pers/1

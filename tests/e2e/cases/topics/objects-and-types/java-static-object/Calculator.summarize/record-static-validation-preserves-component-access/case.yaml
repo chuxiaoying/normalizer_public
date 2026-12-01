@@ -1,3 +1,4 @@
+intent: "记录的闭合类初始化若静态校验正常完成，随后分配仍执行通常的构造和分量读取；不能臆造一个异常路径。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

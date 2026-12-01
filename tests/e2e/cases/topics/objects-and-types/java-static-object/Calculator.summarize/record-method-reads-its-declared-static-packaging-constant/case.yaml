@@ -1,3 +1,4 @@
+intent: "记录的实例计算可读取本类声明的闭合静态常量；它与由条件初始化的分量是独立的值来源。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

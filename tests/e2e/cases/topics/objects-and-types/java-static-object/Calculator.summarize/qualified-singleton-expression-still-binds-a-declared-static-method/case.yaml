@@ -1,3 +1,4 @@
+intent: "通过表达式限定仍可能按源码绑定到静态方法；不可把闭合静态体误判为虚方法或外部调用。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
