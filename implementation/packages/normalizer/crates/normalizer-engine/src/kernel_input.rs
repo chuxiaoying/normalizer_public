@@ -287,16 +287,6 @@ impl Loaded {
             .unwrap_or_else(|| unreachable!("validated entry must have an executable body"));
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
-        for p in &signature.parameters {
-            if p.ty == Ty::UnknownInput {
-                need(context.is_open_reference(&p.name) || match function.body {
-                    Node::Action {returns:Ty::Text,..} => context.return_type() == "text",
-                    Node::ThrowUnknownInput {..} => context.return_type() == "void",
-                    Node::Var {..} => signature.returns == Ty::UnknownInput,
-                    _ => false,
-                }, "unknown slot requires a checked native type guard or the original thrown input")?;
-            }
-        }
         if signature.returns == Ty::UnknownInput {
             need(
                 signature.parameters.len() == 1
