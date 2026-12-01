@@ -1,0 +1,31 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_7a290c7d996b4d 559
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_f8560e4e0e1283::t_c52352502f6a56 2390,2392-2393
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_f8560e4e0e1283::t_6e49967462560f 1265
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "755008f8a80386fa07583931c8c17956b343d0a9",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
