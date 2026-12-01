@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-quoted-threshold-feeds-the-shared-count/case.yaml
+  s_ba834f4c8e14dc::t_c89dcc79f2d5ec 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-quoted-threshold-feeds-the-shared-count/src/OfferLimit.java
+  s_ba834f4c8e14dc::t_c89dcc79f2d5ec 1-13
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_cc52f70f81c031 171
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "98dc5875978062ad45d3248edd41c283bfc35a4e",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
