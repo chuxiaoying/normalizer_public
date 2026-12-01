@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/collections/collection-nested/NestedLongs.rows/original/case.yaml
+  s_85b97adf1e602f::t_b64f8fb6bc4345 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-namesake-batch-matrix-keeps-the-physical-bill-total/case.yaml
+  s_85b97adf1e602f::t_3a329dbb11867d 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/acquired-request-field-and-fixed-offset-each-contribute-once/case.yaml
+  s_85b97adf1e602f::t_6834a3dbde4eef 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/add-one-per-value/case.yaml
+  s_85b97adf1e602f::t_a017747bcb64dd 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/additive-initializer-keeps-both-non-additive-terms/case.yaml
+  s_85b97adf1e602f::t_76bea01ef09e79 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/delegating-matrix-total-keeps-the-caller-rows/case.yaml
+  s_85b97adf1e602f::t_c3623c9ea8b641 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/distinct-inner-scope/case.yaml
+  s_85b97adf1e602f::t_81a1bbb00c0bee 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/external-parameter-cannot-be-captured-by-outer-generated-alias/case.yaml
+  s_85b97adf1e602f::t_b071fe5f6e3586 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/filter-positive-values/case.yaml
+  s_85b97adf1e602f::t_abc16677e86b9d 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/flat-quantities-cannot-supply-a-grouped-sum/case.yaml
+  s_85b97adf1e602f::t_be4edf40f9db4d 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/guarded-bonus-keeps-one-acquired-table-total/case.yaml
+  s_85b97adf1e602f::t_54654a09859bf9 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/independent-array-sum-contributes-once-per-table-row/case.yaml
+  s_85b97adf1e602f::t_a2b9dfdae89d4f 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-filter-may-empty-every-group/case.yaml
+  s_85b97adf1e602f::t_78855e97aef81a 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-filter-retains-its-own-rows-before-summing/case.yaml
+  s_85b97adf1e602f::t_ae632406334ed0 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-sum-can-bind-net-quantity-before-filtering/case.yaml
+  s_85b97adf1e602f::t_7c0179528ca442 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-sum-cannot-reuse-the-group-alias/case.yaml
+  s_85b97adf1e602f::t_1d02657e20f7cb 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/invalid-uncorrelated-inner-source/case.yaml
+  s_85b97adf1e602f::t_7478051a427e5f 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/nested-inner-values-follow-caller-groups-not-the-acquired-grp-table/case.yaml
+  s_85b97adf1e602f::t_b39af1e448b6d8 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/nested-sum-accumulates-into-initial-seven/case.yaml
+  s_85b97adf1e602f::t_75bda39b59b438 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/nested-sum-adds-a-signed-initial-product-once/case.yaml
+  s_85b97adf1e602f::t_1c11d191bc06c3 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/nested-sum-is-not-a-generic-three-dimensional-fold/case.yaml
+  s_85b97adf1e602f::t_a7dc4779e8af52 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/original/case.yaml
+  s_85b97adf1e602f::t_45051d25a9e2bd 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/parameter-initializer-keeps-nested-sum-order/case.yaml
+  s_85b97adf1e602f::t_832ada52938bd9 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/two-locally-prepared-shifts-keep-their-own-fold-domains/case.yaml
+  s_85b97adf1e602f::t_af63f58e3e151a 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/zero-initialized-nested-accumulation-preserves-the-correlated-sum/case.yaml
+  s_85b97adf1e602f::t_7c047d9ae69d0e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c7a8fbb8cfa2d5bc02ffded5054ed6e31a47e58e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
