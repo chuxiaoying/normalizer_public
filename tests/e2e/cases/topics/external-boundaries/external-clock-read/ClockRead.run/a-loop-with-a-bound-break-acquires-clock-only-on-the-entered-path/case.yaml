@@ -1,3 +1,4 @@
+# 测试意图：循环进入后立即退出时，只有进入路径采样一次；跳过循环保留入口原值。
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

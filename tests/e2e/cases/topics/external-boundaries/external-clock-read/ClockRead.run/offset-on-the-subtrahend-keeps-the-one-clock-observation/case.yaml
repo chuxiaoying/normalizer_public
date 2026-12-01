@@ -1,3 +1,4 @@
+# 测试意图：同一样本减去在其基础上增加固定偏移的值，可化为偏移的相反数；原有一次环境读取仍须记录。
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

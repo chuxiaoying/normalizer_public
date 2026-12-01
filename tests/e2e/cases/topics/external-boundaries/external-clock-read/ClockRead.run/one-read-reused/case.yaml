@@ -1,3 +1,4 @@
+# 测试意图：同一次采样经别名复用后相减恒为零；消去数值项不消去已经发生的采样。
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1
