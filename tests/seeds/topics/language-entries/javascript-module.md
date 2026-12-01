@@ -250,6 +250,8 @@ R: |-
 
 记录嵌套时也要保留每一段来源路径。若 `Quote` 的 `current` 和 `previous` 都是 `Price`，PERS 只定义一次 `Price`，但 `input.current.amount` 与 `input.previous.amount` 是两个不同的字段取值。两者相减保留原顺序，不能因为同为 `Price.amount` 而化成 0。
 
+若 `Quote` 只声明 `amount: number`，读取 `input.missing` 必须在该字段位置报告 TS2339，不执行入口、不生成 PERS。字段名与完整参数路径须先有静态绑定，不能进入内核后再为未知字段补类型；依据是 AI-11。
+
 
 ## TS 原生表达的区分性变体
 

@@ -663,36 +663,37 @@ impl<'a> Engine<'a> {
     fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
         if let Value::Term(Ty::Record(fields), expr) = &acquired {
             if let Some(input) = math::domains::composite::input_name(expr) {
-                if let Some(domain) = self
-                    .project
-                    .entry_contexts
-                    .get(self.selected_entry.id)
-                    .and_then(|entry| entry.source_parameter_field_type(input, name))
-                {
-                    // A checked scalar leaf of P has a public
-                    // parameter path, as in the Java source route.
-                    let sort = match (fields.get(name), domain) {
-                        (Some(Ty::Integer), "number") => {
-                            unreachable!("a source record parameter uses decimal numeric fields")
-                        }
-                        (Some(Ty::Decimal), "number") => Some(ScalarSymbolType::ExactDecimal),
-                        (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
-                        (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
-                        (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
-                        (Some(record @ Ty::Record(_)), _) => {
-                            return Ok(Value::Term(
-                                record.clone(),
-                                math::domains::composite::input(&format!("{input}.{name}")),
-                            ))
-                        }
-                        _ => None,
-                    };
-                    if let Some(sort) = sort {
-                        return Ok(Value::Term(
-                            fields[name].clone(),
-                            b::param(&format!("{input}.{name}"), sort),
-                        ));
+                let domain = self
+                    .entry_context
+                    .source_parameter_field_type(input, name)
+                    .unwrap_or_else(|| {
+                        unreachable!(
+                            "an acquired record parameter field has its checked source domain"
+                        )
+                    });
+                // A checked scalar leaf of P has a public
+                // parameter path, as in the Java source route.
+                let sort = match (fields.get(name), domain) {
+                    (Some(Ty::Integer), "number") => {
+                        unreachable!("a source record parameter uses decimal numeric fields")
                     }
+                    (Some(Ty::Decimal), "number") => Some(ScalarSymbolType::ExactDecimal),
+                    (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
+                    (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),
+                    (Some(Ty::Text), "text?") => Some(ScalarSymbolType::NullableText),
+                    (Some(record @ Ty::Record(_)), _) => {
+                        return Ok(Value::Term(
+                            record.clone(),
+                            math::domains::composite::input(&format!("{input}.{name}")),
+                        ))
+                    }
+                    _ => None,
+                };
+                if let Some(sort) = sort {
+                    return Ok(Value::Term(
+                        fields[name].clone(),
+                        b::param(&format!("{input}.{name}"), sort),
+                    ));
                 }
             }
         }
