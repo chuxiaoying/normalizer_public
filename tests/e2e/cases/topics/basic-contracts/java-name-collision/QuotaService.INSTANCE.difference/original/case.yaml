@@ -1,3 +1,4 @@
+# 测试意图：入口形参与实例状态同名时，裸名和显式 this 分别绑定到 P 与 E，字段差值保留两个来源。
 entry: src/QuotaService.java#QuotaService.INSTANCE.difference
 expected:
   schema: normalizer.pers/1
