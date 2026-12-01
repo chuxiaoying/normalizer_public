@@ -1,0 +1,53 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/helper-sources-are-strictly-checked/case.yaml
+  s_85b97adf1e602f::t_f5cd30456e627a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/implicit-dom-global-is-not-loaded/case.yaml
+  s_85b97adf1e602f::t_7ffaa100c95c24 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/import-cannot-escape-the-project-input/case.yaml
+  s_85b97adf1e602f::t_2b621ccec3f8fd 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/imported-executable-initializer-is-not-discarded/case.yaml
+  s_85b97adf1e602f::t_12945cbab90551 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/imported-helper-cannot-disable-strict-checking-with-ts-nocheck/case.yaml
+  s_85b97adf1e602f::t_d152341d97be0a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/imported-helper-cannot-suppress-strict-checking-with-ts-ignore/case.yaml
+  s_85b97adf1e602f::t_407ba2b5df2017 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-boolean-alias-resolves-in-both-entry-and-helper/case.yaml
+  s_85b97adf1e602f::t_dea1c6ba6076c8 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-call-acquires-arguments-in-source-order/case.yaml
+  s_85b97adf1e602f::t_a969bc153c12bb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-call-reuses-one-value-and-still-acquires-unused-argument/case.yaml
+  s_85b97adf1e602f::t_cb5ce5135b85f5 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-literal-unreachable-no-source-arm/case.yaml
+  s_85b97adf1e602f::t_54ea2dacc5e03a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-native-helper-keeps-return-and-dynamic-throw/case.yaml
+  s_85b97adf1e602f::t_39c5915f861003 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-number-alias-preserves-the-resolved-scalar/case.yaml
+  s_85b97adf1e602f::t_15794aeecd5a23 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-text-alias-is-not-an-unbound-type-name/case.yaml
+  s_85b97adf1e602f::t_4356fd6fa3a1f4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-type-alias-does-not-admit-dom-event/case.yaml
+  s_85b97adf1e602f::t_71ece4219684d4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-unknown-alias-can-return-the-original-value/case.yaml
+  s_85b97adf1e602f::t_42fab338ee28f4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-unknown-alias-can-throw-the-original-value/case.yaml
+  s_85b97adf1e602f::t_50146b7caf827b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-unknown-alias-keeps-the-native-test-and-throw/case.yaml
+  s_85b97adf1e602f::t_cc49fce2aee581 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/local-event-record-is-not-the-dom-type/case.yaml
+  s_85b97adf1e602f::t_35c97f264a60cc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9d208189fe8f06d7f99205bb20372cfcc80e0ecc",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
