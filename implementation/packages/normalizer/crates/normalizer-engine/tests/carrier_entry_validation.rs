@@ -797,6 +797,103 @@ fn record_parameter_integer_field_keeps_its_declared_path() {
     assert!(error.contains("unknown record field"), "{error}");
     assert!(error.contains("result=not-produced"), "{error}");
 }
+
+#[test]
+fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let boolean = |b| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Bool,
+            value: math::builder::lit_bool(b),
+        })
+    };
+    let loop_body = |condition, body| Node::Action {
+        returns: Ty::Integer,
+        steps: vec![
+            Action::ClosedInductionLoop {
+                max_iterations: 1,
+                setup: vec![],
+                condition,
+                update: vec![],
+                body,
+            },
+            Action::Return { value: integer(2) },
+        ],
+    };
+    let abort = Node::InvokeClosure {
+        callee: Box::new(Node::Const(AdmittedConstant {
+            ty: Ty::Ref,
+            value: math::builder::lit_null(),
+        })),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Bool,
+    };
+    let empty_run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let abrupt = empty_run(loop_body(abort, vec![])).unwrap_err();
+    assert!(
+        abrupt.contains("certified induction test has an abrupt completion"),
+        "{abrupt}"
+    );
+    let transfer = empty_run(loop_body(
+        boolean(true),
+        vec![Action::Return { value: integer(3) }],
+    ))
+    .unwrap_err();
+    assert!(
+        transfer.contains("certified induction body has an unmodeled transfer"),
+        "{transfer}"
+    );
+
+    let params = BTreeMap::from([(
+        "flag".into(),
+        PublicParameter {
+            position: 0,
+            ty: "bool".into(),
+        },
+    )]);
+    let signature = vec![Parameter {
+        name: "flag".into(),
+        typ: "bool".into(),
+    }];
+    let guarded = Action::Guarded {
+        condition: Node::Var {
+            name: "flag".into(),
+        },
+        body: vec![Action::Return { value: integer(3) }],
+    };
+    let ambiguous = probe_body(
+        "src/Probe.java#Probe.run",
+        params,
+        signature,
+        "number",
+        loop_body(boolean(true), vec![guarded]),
+    )
+    .unwrap_err();
+    assert!(
+        ambiguous.contains("certified induction must have one acquired body outcome"),
+        "{ambiguous}"
+    );
+    for error in [&abrupt, &transfer, &ambiguous] {
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    assert_eq!(
+        empty_run(loop_body(boolean(false), vec![])).unwrap(),
+        empty_run(integer(2)).unwrap()
+    );
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
