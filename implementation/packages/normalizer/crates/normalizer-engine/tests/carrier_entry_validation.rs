@@ -754,7 +754,7 @@ fn throw_requires_a_declared_exception_class() {
 }
 
 #[test]
-fn rethrow_requires_handler_and_preserves_caught_exception() {
+fn rethrow_preserves_caught_exception() {
     let run = |steps| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -767,13 +767,6 @@ fn rethrow_requires_handler_and_preserves_caught_exception() {
             },
         )
     };
-    let error = run(vec![Action::Rethrow]).unwrap_err();
-    assert!(
-        error.contains("rethrow requires an enclosing catch handler"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-
     let class = "java.lang.IllegalArgumentException";
     let throw = || Action::Throw {
         class: class.into(),

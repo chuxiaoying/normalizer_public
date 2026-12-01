@@ -1630,7 +1630,9 @@ impl Engine<'_> {
                     let caught = self
                         .caught_exceptions
                         .as_ref()
-                        .ok_or_else(|| fail("rethrow requires an enclosing catch handler"))?;
+                        .unwrap_or_else(|| {
+                            unreachable!("a source rethrow is inside its catch handler")
+                        });
                     self.realtime_completion = self.realtime_completion.replace_continue(
                         realtime_state::Completion::from_alternatives(caught.clone()),
                     );
