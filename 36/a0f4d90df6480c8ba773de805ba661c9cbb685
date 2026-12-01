@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_8290a63e4765d4 1112,1114-1115
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_8290a63e4765d4 268
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_8f9da5e0b98716 573
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-alias-retains-the-original-object-identity/case.yaml
+  s_bf25257a817dfa::t_641bf65454b81a 1-7
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-alias-retains-the-original-object-identity/src/Entry.java
+  s_bf25257a817dfa::t_641bf65454b81a 1-9
+tests/seeds/topics/language-entries/java-wide-text-pattern.md
+  s_bf25257a817dfa::t_641bf65454b81a 51-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "36a0f4d90df6480c8ba773de805ba661c9cbb685",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
