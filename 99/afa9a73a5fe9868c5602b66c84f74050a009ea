@@ -1,0 +1,19 @@
+coverage-handoff/phase-6/results.tsv
+  s_978bbd3373df4c::t_be2c75e2c7db71 59-60,337-338
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "99afa9a73a5fe9868c5602b66c84f74050a009ea",
+  "prompts": {},
+  "sessions": {
+    "s_978bbd3373df4c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23095-1e89-7ef1-91c4-058fdd1ff495",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
