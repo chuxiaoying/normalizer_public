@@ -246,6 +246,39 @@ fn executable_calls_require_a_registered_target() {
         .unwrap_err()
         .contains("method needs its acquired receiver"));
 }
+
+#[test]
+fn array_length_requires_an_acquired_array() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let length = |array| Node::ArrayLength {
+        array: Box::new(array),
+    };
+
+    let error = run(length(integer(2))).unwrap_err();
+    assert!(
+        error.contains("length requires an acquired dense array"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let array = Node::NewIntegerArray {
+        values: vec![integer(4), integer(5)],
+    };
+    assert_eq!(run(length(array)).unwrap(), run(integer(2)).unwrap());
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
