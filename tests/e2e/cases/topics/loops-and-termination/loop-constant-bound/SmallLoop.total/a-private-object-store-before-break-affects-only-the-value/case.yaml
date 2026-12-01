@@ -1,3 +1,4 @@
+intent: "私有堆对象在 break 前的写入会影响本次返回值；未进入路径读取旧值，临时对象内部写入并不发布成外部状态动作。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

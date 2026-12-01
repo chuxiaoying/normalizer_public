@@ -1,3 +1,4 @@
+intent: "已取得的同一整数不可能同时小于零且大于等于零；只有数组下标读取成功时才能折为假，越界仍是独立异常。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

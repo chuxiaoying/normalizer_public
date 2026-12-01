@@ -1,3 +1,4 @@
+intent: "提前 return 只使用那一轮已执行完的累计前缀，不执行其后的更新、条件或循环外返值。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

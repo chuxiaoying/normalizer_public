@@ -1,3 +1,4 @@
+intent: "受 try 保护的终端语句中，有界循环结果可按实际前缀精确计算；正常返回不凭空产生进入捕获分支的路径。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

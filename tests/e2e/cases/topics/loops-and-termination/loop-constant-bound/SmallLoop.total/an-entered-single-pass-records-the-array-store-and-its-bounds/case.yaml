@@ -1,3 +1,4 @@
+intent: "进入即 break 的循环仍可能先写数组槽；保留进入条件、有效下标写入和相应越界路径，退出证明不能删掉这些效果。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "有界循环中捕获异常后，对外层计数器的前向写入仍决定下一轮边界，不能把捕获分支的进度还原。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

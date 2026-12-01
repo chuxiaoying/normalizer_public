@@ -1,3 +1,4 @@
+intent: "循环体在满足条件时向前写索引，会跳过未执行的值；累计以实际写后索引为准，不能按固定头部步进公式近似。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "明确的 return 和 break 都能阻止后续条件求值，但完成位置不同；不得把循环后正常返回叠加到方法已经返回的路径上。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "函数返回值作为循环守卫并不自带进度保证；当循环体不能证明反复求值终止时，不能返回部分执行结果。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

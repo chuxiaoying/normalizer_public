@@ -1,3 +1,4 @@
+intent: "正文推进用来守界的 completed 字段，与循环头步进的 next 游标并非同一个值；应各自追踪，包括从入口已有进度恢复的路径。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "可捕获的异常类型须有合法且闭合的源码声明；改名的带负载异常不能借捕获语句补足不受支持的声明。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

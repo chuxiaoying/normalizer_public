@@ -1,3 +1,4 @@
+intent: "即使边界字面量已知，步进也必须朝退出方向推进；递减无法让初值零脱离小于三的条件，应拒绝无证明的循环。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

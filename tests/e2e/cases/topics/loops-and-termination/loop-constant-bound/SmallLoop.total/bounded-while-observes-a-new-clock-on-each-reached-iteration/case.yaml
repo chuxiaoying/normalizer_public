@@ -1,3 +1,4 @@
+intent: "已证明有限的循环每一轮实际取时都形成新的环境观察；不能因调用相同而把不同迭代读取合并。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

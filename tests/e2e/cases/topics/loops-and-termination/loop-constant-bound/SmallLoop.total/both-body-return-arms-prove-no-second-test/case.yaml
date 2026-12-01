@@ -1,3 +1,4 @@
+intent: "循环体的两个分支都直接返回时，没有路径再求第二次测试；零轮则仍执行循环后的独立返回。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
