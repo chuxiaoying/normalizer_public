@@ -1,0 +1,59 @@
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/event-state-write-accepts-a-fractional-business-amount/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/declared-shape-does-not-create-undeclared-field/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/two-writes-in-one-click-preserve-order/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/distinct-native-throws-keep-their-own-effects/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/equal-native-throws-merge-without-merging-prior-writes/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/two-exact-decimal-writes-still-happen-in-order/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/module-installation-is-not-a-click-effect/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/other-event-is-not-part-of-this-observation/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/shadowed-receiver-does-not-write-entry-state/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/state-snapshot-and-fractional-increment-share-the-number-domain/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/failing-argument-preserves-earlier-write-only/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/typed-event-record-field-can-change-state-by-a-fraction/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/fractional-event-input-can-satisfy-an-integer-spelled-equality/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/original/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/fractional-event-domain-preserves-the-clock-before-its-write/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/a-fractional-input-can-select-the-middle-event-state-branch/case.yaml
+  s_85b97adf1e602f::t_6fc758d119a6d5 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/unmarked-state-does-not-become-an-entry-effect/case.yaml
+  s_85b97adf1e602f::t_845dd2d53ba748 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/OrderPage.ts--addOne/conditional-state-receiver-writes-only-the-selected-counter/case.yaml
+  s_85b97adf1e602f::t_9cf41e79fa04b1 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/OrderPage.ts--addOne/literal-bracket-state-update-preserves-read-and-write-order/case.yaml
+  s_85b97adf1e602f::t_915445f0586e48 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/OrderPage.ts--addOne/original/case.yaml
+  s_85b97adf1e602f::t_ffecba3fa433d0 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/OrderView.ts--onUnitsChanged/original/case.yaml
+  s_85b97adf1e602f::t_cd0a76a4e53a57 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dce28874ab28af97be76c7bf1dac9ee9bc525a2b",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
