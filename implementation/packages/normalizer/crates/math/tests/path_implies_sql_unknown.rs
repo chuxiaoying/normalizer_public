@@ -15,6 +15,11 @@ fn nullable_sql_comparison_cannot_supply_a_two_valued_proof() {
     assert!(unknown.may_observe_sql_unknown());
     assert!(!path_implies(&unknown, &flag));
     assert!(!path_implies(&flag, &unknown));
+    // Negating an unknown SQL comparison does not make it a total Boolean.
+    let opposite = not(unknown.clone());
+    assert!(opposite.may_observe_sql_unknown());
+    assert!(!path_implies(&unknown, &opposite));
+    assert!(!path_implies(&opposite, &unknown));
 
     let is_null = eq(column, lit_null());
     assert!(!is_null.may_observe_sql_unknown());
