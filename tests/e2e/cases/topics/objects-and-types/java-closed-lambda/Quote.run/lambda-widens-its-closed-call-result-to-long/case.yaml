@@ -1,3 +1,4 @@
+intent: "闭合 Lambda 的内部源码调用结果可从 int 拓宽到 long 的 SAM 返回类型；返回仍依赖原始实参，不需要补入新的环境值。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

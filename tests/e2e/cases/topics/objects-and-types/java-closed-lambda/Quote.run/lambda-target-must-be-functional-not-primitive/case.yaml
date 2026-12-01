@@ -1,3 +1,4 @@
+intent: "Lambda 值只能以闭合函数接口建立调用合同；局部变量是 int 并不能接收函数值或替代 SAM 签名。"
 entry: src/Quote.java#Quote.run
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "source-declared scalar SAM"]

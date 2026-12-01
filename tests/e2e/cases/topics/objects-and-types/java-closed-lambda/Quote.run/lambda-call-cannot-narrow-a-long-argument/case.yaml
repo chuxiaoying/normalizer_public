@@ -1,3 +1,4 @@
+intent: "已经绑定为 int 的 SAM 形参不接受未经显式转换的 long 实参；先检查源码调用合同，不能靠数值可能较小放行。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,3 +1,4 @@
+intent: "Lambda 形参个数必须与唯一抽象方法的调用合同一致；不能截断或补入参数来接纳不匹配的闭包。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

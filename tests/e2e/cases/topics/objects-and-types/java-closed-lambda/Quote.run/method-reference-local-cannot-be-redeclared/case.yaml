@@ -1,3 +1,4 @@
+intent: "方法引用绑定的局部变量可合法赋值，但不能在同一块再次声明为同名整数；冲突须在实际调用前拒绝。"
 entry: src/Quote.java#Quote.run
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "local closure may not be shadowed or rebound"]
