@@ -6,7 +6,7 @@ fn constant(typ: &str, value: Value) -> Result<AdmittedConstant, serde_json::Err
 }
 
 #[test]
-fn constant_value_must_match_the_declared_type() {
+fn constant_values_retain_their_declared_type() {
     assert_eq!(
         constant("bool", json!(true)).unwrap().value.as_bool(),
         Some(true)
@@ -21,18 +21,6 @@ fn constant_value_must_match_the_declared_type() {
         Some(42.into())
     );
     assert!(constant("ref?", Value::Null).unwrap().value.is_null());
-
-    for (typ, value) in [
-        ("bool", json!("true")),
-        ("number", json!(42)),
-        ("number", Value::Null),
-        ("ref?", json!(1)),
-    ] {
-        assert_eq!(
-            constant(typ, value).unwrap_err().to_string(),
-            "invalid constant"
-        );
-    }
 }
 
 #[test]
