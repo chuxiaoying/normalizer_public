@@ -708,6 +708,60 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
         assert_eq!(run(expression).unwrap(), expected);
     }
 }
+
+#[test]
+fn abrupt_identity_operands_skip_checks_and_preserve_exception() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let abort = || Node::InvokeClosure {
+        callee: Box::new(Node::Const(AdmittedConstant {
+            ty: Ty::Ref,
+            value: math::builder::lit_null(),
+        })),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Integer,
+    };
+    let branch = |cond| Node::If {
+        cond: Box::new(cond),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    let undefined = branch(Node::IsUndefined {
+        value: Box::new(abort()),
+    });
+    let closure = branch(Node::SameClosure {
+        left: Box::new(abort()),
+        right: Box::new(Node::Var {
+            name: "must_not_be_read".into(),
+        }),
+    });
+    let cell = branch(Node::ReferencePresent {
+        value: Box::new(Node::ReadCell {
+            cell: Box::new(abort()),
+        }),
+    });
+    let expected = run(abort()).unwrap();
+    assert!(
+        expected.contains("java.lang.NullPointerException"),
+        "{expected}"
+    );
+    for expression in [undefined, closure, cell] {
+        assert_eq!(run(expression).unwrap(), expected);
+    }
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
