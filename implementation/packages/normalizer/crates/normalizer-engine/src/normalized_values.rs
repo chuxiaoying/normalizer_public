@@ -31,14 +31,12 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
         // The tagged completion is the only External symbol that carries a
         // checked Record. Scalar receipt paths cannot acquire that type.
         if let Some(math::SymVarOrigin::External { binding_id, .. }) = value.as_sym_var() {
-            let number = if ty == Ty::Integer {
-                ScalarSymbolType::Integer
-            } else {
-                ScalarSymbolType::ExactDecimal
-            };
+            if ty != Ty::Integer {
+                unreachable!("direct source record receipts have integer numeric fields");
+            }
             return Ok(Value::Term(
                 ty,
-                b::sym_e_path(*binding_id, vec![name.into()], number),
+                b::sym_e_path(*binding_id, vec![name.into()], ScalarSymbolType::Integer),
             ));
         }
     }
@@ -86,26 +84,17 @@ mod tests {
     }
 
     #[test]
-    fn external_record_fields_keep_their_exact_numeric_types() {
-        let record_type = Ty::Record(BTreeMap::from([
-            ("amount".to_owned(), Ty::Decimal),
-            ("count".to_owned(), Ty::Integer),
-        ]));
+    fn direct_external_record_field_keeps_its_integer_type() {
+        let record_type = Ty::Record(BTreeMap::from([("count".to_owned(), Ty::Integer)]));
         let record = Value::Term(record_type, b::external_completion(41));
-
-        for (name, expected_type, symbol_type) in [
-            ("amount", Ty::Decimal, ScalarSymbolType::ExactDecimal),
-            ("count", Ty::Integer, ScalarSymbolType::Integer),
-        ] {
-            let Value::Term(actual_type, actual) = field(record.clone(), name).unwrap() else {
-                panic!("numeric record field must produce a term");
-            };
-            assert_eq!(actual_type, expected_type);
-            assert_eq!(
-                actual,
-                b::sym_e_path(41, vec![name.to_owned()], symbol_type)
-            );
-        }
+        let Value::Term(actual_type, actual) = field(record.clone(), "count").unwrap() else {
+            panic!("numeric record field must produce a term");
+        };
+        assert_eq!(actual_type, Ty::Integer);
+        assert_eq!(
+            actual,
+            b::sym_e_path(41, vec!["count".into()], ScalarSymbolType::Integer)
+        );
         assert!(field(record, "missing")
             .err()
             .unwrap()
