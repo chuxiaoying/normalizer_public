@@ -1,3 +1,4 @@
+# 测试意图：范围上界取自投影数组、逐项读取经由其别名时，二者指向同一数组，完整求和可还原为按源行字段求和。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

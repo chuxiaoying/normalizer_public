@@ -1,3 +1,4 @@
+# 测试意图：同一投影长度与自身取最小值不改变索引范围，完整区间计数仍等于原行数。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

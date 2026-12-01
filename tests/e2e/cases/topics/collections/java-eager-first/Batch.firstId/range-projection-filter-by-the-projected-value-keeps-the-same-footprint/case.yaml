@@ -1,3 +1,4 @@
+# 测试意图：筛选与累加都观察相同位置的投影值时，可化为对同一源字段的筛选求和，并保留空集零值。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

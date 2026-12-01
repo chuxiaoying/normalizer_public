@@ -1,3 +1,4 @@
+# 测试意图：将完整投影赋给已有初值的数组变量，应以新数组决定首项及越界条件，原初值也不能掩盖投影时的空成员异常。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
