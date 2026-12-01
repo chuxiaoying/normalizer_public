@@ -58,6 +58,8 @@ R: value + 1
 
 **PERS 验收要点**：E 记录入口已有状态的来源，P 只记录调用输入。状态与参数的职责由标记和来源合同决定，不靠 `this` 的语法形式推断。把只读入口改成先执行 `this.value = this.value + 1` 再返回 `this.value` 时，E 仍记录入口的旧状态，S 恰有一次写入，R 读到刚写入的值；写入的依据是原字段和实际执行，而非接收者拼写。
 
+如果先用 `Counter alias = this` 保存入口接收者，再执行 `alias.value = increment`，写入仍针对 `Beans.ENTRY.value`。随后比较 `alias.value == increment` 为真；P 保留入参，E 保留状态来源，S 恰有这次写入。
+
 如果 `app.Beans` 的静态块在启动时把另一包内公开的 `@N.EntryState` 字段 `ENTRY.units` 设为 10，分析 `Beans.ENTRY.read` 时仍从该次入口的 E 读取 `units`。启动值不是本次输入，启动写入也不是本次 S。字段标记只定义状态边界，不改变 Java 可见性；把这项跨包字段改成私有，原静态块不能再直接写入。
 
 ## 未观察的字段不参与局部语义指令
