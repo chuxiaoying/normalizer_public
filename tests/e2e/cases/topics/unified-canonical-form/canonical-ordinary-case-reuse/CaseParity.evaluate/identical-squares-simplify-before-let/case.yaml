@@ -1,3 +1,4 @@
+intent: "同一完整条件值相乘可按一致守卫在各臂化成平方；既然化简后不再重复 CASE，就不应为原始语法重复提取 LET。"
 entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1

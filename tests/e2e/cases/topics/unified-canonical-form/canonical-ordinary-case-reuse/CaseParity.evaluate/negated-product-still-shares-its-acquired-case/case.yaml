@@ -1,3 +1,4 @@
+intent: "外层算术取负不改变内部对同一个已取得 CASE 的重复使用；若提取能减少整值复杂度，定义保留在共同作用域并保留原负号。"
 entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1

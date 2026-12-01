@@ -1,3 +1,4 @@
+intent: "符号条件选出完整值后写入入口状态；写入快照与随后读取的返回值共享同一规范形，仍保留可观察副作用。"
 entry: src/GuardedResult.java#GuardedResult.INSTANCE.state
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "在精确小数乘法里复用已取得的整数 CASE 时，仍按整值成本提取局部定义；整数选择不因外层小数系数失去原守卫。"
 entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1

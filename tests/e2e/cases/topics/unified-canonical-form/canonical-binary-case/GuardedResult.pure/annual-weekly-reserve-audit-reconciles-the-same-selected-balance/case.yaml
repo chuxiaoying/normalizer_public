@@ -1,3 +1,4 @@
+intent: "两段同次数的有界循环使用同一固定整数除法得到同一已取得值；不同计数方向与局部名不阻止对应条件余额抵消。"
 entry: src/ReserveAudit.java#ReserveAudit.difference
 expected:
   schema: normalizer.pers/1

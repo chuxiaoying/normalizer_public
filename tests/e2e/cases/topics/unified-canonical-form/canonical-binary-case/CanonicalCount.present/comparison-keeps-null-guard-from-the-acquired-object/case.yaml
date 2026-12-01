@@ -1,3 +1,4 @@
+intent: "比较用到按可空对象存在性选择的标记时，应维持取得对象的原空值分区；排序比较操作数不消去该保护守卫。"
 entry: src/CanonicalCount.java#CanonicalCount.present
 expected:
   schema: normalizer.pers/1

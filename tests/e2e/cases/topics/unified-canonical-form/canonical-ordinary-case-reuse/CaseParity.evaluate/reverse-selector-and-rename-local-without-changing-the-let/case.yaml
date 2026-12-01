@@ -1,3 +1,4 @@
+intent: "源码局部改名以及守卫取反并换臂都不改变已取得的值；当重复 CASE 提取合法时，绑定名称与结构由定形而非源码变量确定。"
 entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1

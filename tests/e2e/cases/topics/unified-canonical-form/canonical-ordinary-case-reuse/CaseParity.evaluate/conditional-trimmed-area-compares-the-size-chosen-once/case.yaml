@@ -1,3 +1,4 @@
+intent: "复用已取得的尺寸选择可在同一面积算式内减少条件子树；外层后备面积分支仍保护计算，比较不能据此在全部路径读取面积。"
 entry: src/Panel.java#Panel.fits
 expected:
   schema: normalizer.pers/1

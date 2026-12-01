@@ -1,3 +1,4 @@
+intent: "完整纯值二分可先用德摩根证明守卫互补、再同步换臂；不同源码分支顺序不改变同一个完整结果的规范表示。"
 entry: src/GuardedResult.java#GuardedResult.pure
 expected:
   schema: normalizer.pers/1

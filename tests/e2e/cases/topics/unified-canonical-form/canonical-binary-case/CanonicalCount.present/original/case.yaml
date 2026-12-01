@@ -1,3 +1,4 @@
+intent: "0/1 存在指示的正常结果由原已取得可空标签决定；换成等价守卫方向时要同步交换真正的常量结果。"
 entry: src/CanonicalCount.java#CanonicalCount.present
 expected:
   schema: normalizer.pers/1

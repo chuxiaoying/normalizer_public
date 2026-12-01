@@ -1,3 +1,4 @@
+intent: "重复取得的 CASE 可在共同的乘法作用域内提取；外部另一个分支的局部使用仍受自己的守卫保护，不为了共享而搬出作用域。"
 entry: src/CaseParity.java#CaseParity.evaluate
 expected:
   schema: normalizer.pers/1
