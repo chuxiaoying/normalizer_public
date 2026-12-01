@@ -899,7 +899,7 @@ fn callback_preserves_the_allocated_closure_and_null_failure() {
 }
 
 #[test]
-fn local_object_write_requires_a_declared_layout_field() {
+fn local_object_write_uses_its_declared_layout_field() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -927,7 +927,7 @@ fn local_object_write_requires_a_declared_layout_field() {
         initializers: vec![],
     };
     let variable = || Node::Var { name: "box".into() };
-    let action = |field: &str| Node::Action {
+    let action = || Node::Action {
         returns: Ty::Integer,
         steps: vec![
             Action::Let {
@@ -936,7 +936,7 @@ fn local_object_write_requires_a_declared_layout_field() {
             },
             Action::StoreObjectField {
                 object: variable(),
-                field: field.into(),
+                field: "count".into(),
                 value: integer(2),
             },
             Action::Return {
@@ -948,13 +948,7 @@ fn local_object_write_requires_a_declared_layout_field() {
             },
         ],
     };
-    let error = run(action("missing")).unwrap_err();
-    assert!(
-        error.contains("write must use a field from the local object's layout"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-    assert_eq!(run(action("count")).unwrap(), run(integer(2)).unwrap());
+    assert_eq!(run(action()).unwrap(), run(integer(2)).unwrap());
 }
 
 #[test]

@@ -1289,9 +1289,11 @@ impl Engine<'_> {
                         }
                         let id = reference.as_heap_ref().unwrap();
                         let layout =
-                            self.local_object_layouts[&id].get(field).ok_or_else(|| {
-                                fail("write must use a field from the local object's layout")
-                            })?;
+                            self.local_object_layouts[&id]
+                                .get(field)
+                                .unwrap_or_else(|| {
+                                    unreachable!("object writes use their declared layout field")
+                                });
                         need(
                             runtime_type == layout.ty,
                             "field write type disagrees with its layout",
