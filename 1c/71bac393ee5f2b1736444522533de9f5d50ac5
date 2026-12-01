@@ -1,0 +1,36 @@
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_d95e87a127b3ad 1033,1064
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_a6e73743fd321c 543
+  s_bf25257a817dfa::t_c0a2cd51d18461 541-542
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_d95e87a127b3ad 1418-1420
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/division-failure-in-the-argument-skips-the-affine-call/src/Rec.java
+  s_bf25257a817dfa::t_48bf1d33f02a21 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/division-failure-in-the-argument-skips-the-affine-call/case.yaml
+  s_bf25257a817dfa::t_fdf30d14b80a0e 10-11
+  s_bf25257a817dfa::t_48bf1d33f02a21 1-9,12-15
+tests/seeds/topics/loops-and-termination/java-recursive.md
+  s_bf25257a817dfa::t_48bf1d33f02a21 59
+  s_bf25257a817dfa::t_fdf30d14b80a0e 60-62
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/always-failing-argument-never-enters-the-affine-body/case.yaml
+  s_bf25257a817dfa::t_fdf30d14b80a0e 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/always-failing-argument-never-enters-the-affine-body/src/Rec.java
+  s_bf25257a817dfa::t_fdf30d14b80a0e 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1c71bac393ee5f2b1736444522533de9f5d50ac5",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
