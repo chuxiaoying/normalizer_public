@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs
+  s_bf25257a817dfa::t_fbce16179039e1 129-132,134-135
+  s_bf25257a817dfa::t_03394241de5802 133
+coverage-handoff/phase-2/results.tsv
+  s_bf25257a817dfa::t_eb29d57910f401 644-645
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "31e8fb3f892eaa985e2c46e72147dc7568dbdebe",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
