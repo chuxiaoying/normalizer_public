@@ -357,6 +357,52 @@ fn presence_test_requires_a_reference_like_value() {
         assert_eq!(run(branch(text)).unwrap(), run(integer(expected)).unwrap());
     }
 }
+
+#[test]
+fn increment_requires_an_existing_integer_slot_and_returns_the_selected_version() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let update = |yields_new| Node::UpdateIntegerLocal {
+        name: "x".into(),
+        delta: 1,
+        yields_new,
+    };
+    let error = run(update(true)).unwrap_err();
+    assert!(
+        error.contains("increment needs an acquired local slot"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+
+    for (yields_new, expected) in [(true, 2), (false, 1)] {
+        let action = Node::Action {
+            returns: Ty::Integer,
+            steps: vec![
+                Action::Let {
+                    name: "x".into(),
+                    value: integer(1),
+                },
+                Action::Return {
+                    value: update(yields_new),
+                },
+            ],
+        };
+        assert_eq!(run(action).unwrap(), run(integer(expected)).unwrap());
+    }
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
