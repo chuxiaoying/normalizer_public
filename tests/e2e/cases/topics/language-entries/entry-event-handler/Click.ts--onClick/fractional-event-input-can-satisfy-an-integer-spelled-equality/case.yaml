@@ -1,3 +1,4 @@
+# 测试意图：整数形式的等式仍可由小数事件输入满足；两倍输入等于三时，写入分支不能被当作不可达。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

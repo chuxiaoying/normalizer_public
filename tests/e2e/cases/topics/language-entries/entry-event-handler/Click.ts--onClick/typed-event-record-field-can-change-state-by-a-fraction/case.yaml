@@ -1,3 +1,4 @@
+# 测试意图：事件记录中的数值字段可作为小数运算的操作数；写入须保留该字段来源及半个单位的增量。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

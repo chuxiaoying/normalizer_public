@@ -1,3 +1,4 @@
+# 测试意图：同次点击内对同一字段的后写会覆盖最终值，但不能删除先前已经发生的写入。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

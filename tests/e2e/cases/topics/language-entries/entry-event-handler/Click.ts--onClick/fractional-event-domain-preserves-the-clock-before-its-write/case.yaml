@@ -1,3 +1,4 @@
+# 测试意图：只有落在零到一之间的事件输入才触发时钟采样；写入须使用该路径取得的样本，其他输入写零。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

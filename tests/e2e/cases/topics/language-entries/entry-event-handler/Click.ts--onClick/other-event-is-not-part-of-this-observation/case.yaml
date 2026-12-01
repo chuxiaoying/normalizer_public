@@ -1,3 +1,4 @@
+# 测试意图：选定点击处理器后，其他事件处理器的状态和写入不属于本次观察。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

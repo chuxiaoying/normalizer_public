@@ -1,3 +1,4 @@
+# 测试意图：事件处理中的不同抛出值须分别保留各自的触发条件；每次状态写入只发生在尚未被前序异常中断的路径。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

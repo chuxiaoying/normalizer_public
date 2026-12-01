@@ -1,3 +1,4 @@
+# 测试意图：一次点击只观察该回调对既有计数状态的写入；重置标志决定写零还是事件提供的值，回调正常返回 void。
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1
