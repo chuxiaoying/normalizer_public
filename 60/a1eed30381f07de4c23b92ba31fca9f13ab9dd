@@ -1,0 +1,55 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/a-rush-review-precedes-the-presence-of-an-optional-memo/case.yaml
+  s_85b97adf1e602f::t_cc914a62561720 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/adjacent-bounds-null-partition-phase5-bound-target-write/case.yaml
+  s_85b97adf1e602f::t_a01bbdc40b8f9c 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/adjacent-bounds-null-partition/case.yaml
+  s_85b97adf1e602f::t_5983b1255572a3 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/conjunction-clause-in-null-partition/case.yaml
+  s_85b97adf1e602f::t_52c771e2be8f81 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/equality-or-null-first-arm/case.yaml
+  s_85b97adf1e602f::t_f3f7fc67fec88f 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/field-comparison-ternary-after-null-test/case.yaml
+  s_85b97adf1e602f::t_25c0787a93960a 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/general-null-partition-with-tail-arm/case.yaml
+  s_85b97adf1e602f::t_4f94897f55210e 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/guarded-field-comparison-ternary/case.yaml
+  s_85b97adf1e602f::t_08563afeeb06c5 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/heap-ref-equality-with-null-arm/case.yaml
+  s_85b97adf1e602f::t_64fcd004653508 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/inclusive-bound-after-null-test/case.yaml
+  s_85b97adf1e602f::t_16451e0a5a6ac4 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/nonnull-and-distinct-with-null-arm/case.yaml
+  s_85b97adf1e602f::t_1f5b3fb0ee45b6 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/notice-priority-leaves-two-exhaustive-shipment-quantity-bands/case.yaml
+  s_85b97adf1e602f::t_a110805b825938 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/null-arm-true-in-single-arm-case/case.yaml
+  s_85b97adf1e602f::t_919e39d0d9b5e0 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/optional-shipment-load-selects-two-adjacent-integer-bands/case.yaml
+  s_85b97adf1e602f::t_52064acc468848 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/original/case.yaml
+  s_85b97adf1e602f::t_131987cba71dd3 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-null-load-and-quantity-bands/case.yaml
+  s_85b97adf1e602f::t_b3b4b9009df3a7 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-presence-surcharge/case.yaml
+  s_85b97adf1e602f::t_d86ed15a4b0205 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/shipping-option-field-gates-two-priority-prices/case.yaml
+  s_85b97adf1e602f::t_981624edead696 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/two-nullable-fields-partition/case.yaml
+  s_85b97adf1e602f::t_dcfa645b04e6b5 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "60a1eed30381f07de4c23b92ba31fca9f13ab9dd",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
