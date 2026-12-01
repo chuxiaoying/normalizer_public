@@ -1,3 +1,4 @@
+# 测试意图：可空文本位于拼接左侧时，应先将 null 显示为文本，再保留它位于另一动态文本之前的顺序。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

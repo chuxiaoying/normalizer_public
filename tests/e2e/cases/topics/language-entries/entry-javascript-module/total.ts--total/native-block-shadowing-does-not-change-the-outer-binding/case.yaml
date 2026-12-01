@@ -1,3 +1,4 @@
+# 测试意图：块内同名局部变量只在其词法作用域内遮蔽外层绑定；离开该块的返回路径须使用外层增量。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：辅助函数各分支的局部绑定与返回在本次调用内求值，入口应获得所选分支的结果。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

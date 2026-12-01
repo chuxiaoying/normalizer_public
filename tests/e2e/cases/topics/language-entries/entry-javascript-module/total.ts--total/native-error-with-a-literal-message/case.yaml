@@ -1,3 +1,4 @@
+# 测试意图：原生异常的类型、固定消息与触发条件共同定义异常结果；正常路径保留入口代码。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：交换两个数值参数的加法顺序不改变结果；规范表达式应使用同一加数次序。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
