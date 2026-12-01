@@ -1,0 +1,43 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/changing-a-slot-after-the-sentinel-does-not-change-r/case.yaml
+  s_85b97adf1e602f::t_70fe61cf3adf97 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/entry-parameter-does-not-capture-the-index/case.yaml
+  s_85b97adf1e602f::t_f26095db22079f 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-positive-credit-is-a-value-not-a-prefix-length/case.yaml
+  s_85b97adf1e602f::t_7fa90bc4e73a1e 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/first-selection-cannot-use-accumulating-assignment/case.yaml
+  s_85b97adf1e602f::t_d3ce675fec8240 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/case.yaml
+  s_85b97adf1e602f::t_9fed3355fd7057 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/marker-bound-does-not-prove-another-array-index/case.yaml
+  s_85b97adf1e602f::t_80f68bc095d579 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/minimum-requested-position-can-exceed-the-tariff-array/case.yaml
+  s_85b97adf1e602f::t_8711debbdec169 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/moving-a-smaller-eligible-rate-first-changes-the-result/case.yaml
+  s_85b97adf1e602f::t_7ebef3bd05b0de 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/original/case.yaml
+  s_85b97adf1e602f::t_c9f5229024dfe1 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/sql-first-cap-does-not-prove-a-native-index-domain/case.yaml
+  s_85b97adf1e602f::t_33d1ae36ebfe0e 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/symbolic-prefix-before-the-first-stop/case.yaml
+  s_85b97adf1e602f::t_69e686f834c64b 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/unproved-index-range-is-rejected/case.yaml
+  s_85b97adf1e602f::t_a06f5448962007 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/without-the-sentinel-later-rate-becomes-reachable/case.yaml
+  s_85b97adf1e602f::t_c6d92883eb0fde 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fa80ce3d0282eefbaea4ca837034ae82f83c6ac3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
