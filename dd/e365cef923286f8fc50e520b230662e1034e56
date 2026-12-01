@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/delete-removes-an-optional-key-instead-of-writing-undefined/case.yaml
+  s_85b97adf1e602f::t_19f2abe880f3bf 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/detached-method-does-not-acquire-the-original-this/case.yaml
+  s_85b97adf1e602f::t_8f0114dc207952 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-compound-expression-must-acquire-the-reached-call/case.yaml
+  s_85b97adf1e602f::t_cd2b6302e3ccd8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-declared-value-keeps-the-same-return/case.yaml
+  s_85b97adf1e602f::t_4145ff56031667 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-helper-result-keeps-failure-only-under-call-guard/case.yaml
+  s_85b97adf1e602f::t_d0d552ecae359f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-helper-result-keeps-the-reached-failure/case.yaml
+  s_85b97adf1e602f::t_49897973c40ff1 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-lazy-expression-keeps-a-potential-unavailable-call/case.yaml
+  s_85b97adf1e602f::t_cbabd6ae664695 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-native-add-still-admits-the-expression/case.yaml
+  s_85b97adf1e602f::t_be79671d9a6745 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-native-template-keeps-the-nullable-operand-admitted/case.yaml
+  s_85b97adf1e602f::t_89ba5c52653729 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/discarded-short-circuit-does-not-enter-its-unreached-operand/case.yaml
+  s_85b97adf1e602f::t_6eece160116415 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/disequality-still-excludes-a-nonintegral-witness/case.yaml
+  s_85b97adf1e602f::t_7430cb0e10b80e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/equality-keeps-the-text-and-null-options-distinct/case.yaml
+  s_85b97adf1e602f::t_c327fe3d05f481 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/erased-type-declarations-do-not-create-business-values/case.yaml
+  s_85b97adf1e602f::t_760fc18db06a8d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/exact-fractional-coefficients-combine-on-the-same-acquired-subject/case.yaml
+  s_85b97adf1e602f::t_59e87ec5c6d573 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/explicit-any-in-an-unused-function-rejects-the-module/case.yaml
+  s_85b97adf1e602f::t_9d4a9820f5c5ae 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/failed-middle-default-keeps-explicit-and-earlier-default-acquisitions/case.yaml
+  s_85b97adf1e602f::t_80d0202def3573 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dde365cef923286f8fc50e520b230662e1034e56",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
