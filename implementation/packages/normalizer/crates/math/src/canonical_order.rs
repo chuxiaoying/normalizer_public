@@ -307,6 +307,39 @@ impl Keys<'_> {
         if let Some(key) = self.memo.get(expression) {
             return key.clone();
         }
+        if matches!(
+            expression.kind(),
+            ExprKind::BinOp { .. } | ExprKind::UnaryOp { .. }
+        ) {
+            // Arithmetic can be arbitrarily deep after canonicalization.
+            // Fill the same memo in postorder so expr_uncached sees child keys
+            // without recursively descending the whole arithmetic chain.
+            let mut pending = vec![(expression.clone(), false)];
+            while let Some((current, visited)) = pending.pop() {
+                if self.memo.contains_key(&current) {
+                    continue;
+                }
+                if !visited {
+                    match current.kind() {
+                        ExprKind::BinOp { left, right, .. } => {
+                            pending.push((current.clone(), true));
+                            pending.push((right.clone(), false));
+                            pending.push((left.clone(), false));
+                            continue;
+                        }
+                        ExprKind::UnaryOp { operand, .. } => {
+                            pending.push((current.clone(), true));
+                            pending.push((operand.clone(), false));
+                            continue;
+                        }
+                        _ => {}
+                    }
+                }
+                let key = self.expr_uncached(&current);
+                self.memo.insert(current, key);
+            }
+            return self.memo.get(expression).expect("key was built").clone();
+        }
         let key = self.expr_uncached(expression);
         self.memo.insert(expression.clone(), key.clone());
         key
