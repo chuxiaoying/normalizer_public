@@ -53,3 +53,17 @@ fn protected_prefix_cannot_observe_a_receipt_before_it_is_issued() {
     assert_eq!(protected_failure_prefix(&guarded, None, &ctx), None);
     assert_eq!(protected_failure_prefix(&failure, None, &ctx), None);
 }
+
+#[test]
+fn protected_prefix_does_not_equate_one_failure_with_multiple_failure_classes() {
+    let receipt = external_completion(1);
+    let unavailable = is_throw(receipt.clone(), "Unavailable");
+    let invalid = is_throw(receipt, "Invalid");
+    let mut ctx = FormatCtx::new();
+    ctx.bind_normal_completion(
+        1,
+        math::normalize(not(math::builder::or(unavailable.clone(), invalid))),
+    );
+
+    assert_eq!(protected_failure_prefix(&unavailable, None, &ctx), None);
+}
