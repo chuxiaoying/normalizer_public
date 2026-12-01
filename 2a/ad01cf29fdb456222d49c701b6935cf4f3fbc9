@@ -1,0 +1,30 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_ea17e92541bdbc 516
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_f1832b786d220d 169
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/reassign-after-extension-initializes-local/src/FirstValue.java
+  s_bf25257a817dfa::t_59b773371ca0bf 1-10
+tests/seeds/topics/collections/java-empty-singleton.md
+  s_bf25257a817dfa::t_59b773371ca0bf 92-95
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/reassign-after-extension-initializes-local/case.yaml
+  s_bf25257a817dfa::t_dc46ecb9adab21 8
+  s_bf25257a817dfa::t_59b773371ca0bf 1-7
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_f1832b786d220d 609
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2aad01cf29fdb456222d49c701b6935cf4f3fbc9",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
