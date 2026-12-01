@@ -1,3 +1,4 @@
+# 测试意图：返回值可以保留删除前的累计快照，即使成功删除后内存状态已经更新。更新仍取同一次数据库写入报告的行数。
 entry: src/CleanupLog.java#CleanupLog.INSTANCE.removeClosed
 expected:
   schema: normalizer.pers/1

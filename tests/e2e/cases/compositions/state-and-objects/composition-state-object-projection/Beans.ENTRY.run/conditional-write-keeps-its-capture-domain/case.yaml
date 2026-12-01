@@ -1,3 +1,4 @@
+# 测试意图：条件写入只在守卫成立时改变共享字段；随后捕获的左值须按同一守卫选择新值或入口值，右值仍取其采样时的状态。
 entry: src/SnapshotEntry.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1

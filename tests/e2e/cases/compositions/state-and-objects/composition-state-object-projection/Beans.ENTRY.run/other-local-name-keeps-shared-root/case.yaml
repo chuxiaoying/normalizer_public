@@ -1,3 +1,4 @@
+# 测试意图：局部引用改名不改变共享对象的身份。通过该引用产生的成员写入和读取仍须归到同一入口状态，并保留相同的快照。
 entry: src/SnapshotEntry.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1
