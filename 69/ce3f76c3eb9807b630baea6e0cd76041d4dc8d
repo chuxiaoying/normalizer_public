@@ -1,0 +1,29 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-binary-case/GuardedResult.pure/limited-candidate-budget-keeps-a-product-around-the-selection/case.yaml
+  s_ba834f4c8e14dc::t_afea2f26d3829b 1-13
+tests/README.md
+  s_ba834f4c8e14dc::t_3525236a5c5a70 44-45
+tests/e2e/cases/topics/unified-canonical-form/canonical-binary-case/GuardedResult.pure/limited-candidate-budget-keeps-a-product-around-the-selection/src/GuardedResult.java
+  s_ba834f4c8e14dc::t_afea2f26d3829b 1-5
+tests/e2e/harness/fixtures.mjs
+  s_ba834f4c8e14dc::t_afea2f26d3829b 59
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_3525236a5c5a70 405
+tests/e2e/harness/profile.mjs
+  s_ba834f4c8e14dc::t_afea2f26d3829b 34-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "69ce3f76c3eb9807b630baea6e0cd76041d4dc8d",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
