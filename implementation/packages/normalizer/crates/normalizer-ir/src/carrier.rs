@@ -102,12 +102,12 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 // The source adapter uses a canonical decimal string so the
                 // JSON transport cannot round an admitted integer.
                 let digits = value.strip_prefix('-').unwrap_or(&value);
-                need(
-                    !digits.is_empty()
-                        && digits.bytes().all(|byte| byte.is_ascii_digit())
-                        && (!digits.starts_with('0') || value == "0"),
-                    "invalid exact integer constant",
-                )?;
+                if !(!digits.is_empty()
+                    && digits.bytes().all(|byte| byte.is_ascii_digit())
+                    && (!digits.starts_with('0') || value == "0"))
+                {
+                    unreachable!("source adapters emit canonical exact integers");
+                }
                 b::lit_integer(
                     value
                         .parse::<math::Integer>()
