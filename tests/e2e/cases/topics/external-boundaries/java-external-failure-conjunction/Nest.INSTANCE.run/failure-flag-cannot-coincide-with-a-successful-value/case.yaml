@@ -1,0 +1,10 @@
+entry: src/Nest.java#Nest.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  R: 'false'
+  S:
+    - call: {external: 'src/Nest.java#Nest.INSTANCE.ports.first', args: [], returns: bool, result: '$e_0', when: enabled}

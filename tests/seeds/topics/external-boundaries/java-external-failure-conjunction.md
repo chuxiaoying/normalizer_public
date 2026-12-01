@@ -105,3 +105,5 @@ throws:
 若上例第二个端口还可能抛 `OtherErr`，且只捕获 `NErr`，则只有 `NErr` 才继续调用第三个端口；`OtherErr` 向入口外传播。不能把“不是 `NErr`”当作成功：它还包括 `OtherErr`。两种异常条件都先受第一次调用结果保护，第一次为 true 时不能读取未发生的第二次回执。
 
 **只接住两种失败中的一种。** 四次端口调用依次放在终态 try/catch 中；前次指定失败才进入下一层，任何正常回执都返回 false。第二端口声明 `SecondError` 和 `OtherError`，只捕获前者；后者传播到入口。第四次调用只在前面依次发生 `FirstError`、`SecondError`、`ThirdError` 时执行。其条件按首命中先排除第一次正常完成；第二臂只在第二次抛 `SecondError` 时读取第三次失败判断，其余路径返回 false。原来嵌套的条件可展开为三臂 CASE，比嵌套四臂更小（MA-04、CF-03）；不能把第二次非 `SecondError` 的路径偷换成正常完成，因为它还包含 `OtherError`。正常 R 恒为 false，但所有实际调用及未捕获异常仍保留。
+
+**同一次回执的失败标志与成功值互斥。** `value`、`failed` 都从 false 开始；只在 enabled 时调用端口，成功把布尔回执存进 value，失败只把 failed 设为 true。返回 `failed && value` 恒为 false：未调用或成功时 failed 为 false，失败时 value 仍为 false。调用仍按 enabled 保留在 S，已捕获的失败不进入 throws；不能因为 R 为常量删除调用，也不能把同一回执的互斥条件留作可达返回路径。
