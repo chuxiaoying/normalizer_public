@@ -1,0 +1,31 @@
+coverage-handoff/phase-6/results.tsv
+  s_bf25257a817dfa::t_164a6f14b20a29 452
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/distinct-native-throws-keep-their-own-effects/case.yaml
+  s_ba834f4c8e14dc::t_d44adb993bc309 1-23
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/distinct-native-throws-keep-their-own-effects/src/Click.ts
+  s_bf25257a817dfa::t_6110e13f94fded 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9080f9fb4e3834af6de1706d4a1598dcd26d80b3",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
