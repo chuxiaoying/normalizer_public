@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-exception-payload/GuardedCanonicalFailure.INSTANCE.validate/unconditional-rank-uses-total-receipt/case.yaml
+  s_bf25257a817dfa::t_740cdc95540507 12-16
+  s_bf25257a817dfa::t_f3bf03c6810585 1-11,17-23
+tests/e2e/cases/topics/unified-canonical-form/canonical-exception-payload/GuardedCanonicalFailure.INSTANCE.validate/unconditional-rank-uses-total-receipt/src/GuardedCanonicalFailure.java
+  s_bf25257a817dfa::t_172960541d1d21 15
+  s_bf25257a817dfa::t_f3bf03c6810585 1-14,16-21
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_f6ab281b4456a2 420
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "27a481bb1d1e229588109969f121f64c3e6898bf",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
