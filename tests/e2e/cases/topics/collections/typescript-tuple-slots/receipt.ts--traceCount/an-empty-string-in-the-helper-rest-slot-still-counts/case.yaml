@@ -1,3 +1,4 @@
+# 测试意图：rest 槽按实际元素个数计数，空字符串仍占一个追踪码位置。
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

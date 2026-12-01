@@ -1,3 +1,4 @@
+# 测试意图：槽值为空字符串时逻辑与应短路，仅对象分支读取成功标志，避免把文本当作回执记录。
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

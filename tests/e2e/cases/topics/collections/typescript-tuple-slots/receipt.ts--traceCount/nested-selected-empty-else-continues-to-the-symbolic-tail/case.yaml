@@ -1,3 +1,4 @@
+# 测试意图：嵌套常量条件选中空的 else 块时，应继续执行外围条件之后的语句，保留后续符号化回执选择。
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

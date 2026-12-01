@@ -1,3 +1,4 @@
+# 测试意图：以记录是否存在为条件时，即使记录内的成功标志为假，也应计入该回执实际携带的追踪码。
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

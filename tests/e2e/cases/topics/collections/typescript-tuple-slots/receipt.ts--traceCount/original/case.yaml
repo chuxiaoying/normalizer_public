@@ -1,3 +1,4 @@
+# 测试意图：解构辅助函数返回的回执时应按位置区分错误、可选记录和尾部，只有无错误且记录成功才返回尾部长度。
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1
