@@ -52,3 +52,7 @@ R: CASE WHEN useFallback THEN fallback ELSE value END
 ## 节点诊断保留两条路径，且不改变业务结果
 
 把原例的早返回值先保存为块内局部变量再返回，完整 PERS 与原例相同。用同一个正式 CLI 入口分别关闭、开启性能日志；开启时指定独立的 `NORMALIZER_PROFILE_LOG`、选择 `NORMALIZER_DEBUG_CATEGORIES=kernel_execution.node`，并设置 `NORMALIZER_DEBUG_MAX_EVENTS=32`。节点日志记录 `schema=normalizer.profile/1` 连续编号的事件，必须能看到早返回的路径 `useFallback` 和继续执行的路径 `NOT (useFallback)`，而不只是一条入口 `true` 路径。事件不混入 PERS，两次 PERS 原始字节必须相同。
+
+## 相同返回值仍保留有条件发生的调用
+
+额度先按 `urgent ? first : second` 取得，再与 `limit` 比较。相等时调用已声明的发布端口一次并提前返回 5；不等时直接返回 5。端口的布尔回执不影响返回值，也没有声明失败。按照 PERS-02、PERS-03，`R` 可以统一为 5，但调用不能随返回值合并而消失。`S` 保留一次调用，其条件按同一公开值表达式规则写成 `limit == CASE WHEN urgent THEN first ELSE second END`；条件不成立的路径没有调用，不能提前读取其回执。原生条件、局部赋值和早返回均原样交付。
