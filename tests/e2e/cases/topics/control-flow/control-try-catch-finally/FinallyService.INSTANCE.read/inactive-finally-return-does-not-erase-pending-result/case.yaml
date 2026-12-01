@@ -1,3 +1,4 @@
+# 测试意图：finally 的 return 若在当前路径不可达，不应掩盖 try 或 catch 已确定的返回结果。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

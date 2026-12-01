@@ -1,3 +1,4 @@
+# 测试意图：内层重抛可由外层匹配处理器恢复，finally 的状态写入不因该次恢复而被跳过。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

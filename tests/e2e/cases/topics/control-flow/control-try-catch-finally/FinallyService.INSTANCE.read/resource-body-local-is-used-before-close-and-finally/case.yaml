@@ -1,3 +1,4 @@
+# 测试意图：资源体内的局部值先用于计算，关闭与 finally 的后续更新仍按真实次序影响最终结果。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

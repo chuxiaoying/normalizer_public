@@ -1,3 +1,4 @@
+# 测试意图：受保护条件的两臂都终止时，finally 仍应执行，清理正常结束后分别恢复各自待交付的返回。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

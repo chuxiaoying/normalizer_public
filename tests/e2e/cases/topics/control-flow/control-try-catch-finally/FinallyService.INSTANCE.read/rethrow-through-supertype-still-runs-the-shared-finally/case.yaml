@@ -1,3 +1,4 @@
+# 测试意图：通过父类型绑定重抛仍须报告实际子类与原载荷，公共 finally 在抛出和正常路径均执行。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

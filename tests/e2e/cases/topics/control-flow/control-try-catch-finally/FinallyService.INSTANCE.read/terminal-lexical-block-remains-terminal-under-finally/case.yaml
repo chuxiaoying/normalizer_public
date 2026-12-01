@@ -1,3 +1,4 @@
+# 测试意图：显式词法块不改变其返回或抛出的终止性质，经过正常结束的 finally 后仍恢复原完成。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

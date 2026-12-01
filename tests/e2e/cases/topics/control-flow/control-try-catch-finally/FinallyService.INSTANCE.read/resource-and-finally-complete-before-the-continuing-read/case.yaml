@@ -1,3 +1,4 @@
+# 测试意图：离开资源块后继续读取状态，结果须同时包含资源体、close 及 finally 按顺序完成的更新。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

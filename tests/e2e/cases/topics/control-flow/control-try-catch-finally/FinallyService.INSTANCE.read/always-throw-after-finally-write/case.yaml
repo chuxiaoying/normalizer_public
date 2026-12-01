@@ -1,3 +1,4 @@
+# 测试意图：finally 先写状态再无条件抛出时，写入仍须交付，清理异常取代原本待交付的返回值。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

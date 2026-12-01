@@ -1,3 +1,4 @@
+# 测试意图：局部计算得到的确定返回值不消除 finally 中可观察的审计写入。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

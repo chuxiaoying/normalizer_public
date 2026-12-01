@@ -1,3 +1,4 @@
+# 测试意图：外部调用正常时返回回执，匹配异常时交付 catch 回退值；两条路径都须执行同一次公共 finally 更新。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

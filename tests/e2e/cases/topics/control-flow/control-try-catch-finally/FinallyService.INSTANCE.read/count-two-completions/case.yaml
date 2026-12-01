@@ -1,3 +1,4 @@
+# 测试意图：共享 finally 的状态增量改变时，正常与恢复路径均应应用新增量一次，不能按完成分支重复写入。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

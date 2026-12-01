@@ -1,3 +1,4 @@
+# 测试意图：break 离开固定循环前必须执行本轮 finally 的审计，提前退出与继续迭代可产生不同结果。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

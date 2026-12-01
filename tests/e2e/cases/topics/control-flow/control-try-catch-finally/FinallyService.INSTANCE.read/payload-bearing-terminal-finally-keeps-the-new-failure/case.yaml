@@ -1,3 +1,4 @@
+# 测试意图：finally 无条件抛出带消息的新异常时，待传播的旧完成被替代，新异常的载荷须完整保留。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

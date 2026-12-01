@@ -1,3 +1,4 @@
+# 测试意图：数组写入受下标有效域约束，随后进入 finally 的共享状态写入仍须覆盖正常与异常恢复路径。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
