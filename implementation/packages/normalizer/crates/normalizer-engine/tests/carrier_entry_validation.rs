@@ -4,7 +4,7 @@ use normalizer_engine::kernel_input::{
     KERNEL_INPUT_SCHEMA,
 };
 use normalizer_ir::carrier::{
-    Action, CallPart, EagerBooleanOperator, EntryContext, PublicParameter, Record,
+    Action, CallPart, DispatchGroup, EagerBooleanOperator, EntryContext, PublicParameter, Record,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -116,6 +116,83 @@ fn probe_body(
     };
     let loaded = Loaded::from_carrier(project).unwrap();
     loaded.render_entry(&entry)
+}
+
+#[test]
+fn dispatch_rejects_duplicate_labels_and_preserves_fallthrough() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let group = |labels, fallback, falls_through, value| DispatchGroup {
+        labels,
+        text_labels: vec![],
+        fallback,
+        falls_through,
+        body: vec![Action::AssignLocal {
+            name: "x".into(),
+            value: integer(value),
+        }],
+    };
+    let run = |selector, groups| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps: vec![
+                    Action::Let {
+                        name: "x".into(),
+                        value: integer(0),
+                    },
+                    Action::Dispatch {
+                        selector: integer(selector),
+                        groups,
+                    },
+                    Action::Return {
+                        value: Node::Var { name: "x".into() },
+                    },
+                ],
+            },
+        )
+    };
+    let duplicate = run(
+        1,
+        vec![
+            group(vec![1], false, false, 1),
+            group(vec![1], false, false, 2),
+        ],
+    )
+    .unwrap_err();
+    assert!(
+        duplicate.contains("dispatch label must be unique"),
+        "{duplicate}"
+    );
+    assert!(duplicate.contains("result=not-produced"), "{duplicate}");
+    for (selector, result) in [(1, 2), (2, 2), (3, 3)] {
+        let actual = run(
+            selector,
+            vec![
+                group(vec![1], false, true, 1),
+                group(vec![2], false, false, 2),
+                group(vec![], true, false, 3),
+            ],
+        )
+        .unwrap();
+        let expected = probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            integer(result),
+        )
+        .unwrap();
+        assert_eq!(actual, expected);
+    }
 }
 
 #[test]
