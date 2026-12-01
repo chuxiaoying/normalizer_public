@@ -1,0 +1,77 @@
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/a-symbolic-index-does-not-invent-a-source-order/case.yaml
+  s_85b97adf1e602f::t_b529fd13b63d88 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/acquired-compound-gate-preserves-both-terms-in-the-ordered-count/case.yaml
+  s_85b97adf1e602f::t_b700fe392e3f2b 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/acquired-row-alias-preserves-its-position-and-nullable-field/case.yaml
+  s_85b97adf1e602f::t_e7ee81eda33b88 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/aliases-the-acquired-symbolic-index/case.yaml
+  s_85b97adf1e602f::t_3957be3a60c1b8 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/aliasing-the-materialized-array-does-not-read-the-table-again/case.yaml
+  s_85b97adf1e602f::t_2c79d5bb95736a 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/bounds-equivalence-compare-length-first-on-the-same-acquired-array/case.yaml
+  s_85b97adf1e602f::t_05a93d841eac90 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/bounds-equivalence-guard-a-previously-bound-array-length/case.yaml
+  s_85b97adf1e602f::t_bc27a844b59687 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/bounds-equivalence-guard-negative-and-too-large-independently/case.yaml
+  s_85b97adf1e602f::t_8825796b7aca69 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/bounds-equivalence-guard-the-positive-and-range-domains-with-and/case.yaml
+  s_85b97adf1e602f::t_68909ed932ae61 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/caught-stale-cursor-is-not-an-absent-ordered-row/case.yaml
+  s_85b97adf1e602f::t_3dcff33a6f5070 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/failed-offset-does-not-attempt-an-ordered-row-read/case.yaml
+  s_85b97adf1e602f::t_0910a2764871d8 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/guarded-length-prevents-the-second-row-bounds-exception/case.yaml
+  s_85b97adf1e602f::t_992cd4e6591b31 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/guarded-ordered-materialization-keeps-its-acquired-count/case.yaml
+  s_85b97adf1e602f::t_374b53dfaed99c 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/indexed-row-is-present-even-when-its-memo-is-null/case.yaml
+  s_85b97adf1e602f::t_2b9df442fa0837 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/materialized-count-keeps-a-bound-negated-gate/case.yaml
+  s_85b97adf1e602f::t_dfee2de8af98ae 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/materialized-row-count-includes-null-fields/case.yaml
+  s_85b97adf1e602f::t_296b83aff8cb35 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/missing-source-order-does-not-guess-an-index/case.yaml
+  s_85b97adf1e602f::t_855890cc1d8f3b 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/negative-index-is-a-business-throw/case.yaml
+  s_85b97adf1e602f::t_cd0331ca5c3eaa 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/normalizes-computed-index-before-projecting-the-row/case.yaml
+  s_85b97adf1e602f::t_b46d6396174c2c 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/null-test-on-an-indexed-memo-keeps-the-bounds-failure/case.yaml
+  s_85b97adf1e602f::t_d1b309610a612f 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/original/case.yaml
+  s_85b97adf1e602f::t_32a4b03b3b9754 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/project-the-field-of-the-selected-ordered-row/case.yaml
+  s_85b97adf1e602f::t_1b96df9f927640 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/proves-both-bounds-for-an-acquired-symbolic-index/case.yaml
+  s_85b97adf1e602f::t_a06b5c841ff19f 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/range-count-of-an-alias-keeps-the-materialized-source/case.yaml
+  s_85b97adf1e602f::t_39c4e42c72e886 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/range-count-of-the-materialized-ordered-rows/case.yaml
+  s_85b97adf1e602f::t_59fa110e635ef6 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/select-the-already-materialized-array-before-reading-its-length/case.yaml
+  s_85b97adf1e602f::t_751d94b5cddd48 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/sort-key-priority-is-observable/case.yaml
+  s_85b97adf1e602f::t_50c6e5c1830f41 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/test-presence-of-the-selected-ordered-row/case.yaml
+  s_85b97adf1e602f::t_80afa1d69c11cf 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/uses-the-acquired-symbolic-index/case.yaml
+  s_85b97adf1e602f::t_a0e2c6b2bb8be5 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/zero-is-first-not-null-default/case.yaml
+  s_85b97adf1e602f::t_1d239b01bef371 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "be4fe2a99527ebc4c190fedf270773af92e5fc0a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
