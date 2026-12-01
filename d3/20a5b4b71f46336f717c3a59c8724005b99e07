@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_sql_exception.rs
+  h_c70aa1407e9daa 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d320a5b4b71f46336f717c3a59c8724005b99e07",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
