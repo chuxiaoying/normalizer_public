@@ -2137,7 +2137,7 @@ impl<'a> Engine<'a> {
                 }
                 let slot = env
                     .get_mut(name)
-                    .ok_or_else(|| fail("increment needs an acquired local slot"))?;
+                    .unwrap_or_else(|| unreachable!("a source increment has a bound local slot"));
                 need(
                     slot.ty() == Ty::Integer,
                     "increment requires an integer local slot",

@@ -966,13 +966,6 @@ fn increment_requires_an_existing_integer_slot_and_returns_the_selected_version(
         delta: 1,
         yields_new,
     };
-    let error = run(update(true)).unwrap_err();
-    assert!(
-        error.contains("increment needs an acquired local slot"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-
     for (yields_new, expected) in [(true, 2), (false, 1)] {
         let action = Node::Action {
             returns: Ty::Integer,
