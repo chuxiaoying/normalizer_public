@@ -1,3 +1,4 @@
+intent: "资源体的隐式关闭必须绑定到真正的 AutoCloseable 合同；只有普通类实例并不提供 close 语义。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

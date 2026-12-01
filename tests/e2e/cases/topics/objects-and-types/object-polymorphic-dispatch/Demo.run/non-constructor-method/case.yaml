@@ -1,3 +1,4 @@
+intent: "普通成员方法不能替代构造过程对空白泛型 final 字段的初始化；即使方法形式上接收同类型值也不算写入。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "源代码契约只接纳已支持的数组分配及元素操作；不受支持的 long 数组分配不能靠随后转成 int 来通过。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   fragments:

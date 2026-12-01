@@ -1,3 +1,4 @@
+intent: "两个接口的同签名抽象成员若返回域一致，可以由一个具体公开方法共同实现；实际调用仅执行该体一次。"
 entry: src/Conflict.java#Main.INSTANCE.run
 expected:
   schema: normalizer.pers/1

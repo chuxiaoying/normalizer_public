@@ -1,3 +1,4 @@
+intent: "入口状态的写入必须针对其声明字段；不能用借入对象替换整个状态根，即使后续只读取入参字段。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   kind: PREPROCESS_REQUIRED

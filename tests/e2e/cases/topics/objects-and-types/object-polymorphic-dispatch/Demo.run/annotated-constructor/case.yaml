@@ -1,3 +1,4 @@
+intent: "构造器声明不得保留不在允许列表的宿主注解；字段初始化和调用都闭合也不能替不合规声明获得准入。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   fragments:

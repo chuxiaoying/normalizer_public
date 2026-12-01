@@ -1,3 +1,4 @@
+intent: "instanceof 的目标必须解析到已声明类型；即使实际接收者身份已知，也不能将未知类型测试偷换成恒假。"
 entry: src/Demo.java#Demo.INSTANCE.run
 reject:
   fragments:

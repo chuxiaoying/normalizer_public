@@ -1,3 +1,4 @@
+intent: "工程声明不能占用 java 平台命名空间伪装成合法来源；即使入口只做纯返回也必须保持标准类型身份唯一。"
 entry: src/java/Demo.java#java.Demo.run
 reject:
   fragments:

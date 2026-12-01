@@ -1,3 +1,4 @@
+intent: "顶层的分号可以是 Java 合法的空声明；忽略该空声明后仍应完整绑定并执行两种闭合接口实现。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1

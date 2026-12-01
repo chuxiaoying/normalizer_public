@@ -1,3 +1,4 @@
+intent: "这个受准入约束的构造形态须能用直接初始化证明字段写入；未支持的局部中转不能被按隐含绑定误接纳。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

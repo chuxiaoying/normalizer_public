@@ -1,3 +1,4 @@
+intent: "未选实现中有可执行委托体不等于本次需要执行它；分派只沿实际构造的固定费率对象到达终点。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "泛型字段必须从与其形参槽兼容的实参初始化；在原声明中交叉赋值两个独立类型槽，不能由某次实例化蒙混通过。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

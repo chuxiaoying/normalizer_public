@@ -1,3 +1,4 @@
+intent: "字段声明已给 final 一个初值时，构造器不能再赋值；实例化泛型并不放宽字段唯一初始化约束。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:
