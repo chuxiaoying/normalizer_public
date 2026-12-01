@@ -645,6 +645,69 @@ fn virtual_dispatch_requires_receiver_mapping_and_executable_body() {
     .unwrap();
     assert_eq!(actual, expected);
 }
+
+#[test]
+fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let abort = || Node::InvokeClosure {
+        callee: Box::new(Node::Const(AdmittedConstant {
+            ty: Ty::Ref,
+            value: math::builder::lit_null(),
+        })),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Integer,
+    };
+    let unreachable = || Node::Var {
+        name: "must_not_be_read".into(),
+    };
+    let text_comparison = Node::If {
+        cond: Box::new(Node::WideTextLiteralEqual {
+            value: Box::new(abort()),
+            literal: Box::new(unreachable()),
+        }),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    let affine = Node::AffineRecurrence {
+        value: Box::new(abort()),
+        boundary: 0,
+        base: 0,
+        step: 1,
+        increment: 1,
+    };
+    let initial = Node::RectangularCount {
+        initial: Box::new(abort()),
+        increment: 1,
+        bounds: vec![(unreachable(), false)],
+    };
+    let bound = Node::RectangularCount {
+        initial: Box::new(integer(0)),
+        increment: 1,
+        bounds: vec![(abort(), false), (unreachable(), false)],
+    };
+    let expected = run(abort()).unwrap();
+    assert!(
+        expected.contains("java.lang.NullPointerException"),
+        "{expected}"
+    );
+    for expression in [text_comparison, affine, initial, bound] {
+        assert_eq!(run(expression).unwrap(), expected);
+    }
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
