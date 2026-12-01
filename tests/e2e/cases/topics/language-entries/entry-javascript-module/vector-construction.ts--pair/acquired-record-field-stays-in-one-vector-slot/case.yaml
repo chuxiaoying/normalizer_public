@@ -1,0 +1,17 @@
+entry: src/vector-construction.ts#pair
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/vector-construction.ts#pair, returns: 'number[]'}
+  types:
+    Reply:
+      fields: {count: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+  S:
+    - call:
+        external: src/vector-construction.ts#reports.read
+        args: []
+        returns: Reply
+        result: $e_0
+  R: '[$e_0.count, (CASE WHEN enabled THEN 1 ELSE 2 END)]'
