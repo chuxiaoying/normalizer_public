@@ -1,3 +1,4 @@
+# 测试意图：向量长度必定大于负小数阈值，比较可消去而保留成立分支。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

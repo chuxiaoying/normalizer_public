@@ -1,3 +1,4 @@
+# 测试意图：计数乘以精确小数费率时，保留符号长度与小数因子的乘积，结果可取非整数。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

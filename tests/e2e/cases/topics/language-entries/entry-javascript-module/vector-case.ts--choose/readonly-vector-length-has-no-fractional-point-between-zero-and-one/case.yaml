@@ -1,3 +1,4 @@
+# 测试意图：向量长度只取整数，零与一之间的开区间在计数域内为空。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

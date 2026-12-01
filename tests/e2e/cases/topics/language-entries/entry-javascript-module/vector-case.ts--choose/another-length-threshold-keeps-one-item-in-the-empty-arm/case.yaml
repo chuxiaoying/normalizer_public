@@ -1,3 +1,4 @@
+# 测试意图：长度超过一要求至少两个元素，单元素向量与空向量均应落入阈值以下的分支。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

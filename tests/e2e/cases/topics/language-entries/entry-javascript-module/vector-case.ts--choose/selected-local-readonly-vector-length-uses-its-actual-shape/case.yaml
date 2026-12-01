@@ -1,3 +1,4 @@
+# 测试意图：条件构造的局部只读向量有可知的分支长度，长度读取可化简为同一条件下的两个计数常量。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

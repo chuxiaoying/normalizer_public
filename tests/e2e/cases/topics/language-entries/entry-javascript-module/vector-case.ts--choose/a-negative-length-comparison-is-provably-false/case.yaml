@@ -1,3 +1,4 @@
+# 测试意图：向量长度的下界为零，严格小于零的分支可消去。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

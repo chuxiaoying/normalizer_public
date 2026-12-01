@@ -1,3 +1,4 @@
+# 测试意图：仅声明为可变数组的入口参数不满足该入口对非空只读向量的类型要求。
 entry: src/vector-case.ts#choose
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：对零与一之间的小数设严格长度上限时，只有空向量满足条件。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

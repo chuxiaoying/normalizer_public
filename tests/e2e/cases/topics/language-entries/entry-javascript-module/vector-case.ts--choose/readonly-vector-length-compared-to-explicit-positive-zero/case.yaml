@@ -1,3 +1,4 @@
+# 测试意图：显式一元正号不改变零阈值，与正零比较长度仍按空与非空划分。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

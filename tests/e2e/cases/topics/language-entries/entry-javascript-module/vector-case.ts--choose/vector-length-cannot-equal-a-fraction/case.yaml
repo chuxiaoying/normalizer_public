@@ -1,3 +1,4 @@
+# 测试意图：计数域不含非整数值，向量长度等于半个单位的比较恒假。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

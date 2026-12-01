@@ -1,3 +1,4 @@
+# 测试意图：指向标准库只读数组的类型别名保留向量身份，长度读取应归一为 LENGTH。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

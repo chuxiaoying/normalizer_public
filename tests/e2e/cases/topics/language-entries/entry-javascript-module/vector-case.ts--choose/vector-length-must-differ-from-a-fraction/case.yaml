@@ -1,3 +1,4 @@
+# 测试意图：计数的整数性保证长度与非整数值必定不等，可直接选择成立分支。
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
