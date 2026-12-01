@@ -1,3 +1,4 @@
+intent: "依据一次外部时钟读取给待捕获变量定值时，守卫保留对这一回执的依赖；闭包创建和调用都不能再次读取时钟。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

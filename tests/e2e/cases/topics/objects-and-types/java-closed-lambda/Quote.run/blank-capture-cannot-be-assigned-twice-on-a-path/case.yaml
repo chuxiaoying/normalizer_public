@@ -1,3 +1,4 @@
+intent: "空白局部变量作为闭包捕获须在每条到达路径上至多赋值一次；同一路径的第二次赋值不能用最后一次赋值掩盖。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED
