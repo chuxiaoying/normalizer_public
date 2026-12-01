@@ -1,0 +1,25 @@
+tests/seeds/topics/objects-and-types/java-static-object.md
+  s_bf25257a817dfa::t_5ffc359f444366 98-99
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_6b0b7c155a0f77 532-533
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/inherited-field-write-stays-on-the-child-object/case.yaml
+  s_bf25257a817dfa::t_2beced9fcef95e 1-6
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/inherited-field-write-stays-on-the-child-object/src/Calculator.java
+  s_bf25257a817dfa::t_2beced9fcef95e 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "abab92247a7aeb3f726606ebdb3670182c79e83f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

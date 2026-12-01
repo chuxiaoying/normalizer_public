@@ -1,0 +1,25 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_919ce07b9cf4b4 534-536
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.incrementIfRequested/receiver-alias-writes-the-same-entry-state/case.yaml
+  s_bf25257a817dfa::t_74c4b45cfd7f3a 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.incrementIfRequested/receiver-alias-writes-the-same-entry-state/src/Counter.java
+  s_bf25257a817dfa::t_74c4b45cfd7f3a 1-10
+tests/seeds/topics/state-and-aliasing/java-explicit-marker.md
+  s_bf25257a817dfa::t_3eec98fb6d49c2 61-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d551d6ef4f5edc4d2f8d03478999cf5cde75963a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
