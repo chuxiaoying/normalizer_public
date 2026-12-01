@@ -1,0 +1,27 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_2b05e12906682a 46
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_f8560e4e0e1283::t_421b4c7720b7ee 1423
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/selected-field-must-exist-in-source-row/src/DueDateService.java
+  s_f8560e4e0e1283::t_e19677b8a5dbc2 1-13
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/selected-field-must-exist-in-source-row/case.yaml
+  s_f8560e4e0e1283::t_e19677b8a5dbc2 1-7
+tests/seeds/topics/relational-data/java-order-limit.md
+  s_f8560e4e0e1283::t_4ea9d627ec855f 89-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f440fb854e719372ecaf771628ee5c724bfdf215",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
