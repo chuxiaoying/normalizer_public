@@ -1,3 +1,4 @@
+intent: "绑定方法引用在创建时先检查接收者；若此时为空，后续调用实参中的除零运算不可达，不能抢占空指针异常。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

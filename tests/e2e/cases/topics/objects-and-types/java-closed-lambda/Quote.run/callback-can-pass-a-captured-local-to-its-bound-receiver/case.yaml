@@ -1,3 +1,4 @@
+intent: "闭合 Lambda 可把捕获的标量作为实参传给已捕获对象的方法；即使接口也有独立的调用参数，不能用它替换自由变量。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

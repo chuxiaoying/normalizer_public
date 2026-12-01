@@ -1,3 +1,4 @@
+intent: "本地方法引用允许把成员返回的 int 拓宽到 SAM 的 long 返回域；这个转换不改变数值，也不丢失对调用实参的依赖。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

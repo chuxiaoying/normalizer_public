@@ -1,3 +1,4 @@
+intent: "捕获之后再修改局部标量一样破坏有效 final；不能先复制捕获值继续接受本不合法的源码。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED
