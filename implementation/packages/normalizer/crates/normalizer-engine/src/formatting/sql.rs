@@ -807,14 +807,7 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
                 0,
             ));
         }
-        let (op @ (BinOpKind::Le | BinOpKind::Eq), len, index) = expr.as_binop()? else {
-            return None;
-        };
-        let name = array_cardinality_name(len, RelationAggregateKind::Count)?;
-        let Some(Lit::Int(i)) = index.as_lit() else {
-            return None;
-        };
-        (*i >= 0 && (op == BinOpKind::Le || *i == 0)).then_some((name, *i))
+        None
     }
     if !matches!(expr.as_binop(), Some((BinOpKind::Or, ..))) {
         return None;
