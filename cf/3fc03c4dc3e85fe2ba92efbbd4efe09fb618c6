@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/javascript-nullish-coalescing-is-not-a-java-ternary/case.yaml
+  s_85b97adf1e602f::t_4802c320402cf1 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/legal-class-method-and-field-modifiers-do-not-change-the-entry/case.yaml
+  s_85b97adf1e602f::t_d7efeb1ec38fec 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/literal-first-exact-offset-cancels-the-subtraction-too/case.yaml
+  s_85b97adf1e602f::t_4fc3b8a028738c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/local-date-is-an-explicitly-admitted-value-carrier/case.yaml
+  s_85b97adf1e602f::t_b9f3e6519161e3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/local-parameter-cannot-bind-a-like-named-interface-member/case.yaml
+  s_85b97adf1e602f::t_cc9a2dc9e841ee 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/loop-break-must-have-its-own-semicolon/case.yaml
+  s_85b97adf1e602f::t_11eab1c5ab905c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-handling-review-is-required-for-the-combined-express-fee/case.yaml
+  s_85b97adf1e602f::t_a8c11f5d179482 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-review-is-required-for-the-held-express-rate/case.yaml
+  s_85b97adf1e602f::t_d6ac62a7b6cf7e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-review-of-a-matched-reservation-requires-its-native-implementation/case.yaml
+  s_85b97adf1e602f::t_c69a7058a6a1aa 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/member-selection-without-a-name-is-not-a-noop/case.yaml
+  s_85b97adf1e602f::t_545411fbe05a68 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/missing-import-does-not-make-a-static-final-construction-visible/case.yaml
+  s_85b97adf1e602f::t_8141990ea23893 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/missing-parameter-name-is-not-a-zero-argument-method/case.yaml
+  s_85b97adf1e602f::t_c07cad51949af4 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/missing-return-terminator-is-not-a-successful-result/case.yaml
+  s_85b97adf1e602f::t_73aebd226e5a5a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/missing-terminator-in-an-unused-field-is-not-ignored/case.yaml
+  s_85b97adf1e602f::t_a8b641284b7cb7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/multiple-loop-initializers-do-not-change-a-proved-constant-bound/case.yaml
+  s_85b97adf1e602f::t_2bf8989b851e03 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/named-package-cannot-bind-a-missing-static-helper/case.yaml
+  s_85b97adf1e602f::t_8ac22847ef6fe6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/named-package-cannot-call-an-unnamed-package-static-helper/case.yaml
+  s_85b97adf1e602f::t_4c59a75c68605a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/named-package-cannot-construct-an-unnamed-package-type/case.yaml
+  s_85b97adf1e602f::t_5bd2faa35d6eeb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/named-package-type-needs-its-own-import-in-an-unnamed-compile-unit/case.yaml
+  s_85b97adf1e602f::t_3986d685a0f4f0 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-instanceof-null-is-not-a-string/case.yaml
+  s_85b97adf1e602f::t_c971ece56548ea 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-instanceof-recognizes-an-implemented-source-interface/case.yaml
+  s_85b97adf1e602f::t_7a48e9d7f6ca2d 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-instanceof-respects-closed-object-and-null-behavior/case.yaml
+  s_85b97adf1e602f::t_84d19f64ea31d2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-literal-complement-keeps-the-sentinel-value/case.yaml
+  s_85b97adf1e602f::t_f0355db2deb186 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-literal-left-shift-keeps-the-known-count/case.yaml
+  s_85b97adf1e602f::t_18e608a71eb523 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cf3fc03c4dc3e85fe2ba92efbbd4efe09fb618c6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
