@@ -1,0 +1,77 @@
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/borrowed-record-alias-preserves-the-public-choice-fallback/case.yaml
+  s_85b97adf1e602f::t_8a0513d206f112 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/finally-keeps-both-record-choice-identities/case.yaml
+  s_85b97adf1e602f::t_dbee4bacd24173 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/integer-accessor-neutral-addition-preserves-the-chosen-price/case.yaml
+  s_85b97adf1e602f::t_d76bc95c44a91d 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/integer-is-not-a-record-fallback/case.yaml
+  s_85b97adf1e602f::t_f5c796d25bee6a 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/known-empty-record-choice-uses-acquired-policy-field/case.yaml
+  s_85b97adf1e602f::t_5097e551ba0a85 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/known-empty-record-choice-uses-the-actual-allocated-fallback/case.yaml
+  s_85b97adf1e602f::t_b75ebb0b9335ab 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/multistatement-accessor-preserves-the-chosen-code/case.yaml
+  s_85b97adf1e602f::t_9b0c37e1b2ba63 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/nonnullable-text-result-cannot-publish-a-missing-constructor-field/case.yaml
+  s_85b97adf1e602f::t_7d8f7feb1310ec 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/obtained-record-field-can-default-a-later-integer-choice/case.yaml
+  s_85b97adf1e602f::t_0651c7e88b93de 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-array-index/case.yaml
+  s_85b97adf1e602f::t_2d111364429367 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-array-length/case.yaml
+  s_85b97adf1e602f::t_936685f6b310f1 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-inferred-assignment/case.yaml
+  s_85b97adf1e602f::t_f26b2c822c187f 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-multiply-left/case.yaml
+  s_85b97adf1e602f::t_8ffd572d4928f5 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-multiply-right/case.yaml
+  s_85b97adf1e602f::t_a7648fde3fb382 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-negate/case.yaml
+  s_85b97adf1e602f::t_f423a3ec59b726 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-round-scale/case.yaml
+  s_85b97adf1e602f::t_ed6e5c4caf0e99 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-round-value/case.yaml
+  s_85b97adf1e602f::t_776eecc273b01d 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-accessor-must-be-rejected-before-ternary/case.yaml
+  s_85b97adf1e602f::t_9bc8eca13ed297 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/opaque-selected-field-cannot-invent-an-undeclared-member/case.yaml
+  s_85b97adf1e602f::t_1ecbe54dfcba62 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/original/case.yaml
+  s_85b97adf1e602f::t_77470e026931a3 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/private-record-variable-does-not-change-its-occurrence/case.yaml
+  s_85b97adf1e602f::t_c517c75ed2de85 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/qualified-record-accessor-reads-the-same-chosen-member/case.yaml
+  s_85b97adf1e602f::t_4e9b2d459a0e6a 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/record-choice-preserves-the-selected-opaque-java-value/case.yaml
+  s_85b97adf1e602f::t_6e4dae32bff3c5 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/record-choice-retains-the-boolean-domain-of-its-declared-row/case.yaml
+  s_85b97adf1e602f::t_24ae9727568da8 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/record-offers-and-same-named-state-keep-their-own-sources/case.yaml
+  s_85b97adf1e602f::t_dc8b3e7d83cf17 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/returning-the-second-price-uses-the-second-occurrence/case.yaml
+  s_85b97adf1e602f::t_6119fce3a22b9f 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/same-source-choices-remain-distinct-when-picking-the-larger/case.yaml
+  s_85b97adf1e602f::t_641b9fe741d8e1 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/selected-quote-starts-the-native-adjustment-sum/case.yaml
+  s_85b97adf1e602f::t_f837b7a05844e7 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/selected-record-content-does-not-certify-reference-equality/case.yaml
+  s_85b97adf1e602f::t_4f92ba3b01cc17 1
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/selected-record-is-not-a-mutable-heap-reference/case.yaml
+  s_85b97adf1e602f::t_4276958081ffc2 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8c37bcb1a6d2f6223fddb1d1eebe498e1e067c97",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
