@@ -1,3 +1,4 @@
+# 测试意图：记录显式声明访问器时，推断接收者后仍须执行其方法体，保留其中的时钟读取及其对返回值的贡献。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

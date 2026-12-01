@@ -1,3 +1,4 @@
+# 测试意图：从已构造对象的字段推断局部类型时，字段的实际初始化表达式应进入后续算术。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

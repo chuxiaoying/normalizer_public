@@ -1,3 +1,4 @@
+# 测试意图：带 F 后缀的常量决定局部 float 类型，可精确表示的二进制小数相加后仍保留小数值。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

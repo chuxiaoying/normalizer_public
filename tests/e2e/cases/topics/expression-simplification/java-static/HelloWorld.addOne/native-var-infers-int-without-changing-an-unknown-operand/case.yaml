@@ -1,3 +1,4 @@
+# 测试意图：从整数表达式推断类型不确定入口参数的具体值，规范结果须保留参数及常量偏移。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

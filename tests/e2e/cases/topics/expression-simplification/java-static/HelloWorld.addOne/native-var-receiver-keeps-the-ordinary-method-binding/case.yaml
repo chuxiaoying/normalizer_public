@@ -1,3 +1,4 @@
+# 测试意图：从构造器推断接收者类型后，普通实例调用应绑定到该类的方法并组合其返回表达式。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

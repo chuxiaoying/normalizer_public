@@ -1,3 +1,4 @@
+# 测试意图：由字符字面量推断出的 char 参与加法时按码元数值提升，保留对另一整数操作数的依赖。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

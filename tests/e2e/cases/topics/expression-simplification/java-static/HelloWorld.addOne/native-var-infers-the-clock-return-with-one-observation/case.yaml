@@ -1,3 +1,4 @@
+# 测试意图：从时钟调用推断数值类型应只产生一次环境读取，后续算术引用该次取得的值。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：无后缀小数字面量可确定局部 double 类型，可精确表示的小数加法保留其结果。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
