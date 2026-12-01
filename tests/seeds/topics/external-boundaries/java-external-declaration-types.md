@@ -81,3 +81,5 @@ R: $e_0.label
 在未被遮蔽的实例方法中，`this.port.lookup(id)` 和 `port.lookup(id)` 都引用同一个已注入的字段，S 的端点和已取得的回执不变。将方法返回和记录字段的 `String` 全称写作 `java.lang.String` 也只改变源码拼写，PERS 仍是同一个 `text`。
 
 签名中的类型与发布时的领域分别验收：int 和 double 都是 number，boolean 是 bool，`Row[]` 仍是同一名义记录的数组，不能把数组或记录降成标量；这些规则不依赖哪一项在所选方法体被读取。
+
+外部声明赋予调用静态签名，不放宽宿主语言的实参类型。把 `native void submit(int quantity)` 调成 `port.submit("parcel")`，应在入口方法的静态类型准入处拒绝，不产生 PERS；不能等到内核执行端口边界才发现文本不能绑定到数值形参。
