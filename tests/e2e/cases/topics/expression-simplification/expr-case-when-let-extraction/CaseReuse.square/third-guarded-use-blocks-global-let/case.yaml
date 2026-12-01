@@ -1,3 +1,4 @@
+# 测试意图：无条件的两次使用可以共享 LET，另一守卫下的第三次使用保留内联，区分不同取得域。
 entry: src/CaseReuse.java#CaseReuse.square
 expected:
   schema: normalizer.pers/1
