@@ -61,6 +61,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn state_primitive_conversion_rejects_sequence_contract_erasure() {
+        for (ty, expected) in [
+            (Ty::Bool, Primitive::Boolean),
+            (Ty::Integer, Primitive::Number),
+            (Ty::Decimal, Primitive::Composite),
+            (Ty::Text, Primitive::String),
+            (Ty::Vector(Box::new(Ty::Integer)), Primitive::Composite),
+            (Ty::Record(BTreeMap::new()), Primitive::Composite),
+            (Ty::OrderedTextMap, Primitive::Composite),
+        ] {
+            assert_eq!(primitive_value(&ty).unwrap(), expected);
+        }
+        for ty in [
+            Ty::Seq(Box::new(Ty::Integer)),
+            Ty::Unit,
+            Ty::Ref,
+            Ty::UnknownInput,
+        ] {
+            assert!(primitive_value(&ty)
+                .unwrap_err()
+                .contains("state values cannot erase source sequence contracts"));
+        }
+    }
+
+    #[test]
     fn external_record_fields_keep_their_exact_numeric_types() {
         let record_type = Ty::Record(BTreeMap::from([
             ("amount".to_owned(), Ty::Decimal),
