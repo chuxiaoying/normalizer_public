@@ -50,7 +50,12 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
             value.as_lit(),
             Some(math::Lit::Int(_) | math::Lit::BigInt(_))
         ) || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-                if primitive_type == "integer" && integer_input(name));
+                if primitive_type == "integer" && {
+                    // Integer parameter symbols come from a validated entry
+                    // parameter or one of its declared scalar fields.
+                    assert!(integer_input(name), "integer input must be declared");
+                    true
+                });
         if admitted && value != &b::lit_int(0) {
             out.push(value.clone());
         }
