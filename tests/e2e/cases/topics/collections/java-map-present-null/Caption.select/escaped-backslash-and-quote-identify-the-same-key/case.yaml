@@ -1,3 +1,4 @@
+# 测试意图：读写两处的转义反斜线与引号解码为相同文本时，必须匹配同一键并保留其显式空值。
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1

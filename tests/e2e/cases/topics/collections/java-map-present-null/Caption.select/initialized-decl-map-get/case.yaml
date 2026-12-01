@@ -1,3 +1,4 @@
+# 测试意图：映射读取不能作为已初始化局部声明的首次定义，即使该初值恰好与缺键时采用的后备参数相同。
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

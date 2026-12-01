@@ -1,3 +1,4 @@
+# 测试意图：空字符串是已存入的有效文本值，命中键时应原样返回，仅缺键路径使用后备文本。
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1
