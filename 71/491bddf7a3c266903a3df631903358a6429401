@@ -1,0 +1,42 @@
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-boolean-state-domain/case.yaml
+  s_bf25257a817dfa::t_efd14acf865188 1-11
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-nullable-text-state-domain/case.yaml
+  s_bf25257a817dfa::t_efd14acf865188 1-11
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/case.yaml
+  s_bf25257a817dfa::t_efd14acf865188 1-4,6-8
+  s_bf25257a817dfa::t_20e58f35e9aa12 5
+tests/seeds/topics/state-and-aliasing/java-explicit-marker.md
+  s_bf25257a817dfa::t_efd14acf865188 63-64
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_75522f471568eb 1256-1260
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-text-state-domain/case.yaml
+  s_bf25257a817dfa::t_efd14acf865188 1-11
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_receiver_state.rs
+  s_bf25257a817dfa::t_75522f471568eb 8,40,72-73
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_b4152fef952f1e 528-530
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-text-state-domain/src/Counter.java
+  s_bf25257a817dfa::t_efd14acf865188 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-nullable-text-state-domain/src/Counter.java
+  s_bf25257a817dfa::t_efd14acf865188 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-boolean-state-domain/src/Counter.java
+  s_bf25257a817dfa::t_efd14acf865188 1-12
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/src/Counter.java
+  s_bf25257a817dfa::t_efd14acf865188 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "71491bddf7a3c266903a3df631903358a6429401",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
