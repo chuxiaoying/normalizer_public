@@ -1,3 +1,4 @@
+intent: "外部删除谓词可使用先在局部求出的符号偏移；定形后仍以偏移后的账户值约束写入，不能把它当作原账户或新的环境读取。"
 entry: src/CleanupService.java#CleanupService.removeClosed
 expected:
   schema: normalizer.pers/1

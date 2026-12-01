@@ -1,3 +1,4 @@
+intent: "带参数的删除只对 SQL 谓词为真的行生效；正常回执后才取得同表新快照，并在那里计数缺标签行，删除失败时不作该后续读取。"
 entry: src/CleanupService.java#CleanupService.removeClosed
 expected:
   schema: normalizer.pers/1
