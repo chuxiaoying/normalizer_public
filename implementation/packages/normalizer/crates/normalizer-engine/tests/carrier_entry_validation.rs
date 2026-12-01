@@ -332,6 +332,55 @@ fn local_assignment_requires_an_existing_slot_of_the_same_type() {
 }
 
 #[test]
+fn exception_payload_requires_a_supported_text_constructor() {
+    let run = |class: &str, payload| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps: vec![Action::Throw {
+                    class: class.into(),
+                    payload: Some(payload),
+                }],
+            },
+        )
+    };
+    let text = || {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Text,
+            value: math::builder::lit_str("invalid account"),
+        })
+    };
+    let error = run("java.lang.NullPointerException", text()).unwrap_err();
+    assert!(
+        error.contains("throw payload requires a declared native text constructor"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let error = run(
+        "java.lang.IllegalArgumentException",
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(2),
+        }),
+    )
+    .unwrap_err();
+    assert!(
+        error.contains("throw payload must be acquired text"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let actual = run("java.lang.IllegalArgumentException", text()).unwrap();
+    assert_eq!(
+        actual,
+        "P:\n  parameters: {}\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\nthrows:\n- payload: '\"invalid account\"'\n  type: java.lang.IllegalArgumentException\n  when: 'true'\n"
+    );
+}
+
+#[test]
 fn throw_requires_a_declared_exception_class() {
     let run = |steps| {
         probe_body(
