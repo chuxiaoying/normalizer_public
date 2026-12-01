@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/initial-division-completes-before-the-rectangular-loop/case.yaml
+  s_bf25257a817dfa::t_60ad8d5c35af22 1-11
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/always-failing-initializer-never-enters-the-rectangular-loop/src/NestedLoop.java
+  s_bf25257a817dfa::t_60ad8d5c35af22 1-11
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/always-failing-initializer-never-enters-the-rectangular-loop/case.yaml
+  s_bf25257a817dfa::t_60ad8d5c35af22 1-10
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_8538a8e50a15cb 536
+tests/seeds/topics/loops-and-termination/java-nested.md
+  s_bf25257a817dfa::t_60ad8d5c35af22 45-46
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/initial-division-completes-before-the-rectangular-loop/src/NestedLoop.java
+  s_bf25257a817dfa::t_60ad8d5c35af22 1-11
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_05f09181cdcc43 1450-1452
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a50e59e897a6f235d35f77130de35398c20d2548",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
