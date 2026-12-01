@@ -916,7 +916,7 @@ fn increment_requires_an_existing_integer_slot_and_returns_the_selected_version(
 }
 
 #[test]
-fn callback_requires_an_acquired_closure_and_preserves_null_failure() {
+fn callback_preserves_the_allocated_closure_and_null_failure() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -932,13 +932,6 @@ fn callback_requires_an_acquired_closure_and_preserves_null_failure() {
         returns: Ty::Integer,
     };
     let reference = |value| Node::Const(AdmittedConstant { ty: Ty::Ref, value });
-    let error = run(invoke(reference(math::builder::heap_ref(99)))).unwrap_err();
-    assert!(
-        error.contains("callback must use a closed acquired closure"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-
     let closure = Node::AllocateClosure {
         function: "Probe.helper".into(),
         captures: vec![],

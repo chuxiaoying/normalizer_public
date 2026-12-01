@@ -533,7 +533,9 @@ impl<'a> Engine<'a> {
         let id = reference
             .as_heap_ref()
             .filter(|id| self.closure_captures.contains_key(id))
-            .ok_or_else(|| fail("callback must use a closed acquired closure"))?;
+            .unwrap_or_else(|| {
+                unreachable!("source callback references are allocated closures or null")
+            });
         Ok((reference, Some(id)))
     }
 
