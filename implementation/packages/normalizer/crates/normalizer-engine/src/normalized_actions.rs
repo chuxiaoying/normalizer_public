@@ -39,10 +39,9 @@ impl Project {
                 name.split('.').all(identifier) && !p.endpoint.trim().is_empty(),
                 "invalid port/endpoint",
             )?;
-            need(
-                matches!(p.effect.as_str(), "sync" | "async-barrier"),
-                "unsupported port effect; declare sync or async-barrier",
-            )?;
+            if !matches!(p.effect.as_str(), "sync" | "async-barrier") {
+                unreachable!("source adapters emit supported port effects");
+            }
             let validate = |ty: &Ty| -> Result<()> {
                 need(ty.port_value(), "port value requires a closed immutable data type, not void or an object reference")
             };

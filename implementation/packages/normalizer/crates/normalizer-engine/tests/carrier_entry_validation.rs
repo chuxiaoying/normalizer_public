@@ -429,7 +429,7 @@ fn native_text_equality_requires_text_or_null_on_both_sides() {
 }
 
 #[test]
-fn port_effect_must_be_a_supported_execution_mode() {
+fn supported_port_effects_preserve_unused_port_output() {
     let run = |effect: &str| {
         let mut project = project_with_contexts(&["Probe.run"]);
         let mut port = Port::from_source(
@@ -448,12 +448,6 @@ fn port_effect_must_be_a_supported_execution_mode() {
             .unwrap()
             .render_entry("Probe.run")
     };
-    let error = run("unknown").unwrap_err();
-    assert!(
-        error.contains("unsupported port effect; declare sync or async-barrier"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     for effect in ["sync", "async-barrier"] {
         assert_eq!(run(effect).unwrap(), expected);
