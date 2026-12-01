@@ -1,0 +1,63 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-retains-the-checked-length-after-all-rows/case.yaml
+  s_85b97adf1e602f::t_43eeae8c57c5a1 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-length-follows-the-same-acquired-local-alias/case.yaml
+  s_85b97adf1e602f::t_c6a2037fdc2691 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-length-retains-the-eager-null-failure/case.yaml
+  s_85b97adf1e602f::t_7043ef0dd97d86 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-length-reuses-the-materialized-position-domain/case.yaml
+  s_85b97adf1e602f::t_bd20a504965cf9 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-min-of-the-same-acquired-length-keeps-one-domain/case.yaml
+  s_85b97adf1e602f::t_326f764b079a23 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-a-filter-on-position-is-not-a-filter-on-value/case.yaml
+  s_85b97adf1e602f::t_82a1c33be31398 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-alias-is-the-same-acquired-projection/case.yaml
+  s_85b97adf1e602f::t_b37205a4a338c2 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-eager-null-failure-precedes-the-sum/case.yaml
+  s_85b97adf1e602f::t_391a75a1d40f56 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-filter-by-the-projected-value-keeps-the-same-footprint/case.yaml
+  s_85b97adf1e602f::t_1e03f5fe23eaea 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-offset-without-a-bound-proof/case.yaml
+  s_85b97adf1e602f::t_04fbd7ac535a5d 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-reverse-first-is-not-the-forward-first/case.yaml
+  s_85b97adf1e602f::t_1821bbad0c9554 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-reverse-order-does-not-change-the-exact-total/case.yaml
+  s_85b97adf1e602f::t_133d91eeea5eb8 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-sum-uses-every-acquired-position/case.yaml
+  s_85b97adf1e602f::t_8de3d7cfb62861 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-projection-the-first-result-retains-the-range-order/case.yaml
+  s_85b97adf1e602f::t_4c673b81ccf00e 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-starting-at-one-does-not-count-the-first-position/case.yaml
+  s_85b97adf1e602f::t_1288165c919bd8 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/range-subtracting-one-keeps-the-short-array-clamp/case.yaml
+  s_85b97adf1e602f::t_db96f47581d3a8 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/reassign-an-initialized-projection/case.yaml
+  s_85b97adf1e602f::t_1e8f150b9a6505 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/reverse-binder-keeps-the-acquired-negated-parameter/case.yaml
+  s_85b97adf1e602f::t_f58f3e59eddae2 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/reverse-binder-keeps-the-filter-on-the-same-acquired-value/case.yaml
+  s_85b97adf1e602f::t_a94cf4288a547a 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/row-field-filter-keeps-the-acquired-record-position/case.yaml
+  s_85b97adf1e602f::t_d870201e0563e1 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/second-ticket-value-contributes-once-per-later-position/case.yaml
+  s_85b97adf1e602f::t_1cd50eb947bffe 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/selection-uses-head-check-on-a-separately-bound-value-array/case.yaml
+  s_85b97adf1e602f::t_14c668024c6f96 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/updating-a-projected-id-keeps-the-source-tickets-unchanged/case.yaml
+  s_85b97adf1e602f::t_35a5f51ea028cb 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c42af7ad1907d71f77e1f1a97f3b1acebc9af348",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
