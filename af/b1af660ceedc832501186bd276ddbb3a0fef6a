@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/failure-of-the-error-message-wins-over-the-outer-throw/case.yaml
+  s_85b97adf1e602f::t_e950c6cf4ec132 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-closed-endpoints-collapse-to-one-point/case.yaml
+  s_85b97adf1e602f::t_6a5224a39d66ca 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-closed-endpoints-retain-an-independent-flag/case.yaml
+  s_85b97adf1e602f::t_ce570f73bfe607 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-closed-union-covers-the-touching-point/case.yaml
+  s_85b97adf1e602f::t_e3e754cd2a6ec8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-empty-path-cannot-acquire-clock/case.yaml
+  s_85b97adf1e602f::t_574004f80f21ba 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-empty-test-cannot-erase-an-earlier-clock/case.yaml
+  s_85b97adf1e602f::t_2a8d57d69fac7e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-equal-endpoints-with-an-open-side-are-empty/case.yaml
+  s_85b97adf1e602f::t_9b19037e03e6ec 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-open-union-excludes-only-the-touching-point/case.yaml
+  s_85b97adf1e602f::t_c4ebc955410fa5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-open-union-retains-a-gap-between-distinct-endpoints/case.yaml
+  s_85b97adf1e602f::t_f6ca4a596c8b72 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-outer-bounds-retain-the-tightest-lower-endpoint/case.yaml
+  s_85b97adf1e602f::t_4ed9eb31cb4618 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-overlapping-union-covers-the-domain/case.yaml
+  s_85b97adf1e602f::t_6773e9cedfe6dd 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fractional-reversed-mixed-endpoints-are-empty/case.yaml
+  s_85b97adf1e602f::t_aecb8e71145810 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/grouped-equality-guards-the-clock-acquisition/case.yaml
+  s_85b97adf1e602f::t_f8a6e4982ef8f9 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/guard-refuses-to-acquire-arguments-when-the-actual-closure-is-absent/case.yaml
+  s_85b97adf1e602f::t_d8c6827c906b59 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/guarded-nested-optional-callback-keeps-selected-closure/case.yaml
+  s_85b97adf1e602f::t_b3b46d44fd0e26 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/implicit-any-in-an-unused-function-rejects-the-module/case.yaml
+  s_85b97adf1e602f::t_752f85982a6c38 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "afb1af660ceedc832501186bd276ddbb3a0fef6a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
