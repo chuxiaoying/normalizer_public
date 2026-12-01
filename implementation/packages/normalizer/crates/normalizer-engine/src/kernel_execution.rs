@@ -2857,3 +2857,25 @@ fn data_key(value: &Value) -> Result<String> {
         _ => Err(fail("data property key must be an acquired text literal")),
     }
 }
+
+#[cfg(test)]
+mod projection_tests {
+    use super::*;
+
+    #[test]
+    fn normal_return_projection_keeps_plain_values_and_selects_proven_case() {
+        let condition = b::param("eligible", ScalarSymbolType::Boolean);
+        let plain = b::lit_int(5);
+        assert_eq!(project_normal_return(plain.clone(), &condition), plain);
+
+        let choice = b::case_when(vec![(condition.clone(), b::lit_int(7))], b::lit_int(9));
+        assert_eq!(
+            project_normal_return(choice.clone(), &b::lit_bool(true)),
+            choice
+        );
+        assert_eq!(
+            project_normal_return(choice, &condition),
+            b::case_when(vec![], b::lit_int(7))
+        );
+    }
+}
