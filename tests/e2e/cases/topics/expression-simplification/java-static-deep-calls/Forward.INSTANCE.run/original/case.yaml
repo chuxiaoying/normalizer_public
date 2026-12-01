@@ -1,3 +1,4 @@
+# 测试意图：实例入口通过 this 调用已定义的静态方法时，应按静态目标组合返回表达式，保留其对入口参数的增量。
 entry: src/Forward.java#Forward.INSTANCE.run
 expected:
   schema: normalizer.pers/1

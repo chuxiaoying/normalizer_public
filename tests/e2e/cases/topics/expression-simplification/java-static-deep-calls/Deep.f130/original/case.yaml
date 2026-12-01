@@ -1,3 +1,4 @@
+# 测试意图：有限、无递归的纯转发链应保持恒等关系；即使经过 130 层转发，最终返回值仍是同一入口参数。
 entry: src/Deep.java#Deep.f130
 expected:
   schema: normalizer.pers/1
