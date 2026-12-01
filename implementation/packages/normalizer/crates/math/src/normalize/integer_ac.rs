@@ -377,3 +377,36 @@ fn apply_offset(base: &Expr, offset: BigInt) -> Expr {
         std::cmp::Ordering::Greater => b::add(base.clone(), b::lit_integer(offset)),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeMap;
+
+    struct BoundTemporal {
+        slots: BTreeMap<u64, usize>,
+    }
+
+    impl SortContext for BoundTemporal {
+        fn choice_slots(&self) -> Option<&BTreeMap<u64, usize>> {
+            Some(&self.slots)
+        }
+
+        fn temporal_aliases(&self) -> Option<&BTreeMap<u64, usize>> {
+            Some(&self.slots)
+        }
+    }
+
+    #[test]
+    fn nonnumeric_temporal_bindings_do_not_become_integers() {
+        let context = BoundTemporal { slots: BTreeMap::from([(7, 0)]) };
+        let integer = b::integer_temporal_result(7);
+        assert!(total_with_temporals(&integer, &context));
+        assert!(exact_business_integer(&integer, &context));
+
+        for nonnumeric in [b::record_temporal_result(7), b::pending_task_handle(7)] {
+            assert!(!total_with_temporals(&nonnumeric, &context));
+            assert!(!exact_business_integer(&nonnumeric, &context));
+        }
+    }
+}
