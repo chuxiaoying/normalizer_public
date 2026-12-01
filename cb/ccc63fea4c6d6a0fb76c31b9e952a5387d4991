@@ -1,0 +1,102 @@
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-char-literal-outside-the-byte-range-is-invalid/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-direct-int-literal-one-past-the-byte-max-is-invalid/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-finite-loop-still-cannot-increment-final/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-long-return-cannot-implicitly-narrow-to-int/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-mutable-byte-can-widen-to-a-short/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-mutable-int-with-a-literal-initializer-is-still-not-a-constant-variable/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-representable-char-literal-can-initialize-a-byte/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/a-short-parameter-cannot-return-to-a-byte/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-illegal-declaration-initializer-is-not-masked/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-in-range-final-int-constant-can-initialize-a-byte/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-in-range-final-short-constant-can-initialize-a-byte/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-initialized-final-local-cannot-be-assigned-again/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-int-parameter-cannot-be-assigned-to-a-short/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-int-parameter-cannot-initialize-a-byte/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/an-otherwise-identical-mutable-loop-counter-is-valid/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/array-element-initialization-uses-the-same-conversion/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-expression-cannot-narrow-a-long-into-an-int/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-expression-cannot-update-a-final-frame-slot/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-expression-cannot-update-a-final-parameter/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-expression-returns-the-new-local-value/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-statement-cannot-update-a-final-parameter/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/assignment-to-long-widens-before-the-surrounding-expression/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/byte-return-accepts-the-signed-minimum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/byte-return-rejects-one-below-the-signed-minimum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/chained-assignment-is-right-associative-and-writes-both-locals/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/compound-add-reads-before-the-rhs-reassigns-the-same-local/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/compound-divide-failure-does-not-store-or-erase-the-original/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/compound-multiply-yields-the-same-value-it-stores/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/compound-remainder-keeps-the-sign-of-the-dividend/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/compound-subtract-yields-the-same-value-it-stores/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/failed-rhs-does-not-update-the-local-slot/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/later-argument-reads-the-assignment-from-the-earlier-argument/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/legal-byte-compound-assignment-has-no-business-wrap/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/original/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/overwriting-an-illegal-assignment-does-not-make-source-valid/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/reassigning-a-parameter-leaves-the-original-p-contract/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/returns-declared-integer-parameter/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/short-assignment-accepts-the-signed-minimum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/short-assignment-rejects-one-below-the-signed-minimum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/short-return-accepts-the-signed-maximum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/short-return-rejects-one-past-the-signed-maximum/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/simple-assignment-is-not-the-compound-conversion/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/successful-rhs-writes-and-exceptional-rhs-leaves-the-local-unchanged/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/using-long-throughout-is-legal/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/value-producing-first-assignment-initializes-the-later-read/case.yaml
+  h_c70aa1407e9daa 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cbccc63fea4c6d6a0fb76c31b9e952a5387d4991",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
