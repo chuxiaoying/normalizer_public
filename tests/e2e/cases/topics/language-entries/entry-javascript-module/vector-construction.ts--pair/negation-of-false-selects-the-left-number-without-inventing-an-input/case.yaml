@@ -1,3 +1,4 @@
+# 测试意图：槽内条件对常量假取反时可直接保留真分支的输入，结果无需引入新的符号条件。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

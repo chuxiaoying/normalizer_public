@@ -1,3 +1,4 @@
+# 测试意图：用已取得的时钟与阈值比较时，条件只控制变化的元素，两个返回分支的公共常量可提取。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

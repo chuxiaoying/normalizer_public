@@ -1,3 +1,4 @@
+# 测试意图：同一选择同时改变两个位置时，应按整支向量保留配对，跨位置出现相同参数不足以提取公共槽。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

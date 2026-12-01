@@ -1,3 +1,4 @@
+# 测试意图：两个槽位依赖相同的数值大小关系时，可合并为一次整向量选择，并保留各支内部的算术依赖。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

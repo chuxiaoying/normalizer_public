@@ -1,3 +1,4 @@
+# 测试意图：两支向量在同一位置共享独立的条件表达式时，可提取该元素并保留其自身判断，仅差异槽受外层条件控制。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

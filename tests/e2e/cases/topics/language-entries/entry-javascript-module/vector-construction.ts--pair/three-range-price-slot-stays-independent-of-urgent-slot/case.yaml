@@ -1,3 +1,4 @@
+# 测试意图：金额三区间定价与紧急标志分别控制不同元素，各自的分段条件及边界应独立保留。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

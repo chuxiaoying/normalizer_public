@@ -1,3 +1,4 @@
+# 测试意图：共享条件可以比较一个由内层条件选出的数值，合并槽位选择时仍须保留内层取值与小数阈值。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

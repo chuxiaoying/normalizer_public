@@ -1,3 +1,4 @@
+# 测试意图：一个槽位中的分支算术不影响另一槽的精确乘积，两个表达式应保留各自的依赖。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

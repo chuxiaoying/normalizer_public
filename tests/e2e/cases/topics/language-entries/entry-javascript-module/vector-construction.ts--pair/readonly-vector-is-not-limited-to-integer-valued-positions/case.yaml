@@ -1,3 +1,4 @@
+# 测试意图：只读数值向量允许精确小数元素，小数加法及带负号的科学记数都可在槽内精确折叠。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

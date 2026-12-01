@@ -1,3 +1,4 @@
+# 测试意图：文本标签与数值阈值共同决定资格时，两个变化的元素须共用完整的资格条件，保留成组的返回值。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

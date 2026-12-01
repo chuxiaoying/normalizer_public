@@ -1,3 +1,4 @@
+# 测试意图：外层选择仅改变一个槽且嵌套选择位于后备路径时，可将其收进该槽的多路选择，优先分支仍先匹配。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

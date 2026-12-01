@@ -1,3 +1,4 @@
+# 测试意图：连续提前返回形成有优先级的多路向量选择，两项条件同时成立时取先匹配的整支向量。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
