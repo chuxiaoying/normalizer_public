@@ -46,3 +46,29 @@ fn value_sharing_requires_the_parameter_to_be_registered() {
     assert!(!closed_candidate(&input, &empty));
     assert!(closed_candidate(&input, &registered));
 }
+
+#[test]
+fn case_rendering_restores_distinct_outer_and_evaluation_guards() {
+    use super::{format_case_when, FormatCtx};
+    use math::builder::{lit_bool, lit_int};
+    use std::collections::BTreeMap;
+
+    let outer = param("outer", ScalarSymbolType::Boolean);
+    let evaluation = param("issued", ScalarSymbolType::Boolean);
+    let choose = param("choose", ScalarSymbolType::Boolean);
+    let mut ctx = FormatCtx::for_business(
+        BTreeMap::from([("choose".into(), "choose".into())]),
+        BTreeMap::new(),
+        &BTreeMap::new(),
+    );
+    ctx.relation_scope.active = Some(outer.clone());
+    ctx.business_evaluation_guard = Some(evaluation.clone());
+    let rendered = format_case_when(
+        &[(choose, lit_int(1)), (lit_bool(true), lit_int(2))],
+        &mut ctx,
+    );
+
+    assert_eq!(rendered, "CASE WHEN choose THEN 1 ELSE 2 END");
+    assert_eq!(ctx.relation_scope.active, Some(outer));
+    assert_eq!(ctx.business_evaluation_guard, Some(evaluation));
+}
