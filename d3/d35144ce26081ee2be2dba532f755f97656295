@@ -1,0 +1,71 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/original/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/contradictory-route-guards-do-not-read-a-record/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/inactive-label-match-does-not-override-the-retained-decision/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/native-optional-record-field-uses-the-absence-fallback/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/native-record-field-uses-the-single-conditional-clock-observation/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/native-record-field-keeps-nested-local-object-paths/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/aliased-destructure-retains-the-original-record-field/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Contact.ts--label/original/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/membership-is-not-false-if-construction-of-its-object-throws/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/acquired-clock-survives-inactive-quote-arithmetic/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/same-named-text-leaves-preserve-different-paths-and-types/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/readonly-nonnull-text-leaf-is-not-lifted-into-environment/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/second-spread-copies-the-local-record-without-mutating-it/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/spreading-a-fixed-tuple-into-a-record-keeps-its-indexed-values/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/optional-property-default-runs-only-after-constructing-its-record/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/inactive-approval-comparison-does-not-replace-live-policy/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/readonly-record-nullable-text-leaf-keeps-its-public-path/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/record-spread-uses-the-last-written-key-without-changing-the-operand/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/native-record-field-uses-the-actually-chosen-local-object/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/inactive-nullable-label-does-not-change-the-returned-baseline/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/destructuring-default-only-applies-to-the-selected-missing-field/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/literal-key-alias-selects-one-declared-record-field/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/nested-records-keep-each-complete-parameter-path/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/spread-source-failure-keeps-only-the-earlier-explicit-property-observation/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/native-record-bracket-and-dot-choose-the-same-nested-field/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/spread-copies-the-selected-local-record/case.yaml
+  s_85b97adf1e602f::t_7585891f598297 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/unreachable-quote-formatting-keeps-the-real-error-and-label/case.yaml
+  s_85b97adf1e602f::t_aff8bb4009e8a9 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d3d35144ce26081ee2be2dba532f755f97656295",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
