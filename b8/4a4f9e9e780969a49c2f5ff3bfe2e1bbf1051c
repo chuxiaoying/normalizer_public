@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 330
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/billing-three-local-units-still-runs-the-final-audit-write/case.yaml
+  h_c70aa1407e9daa 1-10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/billing-three-local-units-still-runs-the-final-audit-write/src/FinallyService.java
+  h_c70aa1407e9daa 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b84a4f9e9e780969a49c2f5ff3bfe2e1bbf1051c",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

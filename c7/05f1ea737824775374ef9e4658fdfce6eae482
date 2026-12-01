@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 354
+tests/e2e/cases/topics/unified-canonical-form/canonical-ordinary-case-reuse/CaseParity.evaluate/conditional-trimmed-area-compares-the-size-chosen-once/case.yaml
+  h_c70aa1407e9daa 1-20
+tests/e2e/cases/topics/unified-canonical-form/canonical-ordinary-case-reuse/CaseParity.evaluate/conditional-trimmed-area-compares-the-size-chosen-once/src/Panel.java
+  h_c70aa1407e9daa 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c705f1ea737824775374ef9e4658fdfce6eae482",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 172
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/only-nonpriority-manual-orders-use-the-discount-fallback/case.yaml
+  h_c70aa1407e9daa 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/only-nonpriority-manual-orders-use-the-discount-fallback/src/CanonicalPick.java
+  h_c70aa1407e9daa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "146e0b7cc2d4264c169f204c9959d0e379fbe438",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

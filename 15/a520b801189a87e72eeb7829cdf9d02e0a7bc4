@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 243
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/a-rush-review-precedes-the-presence-of-an-optional-memo/case.yaml
+  h_c70aa1407e9daa 1-14
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/a-rush-review-precedes-the-presence-of-an-optional-memo/src/Partition.java
+  h_c70aa1407e9daa 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "15a520b801189a87e72eeb7829cdf9d02e0a7bc4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

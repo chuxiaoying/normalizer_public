@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_bf58b472384148 177
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/priority-redraw-keeps-the-earlier-unconditional-choice/case.yaml
+  s_ba834f4c8e14dc::t_90fd2b4eda24f1 1-9
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/priority-redraw-keeps-the-earlier-unconditional-choice/src/CanonicalPick.java
+  s_ba834f4c8e14dc::t_9a905cb99da006 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "926375dc0f22ace6b0c83b988c66e3d04e3e192f",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

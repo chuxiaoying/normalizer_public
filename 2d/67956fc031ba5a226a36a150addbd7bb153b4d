@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/raising-a-local-before-subtracting-one-leaves-the-recursive-count-unchanged/case.yaml
+  s_ba834f4c8e14dc::t_7e57efe4371e57 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/raising-a-local-before-subtracting-one-leaves-the-recursive-count-unchanged/src/Rec.java
+  s_ba834f4c8e14dc::t_7e57efe4371e57 1-7
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_9b92c64e4e87be 338
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2d67956fc031ba5a226a36a150addbd7bb153b4d",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

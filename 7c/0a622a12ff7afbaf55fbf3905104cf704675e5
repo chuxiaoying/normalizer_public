@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-default-rule-cannot-call-an-undeclared-implicit-check/src/TicketCode.java
+  s_ba834f4c8e14dc::t_b2548fbdab90cd 1,7,9-10
+  s_ba834f4c8e14dc::t_21d048b62e347e 2-6,8,11-12
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-default-rule-cannot-call-an-undeclared-implicit-check/case.yaml
+  s_ba834f4c8e14dc::t_21d048b62e347e 1-6,8
+  s_ba834f4c8e14dc::t_b2548fbdab90cd 7
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_10ee0ab87192aa 392
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7c0a622a12ff7afbaf55fbf3905104cf704675e5",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_4489bd4ca38c16 401
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_ba834f4c8e14dc::t_c2097b70a06108 1117,2013-2014
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "447b7290e9600c73f4853e0beddc5bc482ed33cb",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_0a7935455828dc 165
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-bill-sum-supplies-only-the-enabled-choice-fallback/case.yaml
+  s_ba834f4c8e14dc::t_ed9735b4da2d99 1-19
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-bill-sum-supplies-only-the-enabled-choice-fallback/src/MixedTemporal.java
+  s_ba834f4c8e14dc::t_41367f91d8cee8 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1df7005376573675759699c76fa2dbdd1a8644d6",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/optional-shipment-load-selects-two-adjacent-integer-bands/src/Pricing.java
+  s_ba834f4c8e14dc::t_1b7b6519c43edb 1-13
+coverage-handoff/phase-6/results.tsv
+  h_bb56ff37721d4f 255
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/optional-shipment-load-selects-two-adjacent-integer-bands/case.yaml
+  s_ba834f4c8e14dc::t_b2ea6f9dbc044c 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f92cd3fd10b7af957ce9b12e0319c5ac98c667e9",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

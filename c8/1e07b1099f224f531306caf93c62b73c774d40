@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 298
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-nullable-reviewer-name-matches-text-only-when-present/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-nullable-reviewer-name-matches-text-only-when-present/src/Entry.java
+  h_c70aa1407e9daa 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c81e07b1099f224f531306caf93c62b73c774d40",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

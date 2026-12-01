@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_2c58b6708c5487 284
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/nontext-values-use-the-displayed-default/case.yaml
+  s_ba834f4c8e14dc::t_5784be0dfaa6f7 1-12
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/nontext-values-use-the-displayed-default/src/value.ts
+  s_ba834f4c8e14dc::t_3d810e2961d97a 1-4
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "67d79fa6acf8295b3b17cb9983044e496657f386",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

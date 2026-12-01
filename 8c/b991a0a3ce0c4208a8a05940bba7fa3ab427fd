@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_719c812cf4973e 239
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-null-load-and-quantity-bands/case.yaml
+  s_ba834f4c8e14dc::t_575d8b0b64c7a4 1-18
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-null-load-and-quantity-bands/src/Pricing.java
+  s_ba834f4c8e14dc::t_af12170ca94a00 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8cb991a0a3ce0c4208a8a05940bba7fa3ab427fd",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/counting-open-shifts-cannot-close-an-unchanged-scheduling-window/case.yaml
+  s_ba834f4c8e14dc::t_58e7f5e34f7c8e 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/counting-open-shifts-cannot-close-an-unchanged-scheduling-window/src/SmallLoop.java
+  s_ba834f4c8e14dc::t_58e7f5e34f7c8e 1-9
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_6673e34afa9f0c 360
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4304b4467faca8352fd07b205b6938f48adf3ff8",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

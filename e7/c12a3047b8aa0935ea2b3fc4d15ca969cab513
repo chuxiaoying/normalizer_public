@@ -1,0 +1,19 @@
+coverage-handoff/phase-6/README.md
+  s_2fba2a10fbea7a::t_549a31b2c60148 7-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e7c12a3047b8aa0935ea2b3fc4d15ca969cab513",
+  "prompts": {},
+  "sessions": {
+    "s_2fba2a10fbea7a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-88a2-7ed2-ab3a-c8c2384e20bb",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "DeepSeek <zhanghan_codex1@163.com>"
+    }
+  }
+}

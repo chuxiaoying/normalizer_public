@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 185
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-matching-bill-count-supplies-only-the-enabled-choice-fallback/case.yaml
+  h_c70aa1407e9daa 1-22
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-matching-bill-count-supplies-only-the-enabled-choice-fallback/src/MixedTemporal.java
+  h_c70aa1407e9daa 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d9bd985d095eb6b150c773acee6a5d8a86a245b7",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

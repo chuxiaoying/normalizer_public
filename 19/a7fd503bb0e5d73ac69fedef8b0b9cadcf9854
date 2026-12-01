@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_422b5f1d0325bc 390
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-clock-is-the-fallback-of-one-nested-vector-slot/case.yaml
+  s_ba834f4c8e14dc::t_6b5cec75a99156 1-20
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-clock-is-the-fallback-of-one-nested-vector-slot/src/vector-construction.ts
+  s_ba834f4c8e14dc::t_d9fa85f9a7cdcd 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "19a7fd503bb0e5d73ac69fedef8b0b9cadcf9854",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

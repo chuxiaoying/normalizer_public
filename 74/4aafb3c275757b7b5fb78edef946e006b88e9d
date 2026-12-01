@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 435
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-matrix-cannot-turn-the-physical-bill-table-into-an-array/case.yaml
+  h_c70aa1407e9daa 1-17
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-matrix-cannot-turn-the-physical-bill-table-into-an-array/src/BillEntry.java
+  h_c70aa1407e9daa 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "744aafb3c275757b7b5fb78edef946e006b88e9d",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/record-offers-and-same-named-state-keep-their-own-sources/case.yaml
+  s_ba834f4c8e14dc::t_5157965e5fe5dc 1-13
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/record-offers-and-same-named-state-keep-their-own-sources/src/Offers.java
+  s_ba834f4c8e14dc::t_5157965e5fe5dc 1-12
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_752edddb00d486 211
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_ba834f4c8e14dc::t_ab0f2ed03afd39 494-498
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "869f99f95da32592baa2a0ed24ffa2263e46e150",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

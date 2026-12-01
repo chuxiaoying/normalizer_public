@@ -1,0 +1,16 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 404
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  h_c70aa1407e9daa 205,225-226,228-229,233
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "974feadb2650a2a550ce61c0712d1d663f22de56",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

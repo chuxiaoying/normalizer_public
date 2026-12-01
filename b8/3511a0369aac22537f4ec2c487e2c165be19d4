@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 408
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-handling-cost-is-charged-once-per-parcel-regardless-of-weight/case.yaml
+  h_c70aa1407e9daa 1-9
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-handling-cost-is-charged-once-per-parcel-regardless-of-weight/src/SmallLoop.java
+  h_c70aa1407e9daa 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b83511a0369aac22537f4ec2c487e2c165be19d4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

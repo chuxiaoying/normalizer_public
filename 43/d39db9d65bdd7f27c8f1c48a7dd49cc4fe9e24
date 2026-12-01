@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_a684d1e5875a65 349
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-reserves-the-final-capacity-slot/case.yaml
+  s_ba834f4c8e14dc::t_b182b41fb1f55f 1-16
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-reserves-the-final-capacity-slot/src/Batch.java
+  s_ba834f4c8e14dc::t_3ee7a74fc78845 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "43d39db9d65bdd7f27c8f1c48a7dd49cc4fe9e24",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

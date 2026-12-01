@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 261
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-map-read-cannot-rewrite-the-final-receipt-label/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-map-read-cannot-rewrite-the-final-receipt-label/src/Caption.java
+  h_c70aa1407e9daa 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "90c3abd774efdf7ae3a550d2aef448b784d480b5",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/empty-price-choice-cannot-read-its-own-unbound-result/case.yaml
+  s_ba834f4c8e14dc::t_242f94d6066762 7
+  s_ba834f4c8e14dc::t_5afb6d040100fe 3
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_71c95a51896e7e 459
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a2f1dd5bc14ec1224d8be2b60807f0ed20040084",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

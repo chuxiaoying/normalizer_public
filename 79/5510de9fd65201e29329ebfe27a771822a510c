@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_18fed4730ac09c 459
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/empty-price-choice-cannot-read-its-own-unbound-result/case.yaml
+  s_ba834f4c8e14dc::t_827d2c813ae834 1-5
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/ChoiceDemo.run/empty-price-choice-cannot-read-its-own-unbound-result/src/ChoiceDemo.java
+  s_ba834f4c8e14dc::t_b9745871272732 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "795510de9fd65201e29329ebfe27a771822a510c",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

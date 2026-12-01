@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 171
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-quoted-threshold-feeds-the-shared-count/case.yaml
+  h_c70aa1407e9daa 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/guarded-quoted-threshold-feeds-the-shared-count/src/OfferLimit.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f0751d54ddab7d84520fbecc381bfe1b20f704f0",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_caec9a305b19e8 433
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/count-physical-labels-in-helper-with-namesake-matrix-parameter/case.yaml
+  s_ba834f4c8e14dc::t_ed0d2e25795fe2 1-18
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/count-physical-labels-in-helper-with-namesake-matrix-parameter/src/Inventory.java
+  s_ba834f4c8e14dc::t_d0f21c4bb19aba 1-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7ac4306d57459f95f5d30c2fe7185666274bf989",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

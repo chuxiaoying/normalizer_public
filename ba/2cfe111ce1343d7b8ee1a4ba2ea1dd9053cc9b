@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_05ca4dd4de7025 145
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-incomplete-receipt-helper-is-rejected-at-its-return-type/case.yaml
+  s_ba834f4c8e14dc::t_5bbbd34778a399 1-7
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-incomplete-receipt-helper-is-rejected-at-its-return-type/src/receipt.ts
+  s_ba834f4c8e14dc::t_a09392a9e789f9 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ba2cfe111ce1343d7b8ee1a4ba2ea1dd9053cc9b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

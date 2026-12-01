@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 239
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-null-load-and-quantity-bands/case.yaml
+  h_c70aa1407e9daa 1-18
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/rush-pricing-precedes-the-null-load-and-quantity-bands/src/Pricing.java
+  h_c70aa1407e9daa 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "52cd1d5ed37669d31421aa7b7f37a008b2b20c26",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

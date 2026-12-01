@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/independent-primary-and-backup-outages-close-four-routes/src/BooleanBudget.java
+  s_ba834f4c8e14dc::t_98984465761bf5 1-14
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_9231b726349b6c 412
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/independent-primary-and-backup-outages-close-four-routes/case.yaml
+  s_ba834f4c8e14dc::t_d8bd6c0a60779a 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b24ef345f2d4aa135fc846aec11908d3fdd02349",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

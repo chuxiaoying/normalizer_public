@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/relational-data/relation-batch-write/PayableService.close/an-update-count-cannot-replace-the-final-approved-amount/case.yaml
+  s_ba834f4c8e14dc::t_941fdebdae1c7e 1-3,5-7
+  s_ba834f4c8e14dc::t_f1daca24d9987b 4,8
+tests/e2e/cases/topics/relational-data/relation-batch-write/PayableService.close/an-update-count-cannot-replace-the-final-approved-amount/src/PayableService.java
+  s_ba834f4c8e14dc::t_941fdebdae1c7e 1-17
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_9602be73b9d087 263
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e99a4e9e7bfa7970958ec2b7b2b32b0673ab0932",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

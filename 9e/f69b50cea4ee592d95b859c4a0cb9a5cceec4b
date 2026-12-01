@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/shipping-option-field-gates-two-priority-prices/src/Shipping.java
+  s_ba834f4c8e14dc::t_10c1a54c569db4 1-10
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/shipping-option-field-gates-two-priority-prices/case.yaml
+  s_ba834f4c8e14dc::t_10c1a54c569db4 1-19
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_1610a6e3708de1 238
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9ef69b50cea4ee592d95b859c4a0cb9a5cceec4b",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

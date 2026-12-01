@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_82ded3a119d46d 293
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-project-string-type-cannot-dispatch-on-platform-text-labels/case.yaml
+  s_ba834f4c8e14dc::t_bdfb7c14ab872a 1-7
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-project-string-type-cannot-dispatch-on-platform-text-labels/src/SwitchMode.java
+  s_ba834f4c8e14dc::t_fdb5f1189de3b7 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b376f6d8a64851f60aa8ef25b779293bc10ec1b9",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

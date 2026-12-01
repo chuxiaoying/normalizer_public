@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/object-identity-sets-the-empty-offer-fallback/case.yaml
+  s_ba834f4c8e14dc::t_d18167a349fbee 1-10
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/CanonicalPick.total/object-identity-sets-the-empty-offer-fallback/src/CanonicalPick.java
+  s_ba834f4c8e14dc::t_d18167a349fbee 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2f1f769b4954673e5d3900e14aaf10959179fba6",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

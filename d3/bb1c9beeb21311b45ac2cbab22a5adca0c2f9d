@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_b7e26871112376 321
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/complementary-dispatch-checks-keep-the-fixed-fee-and-guarded-clock/case.yaml
+  s_ba834f4c8e14dc::t_15304fb73c9b08 1-25
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/complementary-dispatch-checks-keep-the-fixed-fee-and-guarded-clock/src/ClockRead.java
+  s_ba834f4c8e14dc::t_9267c1c6ab7d68 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d3bb1c9beeb21311b45ac2cbab22a5adca0c2f9d",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

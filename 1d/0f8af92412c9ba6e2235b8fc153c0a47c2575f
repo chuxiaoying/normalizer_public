@@ -1,0 +1,18 @@
+coverage-handoff/phase-5/results.tsv
+  h_c70aa1407e9daa 388
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-counter-reads-the-weight-of-a-separate-tariff/case.yaml
+  h_c70aa1407e9daa 1-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/fixed-counter-reads-the-weight-of-a-separate-tariff/src/SmallLoop.java
+  h_c70aa1407e9daa 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1d0f8af92412c9ba6e2235b8fc153c0a47c2575f",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

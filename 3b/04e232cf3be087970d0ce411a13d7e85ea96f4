@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 430
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-amount-array-keeps-the-second-positive-bill-snapshot/case.yaml
+  h_c70aa1407e9daa 1-26
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-namesake-amount-array-keeps-the-second-positive-bill-snapshot/src/BillEntry.java
+  h_c70aa1407e9daa 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3b04e232cf3be087970d0ce411a13d7e85ea96f4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 145
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-incomplete-receipt-helper-is-rejected-at-its-return-type/case.yaml
+  h_c70aa1407e9daa 1-7
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-incomplete-receipt-helper-is-rejected-at-its-return-type/src/receipt.ts
+  h_c70aa1407e9daa 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "06f74c924a367e3c04c147cc18f813c318b5b468",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

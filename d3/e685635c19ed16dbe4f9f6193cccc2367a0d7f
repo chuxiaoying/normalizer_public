@@ -1,0 +1,23 @@
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_99a2d081288d79 407
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/qualified-price-field-beats-its-equal-named-record-parameter/case.yaml
+  s_ba834f4c8e14dc::t_44485067530830 1-6
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/qualified-price-field-beats-its-equal-named-record-parameter/src/Calculator.java
+  s_ba834f4c8e14dc::t_07cd3a766d513c 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d3e685635c19ed16dbe4f9f6193cccc2367a0d7f",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

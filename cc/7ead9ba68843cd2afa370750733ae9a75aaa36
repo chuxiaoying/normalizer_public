@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/billing-three-local-units-still-runs-the-final-audit-write/case.yaml
+  s_ba834f4c8e14dc::t_2445ec1eb46b01 1-10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/billing-three-local-units-still-runs-the-final-audit-write/src/FinallyService.java
+  s_ba834f4c8e14dc::t_2445ec1eb46b01 1-24
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_3d6707c7ce626a 330
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cc7ead9ba68843cd2afa370750733ae9a75aaa36",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

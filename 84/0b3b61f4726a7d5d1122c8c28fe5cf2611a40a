@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_6fb4502225bfe8 420
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.priority/conflicting-replica-votes-cannot-escalate-release-priority/case.yaml
+  s_ba834f4c8e14dc::t_693df2a9e27aad 1-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.priority/conflicting-replica-votes-cannot-escalate-release-priority/src/CanonicalChecks.java
+  s_ba834f4c8e14dc::t_4d0dc871e22a23 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "840b3b61f4726a7d5d1122c8c28fe5cf2611a40a",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

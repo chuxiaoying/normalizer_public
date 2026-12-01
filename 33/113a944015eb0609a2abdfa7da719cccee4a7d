@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-disjunction-and-its-complement-keep-the-fixed-fee/src/Nest.java
+  s_ba834f4c8e14dc::t_1ee38634f5716a 1-17
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-disjunction-and-its-complement-keep-the-fixed-fee/case.yaml
+  s_ba834f4c8e14dc::t_1ee38634f5716a 1-23
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_9fd475e721df2d 323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "33113a944015eb0609a2abdfa7da719cccee4a7d",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

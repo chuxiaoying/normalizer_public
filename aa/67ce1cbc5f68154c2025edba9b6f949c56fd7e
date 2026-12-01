@@ -1,0 +1,24 @@
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-map-read-cannot-rewrite-the-final-receipt-label/case.yaml
+  s_ba834f4c8e14dc::t_f1daca24d9987b 4,8
+  s_ba834f4c8e14dc::t_941fdebdae1c7e 1-3,5-7
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-map-read-cannot-rewrite-the-final-receipt-label/src/Caption.java
+  s_ba834f4c8e14dc::t_941fdebdae1c7e 1-19
+coverage-handoff/phase-5/results.tsv
+  s_ba834f4c8e14dc::t_01c63577b0b836 261
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "aa67ce1cbc5f68154c2025edba9b6f949c56fd7e",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
