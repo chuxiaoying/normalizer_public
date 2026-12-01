@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/add-one/case.yaml
+  s_85b97adf1e602f::t_68f0496aad3347 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/cancel-reading/case.yaml
+  s_85b97adf1e602f::t_be1e9231332453 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/only-the-same-second-acquisition-cancels/case.yaml
+  s_85b97adf1e602f::t_657255a4903fab 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/original/case.yaml
+  s_85b97adf1e602f::t_8f5968e6e91eaf 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/preserve-two-identical-calls/case.yaml
+  s_85b97adf1e602f::t_0f9c70c0c0b47a 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/receipt-order-uses-ordinal-not-decimal-spelling/case.yaml
+  s_85b97adf1e602f::t_1302784b63f9cd 1
+tests/e2e/cases/topics/external-boundaries/external-nondeterministic-result/Beans.ENTRY.doubled/subtraction-of-two-independent-acquisitions-cannot-cancel/case.yaml
+  s_85b97adf1e602f::t_10ad5e9d17f130 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7e2f778c76b6c963fd4cd45802a3e6c42ca37555",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
