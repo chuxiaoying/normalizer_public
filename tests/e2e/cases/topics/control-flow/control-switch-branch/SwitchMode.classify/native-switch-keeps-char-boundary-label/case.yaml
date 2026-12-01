@@ -1,3 +1,4 @@
+# 测试意图：char 选择值位于无符号码元上界时，正整数标签应匹配完整码元值。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

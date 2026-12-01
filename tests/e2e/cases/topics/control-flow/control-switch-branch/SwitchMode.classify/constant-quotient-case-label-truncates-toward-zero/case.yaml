@@ -1,3 +1,4 @@
+# 测试意图：常量标签中的负整数除法应向零截断，匹配值由源码整数商确定。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
