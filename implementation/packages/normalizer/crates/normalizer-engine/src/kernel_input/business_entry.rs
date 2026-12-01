@@ -106,10 +106,8 @@ impl EntryContext {
         context
     }
 
-    // Native source constructs this identity and dense parameter positions
-    // from its selected AST. Only the adapter accepts supplied values, and both
-    // source frontends reject a non-canonical locator before lowering, so a
-    // malformed identity here is an internal invariant break, not user input.
+    // Native frontends check these bindings before lowering. Carrier callers
+    // can also supply them directly, so reject malformed bindings here.
     fn validate_public_bindings(&self) -> Result<()> {
         let (source, target) = self
             .function
@@ -122,9 +120,9 @@ impl EntryContext {
             || target.is_empty()
             || target.contains('#')
         {
-            unreachable!(
-                "the source frontend admits only canonical project-relative entries: {}",
-                self.function
+            return Err(
+                "business entry needs an unambiguous project-relative source path and invocation"
+                    .into(),
             );
         }
         // Control characters are not rejected by either locator rule set; the
@@ -138,7 +136,7 @@ impl EntryContext {
         let mut positions: Vec<_> = self.parameters.values().map(|p| p.position).collect();
         positions.sort_unstable();
         if !positions.into_iter().eq(0..self.parameters.len()) {
-            unreachable!("the source frontend numbers business parameters densely");
+            return Err("invalid business parameter positions".into());
         }
         Ok(())
     }
@@ -214,20 +212,17 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             if !self.matches_adapter_domain(&parameter.ty, domain) {
-                // Both descriptions come from the same advertised entry
-                // signature, so a disagreement is an adapter invariant break.
-                unreachable!(
+                return Err(format!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,
-                );
+                ));
             }
         }
         if !self.matches_adapter_domain(&signature.returns, &self.returns) {
-            // The declared result domain is derived from this same signature.
-            unreachable!(
+            return Err(format!(
                 "adapter result disagrees with declared domain {}",
                 self.returns
-            );
+            ));
         }
         Ok(())
     }

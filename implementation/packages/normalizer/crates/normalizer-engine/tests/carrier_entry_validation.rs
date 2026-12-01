@@ -1,0 +1,98 @@
+use normalizer_engine::kernel_input::business_entry::EntryContext as EngineContext;
+use normalizer_engine::kernel_input::{
+    AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
+};
+use normalizer_ir::carrier::{EntryContext, PublicParameter};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn probe(
+    path: &str,
+    parameters: BTreeMap<String, PublicParameter>,
+    signature: Vec<Parameter>,
+    returns: &str,
+) -> Result<String, String> {
+    let function = Function {
+        params: signature,
+        returns: "number".into(),
+        origin: Origin {
+            path: "src/Probe.java".into(),
+            excerpt: String::new(),
+        },
+        body: Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_integer(1),
+        }),
+    };
+    let context = EntryContext {
+        function: path.into(),
+        returns: returns.into(),
+        parameters,
+        types: BTreeMap::new(),
+        external_results: BTreeMap::new(),
+        environment: BTreeMap::new(),
+        filter_state_to_observed: false,
+        dense_state_numbers: false,
+        executable_layouts: BTreeMap::new(),
+        open_references: BTreeSet::new(),
+        bound_port_locations: BTreeMap::new(),
+    };
+    let entry = "Probe.run".to_string();
+    let project = Project {
+        schema: KERNEL_INPUT_SCHEMA.into(),
+        entries: vec![entry.clone()],
+        functions: BTreeMap::from([(entry.clone(), function)]),
+        entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
+        heap_fields: BTreeMap::new(),
+        exceptions: BTreeMap::new(),
+        ports: BTreeMap::new(),
+    };
+    let loaded = Loaded::from_carrier(project).unwrap();
+    loaded.render_entry(&entry)
+}
+#[test]
+fn invalid_carrier_entry_bindings_return_diagnostics() {
+    for path in [
+        "src\\Probe.java#Probe.run",
+        "src//Probe.java#Probe.run",
+        "src/../Probe.java#Probe.run",
+        "src/Probe.java#",
+        "src/Probe.java#Probe#run",
+    ] {
+        let r = probe(path, BTreeMap::new(), vec![], "number").expect_err(path);
+        assert!(
+            r.contains(
+                "business entry needs an unambiguous project-relative source path and invocation"
+            ),
+            "{path}: {r}"
+        );
+    }
+    let gap = BTreeMap::from([(
+        "x".into(),
+        PublicParameter {
+            position: 1,
+            ty: "number".into(),
+        },
+    )]);
+    assert!(probe("src/Probe.java#Probe.run", gap, vec![], "number")
+        .unwrap_err()
+        .contains("invalid business parameter positions"));
+    let mismatch = BTreeMap::from([(
+        "x".into(),
+        PublicParameter {
+            position: 0,
+            ty: "bool".into(),
+        },
+    )]);
+    let sig = vec![Parameter {
+        name: "x".into(),
+        typ: "number".into(),
+    }];
+    assert!(probe("src/Probe.java#Probe.run", mismatch, sig, "number")
+        .unwrap_err()
+        .contains("adapter parameter x disagrees with its declared domain bool"));
+    assert!(
+        probe("src/Probe.java#Probe.run", BTreeMap::new(), vec![], "bool")
+            .unwrap_err()
+            .contains("adapter result disagrees with declared domain bool")
+    );
+}
