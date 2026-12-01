@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/matching-a-selected-label-keeps-two-native-text-guards/case.yaml
+  s_85b97adf1e602f::t_958f42a79ee0ff 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/module-left-associated-sum/case.yaml
+  s_85b97adf1e602f::t_594365585902ef 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/module-reverse-addition-operands/case.yaml
+  s_85b97adf1e602f::t_2dff67fa33c75d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/module-right-associated-sum/case.yaml
+  s_85b97adf1e602f::t_712386eb05c697 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-block-shadowing-does-not-change-the-outer-binding/case.yaml
+  s_85b97adf1e602f::t_36b39edc7d0465 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-choice-keeps-two-disjoint-throw-outcomes-and-no-return/case.yaml
+  s_85b97adf1e602f::t_4ed7129ebe0fbb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-decimal-addition-does-not-round-through-the-machine/case.yaml
+  s_85b97adf1e602f::t_2b82a75013c5ee 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-error-keeps-text-concatenation-in-the-payload/case.yaml
+  s_85b97adf1e602f::t_a573b81cce1552 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-error-uses-the-actual-text-parameter/case.yaml
+  s_85b97adf1e602f::t_008be9ff3d065a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-error-with-a-literal-message/case.yaml
+  s_85b97adf1e602f::t_0ffd5c2645b7f9 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-helper-branches-return-in-its-own-frame/case.yaml
+  s_85b97adf1e602f::t_bcdd9e81feb4e3 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-helper-default-operand-finishes-before-body/case.yaml
+  s_85b97adf1e602f::t_43099801d65558 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-test-narrows-only-the-nonnull-arm/case.yaml
+  s_85b97adf1e602f::t_f821f0b497b028 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-dynamic-nullable-left-keeps-operand-order/case.yaml
+  s_85b97adf1e602f::t_d4af7ce2c31bbf 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-dynamic-nullable-right-acquires-the-label-once/case.yaml
+  s_85b97adf1e602f::t_28d3bdae4d3464 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-empty-suffix-still-displays-the-nullable-value/case.yaml
+  s_85b97adf1e602f::t_27ae60aaa2637e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "73872bee7b0773c24a590d8bee90155fed8eb305",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
