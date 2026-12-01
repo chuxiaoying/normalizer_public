@@ -67,3 +67,28 @@ fn protected_prefix_does_not_equate_one_failure_with_multiple_failure_classes() 
 
     assert_eq!(protected_failure_prefix(&unavailable, None, &ctx), None);
 }
+
+#[test]
+fn false_guarded_failure_keeps_the_receipt_issuance_boundary() {
+    use super::format_guarded_boolean;
+    use math::{builder::and, BinOpKind};
+    use std::collections::BTreeMap;
+
+    let active = param("active", ScalarSymbolType::Boolean);
+    let failure = is_throw(external_completion(1), "Unavailable");
+    let value = and(failure, lit_bool(false));
+    let mut ctx = FormatCtx::for_business(
+        BTreeMap::from([("active".into(), "active".into())]),
+        BTreeMap::new(),
+        &BTreeMap::new(),
+    );
+    ctx.business_receipt_guards.insert(1, active.clone());
+    ctx.e_renumber.insert(1, 0);
+    let actual = format_guarded_boolean(BinOpKind::And, &active, &value, &mut ctx);
+    assert_eq!(
+        actual.as_deref(),
+        Some(
+            "CASE WHEN active THEN completion.is_throw($e_0, Unavailable) AND false ELSE false END"
+        )
+    );
+}
