@@ -1,3 +1,4 @@
+# 测试意图：比较首项与阈值取较大值之前须成功读取首项，空数组的越界不能被折叠成返回阈值。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

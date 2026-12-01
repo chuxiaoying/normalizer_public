@@ -1,3 +1,4 @@
+# 测试意图：直接读取数组零号元素只在非空路径返回有序首项，空数组必须保留原生越界异常。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

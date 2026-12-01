@@ -1,3 +1,4 @@
+# 测试意图：辅助方法观察数组长度时应沿实参绑定追溯到入口数组，内部形参名不改变长度来源。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

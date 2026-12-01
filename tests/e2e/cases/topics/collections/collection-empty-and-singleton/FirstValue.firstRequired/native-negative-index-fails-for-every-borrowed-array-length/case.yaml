@@ -1,3 +1,4 @@
+# 测试意图：已知负索引对任意长度的已取得数组都越界，异常可归约为无条件发生。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

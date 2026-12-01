@@ -1,3 +1,4 @@
+# 测试意图：普通对象名为 length 的字段按构造时写入的字段值读取，结果独立于入口数组的元素个数。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

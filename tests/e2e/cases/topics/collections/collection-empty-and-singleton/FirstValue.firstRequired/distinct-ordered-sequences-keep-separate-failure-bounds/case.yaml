@@ -1,3 +1,4 @@
+# 测试意图：读取两个独立数组的不同位置时，每次越界判断都应绑定自己的数组长度和所需最小长度。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

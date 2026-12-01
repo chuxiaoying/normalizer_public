@@ -1,3 +1,4 @@
+# 测试意图：借用数组的长度须绑定到实际数组形参，即使前面还有标量参数且读取经过局部别名，也应保留正确的参数位置。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：记录数组与同名物理表即使具有相同记录结构，基数仍分别取自输入和表，两项判空都必须保留。
 entry: src/RecordGuard.java#RecordGuard.run
 expected:
   schema: normalizer.pers/1
