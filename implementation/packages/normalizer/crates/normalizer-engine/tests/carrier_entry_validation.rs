@@ -1137,6 +1137,65 @@ fn decimal_product_requires_two_exact_decimal_operands() {
         run(integer(1)).unwrap()
     );
 }
+
+#[test]
+fn lexical_cell_requires_a_known_allocation_and_retains_closure() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let call = |cell| Node::InvokeClosure {
+        callee: Box::new(Node::ReadCell {
+            cell: Box::new(cell),
+        }),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Integer,
+    };
+    let unknown = Node::Const(AdmittedConstant {
+        ty: Ty::Ref,
+        value: math::builder::heap_ref(99),
+    });
+    let error = run(call(unknown)).unwrap_err();
+    assert!(
+        error.contains("lexical cell requires a known allocation"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+
+    let cell = || Node::Var {
+        name: "cell".into(),
+    };
+    let body = Node::Action {
+        returns: Ty::Integer,
+        steps: vec![
+            Action::Let {
+                name: "cell".into(),
+                value: Node::NewCell,
+            },
+            Action::StoreCell {
+                cell: cell(),
+                value: Node::AllocateClosure {
+                    function: "Probe.helper".into(),
+                    captures: vec![],
+                    arity: 0,
+                },
+            },
+            Action::Return {
+                value: call(cell()),
+            },
+        ],
+    };
+    let expected = Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(2),
+    });
+    assert_eq!(run(body).unwrap(), run(expected).unwrap());
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
