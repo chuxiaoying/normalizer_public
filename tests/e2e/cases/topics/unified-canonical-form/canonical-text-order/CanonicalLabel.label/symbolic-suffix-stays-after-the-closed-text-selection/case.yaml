@@ -1,3 +1,4 @@
+intent: "只有符号后缀不受条件值影响，可保持在选择表达式之后；空值臂与实际文字臂的顺序拼接不能混淆。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

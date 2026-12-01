@@ -1,3 +1,4 @@
+intent: "交付的 Java 来源必须可按 UTF-8 解码；旧字节编码在词法之前拒绝，不能猜测字符集后继续。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 profile: diagnostic-debug
 reject:

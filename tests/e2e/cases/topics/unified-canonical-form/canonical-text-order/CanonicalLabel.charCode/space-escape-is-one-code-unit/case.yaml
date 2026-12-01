@@ -1,3 +1,4 @@
+intent: "空格转义产生一个明确的空格码元；数值上下文中不可把它当成可省略空白。"
 entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1

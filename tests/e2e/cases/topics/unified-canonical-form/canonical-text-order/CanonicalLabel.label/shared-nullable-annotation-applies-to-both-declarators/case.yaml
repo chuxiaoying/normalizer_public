@@ -1,3 +1,4 @@
+intent: "同一次声明的可空标记同时适用于两个局部；拼接仍区分第一个实际空串和第二个真正 null。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

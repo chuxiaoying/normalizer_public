@@ -1,3 +1,4 @@
+intent: "八进制转义首位较大时仍可用两位；字符词法应识别合法长度并进入整数求值。"
 entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "先求左侧文本时抛出的异常结束当前拼接；不执行右侧无源码布尔调用，也不产生字符串结果。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

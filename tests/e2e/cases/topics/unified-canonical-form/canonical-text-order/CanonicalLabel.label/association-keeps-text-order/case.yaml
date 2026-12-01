@@ -1,3 +1,4 @@
+intent: "有序文本拼接可改括号和消除空字符串，但原前后内容不能交换；只对已取得值应用结合性。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

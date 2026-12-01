@@ -1,3 +1,4 @@
+intent: "Unicode 转义产生的反斜线与后续翻译字符可组成常规 Java 字面量转义；Unicode 翻译本身不能递归解释自己的结果。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

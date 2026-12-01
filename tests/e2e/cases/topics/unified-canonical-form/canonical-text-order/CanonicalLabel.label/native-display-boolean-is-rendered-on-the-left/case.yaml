@@ -1,3 +1,4 @@
+intent: "布尔量作为文本拼接左侧取得，真假分别按原生小写表示；后续文字必须留在右侧。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

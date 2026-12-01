@@ -1,3 +1,4 @@
+intent: "可空参数只在空值域返回替代文本；在外层排除空后的分支可按已有证据作为非空文本返回。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

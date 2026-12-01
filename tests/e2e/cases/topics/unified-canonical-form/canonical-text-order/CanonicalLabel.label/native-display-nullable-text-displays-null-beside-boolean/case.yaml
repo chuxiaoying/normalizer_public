@@ -1,3 +1,4 @@
+intent: "已取得真假文本与可能为空的文本可按实际顺序拼接；只有为空时才显式显示 null。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

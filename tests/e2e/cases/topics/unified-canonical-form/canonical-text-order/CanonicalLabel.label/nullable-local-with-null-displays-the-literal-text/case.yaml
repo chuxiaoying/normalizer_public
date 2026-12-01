@@ -1,3 +1,4 @@
+intent: "可空声明下真正取得的 null 与空字符串不同；拼接时保留 Java 字面显示与后续内容。"
 entry: src/CanonicalLabel.java#CanonicalLabel.label
 expected:
   schema: normalizer.pers/1

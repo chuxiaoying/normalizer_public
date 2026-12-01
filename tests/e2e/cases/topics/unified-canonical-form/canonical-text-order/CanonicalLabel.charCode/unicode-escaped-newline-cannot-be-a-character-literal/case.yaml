@@ -1,3 +1,4 @@
+intent: "Unicode 转义若提前产生换行符，该物理开口的字符词元仍非法；不能当作常规反斜线换行记号。"
 entry: src/CanonicalLabel.java#CanonicalLabel.charCode
 reject:
   fragments:
