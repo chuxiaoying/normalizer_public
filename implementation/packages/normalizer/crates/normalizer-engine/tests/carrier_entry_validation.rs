@@ -118,9 +118,8 @@ fn probe_body(
     loaded.render_entry(&entry)
 }
 
-#[test]
-fn selected_entries_require_matching_business_contexts() {
-    let project = |context_keys: &[&str]| Project {
+fn project_with_contexts(context_keys: &[&str]) -> Project {
+    Project {
         schema: KERNEL_INPUT_SCHEMA.into(),
         entries: vec!["Probe.run".into()],
         functions: BTreeMap::from([(
@@ -162,13 +161,17 @@ fn selected_entries_require_matching_business_contexts() {
         heap_fields: BTreeMap::new(),
         exceptions: BTreeMap::new(),
         ports: BTreeMap::new(),
-    };
+    }
+}
+
+#[test]
+fn selected_entries_require_matching_business_contexts() {
     for keys in [
         &[][..],
         &["Probe.other"][..],
         &["Probe.run", "Probe.other"][..],
     ] {
-        let error = match Loaded::from_carrier(project(keys)) {
+        let error = match Loaded::from_carrier(project_with_contexts(keys)) {
             Ok(_) => panic!("unexpectedly accepted contexts: {keys:?}"),
             Err(error) => error.to_string(),
         };
@@ -177,7 +180,7 @@ fn selected_entries_require_matching_business_contexts() {
             "{error}"
         );
     }
-    let loaded = Loaded::from_carrier(project(&["Probe.run"])).unwrap();
+    let loaded = Loaded::from_carrier(project_with_contexts(&["Probe.run"])).unwrap();
     assert_eq!(
         loaded.render_entry("Probe.run").unwrap(),
         probe(
@@ -188,6 +191,27 @@ fn selected_entries_require_matching_business_contexts() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn selected_entries_require_unique_names_and_executable_bodies() {
+    let mut missing = project_with_contexts(&["Probe.run"]);
+    missing.functions.clear();
+    let mut duplicate = project_with_contexts(&["Probe.run", "Probe.other"]);
+    duplicate.entries.push("Probe.run".into());
+    for project in [missing, duplicate] {
+        let error = match Loaded::from_carrier(project) {
+            Ok(_) => panic!("unexpectedly accepted an invalid entry declaration"),
+            Err(error) => error.to_string(),
+        };
+        assert!(
+            error.contains("executable program must have one body for every declared entry"),
+            "{error}"
+        );
+    }
+    let loaded = Loaded::from_carrier(project_with_contexts(&["Probe.run"])).unwrap();
+    let result = loaded.render_entry("Probe.run").unwrap();
+    assert!(result.contains("R: '1'"), "{result}");
 }
 
 #[test]
