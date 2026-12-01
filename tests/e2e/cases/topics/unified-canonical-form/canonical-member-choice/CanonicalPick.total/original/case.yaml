@@ -1,3 +1,4 @@
+intent: "两次从同一输入及后备任选仍是两个独立求值；和式要引用两份实际成员绑定。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

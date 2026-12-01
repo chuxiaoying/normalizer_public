@@ -1,3 +1,4 @@
+intent: "任选由已取得记录布尔字段保护；没有进入优先域时直接返回原默认值，不读取一次虚构的成员。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

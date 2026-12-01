@@ -1,3 +1,4 @@
+intent: "最终只返回聚合并不意味着之前的任选值无用；它在行投影内是真实捕获，不能从表达式中删掉。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

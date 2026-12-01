@@ -1,3 +1,4 @@
+intent: "记录金额和费用的已取得差值可作为空集合后备；减法方向及原字段依赖不被任选引入的名字遮蔽。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

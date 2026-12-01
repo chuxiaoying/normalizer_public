@@ -1,3 +1,4 @@
+intent: "巨大正长度零初始化的支持只有零；可从默认槽值证明结果，不需要逐一物化元素。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "局部任选绑定与同名公开参数必须独立；后备使用参数，投影同时读取实际成员和原参数。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

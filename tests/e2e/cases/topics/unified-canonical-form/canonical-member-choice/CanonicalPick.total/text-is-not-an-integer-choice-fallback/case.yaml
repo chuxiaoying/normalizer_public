@@ -1,3 +1,4 @@
+intent: "整数成员任选的后备也须处于整数域；直接交付文本违反源扩展语法，不应解释为零。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 reject:
   fragments:

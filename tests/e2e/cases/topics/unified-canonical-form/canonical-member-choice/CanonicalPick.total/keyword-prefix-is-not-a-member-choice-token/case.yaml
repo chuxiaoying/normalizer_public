@@ -1,3 +1,4 @@
+intent: "扩展关键字必须是完整词法单元；合写的 choosefrom 不能按接近拼写拆成合法任选指令。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 reject:
   fragments:

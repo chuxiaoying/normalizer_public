@@ -1,3 +1,4 @@
+intent: "先取得的纯求和结果可为空候选提供默认，并在取得成员之后参与算式；聚合仍在其实际来源上计算。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

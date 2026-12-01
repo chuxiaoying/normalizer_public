@@ -1,3 +1,4 @@
+intent: "引用身份比较先取得后备值，再用于空报价；候选非空时仍按独立的成员选择合同计算。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

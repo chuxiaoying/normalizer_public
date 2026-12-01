@@ -1,3 +1,4 @@
+intent: "已知为空直接读取真实后备；后备处于两个离散值的并集并不允许任挑一个常量代替它。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1
