@@ -1,3 +1,4 @@
+# 测试意图：入口守卫已排除空闭包后，可选调用应使用内部条件选定的具体函数；不可达的空值后备结果应消去。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

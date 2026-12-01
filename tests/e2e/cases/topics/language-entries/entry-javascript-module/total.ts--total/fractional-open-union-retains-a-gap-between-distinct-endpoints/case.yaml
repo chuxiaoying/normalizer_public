@@ -1,3 +1,4 @@
+# 测试意图：两个严格半轴的端点不同且中间存在间隙时，整个间隙连同两端都被排除，不能化为只排除一个值。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：两组布尔比较的结果是否相等决定是否采样时钟；正常返回与环境读取都须保留这层比较的分组关系。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

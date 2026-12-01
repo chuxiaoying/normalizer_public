@@ -1,3 +1,4 @@
+# 测试意图：数值相同的上下界只要有一侧为开端点，交集即为空；不同的小数拼写不构成间隙。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

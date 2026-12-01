@@ -1,3 +1,4 @@
+# 测试意图：在同一小数端点相接的两个半轴中，若至少一侧包含端点，其并集覆盖整个数值域。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

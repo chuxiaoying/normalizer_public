@@ -1,3 +1,4 @@
+# 测试意图：已有守卫证明可选调用的闭包缺失时，实参表达式也不求值；未执行的宿主调用不会妨碍返回后备值。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

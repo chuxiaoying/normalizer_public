@@ -1,3 +1,4 @@
+# 测试意图：相同数值的两个闭端点相交只留下一个点；小数末尾的零不影响端点相等，可化为单点判等。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
