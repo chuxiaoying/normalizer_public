@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/undeclared-local-is-rejected-before-frame-execution/case.yaml
+  s_85b97adf1e602f::t_5af557649c8158 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/undeclared-value-does-not-become-an-environment-input/case.yaml
+  s_85b97adf1e602f::t_ab184ea693e0af 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "79eb5b5d068a6a3e3c91550f41e9896b5a147ae9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
