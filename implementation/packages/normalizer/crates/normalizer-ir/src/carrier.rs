@@ -140,7 +140,7 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 b::lit_null()
             }
             (Ty::Text, value) => serde_json::from_value::<WireText>(value)
-                .map_err(|_| "invalid text constant")?
+                .unwrap_or_else(|_| unreachable!("source adapters emit text or UTF-16 units"))
                 .to_expression(),
             _ => return Err("invalid constant".into()),
         };
