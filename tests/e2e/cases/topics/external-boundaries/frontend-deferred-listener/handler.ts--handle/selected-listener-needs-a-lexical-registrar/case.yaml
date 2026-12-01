@@ -1,3 +1,4 @@
+# 测试意图：登记器可以由词法作用域内的箭头函数提供；通过实际绑定追踪其槽赋值和审计，才能在派发时还原通知。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

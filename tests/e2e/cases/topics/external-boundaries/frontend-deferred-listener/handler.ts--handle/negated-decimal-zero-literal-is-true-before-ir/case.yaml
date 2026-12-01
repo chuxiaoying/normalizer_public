@@ -1,3 +1,4 @@
+# 测试意图：十进制小数字面量 0.00 与整数零具有相同真值；取反后通知无条件发生。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

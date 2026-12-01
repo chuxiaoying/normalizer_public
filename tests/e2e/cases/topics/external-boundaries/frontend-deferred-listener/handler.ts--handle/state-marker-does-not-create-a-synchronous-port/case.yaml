@@ -1,3 +1,4 @@
+# 测试意图：宿主状态与可调用端口有不同合同。仅声明为状态的对象不能作为同步外部通知端口使用。
 entry: src/handler.ts#handle
 reject:
   fragments:

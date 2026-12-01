@@ -1,3 +1,4 @@
+# 测试意图：额外声明未使用的可选回调槽，不影响实际登记和派发使用的槽及其通知条件。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

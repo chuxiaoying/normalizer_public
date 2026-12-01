@@ -1,3 +1,4 @@
+# 测试意图：入口布尔形参遮蔽同名宿主对象后，回调内的名称只参与本地文本选择；派发不会产生外部通知。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：将文本常量置于等号左侧，不改变匹配真分支的判定；通知仍只受原派发布尔值控制。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
