@@ -1,3 +1,4 @@
+intent: "直接交付极小非零小数需要保留精确末位；展开超预算时报告分析未完成，不能输出零冒充精确值。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:

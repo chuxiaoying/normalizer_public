@@ -1,3 +1,4 @@
+intent: "乘法只能在两个实参都取得后发生；后一个因子抛异常时保留先前时钟观察和原异常，不构造正常乘积。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "精确乘积超出当前规模表示能力时要报告分析未完成；不得归为普通引擎失败或交付截断的部分结果。"
 entry: src/DecimalRound.java#DecimalRound.run
 reject:
   fragments:

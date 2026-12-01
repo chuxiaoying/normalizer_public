@@ -1,3 +1,4 @@
+intent: "扩展舍入只接收能解析到作用域中已绑定的数值；缺失操作数必须拒绝，不能生成临时符号代替。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

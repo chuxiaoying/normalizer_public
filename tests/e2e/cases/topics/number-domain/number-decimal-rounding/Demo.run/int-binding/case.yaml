@@ -1,3 +1,4 @@
+intent: "局部扩展的舍入产生精确小数合同，不能仅因这次常量结果恰为整数便隐式纳入 int 绑定。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

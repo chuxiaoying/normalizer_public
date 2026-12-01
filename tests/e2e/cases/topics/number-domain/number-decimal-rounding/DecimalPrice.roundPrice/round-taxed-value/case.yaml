@@ -1,3 +1,4 @@
+intent: "税率作用于原值得到精确乘积，再由业务指定位置执行一次舍入；不先将税率或金额按结果位数舍入。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 expected:
   schema: normalizer.pers/1

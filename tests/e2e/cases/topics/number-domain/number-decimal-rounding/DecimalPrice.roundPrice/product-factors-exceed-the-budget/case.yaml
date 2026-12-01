@@ -1,3 +1,4 @@
+intent: "过多精确乘法因子超出当前分析预算时必须明确拒绝生成规范结果；不能只取前半段或提前舍入来隐藏资源不足。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:

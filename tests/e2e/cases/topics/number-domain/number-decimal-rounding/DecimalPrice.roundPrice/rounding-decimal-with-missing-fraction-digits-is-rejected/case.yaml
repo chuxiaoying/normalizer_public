@@ -1,3 +1,4 @@
+intent: "精确小数字面量的小数点后必须有合法数字；双小数点使局部扩展无效，不得拆成其他数字或补零。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   kind: PREPROCESS_REQUIRED

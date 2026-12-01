@@ -1,3 +1,4 @@
+intent: "标准舍入的位数是整数参数；数字形状的字符串不应被自动解析为位数。"
 entry: src/DecimalPrice.java#DecimalPrice.roundPrice
 reject:
   fragments:
