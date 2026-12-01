@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/math/tests/canonical_order_choice_slots.rs
+  s_ba834f4c8e14dc::t_723eddb6924001 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d4f4ff7604733cc89ab749a03d5fb82e7c2e0609",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
