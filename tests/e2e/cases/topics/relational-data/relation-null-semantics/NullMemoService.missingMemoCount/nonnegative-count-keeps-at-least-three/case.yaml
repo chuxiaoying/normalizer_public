@@ -1,3 +1,4 @@
+intent: "非负只保证计数不少于零，不能决定是否至少为三；整数含三下界换为严格大于二时应保留计数。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "可空列与已取得文本的相等条件影响哪些匹配行参与计数，必须连同账户筛选保留，不能改写成无条件计数。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

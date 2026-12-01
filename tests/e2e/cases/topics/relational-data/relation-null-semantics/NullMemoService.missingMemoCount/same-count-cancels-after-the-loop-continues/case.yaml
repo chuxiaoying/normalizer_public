@@ -1,3 +1,4 @@
+intent: "循环的继续路径不改变后续同一计数值的引用身份；该计数自减可归零，不能因此抹去已取得的关系。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

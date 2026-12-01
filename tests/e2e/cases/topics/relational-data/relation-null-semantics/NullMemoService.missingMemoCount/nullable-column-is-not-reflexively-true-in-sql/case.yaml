@@ -1,3 +1,4 @@
+intent: "可空 SQL 列与自身相等在 null 时为 UNKNOWN，不能用业务布尔自反律删掉谓词；计数仍仅纳入通过筛选的行。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "加负整数是确定的向下平移；对非负计数加负二后仍不可能严格小于负二。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

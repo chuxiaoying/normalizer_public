@@ -1,3 +1,4 @@
+intent: "布尔入参作为过滤条件时影响结果集，但本身不足以把过滤计数的等零观察化成常量；保留参数、账户过滤和备注空值条件。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

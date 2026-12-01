@@ -1,3 +1,4 @@
+intent: "零条匹配也只得零，过滤计数不可能等于负一；不等比较可折叠但不取消原表观察。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

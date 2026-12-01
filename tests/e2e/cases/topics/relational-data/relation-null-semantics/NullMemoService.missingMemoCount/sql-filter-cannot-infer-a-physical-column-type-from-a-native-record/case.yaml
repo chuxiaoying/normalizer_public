@@ -1,3 +1,4 @@
+intent: "本地记录值不能替物理表列提供可比较的标量合同；未取得支持的列类型时应拒绝该 SQL 筛选。"
 entry: src/ReviewMetrics.java#ReviewMetrics.matchingOwner
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,3 +1,4 @@
+intent: "SQL 非空谓词的小写拼写应规范为同一列谓词，不改变其对空备注的排除和账户筛选。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

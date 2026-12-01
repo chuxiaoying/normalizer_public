@@ -1,3 +1,4 @@
+intent: "投影槽承载已取得的可空公告而非表列，按该槽计数只计非空值，应保留捕获值身份与来源过滤。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

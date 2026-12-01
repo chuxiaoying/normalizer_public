@@ -1,3 +1,4 @@
+intent: "可空列比较可能为 SQL UNKNOWN，但与恒假合取不会放行任何行；计数归零仍保留已经取得的物理表快照。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

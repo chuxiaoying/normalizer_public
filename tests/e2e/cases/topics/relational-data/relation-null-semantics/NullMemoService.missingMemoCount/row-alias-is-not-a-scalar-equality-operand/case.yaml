@@ -1,3 +1,4 @@
+intent: "行别名代表一整条关系记录而非标量列；关系筛选不能把两个行别名送入标量相等合同。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 reject:
   kind: PREPROCESS_REQUIRED

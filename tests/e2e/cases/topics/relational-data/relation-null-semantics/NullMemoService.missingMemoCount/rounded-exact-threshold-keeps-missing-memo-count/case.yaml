@@ -1,3 +1,4 @@
+intent: "精确舍入后的符号阈值可以与已取得下界比较，差值对零可化为直接比较；其结果与空备注 SQL 谓词共同限定计数。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

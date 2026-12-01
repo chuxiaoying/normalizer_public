@@ -1,3 +1,4 @@
+intent: "移位计数乘左侧正整数时，下界同比缩放，三倍的计数减二结果最小为负六，严格大于负七。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

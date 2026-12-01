@@ -1,3 +1,4 @@
+intent: "计数的零下界严格高于负一，严格比较可固定选择真臂，不必实际枚举过滤后的行。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

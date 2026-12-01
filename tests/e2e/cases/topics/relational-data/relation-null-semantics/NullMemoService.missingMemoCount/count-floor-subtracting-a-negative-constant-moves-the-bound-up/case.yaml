@@ -1,3 +1,4 @@
+intent: "从非负计数减去负二会把下界提高到二，因此大于一可化为常量真。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

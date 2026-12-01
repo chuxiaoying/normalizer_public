@@ -1,3 +1,4 @@
+intent: "调用者存在与物理表同名的矩阵形参时，被调助手的物理投影仍按自己的来源绑定；非空标签计数不能转成矩阵计算。"
 entry: src/Inventory.java#Inventory.countTagged
 expected:
   schema: normalizer.pers/1

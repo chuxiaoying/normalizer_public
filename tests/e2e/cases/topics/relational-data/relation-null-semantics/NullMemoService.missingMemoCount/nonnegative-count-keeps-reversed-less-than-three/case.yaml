@@ -1,3 +1,4 @@
+intent: "用常量在左写三大于计数，与计数严格小于三有同一边界；两者应定形一致且保留实际过滤。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

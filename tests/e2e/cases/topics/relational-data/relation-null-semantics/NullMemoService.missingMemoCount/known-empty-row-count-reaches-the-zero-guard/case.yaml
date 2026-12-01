@@ -1,3 +1,4 @@
+intent: "来源已被恒假过滤证明为空，计数精确等于零，应走显式零值早退，不把非负误当成非零。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

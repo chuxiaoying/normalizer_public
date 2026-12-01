@@ -1,3 +1,4 @@
+intent: "继续路径对同一取得关系及同一空备注条件重新计数，在来源与过滤未变时两次计数相减归零。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

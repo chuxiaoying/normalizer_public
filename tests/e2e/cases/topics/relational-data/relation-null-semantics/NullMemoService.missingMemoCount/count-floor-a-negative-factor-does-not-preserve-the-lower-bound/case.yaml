@@ -1,3 +1,4 @@
+intent: "非负计数乘负常量后不能沿用原下界；除零行等边界外结果可为负，检查须保留计数依赖。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "对非负计数先减二再加三，精确整数项的净偏移为一，严格大于零可证明成立。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

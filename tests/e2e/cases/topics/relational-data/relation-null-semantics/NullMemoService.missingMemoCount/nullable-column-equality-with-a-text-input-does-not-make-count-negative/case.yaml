@@ -1,3 +1,4 @@
+intent: "可空列和文本输入的相等谓词可能排除行，但聚合仍是非负计数，故负值备选分支不可达。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

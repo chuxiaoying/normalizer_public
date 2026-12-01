@@ -1,3 +1,4 @@
+intent: "符号舍入结果是精确阈值而非已知整数端点，不能对计数筛选随意取整；需保留舍入、严格比较和空备注条件。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

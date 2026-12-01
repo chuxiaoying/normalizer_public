@@ -1,3 +1,4 @@
+intent: "过滤后的行数非负而不保证有匹配行，包含零的下界判断可选定真分支，不能因此删除已取得的关系。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

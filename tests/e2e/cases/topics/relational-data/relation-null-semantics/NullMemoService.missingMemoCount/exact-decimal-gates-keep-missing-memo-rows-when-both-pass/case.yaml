@@ -1,3 +1,4 @@
+intent: "精确小数上的两个常量门条件都成立时可去掉这些门，不得移除账户匹配及只计空备注的关系筛选。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

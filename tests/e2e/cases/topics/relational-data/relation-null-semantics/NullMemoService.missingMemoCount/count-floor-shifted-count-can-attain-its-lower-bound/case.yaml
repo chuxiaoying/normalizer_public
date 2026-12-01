@@ -1,3 +1,4 @@
+intent: "计数为零时减二能恰好达到负二；用包含端点的下界比较可证明所有路径满足条件。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1
