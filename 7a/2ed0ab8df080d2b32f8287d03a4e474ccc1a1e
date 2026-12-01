@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-records-with-an-unused-nullable-nested-field/src/AliasCollection.java
+  s_f8560e4e0e1283::t_e32f9c013be2dc 1-13
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-records-with-an-unused-nullable-nested-field/case.yaml
+  s_f8560e4e0e1283::t_e32f9c013be2dc 1-19
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_50e602777d8bc9 24
+tests/seeds/topics/collections/java-alias-mutation.md
+  s_f8560e4e0e1283::t_50e602777d8bc9 69-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7a2ed0ab8df080d2b32f8287d03a4e474ccc1a1e",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
