@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-or-returns-the-actual-operand/case.yaml
+  s_85b97adf1e602f::t_c8f2d129a0929e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-keeps-escape-and-source-order/case.yaml
+  s_85b97adf1e602f::t_62d1e3e4927ca5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-keeps-escaped-code-units/case.yaml
+  s_85b97adf1e602f::t_0f320b20744a25 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-preserves-child-boolean-expression/case.yaml
+  s_85b97adf1e602f::t_a32ddb2b62141f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-preserves-head-middle-and-tail/case.yaml
+  s_85b97adf1e602f::t_4f30fb4bf0287e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-single-boolean/case.yaml
+  s_85b97adf1e602f::t_b41c5d16bf06c4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-template-single-text/case.yaml
+  s_85b97adf1e602f::t_a0346300889680 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-typed-boolean-false/case.yaml
+  s_85b97adf1e602f::t_e1f2acb26ccaed 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-typed-boolean-on-left/case.yaml
+  s_85b97adf1e602f::t_965e7be6f63cfa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-typed-boolean-on-right/case.yaml
+  s_85b97adf1e602f::t_7e0ac546d1aeae 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/negation-does-not-coerce-an-exact-business-number-to-boolean/case.yaml
+  s_85b97adf1e602f::t_7798395f5045fc 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/negative-exponent-and-fraction-share-the-same-exact-domain/case.yaml
+  s_85b97adf1e602f::t_3c2b4cc5cc36f7 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/null-optional-call-does-not-evaluate-source-less-argument/case.yaml
+  s_85b97adf1e602f::t_dd02153cd51fc7 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/null-test-cannot-narrow-an-unrelated-input/case.yaml
+  s_85b97adf1e602f::t_835561ab7264ba 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/null-versus-the-same-nullable-input-is-the-identity/case.yaml
+  s_85b97adf1e602f::t_e215e07d734f29 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/nullish-fallback-does-not-run-after-a-throwing-left-operand/case.yaml
+  s_85b97adf1e602f::t_7e0944f901a5e3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ffdd326d4ac70bd1acf79a71d7328b8580e3f484",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
