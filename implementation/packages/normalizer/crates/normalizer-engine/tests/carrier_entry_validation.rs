@@ -332,6 +332,57 @@ fn local_assignment_requires_an_existing_slot_of_the_same_type() {
 }
 
 #[test]
+fn throw_requires_a_declared_exception_class() {
+    let run = |steps| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps,
+            },
+        )
+    };
+    let error = run(vec![Action::Throw {
+        class: "example.Unknown".into(),
+        payload: None,
+    }])
+    .unwrap_err();
+    assert!(
+        error.contains("throw requires a declared exception class"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let integer = Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(2),
+    });
+    let class = "java.lang.IllegalArgumentException";
+    let handled = run(vec![Action::Catch {
+        classes: vec![class.into()],
+        body: vec![Action::Throw {
+            class: class.into(),
+            payload: None,
+        }],
+        handler: vec![Action::Return {
+            value: integer.clone(),
+        }],
+    }])
+    .unwrap();
+    let expected = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number",
+        integer,
+    )
+    .unwrap();
+    assert_eq!(handled, expected);
+}
+
+#[test]
 fn rethrow_requires_handler_and_preserves_caught_exception() {
     let run = |steps| {
         probe_body(
