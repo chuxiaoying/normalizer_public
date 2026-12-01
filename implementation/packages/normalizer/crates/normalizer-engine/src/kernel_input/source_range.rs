@@ -281,13 +281,29 @@ fn upper_bounded_by(value: &Expr, limit: &Expr, active: &Expr) -> bool {
     )) = value.as_relation_aggregate()
     {
         if let Some(domain) = integer_domain(relation) {
-            if selected.as_row_value() == Some(domain.alias) {
+            if selected.as_row_value() == Some(domain.alias)
+                || is_successor_of(selected, domain.alias)
+            {
                 return upper_bounded_by(domain.upper, limit, active)
                     && upper_bounded_by(fallback, limit, active);
             }
         }
     }
     false
+}
+
+fn is_successor_of(value: &Expr, alias: &str) -> bool {
+    let Some((BinOpKind::Add, left, right)) = value.as_binop() else {
+        return false;
+    };
+    let is_one = |candidate: &Expr| {
+        candidate
+            .as_lit()
+            .and_then(math::Lit::as_integer)
+            .is_some_and(|number| number == 1.into())
+    };
+    (left.as_row_value() == Some(alias) && is_one(right))
+        || (right.as_row_value() == Some(alias) && is_one(left))
 }
 
 fn indexed_domain<'a, 'program>(

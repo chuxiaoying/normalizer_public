@@ -1,0 +1,8 @@
+entry: src/Settlement.java#Settlement.totalThroughClosingCredit
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Settlement.java#Settlement.totalThroughClosingCredit, returns: number}
+  P:
+    parameters:
+      credits: {position: 0, type: 'number[]'}
+  R: COALESCE(SUM(SELECT credits[i] FROM indices(COALESCE(FIRST(i + 1 FROM indices(LENGTH(credits)) AS i WHERE -7 == credits[i] ORDER BY i), LENGTH(credits))) AS i), 0)
