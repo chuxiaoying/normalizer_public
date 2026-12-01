@@ -1,0 +1,61 @@
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-local-binding-needs-an-explicit-operator/case.yaml
+  s_85b97adf1e602f::t_8086dbb481e042 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/a-map-read-cannot-rewrite-the-final-receipt-label/case.yaml
+  s_85b97adf1e602f::t_3c3eba3dffd25a 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/acquired-text-is-a-value-not-a-map-key/case.yaml
+  s_85b97adf1e602f::t_c386c454d825a1 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/adding-an-unrecognized-map-operation-does-not-define-it/case.yaml
+  s_85b97adf1e602f::t_9f2cdb2c7a35e6 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/an-empty-text-value-is-present-and-is-not-null/case.yaml
+  s_85b97adf1e602f::t_8e52042f173c22 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/digit-cannot-start-a-local-extension-binding/case.yaml
+  s_85b97adf1e602f::t_8e293923254eaa 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/dropping-a-backslash-changes-the-key/case.yaml
+  s_85b97adf1e602f::t_c890e0957cde50 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/empty-string-is-a-valid-key-not-an-absent-key/case.yaml
+  s_85b97adf1e602f::t_3f7d78ea95f248 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/escaped-backslash-and-quote-identify-the-same-key/case.yaml
+  s_85b97adf1e602f::t_ac6629b576c01a 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/explicit-null-overwrites-a-present-title/case.yaml
+  s_85b97adf1e602f::t_b870ba843910ce 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/finally-returns-the-map-value-or-fallback/case.yaml
+  s_85b97adf1e602f::t_831451f6be4a76 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/initialized-decl-map-empty/case.yaml
+  s_85b97adf1e602f::t_bf61c82878440b 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/initialized-decl-map-get/case.yaml
+  s_85b97adf1e602f::t_aa858230cbef8b 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/initialized-map-get-binding/case.yaml
+  s_85b97adf1e602f::t_912338ee32574b 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/inserting-into-the-other-branch-keeps-the-absence-distinction/case.yaml
+  s_85b97adf1e602f::t_1b7033435c51ea 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/inversion-with-swapped-effects-keeps-the-same-null-case/case.yaml
+  s_85b97adf1e602f::t_253b02ae83972a 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/literal-map-keys-are-case-sensitive/case.yaml
+  s_85b97adf1e602f::t_f8c4446242c77c 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/local-map-update-never-creates-an-alias/case.yaml
+  s_85b97adf1e602f::t_774daebdf3c386 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/local-operation-must-be-recognized-before-execution/case.yaml
+  s_85b97adf1e602f::t_77398ef86ee315 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/local-text-map-does-not-coerce-a-numeric-value/case.yaml
+  s_85b97adf1e602f::t_622a6d4213a9fc 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/local-text-map-put-is-not-accumulation/case.yaml
+  s_85b97adf1e602f::t_2b8bcbaf0ebd92 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/local-text-map-requires-a-closed-key-literal/case.yaml
+  s_85b97adf1e602f::t_3b3a252a40ae58 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4cc6d2274678b51406845473082aed22f91202fb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
