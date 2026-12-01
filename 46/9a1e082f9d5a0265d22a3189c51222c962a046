@@ -1,5 +1,7 @@
 coverage-handoff/phase-6/results.tsv
   s_ba834f4c8e14dc::t_a5ac56e0626579 175
+  s_ba834f4c8e14dc::t_86f32c507057c8 119,148-150,153,171,206,211-212,237,245,354,361-364,407,410,439-442,445,458
+  s_ba834f4c8e14dc::t_f9aee3fa7b8131 176
 ---
 {
   "schema_version": "authorship/3.0.0",
