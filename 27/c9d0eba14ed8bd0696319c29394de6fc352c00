@@ -1,0 +1,24 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/src/Settlement.java
+  s_f8560e4e0e1283::t_0f63737e3ce839 1-10
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_f8560e4e0e1283::t_d94dda0edd47fe 284-286,295-306
+  s_f8560e4e0e1283::t_08efb478381ebe 307-308
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-early-selection/PrefixSelection.firstAbove/inclusive-close-marker-extends-the-safe-prefix/case.yaml
+  s_f8560e4e0e1283::t_0f63737e3ce839 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "27c9d0eba14ed8bd0696319c29394de6fc352c00",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
