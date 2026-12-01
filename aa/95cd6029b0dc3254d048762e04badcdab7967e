@@ -1,0 +1,43 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/abrupt-selector-prevents-default-and-labelled-arm/case.yaml
+  s_85b97adf1e602f::t_c854a3aa6fe8d8 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/case-label-order-is-codepoints-with-isolated-units/case.yaml
+  s_85b97adf1e602f::t_caa65d2d220041 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/colon-switch-expression-falls-through-to-yield/case.yaml
+  s_85b97adf1e602f::t_78f4fb29117870 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/disjoint-text-labels-distinct-results/case.yaml
+  s_85b97adf1e602f::t_d43c36f86f6806 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/disjoint-text-labels-paused-first/case.yaml
+  s_85b97adf1e602f::t_c712c1aa8a30bf 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/disjoint-text-labels-ready-first/case.yaml
+  s_85b97adf1e602f::t_c246a2c827b046 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/explicit-null-label-handles-missing-stage/case.yaml
+  s_85b97adf1e602f::t_2797f7988e5ed1 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/null-throws-instead-of-selecting-default/case.yaml
+  s_85b97adf1e602f::t_1ae51969fb353c 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/numeric-case-cannot-label-a-text-selector/case.yaml
+  s_85b97adf1e602f::t_7d787fad5dbe49 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/opposite-source-order-keeps-same-unicode-case-result/case.yaml
+  s_85b97adf1e602f::t_001fd2689245c9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/original/case.yaml
+  s_85b97adf1e602f::t_b69d66e0088fc3 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/unicode-escape-does-not-make-a-different-label/case.yaml
+  s_85b97adf1e602f::t_050af113324d2a 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/Stage.read/valid-pair-in-mixed-unit-label-sorts-after-bmp-label/case.yaml
+  s_85b97adf1e602f::t_b31846b1588d14 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "aa95cd6029b0dc3254d048762e04badcdab7967e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
