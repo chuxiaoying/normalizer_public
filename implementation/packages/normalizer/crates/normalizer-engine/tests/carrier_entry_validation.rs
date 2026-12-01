@@ -1020,6 +1020,69 @@ fn ordered_comparison_requires_integers_but_boolean_equality_is_allowed() {
         expected
     );
 }
+
+#[test]
+fn nullable_array_parameter_retains_its_null_guard() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let body = || Node::If {
+        cond: Box::new(Node::ArrayNullTest {
+            array: Box::new(Node::Var {
+                name: "values".into(),
+            }),
+            present: false,
+        }),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    let run = |domain: &str, expression| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::from([(
+                "values".into(),
+                PublicParameter {
+                    position: 0,
+                    ty: domain.into(),
+                },
+            )]),
+            vec![Parameter {
+                name: "values".into(),
+                typ: "seq<number>".into(),
+            }],
+            "number",
+            expression,
+        )
+    };
+    let nonnull = run("number[]", body()).unwrap();
+    assert_eq!(nonnull, run("number[]", integer(0)).unwrap());
+    let nullable = run("number[]?", body()).unwrap();
+    assert_ne!(nullable, run("number[]?", integer(0)).unwrap());
+    assert!(
+        nullable.contains("null") && nullable.contains("values"),
+        "{nullable}"
+    );
+    let vector = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::from([(
+            "values".into(),
+            PublicParameter {
+                position: 0,
+                ty: "number[]?".into(),
+            },
+        )]),
+        vec![Parameter {
+            name: "values".into(),
+            typ: "vector<number>".into(),
+        }],
+        "number",
+        integer(0),
+    );
+    assert!(vector.is_ok(), "{:?}", vector.err());
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
