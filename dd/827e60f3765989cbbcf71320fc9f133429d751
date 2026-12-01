@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-calendar-class-cannot-shadow-the-explicit-standard-import/case.yaml
+  s_85b97adf1e602f::t_2e214256a54a59 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-fully-qualified-intrinsic-namespace/case.yaml
+  s_85b97adf1e602f::t_1db930cbfab37a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-standard-calendar-namespace/case.yaml
+  s_85b97adf1e602f::t_61b06aa7b33898 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-standard-decimal-namespace/case.yaml
+  s_85b97adf1e602f::t_2581bbca7b5405 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-shadow-the-explicit-intrinsic-import/case.yaml
+  s_85b97adf1e602f::t_0148823e43bf17 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-decimal-class-cannot-shadow-the-explicit-standard-import/case.yaml
+  s_85b97adf1e602f::t_74fcf8899680ab 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-reached-native-call-in-a-return-uses-the-same-kernel-failure/case.yaml
+  s_85b97adf1e602f::t_eb6b062236b178 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-return-in-a-standalone-block-finishes-the-method/case.yaml
+  s_85b97adf1e602f::t_c7b4401debd3d7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-single-type-import-cannot-name-an-unnamed-package-class/case.yaml
+  s_85b97adf1e602f::t_8bbd3dd7f6dd12 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-statement-after-a-conditional-return-is-still-reachable/case.yaml
+  s_85b97adf1e602f::t_2ebc502e8d4c5c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-synchronized-block-is-not-an-ordinary-lexical-block/case.yaml
+  s_85b97adf1e602f::t_245193c100551c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-synchronized-method-is-not-an-unlocked-computation/case.yaml
+  s_85b97adf1e602f::t_5ed07bb73f1413 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-trailing-default-clause-is-not-an-ordinary-method-body/case.yaml
+  s_85b97adf1e602f::t_2300190fb95c15 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-valid-generic-nested-class-is-not-rejected-by-a-bare-type-parameter/case.yaml
+  s_85b97adf1e602f::t_2925fe85624dc6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-value-entry-cannot-bare-return-on-an-unselected-path/case.yaml
+  s_85b97adf1e602f::t_22287c181b5744 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-void-entry-cannot-return-a-value-on-an-unselected-path/case.yaml
+  s_85b97adf1e602f::t_86d22c538956ec 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-allocated-instance-satisfies-the-declared-root-object-type/case.yaml
+  s_85b97adf1e602f::t_718ef39fbebab2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-empty-integer-radix-prefix-in-unused-source-is-an-ingress-error/case.yaml
+  s_85b97adf1e602f::t_467cd0ff5c1c2b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-empty-statement-does-not-add-a-business-action/case.yaml
+  s_85b97adf1e602f::t_6b74cfcdfcb374 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-escaped-line-terminator-ends-the-comment-and-executes-the-next-line/case.yaml
+  s_85b97adf1e602f::t_fe256e9c26f2d3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-identifier-that-starts-with-a-keyword-is-not-reserved/case.yaml
+  s_85b97adf1e602f::t_9a929b792f2011 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-interface-method-cannot-be-native/case.yaml
+  s_85b97adf1e602f::t_bc3605124e6427 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-invalid-static-initializer-reports-its-actual-source-line/case.yaml
+  s_85b97adf1e602f::t_b46943a37965f0 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-ordinary-n-without-the-intrinsic-import-keeps-its-own-identity/case.yaml
+  s_85b97adf1e602f::t_bd8481ac8376d3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dd827e60f3765989cbbcf71320fc9f133429d751",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
