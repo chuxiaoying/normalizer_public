@@ -1,0 +1,63 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/half-capacity-shipment-check-needs-only-one-priority-guard/case.yaml
+  s_85b97adf1e602f::t_711a66a1482962 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/indexed-range-requires-a-direct-record-field/case.yaml
+  s_85b97adf1e602f::t_511137ad9bd025 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/indexed-record-field-cannot-project-a-primitive-sequence/case.yaml
+  s_85b97adf1e602f::t_71e48a147953aa 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/missing-eager-leaf/case.yaml
+  s_85b97adf1e602f::t_ca64916b2bebea 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/missing-nullability-contract-is-not-treated-as-eager-null-check/case.yaml
+  s_85b97adf1e602f::t_2e4a8c8373d712 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/negative-constant-expression-is-not-read-as-an-array-slot/case.yaml
+  s_85b97adf1e602f::t_1fdde4e6441ec6 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/negative-index-still-acquires-the-entire-projection/case.yaml
+  s_85b97adf1e602f::t_113f391e9b9ab9 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/nonempty-negative-range-index-is-not-vacuously-total/case.yaml
+  s_85b97adf1e602f::t_d8125c1832340c 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/ordinary-dereference-is-not-covered-by-eager-projection-proof/case.yaml
+  s_85b97adf1e602f::t_b8df228b532b8a 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/original/case.yaml
+  s_85b97adf1e602f::t_e6191058d49bfb 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/positional-sum-needs-a-scalar-field-of-the-record-element/case.yaml
+  s_85b97adf1e602f::t_49c3ac0d7285cb 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-checks-the-length-before-taking-the-two-middle-slots/case.yaml
+  s_85b97adf1e602f::t_dba943b6ead9f6 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-reserves-the-final-capacity-slot/case.yaml
+  s_85b97adf1e602f::t_2f769c345f0a36 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-stops-at-shorter-acquired-sequence/case.yaml
+  s_85b97adf1e602f::t_7cabf5907f8326 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-stops-before-first-zero-id/case.yaml
+  s_85b97adf1e602f::t_d0a36105144508 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-sum-uses-checked-length-of-another-array/case.yaml
+  s_85b97adf1e602f::t_65b017fdb68847 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-bounds-use-the-evaluated-index-expression/case.yaml
+  s_85b97adf1e602f::t_14c8fdb05e956d 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-length-counts-every-original-position/case.yaml
+  s_85b97adf1e602f::t_54d16d53227dfd 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-null-failure-precedes-dynamic-bounds/case.yaml
+  s_85b97adf1e602f::t_bfe177ab25d70c 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-preserves-the-same-acquired-local-offset/case.yaml
+  s_85b97adf1e602f::t_54574f8324fa42 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-read-uses-the-actual-symbolic-offset/case.yaml
+  s_85b97adf1e602f::t_17903ca109938e 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-read-with-an-explicit-range-guard-does-not-throw/case.yaml
+  s_85b97adf1e602f::t_d2003563279fa0 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projection-read-with-the-complementary-guard-does-not-throw/case.yaml
+  s_85b97adf1e602f::t_54c4d69365a176 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "305fbcab46f2d4a17885affcbcdaed4a6ab3f382",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
