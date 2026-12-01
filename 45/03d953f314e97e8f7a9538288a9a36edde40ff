@@ -1,0 +1,59 @@
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/abrupt-nullable-return-is-not-a-failed-presence-assertion/case.yaml
+  s_85b97adf1e602f::t_4a3056b7318d4d 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/abrupt-text-operand-does-not-render-a-null-placeholder/case.yaml
+  s_85b97adf1e602f::t_44b6ad8d41ed45 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/change-prefix/case.yaml
+  s_85b97adf1e602f::t_c54b06c356d595 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/concatenate-null-constant-as-text/case.yaml
+  s_85b97adf1e602f::t_adcf39f9b34dba 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/concatenate-text-constants-in-source-order/case.yaml
+  s_85b97adf1e602f::t_3a8d2f30bb1c8b 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/deep-nullable-label-keeps-one-display-choice/case.yaml
+  s_85b97adf1e602f::t_7ecf4e3cee8220 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/named-display-clock-write-does-not-leak-into-the-generic-label/case.yaml
+  s_85b97adf1e602f::t_39375f4a1eccc0 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/nullable-arm-cannot-satisfy-the-nonnull-result/case.yaml
+  s_85b97adf1e602f::t_f962a6b18e8d2e 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/original/case.yaml
+  s_85b97adf1e602f::t_a238f66d68903c 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/preserve-long-unicode-text/case.yaml
+  s_85b97adf1e602f::t_43eadbe82209a5 1
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/wide-nullable-label-keeps-one-display-choice/case.yaml
+  s_85b97adf1e602f::t_4512f7f3f1f4c9 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/NullableAmount.read/original/case.yaml
+  s_85b97adf1e602f::t_686adbddc4ec98 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/NullableData.run/original/case.yaml
+  s_85b97adf1e602f::t_ce694bb5db0e55 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/NullableWide.run/original/case.yaml
+  s_85b97adf1e602f::t_a5cdf0d13b20da 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/a-failing-text-operand-is-not-a-missing-text-value/case.yaml
+  s_85b97adf1e602f::t_f7c33b317d221d 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/empty-parentheses-preserve-the-explicit-nullability-marker/case.yaml
+  s_85b97adf1e602f::t_8071c8e11de1ed 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/original/case.yaml
+  s_85b97adf1e602f::t_68b5265f1084c3 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/qualified-helper-observes-the-original-symbolic-nullability/case.yaml
+  s_85b97adf1e602f::t_f6b4181cd946a8 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/qualified-nullable-text-keeps-the-same-parameter/case.yaml
+  s_85b97adf1e602f::t_8837ae91c4e394 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/reverse-null-test/case.yaml
+  s_85b97adf1e602f::t_9f4a50822feb96 1
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/OptionalText.isMissing/source-string-helper-observes-a-null-literal/case.yaml
+  s_85b97adf1e602f::t_7996400653c64c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4503d953f314e97e8f7a9538288a9a36edde40ff",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
