@@ -1,3 +1,4 @@
+intent: "业务流水号的回卷必须来自源码的显式协议条件；在指定阈值返回约定起点，其他值仍按精确整数递增，不从载体位宽另推回卷。"
 entry: src/Sequence.java#Sequence.next
 expected:
   schema: normalizer.pers/1
