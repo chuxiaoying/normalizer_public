@@ -59,3 +59,52 @@ fn exact_integer_constant_requires_canonical_decimal_digits() {
         );
     }
 }
+
+#[test]
+fn exact_decimal_constant_checks_token_coefficient_and_power() {
+    let number = constant(
+        "decimal",
+        json!({"digits":"12345", "power":-3, "negative":false}),
+    )
+    .unwrap();
+    assert_eq!(
+        number.value,
+        math::domains::decimal::literal(12345.into(), 3)
+    );
+    let negative = constant(
+        "decimal",
+        json!({"digits":"12345", "power":-3, "negative":true}),
+    )
+    .unwrap();
+    assert_eq!(
+        negative.value,
+        math::domains::decimal::literal((-12345).into(), 3)
+    );
+    let integer = constant(
+        "decimal",
+        json!({"digits":"12", "power":2, "negative":false}),
+    )
+    .unwrap();
+    assert_eq!(integer.value, math::builder::lit_int(1200));
+
+    for invalid in [
+        json!({"digits":"", "power":0, "negative":false}),
+        json!({"digits":"1x", "power":0, "negative":false}),
+        json!({"digits":"1", "power":1000001, "negative":false}),
+        json!({"digits":"1", "power":-1000001, "negative":false}),
+    ] {
+        assert_eq!(
+            constant("decimal", invalid).unwrap_err().to_string(),
+            "invalid exact decimal coefficient or power"
+        );
+    }
+    for invalid in [
+        json!({"digits":"1", "power":0}),
+        json!({"digits":"1", "power":0, "negative":false, "extra":true}),
+    ] {
+        assert_eq!(
+            constant("decimal", invalid).unwrap_err().to_string(),
+            "invalid exact decimal token"
+        );
+    }
+}
