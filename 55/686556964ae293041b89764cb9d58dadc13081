@@ -1,0 +1,37 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/arrow-helper-captures-the-real-method-receiver/case.yaml
+  s_85b97adf1e602f::t_4fce29d4d55b1b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/finite-computed-read-keeps-the-exported-method-receiver/case.yaml
+  s_85b97adf1e602f::t_460ec660c02cf4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/initializer-call-is-not-an-inert-receiver/case.yaml
+  s_85b97adf1e602f::t_85e09a4a8fb466 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/method-name-alone-does-not-bind-this/case.yaml
+  s_85b97adf1e602f::t_05bd074964ea1b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/original/case.yaml
+  s_85b97adf1e602f::t_e4fdb6cd8e68be 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/private-object-is-not-an-exported-receiver/case.yaml
+  s_85b97adf1e602f::t_19fa19583f84f9 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/quoted-member-keys-keep-the-exported-receiver/case.yaml
+  s_85b97adf1e602f::t_d0b67969ddcfeb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-method-keeps-its-imported-helper/case.yaml
+  s_85b97adf1e602f::t_31320fba57a2f5 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-method-keeps-official-namespace/case.yaml
+  s_85b97adf1e602f::t_776e69a43da92f 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/same-method-on-a-distinct-exported-receiver/case.yaml
+  s_85b97adf1e602f::t_69d9942f135446 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "55686556964ae293041b89764cb9d58dadc13081",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
