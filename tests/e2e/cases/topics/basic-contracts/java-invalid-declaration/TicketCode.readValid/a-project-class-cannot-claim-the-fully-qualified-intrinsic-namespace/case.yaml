@@ -1,3 +1,4 @@
+# 测试意图：内建类型的完整限定名受保护，工程类即使通过多层嵌套拼出 normalizer.intrinsics.N，也应触发遮蔽诊断。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：空语句没有可观察的业务效果，不改变入口的返回值或外部动作。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

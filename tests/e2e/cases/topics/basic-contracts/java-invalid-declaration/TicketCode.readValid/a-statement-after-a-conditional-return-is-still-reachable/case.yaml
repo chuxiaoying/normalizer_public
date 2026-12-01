@@ -1,3 +1,4 @@
+# 测试意图：条件返回只终止命中条件的路径，后续返回仍须为另一条路径提供结果，最终保留两者的条件关系。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

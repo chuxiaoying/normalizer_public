@@ -1,3 +1,4 @@
+# 测试意图：同步语句块带有监视器语义，直接源码入口应针对该语句报错，不能把它当作普通块执行。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

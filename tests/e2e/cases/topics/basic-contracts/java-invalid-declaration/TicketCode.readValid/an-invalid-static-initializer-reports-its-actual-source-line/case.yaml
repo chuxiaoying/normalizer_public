@@ -1,3 +1,4 @@
+# 测试意图：静态初始化块中缺失初值表达式时，解析错误应指向原文件中的出错行。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
