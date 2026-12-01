@@ -1,3 +1,4 @@
+intent: "正常返回固定真不意味着前面的检查无意义；超长及事先计算的错配仍分别能终止完成，不能移除失败路径。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

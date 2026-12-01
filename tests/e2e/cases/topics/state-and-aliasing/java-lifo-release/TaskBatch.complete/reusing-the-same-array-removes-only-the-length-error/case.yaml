@@ -1,3 +1,4 @@
+intent: "两边复用同一已取得数组时长度相等可证明，超长失败消失；首尾位置的成员依然可能不同，错配异常仍需保留。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

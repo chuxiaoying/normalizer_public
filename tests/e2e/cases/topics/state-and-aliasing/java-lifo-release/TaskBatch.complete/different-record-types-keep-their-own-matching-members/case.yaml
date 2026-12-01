@@ -1,3 +1,4 @@
+intent: "位置关系可分别读取不同记录类型上真实声明的匹配分量；同名字段不应让两个来源失去方向或混用其记录类型。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "以两序列较短长度界定逆序匹配可避免越界；必须区分过长、错配和最终长度相等，不可仅根据长度忽略成员条件。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

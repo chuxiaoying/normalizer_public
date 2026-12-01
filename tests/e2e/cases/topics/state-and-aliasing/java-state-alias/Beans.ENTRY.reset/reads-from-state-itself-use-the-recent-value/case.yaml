@@ -1,3 +1,4 @@
+intent: "直接从已写入的入口状态字段读取时，应取得本次执行中的最新值；E 所记初始快照不能覆盖该字段新值。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

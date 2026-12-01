@@ -1,3 +1,4 @@
+intent: "标记括号内只有注释仍表示没有参数；可空合同应照常建立，并保留状态写入和观察别名的读取。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

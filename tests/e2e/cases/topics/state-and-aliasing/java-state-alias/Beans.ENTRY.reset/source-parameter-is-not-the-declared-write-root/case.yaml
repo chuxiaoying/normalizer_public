@@ -1,3 +1,4 @@
+intent: "对借入参数实际引用的字段写入按它自身的目标和空守卫执行；不能仅因字段结构相同就记作已声明入口状态根的写入。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

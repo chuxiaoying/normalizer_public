@@ -1,3 +1,4 @@
+intent: "新建局部对象与已取得入口状态不能是同一引用；可以消去恒假的身份守卫，但不能消去之前已发生的状态写入。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

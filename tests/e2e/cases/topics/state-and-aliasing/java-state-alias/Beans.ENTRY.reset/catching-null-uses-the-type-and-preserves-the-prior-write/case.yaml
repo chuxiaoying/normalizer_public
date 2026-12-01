@@ -1,3 +1,4 @@
+intent: "当观察引用为空时匹配 catch 可返回明确后备值；状态写在 try 之前，不能因读取失败改变已发生的写入。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "重命名关系索引不改变其词法绑定和逆序地址；配对的字段、源数组和受保护的位置域必须得到同一定形。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

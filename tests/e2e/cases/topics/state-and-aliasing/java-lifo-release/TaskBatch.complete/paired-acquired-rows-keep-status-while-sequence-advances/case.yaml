@@ -1,3 +1,4 @@
+intent: "同一位置上的状态等值与序号递增都是配对计数的前置条件；按较小长度取有定义位置，空集计数为零。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "条件重绑定局部引用后读取的字段须来自选中的对象；两次已取得分配的不同初值应以原选择条件区分。"
 entry: src/Identity.java#Identity.readSelected
 expected:
   schema: normalizer.pers/1

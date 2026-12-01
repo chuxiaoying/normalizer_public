@@ -1,3 +1,4 @@
+intent: "状态写入之前先读取可空观察者；空引用导致提前终止，不能留下后续写入，非空路径再按身份及先前快照决定所返值。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

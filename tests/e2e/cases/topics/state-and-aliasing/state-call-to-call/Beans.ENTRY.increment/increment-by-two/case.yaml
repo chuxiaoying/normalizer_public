@@ -1,3 +1,4 @@
+intent: "本地方法把入口数值增加二后，下一方法从共享状态读取该新值；返回和有序写入均从原状态快照推导。"
 entry: src/Counter.java#Beans.ENTRY.increment
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "调换两个字段相等比较的操作数不改变结构关系，定形仍用唯一顺序；两条完整字段路径都保留。"
 entry: src/Identity.java#Identity.sameValue
 expected:
   schema: normalizer.pers/1
