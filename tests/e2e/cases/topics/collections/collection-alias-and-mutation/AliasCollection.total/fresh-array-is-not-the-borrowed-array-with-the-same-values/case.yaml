@@ -1,3 +1,4 @@
+# 测试意图：新分配的数组与借用的入口数组具有不同身份，元素内容即使相同，引用相等比较仍为假。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

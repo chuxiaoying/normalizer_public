@@ -1,3 +1,4 @@
+# 测试意图：给可空数组建立别名不会触发解引用，只有实际进入遍历且数组为空引用时才抛出空指针异常。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

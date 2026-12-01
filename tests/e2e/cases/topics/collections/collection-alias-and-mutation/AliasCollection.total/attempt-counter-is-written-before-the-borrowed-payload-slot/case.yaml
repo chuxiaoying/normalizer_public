@@ -1,3 +1,4 @@
+# 测试意图：状态计数先按记录数组长度更新，随后写入另一个数组可能越界；后一次写入失败仍须保留此前的计数更新。
 entry: src/AliasCollection.java#AliasCollection.INSTANCE.total
 expected:
   schema: normalizer.pers/1

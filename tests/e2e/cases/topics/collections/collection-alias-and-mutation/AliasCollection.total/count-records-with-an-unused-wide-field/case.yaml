@@ -1,3 +1,4 @@
+# 测试意图：记录计数仅取决于行数，未观察的 Object 字段保留在公开类型中，无需将其解释为更具体的值。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

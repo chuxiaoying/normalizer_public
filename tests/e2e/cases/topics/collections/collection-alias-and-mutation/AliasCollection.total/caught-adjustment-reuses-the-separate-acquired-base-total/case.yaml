@@ -1,3 +1,4 @@
+# 测试意图：尝试从独立调整数组读取首项时，越界捕获只取消差额调整，两条路径共享同一个基础数组总和。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

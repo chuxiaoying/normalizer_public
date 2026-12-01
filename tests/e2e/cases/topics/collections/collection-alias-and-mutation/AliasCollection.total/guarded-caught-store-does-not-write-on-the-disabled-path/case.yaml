@@ -1,3 +1,4 @@
+# 测试意图：受开关保护的写入只有在开关开启且位置有效时才影响别名总和；禁用和越界被捕获都保留原总和。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
