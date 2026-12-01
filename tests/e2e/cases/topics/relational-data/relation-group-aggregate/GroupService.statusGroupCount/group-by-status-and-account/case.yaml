@@ -1,3 +1,4 @@
+intent: "组合分组键同时比较状态和账户；同状态不同账户仍属不同组，不能删去任一键或用原始行数替代组数。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 expected:
   schema: normalizer.pers/1

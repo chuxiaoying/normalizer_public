@@ -1,3 +1,4 @@
+intent: "分组只能引用投影中已经声明并绑定到物理列的行槽；未声明的键不从表名或字段惯例推断。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 reject:
   fragments:
