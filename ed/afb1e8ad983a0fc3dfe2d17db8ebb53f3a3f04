@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_bf25257a817dfa::t_8b256f242239f0 410-412,414-416
+coverage-handoff/phase-2/results.tsv
+  s_bf25257a817dfa::t_58cfd936df0e7a 535-536
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "edafb1e8ad983a0fc3dfe2d17db8ebb53f3a3f04",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
