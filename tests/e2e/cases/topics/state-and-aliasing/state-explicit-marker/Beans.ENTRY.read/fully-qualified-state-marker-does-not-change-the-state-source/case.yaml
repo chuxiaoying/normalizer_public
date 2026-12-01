@@ -1,3 +1,4 @@
+intent: "全限定 EntryState 标记与已绑定的短名相同；字段来源及对入口快照的算术观察不随源码拼写改变。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

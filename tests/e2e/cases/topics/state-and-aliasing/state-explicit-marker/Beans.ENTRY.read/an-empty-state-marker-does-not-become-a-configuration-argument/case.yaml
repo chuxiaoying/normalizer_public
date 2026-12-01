@@ -1,3 +1,4 @@
+intent: "EntryState 的空括号没有提供配置初值；它仍指示从正式入口状态取得实际值，再执行源码中的加一。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

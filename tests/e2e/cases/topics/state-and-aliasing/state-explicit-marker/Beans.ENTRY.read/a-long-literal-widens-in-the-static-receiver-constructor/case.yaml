@@ -1,3 +1,4 @@
+intent: "装配构造实参可按 Java 将 long 拓宽为 double；它只建立入口可用性，入口状态的读取仍不可折叠为初始常量。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

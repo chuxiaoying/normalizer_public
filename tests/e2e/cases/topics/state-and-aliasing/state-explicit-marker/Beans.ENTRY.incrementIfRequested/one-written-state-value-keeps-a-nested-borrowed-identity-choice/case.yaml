@@ -1,3 +1,4 @@
+intent: "一次状态写入可携带外部布尔守卫与两个已取得入参的嵌套身份判断；只能在结果值中保留选择，不拆成虚构的多次写入。"
 entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "可证明不进入的常假分支不执行引用写入或对象分配；不能将不可达的参数字段操作误作已经发生的出口行为。"
 entry: src/LocalCycle.java#LocalCycle.readSelf
 expected:
   schema: normalizer.pers/1
