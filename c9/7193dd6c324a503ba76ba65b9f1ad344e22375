@@ -1,0 +1,83 @@
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-declared-throw-contract-is-not-assumed-to-complete-normally/case.yaml
+  s_85b97adf1e602f::t_cf66a494cb4e5f 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/callback-result-does-not-become-the-void-entry-result/case.yaml
+  s_85b97adf1e602f::t_1c9f0e533fa201 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/complementary-dispatch-sites-keep-distinct-guarded-receipts/case.yaml
+  s_85b97adf1e602f::t_487ea272314681 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/constant-false-dispatch-runs-only-the-else-action/case.yaml
+  s_85b97adf1e602f::t_55a7c98c243c02 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/equality-before-saving-the-callback-is-not-proved/case.yaml
+  s_85b97adf1e602f::t_87967854768f48 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/first-missing-callback-stops-the-second-dispatch/case.yaml
+  s_85b97adf1e602f::t_7e1c865625a502 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/lexical-callback-captures-host-despite-registrar-parameter/case.yaml
+  s_85b97adf1e602f::t_81cfe40e481184 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/lexical-callback-captures-host-on-immediate-and-deferred-invocation/case.yaml
+  s_85b97adf1e602f::t_d025bafd87c378 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/lexical-entry-receiver-is-really-shadowed/case.yaml
+  s_85b97adf1e602f::t_e8d47ad150707e 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/lexical-registrar-receiver-is-really-shadowed/case.yaml
+  s_85b97adf1e602f::t_c186c938082e27 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/lexical-registrar-slot-shadow-does-not-register-the-entry-callback/case.yaml
+  s_85b97adf1e602f::t_7e0d337dbc8e35 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/matching-the-false-text-arm-dispatches-only-when-not-delivered/case.yaml
+  s_85b97adf1e602f::t_fd6c84212aa87b 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-boolean-inverts-only-the-dispatch-domain/case.yaml
+  s_85b97adf1e602f::t_be572f5c0a9831 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-decimal-zero-literal-is-true-before-ir/case.yaml
+  s_85b97adf1e602f::t_8e704e8f384b17 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-hex-zero-literal-is-true-before-ir/case.yaml
+  s_85b97adf1e602f::t_6d68da9d4c8844 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-nonzero-literal-is-false-before-ir/case.yaml
+  s_85b97adf1e602f::t_25a0433bde4c69 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-signed-nonzero-literal-is-false-before-ir/case.yaml
+  s_85b97adf1e602f::t_6f24f9efc38691 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/negated-zero-literal-is-true-before-ir/case.yaml
+  s_85b97adf1e602f::t_bf471f4ee9da31 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/no-local-slot-assignment-is-not-a-registered-callback/case.yaml
+  s_85b97adf1e602f::t_d27fd88a6360d3 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/no-marked-external-for-a-reached-notification-panics/case.yaml
+  s_85b97adf1e602f::t_39427483694374 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/no-source-in-a-proven-dead-branch-is-not-encountered/case.yaml
+  s_85b97adf1e602f::t_1598d1a8ac7488 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/original/case.yaml
+  s_85b97adf1e602f::t_4020d663ac4db3 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/positive-numeric-guard-is-true-with-no-js-rule-in-ir/case.yaml
+  s_85b97adf1e602f::t_b1c992cb07add4 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/renamed-void-endpoint-keeps-the-same-guard-and-new-port-owner/case.yaml
+  s_85b97adf1e602f::t_123b2035b9c1f0 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/repeated-negation-restores-the-original-dispatch/case.yaml
+  s_85b97adf1e602f::t_27c58bb4ff4546 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/reversed-callback-equality-keeps-the-registration-binding/case.yaml
+  s_85b97adf1e602f::t_fab527dfe6ddbc 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/same-text-in-both-arms-dispatches-unconditionally/case.yaml
+  s_85b97adf1e602f::t_072a0da6d98d94 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/selected-listener-needs-a-lexical-registrar/case.yaml
+  s_85b97adf1e602f::t_dc7e93ba677252 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/state-marker-does-not-create-a-synchronous-port/case.yaml
+  s_85b97adf1e602f::t_f2c5700f5fbe15 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/text-on-the-left-still-selects-the-deliver-domain/case.yaml
+  s_85b97adf1e602f::t_c5443a2175c0db 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/two-dispatches-have-distinct-receipts-even-on-the-same-guard/case.yaml
+  s_85b97adf1e602f::t_15358040450898 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/unused-optional-callback-slot-does-not-change-dispatch/case.yaml
+  s_85b97adf1e602f::t_68bc1af94d0e9a 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/writing-the-local-slot-alone-is-not-an-external-operation/case.yaml
+  s_85b97adf1e602f::t_e3e4e0cd402225 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c97193dd6c324a503ba76ba65b9f1ad344e22375",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
