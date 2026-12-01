@@ -1,3 +1,4 @@
+intent: "直接返回可空的首项时，存在行就返回备注，哪怕为 null；缺省仅属于无行路径，不能用空值合并替换存在性判定。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

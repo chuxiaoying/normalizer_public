@@ -1,3 +1,4 @@
+intent: "把无行缺省改为另一个非空文本，不改变最终空值判断；有行时仍按选中备注是否为 null 决定。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

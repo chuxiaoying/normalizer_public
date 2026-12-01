@@ -1,3 +1,4 @@
+intent: "可空缺省先经空值分支早退后，在继续路径上已证明非空，可与非空首行备注共同满足非空返回合同。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

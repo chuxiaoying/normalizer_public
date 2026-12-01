@@ -1,3 +1,4 @@
+intent: "首项投影是非空常量时，只在账户没有候选账单时采用缺省；候选账单自身可空的备注不影响常量投影。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

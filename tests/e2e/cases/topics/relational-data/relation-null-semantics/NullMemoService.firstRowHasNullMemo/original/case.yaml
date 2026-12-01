@@ -1,3 +1,4 @@
+intent: "首行记录的存在和其备注为 null 是两个独立事实；仅在确有按序选中的记录时观察该字段，空集路径返回假。"
 entry: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
 expected:
   schema: normalizer.pers/1

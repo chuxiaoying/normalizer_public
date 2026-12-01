@@ -1,3 +1,4 @@
+intent: "选中记录的备注按合同非空，无行缺省也非空，因此覆盖赋值后的非空判断恒真，但仍保留已取得的关系。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

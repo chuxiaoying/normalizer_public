@@ -1,3 +1,4 @@
+intent: "有序首行的非空备注可以与已取得的非空输入组成缺省表达式；只在无行路径返回该输入，不能把它当成表字段。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1

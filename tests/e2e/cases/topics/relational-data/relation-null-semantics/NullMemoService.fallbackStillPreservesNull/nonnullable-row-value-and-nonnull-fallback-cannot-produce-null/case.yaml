@@ -1,3 +1,4 @@
+intent: "非空备注与非空缺省分别覆盖有行及无行路径，空值比较可化为恒假，关系的取得不能随之删除。"
 entry: src/NullMemoService.java#NullMemoService.fallbackStillPreservesNull
 expected:
   schema: normalizer.pers/1
