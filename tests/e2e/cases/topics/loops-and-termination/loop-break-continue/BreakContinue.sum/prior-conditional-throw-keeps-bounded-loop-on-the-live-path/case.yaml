@@ -1,0 +1,13 @@
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
+  P:
+    parameters:
+      reject: {position: 0, type: bool}
+      limit: {position: 1, type: number}
+  R: 'CASE WHEN limit > 0 THEN 1 ELSE 0 END'
+  throws:
+    - type: java.lang.IllegalArgumentException
+      payload: '"rejected"'
+      when: reject
