@@ -1,0 +1,8 @@
+entry: src/BillEntry.java#Beans.ENTRY.run
+reject:
+  kind: OUTPUT_UNSUPPORTED
+  location: src/BillEntry.java
+  fragments:
+    - "[NORM-BUSINESS-IDENTITY]"
+    - state and table share the E name bill
+    - entry=src/BillEntry.java#Beans.ENTRY.run
