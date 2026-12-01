@@ -792,39 +792,27 @@ fn array_name(raw: &str, ctx: &FormatCtx) -> String {
     ctx.uncaptured_name("P", name)
 }
 
-/// Failure on either of two fixed indices of the same non-null sequence
-/// is a single upper bound. This does not compare separate array instances.
+/// Repeated empty checks on the same non-null sequence have one condition.
 pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option<String> {
-    fn extract<'a>(expr: &'a Expr) -> Option<(&'a str, i64)> {
+    fn extract(expr: &Expr) -> Option<&str> {
         if let Some((BinOpKind::Or, a, b)) = expr.as_binop() {
-            let (left, lower) = extract(a)?;
-            let (right, upper) = extract(b)?;
-            return (left == right).then_some((left, lower.max(upper)));
+            let left = extract(a)?;
+            let right = extract(b)?;
+            return (left == right).then_some(left);
         }
         if let Some((UnaryOpKind::Not, exists)) = expr.as_unary_op() {
-            return Some((
-                array_cardinality_name(exists, RelationAggregateKind::Exists)?,
-                0,
-            ));
+            return array_cardinality_name(exists, RelationAggregateKind::Exists);
         }
         None
     }
     if !matches!(expr.as_binop(), Some((BinOpKind::Or, ..))) {
         return None;
     }
-    let (name, upper) = extract(expr)?;
+    let name = extract(expr)?;
     if !ctx.scalar_arrays.contains(name) {
         return None;
     }
-    Some(if upper == 0 {
-        format!("0 == LENGTH({})", array_name(name, ctx))
-    } else {
-        format!(
-            "{} > LENGTH({})",
-            math::Integer::from(upper) + 1,
-            array_name(name, ctx)
-        )
-    })
+    Some(format!("0 == LENGTH({})", array_name(name, ctx)))
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {
