@@ -1,0 +1,26 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_279c5bcce277d1 143,145
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/three-failing-ports-run-in-order-until-one-returns/case.yaml
+  s_f8560e4e0e1283::t_c7d47d3592d057 1-40,42-48
+  s_f8560e4e0e1283::t_38a5b32621b050 41
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/three-failing-ports-run-in-order-until-one-returns/src/Fail.ts
+  s_f8560e4e0e1283::t_c7d47d3592d057 1-33
+tests/seeds/topics/language-entries/frontend-vo-production-vue.md
+  s_f8560e4e0e1283::t_c7d47d3592d057 451-452
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "da18dd5678af0ce23f0211045e50c64b431532a6",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
