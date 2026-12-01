@@ -1,3 +1,4 @@
+# 测试意图：比例方程即使被独立条件隔开仍可合并，夹在其间的约束须保留。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：负分数下界夹在相邻整数之间时，取上方整数作为首个可行值。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

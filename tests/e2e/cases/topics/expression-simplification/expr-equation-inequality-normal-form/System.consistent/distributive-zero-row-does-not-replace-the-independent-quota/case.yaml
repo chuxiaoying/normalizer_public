@@ -1,3 +1,4 @@
+# 测试意图：按分配律消去的恒等行不限制输入，独立的精确配额仍决定结果。不同仿射证明额度下应交付同一完整结果。
 entry: src/System.java#System.consistent
 profile: math-affine-budget
 expected:

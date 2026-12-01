@@ -1,3 +1,4 @@
+# 测试意图：两个严格界把整数差限定为单点时，可合为固定偏移等式，独立审批仍须同时成立。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

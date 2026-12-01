@@ -1,3 +1,4 @@
+# 测试意图：偏移移项后可被整数系数整除时，相等约束定形为唯一整数解。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

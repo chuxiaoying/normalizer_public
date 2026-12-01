@@ -1,3 +1,4 @@
+# 测试意图：把目标上界收紧为严格边界须排除等号端点，同时保留原偏移等式。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

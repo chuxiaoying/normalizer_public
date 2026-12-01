@@ -1,3 +1,4 @@
+# 测试意图：交换方程次序并对调等号两侧，不改变派生行的整数不可解性。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

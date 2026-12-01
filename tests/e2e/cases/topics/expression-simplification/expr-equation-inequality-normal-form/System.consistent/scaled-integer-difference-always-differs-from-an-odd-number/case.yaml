@@ -1,3 +1,4 @@
+# 测试意图：两个整数的偶数倍之差不可能为奇数，故对应不等约束恒真。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

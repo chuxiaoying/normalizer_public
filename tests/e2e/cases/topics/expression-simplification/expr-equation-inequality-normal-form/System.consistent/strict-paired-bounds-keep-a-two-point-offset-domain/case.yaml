@@ -1,3 +1,4 @@
+# 测试意图：两个严格界包住两个可行整数差时，规范结果须保留整个区间。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

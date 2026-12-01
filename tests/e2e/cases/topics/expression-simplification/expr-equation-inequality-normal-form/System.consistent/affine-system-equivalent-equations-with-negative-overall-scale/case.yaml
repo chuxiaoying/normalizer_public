@@ -1,3 +1,4 @@
+# 测试意图：整体负倍数保持等式解集，消除公共比例后应与正向本原约束同形。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

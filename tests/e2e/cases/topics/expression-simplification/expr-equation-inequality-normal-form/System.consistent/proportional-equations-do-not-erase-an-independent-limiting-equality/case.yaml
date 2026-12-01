@@ -1,3 +1,4 @@
+# 测试意图：合并成比例的方程时，独立输入上的限制等式仍须保留。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

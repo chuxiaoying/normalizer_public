@@ -1,3 +1,4 @@
+# 测试意图：负系数闭边界在消去系数时须反转方向并保留可达端点。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

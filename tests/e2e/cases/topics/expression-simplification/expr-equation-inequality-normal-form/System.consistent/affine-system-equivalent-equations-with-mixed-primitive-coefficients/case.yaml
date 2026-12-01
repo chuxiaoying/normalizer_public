@@ -1,3 +1,4 @@
+# 测试意图：混合系数向量整体成比例且常量同比缩放时，两个方程归并为一个本原约束。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

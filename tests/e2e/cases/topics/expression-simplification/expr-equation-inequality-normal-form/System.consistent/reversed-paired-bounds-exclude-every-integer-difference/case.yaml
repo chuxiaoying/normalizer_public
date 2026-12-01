@@ -1,3 +1,4 @@
+# 测试意图：方向相反的差值边界须换到同一方向求交，空交集证明合取恒假。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

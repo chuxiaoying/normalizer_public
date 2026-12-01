@@ -1,3 +1,4 @@
+# 测试意图：负常量端点不能被系数整除时，不等判断对整个整数域成立。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：偏移移项后可被整数系数整除时，不等约束精确排除唯一整数点。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

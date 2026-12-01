@@ -1,3 +1,4 @@
+# 测试意图：整数线性项无法取得不可整除的常量值，排除该值不缩小解集。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：消元后即使存在自由列，另一列被迫取非整数值仍足以证明整组无解。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

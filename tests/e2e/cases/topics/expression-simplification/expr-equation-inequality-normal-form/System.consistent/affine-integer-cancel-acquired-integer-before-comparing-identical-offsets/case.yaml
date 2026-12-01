@@ -1,3 +1,4 @@
+# 测试意图：不等式两侧的同系数项和偏移均相同时，加数换序不改变同值关系，不等判断恒假。
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1
