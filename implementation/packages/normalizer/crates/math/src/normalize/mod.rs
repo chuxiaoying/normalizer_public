@@ -43,7 +43,6 @@ use std::time::Instant;
 thread_local! {
     static DEFAULT_NORMALIZE_CACHE: RefCell<HashMap<Expr, Expr>> = RefCell::new(HashMap::new());
     static DEFAULT_SIMPLIFY_ONCE_CACHE: RefCell<HashMap<Expr, Expr>> = RefCell::new(HashMap::new());
-    static ACTIVE_BUDGET_ABORT: RefCell<Option<NormalizationLimit>> = RefCell::new(None);
 }
 
 /// 最大迭代轮数（不动点保护）。
@@ -75,6 +74,17 @@ impl std::fmt::Display for BudgetKind {
     }
 }
 
+/// One terminal state per root. A deferred nested failure has reporting priority
+/// but retains any metered exhaustion for later steps in the same root.
+#[derive(Clone, Debug)]
+enum BudgetFailure {
+    Exhausted(BudgetKind),
+    Deferred {
+        error: NormalizationLimit,
+        exhausted_kind: Option<BudgetKind>,
+    },
+}
+
 /// Per-root workload accounting. The defaults preserve the existing iteration
 /// and proof guards while making the aggregate work visible and configurable.
 #[derive(Clone, Debug)]
@@ -86,7 +96,7 @@ struct NormalizeBudget {
     pub candidate_nodes: usize,
     pub proof_nodes: usize,
     pub peak_nodes: usize,
-    pub exhausted: Option<BudgetKind>,
+    failure: Option<BudgetFailure>,
 }
 
 impl Default for NormalizeBudget {
@@ -99,12 +109,41 @@ impl Default for NormalizeBudget {
             candidate_nodes: 0,
             proof_nodes: 0,
             peak_nodes: 0,
-            exhausted: None,
+            failure: None,
         }
     }
 }
 
 impl NormalizeBudget {
+    fn exhausted_kind(&self) -> Option<BudgetKind> {
+        match &self.failure {
+            None => None,
+            Some(BudgetFailure::Exhausted(kind)) => Some(*kind),
+            Some(BudgetFailure::Deferred { exhausted_kind, .. }) => *exhausted_kind,
+        }
+    }
+
+    fn exhaust(&mut self, kind: BudgetKind) {
+        if let Some(BudgetFailure::Deferred { exhausted_kind, .. }) = &mut self.failure {
+            *exhausted_kind = Some(kind);
+        } else {
+            self.failure = Some(BudgetFailure::Exhausted(kind));
+        }
+    }
+
+    fn defer(&mut self, error: NormalizationLimit) {
+        if !self.has_deferred_failure() {
+            self.failure = Some(BudgetFailure::Deferred {
+                error,
+                exhausted_kind: self.exhausted_kind(),
+            });
+        }
+    }
+
+    fn has_deferred_failure(&self) -> bool {
+        matches!(self.failure, Some(BudgetFailure::Deferred { .. }))
+    }
+
     fn consume(&mut self, kind: BudgetKind, amount: usize, observed_nodes: usize) -> bool {
         self.peak_nodes = self.peak_nodes.max(observed_nodes);
         let (used, limit) = match kind {
@@ -114,7 +153,7 @@ impl NormalizeBudget {
         };
         if amount > limit.saturating_sub(*used) {
             if kind == BudgetKind::Steps {
-                self.exhausted = Some(kind);
+                self.exhaust(kind);
             }
             return false;
         }
@@ -177,9 +216,6 @@ impl Drop for BudgetScope {
         ACTIVE_BUDGET.with(|slot| {
             slot.replace(None);
         });
-        ACTIVE_BUDGET_ABORT.with(|slot| {
-            slot.replace(None);
-        });
     }
 }
 
@@ -207,8 +243,8 @@ fn stop_candidate_search(observed_nodes: usize) {
             unreachable!("canonical candidate search without an active normalization budget");
         };
         budget.peak_nodes = budget.peak_nodes.max(observed_nodes);
-        if budget.exhausted.is_none() {
-            budget.exhausted = Some(BudgetKind::CandidateNodes);
+        if budget.exhausted_kind().is_none() {
+            budget.exhaust(BudgetKind::CandidateNodes);
         }
     });
 }
@@ -245,24 +281,23 @@ where
         }
         let scope = BudgetScope::install(NormalizeBudget::default());
         let result = run();
-        let budget = budget_snapshot().expect("normalization budget scope missing");
-        let deferred_error = ACTIVE_BUDGET_ABORT.with(|abort| abort.borrow_mut().take());
+        let budget = slot.take().expect("normalization budget scope missing");
         drop(scope);
-        if let Some(error) = deferred_error {
-            return Err(error);
+        match budget.failure {
+            Some(BudgetFailure::Deferred { error, .. }) => Err(error),
+            Some(BudgetFailure::Exhausted(kind)) => {
+                let remaining_size = result
+                    .as_ref()
+                    .map_or_else(|error| error.remaining_size, Expr::size);
+                Err(NormalizationLimit {
+                    iterations: budget.steps.min(MAX_ITERATIONS),
+                    remaining_size,
+                    budget_kind: Some(kind),
+                    peak_intermediate_size: budget.peak_nodes,
+                })
+            }
+            None => result,
         }
-        if let Some(kind) = budget.exhausted {
-            let remaining_size = result
-                .as_ref()
-                .map_or_else(|error| error.remaining_size, Expr::size);
-            return Err(NormalizationLimit {
-                iterations: budget.steps.min(MAX_ITERATIONS),
-                remaining_size,
-                budget_kind: Some(kind),
-                peak_intermediate_size: budget.peak_nodes,
-            });
-        }
-        result
     })
 }
 
@@ -384,7 +419,7 @@ fn normalize_with_impl(
             return Err(NormalizationLimit {
                 iterations: iteration,
                 remaining_size: current.size(),
-                budget_kind: budget.exhausted,
+                budget_kind: budget.exhausted_kind(),
                 peak_intermediate_size: budget.peak_nodes,
             });
         }
@@ -423,7 +458,11 @@ fn normalize_with_impl(
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。
 pub fn normalize(expr: Expr) -> Expr {
-    if ACTIVE_BUDGET_ABORT.with(|abort| abort.borrow().is_some()) {
+    if ACTIVE_BUDGET.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .is_some_and(NormalizeBudget::has_deferred_failure)
+    }) {
         return expr;
     }
     if is_normalize_atom(&expr) {
@@ -451,15 +490,20 @@ pub fn normalize(expr: Expr) -> Expr {
     }) {
         Ok(out) => out,
         Err(error) => {
-            let nested = ACTIVE_BUDGET.with(|budget| budget.borrow().is_some());
-            if nested {
-                ACTIVE_BUDGET_ABORT.with(|abort| {
-                    let mut abort = abort.borrow_mut();
-                    abort.get_or_insert(error);
-                });
-                return key;
+            // Keep the first nested failure. The root reports it with its
+            // original size and step count, ahead of later exhaustion.
+            let root_error = ACTIVE_BUDGET.with(|slot| {
+                if let Some(budget) = slot.borrow_mut().as_mut() {
+                    budget.defer(error);
+                    None
+                } else {
+                    Some(error)
+                }
+            });
+            if let Some(error) = root_error {
+                std::panic::panic_any(error);
             }
-            std::panic::panic_any(error);
+            return key;
         }
     };
     admit_cache(&DEFAULT_NORMALIZE_CACHE, "normalize", key, &out);
@@ -586,8 +630,8 @@ fn admit_cache(
         budget
             .borrow()
             .as_ref()
-            .is_some_and(|budget| budget.exhausted.is_some())
-    }) || ACTIVE_BUDGET_ABORT.with(|abort| abort.borrow().is_some())
+            .is_some_and(|budget| budget.failure.is_some())
+    })
     {
         return;
     }
@@ -664,20 +708,20 @@ mod cache_budget_tests {
         let exhausted = b::lit_int(3);
 
         admit_cache(&TEST_CACHE, "test", normal.clone(), &output);
-        ACTIVE_BUDGET_ABORT.with(|slot| {
-            slot.replace(Some(NormalizationLimit {
+        ACTIVE_BUDGET.with(|slot| {
+            slot.borrow_mut().as_mut().unwrap().defer(NormalizationLimit {
                 iterations: MAX_ITERATIONS,
                 remaining_size: 1,
                 budget_kind: None,
                 peak_intermediate_size: 1,
-            }));
+            });
         });
         admit_cache(&TEST_CACHE, "test", deferred.clone(), &output);
-        ACTIVE_BUDGET_ABORT.with(|slot| {
-            slot.replace(None);
-        });
         ACTIVE_BUDGET.with(|slot| {
-            slot.borrow_mut().as_mut().unwrap().exhausted = Some(BudgetKind::Steps);
+            let mut slot = slot.borrow_mut();
+            let budget = slot.as_mut().unwrap();
+            budget.failure = None;
+            budget.exhaust(BudgetKind::Steps);
         });
         admit_cache(&TEST_CACHE, "test", exhausted.clone(), &output);
 
