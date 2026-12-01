@@ -1,3 +1,4 @@
+# 测试意图：数组长度非负，空数组也满足大于负一的约束；与判空合取时只需保留长度等于零。
 entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1

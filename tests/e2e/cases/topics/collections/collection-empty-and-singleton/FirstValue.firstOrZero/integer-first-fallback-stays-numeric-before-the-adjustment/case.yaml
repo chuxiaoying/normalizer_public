@@ -1,3 +1,4 @@
+# 测试意图：整数后备值和实际首项产生同一数值域的选择结果，后续调整量在两条路径上都应计入一次。
 entry: src/FirstValue.java#FirstValue.firstOrZero
 expected:
   schema: normalizer.pers/1

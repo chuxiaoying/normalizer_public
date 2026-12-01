@@ -1,3 +1,4 @@
+# 测试意图：通过 char 数组别名估算字节数时，应按每个 UTF-16 码元两字节换算，长度仍绑定原数组。
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1
