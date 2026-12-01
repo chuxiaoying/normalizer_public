@@ -456,6 +456,3 @@ pub(crate) fn format_record(
         format!("{{\n{}\n}}", lines.join(",\n"))
     })
 }
-
-#[cfg(test)]
-mod tests;

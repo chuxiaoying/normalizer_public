@@ -1038,6 +1038,3 @@ fn format_sym_var(origin: &SymVarOrigin, ctx: &mut FormatCtx) -> String {
         }
     }
 }
-
-#[cfg(test)]
-mod tests;

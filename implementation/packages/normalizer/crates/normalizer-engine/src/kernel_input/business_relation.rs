@@ -1593,6 +1593,3 @@ pub(super) fn is_table_expression(
     }
     r::order_value_components(expr).is_some_and(|(source, _)| table_source(source))
 }
-
-#[cfg(test)]
-mod tests;

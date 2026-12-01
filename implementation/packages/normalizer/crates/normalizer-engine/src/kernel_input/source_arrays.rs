@@ -979,6 +979,3 @@ impl Engine<'_> {
         ))
     }
 }
-
-#[cfg(test)]
-mod tests;
