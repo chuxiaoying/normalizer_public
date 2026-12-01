@@ -1321,9 +1321,6 @@ fn abrupt_identity_operands_skip_checks_and_preserve_exception() {
         then: Box::new(integer(1)),
         otherwise: Box::new(integer(0)),
     };
-    let undefined = branch(Node::IsUndefined {
-        value: Box::new(abort()),
-    });
     let closure = branch(Node::SameClosure {
         left: Box::new(abort()),
         right: Box::new(Node::Var {
@@ -1340,7 +1337,7 @@ fn abrupt_identity_operands_skip_checks_and_preserve_exception() {
         expected.contains("java.lang.NullPointerException"),
         "{expected}"
     );
-    for expression in [undefined, closure, cell] {
+    for expression in [closure, cell] {
         assert_eq!(run(expression).unwrap(), expected);
     }
 }

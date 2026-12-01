@@ -1217,7 +1217,7 @@ impl<'a> Engine<'a> {
             Node::Undefined => Ok(Value::Term(Ty::Unit, b::lit_null())),
             Node::IsUndefined { value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                    unreachable!("destructure default tests an acquired field on a live path");
                 };
                 Ok(Value::Term(Ty::Bool, b::lit_bool(value.ty() == Ty::Unit)))
             }
