@@ -1,3 +1,4 @@
+# 测试意图：整数返回位置不能接收可选的布尔结果，类型诊断应指出真臂为数值、假臂为布尔值。
 entry: src/Shape.java#Shape.read
 reject:
   fragments:

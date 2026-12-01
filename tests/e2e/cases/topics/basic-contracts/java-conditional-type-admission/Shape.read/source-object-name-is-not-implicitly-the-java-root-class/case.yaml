@@ -1,3 +1,4 @@
+# 测试意图：简单名 Object 绑定到本文件的工程类时，该类不具备根类型接收任意装箱值的能力，应拒绝异型条件返回。
 entry: src/Shape.java#Shape.read
 reject:
   fragments:

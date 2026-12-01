@@ -1,3 +1,4 @@
+# 测试意图：外部 void 调用可作为独立语句通过静态检查，若所在方法未执行，入口不应产生外部交互。
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

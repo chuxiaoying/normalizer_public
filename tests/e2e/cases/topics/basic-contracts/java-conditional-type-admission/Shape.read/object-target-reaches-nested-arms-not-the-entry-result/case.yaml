@@ -1,3 +1,4 @@
+# 测试意图：根类型返回目标应沿嵌套的引用条件表达式传到各臂，允许内层异型值分别装箱、外层另一臂取空引用。
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

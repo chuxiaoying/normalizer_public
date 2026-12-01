@@ -1,3 +1,4 @@
+# 测试意图：条件依赖入口布尔参数且两臂均为合法数值时，规范结果应保留条件以及各臂对应的数值来源。
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

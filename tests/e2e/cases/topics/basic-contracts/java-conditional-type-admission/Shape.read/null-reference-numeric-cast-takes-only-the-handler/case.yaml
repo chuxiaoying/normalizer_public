@@ -1,3 +1,4 @@
+# 测试意图：空引用转换为 long 时在拆箱处抛出空指针异常。已有处理器捕获后，入口结果只保留处理器内的条件选择。
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：未调用方法中的 if 条件同样要求布尔值，非零整数常量不能作为真值通过源码检查。
 entry: src/Shape.java#Shape.read
 reject:
   fragments:
