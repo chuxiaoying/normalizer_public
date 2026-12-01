@@ -1,0 +1,67 @@
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/changed-affine-offset-changes-the-filter/case.yaml
+  s_85b97adf1e602f::t_484faba14e15dd 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/contradictory-boolean-closes-the-filter/case.yaml
+  s_85b97adf1e602f::t_ba7fb2dc986290 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/equal-offsets-cancel-between-the-acquired-row-and-target/case.yaml
+  s_85b97adf1e602f::t_83e6df1db2be1e 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/negated-switch-changes-the-selected-rows/case.yaml
+  s_85b97adf1e602f::t_c99c995214cdaf 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/no-row-satisfies-unequal-offsets-of-the-same-value/case.yaml
+  s_85b97adf1e602f::t_9e4edcdfe998fe 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/original/case.yaml
+  s_85b97adf1e602f::t_6e4286dd74a25a 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/selected-exact-quantity-remains-ordered-in-a-product-bound/case.yaml
+  s_85b97adf1e602f::t_f7ee52daad063c 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/subtracting-the-threshold-keeps-the-signed-exact-product-bound/case.yaml
+  s_85b97adf1e602f::t_d0bb31acd33abd 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/swap-affine-sides-and-the-conjuncts/case.yaml
+  s_85b97adf1e602f::t_044d3634cec4c5 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/a-fractional-batch-size-cannot-be-the-divisor-of-an-integer-remainder/case.yaml
+  s_85b97adf1e602f::t_c19063521a6817 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/a-fractional-load-total-cannot-select-an-integer-dispatch-group/case.yaml
+  s_85b97adf1e602f::t_01561cbd003525 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/a-fractional-shipment-total-cannot-feed-integer-pack-division/case.yaml
+  s_85b97adf1e602f::t_b9f98e246ef766 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/decimal-sum-cannot-be-bound-to-an-integer-local/case.yaml
+  s_85b97adf1e602f::t_288e6f7214b81f 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/literal-offset-cancels-each-row/case.yaml
+  s_85b97adf1e602f::t_955a22809773b1 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/original/case.yaml
+  s_85b97adf1e602f::t_1a4c8faa1d2da3 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/physical-bill-sum-cannot-bind-a-fractional-charge-to-an-integer/case.yaml
+  s_85b97adf1e602f::t_b5066e657e7f3e 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/preserve-one-extra-unit-per-row/case.yaml
+  s_85b97adf1e602f::t_be41f2eb03a843 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/projected-row-alias-does-not-escape-its-query/case.yaml
+  s_85b97adf1e602f::t_d19ed24d72b9c9 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/signed-integer-sum-keeps-the-zero-inclusive-range/case.yaml
+  s_85b97adf1e602f::t_02c5ef48319b93 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-map-arithmetic/RowArithmetic.sum/sum-cannot-coerce-a-boolean-column-to-a-number/case.yaml
+  s_85b97adf1e602f::t_3d9cfcba4d568d 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/capture-equivalent-selector-and-rename-local/case.yaml
+  s_85b97adf1e602f::t_e1462950e324d5 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/changing-the-conditional-offset-changes-the-recurrence/case.yaml
+  s_85b97adf1e602f::t_3233b9f6b2cfae 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/original/case.yaml
+  s_85b97adf1e602f::t_8ee2538b36fd84 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/recurrence-body-without-case-stays-a-single-definition/case.yaml
+  s_85b97adf1e602f::t_59ef5b70ac9a7e 1
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-reduce-case-let/Reduce.run/single-use-still-keeps-the-same-ordered-definition/case.yaml
+  s_85b97adf1e602f::t_98f3534580764a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "703fe6cd2e80f7ca05768c9061d31d8115f28923",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
