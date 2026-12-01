@@ -1,3 +1,4 @@
+intent: "阶梯递归的特殊基例不能任意当成一个区间判断；若无法核实与步长、余数逐点对应的完整合同，不发布闭式。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

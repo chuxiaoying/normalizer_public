@@ -1,3 +1,4 @@
+intent: "步长二的认证基例需有可验证的具体余数绑定；当前不支持以反写的等式交付这份闭式证明时，应拒绝而非猜测结果。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "以符号整数作为零起半开区间上界时，正值给出精确位置数，非正值表示空区间且计数为零。"
 entry: src/VariableLoop.java#VariableLoop.count
 expected:
   schema: normalizer.pers/1

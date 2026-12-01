@@ -1,3 +1,4 @@
+intent: "外层闭边界应包含等于上界的整行，内层仍保留原半开列范围；分别计算两个端点合同。"
 entry: src/NestedLoop.java#NestedLoop.count
 expected:
   schema: normalizer.pers/1

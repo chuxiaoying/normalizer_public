@@ -1,3 +1,4 @@
+intent: "递归闭式的逐余数基例须有唯一的有效锚点；重复陈述同一点不能补足步长覆盖所缺的其他基例。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

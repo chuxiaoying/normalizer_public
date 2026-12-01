@@ -1,3 +1,4 @@
+intent: "额外基例落在已终止的非正域内，不能为正数递归补足遗漏的余数；重复覆盖零不证明全部链。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

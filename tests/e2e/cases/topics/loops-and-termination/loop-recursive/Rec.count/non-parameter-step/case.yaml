@@ -1,3 +1,4 @@
+intent: "证明终止要比较两次真实参数的进度；对当前值重复相减后得到的实参不是已认证的固定递减步进，不能强套该闭式。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

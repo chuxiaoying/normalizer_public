@@ -1,3 +1,4 @@
+intent: "步长为二时直接把可达边界外的点当作余数基例，不能补足另一条递减链的停止证据；不套用不匹配闭式。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

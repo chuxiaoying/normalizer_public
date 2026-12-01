@@ -1,3 +1,4 @@
+intent: "有限三层循环可能超过约定的分析工作预算；预算耗尽应明确拒绝完整结果，不能拿已累计的前缀发布 PERS。"
 entry: src/NestedLoop.java#NestedLoop.count
 reject:
   kind: ANALYSIS_INCOMPLETE

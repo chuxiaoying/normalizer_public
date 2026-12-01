@@ -1,3 +1,4 @@
+intent: "跨方法的递归循环若一路传递同一实参，间接调用并不提供终止进展；应拒绝未证有界的循环调用。"
 entry: src/Recursive.java#Recursive.down
 reject:
   fragments:

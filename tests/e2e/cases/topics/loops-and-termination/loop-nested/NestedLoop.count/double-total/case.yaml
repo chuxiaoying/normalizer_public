@@ -1,3 +1,4 @@
+intent: "矩形嵌套循环计数后再对总数乘二；不得将最后的乘法当成额外迭代，尺寸不同的输入仍保存各自结果。"
 entry: src/NestedLoop.java#NestedLoop.count
 expected:
   schema: normalizer.pers/1

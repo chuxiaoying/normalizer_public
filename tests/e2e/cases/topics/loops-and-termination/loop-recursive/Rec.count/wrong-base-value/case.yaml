@@ -1,3 +1,4 @@
+intent: "额外基例的返回量必须满足拟使用的累加闭式；若余数一返回不同值，不能以常规余数值进行无证归约。"
 entry: src/Rec.java#Rec.count
 reject:
   fragments:

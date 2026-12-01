@@ -1,3 +1,4 @@
+intent: "从已创建本地数组读取的已知长度可作为有限上界；零起点索引计数等于实际长度，不引入外部来源。"
 entry: src/VariableLoop.java#VariableLoop.count
 expected:
   schema: normalizer.pers/1

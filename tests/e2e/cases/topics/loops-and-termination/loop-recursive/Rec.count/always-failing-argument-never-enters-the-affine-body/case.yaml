@@ -1,3 +1,4 @@
+intent: "递归调用前的实参表达式恒定整除失败时，被调用函数从未进入；即使后者有终止证明也不能吞掉该异常。"
 entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1

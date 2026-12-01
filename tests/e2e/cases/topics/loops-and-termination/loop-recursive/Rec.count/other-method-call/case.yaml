@@ -1,3 +1,4 @@
+intent: "对工程内另一个方法的调用不是当前方法自递归；必须按源码传递实参、取实际返回再加一。"
 entry: src/Rec.java#Rec.count
 expected:
   schema: normalizer.pers/1

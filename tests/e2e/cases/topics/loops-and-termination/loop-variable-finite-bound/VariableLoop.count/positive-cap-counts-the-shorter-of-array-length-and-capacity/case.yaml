@@ -1,3 +1,4 @@
+intent: "正容量与已取得数组长度的较小值决定实际可用位置数；不读取元素，也不能把固定容量当成总是达到。"
 entry: src/VariableLoop.java#VariableLoop.count
 expected:
   schema: normalizer.pers/1
