@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/normalizer-engine/tests/parameter_field_write.rs
+  s_ba834f4c8e14dc::t_44454925e8c3b5 1-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e1a154bff47cbd4a90a9948e4af2885eb11d8ed3",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
