@@ -47,10 +47,15 @@ impl LocalIntArray {
         }
     }
 
-    fn concrete(&self) -> Option<&ConcreteLocalArray> {
+    fn concrete(&self) -> &ConcreteLocalArray {
         match self {
-            Self::Concrete(array) => Some(array),
-            Self::Selection { .. } | Self::Unreachable => None,
+            Self::Concrete(array) => array,
+            // Consumers dispatch selections before asking for an identity.
+            // Failed allocations and operands have no continuing value and
+            // are excluded by node_operand or the action's continuing path.
+            Self::Selection { .. } | Self::Unreachable => {
+                unreachable!("a live local array observation has a concrete identity")
+            }
         }
     }
 }
@@ -244,9 +249,7 @@ impl Engine<'_> {
                 }
             };
         }
-        let array = array.concrete().unwrap_or_else(|| {
-            unreachable!("a live local member choice keeps an acquired array identity")
-        });
+        let array = array.concrete();
         let reference = array.reference();
         let positions = self.source_local_array_positions(array, &reference);
         let remaining_zeroes = matches!(array, ConcreteLocalArray::Zeroed { .. })
@@ -443,16 +446,11 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let length = array.map_or(0, ConcreteLocalArray::length);
+        let length = array.length();
         let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
-        // A missing concrete array has length zero and returns above after
-        // recording the bounds failure; a live write always has an identity.
-        let Some(array) = array else {
-            unreachable!("a live local array write has a concrete identity");
-        };
         let reference = array.reference();
         let value = value.scalar()?;
         if let Some(slot) = literal_integer(&index) {
@@ -674,16 +672,11 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let length = array.map_or(0, ConcreteLocalArray::length);
+        let length = array.length();
         let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
-        // A missing concrete array has length zero and returns above after
-        // recording the bounds failure; a live read always has an identity.
-        let Some(array) = array else {
-            unreachable!("a live local array read has a concrete identity");
-        };
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
@@ -738,12 +731,8 @@ impl Engine<'_> {
                 self.local_array_identity_eq(left, no)?,
             ),
             _ => {
-                let left = left.concrete().unwrap_or_else(|| {
-                    unreachable!("array comparison keeps an acquired local identity")
-                });
-                let right = right.concrete().unwrap_or_else(|| {
-                    unreachable!("array comparison keeps an acquired local identity")
-                });
+                let left = left.concrete();
+                let right = right.concrete();
                 // These references come from actual simulated allocations.
                 // Their contents and the order of allocation do not decide
                 // equality, and no internal address is published.
@@ -900,9 +889,7 @@ impl Engine<'_> {
                     },
                 );
             }
-            let local = local.concrete().unwrap_or_else(|| {
-                unreachable!("a live local array fold keeps an acquired array identity")
-            });
+            let local = local.concrete();
             let reference = local.reference();
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
