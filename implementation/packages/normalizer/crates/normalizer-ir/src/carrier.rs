@@ -1091,10 +1091,6 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             Action::Guarded { condition, body } if expression_is_closed(condition) => {
                 validate_settled_scope(body)?;
             }
-            Action::InvokeDiscard {
-                call: Node::Invoke { args, .. },
-            } if args.iter().all(expression_is_closed) => {}
-            Action::StartDetached { args, .. } if args.iter().all(expression_is_closed) => {}
             Action::Catch { body, handler, .. } => {
                 validate_settled_scope(body)?;
                 validate_settled_scope(handler)?;
