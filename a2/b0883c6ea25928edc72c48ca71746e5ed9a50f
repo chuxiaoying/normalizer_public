@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/async-nullish-state-write-keeps-its-guard/case.yaml
+  s_bf25257a817dfa::t_e5857bdceb3d3a 1-13
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_de9b4a21bb4a8d 472
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/async-nullish-state-write-keeps-its-guard/src/View.ts
+  s_bf25257a817dfa::t_e5857bdceb3d3a 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a2b0883c6ea25928edc72c48ca71746e5ed9a50f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
