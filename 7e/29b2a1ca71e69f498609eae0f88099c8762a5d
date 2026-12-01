@@ -1,0 +1,23 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_3635621d5f05b8 549
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_unknown_input.rs
+  s_bf25257a817dfa::t_0de8b9850efe4c 1-2,4-31
+  s_bf25257a817dfa::t_e95ffb9d1391d7 3
+  s_bf25257a817dfa::t_82ee392b9f8f4d 32-73
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7e29b2a1ca71e69f498609eae0f88099c8762a5d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
