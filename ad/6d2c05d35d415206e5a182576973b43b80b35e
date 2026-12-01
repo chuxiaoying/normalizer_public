@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/a-reset-on-the-other-path-does-not-invalidate-the-acquired-fold/case.yaml
+  s_85b97adf1e602f::t_b1808a664edc8b 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/an-aliased-parcel-array-keeps-its-row-layout/case.yaml
+  s_85b97adf1e602f::t_585af3aa18de06 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/array-length-partition-proves-no-normal-completion/case.yaml
+  s_85b97adf1e602f::t_aed623dc1710ad 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/attempt-counter-is-written-before-the-borrowed-payload-slot/case.yaml
+  s_85b97adf1e602f::t_cd64286a913173 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/caught-adjustment-reuses-the-separate-acquired-base-total/case.yaml
+  s_85b97adf1e602f::t_6f26409d6acb3a 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/caught-missing-debit-keeps-a-single-invariant-base-sum/case.yaml
+  s_85b97adf1e602f::t_b1bef0fb149ae8 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/caught-store-continues-with-the-same-alias/case.yaml
+  s_85b97adf1e602f::t_06fd5bf935e710 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/committed-write-survives-a-later-caught-explicit-throw/case.yaml
+  s_85b97adf1e602f::t_7d3f8cc69437b4 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/compound-borrowed-store-exposes-the-rhs-only-on-the-valid-slot-domain/case.yaml
+  s_85b97adf1e602f::t_515caf5d9ab4f5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/compound-store-checks-null-before-bounds-or-rhs/case.yaml
+  s_85b97adf1e602f::t_807c7104bfb228 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/compound-store-checks-the-old-slot-before-acquiring-the-rhs/case.yaml
+  s_85b97adf1e602f::t_d6fa6f0111f2a9 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/compound-store-uses-the-slot-value-from-before-the-rhs-rewrote-it/case.yaml
+  s_85b97adf1e602f::t_930a597b8998c5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-records-with-an-unused-nullable-nested-field/case.yaml
+  s_85b97adf1e602f::t_2892026e69d572 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/count-records-with-an-unused-wide-field/case.yaml
+  s_85b97adf1e602f::t_9e6f16d822660b 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/distinct-alias-writes-keep-the-committed-prefix-before-caught-bounds/case.yaml
+  s_85b97adf1e602f::t_43c568078f7c5b 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/distinct-array-first-keeps-its-source/case.yaml
+  s_85b97adf1e602f::t_e34c47e3ad2eca 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/distinct-array-indexed-sum-keeps-its-source/case.yaml
+  s_85b97adf1e602f::t_745c7dcbf07ad5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/do-not-assume-input-arrays-are-distinct/case.yaml
+  s_85b97adf1e602f::t_033071c1559011 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/forced-null-array-alias-throws-only-when-iterated/case.yaml
+  s_85b97adf1e602f::t_e91036277b4a1f 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/fresh-array-is-not-the-borrowed-array-with-the-same-values/case.yaml
+  s_85b97adf1e602f::t_8b6ce343fe0dd3 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/guarded-caught-store-does-not-write-on-the-disabled-path/case.yaml
+  s_85b97adf1e602f::t_a388cad5a36e06 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/guarded-scalar-adjustment-reuses-one-array-total/case.yaml
+  s_85b97adf1e602f::t_d44946a6a827b9 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/identity-comparison-must-acquire-the-new-array-before-returning-false/case.yaml
+  s_85b97adf1e602f::t_15a0b28917fbe5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/indexed-sum-of-later-named-array-ignores-an-earlier-distinct-root-write/case.yaml
+  s_85b97adf1e602f::t_d66390b4ad05c6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ad6d2c05d35d415206e5a182576973b43b80b35e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
