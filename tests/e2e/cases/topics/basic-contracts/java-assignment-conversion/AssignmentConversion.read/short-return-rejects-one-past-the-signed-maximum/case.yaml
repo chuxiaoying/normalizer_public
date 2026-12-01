@@ -1,3 +1,4 @@
+# 测试意图：short 返回位置应拒绝高于有符号上界一位的整数常量，并报告返回值越界。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

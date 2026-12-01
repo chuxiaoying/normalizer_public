@@ -1,3 +1,4 @@
+# 测试意图：由范围内常量初始化的 final short 局部变量也可以按常量规则窄化为 byte。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

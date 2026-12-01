@@ -1,3 +1,4 @@
+# 测试意图：short 形参的值在编译时未知，不能按常量窄化规则作为 byte 返回。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

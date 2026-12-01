@@ -1,3 +1,4 @@
+# 测试意图：数组初始化列表中的每一项均须符合元素类型，即使数组未被读取，也应拒绝 long 到 int 的隐式窄化。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

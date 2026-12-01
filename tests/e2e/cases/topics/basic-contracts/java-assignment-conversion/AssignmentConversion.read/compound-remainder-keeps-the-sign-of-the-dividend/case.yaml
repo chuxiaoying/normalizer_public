@@ -1,3 +1,4 @@
+# 测试意图：复合取余沿用 Java 整数余数的符号规则，负被除数对正除数取余可得负值。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

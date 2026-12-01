@@ -1,3 +1,4 @@
+# 测试意图：链式赋值按右结合求值，两处写入与整个表达式均应取得最右侧的值。
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1
