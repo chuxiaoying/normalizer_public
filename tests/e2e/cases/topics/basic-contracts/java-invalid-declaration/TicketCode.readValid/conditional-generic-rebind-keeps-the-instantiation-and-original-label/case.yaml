@@ -1,3 +1,4 @@
+# 测试意图：按条件重新绑定泛型对象引用时，原引用仍指向原实例，所选引用的字段值则随条件变化。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

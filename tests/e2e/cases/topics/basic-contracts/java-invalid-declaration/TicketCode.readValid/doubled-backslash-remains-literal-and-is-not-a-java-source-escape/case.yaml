@@ -1,3 +1,4 @@
+# 测试意图：字符串中的成对反斜线阻止后续文本被识别为源码 Unicode 转义，规范值应保留字面的反斜线与编码文本。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

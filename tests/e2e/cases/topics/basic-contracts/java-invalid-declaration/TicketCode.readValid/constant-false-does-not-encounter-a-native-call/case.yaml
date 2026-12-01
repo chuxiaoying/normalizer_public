@@ -1,3 +1,4 @@
+# 测试意图：恒假分支中的 native 调用不会实际执行，入口应保留可达返回值，无需为该调用提供实现。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

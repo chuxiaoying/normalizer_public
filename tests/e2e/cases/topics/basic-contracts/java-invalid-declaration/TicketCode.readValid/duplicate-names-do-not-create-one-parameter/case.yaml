@@ -1,3 +1,4 @@
+# 测试意图：同一方法的形参名称须唯一，重名应在声明解析时被拒绝，不能合并为一个入口参数。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

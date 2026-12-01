@@ -1,3 +1,4 @@
+# 测试意图：final 和声明中的注释不改变入口参数的名称、位置和数值类型，返回该参数时应保留输入引用。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
