@@ -1,3 +1,4 @@
+# 测试意图：加急条件优先于载荷和数量，只有常规运件才按载荷是否存在及其数量阈值定价。
 entry: src/Pricing.java#Pricing.band
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：可空对象的字段达到闭阈值即属于命中域，分离空对象时须保留等号端点。
 entry: src/Partition.java#Beans.ENTRY.choose
 expected:
   schema: normalizer.pers/1

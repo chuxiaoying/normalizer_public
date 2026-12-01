@@ -1,3 +1,4 @@
+# 测试意图：空对象已被首个条件接纳时，后续要求空对象的分支不可达，仅非空且未越过阈值的情形进入另一结果。
 entry: src/N160.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：优先审核条件已满足时，备忘录是否存在不影响结果；仅在其余输入上按可空参数是否存在区分返回。
 entry: src/Partition.java#Partition.choose
 expected:
   schema: normalizer.pers/1
