@@ -1,0 +1,75 @@
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-record-preview-does-not-certify-the-later-scalar-completion/case.yaml
+  s_85b97adf1e602f::t_7e782ea7fbfd40 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-shared-profile-format-is-not-a-field-of-each-receipt/case.yaml
+  s_85b97adf1e602f::t_2f83d1b6b42f93 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-receipt-method-adds-the-promotional-bonus-on-success/case.yaml
+  s_85b97adf1e602f::t_bd03201422bd0e 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-static-helper-does-not-change-the-external-record-contract/case.yaml
+  s_85b97adf1e602f::t_93b33d27db8796 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/acquired-immutable-field-self-subtraction-preserves-call/case.yaml
+  s_85b97adf1e602f::t_4f2dbae773df8a 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/acquired-score-does-not-bound-the-tariff-offset/case.yaml
+  s_85b97adf1e602f::t_660bff1c4ead32 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/closed-getters-preserve-each-external-receipt/case.yaml
+  s_85b97adf1e602f::t_57a122871c4c1f 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/closed-setter-does-not-change-receipt-contract/case.yaml
+  s_85b97adf1e602f::t_ab32b9dd8a9eab 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/copying-an-acquired-score-to-a-local-profile-preserves-the-receipt/case.yaml
+  s_85b97adf1e602f::t_8d93cbf20ab98f 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/declared-receipt-constructor-does-not-change-the-external-observation/case.yaml
+  s_85b97adf1e602f::t_e1cf3d82e575df 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/distinct-receipt-types-cannot-be-substituted-at-return/case.yaml
+  s_85b97adf1e602f::t_9d892acfc09368 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/earlier-scalar-receipt-is-not-the-throwing-record/case.yaml
+  s_85b97adf1e602f::t_289c1f88e98d5e 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/finally-overrides-the-result-but-not-the-acquired-score-field/case.yaml
+  s_85b97adf1e602f::t_24243b1f278bcf 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/guarded-audit-uses-only-the-matching-record-receipt/case.yaml
+  s_85b97adf1e602f::t_c245a6e6451b6c 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/identical-port-calls-do-not-share-one-completion-receipt/case.yaml
+  s_85b97adf1e602f::t_e4f61ae4ead86b 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/local-adjustment-setter-cannot-write-the-distinct-acquired-score/case.yaml
+  s_85b97adf1e602f::t_25c2d281260cce 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/local-string-class-stays-nominal-in-a-receipt/case.yaml
+  s_85b97adf1e602f::t_15e6dddeda2a5b 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/locally-constructed-baseline-and-external-profile-keep-separate-scores/case.yaml
+  s_85b97adf1e602f::t_3bb1602283ffc4 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/original/case.yaml
+  s_85b97adf1e602f::t_01f8de31d70a66 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/project-different-field/case.yaml
+  s_85b97adf1e602f::t_9c0f90f1b97026 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/projected-receipts-sort-by-numeric-id-without-moving-calls/case.yaml
+  s_85b97adf1e602f::t_5837548d6c0fe2 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/rename-external-method/case.yaml
+  s_85b97adf1e602f::t_fe75bf552acea0 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/return-the-complete-profile-to-the-caller/case.yaml
+  s_85b97adf1e602f::t_e70b7380ead127 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/same-field-in-separate-acquisitions-does-not-cancel/case.yaml
+  s_85b97adf1e602f::t_d116e585b97bdf 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/same-typed-earlier-record-is-not-the-selected-throwing-record/case.yaml
+  s_85b97adf1e602f::t_11b9752b63ec12 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/scalar-receipt-cannot-certify-the-later-record-factor/case.yaml
+  s_85b97adf1e602f::t_833a8a4c70c747 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/the-same-acquired-receipt-field-cancels-without-erasing-the-call/case.yaml
+  s_85b97adf1e602f::t_6e5c6189be820e 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/visible-getter-can-add-one-to-the-received-score/case.yaml
+  s_85b97adf1e602f::t_12ef1a2067353d 1
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/waived-score-keeps-validation-after-an-unrelated-credit-receipt/case.yaml
+  s_85b97adf1e602f::t_b084f33870d85f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7955811303982266cd59b2fb14e426f6760efcb2",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
