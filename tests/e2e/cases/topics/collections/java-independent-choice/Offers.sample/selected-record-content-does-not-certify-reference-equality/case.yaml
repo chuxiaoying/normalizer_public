@@ -1,3 +1,4 @@
+# 测试意图：任选结果只保证记录内容，不能据此判定两次选择的 Java 引用是否相同，依赖该比较的结果应拒绝。
 entry: src/Offers.java#Offers.sample
 reject:
   fragments:

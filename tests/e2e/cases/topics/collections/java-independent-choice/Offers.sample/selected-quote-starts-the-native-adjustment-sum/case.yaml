@@ -1,3 +1,4 @@
+# 测试意图：任选记录的价格可作为后续累加的初值，只计入一次，调整项为空时保留已选价格。
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

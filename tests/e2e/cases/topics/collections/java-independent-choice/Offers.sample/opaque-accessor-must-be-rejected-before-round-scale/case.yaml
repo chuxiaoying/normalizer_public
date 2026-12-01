@@ -1,3 +1,4 @@
+# 测试意图：舍入的小数位数须为整数，不能借此将 Object 字段解释为 int，类型错误应定位到访问器。
 entry: src/Quote.java#Quote.select
 reject:
   kind: PREPROCESS_REQUIRED

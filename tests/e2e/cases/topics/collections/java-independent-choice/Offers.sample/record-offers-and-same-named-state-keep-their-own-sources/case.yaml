@@ -1,3 +1,4 @@
+# 测试意图：同名入口参数与状态字段同时参与计算时，候选集合来自参数，数值加项来自状态，两者须分别限定来源。
 entry: src/Offers.java#Offers.INSTANCE.sample
 expected:
   schema: normalizer.pers/1

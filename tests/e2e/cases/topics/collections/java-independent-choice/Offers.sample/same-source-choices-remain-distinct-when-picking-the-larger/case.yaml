@@ -1,3 +1,4 @@
+# 测试意图：即使从同一数组取较大候选，两次任选也各自绑定独立值和缺省值，比较必须使用两个实际结果。
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

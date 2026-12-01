@@ -1,3 +1,4 @@
+# 测试意图：重命名承接首次选择的局部变量不改变选择之间的关系，字段来源仍按各自所属的那次选择确定。
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

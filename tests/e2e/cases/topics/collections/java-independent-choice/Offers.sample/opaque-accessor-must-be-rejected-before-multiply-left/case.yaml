@@ -1,3 +1,4 @@
+# 测试意图：精确乘法左操作数需要十进制数，不能因此接纳访问器直接把 Object 字段当作 BigDecimal 返回。
 entry: src/Quote.java#Quote.select
 reject:
   kind: PREPROCESS_REQUIRED

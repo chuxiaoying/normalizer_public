@@ -1,3 +1,4 @@
+# 测试意图：声明为 Object 的已选字段可以按原值直接返回，投影须保留其来源且不附加更具体的类型假设。
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

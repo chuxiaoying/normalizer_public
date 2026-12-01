@@ -1,3 +1,4 @@
+# 测试意图：任选记录保留字段声明的静态类型，不能在 Object 字段上虚构未声明的成员，准入应在访问器处拒绝。
 entry: src/Quote.java#Quote.select
 reject:
   fragments:

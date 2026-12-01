@@ -1,3 +1,4 @@
+# 测试意图：任选得到的记录内容不提供可写堆引用，即使源码类的字段可变，也不能通过已选结果写回价格。
 entry: src/Offers.java#Offers.sample
 reject:
   fragments:

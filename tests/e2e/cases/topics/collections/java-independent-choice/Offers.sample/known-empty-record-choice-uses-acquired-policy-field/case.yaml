@@ -1,3 +1,4 @@
+# 测试意图：路径已证明候选集合为空时，可消去任选操作，直接从策略参数所含的备用记录读取费用。
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1
