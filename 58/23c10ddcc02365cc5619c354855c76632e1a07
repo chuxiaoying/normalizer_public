@@ -1,0 +1,85 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/a-computed-element-read-cannot-certify-vector-length/case.yaml
+  s_85b97adf1e602f::t_8e8e90815aa5ee 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/a-method-arity-is-not-the-readonly-vector-length/case.yaml
+  s_85b97adf1e602f::t_55d4101c6a6140 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/a-negative-length-comparison-is-provably-false/case.yaml
+  s_85b97adf1e602f::t_11d74076e20340 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/alias-to-the-real-readonly-vector-stays-a-vector/case.yaml
+  s_85b97adf1e602f::t_b1a70f3abdf64d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/an-instantiated-project-record-length-can-be-negative/case.yaml
+  s_85b97adf1e602f::t_aeac6db9e3bccc 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/another-length-threshold-keeps-one-item-in-the-empty-arm/case.yaml
+  s_85b97adf1e602f::t_9038df792b85c2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/explicit-empty-arm-is-the-same-natural-domain-case/case.yaml
+  s_85b97adf1e602f::t_2d769810cd5a59 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/mid-size-sample-batch-requires-a-quote-implementation/case.yaml
+  s_85b97adf1e602f::t_2eb75d7ba947d4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/mutable-array-is-not-a-closed-readonly-vector/case.yaml
+  s_85b97adf1e602f::t_2348db3d5e5505 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/nonzero-count-inequality-is-not-a-nonempty-test/case.yaml
+  s_85b97adf1e602f::t_de2b40b7560288 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/nullable-vector-is-not-a-certified-length/case.yaml
+  s_85b97adf1e602f::t_a8bb2160b2b869 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/ordinary-business-number-does-not-acquire-the-natural-domain/case.yaml
+  s_85b97adf1e602f::t_3d89ac69712520 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/original/case.yaml
+  s_85b97adf1e602f::t_c893d8dfc02c0f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/per-shipment-fee-multiplies-readonly-length-by-one-and-a-half/case.yaml
+  s_85b97adf1e602f::t_b1c4bbd9c19619 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-declaration-whitespace-does-not-change-the-type/case.yaml
+  s_85b97adf1e602f::t_74a390d3509a63 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-at-most-zero-means-exactly-empty/case.yaml
+  s_85b97adf1e602f::t_d176566463edd0 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-cannot-equal-negative-one/case.yaml
+  s_85b97adf1e602f::t_ed3abc68d2f0f0 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-compared-to-explicit-positive-zero/case.yaml
+  s_85b97adf1e602f::t_bd0f89f8a8438b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-exceeds-negative-one/case.yaml
+  s_85b97adf1e602f::t_9a3fb1ed00209c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-has-no-fractional-point-between-zero-and-one/case.yaml
+  s_85b97adf1e602f::t_bce24e65bc75cb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-length-is-at-least-zero/case.yaml
+  s_85b97adf1e602f::t_a4d15f4c1b8d83 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/readonly-vector-nonempty-comparison-matches-positive-length/case.yaml
+  s_85b97adf1e602f::t_9615a39444d783 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/reversed-operands-preserve-the-length-predicate/case.yaml
+  s_85b97adf1e602f::t_183e5c9ea37d54 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/same-named-project-vector-type-is-actually-a-number/case.yaml
+  s_85b97adf1e602f::t_3f427b54c72b90 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/same-spelling-cannot-turn-a-length-field-into-a-vector/case.yaml
+  s_85b97adf1e602f::t_c36dd4f178f15a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/selected-local-readonly-vector-length-uses-its-actual-shape/case.yaml
+  s_85b97adf1e602f::t_f0615312995cbf 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-above-negative-fraction-is-certain/case.yaml
+  s_85b97adf1e602f::t_fc1a3cae80b4dd 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-above-positive-fraction-is-nonempty/case.yaml
+  s_85b97adf1e602f::t_6e4c50dc85b6cc 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-below-negative-fraction-is-impossible/case.yaml
+  s_85b97adf1e602f::t_23e0c9ae7de70a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-below-positive-fraction-is-empty/case.yaml
+  s_85b97adf1e602f::t_cc6ac4bd764e96 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-cannot-equal-a-fraction/case.yaml
+  s_85b97adf1e602f::t_0d624c839be7bb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-cannot-equal-a-negative-integer/case.yaml
+  s_85b97adf1e602f::t_27cd5ed7498f1d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-length-must-differ-from-a-fraction/case.yaml
+  s_85b97adf1e602f::t_2dfece47305b9b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/weekend-fare-vector-requires-an-approval-implementation/case.yaml
+  s_85b97adf1e602f::t_093a9af45fa214 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5823c10ddcc02365cc5619c354855c76632e1a07",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
