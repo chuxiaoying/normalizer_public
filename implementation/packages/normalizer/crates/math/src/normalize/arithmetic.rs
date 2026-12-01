@@ -253,3 +253,48 @@ fn simplify_sub_compare_zero(expr: &Expr) -> Option<Expr> {
 fn is_lit_int_zero(expr: &Expr) -> bool {
     matches!(expr.kind(), ExprKind::Lit(Lit::Int(0)))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::builder as b;
+    use crate::sort_context::DefaultSortContext;
+
+    #[test]
+    fn fresh_reference_comparison_preserves_acquired_alias_uncertainty() {
+        let fresh = b::heap_ref(1);
+        let other_fresh = b::heap_ref(2);
+        let acquired = b::heap_ref(-1);
+        let null = b::lit_null();
+        let ctx = DefaultSortContext;
+
+        for (left, right) in [
+            (fresh.clone(), null.clone()),
+            (null.clone(), fresh.clone()),
+            (fresh.clone(), other_fresh),
+        ] {
+            assert_eq!(
+                simplify(&b::eq(left.clone(), right.clone()), &ctx),
+                b::lit_bool(false)
+            );
+            assert_eq!(simplify(&b::ne(left, right), &ctx), b::lit_bool(true));
+        }
+
+        let uncertain = b::eq(fresh.clone(), acquired.clone());
+        assert_eq!(simplify(&uncertain, &ctx), uncertain);
+        let acquired_null = b::eq(acquired.clone(), null.clone());
+        assert_eq!(simplify(&acquired_null, &ctx), acquired_null);
+        assert_eq!(
+            simplify(&b::eq(null, acquired.clone()), &ctx),
+            acquired_null
+        );
+        assert_eq!(
+            simplify(&b::eq(fresh.clone(), fresh), &ctx),
+            b::lit_bool(true)
+        );
+        assert_eq!(
+            simplify(&b::ne(acquired.clone(), acquired), &ctx),
+            b::lit_bool(false)
+        );
+    }
+}
