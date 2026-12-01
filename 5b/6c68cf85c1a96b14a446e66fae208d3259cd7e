@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-decimal-receipt-stays-in-one-vector-slot/case.yaml
+  s_85b97adf1e602f::t_fb00ae206cf74b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-record-field-stays-in-one-vector-slot/case.yaml
+  s_85b97adf1e602f::t_63668445391f9a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/already-acquired-clock-is-a-varying-member-of-one-complete-vector/case.yaml
+  s_85b97adf1e602f::t_2b9cbb396f9976 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/always-failing-first-item-acquires-no-later-clock/case.yaml
+  s_85b97adf1e602f::t_46bef488378b82 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/always-failing-second-item-keeps-the-acquired-clock/case.yaml
+  s_85b97adf1e602f::t_155b2115f92621 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/an-untyped-element-is-not-certified-by-the-array-literal/case.yaml
+  s_85b97adf1e602f::t_dcb5b4eb3c4335 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/approved-net-price-keeps-independent-quote-and-rebate-choices/case.yaml
+  s_85b97adf1e602f::t_6028a4d45e55c4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/complementary-slot-guards-select-the-same-two-vector-values/case.yaml
+  s_85b97adf1e602f::t_6e7bd0683ba89d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/deadline-credit-does-not-couple-an-independent-weekend-slot/case.yaml
+  s_85b97adf1e602f::t_3e562c70058d9d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/different-branch-lengths-keep-the-whole-vector-selection/case.yaml
+  s_85b97adf1e602f::t_d34ffabbe0e629 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/each-exception-reaches-its-own-item-domain/case.yaml
+  s_85b97adf1e602f::t_4423845987f84b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/explicit-outer-case-and-direct-construction-agree/case.yaml
+  s_85b97adf1e602f::t_3bb8a3502e659c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/factoring-a-vector-keeps-the-guarded-clock-observation/case.yaml
+  s_85b97adf1e602f::t_43a2d458d68e50 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/independent-pure-slots-do-not-force-case-expansion/case.yaml
+  s_85b97adf1e602f::t_2e2a2ced5477f0 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/left-item-failure-guards-the-later-clock/case.yaml
+  s_85b97adf1e602f::t_847838afecfaa8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/matching-guards-do-not-create-unreachable-constructions/case.yaml
+  s_85b97adf1e602f::t_daa9ed4b1721ef 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5b6c68cf85c1a96b14a446e66fae208d3259cd7e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
