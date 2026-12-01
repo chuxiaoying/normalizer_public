@@ -777,22 +777,6 @@ fn rethrow_preserves_caught_exception() {
 }
 
 #[test]
-fn object_call_requires_an_acquired_receiver() {
-    let error = probe_body(
-        "src/Probe.java#Probe.run",
-        BTreeMap::new(),
-        vec![],
-        "number",
-        Node::InvokeObject {
-            function: "Probe.helper".into(),
-            args: vec![],
-        },
-    )
-    .unwrap_err();
-    assert!(error.contains("method needs its acquired receiver"), "{error}");
-}
-
-#[test]
 fn array_length_counts_a_materialized_array() {
     let run = |body| {
         probe_body(

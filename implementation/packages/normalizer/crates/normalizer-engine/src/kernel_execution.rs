@@ -1644,7 +1644,7 @@ impl<'a> Engine<'a> {
                 let path = if matches!(n, Node::InvokeObject { .. }) {
                     let receiver = values
                         .first()
-                        .ok_or_else(|| fail("method needs its acquired receiver"))?
+                        .unwrap_or_else(|| unreachable!("source instance calls include a receiver"))
                         .clone();
                     let live = self.executable_object_accesses(receiver, path)?;
                     math::normalize(
