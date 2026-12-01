@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/external-boundaries/external-callback-order/Beans.ENTRY.send/increment-after-callback/case.yaml
+  s_85b97adf1e602f::t_8d456f849e1b5c 1
+tests/e2e/cases/topics/external-boundaries/external-callback-order/Beans.ENTRY.send/log-and-port-each-see-the-same-conditionally-computed-value/case.yaml
+  s_85b97adf1e602f::t_6ab372b7bf68c4 1
+tests/e2e/cases/topics/external-boundaries/external-callback-order/Beans.ENTRY.send/notify-without-registration/case.yaml
+  s_85b97adf1e602f::t_b9c18adb1b6df4 1
+tests/e2e/cases/topics/external-boundaries/external-callback-order/Beans.ENTRY.send/original/case.yaml
+  s_85b97adf1e602f::t_49e901957d343b 1
+tests/e2e/cases/topics/external-boundaries/external-callback-order/Beans.ENTRY.send/reverse-call-order/case.yaml
+  s_85b97adf1e602f::t_42d0fdbe28d487 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "743a84aab2b195181e06c8e43af6401da333776c",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
