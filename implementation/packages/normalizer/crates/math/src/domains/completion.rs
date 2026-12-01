@@ -39,16 +39,13 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
     let (operation, receipt, class) = class_observation(&crate::func_name(key), args)?;
     let crate::SymVarOrigin::External {
         binding_id,
-        path,
         primitive_type,
+        ..
     } = receipt.as_sym_var()?
     else {
         return None;
     };
-    if operation != "completion.is_throw"
-        || !path.is_empty()
-        || primitive_type != "normalized.completion"
-    {
+    if operation != "completion.is_throw" || primitive_type != "normalized.completion" {
         return None;
     }
     Some((receipt, *binding_id, class))

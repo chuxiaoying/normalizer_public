@@ -581,11 +581,11 @@ impl Keys<'_> {
                     };
                     if let Some(SymVarOrigin::External {
                         binding_id,
-                        path,
                         primitive_type,
+                        ..
                     }) = receipt.as_sym_var()
                     {
-                        if primitive_type == "normalized.completion" && path.is_empty() {
+                        if primitive_type == "normalized.completion" {
                             if let ObservationIdentity::Receipt(slot) =
                                 observation(ctx, *binding_id)
                             {
