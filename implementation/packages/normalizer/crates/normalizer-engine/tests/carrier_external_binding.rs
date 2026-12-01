@@ -177,18 +177,20 @@ fn external_record_snapshot_checks_each_field_against_the_contract() {
     assert_eq!(output, expected);
 }
 
-#[test]
-fn vector_branches_reuse_an_acquired_record_field() {
+fn vector_with_receipt(record: bool) -> String {
     let origin = || Origin {
         path: "src/Probe.java".into(),
         excerpt: String::new(),
     };
-    let field = BTreeMap::from([("count".into(), Ty::Integer)]);
     let port = Port::from_source(
         origin(),
         "Remote.read".into(),
         vec![],
-        Ty::Record(field),
+        if record {
+            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]))
+        } else {
+            Ty::Decimal
+        },
         vec![],
     );
     let integer = |n| {
@@ -202,10 +204,16 @@ fn vector_branches_reuse_an_acquired_record_field() {
     };
     let vector = |n| Node::NumberVector {
         items: vec![
-            Node::WidenInteger {
-                value: Box::new(Node::Var {
+            if record {
+                Node::WidenInteger {
+                    value: Box::new(Node::Var {
+                        name: "count".into(),
+                    }),
+                }
+            } else {
+                Node::Var {
                     name: "count".into(),
-                }),
+                }
             },
             number(n),
         ],
@@ -224,11 +232,17 @@ fn vector_branches_reuse_an_acquired_record_field() {
             },
             Action::Let {
                 name: "count".into(),
-                value: Node::Field {
-                    value: Box::new(Node::Var {
+                value: if record {
+                    Node::Field {
+                        value: Box::new(Node::Var {
+                            name: "reply".into(),
+                        }),
+                        name: "count".into(),
+                    }
+                } else {
+                    Node::Var {
                         name: "reply".into(),
-                    }),
-                    name: "count".into(),
+                    }
                 },
             },
             Action::Return {
@@ -253,13 +267,20 @@ fn vector_branches_reuse_an_acquired_record_field() {
                 ty: "bool".into(),
             },
         )]),
-        types: BTreeMap::from([(
-            "Reply".into(),
-            Record {
-                fields: BTreeMap::from([("count".into(), "number".into())]),
-            },
+        types: if record {
+            BTreeMap::from([(
+                "Reply".into(),
+                Record {
+                    fields: BTreeMap::from([("count".into(), "number".into())]),
+                },
+            )])
+        } else {
+            BTreeMap::new()
+        },
+        external_results: BTreeMap::from([(
+            "remote".into(),
+            if record { "Reply" } else { "number" }.into(),
         )]),
-        external_results: BTreeMap::from([("remote".into(), "Reply".into())]),
         environment: BTreeMap::new(),
         filter_state_to_observed: false,
         dense_state_numbers: false,
@@ -287,11 +308,21 @@ fn vector_branches_reuse_an_acquired_record_field() {
         exceptions: BTreeMap::new(),
         ports: BTreeMap::from([("remote".into(), port)]),
     };
-    let result = Loaded::from_carrier(project)
+    Loaded::from_carrier(project)
         .unwrap()
         .render_entry(&entry)
-        .unwrap();
+        .unwrap()
+}
+
+#[test]
+fn vector_branches_reuse_an_acquired_record_field() {
     // The acquired count is shared by both vectors; only the second slot varies.
     let expected = "P:\n  parameters:\n    flag:\n      position: 0\n      type: bool\nR: '[$e_0.count, (CASE WHEN flag THEN 1 ELSE 2 END)]'\nS:\n- call:\n    args: []\n    external: Remote.read\n    result: $e_0\n    returns: Reply\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number[]\nschema: normalizer.pers/1\ntypes:\n  Reply:\n    fields:\n      count: number\n";
-    assert_eq!(result, expected);
+    assert_eq!(vector_with_receipt(true), expected);
+}
+
+#[test]
+fn vector_branches_reuse_an_acquired_decimal_receipt() {
+    let expected = "P:\n  parameters:\n    flag:\n      position: 0\n      type: bool\nR: '[$e_0, (CASE WHEN flag THEN 1 ELSE 2 END)]'\nS:\n- call:\n    args: []\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number[]\nschema: normalizer.pers/1\n";
+    assert_eq!(vector_with_receipt(false), expected);
 }
