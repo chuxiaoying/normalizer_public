@@ -1,0 +1,37 @@
+entry: src/Nest.java#Nest.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Nest.java#Nest.INSTANCE.run, returns: bool}
+  P: {parameters: {}}
+  R: 'false'
+  S:
+    - call: {external: 'src/Nest.java#Nest.INSTANCE.ports.first', args: [], returns: bool, result: '$e_0'}
+    - call: {external: 'src/Nest.java#Nest.INSTANCE.ports.second', args: [], returns: bool, result: '$e_1', when: 'completion.is_throw($e_0, FirstError)'}
+    - call:
+        external: src/Nest.java#Nest.INSTANCE.ports.third
+        args: []
+        returns: bool
+        result: $e_2
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            ELSE completion.is_throw($e_1, SecondError)
+          END
+    - call:
+        external: src/Nest.java#Nest.INSTANCE.ports.fourth
+        args: []
+        returns: bool
+        result: $e_3
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            WHEN completion.is_throw($e_1, SecondError) THEN completion.is_throw($e_2, ThirdError)
+            ELSE false
+          END
+  throws:
+    - type: OtherError
+      when: |-
+        CASE
+          WHEN completion.is_return($e_0) THEN false
+          ELSE completion.is_throw($e_1, OtherError)
+        END
