@@ -1,0 +1,53 @@
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/changing-the-explicit-owner-changes-the-bound-method/case.yaml
+  s_85b97adf1e602f::t_4835bc256e6cca 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/conflicting-single-imports-cannot-select-by-order/case.yaml
+  s_85b97adf1e602f::t_cb36f350389c39 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/conflicting-top-level-owner-across-files-does-not-bind/case.yaml
+  s_85b97adf1e602f::t_1abd3f0fbea610 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/conflicting-top-level-owner-in-one-file-does-not-bind/case.yaml
+  s_85b97adf1e602f::t_e4b96dbe6f0108 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/duplicate-fields-in-an-unused-type-cannot-be-merged-by-name/case.yaml
+  s_85b97adf1e602f::t_19a98047d402da 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/duplicate-nested-owner-is-invalid-even-if-unreferenced/case.yaml
+  s_85b97adf1e602f::t_d9056ff3c4bc52 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/entry-without-signature-does-not-select-an-overload/case.yaml
+  s_85b97adf1e602f::t_f0bb8f29ffb291 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/explicit-array-overload-preserves-the-typed-entry-parameter/case.yaml
+  s_85b97adf1e602f::t_cf4a277bae0f7f 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/explicit-empty-signature-selects-the-no-argument-overload/case.yaml
+  s_85b97adf1e602f::t_d9ad8feb6c8d0b 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/explicit-int-signature-selects-the-declared-parameter-and-result/case.yaml
+  s_85b97adf1e602f::t_07f4dd47ae2f73 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/imported-type-conflicts-with-same-file-top-level-declaration/case.yaml
+  s_85b97adf1e602f::t_2d2b4e58703264 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/missing-selected-entry-does-not-bind-a-same-named-helper/case.yaml
+  s_85b97adf1e602f::t_a5d305cca1e32f 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/original/case.yaml
+  s_85b97adf1e602f::t_6cc233bcc8ff92 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/public-record-explicit-canonical-constructor-computes-its-component/case.yaml
+  s_85b97adf1e602f::t_763367157e6c66 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/redundant-single-type-import-of-own-declaration-is-not-a-conflict/case.yaml
+  s_85b97adf1e602f::t_fdfb1f79f200de 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/same-package-import-qualifies-nested-constructor/case.yaml
+  s_85b97adf1e602f::t_ad092ebfd42aea 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/same-package-public-exception-retains-its-runtime-base/case.yaml
+  s_85b97adf1e602f::t_167ebea2123333 1
+tests/e2e/cases/topics/basic-contracts/java-source-name-closure/Catalog.price/same-package-public-record-keeps-its-component-accessor/case.yaml
+  s_85b97adf1e602f::t_bca71c576fc211 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9a184ca10b3c70953892c0cf7da03b07c82b3246",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
