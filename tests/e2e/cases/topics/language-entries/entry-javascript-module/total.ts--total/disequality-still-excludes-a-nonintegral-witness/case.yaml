@@ -1,3 +1,4 @@
+# 测试意图：数值参数允许小数，因此两倍输入不等于三不能化为恒真；输入为一点五时比较为假。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

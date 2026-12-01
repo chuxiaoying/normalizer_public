@@ -1,3 +1,4 @@
+# 测试意图：删除可选属性会移除键本身，后续成员存在性判断应为假；仅将值设为 undefined 不能得到同一结果。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

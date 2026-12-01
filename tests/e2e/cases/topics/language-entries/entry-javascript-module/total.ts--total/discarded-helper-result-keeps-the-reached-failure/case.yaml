@@ -1,3 +1,4 @@
+# 测试意图：已执行的辅助函数即使返回值未被使用，仍能因零输入抛错；其他输入正常返回入口参数。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

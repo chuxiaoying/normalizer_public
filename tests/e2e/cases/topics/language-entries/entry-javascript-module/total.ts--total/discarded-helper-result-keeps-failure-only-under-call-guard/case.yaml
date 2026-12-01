@@ -1,3 +1,4 @@
+# 测试意图：忽略辅助函数的返回值不会消除其异常；只有调用开关启用且输入为零时，异常才会传播。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
