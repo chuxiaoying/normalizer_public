@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_886a828ad98dcc 972-989
+  s_bf25257a817dfa::t_8eaf29f997b85d 990-1022
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_b997ef25043d3c 559
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6ce8a338af80cce77173e94d623556ea0a9817a7",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
