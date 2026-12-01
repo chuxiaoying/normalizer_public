@@ -2304,10 +2304,10 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                need(
+                assert!(
                     left.ty() == Ty::Bool && right.ty() == Ty::Bool,
-                    "eager Boolean operation requires two Boolean operands",
-                )?;
+                    "source eager Boolean operands have Boolean types",
+                );
                 let (left, right) = (left.scalar()?, right.scalar()?);
                 let value = match operator {
                     Op::And => b::and(left, right),

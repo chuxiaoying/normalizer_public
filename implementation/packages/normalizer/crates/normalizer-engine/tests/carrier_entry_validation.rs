@@ -1210,7 +1210,7 @@ fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
 }
 
 #[test]
-fn eager_boolean_requires_boolean_operands_and_evaluates_both() {
+fn eager_boolean_evaluates_both_operands() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -1242,17 +1242,6 @@ fn eager_boolean_requires_boolean_operands_and_evaluates_both() {
         then: Box::new(integer(1)),
         otherwise: Box::new(integer(0)),
     };
-    for expr in [
-        eager(integer(3), boolean(true)),
-        eager(boolean(true), integer(3)),
-    ] {
-        let error = run(branch(expr)).unwrap_err();
-        assert!(
-            error.contains("eager Boolean operation requires two Boolean operands"),
-            "{error}"
-        );
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
     assert_eq!(
         run(branch(eager(boolean(true), boolean(true)))).unwrap(),
         run(integer(1)).unwrap()
