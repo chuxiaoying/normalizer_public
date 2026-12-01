@@ -1,0 +1,36 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/both-sides-of-await-read-the-same-invariant-today/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/capture-invariant-today-before-await/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/captured-state-and-reread-keep-different-values-across-await/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/conditional-stable-entry-input-equal-arms-collapse/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/conditional-stable-entry-input-selects-either-arm/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/conditional-stable-entry-input-shares-alias-across-await/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-acquired-vector-text-with-reversed-nullable-union-order/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-cannot-treat-an-acquired-scalar-receipt-as-rows/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-distinct-acquired-vector-text-with-a-nullable-type-alias/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-distinct-of-acquired-vector-boolean-projection/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-distinct-of-acquired-vector-nonnullable-text-projection/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/count-distinct-of-acquired-vector-numeric-projection/case.yaml
+  h_c70aa1407e9daa 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9396fd5abd66585d6a86b74dd4f5a090b7639e81",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
