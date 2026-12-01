@@ -152,6 +152,43 @@ fn local_assignment_requires_an_existing_slot_of_the_same_type() {
     .unwrap();
     assert_eq!(result, expected);
 }
+
+#[test]
+fn rethrow_requires_handler_and_preserves_caught_exception() {
+    let run = |steps| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps,
+            },
+        )
+    };
+    let error = run(vec![Action::Rethrow]).unwrap_err();
+    assert!(
+        error.contains("rethrow requires an enclosing catch handler"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+
+    let class = "java.lang.IllegalArgumentException";
+    let throw = || Action::Throw {
+        class: class.into(),
+        payload: None,
+    };
+    let direct = run(vec![throw()]).unwrap();
+    let rethrown = run(vec![Action::Catch {
+        classes: vec![class.into()],
+        body: vec![throw()],
+        handler: vec![Action::Rethrow],
+    }])
+    .unwrap();
+    assert_eq!(rethrown, direct);
+    assert!(rethrown.contains(class), "{rethrown}");
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
