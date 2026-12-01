@@ -349,12 +349,6 @@ pub(super) fn publish(
         }
     }
     let mut published = Publication::default();
-    let array_name = |name: &str| {
-        names
-            .get(name)
-            .filter(|_| arrays.contains(name))
-            .ok_or_else(|| fail("temporal source requires a published array parameter"))
-    };
     // Dependency validation above proves that ascending acquisition order
     // is topological. These handles are only for wiring rendering, not a
     // second structural ordering for values.
@@ -490,7 +484,8 @@ pub(super) fn publish(
                 need(entry_guard, "member choice guard requires acquired scalars or an earlier total lexical value")?;
                 let members = match &choice.members {
                     Candidates::Input(name) => match &choice.empty {
-                        Fallback::Integer(_) => array_name(name)?.clone(),
+                        // Integer input candidates retain their checked entry parameter.
+                        Fallback::Integer(_) => names[name].clone(),
                         // A record sequence keeps the original entry parameter, including through local aliases.
                         Fallback::RecordParameter { .. } => names[name].clone(),
                     },
