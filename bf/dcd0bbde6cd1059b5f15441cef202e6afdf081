@@ -1,0 +1,25 @@
+tests/seeds/topics/external-boundaries/java-external-failure-conjunction.md
+  s_f8560e4e0e1283::t_9deeb6a4e293f5 104-105
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_adfb23606fe3ac 145
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/only-one-failure-enables-the-third-call/case.yaml
+  s_f8560e4e0e1283::t_9deeb6a4e293f5 1-35
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/only-one-failure-enables-the-third-call/src/Nest.java
+  s_f8560e4e0e1283::t_9deeb6a4e293f5 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bfdcd0bbde6cd1059b5f15441cef202e6afdf081",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
