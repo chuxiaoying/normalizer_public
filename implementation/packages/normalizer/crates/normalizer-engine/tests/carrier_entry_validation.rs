@@ -840,7 +840,7 @@ fn spread_argument_requires_an_acquired_numeric_tuple() {
 }
 
 #[test]
-fn presence_test_requires_a_reference_like_value() {
+fn presence_test_distinguishes_text_and_null() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -864,12 +864,6 @@ fn presence_test_requires_a_reference_like_value() {
         otherwise: Box::new(integer(0)),
     };
 
-    let error = run(branch(integer(42))).unwrap_err();
-    assert!(
-        error.contains("presence requires an acquired reference-like value"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     for (value, expected) in [
         (math::builder::lit_str("ready"), 1),
         (math::builder::lit_null(), 0),

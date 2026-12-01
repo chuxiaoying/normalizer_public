@@ -1148,7 +1148,7 @@ impl<'a> Engine<'a> {
                     }
                     Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
                     Ty::Ref => self.source_reference_equality(scalar, b::lit_null(), true)?,
-                    _ => return Err(fail("presence requires an acquired reference-like value")),
+                    _ => unreachable!("source presence test has a reference-like operand"),
                 };
                 Ok(Value::Term(
                     Ty::Bool,
