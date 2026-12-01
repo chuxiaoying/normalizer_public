@@ -1,3 +1,4 @@
+# 测试意图：静态初始化块不是可标注 Deprecated 的方法声明，块前的注解应在源码解析阶段引发初始化块诊断。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：接口静态方法没有隐式实例接收者，不能用无接收者调用绑定同一接口的默认方法。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

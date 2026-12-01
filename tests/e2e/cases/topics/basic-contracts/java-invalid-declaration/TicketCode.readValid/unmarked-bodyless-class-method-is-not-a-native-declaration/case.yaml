@@ -1,3 +1,4 @@
+# 测试意图：普通类中的具体静态方法必须有方法体，只有分号而没有 native 声明时，即使入口未调用也应报告缺少方法体。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：Unicode 字符串中的转义引号不结束字面量，其后的注释标记与花括号仍须作为文本原样保留。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

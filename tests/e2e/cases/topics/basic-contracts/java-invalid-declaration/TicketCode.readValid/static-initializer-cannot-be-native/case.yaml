@@ -1,3 +1,4 @@
+# 测试意图：静态初始化块不能声明为 native，即使块中存在完整语句也应报告非法的初始化块声明。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

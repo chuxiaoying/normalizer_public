@@ -1,3 +1,4 @@
+# 测试意图：恒假分支中的限定 native 调用不会执行，其带自增的实参也不会求值，返回结果应保留原始输入。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
