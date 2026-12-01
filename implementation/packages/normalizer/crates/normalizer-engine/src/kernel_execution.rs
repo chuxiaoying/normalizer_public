@@ -901,11 +901,11 @@ impl<'a> Engine<'a> {
                 };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
-                need(
+                assert!(
                     (left.ty() == Ty::Text || a.is_null())
                         && (right.ty() == Ty::Text || z.is_null()),
-                    "native text comparison requires text or null",
-                )?;
+                    "source text comparison operands are text or null",
+                );
                 let equal = match (a.is_null(), z.is_null()) {
                     (true, false) => self.text_null_condition(z, false),
                     (false, true) => self.text_null_condition(a, false),

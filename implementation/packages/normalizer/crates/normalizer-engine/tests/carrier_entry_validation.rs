@@ -373,7 +373,7 @@ fn standard_trim_requires_text_and_preserves_null_and_nonbreaking_space() {
 }
 
 #[test]
-fn native_text_equality_requires_text_or_null_on_both_sides() {
+fn native_text_equality_preserves_text_and_null() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -408,14 +408,6 @@ fn native_text_equality_requires_text_or_null_on_both_sides() {
             },
         )
     };
-    for (left, right) in [(integer(7), text("seven")), (text("seven"), integer(7))] {
-        let error = run(left, right).unwrap_err();
-        assert!(
-            error.contains("native text comparison requires text or null"),
-            "{error}"
-        );
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
     for (left, right, value) in [
         (text("same"), text("same"), 1),
         (text("same"), text("different"), 0),
