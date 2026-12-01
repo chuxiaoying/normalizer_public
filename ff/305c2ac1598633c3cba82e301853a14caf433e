@@ -1,0 +1,45 @@
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/a-multi-catch-type-list-still-requires-a-local-binding/case.yaml
+  s_85b97adf1e602f::t_f8207aec61f3be 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/boolean-comparison-partitions-the-normal-domain/case.yaml
+  s_85b97adf1e602f::t_31278cbbbc0d5a 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/catch-reads-the-actual-immutable-exception-payload/case.yaml
+  s_85b97adf1e602f::t_75a2588b5ac78c 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/explicit-block-inside-try-preserves-its-exception-handler/case.yaml
+  s_85b97adf1e602f::t_5c17c88f971381 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/explicit-else-establishes-the-normal-try-result/case.yaml
+  s_85b97adf1e602f::t_a67648d43101b7 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/fallback-negative-one/case.yaml
+  s_85b97adf1e602f::t_72f4f70bb0f088 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/native-null-throw-is-a-java-null-pointer-completion/case.yaml
+  s_85b97adf1e602f::t_2a37705abab5af 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/negative-path-escapes-unrelated-handler/case.yaml
+  s_85b97adf1e602f::t_894d7f7d7f9487 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/original/case.yaml
+  s_85b97adf1e602f::t_a6c7646ba43a59 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/raise-threshold/case.yaml
+  s_85b97adf1e602f::t_a1874f7456d6ef 1
+tests/e2e/cases/topics/control-flow/control-exception-path/Guarded.read/try-without-a-completion-clause-is-not-a-bare-block/case.yaml
+  s_85b97adf1e602f::t_2522998b25eec8 1
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/lower-upper-limit/case.yaml
+  s_85b97adf1e602f::t_0ead863ff1b37a 1
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/original/case.yaml
+  s_85b97adf1e602f::t_670fe6aabb62c4 1
+tests/e2e/cases/topics/control-flow/control-if-else/Branch.clamp/raise-lower-bound/case.yaml
+  s_85b97adf1e602f::t_a216dc420470e4 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ff305c2ac1598633c3cba82e301853a14caf433e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
