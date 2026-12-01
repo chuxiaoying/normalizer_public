@@ -1,0 +1,57 @@
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/borrowed-array-length-after-an-earlier-scalar-parameter/case.yaml
+  s_85b97adf1e602f::t_1f93da92b5c043 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/borrowed-array-length-through-local-alias/case.yaml
+  s_85b97adf1e602f::t_89be44244bf031 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/byte-array-emptiness-tests-cardinality-without-reading-an-element/case.yaml
+  s_85b97adf1e602f::t_9d0395d2b8dfa5 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/byte-first-read-keeps-the-empty-sequence-failure/case.yaml
+  s_85b97adf1e602f::t_38020a256a248f 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/caught-empty-zeroth-read-uses-explicit-default/case.yaml
+  s_85b97adf1e602f::t_35d6cb86c6689b 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/cubed-negative-index-fails-even-beyond-machine-integer-range/case.yaml
+  s_85b97adf1e602f::t_1533b5d6ba2fb0 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/distinct-ordered-sequences-keep-separate-failure-bounds/case.yaml
+  s_85b97adf1e602f::t_cf950b28d95ad3 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/equal-lengths-from-different-batches-keep-their-own-guards/case.yaml
+  s_85b97adf1e602f::t_8ff87ae12fecdb 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/first-array-failure-prevents-the-between-read-state-write/case.yaml
+  s_85b97adf1e602f::t_888f9cd364a796 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/first-comparison-keeps-the-throw-before-reading-the-maximum/case.yaml
+  s_85b97adf1e602f::t_2533d8233f6012 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/length-observed-in-helper-still-belongs-to-original-array/case.yaml
+  s_85b97adf1e602f::t_0f998ac44a43b0 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/namesake-table-and-array-keep-both-empty-guards/case.yaml
+  s_85b97adf1e602f::t_5a7eaf22f876aa 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/namesake-table-and-record-array-keep-both-empty-guards/case.yaml
+  s_85b97adf1e602f::t_f493b00d2c015c 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/native-negative-index-fails-for-every-borrowed-array-length/case.yaml
+  s_85b97adf1e602f::t_c9a833fdf8de3a 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/nonzero-index-is-not-the-first-element/case.yaml
+  s_85b97adf1e602f::t_eb788c373fa9a0 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/ordinary-record-length-field-is-not-array-cardinality/case.yaml
+  s_85b97adf1e602f::t_069977a27c4ddb 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/original/case.yaml
+  s_85b97adf1e602f::t_5118bbfd6a4f65 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/same-maximum-with-opposite-comparison-direction/case.yaml
+  s_85b97adf1e602f::t_0a08d369b31de2 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/same-ordered-array-through-local-alias/case.yaml
+  s_85b97adf1e602f::t_03cce129c2f004 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/scalar-has-no-array-length/case.yaml
+  s_85b97adf1e602f::t_119b3c8cb65a2e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f9d21cff9042891fa66579a372c792ba2750a2c1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
