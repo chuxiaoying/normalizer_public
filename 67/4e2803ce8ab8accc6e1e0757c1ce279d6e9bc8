@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/conditional-quota-comparison-controls-one-publication/case.yaml
+  s_f8560e4e0e1283::t_87e061b12ce563 1-18
+  s_f8560e4e0e1283::t_04bc964097977a 19
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/conditional-quota-comparison-controls-one-publication/src/Quota.java
+  s_f8560e4e0e1283::t_87e061b12ce563 1-21
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_5f6d1099464303 65
+tests/seeds/topics/control-flow/java-early-return.md
+  s_f8560e4e0e1283::t_b30184609d8fbf 55-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "674e2803ce8ab8accc6e1e0757c1ce279d6e9bc8",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
