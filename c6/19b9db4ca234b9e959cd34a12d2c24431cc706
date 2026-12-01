@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Deep.f130/original/case.yaml
+  s_85b97adf1e602f::t_8329c8a1e43ac4 1
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Forward.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_deab845f5e4490 1
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/apply-cap-before-adding-base/case.yaml
+  s_85b97adf1e602f::t_169db74a232451 1
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/original/case.yaml
+  s_85b97adf1e602f::t_d3c357bc7ef443 1
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/reverse-equivalent-cap/case.yaml
+  s_85b97adf1e602f::t_b7c3e74f8cb424 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c619b9db4ca234b9e959cd34a12d2c24431cc706",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
