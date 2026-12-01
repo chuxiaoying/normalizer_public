@@ -1,3 +1,4 @@
+# 测试意图：提高下界须同时移动首个分支的守卫与返回值，仅在剩余输入域内比较上限。
 entry: src/Branch.java#Branch.clamp
 expected:
   schema: normalizer.pers/1

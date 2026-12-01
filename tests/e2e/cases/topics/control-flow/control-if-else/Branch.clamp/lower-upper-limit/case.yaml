@@ -1,3 +1,4 @@
+# 测试意图：上限改为带偏移的表达式时，越界判定和截顶结果须使用同一有效上限，下界早返回仍优先。
 entry: src/Branch.java#Branch.clamp
 expected:
   schema: normalizer.pers/1

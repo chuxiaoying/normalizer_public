@@ -1,3 +1,4 @@
+# 测试意图：Java 抛出空引用应形成空指针异常并保留抛出条件，正常返回只描述其余输入。
 entry: src/Guarded.java#Guarded.read
 expected:
   schema: normalizer.pers/1

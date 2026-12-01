@@ -1,3 +1,4 @@
+# 测试意图：Java 的 try 须具备资源、catch 或 finally。三者皆缺时应给出定位到源码的 try 语法诊断。
 entry: src/Guarded.java#Guarded.read
 reject:
   fragments:

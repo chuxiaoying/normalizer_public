@@ -1,3 +1,4 @@
+# 测试意图：有序多出口应收束为完整 CASE：先处理低于下界的输入，其余路径按上限截顶，即使上下界交错也保留源码优先级。
 entry: src/Branch.java#Branch.clamp
 expected:
   schema: normalizer.pers/1
