@@ -1,0 +1,51 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/inactive-route-does-not-omit-a-required-argument/case.yaml
+  s_85b97adf1e602f::t_f390f59edde4d4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/independently-selected-amounts-guard-the-clock-acquisition/case.yaml
+  s_85b97adf1e602f::t_de2d234f1dc25d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/inverted-symbolic-callback-selection-has-the-same-normal-form/case.yaml
+  s_85b97adf1e602f::t_16a242703f214c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/known-local-callback-is-not-replaced-with-the-fallback/case.yaml
+  s_85b97adf1e602f::t_e30cc401ddb0bb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/literal-fractions-fold-without-losing-the-symbolic-addend/case.yaml
+  s_85b97adf1e602f::t_049d9fb4dac398 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/local-default-argument-keeps-explicit-zero/case.yaml
+  s_85b97adf1e602f::t_871381ef1e75d8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-accepts-empty-bundled-dependency-list/case.yaml
+  s_85b97adf1e602f::t_a5db5b060bfd57 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-empty-npm-declarations/case.yaml
+  s_85b97adf1e602f::t_9e611431cf8dc5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-bundle-dependencies/case.yaml
+  s_85b97adf1e602f::t_55beb16474cd6e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-bundled-dependencies/case.yaml
+  s_85b97adf1e602f::t_ed42f7619bdc9b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-dependencies/case.yaml
+  s_85b97adf1e602f::t_0b066c6a9c8cdb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-invalid-npm-json/case.yaml
+  s_85b97adf1e602f::t_c0a8a7680a437a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-non-array-bundled-dependencies/case.yaml
+  s_85b97adf1e602f::t_2546a19e49eedf 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-non-object-dependencies/case.yaml
+  s_85b97adf1e602f::t_9fa0a6f71b6d1a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-non-object-package/case.yaml
+  s_85b97adf1e602f::t_9fd743508a5c3a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-optional-dependencies/case.yaml
+  s_85b97adf1e602f::t_92bb5fcab3cc27 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/manifest-reject-peer-dependencies/case.yaml
+  s_85b97adf1e602f::t_3ab166d499372c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a079971b0f6382815326a9e1db889dd4d478b8de",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
