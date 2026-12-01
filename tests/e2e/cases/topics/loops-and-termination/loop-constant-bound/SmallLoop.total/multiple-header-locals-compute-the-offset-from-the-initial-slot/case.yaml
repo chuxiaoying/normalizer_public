@@ -1,3 +1,4 @@
+intent: "多槽初始化应按源码顺序求值；偏移从初始索引及真实准备值取得，随后不随推进的索引一起重算。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

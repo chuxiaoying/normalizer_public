@@ -1,3 +1,4 @@
+intent: "增强循环的 var 槽从实际数组推导元素域；条件取得不同数组时，各分支只累计自己数组中真实的元素。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

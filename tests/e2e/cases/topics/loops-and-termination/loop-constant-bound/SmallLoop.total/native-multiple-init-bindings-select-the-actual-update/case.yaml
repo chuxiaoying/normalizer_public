@@ -1,3 +1,4 @@
+intent: "多声明头部可能先初始化独立偏移再初始化索引；步进必须作用于真实索引，偏移按原局部值反复使用。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

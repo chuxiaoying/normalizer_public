@@ -1,3 +1,4 @@
+intent: "正步长前测循环在每次更新后重新检验边界；累计所有实际进入的值并保留最后一次更新。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

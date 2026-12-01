@@ -1,3 +1,4 @@
+intent: "升序闭区间的相等端点仍进入循环体；先执行该项，再更新并退出，不套用排除端点的求和。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

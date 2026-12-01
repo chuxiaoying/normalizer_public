@@ -1,3 +1,4 @@
+intent: "固定降序步长应按包含端点的守卫执行，而不是强行访问不能由该步长到达的端点。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

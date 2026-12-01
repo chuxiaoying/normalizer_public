@@ -1,3 +1,4 @@
+intent: "体内组合条件仅控制本轮的部分操作，不能代替符号上界整体有限性的证明；没有其他交接时不发布部分求和。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "降序条件包含下端点时零也执行一轮；保留实际迭代边界，而不是在第一次达到零时提前退出。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
