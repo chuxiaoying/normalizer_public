@@ -1,3 +1,4 @@
+intent: "组件金额属性的状态依赖应限定于所选入口：就绪标志决定取应付金额还是零，同页标题读取的加载状态不计入金额依赖。"
 entry: src/ArrearsPage.ts#amount
 expected:
   schema: normalizer.pers/1
