@@ -314,6 +314,49 @@ fn spread_argument_requires_an_acquired_numeric_tuple() {
         run(integer(2)).unwrap()
     );
 }
+
+#[test]
+fn presence_test_requires_a_reference_like_value() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let branch = |value| Node::If {
+        cond: Box::new(Node::ReferencePresent {
+            value: Box::new(value),
+        }),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+
+    let error = run(branch(integer(42))).unwrap_err();
+    assert!(
+        error.contains("presence requires an acquired reference-like value"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    for (value, expected) in [
+        (math::builder::lit_str("ready"), 1),
+        (math::builder::lit_null(), 0),
+    ] {
+        let text = Node::Const(AdmittedConstant {
+            ty: Ty::Text,
+            value,
+        });
+        assert_eq!(run(branch(text)).unwrap(), run(integer(expected)).unwrap());
+    }
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
