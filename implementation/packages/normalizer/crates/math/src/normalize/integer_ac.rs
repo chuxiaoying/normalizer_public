@@ -407,6 +407,12 @@ mod tests {
         for nonnumeric in [b::record_temporal_result(7), b::pending_task_handle(7)] {
             assert!(!total_with_temporals(&nonnumeric, &context));
             assert!(!exact_business_integer(&nonnumeric, &context));
+            let nested = b::add(nonnumeric, b::lit_int(1));
+            assert!(!total_with_temporals(&nested, &context));
+            assert!(!exact_business_integer(&nested, &context));
         }
+        let unbound = b::integer_temporal_result(8);
+        assert!(!total_with_temporals(&unbound, &context));
+        assert!(!exact_business_integer(&unbound, &context));
     }
 }
