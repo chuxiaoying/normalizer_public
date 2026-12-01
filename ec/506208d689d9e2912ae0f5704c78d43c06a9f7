@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/a-no-source-argument-is-observed-before-the-outer-call/case.yaml
+  s_85b97adf1e602f::t_3f87b76a997a07 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/absolute-locator-is-not-project-relative/case.yaml
+  s_85b97adf1e602f::t_625329e29426d7 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/additional-locator-separator-cannot-select-a-binding/case.yaml
+  s_85b97adf1e602f::t_7ddb3a5f7e557c 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/ambient-dom-event-type-is-not-an-input-type/case.yaml
+  s_85b97adf1e602f::t_9d13c787eb34af 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/assertion-on-linked-unknown-is-not-a-native-guard/case.yaml
+  s_85b97adf1e602f::t_fe97812a6d4255 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/backslash-is-not-a-locator-path-separator/case.yaml
+  s_85b97adf1e602f::t_4ad739b777c28e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/bounded-linked-result-preserves-each-parameter-use/case.yaml
+  s_85b97adf1e602f::t_7147671dc822a6 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/colon-is-not-allowed-in-a-source-locator-path/case.yaml
+  s_85b97adf1e602f::t_ec6e3bebd279ef 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/default-export-list-keeps-the-local-declaration-binding/case.yaml
+  s_85b97adf1e602f::t_65f40e4a2dcf1c 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/default-invocation-is-not-a-checked-named-binding/case.yaml
+  s_85b97adf1e602f::t_f71c9ba7180894 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/direct-default-import-does-not-select-the-same-named-export/case.yaml
+  s_85b97adf1e602f::t_b69e58d968ce27 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/dot-directory-segment-is-not-a-canonical-entry/case.yaml
+  s_85b97adf1e602f::t_29a664a2904ff2 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/empty-directory-segment-is-not-a-canonical-entry/case.yaml
+  s_85b97adf1e602f::t_49863c65112617 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/entry-source-file-is-not-a-module-project-root/case.yaml
+  s_85b97adf1e602f::t_9033f915a62bcc 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/extension-directive-is-not-a-plain-helper-comment/case.yaml
+  s_85b97adf1e602f::t_da8a6f3552cf80 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/false-and-skips-source-less-right-operand/case.yaml
+  s_85b97adf1e602f::t_441096fde5ce6d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ec506208d689d9e2912ae0f5704c78d43c06a9f7",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
