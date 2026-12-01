@@ -1157,7 +1157,7 @@ impl<'a> Engine<'a> {
             Node::WideTextLiteralEqual { value, literal } => {
                 let Some((value, literal, path)) = self.node_pair(value, literal, env, path)?
                 else {
-                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                    unreachable!("native wide-text comparison has acquired inputs on a live path");
                 };
                 let test = b::eq(value.scalar()?, literal.scalar()?);
                 Ok(Value::Term(

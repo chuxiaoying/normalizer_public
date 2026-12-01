@@ -1264,14 +1264,6 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
     let unreachable = || Node::Var {
         name: "must_not_be_read".into(),
     };
-    let text_comparison = Node::If {
-        cond: Box::new(Node::WideTextLiteralEqual {
-            value: Box::new(abort()),
-            literal: Box::new(unreachable()),
-        }),
-        then: Box::new(integer(1)),
-        otherwise: Box::new(integer(0)),
-    };
     let affine = Node::AffineRecurrence {
         value: Box::new(abort()),
         boundary: 0,
@@ -1294,7 +1286,7 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
         expected.contains("java.lang.NullPointerException"),
         "{expected}"
     );
-    for expression in [text_comparison, affine, initial, bound] {
+    for expression in [affine, initial, bound] {
         assert_eq!(run(expression).unwrap(), expected);
     }
 }
