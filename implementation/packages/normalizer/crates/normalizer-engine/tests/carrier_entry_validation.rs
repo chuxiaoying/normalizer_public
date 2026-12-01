@@ -195,6 +195,62 @@ fn selected_entries_require_matching_business_contexts() {
 }
 
 #[test]
+fn native_text_equality_requires_text_or_null_on_both_sides() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let text = |s: &str| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Text,
+            value: math::builder::lit_str(s),
+        })
+    };
+    let null = || {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Text,
+            value: math::builder::lit_null(),
+        })
+    };
+    let run = |left, right| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::If {
+                cond: Box::new(Node::TextEqual {
+                    left: Box::new(left),
+                    right: Box::new(right),
+                }),
+                then: Box::new(integer(1)),
+                otherwise: Box::new(integer(0)),
+            },
+        )
+    };
+    for (left, right) in [(integer(7), text("seven")), (text("seven"), integer(7))] {
+        let error = run(left, right).unwrap_err();
+        assert!(
+            error.contains("native text comparison requires text or null"),
+            "{error}"
+        );
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    for (left, right, value) in [
+        (text("same"), text("same"), 1),
+        (text("same"), text("different"), 0),
+        (null(), null(), 1),
+        (null(), text("same"), 0),
+        (text("same"), null(), 0),
+    ] {
+        let expected = format!("P:\n  parameters: {{}}\nR: '{value}'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n");
+        assert_eq!(run(left, right).unwrap(), expected);
+    }
+}
+
+#[test]
 fn port_effect_must_be_a_supported_execution_mode() {
     let run = |effect: &str| {
         let mut project = project_with_contexts(&["Probe.run"]);
