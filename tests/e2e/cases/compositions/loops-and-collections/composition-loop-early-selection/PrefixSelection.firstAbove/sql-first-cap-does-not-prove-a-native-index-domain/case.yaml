@@ -1,3 +1,4 @@
+# 测试意图：按序选出的数据库额度与原生数组长度之间缺少约束。该额度不能作为安全遍历上界，应拒绝按此范围读取数组。
 entry: src/Payments.java#Payments.total
 reject:
   kind: PREPROCESS_REQUIRED

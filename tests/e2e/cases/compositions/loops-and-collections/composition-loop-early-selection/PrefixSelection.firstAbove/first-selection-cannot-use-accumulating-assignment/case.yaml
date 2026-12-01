@@ -1,3 +1,4 @@
+# 测试意图：范围首选操作只定义了选中值或缺省值的赋值语义。将其声明为累加更新违反范围操作合同，应在解析阶段拒绝。
 entry: src/PrefixSelection.java#PrefixSelection.firstAbove
 reject:
   fragments:

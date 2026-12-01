@@ -1,3 +1,4 @@
+# 测试意图：从标记数组推导的安全前缀只约束该数组。缺少长度关系时，用同一上界读取另一数组须拒绝。
 entry: src/Settlement.java#Settlement.totalBeforeStop
 reject:
   kind: PREPROCESS_REQUIRED

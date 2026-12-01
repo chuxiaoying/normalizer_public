@@ -1,3 +1,4 @@
+# 测试意图：半开遍历区间若延伸至数组长度加一，就包含首个越界位置。即使有首命中提前退出，也须拒绝无法证明安全的读取。
 entry: src/PrefixSelection.java#PrefixSelection.firstAbove
 reject:
   fragments:
