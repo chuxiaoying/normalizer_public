@@ -1,3 +1,4 @@
+intent: "同一入口可以展开固定次数的带异常重试，并用区间基数表示入参控制的积分循环；首次正常回执立即返回，只有三次均抛可重试异常才计算积分，空区间计零。"
 entry: src/ScoreService.java#ScoreService.INSTANCE.fetchScore
 expected:
   schema: normalizer.pers/1

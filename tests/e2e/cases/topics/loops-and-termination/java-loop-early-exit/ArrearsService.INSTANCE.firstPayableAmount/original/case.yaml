@@ -1,3 +1,4 @@
+intent: "把跳过无效账单再立即返回的循环归约为有序首项；必须先满足账户、账单状态、金额和入参日期限定，再按原排序选第一行，只有全无命中才回默认值。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "把 continue 和提前返回交付为有序首项时，所选结果依赖实际排序层级；到期日置于优先级之前仍须保留正金额、到期和账户等筛选，不能按无序集合求代表行。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
 expected:
   schema: normalizer.pers/1

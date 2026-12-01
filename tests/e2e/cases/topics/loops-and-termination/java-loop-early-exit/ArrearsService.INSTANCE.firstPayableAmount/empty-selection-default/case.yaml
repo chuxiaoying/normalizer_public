@@ -1,3 +1,4 @@
+intent: "有序首项的后备值只在完整筛选没有命中任何行时使用；后备来自源码的指定值，不约定为零，也不改变排序或已声明的账单来源。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.firstPayableAmount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "只在首次回执抛可重试异常时调用第二次，并用各次回执自己的完成条件判断终态；首次不可重试异常直接传播，catch 内第二次调用的异常不由同一个 catch 再捕获。"
 entry: src/FetchService.java#FetchService.INSTANCE.fetch
 expected:
   schema: normalizer.pers/1
