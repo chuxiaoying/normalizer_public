@@ -1,3 +1,4 @@
+intent: "简单数据构造的可见效果只涵盖明示的实例字段初始化；不应把一次静态共享写入当作合法的本地字段存储。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

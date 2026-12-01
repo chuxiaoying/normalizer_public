@@ -1,3 +1,4 @@
+intent: "var 条件初始化的守卫也须使用已建立的值；当它读尚未定型的自身时，两个常量分支不能补救这个非法读取。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "静态校验覆盖三元式中可能取值的每一臂；其中一臂读取正在声明的 var 自身时，不能仅凭另一臂的常量推断并放行。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

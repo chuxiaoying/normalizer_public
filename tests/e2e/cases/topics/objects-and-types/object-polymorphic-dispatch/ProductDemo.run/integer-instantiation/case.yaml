@@ -1,3 +1,4 @@
+intent: "产品类型实参只能采用已定义的载体合同；当前不接纳 Integer 装箱专门化，不能按字面量是否可算自行扩展。"
 entry: src/ProductDemo.java#ProductDemo.run
 reject:
   fragments:

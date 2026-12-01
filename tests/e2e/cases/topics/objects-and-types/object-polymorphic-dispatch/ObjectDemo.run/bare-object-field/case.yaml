@@ -1,3 +1,4 @@
+intent: "禁止把没有明确可写布局合同的宽字段赋值当作普通本地结构写入；即使写入值为 null，也不能仅靠后续不读取而略过检查。"
 entry: src/ObjectDemo.java#ObjectDemo.run
 reject:
   fragments:

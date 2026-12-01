@@ -1,3 +1,4 @@
+intent: "闭合泛型产品的构造声明也须没有未经允许的宿主注解；即使仅用 T 初始化字段也不能自动忽略 Deprecated。"
 entry: src/ProductDemo.java#ProductDemo.run
 reject:
   fragments:

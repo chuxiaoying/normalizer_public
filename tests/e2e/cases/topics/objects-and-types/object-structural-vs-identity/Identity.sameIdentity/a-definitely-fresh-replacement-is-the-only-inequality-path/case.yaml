@@ -1,3 +1,4 @@
+intent: "别名默认指向借入对象，只有显式分配新对象的路径必不相等；字段相似和条件之外的入参值不改变该身份判定。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

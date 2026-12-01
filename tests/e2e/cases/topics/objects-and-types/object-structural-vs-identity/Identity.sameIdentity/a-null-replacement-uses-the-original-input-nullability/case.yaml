@@ -1,3 +1,4 @@
+intent: "把局部别名条件性清空时须保留原入参可空性；未替换则与原引用相同，替换后只有原值已为空才相同。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

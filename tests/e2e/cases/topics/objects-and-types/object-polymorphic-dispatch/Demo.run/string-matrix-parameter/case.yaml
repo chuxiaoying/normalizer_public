@@ -1,3 +1,4 @@
+intent: "入口形状需要能表达实际输入域；不受支持的字符串二维数组合同不能因业务体不读取入参而被省略或接纳。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "同名源码 String 类不能冒充平台文本合同；类型实参按真实声明绑定，null 值也不提供放行的额外依据。"
 entry: src/ProductDemo.java#ProductDemo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "声明为 native 的接口实现只给出签名，不能充当该工程内可执行的具体实现；不可凭实现关系臆造其业务效果。"
 entry: src/NativeImpl.java#Main.INSTANCE.run
 reject:
   fragments:
