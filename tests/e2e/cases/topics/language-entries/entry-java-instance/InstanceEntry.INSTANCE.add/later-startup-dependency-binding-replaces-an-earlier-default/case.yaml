@@ -1,3 +1,4 @@
+# 测试意图：启动期间先设置默认依赖再以配置对象覆盖时，入口应调用最后绑定的实现，早先的默认行为不再参与结果。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1
