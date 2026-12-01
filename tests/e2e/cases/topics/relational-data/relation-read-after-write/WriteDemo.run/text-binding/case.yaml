@@ -1,3 +1,4 @@
+intent: "已有文本局部量既不是未初始化回执槽，也不承接受影响行数的整数合同；写入不能把该文本隐式换成数值。"
 entry: src/WriteDemo.java#WriteDemo.run
 reject:
   fragments:

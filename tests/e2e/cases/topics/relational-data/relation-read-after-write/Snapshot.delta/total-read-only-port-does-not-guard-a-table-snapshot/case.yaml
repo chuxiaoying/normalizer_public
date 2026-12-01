@@ -1,3 +1,4 @@
+intent: "有返回且无失败或表写入合同的额度端口不为独立账单表增加写后依赖；额度回执与表计数仍各自可观察。"
 entry: src/Snapshot.java#Snapshot.INSTANCE.delta
 expected:
   schema: normalizer.pers/1

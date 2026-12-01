@@ -1,3 +1,4 @@
+intent: "原子删除声明具体的宿主异常时，必须以其完整类型保留失败合同；只在删除正常完成后重新取得同表。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

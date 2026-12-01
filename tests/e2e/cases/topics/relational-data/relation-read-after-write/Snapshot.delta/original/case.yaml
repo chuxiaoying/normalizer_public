@@ -1,3 +1,4 @@
+intent: "写前计数和删除成功后的同表重读属于不同快照，差值不能擅自等同受影响行数；失败时应传播且不重读。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

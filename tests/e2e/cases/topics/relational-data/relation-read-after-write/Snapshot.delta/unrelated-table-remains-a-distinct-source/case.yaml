@@ -1,3 +1,4 @@
+intent: "删除账单后读取归档表仍是不同物理来源，不能把归档计数误作同一账单的写后值；删除失败仍能阻止后读。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "同一路径的删除和随后的同表读不能互换；只有启用且删除成功才取得新快照，其他路径不冒出该观察。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "条件删除可能以异常阻止读取到达，但它修改的是另一表，归档表取得不应记录对该写入的同表依赖。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

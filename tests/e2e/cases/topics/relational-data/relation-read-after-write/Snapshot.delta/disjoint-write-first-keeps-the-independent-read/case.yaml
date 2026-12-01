@@ -1,3 +1,4 @@
+intent: "即使代码先写删除分支，另一分支的读取也不依赖与它互斥的删除回执；返回、写入和失败各保留自己的路径。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1

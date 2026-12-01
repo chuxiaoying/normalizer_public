@@ -1,3 +1,4 @@
+intent: "读取和删除位于互斥路径时，把读取分支写在前面不改变观察；读取不引用未执行删除的回执，也不建立写后依赖。"
 entry: src/Snapshot.java#Snapshot.delta
 expected:
   schema: normalizer.pers/1
