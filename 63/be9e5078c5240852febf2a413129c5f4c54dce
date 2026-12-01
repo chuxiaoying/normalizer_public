@@ -1,0 +1,23 @@
+coverage-handoff/phase-6/results.tsv
+  s_978bbd3373df4c::t_1046691a1269e2 33,358
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_978bbd3373df4c::t_a351ebb7ce0282 585,588
+implementation/packages/normalizer/crates/math/src/domains/completion.rs
+  s_978bbd3373df4c::t_4c4efe83a6a26c 43,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "63be9e5078c5240852febf2a413129c5f4c54dce",
+  "prompts": {},
+  "sessions": {
+    "s_978bbd3373df4c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23095-1e89-7ef1-91c4-058fdd1ff495",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
