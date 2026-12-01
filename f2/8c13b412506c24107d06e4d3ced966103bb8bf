@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/add-one/case.yaml
+  s_85b97adf1e602f::t_c6c1be34033cdb 1
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-false-comparison-leaves-the-integer-bound/case.yaml
+  s_85b97adf1e602f::t_34bd3570af13e2 1
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-true-comparison-leaves-the-integer-bound/case.yaml
+  s_85b97adf1e602f::t_099be5e65339e3 1
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/original/case.yaml
+  s_85b97adf1e602f::t_64466568b010a1 1
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/subtract-zero/case.yaml
+  s_85b97adf1e602f::t_efe666a5709c92 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f28c13b412506c24107d06e4d3ced966103bb8bf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
