@@ -969,6 +969,57 @@ fn eager_boolean_requires_boolean_operands_and_evaluates_both() {
         "{result}"
     );
 }
+
+#[test]
+fn ordered_comparison_requires_integers_but_boolean_equality_is_allowed() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let boolean = |b| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Bool,
+            value: math::builder::lit_bool(b),
+        })
+    };
+    let branch = |cond| Node::If {
+        cond: Box::new(cond),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    let less = |left, right| Node::Lt {
+        left: Box::new(left),
+        right: Box::new(right),
+    };
+    let equal = |left, right| Node::Eq {
+        left: Box::new(left),
+        right: Box::new(right),
+    };
+
+    let error = run(branch(less(boolean(false), boolean(true)))).unwrap_err();
+    assert!(
+        error.contains("ordered comparison requires numbers"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let expected = run(integer(1)).unwrap();
+    assert_eq!(run(branch(less(integer(1), integer(2)))).unwrap(), expected);
+    assert_eq!(
+        run(branch(equal(boolean(true), boolean(true)))).unwrap(),
+        expected
+    );
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
