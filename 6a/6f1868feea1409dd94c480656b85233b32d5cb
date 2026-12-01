@@ -1,0 +1,41 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/ordinary-native-choice-has-no-null-return-from-the-throwing-arm/case.yaml
+  s_85b97adf1e602f::t_ec0def6c9b7bfa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/original/case.yaml
+  s_85b97adf1e602f::t_d946bf7ce36c09 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/parity-is-not-a-proof-about-a-typed-number-parameter/case.yaml
+  s_85b97adf1e602f::t_90139ad3988a9b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/present-optional-callback-acquires-even-its-unused-argument/case.yaml
+  s_85b97adf1e602f::t_0492b4baea61b6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/present-optional-callback-does-not-run-the-fallback/case.yaml
+  s_85b97adf1e602f::t_5032531e65b85b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/present-optional-callback-uses-its-argument/case.yaml
+  s_85b97adf1e602f::t_42b178de8e93f1 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/present-undefined-field-is-not-an-absent-key/case.yaml
+  s_85b97adf1e602f::t_f210d5b303674e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/reject-declared-dev-dependency/case.yaml
+  s_85b97adf1e602f::t_4c1bbe4214c456 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/returned-optional-closure-keeps-captured-and-invocation-values-separate/case.yaml
+  s_85b97adf1e602f::t_25c735a0136361 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/returning-null-is-still-a-normal-completion/case.yaml
+  s_85b97adf1e602f::t_0f76cc5bb07891 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/reversed-native-null-test-has-the-same-result/case.yaml
+  s_85b97adf1e602f::t_838bfaf6fecb8f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/satisfies-checks-shape-without-changing-the-local-value/case.yaml
+  s_85b97adf1e602f::t_4f9ebed9a37598 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6a6f1868feea1409dd94c480656b85233b32d5cb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
