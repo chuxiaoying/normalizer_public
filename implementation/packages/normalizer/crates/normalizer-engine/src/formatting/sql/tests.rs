@@ -72,3 +72,32 @@ fn case_rendering_restores_distinct_outer_and_evaluation_guards() {
     assert_eq!(ctx.relation_scope.active, Some(outer));
     assert_eq!(ctx.business_evaluation_guard, Some(evaluation));
 }
+
+#[test]
+fn case_array_index_layout_requires_a_registered_scalar_source() {
+    use super::{format_case_when, FormatCtx};
+    use math::builder::{lit_bool, lit_int};
+    use math::domains::relation::{relation_nth_value, RelationExpr};
+    use std::collections::{BTreeMap, BTreeSet};
+
+    let index = relation_nth_value(RelationExpr::base("items", "value"), lit_int(1));
+    let condition = eq(param("offset", ScalarSymbolType::Integer), lit_int(0));
+    let branches = [(condition, index.clone()), (lit_bool(true), lit_int(0))];
+    let mut ctx = FormatCtx::for_business(
+        BTreeMap::from([("offset".into(), "offset".into())]),
+        BTreeMap::new(),
+        &BTreeMap::new(),
+    );
+    // Isolate CASE layout from the value renderer with a pre-bound alias.
+    ctx.display_business_value(index, "$l_0".into());
+    assert_eq!(
+        format_case_when(&branches, &mut ctx),
+        "CASE\n  WHEN offset == 0 THEN $l_0\n  ELSE 0\nEND"
+    );
+
+    ctx.set_scalar_arrays(BTreeSet::from(["items".into()]));
+    assert_eq!(
+        format_case_when(&branches, &mut ctx),
+        "CASE WHEN offset == 0 THEN $l_0 ELSE 0 END"
+    );
+}
