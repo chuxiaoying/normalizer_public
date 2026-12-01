@@ -65,6 +65,12 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
       fixture.nodePaths.every(path => typeof path === 'string' && path.trim()), file + ': expected node paths');
     keys.push('nodePaths');
   }
+  if (Object.hasOwn(fixture, 'candidateBudget')) {
+    assert.equal(profile, 'math-candidate-exhaustion', file + ': candidateBudget requires math-candidate-exhaustion');
+    assert.ok(Number.isSafeInteger(fixture.candidateBudget) && fixture.candidateBudget >= 0,
+      file + ': candidateBudget must be a nonnegative integer');
+    keys.push('candidateBudget');
+  }
   if (Object.hasOwn(fixture, 'projectRoot')) {
     assert.ok(reject && !scene, file + ': project root variant requires a standalone entry rejection');
     if (projectRoot === 'module-only') {

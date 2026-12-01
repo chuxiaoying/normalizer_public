@@ -1,4 +1,6 @@
 entry: src/CanonicalChecks.java#CanonicalChecks.priority
+profile: math-candidate-exhaustion
+candidateBudget: 64
 expected:
   schema: normalizer.pers/1
   entry:

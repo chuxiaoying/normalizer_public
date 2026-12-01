@@ -43,6 +43,8 @@ node --test --test-name-pattern='^control-early-return / Early\.choose / origina
 
 `math-candidate-fallback` profile 以 70 个候选节点的有限预算重跑成功用例，要求与默认预算交付相同的完整 PERS，用来检验可选候选被跳过时的回退。
 
+`math-candidate-exhaustion` 可选 `candidateBudget` 非负整数，指定限额运行的候选节点预算；省略时为 0。测试仍先以正常预算检查完整 PERS，再核对限额运行明确中止且不交付部分结果。
+
 ## Java 原生语法覆盖
 
 [种子区的语法索引](seeds/java-syntax-coverage.yaml)通过「种子 ID / Java 清单入口 / 用例目录」引用这里已有的正式用例。运行正式回归时先校验每条引用及其预期类型：漏登记、删错目录、把成功断言改为拒绝，都会报错。索引不增加执行次数，不决定哪些用例执行，也不代表上次运行的通过状态。报告时把索引登记数、正式回归通过数和代码覆盖率分开。

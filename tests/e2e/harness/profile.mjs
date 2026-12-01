@@ -61,7 +61,7 @@ export function assertProfile(mode, input) {
     const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
       cwd: root, encoding: 'utf8', timeout: 120_000,
       env: { ...withoutProfile(process.env), ...(candidate
-        ? { NORMALIZER_MATH_MAX_CANDIDATE_NODES: '0' }
+        ? { NORMALIZER_MATH_MAX_CANDIDATE_NODES: String(input.candidateBudget ?? 0) }
         : { NORMALIZER_MATH_MAX_STEPS: nested ? '2' : '0' }) },
     });
     if (limited.error) throw limited.error;
