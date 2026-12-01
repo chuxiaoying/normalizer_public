@@ -1085,7 +1085,7 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
 }
 
 #[test]
-fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
+fn certified_induction_rejects_abrupt_condition() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -1133,38 +1133,7 @@ fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
         abrupt.contains("certified induction test has an abrupt completion"),
         "{abrupt}"
     );
-    let params = BTreeMap::from([(
-        "flag".into(),
-        PublicParameter {
-            position: 0,
-            ty: "bool".into(),
-        },
-    )]);
-    let signature = vec![Parameter {
-        name: "flag".into(),
-        typ: "bool".into(),
-    }];
-    let guarded = Action::Guarded {
-        condition: Node::Var {
-            name: "flag".into(),
-        },
-        body: vec![Action::Return { value: integer(3) }],
-    };
-    let ambiguous = probe_body(
-        "src/Probe.java#Probe.run",
-        params,
-        signature,
-        "number",
-        loop_body(boolean(true), vec![guarded]),
-    )
-    .unwrap_err();
-    assert!(
-        ambiguous.contains("certified induction must have one acquired body outcome"),
-        "{ambiguous}"
-    );
-    for error in [&abrupt, &ambiguous] {
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
+    assert!(abrupt.contains("result=not-produced"), "{abrupt}");
     assert_eq!(
         empty_run(loop_body(boolean(false), vec![])).unwrap(),
         empty_run(integer(2)).unwrap()

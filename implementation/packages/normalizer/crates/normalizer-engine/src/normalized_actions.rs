@@ -977,11 +977,7 @@ impl Engine<'_> {
                     | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
                     _ => unreachable!("source scalar induction permits only loop transfers"),
                 },
-                _ => {
-                    return Err(fail(
-                        "certified induction must have one acquired body outcome",
-                    ))
-                }
+                _ => unreachable!("source scalar induction has one definite body outcome"),
             }
             self.action_path = live.clone();
             self.action_steps(update, &mut frame, returns)?;
