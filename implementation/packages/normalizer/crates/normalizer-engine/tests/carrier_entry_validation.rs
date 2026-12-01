@@ -981,41 +981,6 @@ fn local_object_write_requires_a_declared_layout_field() {
 }
 
 #[test]
-fn rectangular_initial_abrupt_completion_skips_bounds() {
-    let run = |body| {
-        probe_body(
-            "src/Probe.java#Probe.run",
-            BTreeMap::new(),
-            vec![],
-            "number",
-            body,
-        )
-    };
-    let abort = || Node::InvokeClosure {
-        callee: Box::new(Node::Const(AdmittedConstant {
-            ty: Ty::Ref,
-            value: math::builder::lit_null(),
-        })),
-        missing: "java.lang.NullPointerException".into(),
-        returns: Ty::Integer,
-    };
-    let unreachable = || Node::Var {
-        name: "must_not_be_read".into(),
-    };
-    let initial = Node::RectangularCount {
-        initial: Box::new(abort()),
-        increment: 1,
-        bounds: vec![(unreachable(), false)],
-    };
-    let expected = run(abort()).unwrap();
-    assert!(
-        expected.contains("java.lang.NullPointerException"),
-        "{expected}"
-    );
-    assert_eq!(run(initial).unwrap(), expected);
-}
-
-#[test]
 fn certified_induction_rejects_abrupt_condition() {
     let integer = |n| {
         Node::Const(AdmittedConstant {

@@ -1,0 +1,11 @@
+entry: src/NestedLoop.java#NestedLoop.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NestedLoop.java#NestedLoop.count, returns: number}
+  P:
+    parameters:
+      divisor: {position: 0, type: number}
+  R: 6 + QUOTIENT(6, divisor)
+  throws:
+    - type: java.lang.ArithmeticException
+      when: divisor == 0

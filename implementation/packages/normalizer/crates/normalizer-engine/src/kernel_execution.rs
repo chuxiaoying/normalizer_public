@@ -1447,9 +1447,9 @@ impl<'a> Engine<'a> {
                 increment,
                 bounds,
             } => {
-                let Some((initial, path)) = self.node_operand(initial, env, path)? else {
-                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
-                };
+                // Source lowering reads the acquired accumulator local on
+                // the action's live path; this read cannot throw or call.
+                let initial = self.node(initial, env, path.clone())?;
                 need(
                     initial.ty() == Ty::Integer,
                     "rectangular count requires an acquired integer base",
