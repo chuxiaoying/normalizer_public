@@ -1,3 +1,4 @@
+# 测试意图：无条件返回之后的语句违反源码可达性规则，解析时也须检查未调用方法中的此类语句。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

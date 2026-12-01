@@ -1,3 +1,4 @@
+# 测试意图：数学化简应跨括号合并位于符号项两侧的精确常量偏移，净偏移为负时保留为减去正数。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

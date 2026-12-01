@@ -1,3 +1,4 @@
+# 测试意图：分配原生数组时，元素类型本身不足以构成完整的分配表达式，缺失数组维度语法应在解析阶段报告。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

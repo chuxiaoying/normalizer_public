@@ -1,3 +1,4 @@
+# 测试意图：形参名后的数组维度同样属于声明类型，右方括号缺失应定位到该形参，即使所在方法未被调用。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

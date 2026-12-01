@@ -1,3 +1,4 @@
+# 测试意图：未调用的 synchronized native 方法可以保留为无方法体声明，入口执行不会因此触发加锁或缺失源码错误。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1
