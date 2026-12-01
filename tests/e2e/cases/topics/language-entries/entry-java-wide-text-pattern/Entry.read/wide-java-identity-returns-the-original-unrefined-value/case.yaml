@@ -1,3 +1,4 @@
+# 测试意图：未经类型判断而原样返回宽参数时，入口结果保留同一个未收窄的值。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

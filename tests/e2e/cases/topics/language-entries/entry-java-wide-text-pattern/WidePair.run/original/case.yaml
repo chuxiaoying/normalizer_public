@@ -1,3 +1,4 @@
+# 测试意图：两个宽参数即使只有第一个参与返回，入口签名仍须保留两者的顺序和类型，结果只引用第一个。
 entry: src/WidePair.java#WidePair.run
 expected:
   schema: normalizer.pers/1

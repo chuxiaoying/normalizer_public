@@ -1,3 +1,4 @@
+# 测试意图：文本字面量的实际类型已知，对原生 String 的判断可直接确定为真。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

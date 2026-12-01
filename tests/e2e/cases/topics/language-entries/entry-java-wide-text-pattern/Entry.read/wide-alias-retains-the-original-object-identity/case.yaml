@@ -1,3 +1,4 @@
+# 测试意图：对象赋给宽类型别名后仍保持同一引用，与原对象进行身份比较应为真。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

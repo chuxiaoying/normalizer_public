@@ -1,3 +1,4 @@
+# 测试意图：已知宽引用实际指向本地非文本对象时，文本分支及其中的写入不可达，只保留未匹配路径的效果。
 entry: src/Entry.java#Entry.INSTANCE.read
 expected:
   schema: normalizer.pers/1

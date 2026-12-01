@@ -1,3 +1,4 @@
+# 测试意图：宽输入经别名参与匹配时，成功分支返回原输入，失败分支保留独立的后备文本。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：返回匹配文本时，返回值先于 finally 中对局部模式变量的改写确定；不接受文本和未匹配仍有各自的异常路径。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

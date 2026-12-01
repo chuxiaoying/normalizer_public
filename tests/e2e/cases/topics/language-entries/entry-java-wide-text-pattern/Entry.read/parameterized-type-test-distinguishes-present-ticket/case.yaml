@@ -1,3 +1,4 @@
+# 测试意图：已知候选值为参数化票据或 null 时，票据类型判断可还原为选择是否提供票据的条件。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

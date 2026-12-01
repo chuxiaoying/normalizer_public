@@ -1,3 +1,4 @@
+# 测试意图：宽参数只有在实际为 String 时才能以原值作为文本返回；其他运行时类型走声明的异常路径。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

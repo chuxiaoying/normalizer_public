@@ -1,3 +1,4 @@
+# 测试意图：空引用不匹配文本模式，因而只返回未匹配分支的后备文本。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

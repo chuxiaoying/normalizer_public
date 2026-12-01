@@ -1,3 +1,4 @@
+# 测试意图：类型判断须等待整个字符串拼接求值。除数为零时先进入异常恢复，只有拼接成功才可确认结果是文本。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

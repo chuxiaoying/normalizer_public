@@ -1,3 +1,4 @@
+# 测试意图：嵌套分支中，未匹配和匹配后停止各自以异常结束；唯一继续路径同时保留已更新的前缀和绑定的文本。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
