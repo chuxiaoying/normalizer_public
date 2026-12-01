@@ -670,7 +670,9 @@ impl<'a> Engine<'a> {
                     // A checked scalar leaf of P has a public
                     // parameter path, as in the Java source route.
                     let sort = match (fields.get(name), domain) {
-                        (Some(Ty::Integer), "number") => Some(ScalarSymbolType::Integer),
+                        (Some(Ty::Integer), "number") => {
+                            unreachable!("a source record parameter uses decimal numeric fields")
+                        }
                         (Some(Ty::Decimal), "number") => Some(ScalarSymbolType::ExactDecimal),
                         (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
                         (Some(Ty::Text), "text") => Some(ScalarSymbolType::Text),

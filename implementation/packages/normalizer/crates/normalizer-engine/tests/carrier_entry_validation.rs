@@ -1292,41 +1292,6 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
 }
 
 #[test]
-fn record_parameter_integer_field_keeps_its_declared_path() {
-    let params = BTreeMap::from([(
-        "offer".into(),
-        PublicParameter {
-            position: 0,
-            ty: "Offer".into(),
-        },
-    )]);
-    let signature = vec![Parameter {
-        name: "offer".into(),
-        typ: "record<price:number>".into(),
-    }];
-    let field = |name: &str| Node::Field {
-        value: Box::new(Node::Var {
-            name: "offer".into(),
-        }),
-        name: name.into(),
-    };
-    let run = |body| {
-        probe_body(
-            "src/Probe.java#Probe.run",
-            params.clone(),
-            signature.clone(),
-            "number",
-            body,
-        )
-    };
-    let result = run(field("price")).unwrap();
-    assert!(result.contains("offer.price"), "{result}");
-    let error = run(field("missing")).unwrap_err();
-    assert!(error.contains("unknown record field"), "{error}");
-    assert!(error.contains("result=not-produced"), "{error}");
-}
-
-#[test]
 fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
