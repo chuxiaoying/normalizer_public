@@ -126,12 +126,13 @@ fn diagnose(raw: &str) -> Diagnostic {
         .strip_prefix("@normalizer-diagnostic ")
         .and_then(|value| serde_json::from_str::<PrivateFailure>(value).ok())
     {
-        if let Some(def) = definition(&frame.code) {
-            let mut diagnostic =
-                record(def, frame.location, frame.target, None, vec![frame.message]);
-            diagnostic.tool_code = frame.tool_code;
-            return diagnostic;
-        }
+        // Closed Node and Rust producers emit codes from this same catalog.
+        // An unregistered private code is an internal protocol violation.
+        let def = definition(&frame.code)
+            .unwrap_or_else(|| unreachable!("private diagnostic codes are registered"));
+        let mut diagnostic = record(def, frame.location, frame.target, None, vec![frame.message]);
+        diagnostic.tool_code = frame.tool_code;
+        return diagnostic;
     }
     let (code, mut first_detail) = strip_known_envelope(first);
     let def = definition(code).unwrap_or_else(|| {
