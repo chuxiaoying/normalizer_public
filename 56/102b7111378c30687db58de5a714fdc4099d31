@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/entry-file-must-match-the-qualified-package-class/case.yaml
+  s_85b97adf1e602f::t_78d21b86e19567 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/entry-local-generic-record-retains-its-generated-accessor/case.yaml
+  s_85b97adf1e602f::t_85767b07a75bb6 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/entry-locator-must-name-the-declared-static-receiver/case.yaml
+  s_85b97adf1e602f::t_eb23a9bb914646 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/explicitly-specialized-generic-dependency-can-be-assembled-for-entry/case.yaml
+  s_85b97adf1e602f::t_cc79790b4dc7d3 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/external-field-marker-needs-an-explicit-assembly-binding/case.yaml
+  s_85b97adf1e602f::t_25fa53363c4b21 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/interface-static-entry-dispatches-to-the-concrete-receiver/case.yaml
+  s_85b97adf1e602f::t_31cd3a1963dfa7 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/interface-typed-entry-keeps-its-constructed-implementation/case.yaml
+  s_85b97adf1e602f::t_567ce845db441a 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-acquire-a-nonstatic-field-from-a-class/case.yaml
+  s_85b97adf1e602f::t_e8a4b8a6cbe991 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-escape-with-a-parent-path-component/case.yaml
+  s_85b97adf1e602f::t_357d569098d4d6 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-invent-arguments-for-the-implicit-constructor/case.yaml
+  s_85b97adf1e602f::t_a7f126ceb355a9 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-select-a-non-java-file/case.yaml
+  s_85b97adf1e602f::t_78a619765d6c07 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-use-a-backslash-as-path-separator/case.yaml
+  s_85b97adf1e602f::t_bf085e1fd6aeeb 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-use-a-number-as-an-instance-receiver/case.yaml
+  s_85b97adf1e602f::t_f05c60d228dcbc 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-cannot-use-an-absolute-source-path/case.yaml
+  s_85b97adf1e602f::t_5588b2824e69c8 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-must-name-a-source-file-and-invocation/case.yaml
+  s_85b97adf1e602f::t_e74e8bc47bca2d 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-signature-does-not-admit-an-empty-type/case.yaml
+  s_85b97adf1e602f::t_3ae130a793e7dc 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "56102b7111378c30687db58de5a714fdc4099d31",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
