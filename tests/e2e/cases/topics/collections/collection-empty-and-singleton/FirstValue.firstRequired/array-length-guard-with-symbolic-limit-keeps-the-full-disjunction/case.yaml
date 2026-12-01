@@ -1,0 +1,15 @@
+entry: src/ArrayGuard.java#ArrayGuard.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrayGuard.java#ArrayGuard.run
+    returns: number
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      limit: {position: 1, type: number}
+      fallback: {position: 2, type: bool}
+  R: LENGTH(values)
+  throws:
+    - type: java.lang.IllegalArgumentException
+      when: fallback OR limit >= LENGTH(values)
