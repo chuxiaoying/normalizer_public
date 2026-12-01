@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 384-385
+implementation/packages/normalizer/crates/math/src/domains/composite.rs
+  h_c70aa1407e9daa 35
+implementation/packages/normalizer/crates/math/tests/field_projection_invariants.rs
+  h_c70aa1407e9daa 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "53baa14229f112e0b622afa109ac7b09d94c06fa",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
