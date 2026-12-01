@@ -1,3 +1,4 @@
+# 测试意图：启动装配必须遵守构造器可见性；从另一类调用私有构造器时，应拒绝建立该实例入口。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 reject:
   fragments:

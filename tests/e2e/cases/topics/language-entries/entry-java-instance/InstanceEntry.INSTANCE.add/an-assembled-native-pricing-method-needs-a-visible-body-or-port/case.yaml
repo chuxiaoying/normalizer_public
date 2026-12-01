@@ -1,3 +1,4 @@
+# 测试意图：成功装配客户端只能确定接收者。实际调用的方法为 native 且没有外部端口合同时，应在缺少方法体的定价操作处终止。
 entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: ABORT

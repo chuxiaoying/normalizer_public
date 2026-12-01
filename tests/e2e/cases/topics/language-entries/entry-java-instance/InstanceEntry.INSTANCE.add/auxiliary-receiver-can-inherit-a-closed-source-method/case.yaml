@@ -1,3 +1,4 @@
+# 测试意图：已知辅助对象的实际类型后，可沿继承关系找到有源码的实现；未在子类重复声明不妨碍入口展开该方法。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

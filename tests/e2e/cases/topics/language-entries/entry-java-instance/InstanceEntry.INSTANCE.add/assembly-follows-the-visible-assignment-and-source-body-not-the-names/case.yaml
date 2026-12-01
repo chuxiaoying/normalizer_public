@@ -1,3 +1,4 @@
+# 测试意图：装配关系由实际字段赋值和被调方法体决定；归一化应反映源码中的定价倍数，不依赖装配方法的命名惯例。
 entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1

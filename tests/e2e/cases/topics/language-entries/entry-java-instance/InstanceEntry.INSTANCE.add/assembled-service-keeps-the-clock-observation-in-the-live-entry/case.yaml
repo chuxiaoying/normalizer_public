@@ -1,3 +1,4 @@
+# 测试意图：通过启动时装配的服务读取时钟，采样发生在实际调用入口时；入口结果须引用该次环境读取。
 entry: src/Beans.java#Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1
