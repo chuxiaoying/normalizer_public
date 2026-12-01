@@ -1,3 +1,4 @@
+# 测试意图：直接表达资格条件与经互补分支表达它应得到同一布尔定形，独立开关不进入返回谓词。
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

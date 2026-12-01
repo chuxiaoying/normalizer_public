@@ -1,3 +1,4 @@
+# 测试意图：整数常量比较的反例：相等端点不满足严格小于，相邻整数保持次序和不等性，所有候选皆假时析取折叠为假。
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

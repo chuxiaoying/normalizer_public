@@ -1,3 +1,4 @@
+# 测试意图：整数真集求交须剔除确实被排除的候选，保留剩余单点及独立的偏好条件。
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1
