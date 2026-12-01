@@ -1,0 +1,71 @@
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/a-local-named-n-does-not-activate-the-clock/case.yaml
+  s_85b97adf1e602f::t_db18e9602ab619 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/a-loop-with-a-bound-break-acquires-clock-only-on-the-entered-path/case.yaml
+  s_85b97adf1e602f::t_c3d227671466dd 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/a-prior-clock-cannot-certify-the-later-guarded-clock/case.yaml
+  s_85b97adf1e602f::t_1f516fc5b23534 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/app-method-is-not-clock/case.yaml
+  s_85b97adf1e602f::t_ec07e144af133d 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/arguments-acquired-once-in-source-order/case.yaml
+  s_85b97adf1e602f::t_b931440eda7fe7 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/clock-is-acquired-only-after-the-selected-check-returns/case.yaml
+  s_85b97adf1e602f::t_697420f6006712 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/clock-is-not-an-int/case.yaml
+  s_85b97adf1e602f::t_8b9e4dc50bdd5b 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/complementary-dispatch-checks-keep-the-fixed-fee-and-guarded-clock/case.yaml
+  s_85b97adf1e602f::t_23a837ff982e38 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/distinct-clock-quotients-keep-both-acquisitions/case.yaml
+  s_85b97adf1e602f::t_be00af6d42fa27 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/earlier-state-write-survives-a-failing-actual-argument/case.yaml
+  s_85b97adf1e602f::t_4262f4b570fd05 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/guarded-clock-keeps-exhaustive-normal-return-paths/case.yaml
+  s_85b97adf1e602f::t_ba166eb7ea889c 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/guarded-read-does-not-run-on-fallback/case.yaml
+  s_85b97adf1e602f::t_00807a5e7ec925 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/nested-boolean-choice-and-its-complement-exhaust-the-entry/case.yaml
+  s_85b97adf1e602f::t_3699c5fced0122 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/official-clock-and-lexically-shadowed-call-have-distinct-origins/case.yaml
+  s_85b97adf1e602f::t_f001bf4f3785ab 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/offset-on-the-subtrahend-keeps-the-one-clock-observation/case.yaml
+  s_85b97adf1e602f::t_dfebeb140f7468 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/one-read-reused/case.yaml
+  s_85b97adf1e602f::t_6f272d2cb7bcf3 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/original/case.yaml
+  s_85b97adf1e602f::t_f3278ef9e626ad 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/read-after-guarded-state-write/case.yaml
+  s_85b97adf1e602f::t_0015dd5eca4ee3 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/read-after-state-write/case.yaml
+  s_85b97adf1e602f::t_e9c2457086894a 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/read-before-state-write/case.yaml
+  s_85b97adf1e602f::t_d0d8c4a790816a 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/same-clock-quotient-keeps-one-acquisition/case.yaml
+  s_85b97adf1e602f::t_290008fd3ab9c9 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/second-read-depends-on-first/case.yaml
+  s_85b97adf1e602f::t_54d61830413fc6 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/selected-write-precedes-the-clock-without-certifying-its-value/case.yaml
+  s_85b97adf1e602f::t_11350059df4903 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/separate-reads-can-agree/case.yaml
+  s_85b97adf1e602f::t_e238e5e5c38fce 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/throwing-condition-does-not-acquire-the-clock/case.yaml
+  s_85b97adf1e602f::t_6504735f57ffd9 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/two-reads-do-not-cancel/case.yaml
+  s_85b97adf1e602f::t_4ab6a46f0993b0 1
+tests/e2e/cases/topics/external-boundaries/external-clock-read/ClockRead.run/unbound-namespace-cannot-read-clock/case.yaml
+  s_85b97adf1e602f::t_b72e41a8d5ec6b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "06debe74398889aa0ddcb0e4947b4289e64e4c07",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
