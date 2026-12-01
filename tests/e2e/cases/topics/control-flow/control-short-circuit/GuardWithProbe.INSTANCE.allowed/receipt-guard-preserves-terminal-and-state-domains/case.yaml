@@ -1,3 +1,4 @@
+# 测试意图：短路合取同时决定返回分支和状态写入时，两处都须使用受保护的回执条件，写入本身仅发生在条件成立时。
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1

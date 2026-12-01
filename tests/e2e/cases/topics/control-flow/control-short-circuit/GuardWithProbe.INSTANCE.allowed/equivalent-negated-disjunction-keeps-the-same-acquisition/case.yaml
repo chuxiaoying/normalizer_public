@@ -1,3 +1,4 @@
+# 测试意图：用取反的析取等价表达短路合取，必须保持端口读取的条件、次数和回执可被引用的路径。
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1

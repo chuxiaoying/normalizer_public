@@ -1,3 +1,4 @@
+# 测试意图：将端口读取移至守卫之前会使其无条件发生，即使最终布尔结果仍依赖开关，也须保留这次调用。
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1

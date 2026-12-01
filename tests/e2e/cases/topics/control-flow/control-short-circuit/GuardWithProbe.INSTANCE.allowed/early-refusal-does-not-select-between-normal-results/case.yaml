@@ -1,3 +1,4 @@
+# 测试意图：提前拒绝排除整条正常路径；正常返回只按活跃条件选值，但端口调用及其可能异常还须受未拒绝条件保护。
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1
