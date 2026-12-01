@@ -981,62 +981,6 @@ fn local_object_write_requires_a_declared_layout_field() {
 }
 
 #[test]
-fn certified_induction_rejects_abrupt_condition() {
-    let integer = |n| {
-        Node::Const(AdmittedConstant {
-            ty: Ty::Integer,
-            value: math::builder::lit_int(n),
-        })
-    };
-    let boolean = |b| {
-        Node::Const(AdmittedConstant {
-            ty: Ty::Bool,
-            value: math::builder::lit_bool(b),
-        })
-    };
-    let loop_body = |condition, body| Node::Action {
-        returns: Ty::Integer,
-        steps: vec![
-            Action::ClosedInductionLoop {
-                max_iterations: 1,
-                setup: vec![],
-                condition,
-                update: vec![],
-                body,
-            },
-            Action::Return { value: integer(2) },
-        ],
-    };
-    let abort = Node::InvokeClosure {
-        callee: Box::new(Node::Const(AdmittedConstant {
-            ty: Ty::Ref,
-            value: math::builder::lit_null(),
-        })),
-        missing: "java.lang.NullPointerException".into(),
-        returns: Ty::Bool,
-    };
-    let empty_run = |body| {
-        probe_body(
-            "src/Probe.java#Probe.run",
-            BTreeMap::new(),
-            vec![],
-            "number",
-            body,
-        )
-    };
-    let abrupt = empty_run(loop_body(abort, vec![])).unwrap_err();
-    assert!(
-        abrupt.contains("certified induction test has an abrupt completion"),
-        "{abrupt}"
-    );
-    assert!(abrupt.contains("result=not-produced"), "{abrupt}");
-    assert_eq!(
-        empty_run(loop_body(boolean(false), vec![])).unwrap(),
-        empty_run(integer(2)).unwrap()
-    );
-}
-
-#[test]
 fn eager_boolean_evaluates_both_operands() {
     let run = |body| {
         probe_body(

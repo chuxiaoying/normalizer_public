@@ -318,7 +318,7 @@ impl<'a> Engine<'a> {
     fn diagnostic_entry(&self) -> &str {
         self.selected_entry.id
     }
-    fn node_live_path(&self, path: Expr) -> Expr {
+    pub(super) fn node_live_path(&self, path: Expr) -> Expr {
         self.normal_path(math::normalize(b::and(
             path,
             self.realtime_completion.continuing_guard(),

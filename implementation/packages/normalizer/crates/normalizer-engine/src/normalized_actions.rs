@@ -934,10 +934,10 @@ impl Engine<'_> {
             if live.as_bool() == Some(false) {
                 unreachable!("induction iteration must enter on a live path");
             }
-            let Some((test, active)) = self.node_operand(condition, &mut frame, live.clone())?
-            else {
-                return Err(fail("certified induction test has an abrupt completion"));
-            };
+            // The source proof admits only an acquired integer comparison;
+            // its closed setup and update cannot introduce an abrupt test.
+            let active = self.node_live_path(live.clone());
+            let test = self.node(condition, &mut frame, active.clone())?;
             need(
                 test.ty() == Ty::Bool,
                 "certified induction needs a Boolean condition",

@@ -1,0 +1,11 @@
+entry: src/BreakContinue.java#BreakContinue.sum
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/BreakContinue.java#BreakContinue.sum, returns: number}
+  P:
+    parameters:
+      divisor: {position: 0, type: number}
+  R: 1 + QUOTIENT(6, divisor)
+  throws:
+    - type: java.lang.ArithmeticException
+      when: divisor == 0
