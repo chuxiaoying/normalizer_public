@@ -1,0 +1,59 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/locator-cannot-supply-call-arguments/case.yaml
+  s_85b97adf1e602f::t_7b174bc259f108 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/missing-exported-binding-in-the-locator-is-rejected/case.yaml
+  s_85b97adf1e602f::t_656f759292b8af 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/missing-helper-is-not-a-placeholder/case.yaml
+  s_85b97adf1e602f::t_2b79bcf9b2f062 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/missing-source-file-in-the-locator-is-rejected/case.yaml
+  s_85b97adf1e602f::t_9a0fab6a15627b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/native-type-tag-template-literal-preserves-the-same-guard/case.yaml
+  s_85b97adf1e602f::t_e056feff012e89 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/nested-shared-helper-calls-keep-exact-arithmetic/case.yaml
+  s_85b97adf1e602f::t_0388b067de7a8b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/original/case.yaml
+  s_85b97adf1e602f::t_cbc20fb5372f6a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/parent-component-is-not-a-canonical-entry/case.yaml
+  s_85b97adf1e602f::t_1e823244a95323 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/reachable-compiler-library-call-aborts-without-pers/case.yaml
+  s_85b97adf1e602f::t_b4d5bd773b55c4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/relative-declaration-file-is-not-an-executable-helper/case.yaml
+  s_85b97adf1e602f::t_ea052ddf8b1ddb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/renamed-default-binds-to-the-declared-default-export/case.yaml
+  s_85b97adf1e602f::t_423db15edda35b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/renamed-local-binding-retains-source-identity/case.yaml
+  s_85b97adf1e602f::t_11ad2807f6834f 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/renamed-type-import-retains-the-declared-record/case.yaml
+  s_85b97adf1e602f::t_40082c143a459d 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/root-export-list-selects-the-public-value-binding/case.yaml
+  s_85b97adf1e602f::t_e15fea247799f6 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/root-type-only-export-is-not-a-callable-entry/case.yaml
+  s_85b97adf1e602f::t_614adf88683633 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/same-named-functions-keep-distinct-module-identities/case.yaml
+  s_85b97adf1e602f::t_a19f8968fd4b24 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/symbolic-and-reaches-source-less-right-operand/case.yaml
+  s_85b97adf1e602f::t_54b07f67a45ea4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/symbolic-path-to-no-source-call-aborts-without-partial-pers/case.yaml
+  s_85b97adf1e602f::t_7fdb8be115e383 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/true-or-skips-source-less-right-operand/case.yaml
+  s_85b97adf1e602f::t_8fabaf5ef137e2 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/unreachable-no-source-call-is-not-executed/case.yaml
+  s_85b97adf1e602f::t_4de14128e0d22a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/unused-method-body-does-not-fail-the-selected-entry/case.yaml
+  s_85b97adf1e602f::t_16daf8ae0e8d8d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "03916332ec9f56f2167c0dc355f9182cef8cd47e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
