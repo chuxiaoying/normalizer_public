@@ -1,0 +1,53 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/a-null-default-to-empty-is-not-the-trim-contract/case.yaml
+  s_85b97adf1e602f::t_6aa63b1e0b1a02 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/alias/case.yaml
+  s_85b97adf1e602f::t_cf3831f93f978e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/an-explicit-null-guard-has-the-same-trim-contract/case.yaml
+  s_85b97adf1e602f::t_80dd096d5c22cc 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/blank-fallback-controls-first-valid-label/case.yaml
+  s_85b97adf1e602f::t_936a5ce65e361f 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/linked-missing/case.yaml
+  s_85b97adf1e602f::t_1b72fa7bab1bb6 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/linked-official/case.yaml
+  s_85b97adf1e602f::t_df61dda401dcb9 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/linked-shadow/case.yaml
+  s_85b97adf1e602f::t_8654d25ebb3648 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/named-import/case.yaml
+  s_85b97adf1e602f::t_1a4b8c546d6b58 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/no-import/case.yaml
+  s_85b97adf1e602f::t_27a3b07ff12fe1 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/nonbreaking-space/case.yaml
+  s_85b97adf1e602f::t_58d55b396e2da5 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/nonnullable-input-null-check-keeps-the-original-value/case.yaml
+  s_85b97adf1e602f::t_dec310e3e2121c 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/null-fallback/case.yaml
+  s_85b97adf1e602f::t_3bf6395d3650ca 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/nullable-text-alias-retains-its-null-domain/case.yaml
+  s_85b97adf1e602f::t_e1de8a50913af0 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/only-the-live-route-can-supply-the-fallback-label/case.yaml
+  s_85b97adf1e602f::t_50c4a4903d5ac9 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/original/case.yaml
+  s_85b97adf1e602f::t_987ef1b354c32c 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/repeat-trim/case.yaml
+  s_85b97adf1e602f::t_0bab4b3c1c4bf0 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/shadowed/case.yaml
+  s_85b97adf1e602f::t_495059b53867d3 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/wrong-arity/case.yaml
+  s_85b97adf1e602f::t_3e21354c50d983 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fedac56438cde30c411d17214537ad34cb96b5e5",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
