@@ -1,3 +1,4 @@
+# 测试意图：按索引投影记录字段要求元素本身是记录，原生整数序列不能因写出字段名而获得记录结构。
 entry: src/Batch.java#Batch.firstId
 reject:
   kind: PREPROCESS_REQUIRED

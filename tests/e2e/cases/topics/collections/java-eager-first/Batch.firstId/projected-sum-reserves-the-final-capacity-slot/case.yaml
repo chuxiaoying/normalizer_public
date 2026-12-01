@@ -1,3 +1,4 @@
+# 测试意图：预留最后一个容量位置后，需求量应为容量长度减一；只有投影足以覆盖这个前缀时才按该范围求和。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

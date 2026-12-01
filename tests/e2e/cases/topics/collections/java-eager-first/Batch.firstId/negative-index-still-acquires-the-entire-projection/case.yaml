@@ -1,3 +1,4 @@
+# 测试意图：即使下标已知为负且越界会被捕获，仍须先完成全部投影，任意行的空成员都可阻止进入该处理器。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

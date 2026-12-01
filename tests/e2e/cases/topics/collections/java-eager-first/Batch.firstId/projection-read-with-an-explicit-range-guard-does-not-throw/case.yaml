@@ -1,3 +1,4 @@
+# 测试意图：先排除上下界外的偏移，余下路径上的投影读取可证明安全，越界输入正常返回后备值。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

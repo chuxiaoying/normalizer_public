@@ -1,3 +1,4 @@
+# 测试意图：先完整逐行投影再取首项时，任意行的空成员均可触发空指针异常，空数组则在首项读取时越界。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
