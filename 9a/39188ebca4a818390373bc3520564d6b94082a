@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-noninteger-projection-leaf-is-rejected-before-indexing/case.yaml
+  s_85b97adf1e602f::t_d0904e5edb16ef 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-projection-permutation-does-not-switch-the-filter-to-the-current-value/case.yaml
+  s_85b97adf1e602f::t_98f3b0ffa8d1e0 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-second-index-is-not-silently-replaced-by-first/case.yaml
+  s_85b97adf1e602f::t_c72aec5e324326 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/a-typed-row-array-alias-preserves-source-and-eager-checks/case.yaml
+  s_85b97adf1e602f::t_b69721e0131910 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/alias-keeps-the-same-acquired-eager-array-reference/case.yaml
+  s_85b97adf1e602f::t_3d9f75f24e7670 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/batch-sum-uses-first-for-the-ordered-header-check/case.yaml
+  s_85b97adf1e602f::t_c73204d858af51 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/boxed-copy-count-determines-the-new-array-length/case.yaml
+  s_85b97adf1e602f::t_795fabb542f958 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/branch-after-projection-only-catches-bounds-on-selected-path/case.yaml
+  s_85b97adf1e602f::t_eb09cd03a4e8d7 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/catch-after-projection-keeps-earlier-null-failure-outside-both-handlers/case.yaml
+  s_85b97adf1e602f::t_8b4ee1011dbdc1 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/changing-private-query-and-array-names-keeps-the-same-path/case.yaml
+  s_85b97adf1e602f::t_c30019a96ce922 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/completed-eager-projection-has-a-nonnull-array-reference/case.yaml
+  s_85b97adf1e602f::t_d2a100a3af5134 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/count-arrivals-with-a-concrete-array-component/case.yaml
+  s_85b97adf1e602f::t_a540f051599a22 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/count-arrivals-with-opaque-payloads/case.yaml
+  s_85b97adf1e602f::t_bf8907188871de 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/count-repeats-of-an-acquired-page-anchor/case.yaml
+  s_85b97adf1e602f::t_52d860bf999f86 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-object-array-view-retains-the-acquired-row-count/case.yaml
+  s_85b97adf1e602f::t_8f9674a1b415cb 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-keeps-the-array-runtime-component/case.yaml
+  s_85b97adf1e602f::t_d12df7fb06e078 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/definitely-assigned-boxed-index-selects-the-write-slot/case.yaml
+  s_85b97adf1e602f::t_4e3175ca12c1c4 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/eager-record-projection-cannot-skip-null-members/case.yaml
+  s_85b97adf1e602f::t_050d74034eb741 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/eager-record-projection-does-not-admit-two-nullable-hops/case.yaml
+  s_85b97adf1e602f::t_73d29c79d35942 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/eager-source-order-path-must-start-from-current-row/case.yaml
+  s_85b97adf1e602f::t_30d8260a279061 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/even-an-unused-result-still-checks-all-rows/case.yaml
+  s_85b97adf1e602f::t_ca80a2fb00fae8 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/finally-after-caught-bounds-keeps-the-earlier-projection-failure/case.yaml
+  s_85b97adf1e602f::t_29fcb16e88ed2b 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/fixed-ticket-value-contributes-once-per-acquired-invoice/case.yaml
+  s_85b97adf1e602f::t_846274fc5e4564 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/forward-binder-keeps-the-acquired-negated-parameter/case.yaml
+  s_85b97adf1e602f::t_6d80334114ff24 1
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/guarded-eager-projection-keeps-the-enclosing-acquisition/case.yaml
+  s_85b97adf1e602f::t_12ba95ff347c59 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9a39188ebca4a818390373bc3520564d6b94082a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
