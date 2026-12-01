@@ -1,3 +1,4 @@
+# 测试意图：已证明不可达的分支包含无源码 native 方法时，不应妨碍展开可达路径的定价规则。
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：共享同一顶层类型的兄弟嵌套类可访问彼此的私有成员，入口应沿这条调用链展开。
 entry: src/demo/Entry.java#demo.Entry.run
 expected:
   schema: normalizer.pers/1

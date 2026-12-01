@@ -1,3 +1,4 @@
+# 测试意图：无状态入口以费用抵减输入值时，差值保留两个参数各自的角色与方向；实例身份不增加数值输入。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

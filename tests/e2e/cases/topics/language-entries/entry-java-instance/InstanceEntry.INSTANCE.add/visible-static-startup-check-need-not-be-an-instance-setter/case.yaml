@@ -1,3 +1,4 @@
+# 测试意图：可见的启动静态检查若能证明正常结束，无须将其解释为实例字段注入，入口可使用已建立的接收者。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：公开构造器上的编译期元数据不会给空构造过程增加运行时行为，入口应保持相同的依赖绑定。
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1

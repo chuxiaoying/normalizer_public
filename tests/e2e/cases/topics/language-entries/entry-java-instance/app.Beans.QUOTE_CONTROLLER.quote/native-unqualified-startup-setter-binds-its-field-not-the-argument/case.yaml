@@ -1,3 +1,4 @@
+# 测试意图：setter 内未限定的赋值目标若解析到实例字段，应将传入依赖绑定到该字段，无须显式书写 this。
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1

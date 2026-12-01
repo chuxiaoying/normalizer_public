@@ -1,3 +1,4 @@
+# 测试意图：跨包发布入口要求目标方法本身公开；所属类公开并不足以授权调用包内方法。
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: PREPROCESS_REQUIRED
