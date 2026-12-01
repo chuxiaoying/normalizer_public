@@ -1,0 +1,25 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_37e53a15ef390e 504
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/selected-record-accessor-keeps-its-declared-nested-value/src/Offers.java
+  s_bf25257a817dfa::t_49a197be53b810 1-13
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/selected-record-accessor-keeps-its-declared-nested-value/case.yaml
+  s_bf25257a817dfa::t_49a197be53b810 1-15
+tests/seeds/topics/collections/java-independent-choice.md
+  s_bf25257a817dfa::t_49a197be53b810 87-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "59df910e113eb38cad5e7406d3a892d98f5f688f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
