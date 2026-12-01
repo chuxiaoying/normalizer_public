@@ -1,3 +1,4 @@
+intent: "原子更新按账户与开放状态限定账单，以入参减免量写列；正常完成返回同一更新的行数，声明的写失败独立传播。"
 entry: src/WaiverService.java#WaiverService.setOpenBillWaiver
 expected:
   schema: normalizer.pers/1

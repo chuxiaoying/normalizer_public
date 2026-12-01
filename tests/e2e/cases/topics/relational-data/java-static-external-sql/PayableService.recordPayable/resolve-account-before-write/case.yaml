@@ -1,3 +1,4 @@
+intent: "正金额路径先解析账户再写入，SQL 账户表达式引用实际端口回执而非直接使用原入参；两个外部动作的先后与各自回执须保留。"
 entry: src/PayableService.java#PayableService.INSTANCE.recordPayable
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "端口额度正常返回才取得账单关系；在正金额与到期筛选后求和，再按该回执字段封顶，端口异常不得继续观察后续账单。"
 entry: src/ArrearsService.java#ArrearsBeans.SERVICE.calculatePayable
 expected:
   schema: normalizer.pers/1
