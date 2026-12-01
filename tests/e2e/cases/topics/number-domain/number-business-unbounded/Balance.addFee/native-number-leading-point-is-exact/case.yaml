@@ -1,3 +1,4 @@
+intent: "合法的原生十进制点前省略零只改变词元写法；进入精确业务数值域后保留完整分数。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

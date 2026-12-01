@@ -1,3 +1,4 @@
+intent: "一个原生字面量不能同时采用相冲突的浮点和长整数后缀；工程中此词法错误不因入口可另行执行而忽略。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

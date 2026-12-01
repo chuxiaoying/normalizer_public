@@ -1,3 +1,4 @@
+intent: "固定附加费与两个已取得的整数同域相加；规范化保留各参数的依赖和附加项，不引入载体位宽的回卷。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "同一稠密值的两个开半区间有实际重叠时，析取覆盖全域；证明依赖两比较绑定到同一值。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

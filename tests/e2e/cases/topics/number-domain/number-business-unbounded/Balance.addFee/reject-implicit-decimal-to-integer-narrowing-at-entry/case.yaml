@@ -1,3 +1,4 @@
+intent: "精确业务数值统一不取消源码强类型约束；小数字面量不能在未经显式转换时作为整数返回。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

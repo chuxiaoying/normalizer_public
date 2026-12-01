@@ -1,3 +1,4 @@
+intent: "很长有效数中后置的非零位仍属于实际数值；只有后续源码明确的转整数合同才可舍弃小数部分，而非词法静默裁剪。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

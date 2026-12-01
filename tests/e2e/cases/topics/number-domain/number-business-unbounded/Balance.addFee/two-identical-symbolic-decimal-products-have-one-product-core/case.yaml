@@ -1,3 +1,4 @@
+intent: "两次使用同一已取得的精确乘积可合并为两倍一个乘积；未知因子的性质和乘积依赖仍须保留。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

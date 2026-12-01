@@ -1,3 +1,4 @@
+intent: "指数末尾分隔符不在两个数字之间；工程应拒绝该字面量而不是默默删去末尾字符。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

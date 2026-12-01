@@ -1,3 +1,4 @@
+intent: "BigDecimal 是有明确合同的精确载体；没有标准操作绑定的原生加法不自动获得小数运算语义。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:

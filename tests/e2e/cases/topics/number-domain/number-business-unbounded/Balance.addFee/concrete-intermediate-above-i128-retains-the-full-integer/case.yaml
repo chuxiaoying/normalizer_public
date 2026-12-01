@@ -1,3 +1,4 @@
+intent: "有限长整数字面量的连续精确乘法不受宿主整数或当前机器双字宽限制；中间积超出这些字宽时不能截断。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

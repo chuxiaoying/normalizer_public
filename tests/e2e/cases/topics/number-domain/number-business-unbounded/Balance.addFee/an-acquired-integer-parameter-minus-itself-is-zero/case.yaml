@@ -1,3 +1,4 @@
+intent: "同一已取得整数参数可作自减并消成零；保留入口参数合同，但不虚构属于另一个参数的依赖。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

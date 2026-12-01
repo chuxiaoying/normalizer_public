@@ -1,3 +1,4 @@
+intent: "十六进制整数里的 e 是数位而非十进制指数标记；词法定界后按十六进制精确取值。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

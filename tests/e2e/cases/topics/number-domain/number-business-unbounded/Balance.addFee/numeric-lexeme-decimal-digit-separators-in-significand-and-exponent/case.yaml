@@ -1,3 +1,4 @@
+intent: "十进制有效数和指数的合法数字分隔符不参与数值；去除分隔后必须保留缩放与各位小数的实际权重。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

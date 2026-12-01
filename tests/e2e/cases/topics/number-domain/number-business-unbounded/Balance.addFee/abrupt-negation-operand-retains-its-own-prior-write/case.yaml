@@ -1,3 +1,4 @@
+intent: "取负必须先执行操作数；操作数调用写入状态后抛异常时，保留该写入和异常，不产生取负结果。"
 entry: src/Balance.java#Balance.INSTANCE.addFee
 expected:
   schema: normalizer.pers/1

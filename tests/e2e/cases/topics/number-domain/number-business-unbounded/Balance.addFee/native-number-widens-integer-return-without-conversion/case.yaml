@@ -1,3 +1,4 @@
+intent: "整数返回表达式可无损拓宽到声明的原生小数返回类型；业务数值不需插入可观察转换或小数尾零。"
 entry: src/Balance.java#Balance.addFee
 expected:
   schema: normalizer.pers/1

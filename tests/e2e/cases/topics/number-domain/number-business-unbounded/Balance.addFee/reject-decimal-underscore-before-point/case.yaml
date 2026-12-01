@@ -1,3 +1,4 @@
+intent: "合法数字分隔符必须位于数位之间，不能贴着十进制小数点；拒绝不合法词元而非自动修复。"
 entry: src/Balance.java#Balance.addFee
 reject:
   fragments:
