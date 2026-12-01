@@ -1566,7 +1566,7 @@ impl<'a> Engine<'a> {
                 let (name, function) = program
                     .functions
                     .get_key_value(function)
-                    .ok_or_else(|| fail("unknown executable call target"))?;
+                    .unwrap_or_else(|| unreachable!("source call targets a linked executable body"));
                 let returns = &function.signature.returns;
                 let Some((mut values, mut path)) = self.call_arguments(arguments, env, path)?
                 else {
@@ -1617,7 +1617,7 @@ impl<'a> Engine<'a> {
                 let (name, function) = program
                     .functions
                     .get_key_value(function)
-                    .ok_or_else(|| fail("unknown executable call target"))?;
+                    .unwrap_or_else(|| unreachable!("source call targets a linked executable body"));
                 let returns = &function.signature.returns;
                 need(
                     function.signature.parameters.len() == args.len(),

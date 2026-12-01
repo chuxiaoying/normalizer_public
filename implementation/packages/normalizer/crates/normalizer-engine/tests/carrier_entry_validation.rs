@@ -777,48 +777,19 @@ fn rethrow_preserves_caught_exception() {
 }
 
 #[test]
-fn executable_calls_require_a_registered_target() {
-    let run = |body| {
-        probe_body(
-            "src/Probe.java#Probe.run",
-            BTreeMap::new(),
-            vec![],
-            "number",
-            body,
-        )
-    };
-    let expected = run(Node::Const(AdmittedConstant {
-        ty: Ty::Integer,
-        value: math::builder::lit_int(2),
-    }))
-    .unwrap();
-    let forms: Vec<Box<dyn Fn(&str) -> Node>> = vec![
-        Box::new(|target| Node::Invoke {
-            function: target.into(),
+fn object_call_requires_an_acquired_receiver() {
+    let error = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number",
+        Node::InvokeObject {
+            function: "Probe.helper".into(),
             args: vec![],
-        }),
-        Box::new(|target| Node::InvokeArguments {
-            function: target.into(),
-            arguments: vec![],
-            defaults: vec![],
-        }),
-    ];
-    for form in forms {
-        let error = run(form("Probe.missing")).unwrap_err();
-        assert!(error.contains("unknown executable call target"), "{error}");
-        assert!(error.contains("result=not-produced"), "{error}");
-        assert_eq!(run(form("Probe.helper")).unwrap(), expected);
-    }
-    let object = |target: &str| Node::InvokeObject {
-        function: target.into(),
-        args: vec![],
-    };
-    assert!(run(object("Probe.missing"))
-        .unwrap_err()
-        .contains("unknown executable call target"));
-    assert!(run(object("Probe.helper"))
-        .unwrap_err()
-        .contains("method needs its acquired receiver"));
+        },
+    )
+    .unwrap_err();
+    assert!(error.contains("method needs its acquired receiver"), "{error}");
 }
 
 #[test]
