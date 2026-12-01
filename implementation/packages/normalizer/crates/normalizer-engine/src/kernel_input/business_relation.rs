@@ -844,6 +844,10 @@ impl<'a> Engine<'a> {
                             domain != "text?",
                             "join count currently requires non-nullable columns",
                         )?;
+                        // Java checks every projected row against its declared
+                        // scalar layout before a join. Physical declarations
+                        // are registered once; a conflicting redeclaration is
+                        // rejected there. Adapter vectors are not table rows.
                         let declared = super::business_sql::column_type(&ty, false)
                             .filter(|declared| *declared == domain)
                             .unwrap_or_else(|| {
