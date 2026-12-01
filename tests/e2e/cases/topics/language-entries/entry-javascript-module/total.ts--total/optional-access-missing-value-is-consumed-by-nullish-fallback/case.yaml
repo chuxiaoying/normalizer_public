@@ -1,3 +1,4 @@
+# 测试意图：可选属性读取与空值回退组合时，对象存在的路径保留字段值，对象缺席的路径取得后备值。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

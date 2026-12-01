@@ -1,3 +1,4 @@
+# 测试意图：字符串可按语言迭代语义展开为可选回调的实参；空串产生零个实参，仍调用已取得的回调并返回其常量结果。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

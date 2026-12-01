@@ -1,3 +1,4 @@
+# 测试意图：可选回调存在时实参抛错，缺席时后备表达式抛错；两条路径合起来没有正常返回值，且各自保留异常载荷。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

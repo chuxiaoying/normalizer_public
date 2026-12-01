@@ -1,3 +1,4 @@
+# 测试意图：已有路径条件证明回调缺席时，即使实参与后备都读取时钟，也只在该路径记录一次后备读取。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
