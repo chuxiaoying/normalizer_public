@@ -1,0 +1,89 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-package-protected-static-member-is-visible/case.yaml
+  s_85b97adf1e602f::t_58de51f6c0c34f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-simple-class-name-stays-in-its-own-package/case.yaml
+  s_85b97adf1e602f::t_5b3fd069565e19 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-top-level-type-can-call-private-nested-helper/case.yaml
+  s_85b97adf1e602f::t_df0eead9c1b364 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/selected-entry-receiver-must-have-a-visible-source-declaration/case.yaml
+  s_85b97adf1e602f::t_7f87aea5bf55ef 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/selected-java-entry-can-explicitly-use-this-for-its-private-helper/case.yaml
+  s_85b97adf1e602f::t_bb050ad2cf2c1b 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/sibling-nested-types-share-their-enclosing-private-access/case.yaml
+  s_85b97adf1e602f::t_334d320a26e9f2 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-finds-the-instance-field-beside-static-metadata/case.yaml
+  s_85b97adf1e602f::t_05101d1adc89f8 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-preserves-a-helper-configured-before-injection/case.yaml
+  s_85b97adf1e602f::t_f7f7d6eee4ca11 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/static-assembly-cannot-write-the-entry-before-its-declaration/case.yaml
+  s_85b97adf1e602f::t_95d35a4a969959 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/static-interface-helper-returns-the-exact-text-it-wrapped/case.yaml
+  s_85b97adf1e602f::t_a0bba3654341db 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/static-setter-cannot-call-an-entry-before-its-declaration/case.yaml
+  s_85b97adf1e602f::t_86270f4529416c 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/static-setter-cannot-read-its-dependency-before-its-declaration/case.yaml
+  s_85b97adf1e602f::t_c538181088bb31 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/subtract-fee/case.yaml
+  s_85b97adf1e602f::t_b60844e54c1183 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/unchecked-constructor-declaration-does-not-create-a-startup-failure/case.yaml
+  s_85b97adf1e602f::t_1c42b2287eb9a6 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/unnamed-package-private-static-member-is-rejected/case.yaml
+  s_85b97adf1e602f::t_7ce74b8642199d 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/unused-unchecked-throws-does-not-invalidate-a-visible-startup-setter/case.yaml
+  s_85b97adf1e602f::t_2fd00aac7bacb5 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/visible-static-startup-check-need-not-be-an-instance-setter/case.yaml
+  s_85b97adf1e602f::t_fc81d5ab8084d2 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/new-interface/case.yaml
+  s_85b97adf1e602f::t_a41bd25d217964 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Service.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_3c4a9ce029c412 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/a-public-type-does-not-make-its-entry-method-public/case.yaml
+  s_85b97adf1e602f::t_425e504ad62e2c 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/a-public-type-does-not-make-its-setter-public/case.yaml
+  s_85b97adf1e602f::t_6c0776b3cd0045 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/explicit-empty-public-constructors-preserve-the-same-assembly/case.yaml
+  s_85b97adf1e602f::t_868bc2100228df 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/native-unqualified-startup-setter-binds-its-field-not-the-argument/case.yaml
+  s_85b97adf1e602f::t_12c495bd862a87 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/original/case.yaml
+  s_85b97adf1e602f::t_af5c3b85a3fa5f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/public-class-does-not-make-its-constructor-public/case.yaml
+  s_85b97adf1e602f::t_10280832b70c8f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/public-constructor-compile-time-metadata-keeps-empty-startup/case.yaml
+  s_85b97adf1e602f::t_317cbcb58c93e7 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/public-constructor-declared-unchecked-throws-keeps-empty-startup/case.yaml
+  s_85b97adf1e602f::t_dd37b592b60e36 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/public-private-constructor-cannot-pass-startup-binding/case.yaml
+  s_85b97adf1e602f::t_31011f2cb7b530 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/published-entry-keeps-its-immutable-scalar-constructor-argument/case.yaml
+  s_85b97adf1e602f::t_da1b0ffd1ba27f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/published-supertype-acquires-the-imported-retail-override/case.yaml
+  s_85b97adf1e602f::t_62740063fa31c9 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/record-dependency-cannot-omit-canonical-constructor-arguments/case.yaml
+  s_85b97adf1e602f::t_a1cced852c5dfb 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/setup-computes-the-injected-dependency-configuration-before-entry/case.yaml
+  s_85b97adf1e602f::t_41eec800265787 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/single-assignment-private-startup-reference-keeps-its-source-binding/case.yaml
+  s_85b97adf1e602f::t_fa4dcf4bd2aba8 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/app.Beans.QUOTE_CONTROLLER.quote/unavailable-native-helper-in-dead-branch/case.yaml
+  s_85b97adf1e602f::t_a5a30d16827137 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/steps.Beans.QUOTE_CONTROLLER.quote/original/case.yaml
+  s_85b97adf1e602f::t_1699794e2ecc8e 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/steps.Suite.Beans.ENTRY.quote/original/case.yaml
+  s_85b97adf1e602f::t_0f78c878c179f5 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1d0e0888e2c6e96a3a086132ccf96747e059dcc6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
