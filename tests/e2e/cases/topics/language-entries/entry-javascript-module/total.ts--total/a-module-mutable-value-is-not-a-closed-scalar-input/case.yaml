@@ -1,3 +1,4 @@
+# 测试意图：引用模块级可变值会使结果依赖参数之外的状态，超出封闭标量模块的合同，应在入口分析时拒绝。
 entry: src/total.ts#total
 reject:
   fragments:

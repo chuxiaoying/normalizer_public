@@ -1,3 +1,4 @@
+# 测试意图：模块预检须识别由库调用推导出的 any，即使出现在未使用的辅助函数中，也不能将其当作已知业务类型。
 entry: src/total.ts#total
 reject:
   fragments:
