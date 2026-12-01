@@ -903,7 +903,11 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
     let scoped = !ctx.relation_scope.slots.is_empty();
     let outer_domain = ctx.relation_scope.active.clone();
     let mut remaining = match (&outer_domain, &ctx.business_evaluation_guard) {
-        (Some(a), Some(z)) if a != z => math::normalize(math::builder::and(a.clone(), z.clone())),
+        // Nested CASE rendering sets the relation and evaluation domains to
+        // the same arm before recursively formatting either its value or guard.
+        (Some(a), Some(z)) if a != z => {
+            unreachable!("nested CASE domains must be synchronized")
+        }
         (Some(domain), _) | (_, Some(domain)) => domain.clone(),
         _ => math::builder::lit_bool(true),
     };
