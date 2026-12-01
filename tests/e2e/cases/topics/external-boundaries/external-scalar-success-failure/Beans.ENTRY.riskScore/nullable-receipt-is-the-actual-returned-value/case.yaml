@@ -1,3 +1,4 @@
+# 测试意图：可空标量回执可以作为入口的完整返回值；外部成功返回空文本引用时也应原样交付。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：端口类中有源码的静态辅助方法按本地计算展开；协议版本只加到成功回执上，获取评分仍是唯一外部调用。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

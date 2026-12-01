@@ -1,3 +1,4 @@
+# 测试意图：多个声明的失败类型可汇入同一恢复路径。无论成功还是捕获其中任一失败，后续都只发布一次，失败时发布同一后备值。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

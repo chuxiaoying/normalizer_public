@@ -1,3 +1,4 @@
+# 测试意图：可空请求参数传入端口时须保留空值；异常恢复的默认分数只作用于返回路径，不能替换请求实参。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

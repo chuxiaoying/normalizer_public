@@ -1,3 +1,4 @@
+# 测试意图：同一源码端口声明经两处装配后具有不同的接收者身份；两次实际调用都应保留，入口结果须指向主接收者的回执。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

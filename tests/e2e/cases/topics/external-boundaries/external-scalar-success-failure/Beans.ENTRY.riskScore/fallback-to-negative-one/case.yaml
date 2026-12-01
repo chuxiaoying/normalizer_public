@@ -1,3 +1,4 @@
+# 测试意图：改变捕获失败后的后备值只影响异常恢复分支，成功路径仍返回本次评分回执。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

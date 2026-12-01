@@ -1,3 +1,4 @@
+# 测试意图：端口查询成功时返回该次评分，捕获声明的不可用异常时返回零；评分值只在成功路径可用。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

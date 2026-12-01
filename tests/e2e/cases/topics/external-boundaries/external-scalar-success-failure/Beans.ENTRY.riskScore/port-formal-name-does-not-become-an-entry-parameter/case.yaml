@@ -1,3 +1,4 @@
+# 测试意图：端口声明的形参名只属于被调用方法；入口参数及送入端口的值仍由调用方绑定决定。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

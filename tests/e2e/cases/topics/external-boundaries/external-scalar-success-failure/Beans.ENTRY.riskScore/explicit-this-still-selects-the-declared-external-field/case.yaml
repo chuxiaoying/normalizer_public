@@ -1,3 +1,4 @@
+# 测试意图：显式 this 限定应解析到已声明的外部字段，使调用目标、成功回执及失败恢复与隐式字段访问一致。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

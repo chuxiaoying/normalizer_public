@@ -1,3 +1,4 @@
+# 测试意图：整商和余数均非正时，两条规则都失败，提交档位可定为二十二；仅在除数非零且两项条件成立时提交。
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1
