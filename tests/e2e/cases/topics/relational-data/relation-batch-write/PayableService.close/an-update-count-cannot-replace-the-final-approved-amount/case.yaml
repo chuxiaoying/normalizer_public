@@ -1,3 +1,4 @@
+intent: "数据库更新的受影响行数不能重新绑定已经初始化的 final 核准金额；即使其后仍返回舍入的费用，前面的违规赋值也须按源码类型合同拒绝。"
 entry: src/PayableService.java#PayableService.close
 reject:
   kind: PREPROCESS_REQUIRED

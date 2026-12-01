@@ -1,3 +1,4 @@
+intent: "进入 finally 后，先按正数守卫执行账户更新，再完成 try 预定的返回；若更新抛出声明异常，则异常替换等待中的正常完成。"
 entry: src/PayableService.java#PayableService.close
 expected:
   schema: normalizer.pers/1

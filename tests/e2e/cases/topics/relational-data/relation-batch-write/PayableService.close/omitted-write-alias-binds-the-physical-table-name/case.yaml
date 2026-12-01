@@ -1,3 +1,4 @@
+intent: "UPDATE 省略别名时可以用真实表名解析限定列；别名语法可省略，账户筛选、写入值和回执合同不可丢失。"
 entry: src/PayableService.java#PayableService.close
 expected:
   schema: normalizer.pers/1

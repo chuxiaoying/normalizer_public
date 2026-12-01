@@ -1,3 +1,4 @@
+intent: "修改后置更新的目标状态只改变第二次 SQL 写入；第一次插入的参数与回执不变，第二次仍须等待第一次正常完成。"
 entry: src/PayableAudit.java#PayableAudit.closeWithAudit
 expected:
   schema: normalizer.pers/1
