@@ -2,7 +2,7 @@ use normalizer_engine::kernel_input::business_entry::EntryContext as EngineConte
 use normalizer_engine::kernel_input::{
     AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
 };
-use normalizer_ir::carrier::{EntryContext, PublicParameter};
+use normalizer_ir::carrier::{Action, EntryContext, PublicParameter};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn probe(
@@ -87,6 +87,70 @@ fn unresolved_variable_fails_instead_of_producing_a_result() {
         "number"
     )
     .is_ok());
+}
+
+#[test]
+fn local_assignment_requires_an_existing_slot_of_the_same_type() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let run = |steps| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps,
+            },
+        )
+    };
+    let assign = |value| Action::AssignLocal {
+        name: "x".into(),
+        value,
+    };
+    let error = run(vec![assign(integer(2))]).unwrap_err();
+    assert!(
+        error.contains("assignment requires an existing frame slot"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+
+    let declaration = || Action::Let {
+        name: "x".into(),
+        value: integer(1),
+    };
+    let wrong_type = Node::Const(AdmittedConstant {
+        ty: Ty::Bool,
+        value: math::builder::lit_bool(true),
+    });
+    let error = run(vec![declaration(), assign(wrong_type)]).unwrap_err();
+    assert!(
+        error.contains("assignment value does not match the frame slot type"),
+        "{error}"
+    );
+
+    let result = run(vec![
+        declaration(),
+        assign(integer(2)),
+        Action::Return {
+            value: Node::Var { name: "x".into() },
+        },
+    ])
+    .unwrap();
+    let expected = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number",
+        integer(2),
+    )
+    .unwrap();
+    assert_eq!(result, expected);
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
