@@ -1,3 +1,4 @@
+# 测试意图：改变通知完成后的返回值计算，只应改变入口结果；此前的登记和通知仍各自接收原始参数并按原顺序发生。
 entry: src/NotifyService.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1

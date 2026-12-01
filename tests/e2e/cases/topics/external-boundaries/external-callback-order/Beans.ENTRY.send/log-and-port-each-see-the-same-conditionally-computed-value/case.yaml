@@ -1,3 +1,4 @@
+# 测试意图：金额的取值条件与是否发送是两个独立判断。发送时先记录再通知，两者使用同一金额；即使未发送，入口仍返回该金额。
 entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1

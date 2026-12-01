@@ -1,3 +1,4 @@
+# 测试意图：外部调用的先后顺序本身可观察。即使实参和入口结果均相同，先通知再登记也必须形成与先登记再通知不同的效果序列。
 entry: src/NotifyService.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1
