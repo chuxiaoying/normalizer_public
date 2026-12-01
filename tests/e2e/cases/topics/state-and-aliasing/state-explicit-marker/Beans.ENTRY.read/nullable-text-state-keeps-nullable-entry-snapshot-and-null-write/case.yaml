@@ -1,3 +1,4 @@
+intent: "声明为可空的入口文本可显式写入 null；E 保留原可空值，R 使用保存的旧标签或后备参数，不能读成新写入值。"
 entry: src/Account.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

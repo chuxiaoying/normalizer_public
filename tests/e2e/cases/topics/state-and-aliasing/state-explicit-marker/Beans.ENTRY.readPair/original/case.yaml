@@ -1,3 +1,4 @@
+intent: "两个独立状态字段可在精确加法中按同一比较器定形；排序不能把两个来源合并成一次成员读取。"
 entry: src/Counter.java#Beans.ENTRY.readPair
 expected:
   schema: normalizer.pers/1

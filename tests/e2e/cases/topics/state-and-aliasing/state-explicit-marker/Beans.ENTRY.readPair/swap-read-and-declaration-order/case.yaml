@@ -1,3 +1,4 @@
+intent: "调换状态声明和已取得数值的相加书写顺序，不改变引用各自状态根的同一个定形代表；不按内部遍历顺序调整结果。"
 entry: src/Counter.java#Beans.ENTRY.readPair
 expected:
   schema: normalizer.pers/1

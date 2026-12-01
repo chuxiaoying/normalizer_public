@@ -1,3 +1,4 @@
+intent: "对已取得装配引用的合法类型转换不会分配或换掉宿主；通过它初始化的是原状态字段，运行结果仍读取入口快照。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "同一装配宿主的无关可变静态辅助字段不是所选入口所读状态；其存在不应改变已确定的接收者或结果。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "同一内建名称的重复同源导入不产生不同绑定；状态标记仍解析到唯一合同，状态值来源保持不变。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

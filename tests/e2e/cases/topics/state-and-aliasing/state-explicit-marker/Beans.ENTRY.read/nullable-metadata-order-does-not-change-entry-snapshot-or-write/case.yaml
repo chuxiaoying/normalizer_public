@@ -1,3 +1,4 @@
+intent: "同一字段上 Nullable 与 EntryState 标注的先后不改变类型及来源；清空是独立写操作，返回根据写前快照选后备值。"
 entry: src/Account.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

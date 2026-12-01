@@ -1,3 +1,4 @@
+intent: "装配写入的是数值状态，不改动已构造的 final 外部端口；入口先更新实时状态，再把实际新值传给端口并返回其回执。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

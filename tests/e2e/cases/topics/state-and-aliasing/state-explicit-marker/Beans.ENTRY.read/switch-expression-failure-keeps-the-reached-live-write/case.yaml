@@ -1,3 +1,4 @@
+intent: "switch 表达式的异常臂不产生正常值；抛出前已执行的状态更新仍属于该臂，另一臂正常返回旧值。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
