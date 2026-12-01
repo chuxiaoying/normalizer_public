@@ -22,3 +22,23 @@ fn nested_sum_does_not_treat_decimal_parameters_as_closed_integer_inputs() {
     let actual = add_closed_integer_sum(initial.clone(), sum.clone(), |_| true);
     assert_eq!(actual, add(initial, sum));
 }
+
+#[test]
+fn same_named_column_from_another_table_is_not_owned_by_this_table() {
+    use super::owned_column_domain;
+    use std::collections::BTreeMap;
+
+    let columns = BTreeMap::from([("amount".into(), "number".into())]);
+    assert_eq!(
+        owned_column_domain(&columns, "invoices", ("invoices", "amount")),
+        Some("number")
+    );
+    assert_eq!(
+        owned_column_domain(&columns, "invoices", ("payments", "amount")),
+        None
+    );
+    assert_eq!(
+        owned_column_domain(&columns, "invoices", ("invoices", "missing")),
+        None
+    );
+}
