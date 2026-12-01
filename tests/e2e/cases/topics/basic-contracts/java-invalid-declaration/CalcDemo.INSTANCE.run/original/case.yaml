@@ -1,3 +1,4 @@
+# 测试意图：同类构造委托前允许用形参初始化局部变量，该局部值可作为委托实参并通过实例字段影响后续方法的结果。
 entry: src/CalcDemo.java#CalcDemo.INSTANCE.run
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：基本类型值不能作为实例字段访问的接收者，此类源码应在构建可执行表示时被拒绝。
 entry: src/FieldDemo.java#FieldDemo.run
 reject:
   fragments:

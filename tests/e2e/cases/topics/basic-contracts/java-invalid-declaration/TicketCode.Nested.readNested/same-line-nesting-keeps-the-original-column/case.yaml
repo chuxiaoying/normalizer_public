@@ -1,3 +1,4 @@
+# 测试意图：外层类、嵌套类和非法方法声明位于同一行时，诊断列号仍须对应原文件中该方法名的位置。
 entry: src/TicketCode.java#TicketCode.Nested.readNested
 reject:
   fragments:
