@@ -1,3 +1,4 @@
+intent: "long 字面量初始化字段时保留整数的精确业务值；后续相加不能按 int 范围截断该偏移。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

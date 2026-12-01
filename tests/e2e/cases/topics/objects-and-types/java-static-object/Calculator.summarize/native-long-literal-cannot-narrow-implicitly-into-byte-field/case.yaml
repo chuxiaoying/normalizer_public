@@ -1,3 +1,4 @@
+intent: "即使 long 字面量数值可放入 byte，Java 字段赋值也不允许从 long 隐式收窄；范围足够不能代替源码转换。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

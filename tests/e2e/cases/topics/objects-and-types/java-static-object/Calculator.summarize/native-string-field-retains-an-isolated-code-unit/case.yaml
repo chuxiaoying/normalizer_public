@@ -1,3 +1,4 @@
+intent: "字符串字段可以持有孤立 UTF-16 代码单元；字段保存及返回定形不得将其替换为损坏字符。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

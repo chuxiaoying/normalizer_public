@@ -1,3 +1,4 @@
+intent: "var 由已知构造类型确定本地接收者；省略显式类型名不丢失该类型的 final 字段和已写入值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

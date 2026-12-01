@@ -1,3 +1,4 @@
+intent: "同名构造形参遮蔽字段时，未限定的自赋值只是局部形参写入；不能据此证明 this 的空白 final 字段已初始化。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:
