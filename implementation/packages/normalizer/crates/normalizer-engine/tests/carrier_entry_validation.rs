@@ -2,7 +2,9 @@ use normalizer_engine::kernel_input::business_entry::EntryContext as EngineConte
 use normalizer_engine::kernel_input::{
     AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
 };
-use normalizer_ir::carrier::{Action, CallPart, EntryContext, PublicParameter, Record};
+use normalizer_ir::carrier::{
+    Action, CallPart, EagerBooleanOperator, EntryContext, PublicParameter, Record,
+};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn probe(
@@ -902,6 +904,69 @@ fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
     assert_eq!(
         empty_run(loop_body(boolean(false), vec![])).unwrap(),
         empty_run(integer(2)).unwrap()
+    );
+}
+
+#[test]
+fn eager_boolean_requires_boolean_operands_and_evaluates_both() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let boolean = |value| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Bool,
+            value: math::builder::lit_bool(value),
+        })
+    };
+    let eager = |left, right| Node::EagerBoolean {
+        operator: EagerBooleanOperator::And,
+        left: Box::new(left),
+        right: Box::new(right),
+    };
+    let branch = |cond| Node::If {
+        cond: Box::new(cond),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    for expr in [
+        eager(integer(3), boolean(true)),
+        eager(boolean(true), integer(3)),
+    ] {
+        let error = run(branch(expr)).unwrap_err();
+        assert!(
+            error.contains("eager Boolean operation requires two Boolean operands"),
+            "{error}"
+        );
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    assert_eq!(
+        run(branch(eager(boolean(true), boolean(true)))).unwrap(),
+        run(integer(1)).unwrap()
+    );
+    let abort = || Node::InvokeClosure {
+        callee: Box::new(Node::Const(AdmittedConstant {
+            ty: Ty::Ref,
+            value: math::builder::lit_null(),
+        })),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Bool,
+    };
+    let result = run(branch(eager(boolean(false), abort()))).unwrap();
+    assert!(
+        result.contains("java.lang.NullPointerException"),
+        "{result}"
     );
 }
 #[test]
