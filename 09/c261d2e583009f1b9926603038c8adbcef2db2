@@ -1,0 +1,43 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-constant-label-switch-does-not-narrow-the-long-selector/case.yaml
+  s_85b97adf1e602f::t_6a9665172268eb 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-project-string-type-cannot-dispatch-on-platform-text-labels/case.yaml
+  s_85b97adf1e602f::t_ffe12479794369 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/an-array-selector-cannot-be-implicitly-projected-to-an-element/case.yaml
+  s_85b97adf1e602f::t_4091defa8f098a 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/char-as-native-constant-folds-its-sign-before-label-matching/case.yaml
+  s_85b97adf1e602f::t_caa66ace3465c6 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/closed-source-enum-selects-a-native-switch-arm/case.yaml
+  s_85b97adf1e602f::t_ae6606d7ba9cc9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/comma-list-does-not-hide-a-duplicate/case.yaml
+  s_85b97adf1e602f::t_7640a13a11a40f 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/conflicting-default-arms-are-rejected/case.yaml
+  s_85b97adf1e602f::t_fc3a69d258dac9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/constant-arithmetic-labels-are-native/case.yaml
+  s_85b97adf1e602f::t_27fc3d34ba0853 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/constant-quotient-case-label-truncates-toward-zero/case.yaml
+  s_85b97adf1e602f::t_0a0920135f2729 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/duplicate-discovered-after-constant-folding/case.yaml
+  s_85b97adf1e602f::t_99fb5c61795389 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/native-switch-keeps-byte-boundary-label/case.yaml
+  s_85b97adf1e602f::t_e537caa70e9b5d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/native-switch-keeps-char-boundary-label/case.yaml
+  s_85b97adf1e602f::t_1720ffe750e314 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/native-switch-keeps-short-boundary-label/case.yaml
+  s_85b97adf1e602f::t_00cf8f79a30def 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "09c261d2e583009f1b9926603038c8adbcef2db2",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
