@@ -403,6 +403,47 @@ fn increment_requires_an_existing_integer_slot_and_returns_the_selected_version(
         assert_eq!(run(action).unwrap(), run(integer(expected)).unwrap());
     }
 }
+
+#[test]
+fn callback_requires_an_acquired_closure_and_preserves_null_failure() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let invoke = |callee| Node::InvokeClosure {
+        callee: Box::new(callee),
+        missing: "java.lang.NullPointerException".into(),
+        returns: Ty::Integer,
+    };
+    let reference = |value| Node::Const(AdmittedConstant { ty: Ty::Ref, value });
+    let error = run(invoke(reference(math::builder::heap_ref(99)))).unwrap_err();
+    assert!(
+        error.contains("callback must use a closed acquired closure"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+
+    let closure = Node::AllocateClosure {
+        function: "Probe.helper".into(),
+        captures: vec![],
+        arity: 0,
+    };
+    let expected = Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(2),
+    });
+    assert_eq!(run(invoke(closure)).unwrap(), run(expected).unwrap());
+    let null_result = run(invoke(reference(math::builder::lit_null()))).unwrap();
+    assert!(
+        null_result.contains("java.lang.NullPointerException"),
+        "{null_result}"
+    );
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
