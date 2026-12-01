@@ -1,3 +1,4 @@
+# 测试意图：小数比较控制短路合取时，仅在左侧成立的路径读取时钟，结果对时钟值的使用也受该路径约束。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

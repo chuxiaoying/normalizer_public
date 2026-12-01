@@ -1,3 +1,4 @@
+# 测试意图：立即求值的与即使左侧恒假也须读取右侧时钟，恒假返回不消去已发生的观察。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

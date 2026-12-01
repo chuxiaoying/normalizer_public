@@ -1,3 +1,4 @@
+# 测试意图：立即求值的右操作数须看到左操作数已经写回的局部值，两次后缀递增分别交付各自的旧值。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：立即求值的两项先后更新同一局部，两次递增须累积到后续读取。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：立即求值仍遵循从左到右的异常顺序，左项必然抛出时右侧时钟不可被读取。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

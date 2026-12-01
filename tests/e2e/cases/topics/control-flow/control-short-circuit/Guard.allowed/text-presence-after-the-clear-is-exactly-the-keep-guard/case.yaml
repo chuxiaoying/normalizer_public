@@ -1,3 +1,4 @@
+# 测试意图：条件清空局部文本后，其非空判定可化简为保留文本的路径守卫。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

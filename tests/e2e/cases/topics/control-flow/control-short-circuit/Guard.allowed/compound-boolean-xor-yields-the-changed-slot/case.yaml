@@ -1,3 +1,4 @@
+# 测试意图：异或复合赋值表达式交付写回后的布尔值，其真值取决于原值与右值是否相异。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

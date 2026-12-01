@@ -1,3 +1,4 @@
+# 测试意图：形似时钟的应用方法仍按实参和实际接收者执行其方法体，纯阈值计算不产生环境读取。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

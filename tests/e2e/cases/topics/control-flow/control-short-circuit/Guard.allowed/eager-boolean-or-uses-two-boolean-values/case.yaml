@@ -1,3 +1,4 @@
+# 测试意图：两项均为已取得的布尔值时，立即求值的或可定形为纯布尔析取。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

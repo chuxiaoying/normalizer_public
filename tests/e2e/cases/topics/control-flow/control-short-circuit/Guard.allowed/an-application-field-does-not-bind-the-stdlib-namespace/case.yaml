@@ -1,3 +1,4 @@
+# 测试意图：应用字段名与标准库命名空间相同时，调用须绑定到字段接收者，保留业务方法自身的阈值。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

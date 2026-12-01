@@ -1,3 +1,4 @@
+# 测试意图：复合与赋值须读取已绑定局部的原值，并将两操作数的合取写回同一局部。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

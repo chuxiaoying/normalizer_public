@@ -1,3 +1,4 @@
+# 测试意图：立即求值的或即使左侧恒真也须读取右侧时钟，返回值可以独立化简为真。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

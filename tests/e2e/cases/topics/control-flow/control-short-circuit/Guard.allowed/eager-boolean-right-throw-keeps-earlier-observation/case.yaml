@@ -1,3 +1,4 @@
+# 测试意图：立即求值的右项抛出时，保留左项已完成的时钟观察及右项的实际异常。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

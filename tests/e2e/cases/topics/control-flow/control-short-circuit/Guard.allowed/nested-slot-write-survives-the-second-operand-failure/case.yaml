@@ -1,3 +1,4 @@
+# 测试意图：右项抛出并进入处理器时，左项此前完成的局部写入仍可被处理器读取。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：布尔复合与赋值在左值为假时仍求右值，右侧对另一局部的赋值须生效。
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
