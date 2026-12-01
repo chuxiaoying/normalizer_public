@@ -1,0 +1,38 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_35c17c2b06e1c3 670-672
+  s_bf25257a817dfa::t_ff85eb3e88707a 666-669,673-684,686-688,690-696
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/undeclared-record-field-is-rejected-before-parameter-path-acquisition/src/Quote.ts
+  s_bf25257a817dfa::t_cd2d0e4135f077 1-5
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/typed-event-vector-field-is-acquired-before-the-fixed-write/src/Click.ts
+  s_bf25257a817dfa::t_e711d2f80269d7 1-9
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/typed-event-vector-field-keeps-its-length-as-the-written-count/case.yaml
+  s_bf25257a817dfa::t_e711d2f80269d7 1-19
+tests/seeds/topics/language-entries/javascript-module.md
+  s_bf25257a817dfa::t_cd2d0e4135f077 253-254
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/typed-event-vector-field-is-acquired-before-the-fixed-write/case.yaml
+  s_bf25257a817dfa::t_e711d2f80269d7 1-19
+tests/seeds/topics/language-entries/typescript-event-handler.md
+  s_bf25257a817dfa::t_e711d2f80269d7 66-67
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/typed-event-vector-field-keeps-its-length-as-the-written-count/src/Click.ts
+  s_bf25257a817dfa::t_e711d2f80269d7 1-9
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_bc2e653be4b4db 542
+tests/e2e/cases/topics/language-entries/entry-javascript-module/Quote.ts--total/undeclared-record-field-is-rejected-before-parameter-path-acquisition/case.yaml
+  s_bf25257a817dfa::t_cd2d0e4135f077 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6e4515298c489a6571680f356e6bbfc124372565",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

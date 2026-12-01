@@ -1,0 +1,47 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-catch-and-cleanup-join-local-state-after-both-paths/case.yaml
+  s_85b97adf1e602f::t_ac574f88837784 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-catch-reads-the-local-value-at-the-throw/case.yaml
+  s_85b97adf1e602f::t_0f3bd812af7da3 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-failed-right-hand-side-does-not-write-the-slot/case.yaml
+  s_85b97adf1e602f::t_7b1e7889ec988f 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-finally-returns-once-on-each-protected-frame/case.yaml
+  s_85b97adf1e602f::t_edb0756011f446 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-finally-uses-local-state-of-each-pending-return/case.yaml
+  s_85b97adf1e602f::t_0059ec4ce53dd1 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-nested-finally-keeps-local-not-pending-return/case.yaml
+  s_85b97adf1e602f::t_14856bd27b8b56 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-normal-cleanup-keeps-outer-reassignment/case.yaml
+  s_85b97adf1e602f::t_393a9d67f014c9 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-outer-handler-reads-the-slot-after-inner-finally/case.yaml
+  s_85b97adf1e602f::t_c7b493ca30220c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-pending-return-keeps-the-value-read-before-finally/case.yaml
+  s_85b97adf1e602f::t_ac9c6b01aaa7dc 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-local-frame-two-handlers-read-separate-throw-frames/case.yaml
+  s_85b97adf1e602f::t_3d8981e6d8fcd5 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/native-close/case.yaml
+  s_85b97adf1e602f::t_88a948be9e693a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/non-public-close/case.yaml
+  s_85b97adf1e602f::t_53157c59220b13 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/non-void-close/case.yaml
+  s_85b97adf1e602f::t_25ebf26bc78a85 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/case.yaml
+  s_85b97adf1e602f::t_81266c2a39cb04 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/static-close/case.yaml
+  s_85b97adf1e602f::t_376887078657f7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "12a3b079639c0c99085f7c30d271fbc08d309c73",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

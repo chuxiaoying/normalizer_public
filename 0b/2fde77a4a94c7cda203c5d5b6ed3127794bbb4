@@ -1,0 +1,51 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/a-non-throwable-root-is-not-an-exception-contract/case.yaml
+  s_85b97adf1e602f::t_215a2365ebf88a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/catch-uses-the-source-exception-identity-not-the-platform-homonym/case.yaml
+  s_85b97adf1e602f::t_a577a77a6e7794 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/final-catch-binding-does-not-change-the-matching-domain/case.yaml
+  s_85b97adf1e602f::t_4c3d9f8aba2b25 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/fully-qualified-catch-base-matches-the-same-exception/case.yaml
+  s_85b97adf1e602f::t_d1e098117d4196 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/legal-specific-handler-before-base-keeps-first-match/case.yaml
+  s_85b97adf1e602f::t_db57e4c414d187 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-array-catch-type-rather-than-using-its-component/case.yaml
+  s_85b97adf1e602f::t_2460f685f8a5f3 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-declared-class-outside-the-exception-hierarchy/case.yaml
+  s_85b97adf1e602f::t_40ad3a339b1dbe 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-duplicate-catch-under-alternate-qualified-name/case.yaml
+  s_85b97adf1e602f::t_5f904e3b91adb7 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-missing-catch-type-rather-than-ignoring-the-handler/case.yaml
+  s_85b97adf1e602f::t_b8be1e57de4f91 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-overlapping-types-in-one-multi-catch/case.yaml
+  s_85b97adf1e602f::t_9b6ab68c86144a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-primitive-catch-type-rather-than-treating-it-as-unmatched/case.yaml
+  s_85b97adf1e602f::t_ca8ae88e6bda47 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-subclass-handler-shadowed-by-a-prior-base-at-entry/case.yaml
+  s_85b97adf1e602f::t_7fc8ab74424778 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-unknown-catch-after-a-matching-handler-at-entry/case.yaml
+  s_85b97adf1e602f::t_bc6c8cb65d97ec 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/reject-unknown-catch-in-unused-method-at-entry/case.yaml
+  s_85b97adf1e602f::t_7f9c973560c8a4 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/source-exception-may-reach-the-checked-root/case.yaml
+  s_85b97adf1e602f::t_f878b042565ee1 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/type-only-exception-hierarchy-cannot-cycle/case.yaml
+  s_85b97adf1e602f::t_d6eb5fd854bd15 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/type-only-exception-walks-its-parents-not-an-unrelated-handler/case.yaml
+  s_85b97adf1e602f::t_92672f0e8dfe96 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0b2fde77a4a94c7cda203c5d5b6ed3127794bbb4",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

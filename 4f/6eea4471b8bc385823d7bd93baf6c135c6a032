@@ -1,0 +1,113 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-shared-label-can-break-the-switch-or-return-from-the-method/case.yaml
+  s_85b97adf1e602f::t_78ba0f2d81d412 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/an-empty-statement-before-yield-does-not-change-the-switch-arm/case.yaml
+  s_85b97adf1e602f::t_e3b7e47f2729b9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/approval-guard-in-an-arrow-arm-can-throw-before-yield/case.yaml
+  s_85b97adf1e602f::t_b8979236cf579b 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-assignment-is-executed-before-the-continuation/case.yaml
+  s_85b97adf1e602f::t_cfcb3456c62677 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-nested-break-preserves-written-local/case.yaml
+  s_85b97adf1e602f::t_27444b1039557b 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-rules-keep-the-same-return-paths/case.yaml
+  s_85b97adf1e602f::t_ae9bef70d1f489 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-switch-statements-reject-a-bare-value/case.yaml
+  s_85b97adf1e602f::t_d5678ffaead514 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-terminal-break-keeps-the-assignment/case.yaml
+  s_85b97adf1e602f::t_e8b5b01856d43d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/arrow-throw-is-abrupt-only-on-its-own-path/case.yaml
+  s_85b97adf1e602f::t_462fbad4649a76 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/break-without-an-enclosing-transfer-target-is-invalid/case.yaml
+  s_85b97adf1e602f::t_c001155f1bacf9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/caught-switch-arm-rejoins-its-continuing-update-before-break/case.yaml
+  s_85b97adf1e602f::t_e3afc406b52355 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/change-default/case.yaml
+  s_85b97adf1e602f::t_c5a67c4afe8e20 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/change-second-code/case.yaml
+  s_85b97adf1e602f::t_77aebf3eb3b04d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/char-switch-caught-null-throw-returns-before-next-label/case.yaml
+  s_85b97adf1e602f::t_c12f05ccb53d45 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/colon-break-prevents-fallthrough/case.yaml
+  s_85b97adf1e602f::t_f5e6dbd9b3dfc4 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/colon-default-in-the-middle-only-matches-if-no-label-does/case.yaml
+  s_85b97adf1e602f::t_d5ba6e04d2a7cd 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/colon-fallthrough-updates-the-next-group/case.yaml
+  s_85b97adf1e602f::t_d840f8f9833b1f 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/colon-switch-without-default-keeps-unmatched-score/case.yaml
+  s_85b97adf1e602f::t_ac3fb0fa3dea33 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/comma-labels-also-apply-to-colon-groups/case.yaml
+  s_85b97adf1e602f::t_548f0bc3672595 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/comma-labels-share-one-abrupt-site/case.yaml
+  s_85b97adf1e602f::t_bdee2df2ca6cdd 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/comma-labels-share-one-return-arm/case.yaml
+  s_85b97adf1e602f::t_e7d33f5c3d220d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/conditional-writes-flow-into-the-next-colon-group/case.yaml
+  s_85b97adf1e602f::t_e6cb29ad71174d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/earlier-return-cannot-enter-a-later-switch-group/case.yaml
+  s_85b97adf1e602f::t_499698c95ec0c7 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/else-block-break-skips-the-rest-of-its-colon-group/case.yaml
+  s_85b97adf1e602f::t_e219007be98a83 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/explicit-n-import-keeps-text-switch-beside-peer-n/case.yaml
+  s_85b97adf1e602f::t_4704488ede3e80 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/finally-break-suppresses-a-throw-before-the-enclosing-catch/case.yaml
+  s_85b97adf1e602f::t_3745e542c7d621 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/inner-switch-does-not-consume-outer-break/case.yaml
+  s_85b97adf1e602f::t_526bf1001917aa 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/loop-break-does-not-leave-an-enclosing-switch/case.yaml
+  s_85b97adf1e602f::t_2574e5d6ee8d95 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/native-switch-with-case-block/case.yaml
+  s_85b97adf1e602f::t_15971db8e3e5db 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/nested-arm-scope-assigns-the-value-before-yield/case.yaml
+  s_85b97adf1e602f::t_a1062217004fd9 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/nested-break-only-prevents-its-own-fallthrough-path/case.yaml
+  s_85b97adf1e602f::t_04aaafe5309a2d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/nested-finally-break-replaces-return-and-runs-the-outer-cleanup/case.yaml
+  s_85b97adf1e602f::t_4acd6ee5033801 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/original/case.yaml
+  s_85b97adf1e602f::t_c98eb18ea83c15 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/reachable-switch-arm-without-source-aborts/case.yaml
+  s_85b97adf1e602f::t_792b80eb6d2603 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/same-integer-cases-in-reverse-order/case.yaml
+  s_85b97adf1e602f::t_edd6dbc5d6504b 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/selected-switch-group-catches-only-an-actual-array-bounds-failure/case.yaml
+  s_85b97adf1e602f::t_8f243cded2c95c 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-block-cannot-mix-arrow-and-colon/case.yaml
+  s_85b97adf1e602f::t_b5d8f25fb8d366 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-arrow-results-match-the-statement/case.yaml
+  s_85b97adf1e602f::t_a2fad9fde98753 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-block-cannot-fall-out-without-a-value/case.yaml
+  s_85b97adf1e602f::t_5db3e9ac1bfba0 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-block-yield-runs-its-prefix/case.yaml
+  s_85b97adf1e602f::t_b6109982f65a9f 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-cannot-consist-only-of-throws/case.yaml
+  s_85b97adf1e602f::t_9ca12b991f4da8 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-needs-an-exhaustive-default/case.yaml
+  s_85b97adf1e602f::t_84014ee0de269a 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-throw-arm-evaluates-its-scoped-message/case.yaml
+  s_85b97adf1e602f::t_9412c474562ba1 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-expression-throw-does-not-produce-an-arm-value/case.yaml
+  s_85b97adf1e602f::t_e5756872e70034 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-finally-return-replaces-pending-selected-return/case.yaml
+  s_85b97adf1e602f::t_4e14e677e2968c 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selected-conditional-returns-from-both-branches/case.yaml
+  s_85b97adf1e602f::t_6015162ef122a2 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/terminal-colon-group-keeps-both-real-conditional-returns/case.yaml
+  s_85b97adf1e602f::t_957a139533e04d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/unbraced-case-local-is-read-before-fallthrough/case.yaml
+  s_85b97adf1e602f::t_5fbcf4de916079 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4f6eea4471b8bc385823d7bd93baf6c135c6a032",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
