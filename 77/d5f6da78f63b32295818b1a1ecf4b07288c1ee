@@ -1,0 +1,49 @@
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/boolean-column-only-used-in-the-filter-keeps-its-type/case.yaml
+  s_85b97adf1e602f::t_baa06d74389104 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/boolean-table-distinct-count-does-not-drop-false/case.yaml
+  s_85b97adf1e602f::t_edfa8ceaf235e7 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/boolean-table-distinct-count-through-row-binding/case.yaml
+  s_85b97adf1e602f::t_383a2bbd4c2d47 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/boolean-table-distinct-count/case.yaml
+  s_85b97adf1e602f::t_a98908e060a464 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/boolean-table-value-count/case.yaml
+  s_85b97adf1e602f::t_f89d142d870404 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/caller-owned-boolean-count-keeps-the-row-filter/case.yaml
+  s_85b97adf1e602f::t_e69e49e506277c 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/caller-owned-boolean-distinct-count/case.yaml
+  s_85b97adf1e602f::t_27387e11131d13 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/caller-owned-renaming-private-row-alias-keeps-the-count/case.yaml
+  s_85b97adf1e602f::t_2be0609515563b 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/caller-owned-row-alias-does-not-capture-public-boolean/case.yaml
+  s_85b97adf1e602f::t_248d8624105c70 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/count-distinct-binds-rows-before-its-scalar-projection/case.yaml
+  s_85b97adf1e602f::t_37acb06720f3e0 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/keep-duplicate-nonnull-values/case.yaml
+  s_85b97adf1e602f::t_e82ec1f5a7ce6f 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/number-layout-cannot-redeclare-the-same-boolean-column/case.yaml
+  s_85b97adf1e602f::t_e550c5a962d212 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/original/case.yaml
+  s_85b97adf1e602f::t_28e0de0cba283f 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/projected-count-requires-a-scalar-not-an-entry-record/case.yaml
+  s_85b97adf1e602f::t_92673e0d275a01 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/read-a-different-projected-column/case.yaml
+  s_85b97adf1e602f::t_956b7d052d6270 1
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-distinct-aggregate/DistinctMemo.count/sql-order-comparison-does-not-coerce-bool-to-number/case.yaml
+  s_85b97adf1e602f::t_5a6a950348f5ba 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "77d5f6da78f63b32295818b1a1ecf4b07288c1ee",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
