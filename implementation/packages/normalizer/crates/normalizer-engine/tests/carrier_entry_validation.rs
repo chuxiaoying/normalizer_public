@@ -1,6 +1,7 @@
 use normalizer_engine::kernel_input::business_entry::EntryContext as EngineContext;
 use normalizer_engine::kernel_input::{
-    AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
+    AdmittedConstant, ExactDecimalOperator, Function, Loaded, Node, Origin, Parameter, Project, Ty,
+    KERNEL_INPUT_SCHEMA,
 };
 use normalizer_ir::carrier::{
     Action, CallPart, EagerBooleanOperator, EntryContext, PublicParameter, Record,
@@ -1082,6 +1083,59 @@ fn nullable_array_parameter_retains_its_null_guard() {
         integer(0),
     );
     assert!(vector.is_ok(), "{:?}", vector.err());
+}
+
+#[test]
+fn decimal_product_requires_two_exact_decimal_operands() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let decimal = |coefficient: i64, scale: u32| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Decimal,
+            value: math::domains::decimal::literal(coefficient.into(), scale),
+        })
+    };
+    let product = |left, right| Node::DecimalProduct {
+        left: Box::new(left),
+        right: Box::new(right),
+    };
+    let branch = |value| Node::If {
+        cond: Box::new(Node::ExactDecimalBinary {
+            operator: ExactDecimalOperator::Eq,
+            left: Box::new(value),
+            right: Box::new(integer(3)),
+        }),
+        then: Box::new(integer(1)),
+        otherwise: Box::new(integer(0)),
+    };
+    for value in [
+        product(integer(2), decimal(15i64, 1)),
+        product(decimal(15i64, 1), integer(2)),
+    ] {
+        let error = run(branch(value)).unwrap_err();
+        assert!(
+            error.contains("decimal product requires two exact decimals"),
+            "{error}"
+        );
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    assert_eq!(
+        run(branch(product(decimal(15i64, 1), decimal(2i64, 0)))).unwrap(),
+        run(integer(1)).unwrap()
+    );
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
