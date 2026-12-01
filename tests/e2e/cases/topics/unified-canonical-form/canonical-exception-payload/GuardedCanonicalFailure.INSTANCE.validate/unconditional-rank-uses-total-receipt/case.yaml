@@ -1,0 +1,23 @@
+entry: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
+    returns: number
+  P:
+    parameters:
+      code:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN $e_0 > 0 THEN $e_0
+      ELSE 0
+    END
+  S:
+    - call:
+        external: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.classifier.rank
+        args:
+          - code
+        returns: number
+        result: $e_0
