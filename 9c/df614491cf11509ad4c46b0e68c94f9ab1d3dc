@@ -1,0 +1,29 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/throwing-record-construction-skips-destructure-default/src/total.ts
+  s_bf25257a817dfa::t_469f67312e13cf 1-6
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_94f5374506b1c5 1220
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_bf25257a817dfa::t_94f5374506b1c5 1340
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/throwing-record-construction-skips-destructure-default/case.yaml
+  s_bf25257a817dfa::t_469f67312e13cf 1-9
+tests/seeds/topics/language-entries/javascript-module.md
+  s_bf25257a817dfa::t_469f67312e13cf 333-334
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_94f5374506b1c5 544
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9cdf614491cf11509ad4c46b0e68c94f9ab1d3dc",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
