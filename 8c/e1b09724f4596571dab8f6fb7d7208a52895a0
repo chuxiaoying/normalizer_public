@@ -1,0 +1,71 @@
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/a-non-selected-well-typed-fallback-does-not-change-the-result/case.yaml
+  s_85b97adf1e602f::t_9598f015da379d 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/an-empty-null-fallback-is-not-a-null-preserving-trim/case.yaml
+  s_85b97adf1e602f::t_84c9c4c30b0811 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/application-value-operations-with-official-names-remain-application-calls/case.yaml
+  s_85b97adf1e602f::t_5c1fbf013b9cad 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/decode-escaped-whitespace/case.yaml
+  s_85b97adf1e602f::t_27eb6c2bdda047 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/direct-null-first-argument-is-not-an-unbound-receiver/case.yaml
+  s_85b97adf1e602f::t_9b2c5615d678e8 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/eager-fallback-argument-can-fail-even-for-nonblank-text/case.yaml
+  s_85b97adf1e602f::t_f70cf7842a2c86 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/empty-literal-uses-fallback/case.yaml
+  s_85b97adf1e602f::t_f7479f22ba3ed5 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/explicit-null-guard-uses-the-registered-blank-predicate/case.yaml
+  s_85b97adf1e602f::t_41e54631484e3b 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/invalid-string-escape-rejects/case.yaml
+  s_85b97adf1e602f::t_e14fc4f8106cd0 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/inverted-null-guard-selects-the-same-standard-trim/case.yaml
+  s_85b97adf1e602f::t_2bd206c163973f 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/local-string-nominal-is-not-standard-text/case.yaml
+  s_85b97adf1e602f::t_449d1a7990303e 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/native-null-and-text-arms-join-in-a-local/case.yaml
+  s_85b97adf1e602f::t_623b54dec92418 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/nonbreaking-space-literal-stays-visible/case.yaml
+  s_85b97adf1e602f::t_a48c9459f22c7c 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-and-blank-may-have-different-business-fallbacks/case.yaml
+  s_85b97adf1e602f::t_7b8df749a620dd 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-guard-does-not-change-which-parameter-is-trimmed/case.yaml
+  s_85b97adf1e602f::t_fd9a450e5f0460 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-guard-on-another-field-does-not-remove-the-fallback/case.yaml
+  s_85b97adf1e602f::t_4a3c61ae0ad01b 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-guard-proves-that-the-trimmed-fallback-is-present/case.yaml
+  s_85b97adf1e602f::t_eea916fc2de67c 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-literal-uses-fallback/case.yaml
+  s_85b97adf1e602f::t_6f4f12cf5c4156 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/null-preserving-trim-does-not-need-a-second-null-case/case.yaml
+  s_85b97adf1e602f::t_125609d0b09f44 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/octal-literal-accepts-full-byte-range/case.yaml
+  s_85b97adf1e602f::t_3e154cd56a1f93 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/original/case.yaml
+  s_85b97adf1e602f::t_a5ef1a8372e36b 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/preserve-surrounding-nonblank-text/case.yaml
+  s_85b97adf1e602f::t_88577b5d9087b4 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/retains-cjk-and-supplementary-text/case.yaml
+  s_85b97adf1e602f::t_009c2b0f88afdb 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/single-return-java-helper-trims-only-present-text/case.yaml
+  s_85b97adf1e602f::t_bff0a0b0545cf9 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/trim-idempotence-on-null-and-text/case.yaml
+  s_85b97adf1e602f::t_b945d94e2c5b98 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/trim-literal-visible-text/case.yaml
+  s_85b97adf1e602f::t_f586ee27f98176 1
+tests/e2e/cases/topics/external-boundaries/java-external-library/Beans.ENTRY.normalizeLabel/unicode-blank-literal-uses-fallback/case.yaml
+  s_85b97adf1e602f::t_024454cd0e1e83 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8ce1b09724f4596571dab8f6fb7d7208a52895a0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
