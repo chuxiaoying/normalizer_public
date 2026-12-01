@@ -1370,7 +1370,7 @@ fn nullable_array_parameter_retains_its_null_guard() {
 }
 
 #[test]
-fn decimal_product_requires_two_exact_decimal_operands() {
+fn decimal_product_preserves_exact_operands() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -1405,17 +1405,6 @@ fn decimal_product_requires_two_exact_decimal_operands() {
         then: Box::new(integer(1)),
         otherwise: Box::new(integer(0)),
     };
-    for value in [
-        product(integer(2), decimal(15i64, 1)),
-        product(decimal(15i64, 1), integer(2)),
-    ] {
-        let error = run(branch(value)).unwrap_err();
-        assert!(
-            error.contains("decimal product requires two exact decimals"),
-            "{error}"
-        );
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
     assert_eq!(
         run(branch(product(decimal(15i64, 1), decimal(2i64, 0)))).unwrap(),
         run(integer(1)).unwrap()

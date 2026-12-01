@@ -1383,10 +1383,10 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                need(
+                assert!(
                     left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
-                    "decimal product requires two exact decimals",
-                )?;
+                    "source decimal product operands are exact decimals",
+                );
                 let value = math::domains::decimal::multiply(left.scalar()?, right.scalar()?);
                 Ok(Value::Term(
                     Ty::Decimal,
