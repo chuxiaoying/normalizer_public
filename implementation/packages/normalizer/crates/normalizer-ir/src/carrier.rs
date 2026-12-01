@@ -1074,7 +1074,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 validate_sync_scope(no)?;
             }
             Action::Scope { body } => validate_sync_scope(body)?,
-            _ => return Err("synchronous scope contains a task or an unadmitted operation".into()),
+            _ => unreachable!("the TypeScript adapter emits admitted synchronous actions"),
         }
     }
     Ok(())
