@@ -1,3 +1,4 @@
+intent: "借入对象的实例字段读取不依赖同类型静态单例；不要把 unrelated DEFAULT 初始化当成取得实例成员的前提。"
 entry: src/Nested.java#Nested.read
 expected:
   schema: normalizer.pers/1

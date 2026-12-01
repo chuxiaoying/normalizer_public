@@ -1,3 +1,4 @@
+intent: "声明为外部端口的方法结果是已取得的记录型回执；入口可以直接返回该回执，但不推断隐藏的实现或虚构各字段值。"
 entry: src/ProfileService.java#Beans.ENTRY.load
 expected:
   schema: normalizer.pers/1

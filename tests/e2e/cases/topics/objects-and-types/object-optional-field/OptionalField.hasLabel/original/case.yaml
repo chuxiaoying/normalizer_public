@@ -1,3 +1,4 @@
+intent: "借入对象的可空标签受输入约束但不预设存在与否；按 null 守卫选择结果，不将整个对象或标签重新取得。"
 entry: src/OptionalField.java#OptionalField.hasLabel
 expected:
   schema: normalizer.pers/1

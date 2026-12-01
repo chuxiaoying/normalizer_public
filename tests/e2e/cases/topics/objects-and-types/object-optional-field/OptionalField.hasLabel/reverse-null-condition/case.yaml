@@ -1,3 +1,4 @@
+intent: "当相反方向的空值测试同时交换两支结果时，仍表示同一个存在性判断；定形不能因此丢失空路径。"
 entry: src/OptionalField.java#OptionalField.hasLabel
 expected:
   schema: normalizer.pers/1

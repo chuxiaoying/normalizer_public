@@ -1,3 +1,4 @@
+intent: "显式限定的本地静态辅助调用能转发原借入对象；其成员读取应映射回入口入参的完整嵌套路径，不发布新输入。"
 entry: src/Nested.java#Nested.read
 expected:
   schema: normalizer.pers/1

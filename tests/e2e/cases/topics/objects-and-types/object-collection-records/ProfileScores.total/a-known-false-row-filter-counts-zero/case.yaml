@@ -1,3 +1,4 @@
+intent: "行过滤条件已证明恒假时，计数可按空输入归为零；不能保留任何未通过过滤的记录或读其值作贡献。"
 entry: src/ProfileScores.java#ProfileScores.total
 expected:
   schema: normalizer.pers/1
