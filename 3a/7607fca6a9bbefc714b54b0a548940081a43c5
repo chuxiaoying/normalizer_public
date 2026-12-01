@@ -1,0 +1,31 @@
+tests/seeds/topics/loops-and-termination/java-loop-fold.md
+  s_f8560e4e0e1283::t_1fba5e1c953606 201-202
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/explicit-scalar-keeps-the-same-per-row-adjustment/case.yaml
+  s_f8560e4e0e1283::t_1fba5e1c953606 1-23
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/local-record-field-remains-a-bound-projection-value/case.yaml
+  s_f8560e4e0e1283::t_1fba5e1c953606 1-23
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/local-record-field-remains-a-bound-projection-value/src/ArrearsService.java
+  s_f8560e4e0e1283::t_1fba5e1c953606 5-24
+  s_f8560e4e0e1283::t_964a20b3c8a933 1-4
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/explicit-scalar-keeps-the-same-per-row-adjustment/src/ArrearsService.java
+  s_f8560e4e0e1283::t_964a20b3c8a933 1-4
+  s_f8560e4e0e1283::t_1fba5e1c953606 5-24
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_22878fc59e8225 173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3a7607fca6a9bbefc714b54b0a548940081a43c5",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
