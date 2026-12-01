@@ -1,3 +1,4 @@
+intent: "条件选择只要有一条可达路径调用无源码方法，就不能发布部分结果；字符串下标调用仍须定位到实际方法。"
 entry: src/main.ts#run
 reject:
   fragments:

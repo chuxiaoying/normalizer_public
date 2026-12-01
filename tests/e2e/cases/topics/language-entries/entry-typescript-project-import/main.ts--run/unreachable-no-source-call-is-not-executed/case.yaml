@@ -1,3 +1,4 @@
+intent: "常量条件排除的分支内即使存在无源码调用，所选分支仍可正常返回原输入。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1

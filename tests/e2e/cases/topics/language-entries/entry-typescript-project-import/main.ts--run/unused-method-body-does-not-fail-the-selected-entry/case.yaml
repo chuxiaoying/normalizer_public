@@ -1,3 +1,4 @@
+intent: "未被所选入口调用的辅助函数体中出现无源码方法，不影响入口恒等返回的归一化。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
