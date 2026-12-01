@@ -1,3 +1,4 @@
+# 测试意图：同一源文件内的同名顶层类型违反声明唯一性，应报告重复类型，不能按声明先后挑选方法实现。
 entry: src/Catalog.java#Catalog.price
 reject:
   fragments:
