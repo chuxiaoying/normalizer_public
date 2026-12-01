@@ -1,3 +1,4 @@
+# 测试意图：入口记录序列上的计数须保留逐行筛选：只统计启用的记录，多条启用记录分别计入。
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

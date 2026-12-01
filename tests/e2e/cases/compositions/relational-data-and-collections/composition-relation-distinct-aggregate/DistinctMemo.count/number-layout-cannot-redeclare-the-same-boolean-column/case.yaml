@@ -1,3 +1,4 @@
+# 测试意图：同一物理列在多个查询中的类型必须一致。已按布尔值使用的列又被声明为数值时，应拒绝冲突的列布局。
 entry: src/DistinctMemo.java#DistinctMemo.count
 reject:
   kind: PREPROCESS_REQUIRED
