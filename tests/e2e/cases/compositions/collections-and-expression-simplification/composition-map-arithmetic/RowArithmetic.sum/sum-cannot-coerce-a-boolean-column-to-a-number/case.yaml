@@ -1,3 +1,4 @@
+# 测试意图：聚合求和要求投影为业务数值，布尔列不能隐式转换成数值参与求和。
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:
   kind: PREPROCESS_REQUIRED

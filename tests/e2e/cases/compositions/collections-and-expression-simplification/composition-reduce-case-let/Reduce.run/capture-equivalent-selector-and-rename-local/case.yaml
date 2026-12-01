@@ -1,3 +1,4 @@
+# 测试意图：否定开关并交换条件两臂、重命名捕获的局部变量，均应保留同一逐行偏移和共享聚合的 LET 形式。
 entry: src/Reduce.java#Reduce.run
 expected:
   schema: normalizer.pers/1

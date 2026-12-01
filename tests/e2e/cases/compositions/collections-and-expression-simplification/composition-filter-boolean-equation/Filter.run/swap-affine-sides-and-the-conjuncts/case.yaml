@@ -1,3 +1,4 @@
+# 测试意图：将精确乘积与阈值之差同零比较时，可移项为阈值严格大于乘积，因子符号未知也无需翻转或放宽边界。
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

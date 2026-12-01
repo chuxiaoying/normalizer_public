@@ -1,3 +1,4 @@
+# 测试意图：行值等式中的偏移改变时，移项后的目标应随之改变，布尔开关仍控制哪些行参与计数。
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

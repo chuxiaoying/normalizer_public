@@ -1,3 +1,4 @@
+# 测试意图：有符号整数总和可能为负、为零或为正，小于等于零可规范为小于一，空集合按零参与比较。
 entry: src/RowArithmetic.java#RowArithmetic.sum
 expected:
   schema: normalizer.pers/1

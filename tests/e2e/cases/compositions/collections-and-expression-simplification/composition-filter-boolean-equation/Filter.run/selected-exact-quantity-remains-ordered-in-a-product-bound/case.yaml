@@ -1,3 +1,4 @@
+# 测试意图：交换等式两侧并调整合取项顺序，应得到同一规范筛选谓词和计数结果。
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：同一安全求值范围内，含条件投影的纯聚合被重复使用时应以 LET 共享，逐行偏移和空集零值均保留在定义中。
 entry: src/Reduce.java#Reduce.run
 expected:
   schema: normalizer.pers/1
