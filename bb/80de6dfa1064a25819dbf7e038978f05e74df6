@@ -1,0 +1,21 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_243e2986e8bb15 190
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_f8560e4e0e1283::t_73c101d57e2fc2 50,52-58,252,449,675,734-735,892
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bb80de6dfa1064a25819dbf7e038978f05e74df6",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
