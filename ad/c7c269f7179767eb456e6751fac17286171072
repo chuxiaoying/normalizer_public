@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/escaped-crlf-diagnostic-points-past-both-line-terminators/case.yaml
+  s_85b97adf1e602f::t_be2d5d8f35a6d4 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/escaped-newline-keeps-end-of-source-diagnostic-at-physical-eof/case.yaml
+  s_85b97adf1e602f::t_5f97e18d3946aa 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/explicit-numeric-entry-selects-past-a-specialized-interface-overload/case.yaml
+  s_85b97adf1e602f::t_1954b1b2484f45 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/field-without-name-does-not-disappear/case.yaml
+  s_85b97adf1e602f::t_f001d8d1821cbe 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/final-line-comment-does-not-need-a-line-terminator/case.yaml
+  s_85b97adf1e602f::t_e8e3a0c6dbdbab 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-construction-checks-owner-type-arity/case.yaml
+  s_85b97adf1e602f::t_abf5aef010b87d 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-constructor-cannot-initialize-the-same-final-field-twice/case.yaml
+  s_85b97adf1e602f::t_3d080b2366aaa4 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-constructor-initializes-two-roles-from-the-same-label/case.yaml
+  s_85b97adf1e602f::t_636cf69f70c83f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-constructor-preserves-a-separate-primitive-field/case.yaml
+  s_85b97adf1e602f::t_ce5e6cae4a5288 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-constructor-selects-its-published-label-before-storing-it/case.yaml
+  s_85b97adf1e602f::t_1d74caadf1706d 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-constructor-must-match-arity/case.yaml
+  s_85b97adf1e602f::t_91b721e97759a9 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-keeps-each-field-bound-to-its-own-typed-argument/case.yaml
+  s_85b97adf1e602f::t_e1efbac018a6fe 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-keeps-field-final/case.yaml
+  s_85b97adf1e602f::t_809a910cee7764 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-reassignment-keeps-source-instantiation-and-old-alias/case.yaml
+  s_85b97adf1e602f::t_2745257a26528a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-rejects-unknown-source-member/case.yaml
+  s_85b97adf1e602f::t_16c471919b8688 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-supertype-keeps-the-selected-caption-override/case.yaml
+  s_85b97adf1e602f::t_569cc6b489cd1b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/immutable-generic-product-keeps-its-inherited-decoration/case.yaml
+  s_85b97adf1e602f::t_b54889a94570d6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/import-statement-requires-its-own-semicolon/case.yaml
+  s_85b97adf1e602f::t_6f79a890ef37e3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/import-without-a-type-declaration-is-still-checked/case.yaml
+  s_85b97adf1e602f::t_fce78257aabd37 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/incomplete-member-is-not-an-empty-class-body/case.yaml
+  s_85b97adf1e602f::t_db388416b1bfdd 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/instanceof-rejects-a-primitive-value/case.yaml
+  s_85b97adf1e602f::t_6154cb060289a3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/instanceof-rejects-unrelated-class-types/case.yaml
+  s_85b97adf1e602f::t_a7ff8a9b8c9761 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/interface-cannot-declare-a-constructor/case.yaml
+  s_85b97adf1e602f::t_321f4708dca17a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/interface-cannot-declare-a-static-initializer/case.yaml
+  s_85b97adf1e602f::t_5fa168bece981e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "adc7c269f7179767eb456e6751fac17286171072",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
