@@ -40,9 +40,6 @@ pub struct Program<T, Body> {
 
 type Result<T> = std::result::Result<T, String>;
 
-fn fail(reason: impl Into<String>) -> String {
-    reason.into()
-}
 fn need(valid: bool, reason: &str) -> Result<()> {
     if valid {
         Ok(())
@@ -97,7 +94,7 @@ impl ValueType {
             "unknown" | "ts_unknown_input" => Self::UnknownInput,
             "text?" => Self::Text,
             "map<text,text>" => Self::OrderedTextMap,
-            _ => return Err(fail(format!("unsupported type {s}"))),
+            _ => return Err(format!("unsupported type {s}")),
         })
     }
 }
@@ -159,7 +156,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 '>' => {
                     depth = depth
                         .checked_sub(1)
-                        .ok_or_else(|| fail("unbalanced record field type"))?;
+                        .ok_or_else(|| "unbalanced record field type".to_owned())?;
                 }
                 ',' if depth == 0 => {
                     declarations.push(&t[start..index]);
@@ -175,7 +172,7 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
         for p in declarations {
             let (name, typ) = p
                 .split_once(':')
-                .ok_or_else(|| fail("record field needs name:type"))?;
+                .ok_or_else(|| "record field needs name:type".to_owned())?;
             let typ = ValueType::parse_wire(typ)?;
             need(
                 valid_record_field(name, &typ) && fields.insert(name.into(), typ).is_none(),
