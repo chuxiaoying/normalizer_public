@@ -2,7 +2,7 @@ use normalizer_engine::kernel_input::business_entry::EntryContext as EngineConte
 use normalizer_engine::kernel_input::{
     AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
 };
-use normalizer_ir::carrier::{Action, CallPart, EntryContext, PublicParameter};
+use normalizer_ir::carrier::{Action, CallPart, EntryContext, PublicParameter, Record};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn probe(
@@ -43,7 +43,12 @@ fn probe_body(
         function: path.into(),
         returns: returns.into(),
         parameters,
-        types: BTreeMap::new(),
+        types: BTreeMap::from([(
+            "Offer".into(),
+            Record {
+                fields: BTreeMap::from([("price".into(), "number".into())]),
+            },
+        )]),
         external_results: BTreeMap::new(),
         environment: BTreeMap::new(),
         filter_state_to_observed: false,
@@ -443,6 +448,75 @@ fn callback_requires_an_acquired_closure_and_preserves_null_failure() {
         null_result.contains("java.lang.NullPointerException"),
         "{null_result}"
     );
+}
+
+#[test]
+fn eager_projection_requires_a_bound_record_array() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let project = || Action::ProjectEagerIntegerField {
+        binding: "prices".into(),
+        source: "offers".into(),
+        link: "".into(),
+        leaf: "price".into(),
+        optional: false,
+    };
+    let action = |prefix: Vec<Action>| {
+        let mut steps = prefix;
+        steps.push(project());
+        steps.push(Action::Return { value: integer(1) });
+        Node::Action {
+            returns: Ty::Integer,
+            steps,
+        }
+    };
+    let run = |params, signature, body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            params,
+            signature,
+            "number",
+            body,
+        )
+    };
+    let missing = run(BTreeMap::new(), vec![], action(vec![])).unwrap_err();
+    assert!(
+        missing.contains("eager projection needs an acquired input array"),
+        "{missing}"
+    );
+    let wrong = run(
+        BTreeMap::new(),
+        vec![],
+        action(vec![Action::Let {
+            name: "offers".into(),
+            value: integer(3),
+        }]),
+    )
+    .unwrap_err();
+    assert!(
+        wrong.contains("eager projection needs its bound record array"),
+        "{wrong}"
+    );
+    for error in [&missing, &wrong] {
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+
+    let params = BTreeMap::from([(
+        "offers".into(),
+        PublicParameter {
+            position: 0,
+            ty: "Offer[]".into(),
+        },
+    )]);
+    let signature = vec![Parameter {
+        name: "offers".into(),
+        typ: "seq<ref?>".into(),
+    }];
+    assert!(run(params, signature, action(vec![])).is_ok());
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
