@@ -23,13 +23,27 @@ fn invoke_with_argument(
     invalid_snapshot: bool,
     argument: Node,
 ) -> Result<String, String> {
+    invoke_config(has_port, has_binding, invalid_snapshot, argument, false)
+}
+
+fn invoke_config(
+    has_port: bool,
+    has_binding: bool,
+    invalid_snapshot: bool,
+    argument: Node,
+    record: bool,
+) -> Result<String, String> {
     let origin = || Origin {
         path: "src/Probe.java".into(),
         excerpt: String::new(),
     };
     let parameter = Parameter {
         name: "count".into(),
-        typ: Ty::Integer,
+        typ: if record {
+            Ty::Record(BTreeMap::from([("count".into(), Ty::Integer)]))
+        } else {
+            Ty::Integer
+        },
     };
     let port = Port::from_source(
         origin(),
@@ -42,7 +56,7 @@ fn invoke_with_argument(
         contract: "remote".into(),
         endpoint: "Remote.read".into(),
         args: vec![argument],
-        record_arguments: if invalid_snapshot {
+        record_arguments: if record || invalid_snapshot {
             BTreeMap::from([(0, "Record".into())])
         } else {
             BTreeMap::new()
@@ -129,4 +143,36 @@ fn external_argument_must_match_the_bound_parameter_domain() {
     assert!(error.contains("result=not-produced"), "{error}");
     let expected = "P:\n  parameters: {}\nR: $e_0\nS:\n- call:\n    args:\n    - '3'\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     assert_eq!(invoke(true, true, false).unwrap(), expected);
+}
+
+#[test]
+fn external_record_snapshot_checks_each_field_against_the_contract() {
+    let object = |ty, value| Node::NewObject {
+        nominal: "Record".into(),
+        fields: BTreeMap::from([("count".into(), AdmittedConstant { ty, value })]),
+        initializers: vec![],
+    };
+    let error = invoke_config(
+        true,
+        true,
+        false,
+        object(Ty::Bool, math::builder::lit_bool(true)),
+        true,
+    )
+    .unwrap_err();
+    assert!(
+        error.contains("record snapshot field type disagrees with port contract"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let output = invoke_config(
+        true,
+        true,
+        false,
+        object(Ty::Integer, math::builder::lit_int(3)),
+        true,
+    )
+    .unwrap();
+    let expected = "P:\n  parameters: {}\nR: $e_0\nS:\n- call:\n    args:\n    - |-\n      {\n        count: 3\n      }\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(output, expected);
 }
