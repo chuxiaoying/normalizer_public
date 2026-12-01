@@ -1,3 +1,4 @@
+intent: "带引号的方法名和字符串字面量下标仍可定位到同一导出对象的成员，字段读取保留该接收者的配置。"
 entry: src/main.ts#controller.read
 expected:
   schema: normalizer.pers/1

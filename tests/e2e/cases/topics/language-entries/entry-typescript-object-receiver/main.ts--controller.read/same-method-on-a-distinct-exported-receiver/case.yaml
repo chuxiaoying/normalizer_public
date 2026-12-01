@@ -1,3 +1,4 @@
+intent: "多个导出对象各有同名方法时，入口中的对象名决定 this 的绑定，返回公式须使用所选对象自己的配置值。"
 entry: src/main.ts#other.read
 expected:
   schema: normalizer.pers/1
