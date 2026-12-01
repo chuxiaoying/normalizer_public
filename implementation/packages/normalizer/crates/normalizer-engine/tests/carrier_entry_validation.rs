@@ -119,6 +119,78 @@ fn probe_body(
 }
 
 #[test]
+fn selected_entries_require_matching_business_contexts() {
+    let project = |context_keys: &[&str]| Project {
+        schema: KERNEL_INPUT_SCHEMA.into(),
+        entries: vec!["Probe.run".into()],
+        functions: BTreeMap::from([(
+            "Probe.run".into(),
+            Function {
+                params: vec![],
+                returns: "number".into(),
+                origin: Origin {
+                    path: "src/Probe.java".into(),
+                    excerpt: String::new(),
+                },
+                body: Node::Const(AdmittedConstant {
+                    ty: Ty::Integer,
+                    value: math::builder::lit_int(1),
+                }),
+            },
+        )]),
+        entry_contexts: context_keys
+            .iter()
+            .map(|key| {
+                (
+                    (*key).into(),
+                    EngineContext(EntryContext {
+                        function: "src/Probe.java#Probe.run".into(),
+                        returns: "number".into(),
+                        parameters: BTreeMap::new(),
+                        types: BTreeMap::new(),
+                        external_results: BTreeMap::new(),
+                        environment: BTreeMap::new(),
+                        filter_state_to_observed: false,
+                        dense_state_numbers: false,
+                        executable_layouts: BTreeMap::new(),
+                        open_references: BTreeSet::new(),
+                        bound_port_locations: BTreeMap::new(),
+                    }),
+                )
+            })
+            .collect(),
+        heap_fields: BTreeMap::new(),
+        exceptions: BTreeMap::new(),
+        ports: BTreeMap::new(),
+    };
+    for keys in [
+        &[][..],
+        &["Probe.other"][..],
+        &["Probe.run", "Probe.other"][..],
+    ] {
+        let error = match Loaded::from_carrier(project(keys)) {
+            Ok(_) => panic!("unexpectedly accepted contexts: {keys:?}"),
+            Err(error) => error.to_string(),
+        };
+        assert!(
+            error.contains("business source contexts must cover each selected entry"),
+            "{error}"
+        );
+    }
+    let loaded = Loaded::from_carrier(project(&["Probe.run"])).unwrap();
+    assert_eq!(
+        loaded.render_entry("Probe.run").unwrap(),
+        probe(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number"
+        )
+        .unwrap()
+    );
+}
+
+#[test]
 fn dispatch_rejects_duplicate_labels_and_preserves_fallthrough() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
