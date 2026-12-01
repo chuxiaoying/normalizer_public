@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/acquired-integer-receipt-is-reflexively-ordered-on-success/case.yaml
+  s_85b97adf1e602f::t_042e1a5d922eeb 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/clock-predicate-separates-normal-receipt-returns/case.yaml
+  s_85b97adf1e602f::t_35c63382b035e2 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/original/case.yaml
+  s_85b97adf1e602f::t_a84b2c81ebf748 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/prior-state-write-is-not-a-receipt-and-survives-the-caught-failure/case.yaml
+  s_85b97adf1e602f::t_d7dff6653c7192 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/record-boolean-splits-only-normal-receipt-returns/case.yaml
+  s_85b97adf1e602f::t_ba42baf3eda678 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/rename-external-method/case.yaml
+  s_85b97adf1e602f::t_c62e59f2d3a48e 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/second-receipt-alone-determines-the-caught-fallback/case.yaml
+  s_85b97adf1e602f::t_a2248102f4651f 1
+tests/e2e/cases/topics/external-boundaries/external-exception-propagation/Beans.ENTRY.read/two-boolean-inputs-do-not-become-a-single-terminal-guard/case.yaml
+  s_85b97adf1e602f::t_dccdd8aa270942 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3f7f3ebcd05f48508d767a52a3c6a46606a22a74",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
