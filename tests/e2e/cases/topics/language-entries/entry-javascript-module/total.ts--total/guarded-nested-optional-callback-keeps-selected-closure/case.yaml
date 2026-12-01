@@ -1,0 +1,14 @@
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      enabled: {position: 0, type: bool}
+      prefer: {position: 1, type: bool}
+  R: |-
+    CASE
+      WHEN enabled AND prefer THEN 11
+      WHEN enabled THEN 12
+      ELSE 3
+    END
