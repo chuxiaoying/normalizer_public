@@ -1,0 +1,91 @@
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-concrete-allocation-keeps-identity-through-the-wide-reference/case.yaml
+  s_85b97adf1e602f::t_df61d79041d719 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-failed-allocation-is-not-an-absent-wide-reference/case.yaml
+  s_85b97adf1e602f::t_725954fdbb0535 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-nullable-reviewer-name-matches-text-only-when-present/case.yaml
+  s_85b97adf1e602f::t_a29c07ffe2fc3a 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/a-statically-valid-binding-does-not-invent-a-success-path/case.yaml
+  s_85b97adf1e602f::t_b53f9cb272d71b 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/abrupt-else-exports-the-updated-match-binding/case.yaml
+  s_85b97adf1e602f::t_8fb8257da68c86 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/alias-keeps-the-original-input-and-fallback/case.yaml
+  s_85b97adf1e602f::t_e4d5f16b7a3453 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/an-unmatched-arm-that-can-continue-does-not-export-the-binding/case.yaml
+  s_85b97adf1e602f::t_6b300ef0a3c560 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/array-type-test-preserves-the-chosen-native-array/case.yaml
+  s_85b97adf1e602f::t_6308a20e240b49 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/boxed-decimal-is-present-but-does-not-match-text/case.yaml
+  s_85b97adf1e602f::t_e051ac41178a07 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/closed-helper-forwards-the-original-wide-input-unchanged/case.yaml
+  s_85b97adf1e602f::t_2805814f7f5548 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/failed-wide-source-does-not-become-a-text-pattern-miss/case.yaml
+  s_85b97adf1e602f::t_bb84e003f307c5 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/instanceof-observes-the-wide-value-selected-by-the-source/case.yaml
+  s_85b97adf1e602f::t_f1765d00b0fe98 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/known-local-nominal-reference-never-enters-the-text-branch/case.yaml
+  s_85b97adf1e602f::t_2695e9377e4e93 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/literal-text-matches-the-native-type/case.yaml
+  s_85b97adf1e602f::t_090a81be653441 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/matched-text-return-survives-a-nested-finally-write/case.yaml
+  s_85b97adf1e602f::t_10e77df017025b 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/negated-pattern-binds-only-the-else-arm/case.yaml
+  s_85b97adf1e602f::t_f655e898a18d6b 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/negative-guard-exports-the-proven-match/case.yaml
+  s_85b97adf1e602f::t_9ffc4dcfc94c6a 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/nested-completion-keeps-matched-text-on-the-continuing-path/case.yaml
+  s_85b97adf1e602f::t_80d6ffcd8f778e 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/null-does-not-match-the-pattern/case.yaml
+  s_85b97adf1e602f::t_53ee08b1ba0d55 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/original/case.yaml
+  s_85b97adf1e602f::t_85ef4e78bd6bbb 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/parameterized-type-test-distinguishes-present-ticket/case.yaml
+  s_85b97adf1e602f::t_eb0dc9812fafa6 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/pattern-binding-rejects-a-reserved-java-keyword/case.yaml
+  s_85b97adf1e602f::t_58bc494668f09d 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/pattern-in-short-circuit-rejection-binds-the-continuing-text/case.yaml
+  s_85b97adf1e602f::t_a619fe50f98974 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/pattern-name-is-not-bound-in-the-unmatched-arm/case.yaml
+  s_85b97adf1e602f::t_665586e517ade9 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/primitive-number-is-not-a-reference-operand/case.yaml
+  s_85b97adf1e602f::t_1bcb440f735057 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/returning-text-through-object-keeps-the-same-input/case.yaml
+  s_85b97adf1e602f::t_6aa6d9ef65df3f 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/two-abrupt-nested-arms-leave-only-the-matched-path/case.yaml
+  s_85b97adf1e602f::t_d9d67f872faf4d 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/type-pattern-evaluates-the-operand-once/case.yaml
+  s_85b97adf1e602f::t_ad74f25231f4de 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/type-test-does-not-convert-the-input/case.yaml
+  s_85b97adf1e602f::t_30b342b5b0bedb 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/type-test-evaluates-the-complete-concatenation-before-matching/case.yaml
+  s_85b97adf1e602f::t_2819cc53e8e710 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/type-test-narrows-the-selected-object-before-returning-its-label/case.yaml
+  s_85b97adf1e602f::t_bd544ee79feeda 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-alias-retains-the-original-object-identity/case.yaml
+  s_85b97adf1e602f::t_cd3ce2e0bdead7 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-java-identity-returns-the-original-unrefined-value/case.yaml
+  s_85b97adf1e602f::t_c381d8bdbf680f 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-reference-type-test-distinguishes-null/case.yaml
+  s_85b97adf1e602f::t_b2e20dd48504bc 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/wide-value-narrows-to-the-source-record-and-reads-its-caption/case.yaml
+  s_85b97adf1e602f::t_aebcbb85505591 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/WideBox.run/original/case.yaml
+  s_85b97adf1e602f::t_b6b7c51866bdb8 1
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/WidePair.run/original/case.yaml
+  s_85b97adf1e602f::t_8d276deb2a650a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5096c8e3e3e428f6811175f5334f1d0d37b5b60d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
