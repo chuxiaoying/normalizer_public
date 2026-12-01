@@ -1,0 +1,20 @@
+implementation/packages/normalizer/crates/math/src/normalize/constant.rs
+  s_bf25257a817dfa::t_7ab745d6fdd5a3 94-119
+  s_bf25257a817dfa::t_1b10a24e563e8c 120-122
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2ffa6b7dd6948e8f51a05a858a507c4d56139b33",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
