@@ -1,3 +1,4 @@
+intent: "已取得的精确小数给两边提供相同平移量，可以相消并比较偏移；不引入浮点舍入或把严格不等式改为非严格。"
 entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1

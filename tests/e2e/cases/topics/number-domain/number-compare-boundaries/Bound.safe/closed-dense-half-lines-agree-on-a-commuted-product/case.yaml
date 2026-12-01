@@ -1,3 +1,4 @@
+intent: "已取得的精确小数因子可换序形成同一乘积；同一闭阈值的两侧合并覆盖全域，包括公共端点。"
 entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1

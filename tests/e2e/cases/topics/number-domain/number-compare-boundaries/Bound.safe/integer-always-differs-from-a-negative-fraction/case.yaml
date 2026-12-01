@@ -1,3 +1,4 @@
+intent: "整数与非整数负分数没有交点；在已知整数的入参域内，不等式可化为真，不能推广到稠密值。"
 entry: src/Bound.java#Bound.safe
 expected:
   schema: normalizer.pers/1
