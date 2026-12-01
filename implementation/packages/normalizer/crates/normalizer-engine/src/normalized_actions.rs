@@ -1645,3 +1645,25 @@ impl Engine<'_> {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod adapter_state_domain_tests {
+    use super::*;
+
+    #[test]
+    fn state_domain_preserves_numeric_mode_and_rejects_unknown_names() {
+        for (domain, dense, expected) in [
+            ("bool", false, (Ty::Bool, ScalarSymbolType::Boolean)),
+            ("number", false, (Ty::Integer, ScalarSymbolType::Integer)),
+            ("number", true, (Ty::Decimal, ScalarSymbolType::ExactDecimal)),
+            ("text", false, (Ty::Text, ScalarSymbolType::Text)),
+            ("text?", false, (Ty::Text, ScalarSymbolType::NullableText)),
+        ] {
+            assert_eq!(adapter_state_domain(domain, dense), Some(expected));
+        }
+        for domain in ["", "number?", "decimal", "BOOL"] {
+            assert_eq!(adapter_state_domain(domain, false), None);
+            assert_eq!(adapter_state_domain(domain, true), None);
+        }
+    }
+}
