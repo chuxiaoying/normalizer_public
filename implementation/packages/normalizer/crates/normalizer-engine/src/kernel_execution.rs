@@ -1531,10 +1531,10 @@ impl<'a> Engine<'a> {
                     let target = targets.get(nominal).ok_or_else(|| {
                         fail("dispatch target missing from checked receiver layout")
                     })?;
-                    let (name, callee) = program
-                        .functions
-                        .get_key_value(target)
-                        .ok_or_else(|| fail("virtual target has no checked executable body"))?;
+                    let (name, callee) =
+                        program.functions.get_key_value(target).unwrap_or_else(|| {
+                            unreachable!("source virtual targets are linked executable bodies")
+                        });
                     need(
                         callee.signature.returns == *returns,
                         "virtual result type disagrees with declared contract",

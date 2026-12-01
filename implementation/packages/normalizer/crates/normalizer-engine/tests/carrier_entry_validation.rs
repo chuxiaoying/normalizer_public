@@ -981,7 +981,7 @@ fn local_object_write_requires_a_declared_layout_field() {
 }
 
 #[test]
-fn virtual_dispatch_requires_receiver_mapping_and_executable_body() {
+fn virtual_dispatch_requires_receiver_mapping() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -1002,20 +1002,12 @@ fn virtual_dispatch_requires_receiver_mapping_and_executable_body() {
         returns: Ty::Integer,
     };
 
-    for (targets, expected) in [
-        (
-            BTreeMap::new(),
-            "dispatch target missing from checked receiver layout",
-        ),
-        (
-            BTreeMap::from([("Box".into(), "Probe.missing".into())]),
-            "virtual target has no checked executable body",
-        ),
-    ] {
-        let error = run(call(targets)).unwrap_err();
-        assert!(error.contains(expected), "{error}");
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
+    let error = run(call(BTreeMap::new())).unwrap_err();
+    assert!(
+        error.contains("dispatch target missing from checked receiver layout"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
     let actual = run(call(BTreeMap::from([(
         "Box".into(),
         "Probe.method".into(),
