@@ -1,3 +1,4 @@
+# 测试意图：核验本地父清单须能确定其 artifactId，缺失标识时不能认定它就是声明的父工程。
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

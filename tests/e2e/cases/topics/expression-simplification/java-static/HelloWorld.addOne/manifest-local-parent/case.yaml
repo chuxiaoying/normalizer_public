@@ -1,3 +1,4 @@
+# 测试意图：父引用明确指向交付内的清单文件时，坐标相符且无依赖的继承关系允许入口正常分析。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

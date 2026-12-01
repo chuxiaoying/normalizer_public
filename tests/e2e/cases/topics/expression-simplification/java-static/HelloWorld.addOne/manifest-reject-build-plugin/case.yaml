@@ -1,3 +1,4 @@
+# 测试意图：零包依赖约束覆盖构建插件声明的包依赖，即使业务入口未使用该包也须拒绝。
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:
