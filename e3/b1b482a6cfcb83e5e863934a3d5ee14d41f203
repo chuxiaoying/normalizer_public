@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/a-direct-synchronous-call-still-needs-source-or-an-external-contract/case.yaml
+  s_85b97adf1e602f::t_99977bd05e4a5a 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/add-offset-does-not-close-read/case.yaml
+  s_85b97adf1e602f::t_ed2519cb4c16d5 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/argument-named-ports-is-not-external/case.yaml
+  s_85b97adf1e602f::t_9b946b9173dc07 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/destructuring-the-awaited-value-does-not-prove-closed-completion/case.yaml
+  s_85b97adf1e602f::t_df8f283526002c 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/legal-typescript-dollar-spelling-does-not-invent-an-external-boundary/case.yaml
+  s_85b97adf1e602f::t_3be607c4635d94 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/let-does-not-hide-the-first-source-call/case.yaml
+  s_85b97adf1e602f::t_e04b179cc42c13 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/nonnull-receiver-still-calls-with-optional-syntax/case.yaml
+  s_85b97adf1e602f::t_f322ca1fe26e60 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/original/case.yaml
+  s_85b97adf1e602f::t_c2a27d404cc6f0 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e3b1b482a6cfcb83e5e863934a3d5ee14d41f203",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
