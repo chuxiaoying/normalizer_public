@@ -1,4 +1,5 @@
 use super::*;
+use crate::kernel_input::source_arrays::LocalIntArray;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Arithmetic {
@@ -1802,9 +1803,12 @@ impl<'a> Engine<'a> {
                     let Value::LocalIntArray(row) = row else {
                         unreachable!("an inline matrix row is a lowered integer array allocation");
                     };
-                    let identity = row.reference().unwrap_or_else(|| {
-                        unreachable!("a live inline matrix row has a concrete allocation")
-                    });
+                    let identity = match row {
+                        LocalIntArray::Concrete(array) => array.reference(),
+                        LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
+                            unreachable!("a live inline matrix row has a concrete allocation")
+                        }
+                    };
                     self.realtime_store.store_guarded(
                         path.clone(),
                         outer.clone(),

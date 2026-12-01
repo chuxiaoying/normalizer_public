@@ -47,10 +47,6 @@ impl LocalIntArray {
         }
     }
 
-    pub(super) fn reference(&self) -> Option<Expr> {
-        self.concrete().map(ConcreteLocalArray::reference)
-    }
-
     fn concrete(&self) -> Option<&ConcreteLocalArray> {
         match self {
             Self::Concrete(array) => Some(array),
@@ -67,7 +63,7 @@ impl ConcreteLocalArray {
         }
     }
 
-    fn reference(&self) -> Expr {
+    pub(super) fn reference(&self) -> Expr {
         match self {
             Self::Initialized { identity, .. } | Self::Zeroed { identity, .. } => {
                 b::heap_ref(*identity)
