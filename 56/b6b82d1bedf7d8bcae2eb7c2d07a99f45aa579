@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-initializer-cannot-be-default/case.yaml
+  s_85b97adf1e602f::t_e90fd4b1d20f1a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-initializer-cannot-be-final/case.yaml
+  s_85b97adf1e602f::t_68792adcee3bcf 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-initializer-cannot-be-native/case.yaml
+  s_85b97adf1e602f::t_1b5a2fc9f8e396 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-initializer-cannot-be-strictfp/case.yaml
+  s_85b97adf1e602f::t_1ee4572f0a5064 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-initializer-cannot-have-method-annotation/case.yaml
+  s_85b97adf1e602f::t_a0f8855d76c1ee 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-interface-method-cannot-call-a-default-without-a-receiver/case.yaml
+  s_85b97adf1e602f::t_6fcf4e1796b453 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/static-interface-method-cannot-call-private-instance-helper/case.yaml
+  s_85b97adf1e602f::t_1a44ab45010bc7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/switch-arm-must-start-with-case-or-default/case.yaml
+  s_85b97adf1e602f::t_b5efdaabbfd169 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/syntax-diagnostic-keeps-the-physical-position-inside-two-blocks/case.yaml
+  s_85b97adf1e602f::t_73683ca97c2df7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/the-second-declarator-cannot-use-a-reserved-word-either/case.yaml
+  s_85b97adf1e602f::t_c94b41ad3e6839 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/throws-clause-requires-an-exception-type/case.yaml
+  s_85b97adf1e602f::t_65683312864fab 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/trailing-comma-does-not-disappear-from-a-parameter-list/case.yaml
+  s_85b97adf1e602f::t_f8891833daf843 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/trailing-escape-cannot-close-an-open-java-string/case.yaml
+  s_85b97adf1e602f::t_e2d560524d86c4 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/type-import-shadowing-a-package-cannot-bind-a-static-member/case.yaml
+  s_85b97adf1e602f::t_577c87b176e0b4 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/type-import-shadowing-a-package-cannot-name-a-parameter-type/case.yaml
+  s_85b97adf1e602f::t_96da6bada60a2c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unbound-nullable-spelling-does-not-declare-a-local-contract/case.yaml
+  s_85b97adf1e602f::t_c48a4c10ba2b57 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unbounded-type-parameter-hides-static-helper-class/case.yaml
+  s_85b97adf1e602f::t_23cbb591ccd70e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unclosed-comment-in-a-method-points-to-the-comment/case.yaml
+  s_85b97adf1e602f::t_94ffaf8374461f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unicode-text-keeps-escaped-quote-and-comment-delimiters/case.yaml
+  s_85b97adf1e602f::t_21147fd7bbcc38 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unmarked-bodyless-class-method-is-not-a-native-declaration/case.yaml
+  s_85b97adf1e602f::t_5c30a4795d2990 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unreached-qualified-native-member-does-not-evaluate-its-argument/case.yaml
+  s_85b97adf1e602f::t_e60114bffdb608 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unterminated-trailing-comment-cannot-hide-invalid-source/case.yaml
+  s_85b97adf1e602f::t_1ea60639ecc553 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/unused-explicit-platform-import-is-not-admitted/case.yaml
+  s_85b97adf1e602f::t_8ce06d768ed42e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/var-conditional-promotes-char-and-long-to-long/case.yaml
+  s_85b97adf1e602f::t_f879b1ae929670 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/varargs-cannot-precede-another-parameter/case.yaml
+  s_85b97adf1e602f::t_22adb332470133 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "56b6b82d1bedf7d8bcae2eb7c2d07a99f45aa579",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
