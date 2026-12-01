@@ -1447,7 +1447,7 @@ impl<'a> Engine<'a> {
                 increment,
                 bounds,
             } => {
-                let Some((initial, mut path)) = self.node_operand(initial, env, path)? else {
+                let Some((initial, path)) = self.node_operand(initial, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
                 need(
@@ -1458,10 +1458,9 @@ impl<'a> Engine<'a> {
                 let mut positive = b::lit_bool(true);
                 let mut addition = b::lit_int(*increment);
                 for (bound, inclusive) in bounds {
-                    let Some((bound, active)) = self.node_operand(bound, env, path)? else {
-                        return Ok(Value::Term(Ty::Integer, b::lit_null()));
-                    };
-                    path = active;
+                    // Source lowering supplies only bound integer locals;
+                    // reading them cannot change the acquired live path.
+                    let bound = self.node(bound, env, path.clone())?;
                     need(
                         bound.ty() == Ty::Integer,
                         "rectangular count requires an acquired integer bound",

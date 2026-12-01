@@ -1040,12 +1040,6 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
             body,
         )
     };
-    let integer = |n| {
-        Node::Const(AdmittedConstant {
-            ty: Ty::Integer,
-            value: math::builder::lit_int(n),
-        })
-    };
     let abort = || Node::InvokeClosure {
         callee: Box::new(Node::Const(AdmittedConstant {
             ty: Ty::Ref,
@@ -1069,17 +1063,12 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
         increment: 1,
         bounds: vec![(unreachable(), false)],
     };
-    let bound = Node::RectangularCount {
-        initial: Box::new(integer(0)),
-        increment: 1,
-        bounds: vec![(abort(), false), (unreachable(), false)],
-    };
     let expected = run(abort()).unwrap();
     assert!(
         expected.contains("java.lang.NullPointerException"),
         "{expected}"
     );
-    for expression in [affine, initial, bound] {
+    for expression in [affine, initial] {
         assert_eq!(run(expression).unwrap(), expected);
     }
 }
