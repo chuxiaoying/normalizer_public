@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.ORDERS.quote/matching-method-names-do-not-make-a-java-interface-implementation/case.yaml
+  s_85b97adf1e602f::t_903572bb846974 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.ORDERS.quote/original/case.yaml
+  s_85b97adf1e602f::t_2778cba1a454f2 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.ORDERS.quote/two-constructor-allocations-of-one-class-stay-distinct/case.yaml
+  s_85b97adf1e602f::t_423102a908eb76 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.ORDERS.quote/two-fields-injected-from-one-argument-share-the-instance/case.yaml
+  s_85b97adf1e602f::t_e8942ae4b18706 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.SETTER.quote/final-field-setter/case.yaml
+  s_85b97adf1e602f::t_e417f955f456b5 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.SETTER.quote/original/case.yaml
+  s_85b97adf1e602f::t_89d72b41c0c980 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.SETTER.quote/self-assigning-setter/case.yaml
+  s_85b97adf1e602f::t_52f9bc97d99538 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/Beans.SETTER.quote/setter-assigns-another-field/case.yaml
+  s_85b97adf1e602f::t_006a4c68a13bad 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "431aaadb65146ae216edfa25f05b5165c7f93f67",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
