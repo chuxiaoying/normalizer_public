@@ -1,3 +1,4 @@
+intent: "长度恰为三的向量才能按已证明有效的下标读取两项负载；跳过首部，其他长度按原路径返回零。"
 entry: src/RangePayload.java#RangePayload.total
 expected:
   schema: normalizer.pers/1

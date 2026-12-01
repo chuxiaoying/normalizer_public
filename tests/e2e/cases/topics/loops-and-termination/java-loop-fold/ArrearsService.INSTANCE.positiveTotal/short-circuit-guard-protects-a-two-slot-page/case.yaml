@@ -1,3 +1,4 @@
+intent: "短路越界检查的继续域同时保证页起点非负和两槽可用；只有该域可按对应的两个位置投影求和。"
 entry: src/RangePayload.java#RangePayload.total
 expected:
   schema: normalizer.pers/1

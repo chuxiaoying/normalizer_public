@@ -1,3 +1,4 @@
+intent: "同一非空向量的两次相同长度读数组成最小值仍是原长度；null 路径的提前返回不因此删除。"
 entry: src/RangeLength.java#RangeLength.run
 expected:
   schema: normalizer.pers/1

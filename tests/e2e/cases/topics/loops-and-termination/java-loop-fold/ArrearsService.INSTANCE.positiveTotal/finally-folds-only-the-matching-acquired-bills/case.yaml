@@ -1,3 +1,4 @@
+intent: "finally 覆盖先前返回时，仍须执行它自己的关系筛选和求和；只纳入同账户未结且金额为正的行。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
 expected:
   schema: normalizer.pers/1

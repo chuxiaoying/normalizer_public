@@ -1,3 +1,4 @@
+intent: "文本状态的比较不依赖索引，作用于整个区间；只有匹配 OPEN 时才贡献区间和值，不把它当成某条行的字段。"
 entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1

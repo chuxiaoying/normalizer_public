@@ -1,3 +1,4 @@
+intent: "分开的提前返回守卫可以合起来证明两个连续位置都在同一已取得向量内；任一边界失败都不执行这两项求和。"
 entry: src/RangePayload.java#RangePayload.total
 expected:
   schema: normalizer.pers/1

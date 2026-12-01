@@ -1,3 +1,4 @@
+intent: "对截断整数区间的恒等投影与同范围直接求和等价；上界仍排除端点，也无需逐索引展开。"
 entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1

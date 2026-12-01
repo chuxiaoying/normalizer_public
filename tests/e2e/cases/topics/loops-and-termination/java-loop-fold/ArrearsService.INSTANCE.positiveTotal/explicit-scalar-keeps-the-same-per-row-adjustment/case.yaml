@@ -1,3 +1,4 @@
+intent: "记录投影可以把已取得的入口标量放进每行；正金额求和时，该标量要对每条通过筛选的记录各加一次。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
 expected:
   schema: normalizer.pers/1

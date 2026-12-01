@@ -1,3 +1,4 @@
+intent: "投影可以从已构造对象读取不可变字段并参与逐行数值运算；保持该字段由构造实参取得的来源，不当作数据库列。"
 entry: src/ArrearsService.java#ArrearsService.INSTANCE.positiveTotal
 expected:
   schema: normalizer.pers/1

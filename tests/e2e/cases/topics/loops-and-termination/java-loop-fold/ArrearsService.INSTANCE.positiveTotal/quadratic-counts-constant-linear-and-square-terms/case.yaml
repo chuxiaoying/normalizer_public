@@ -1,3 +1,4 @@
+intent: "精确二次投影的常数、一次和平方项都按半开区间计入；负索引的一次项符号不能与平方项混淆。"
 entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1

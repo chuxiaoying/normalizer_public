@@ -1,3 +1,4 @@
+intent: "finally 中先给局部值赋区间和值再按源码累加下一段和值；finally 的返回替换 try 尚待完成的返回。"
 entry: src/RangeFold.java#RangeFold.total
 expected:
   schema: normalizer.pers/1
