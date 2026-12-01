@@ -1,3 +1,4 @@
+intent: "局部闭包变量允许在条件分支中重绑；调用应该随该条件选择当时实际指向的函数体，而非总执行初始化时的闭包。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

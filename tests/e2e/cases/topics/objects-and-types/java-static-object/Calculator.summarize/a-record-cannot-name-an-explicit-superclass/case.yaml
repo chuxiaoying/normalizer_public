@@ -1,3 +1,4 @@
+intent: "记录类型的继承关系由语言定义，不接受另写显式父类；不能替该非法声明补出一个普通类继承模型。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

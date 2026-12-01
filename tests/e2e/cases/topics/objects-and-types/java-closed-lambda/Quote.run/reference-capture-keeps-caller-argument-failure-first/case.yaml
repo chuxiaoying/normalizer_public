@@ -1,3 +1,4 @@
+intent: "Lambda 调用实参在进入函数体前求值；调用者处除零须先于闭包内部对捕获 null 引用的解引用失败。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1

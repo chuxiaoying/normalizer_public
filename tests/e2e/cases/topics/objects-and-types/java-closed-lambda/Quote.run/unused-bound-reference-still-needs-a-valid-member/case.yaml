@@ -1,3 +1,4 @@
+intent: "即使方法引用从未调用，创建表达式也必须静态解析到合法成员；null 接收者并不能遮盖不存在的方法名。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED

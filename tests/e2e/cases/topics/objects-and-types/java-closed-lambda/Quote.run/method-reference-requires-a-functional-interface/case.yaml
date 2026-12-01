@@ -1,3 +1,4 @@
+intent: "绑定方法引用需要接受它的接口给出唯一抽象调用合同；接收者方法可解析也不足以在两个抽象方法间替接口选定目标。"
 entry: src/Quote.java#Quote.run
 reject:
   fragments: ["[SOURCE-LINK-FAILED]", "source-declared scalar SAM"]

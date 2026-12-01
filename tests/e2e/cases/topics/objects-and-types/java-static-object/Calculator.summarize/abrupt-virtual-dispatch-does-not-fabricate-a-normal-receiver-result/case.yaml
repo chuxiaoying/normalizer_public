@@ -1,3 +1,4 @@
+intent: "经已知对象身份分派到具体实现时，若实现抛出异常就不能补一个正常方法结果；调用处只在对应守卫路径转入匹配 catch。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
