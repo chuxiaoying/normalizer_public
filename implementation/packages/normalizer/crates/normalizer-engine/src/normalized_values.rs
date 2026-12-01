@@ -55,3 +55,35 @@ pub(super) fn number_vector(items: Vec<Expr>) -> Result<Value> {
     let value = data::number_vector(items);
     Ok(Value::Term(Ty::Vector(Box::new(Ty::Decimal)), value))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn external_record_fields_keep_their_exact_numeric_types() {
+        let record_type = Ty::Record(BTreeMap::from([
+            ("amount".to_owned(), Ty::Decimal),
+            ("count".to_owned(), Ty::Integer),
+        ]));
+        let record = Value::Term(record_type, b::external_completion(41));
+
+        for (name, expected_type, symbol_type) in [
+            ("amount", Ty::Decimal, ScalarSymbolType::ExactDecimal),
+            ("count", Ty::Integer, ScalarSymbolType::Integer),
+        ] {
+            let Value::Term(actual_type, actual) = field(record.clone(), name).unwrap() else {
+                panic!("numeric record field must produce a term");
+            };
+            assert_eq!(actual_type, expected_type);
+            assert_eq!(
+                actual,
+                b::sym_e_path(41, vec![name.to_owned()], symbol_type)
+            );
+        }
+        assert!(field(record, "missing")
+            .err()
+            .unwrap()
+            .contains("unknown record field"));
+    }
+}
