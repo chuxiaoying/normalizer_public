@@ -1,0 +1,55 @@
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/a-throwing-argument-prevents-dispatch-to-the-external-port/case.yaml
+  s_85b97adf1e602f::t_3c24e775e606d7 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/concrete-false-does-not-call-probe/case.yaml
+  s_85b97adf1e602f::t_464ffb9247b66b 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/concrete-false-or-calls-probe-once/case.yaml
+  s_85b97adf1e602f::t_fed20d1e77a20c 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/concrete-true-calls-probe-once/case.yaml
+  s_85b97adf1e602f::t_8e93f071a25778 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/concrete-true-or-does-not-call-probe/case.yaml
+  s_85b97adf1e602f::t_cb5692952fb814 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/early-refusal-does-not-select-between-normal-results/case.yaml
+  s_85b97adf1e602f::t_1234334aea6609 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/effect-guard-uses-or-result-not-an-unbound-probe/case.yaml
+  s_85b97adf1e602f::t_405cdb7588c25b 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/equivalent-negated-disjunction-keeps-the-same-acquisition/case.yaml
+  s_85b97adf1e602f::t_8b1eba9b5ff07c 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/evaluate-probe-before-guard/case.yaml
+  s_85b97adf1e602f::t_d101d8e7041dc9 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/guarded-publish-specializes-the-condition-of-an-argument-choice/case.yaml
+  s_85b97adf1e602f::t_555b43070e32d4 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/independent-publish-guard-cannot-discard-the-receipt-acquisition-guard/case.yaml
+  s_85b97adf1e602f::t_232d7d93882170 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/keep-receipt-guard-in-call-argument/case.yaml
+  s_85b97adf1e602f::t_be8e4ef5c4a780 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/keep-receipt-guard-in-later-call-condition/case.yaml
+  s_85b97adf1e602f::t_2abb28da4ce7a8 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/keep-receipt-guard-in-state-write/case.yaml
+  s_85b97adf1e602f::t_4fab13f0d204ca 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/original/case.yaml
+  s_85b97adf1e602f::t_e868e4cc4da175 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/publish-uses-a-read-already-acquired-on-its-own-domain/case.yaml
+  s_85b97adf1e602f::t_f4816e76ac9b4f 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/receipt-guard-preserves-terminal-and-state-domains/case.yaml
+  s_85b97adf1e602f::t_5657bcd2d48dc1 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/short-circuit-or-remains-guarded-in-a-later-publication-argument/case.yaml
+  s_85b97adf1e602f::t_3bf80989d2f176 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/GuardWithProbe.INSTANCE.allowed/throwing-ternary-condition-does-not-call-a-zero-argument-port/case.yaml
+  s_85b97adf1e602f::t_ac0a96587c1f79 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e0611a93686f8c75de019815490adc835d9cc0ba",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
