@@ -4,7 +4,8 @@ use normalizer_engine::kernel_input::{
     KERNEL_INPUT_SCHEMA,
 };
 use normalizer_ir::carrier::{
-    Action, CallPart, DispatchGroup, EagerBooleanOperator, EntryContext, PublicParameter, Record,
+    Action, CallPart, DispatchGroup, EagerBooleanOperator, EntryContext, Port, PublicParameter,
+    Record,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -191,6 +192,38 @@ fn selected_entries_require_matching_business_contexts() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn port_effect_must_be_a_supported_execution_mode() {
+    let run = |effect: &str| {
+        let mut project = project_with_contexts(&["Probe.run"]);
+        let mut port = Port::from_source(
+            Origin {
+                path: "src/Probe.java".into(),
+                excerpt: String::new(),
+            },
+            "src/Probe.java#Probe.service.call".into(),
+            vec![],
+            Ty::Integer,
+            vec![],
+        );
+        port.effect = effect.into();
+        project.ports.insert("service.call".into(), port);
+        Loaded::from_carrier(project)
+            .unwrap()
+            .render_entry("Probe.run")
+    };
+    let error = run("unknown").unwrap_err();
+    assert!(
+        error.contains("unsupported port effect; declare sync or async-barrier"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    for effect in ["sync", "async-barrier"] {
+        assert_eq!(run(effect).unwrap(), expected);
+    }
 }
 
 #[test]
