@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-false-comparison-leaves-the-integer-bound/case.yaml
+  s_bf25257a817dfa::t_45891b640f6a09 1-8
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-true-comparison-leaves-the-integer-bound/case.yaml
+  s_bf25257a817dfa::t_45891b640f6a09 1-8
+implementation/packages/normalizer/crates/math/src/normalize/constraint.rs
+  s_bf25257a817dfa::t_cf79dcb2a83619 52-53,203
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-false-comparison-leaves-the-integer-bound/src/Constant.java
+  s_bf25257a817dfa::t_45891b640f6a09 1-5
+coverage-handoff/phase-2/results.tsv
+  s_bf25257a817dfa::t_83b8e31ae45e5a 649
+tests/e2e/cases/topics/expression-simplification/expr-constant-folding/Constant.normalize/constant-true-comparison-leaves-the-integer-bound/src/Constant.java
+  s_bf25257a817dfa::t_45891b640f6a09 1-5
+tests/seeds/topics/expression-simplification/java-constant-folding.md
+  s_bf25257a817dfa::t_45891b640f6a09 44-45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7935f6f735310d91793f7ff28ac50d6b7d6c8150",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
