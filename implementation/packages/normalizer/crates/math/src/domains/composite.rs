@@ -111,10 +111,13 @@ pub fn input_name(expr: &Expr) -> Option<&str> {
     if VALUE_INPUT.get() != Some(&key) {
         return None;
     }
-    match args.first()?.as_lit()? {
-        crate::Lit::Str(name) => Some(name),
-        _ => None,
-    }
+    let [name] = args else {
+        unreachable!("value.input is constructed with one name")
+    };
+    let Some(crate::Lit::Str(name)) = name.as_lit() else {
+        unreachable!("value.input is constructed with a string literal")
+    };
+    Some(name)
 }
 
 pub(crate) fn fold_vector_length_predicate(expr: &Expr) -> Option<Expr> {
