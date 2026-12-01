@@ -512,12 +512,12 @@ impl<'a> Engine<'a> {
             "lexical cell requires an acquired reference",
         )?;
         let reference = value.scalar()?;
-        need(
+        assert!(
             reference
                 .as_heap_ref()
                 .is_some_and(|id| self.lexical_cells.contains(&id)),
-            "lexical cell requires a known allocation",
-        )?;
+            "source listener cells are allocated before use",
+        );
         Ok(reference)
     }
 

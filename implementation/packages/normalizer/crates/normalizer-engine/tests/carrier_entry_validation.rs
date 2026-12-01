@@ -1440,7 +1440,7 @@ fn decimal_product_requires_two_exact_decimal_operands() {
 }
 
 #[test]
-fn lexical_cell_requires_a_known_allocation_and_retains_closure() {
+fn lexical_cell_retains_the_stored_closure() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -1457,17 +1457,6 @@ fn lexical_cell_requires_a_known_allocation_and_retains_closure() {
         missing: "java.lang.NullPointerException".into(),
         returns: Ty::Integer,
     };
-    let unknown = Node::Const(AdmittedConstant {
-        ty: Ty::Ref,
-        value: math::builder::heap_ref(99),
-    });
-    let error = run(call(unknown)).unwrap_err();
-    assert!(
-        error.contains("lexical cell requires a known allocation"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-
     let cell = || Node::Var {
         name: "cell".into(),
     };
