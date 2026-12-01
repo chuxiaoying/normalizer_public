@@ -1,3 +1,4 @@
+intent: "同一 Promise 被等待两次只对应一次外部调用，两次状态写入应按源码顺序引用同一回执。"
 entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1

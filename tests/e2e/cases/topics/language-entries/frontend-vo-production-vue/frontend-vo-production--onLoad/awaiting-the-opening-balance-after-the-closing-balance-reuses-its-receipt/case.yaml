@@ -1,3 +1,4 @@
+intent: "交错等待两个 Promise 时，重复等候较早的 Promise 仍取得原回执，两次读数相减可抵消，最终写入较晚调用的回执。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

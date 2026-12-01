@@ -1,3 +1,4 @@
+intent: "对端口返回的记录向量统计非空字段时，行变量须与同名的页面状态根区分，计数写回实际状态对象。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

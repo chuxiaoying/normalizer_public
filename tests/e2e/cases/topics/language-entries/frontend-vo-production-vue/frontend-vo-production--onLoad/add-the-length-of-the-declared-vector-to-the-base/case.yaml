@@ -1,3 +1,4 @@
+intent: "事件入参中的数值基数和向量是独立输入，状态写入公式须同时保留基数与向量的符号长度。"
 entry: src/Entry.ts#onLoad
 expected:
   schema: normalizer.pers/1

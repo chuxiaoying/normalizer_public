@@ -1,3 +1,4 @@
+intent: "异步入口的数值参数可落在零与一之间，状态写入须保留该开区间，并精确折叠分支内的小数算式。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

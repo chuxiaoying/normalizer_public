@@ -1,3 +1,4 @@
+intent: "异步入口对可空状态执行空值赋值时，仅在原字段为 null 的路径写入后备文本。"
 entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1

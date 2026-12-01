@@ -1,3 +1,4 @@
+intent: "事件入口要求具名必需参数，宿主可省略的输入不能作为必定存在的业务参数发布。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:
