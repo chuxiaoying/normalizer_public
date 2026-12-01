@@ -2394,14 +2394,9 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
                 }
                 let (left, right) = (l.scalar()?, r.scalar()?);
-                // The quotient is an exact integer on this live path.
-                // node_pair has already evaluated both operands and recorded
-                // their observations and any division-by-zero completion.
-                if op != BinOpKind::Eq
-                    && left == right
-                    && math::domains::integer_quotient::is_quotient(&left)
-                    && !left.may_observe_sql_unknown()
-                {
+                // Ordered operands are exact integers on this live path.
+                // node_pair has recorded their observations and exceptional completions.
+                if op != BinOpKind::Eq && left == right && !left.may_observe_sql_unknown() {
                     return Ok(Value::Term(
                         Ty::Bool,
                         b::lit_bool(matches!(op, BinOpKind::Ge | BinOpKind::Le)),
