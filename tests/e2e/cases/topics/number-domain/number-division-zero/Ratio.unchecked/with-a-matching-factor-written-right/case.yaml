@@ -1,3 +1,4 @@
+intent: "可跨右侧嵌套的精确整数乘积识别与除数同一来源的末项；重结合不能改变先处理除零失败、再约分的边界。"
 entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1

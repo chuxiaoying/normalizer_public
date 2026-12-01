@@ -1,3 +1,4 @@
+intent: "固定非零除数保证整数商已取得且有定义；同一个商的非严格自比较可化简为真，无须虚构零除数分支。"
 entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "赋给整数局部变量的除法先按整数商截断；加入小数只改变后续加法的数值域，不能把之前的除法改为分数计算。"
 entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1

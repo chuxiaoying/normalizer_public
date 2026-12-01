@@ -1,3 +1,4 @@
+intent: "除数仅出现在一个和式的加项里，并非整体乘积的因子；不能做约分，且除数为零时仍按原语句抛异常。"
 entry: src/Ratio.java#Ratio.unchecked
 expected:
   schema: normalizer.pers/1
