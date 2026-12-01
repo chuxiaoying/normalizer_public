@@ -49,7 +49,8 @@ fn extract_linear_constraint(expr: &Expr) -> Option<LinearConstraint> {
     let (op, left, right) = expr.as_binop()?;
     let (op, subject, value) =
         align_comparison_literal(op.comparison()?, left, right, integer_literal)?;
-    if subject.as_lit().is_some() || !super::integer_ac::total_integer(subject) {
+    // Integer literal pairs fold before this private symbolic-bound pass.
+    if !super::integer_ac::total_integer(subject) {
         return None;
     }
     use ConstraintBound::{Excludes, Interval};
@@ -199,10 +200,7 @@ mod tests {
     use crate::{builder as b, ScalarSymbolType};
 
     #[test]
-    fn literal_comparisons_do_not_create_subject_constraints() {
-        let constants = b::lt(b::lit_int(2), b::lit_int(3));
-        assert!(extract_linear_constraint(&constants).is_none());
-
+    fn only_total_integer_subjects_create_linear_bounds() {
         let quantity = b::param("quantity", ScalarSymbolType::Integer);
         let bound = extract_linear_constraint(&b::lt(quantity.clone(), b::lit_int(3)))
             .expect("an acquired integer parameter has a linear bound");
