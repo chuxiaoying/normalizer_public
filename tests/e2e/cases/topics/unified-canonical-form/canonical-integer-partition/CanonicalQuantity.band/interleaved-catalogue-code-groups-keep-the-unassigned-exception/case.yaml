@@ -1,3 +1,4 @@
+intent: "间隔出现的整数编号仍按实际等值集合归档；未分配的编号形成真实异常完成，不得填进任一正常档。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

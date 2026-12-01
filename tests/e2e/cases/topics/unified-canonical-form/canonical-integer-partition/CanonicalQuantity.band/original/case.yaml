@@ -1,3 +1,4 @@
+intent: "相邻的两个整数子域若有同一结果可合并成连续区间；重写依赖实际首匹配与整数端点。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-step-exhaustion
 expected:

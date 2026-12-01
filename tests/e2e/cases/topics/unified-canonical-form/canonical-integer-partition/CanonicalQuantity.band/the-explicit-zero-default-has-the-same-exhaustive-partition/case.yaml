@@ -1,3 +1,4 @@
+intent: "显式零值默认可从整数正负两域的真实补集推得；与完整写出零分支有相同规范结果。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

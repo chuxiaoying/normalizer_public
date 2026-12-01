@@ -1,3 +1,4 @@
+intent: "两个精确小数等值检查针对不同参数，能同时成立；必须扣除较早匹配域后再交付第二个结果。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

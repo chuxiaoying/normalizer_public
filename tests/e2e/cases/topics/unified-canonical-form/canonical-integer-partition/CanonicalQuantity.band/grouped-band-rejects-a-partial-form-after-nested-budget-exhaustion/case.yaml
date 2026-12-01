@@ -1,3 +1,4 @@
+intent: "合并相同结果的完整定形需要保留中间守卫；一旦嵌套计算耗尽预算，就不能把部分候选当成这个完整值发布。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-nested-step-exhaustion
 expected:

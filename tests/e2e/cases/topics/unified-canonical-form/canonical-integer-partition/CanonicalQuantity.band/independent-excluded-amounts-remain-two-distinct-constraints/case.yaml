@@ -1,3 +1,4 @@
+intent: "两个不同排除值分别约束同一个数量，独立覆盖只属于其中一项；不得把一条不等式替代另一条。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

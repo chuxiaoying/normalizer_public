@@ -1,3 +1,4 @@
+intent: "偶数格点的严格开区间只包含奇数候选时应判为空；不能将范围内有普通整数就判为可达。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

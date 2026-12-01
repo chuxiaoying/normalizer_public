@@ -1,3 +1,4 @@
+intent: "授权是独立的正常覆盖，未授权且数量不足仍会异常；不能把两项大小比较当成覆盖所有完成方式的二分。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

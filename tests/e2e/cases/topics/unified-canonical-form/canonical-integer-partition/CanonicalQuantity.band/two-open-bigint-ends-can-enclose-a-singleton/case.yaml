@@ -1,3 +1,4 @@
+intent: "机器字宽外的两个开端点之间也可恰留一个整数；按精确边界得到单点，不截断为宿主整数。"
 entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1

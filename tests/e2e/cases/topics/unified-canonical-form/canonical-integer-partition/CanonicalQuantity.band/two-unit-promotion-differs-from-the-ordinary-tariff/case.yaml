@@ -1,3 +1,4 @@
+intent: "促销金额与标准计价在两单位处不一致时是真实业务区别；不能仅因其他路径一致而消去特例。"
 entry: src/Tariff.java#Tariff.price
 expected:
   schema: normalizer.pers/1

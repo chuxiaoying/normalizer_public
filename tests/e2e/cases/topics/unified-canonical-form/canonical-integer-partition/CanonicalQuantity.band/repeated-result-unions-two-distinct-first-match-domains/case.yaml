@@ -1,3 +1,4 @@
+intent: "多个交错的同结果域可以按有效域并集定形；每个后置守卫仍需排除已命中的全部较早路径。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

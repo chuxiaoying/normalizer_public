@@ -1,3 +1,4 @@
+intent: "稠密数量在零与一之间存在取值；保持开闭边界和实际三档结果，不套整数相邻端点证明。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1

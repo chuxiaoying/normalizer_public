@@ -1,3 +1,4 @@
+intent: "gate 内先按整数标签处理优先结果，其他布尔组合只能覆盖剩余域；关闭 gate 时仍使用外层回退。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 expected:
   schema: normalizer.pers/1
