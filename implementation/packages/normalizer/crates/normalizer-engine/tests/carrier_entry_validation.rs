@@ -195,6 +195,46 @@ fn selected_entries_require_matching_business_contexts() {
 }
 
 #[test]
+fn executable_invocations_check_arity_and_argument_types() {
+    let run = |function: &str, args| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Invoke {
+                function: function.into(),
+                args,
+            },
+        )
+    };
+    let integer = || {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(1),
+        })
+    };
+    for (function, args, diagnostic) in [
+        (
+            "Probe.helper",
+            vec![integer()],
+            "executable argument count mismatch",
+        ),
+        (
+            "Probe.method",
+            vec![integer()],
+            "executable argument type mismatch",
+        ),
+    ] {
+        let error = run(function, args).unwrap_err();
+        assert!(error.contains(diagnostic), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let expected = "P:\n  parameters: {}\nR: '2'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(run("Probe.helper", vec![]).unwrap(), expected);
+}
+
+#[test]
 fn widening_accepts_references_and_rejects_scalar_type_erasure() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
