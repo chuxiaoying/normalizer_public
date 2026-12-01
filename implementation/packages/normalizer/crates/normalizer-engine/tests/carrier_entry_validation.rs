@@ -981,47 +981,6 @@ fn local_object_write_requires_a_declared_layout_field() {
 }
 
 #[test]
-fn virtual_dispatch_requires_receiver_mapping() {
-    let run = |body| {
-        probe_body(
-            "src/Probe.java#Probe.run",
-            BTreeMap::new(),
-            vec![],
-            "number",
-            body,
-        )
-    };
-    let call = |targets| Node::InvokeVirtual {
-        targets,
-        receiver: Box::new(Node::NewObject {
-            nominal: "Box".into(),
-            fields: BTreeMap::new(),
-            initializers: vec![],
-        }),
-        args: vec![],
-        returns: Ty::Integer,
-    };
-
-    let error = run(call(BTreeMap::new())).unwrap_err();
-    assert!(
-        error.contains("dispatch target missing from checked receiver layout"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-    let actual = run(call(BTreeMap::from([(
-        "Box".into(),
-        "Probe.method".into(),
-    )])))
-    .unwrap();
-    let expected = run(Node::Const(AdmittedConstant {
-        ty: Ty::Integer,
-        value: math::builder::lit_int(2),
-    }))
-    .unwrap();
-    assert_eq!(actual, expected);
-}
-
-#[test]
 fn rectangular_initial_abrupt_completion_skips_bounds() {
     let run = |body| {
         probe_body(

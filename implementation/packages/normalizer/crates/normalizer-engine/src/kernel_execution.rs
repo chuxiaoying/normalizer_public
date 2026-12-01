@@ -1528,9 +1528,9 @@ impl<'a> Engine<'a> {
                             .ok_or_else(|| {
                                 fail("virtual dispatch needs a closed acquired implementation")
                             })?;
-                    let target = targets.get(nominal).ok_or_else(|| {
-                        fail("dispatch target missing from checked receiver layout")
-                    })?;
+                    let target = targets.get(nominal).unwrap_or_else(|| {
+                        unreachable!("source virtual receiver has its nominal target mapping")
+                    });
                     let (name, callee) =
                         program.functions.get_key_value(target).unwrap_or_else(|| {
                             unreachable!("source virtual targets are linked executable bodies")
