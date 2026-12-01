@@ -561,7 +561,7 @@ fn simplify_impl(
         || filtered.len() != covered_stripped.len()
     {
         if filtered.is_empty() {
-            // 不应该发生（builder 保证至少有 true 分支），防御
+            // 部分 CASE 的正常返回域可以为空；保留原表达式，避免凭空产生返回值。
             return expr.clone();
         }
         return Expr::new(ExprKind::CaseWhen { branches: filtered });
