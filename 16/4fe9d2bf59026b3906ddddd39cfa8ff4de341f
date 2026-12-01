@@ -1,0 +1,19 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_a3ff9ca493dbcf 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "164fe9d2bf59026b3906ddddd39cfa8ff4de341f",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-5.6-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
