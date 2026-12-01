@@ -1,3 +1,4 @@
+# 测试意图：布尔值位于文本加法右侧时，其真值拼写构成结果的后缀。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：布尔插值按子表达式求值后的真假生成文本，子表达式中的逻辑取反仍然生效。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

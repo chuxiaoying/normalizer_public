@@ -1,3 +1,4 @@
+# 测试意图：仅含非空类型文本插值的模板是恒等变换，结果保留原文本。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

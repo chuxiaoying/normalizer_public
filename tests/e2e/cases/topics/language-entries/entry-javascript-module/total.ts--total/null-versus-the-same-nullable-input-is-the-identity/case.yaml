@@ -1,3 +1,4 @@
+# 测试意图：一个可空输入在空值分支返回空值、其余分支返回自身时，整个条件选择可化简为该输入。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

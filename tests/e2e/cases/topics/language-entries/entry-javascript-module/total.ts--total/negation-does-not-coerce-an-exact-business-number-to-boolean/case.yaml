@@ -1,3 +1,4 @@
+# 测试意图：逻辑取反要求布尔操作数；单独的精确业务数值不满足这一类型要求。
 entry: src/total.ts#total
 reject:
   fragments:

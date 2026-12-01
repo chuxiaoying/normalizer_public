@@ -1,3 +1,4 @@
+# 测试意图：可选调用在接收者为空时跳过实参求值，即使实参中的调用缺少可解析的实现，仍可取得空值回退结果。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
