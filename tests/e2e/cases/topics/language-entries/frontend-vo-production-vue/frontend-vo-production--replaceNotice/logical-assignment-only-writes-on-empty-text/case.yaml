@@ -1,3 +1,4 @@
+intent: "非空类型的文本状态使用逻辑或赋值时，仅在旧值为空字符串的路径写回默认文本；不能用声明初值将写入定成无条件。"
 entry: src/Panel.ts#replaceNotice
 expected:
   schema: normalizer.pers/1

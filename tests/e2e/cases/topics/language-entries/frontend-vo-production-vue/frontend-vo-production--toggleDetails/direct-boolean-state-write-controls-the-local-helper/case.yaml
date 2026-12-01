@@ -1,3 +1,4 @@
+intent: "无参事件直接把已声明的页面布尔字段设为真；这是无条件的覆盖写入，不读取旧来值做反转，也不额外发起调用。"
 entry: src/Panel.ts#toggleDetails
 expected:
   schema: normalizer.pers/1

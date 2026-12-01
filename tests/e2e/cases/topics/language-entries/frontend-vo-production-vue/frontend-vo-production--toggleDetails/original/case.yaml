@@ -1,3 +1,4 @@
+intent: "页面开关取反基于此次调用读到的入口布尔值，而非对象声明初值；一次取反对应一次同字段写入。"
 entry: src/Panel.ts#toggleDetails
 expected:
   schema: normalizer.pers/1

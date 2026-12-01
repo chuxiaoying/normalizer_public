@@ -1,3 +1,4 @@
+intent: "已确定为普通文本时，空值合并只保留该文本写入；未执行的后备函数不应在 E 中留下时间观察。"
 entry: src/View.ts#replaceNotice
 expected:
   schema: normalizer.pers/1
