@@ -105,26 +105,10 @@ fn invoke_config(
 }
 
 #[test]
-fn external_call_requires_contract_binding_and_matching_record_snapshot() {
-    for (port, binding, snapshot, expected) in [
-        (false, true, false, "external call contract is absent"),
-        (
-            true,
-            false,
-            false,
-            "external endpoint requires its lowered source binding",
-        ),
-        (
-            true,
-            true,
-            true,
-            "bound record snapshot must match a record argument",
-        ),
-    ] {
-        let error = invoke(port, binding, snapshot).unwrap_err();
-        assert!(error.contains(expected), "{error}");
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
+fn external_call_rejects_mismatched_record_snapshot() {
+    let error = invoke(true, true, true).unwrap_err();
+    assert!(error.contains("bound record snapshot must match a record argument"), "{error}");
+    assert!(error.contains("result=not-produced"), "{error}");
     let result = invoke(true, true, false).unwrap();
     assert!(result.contains("Remote.read"), "{result}");
 }

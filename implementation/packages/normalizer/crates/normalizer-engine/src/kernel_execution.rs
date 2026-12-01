@@ -1671,7 +1671,7 @@ impl<'a> Engine<'a> {
                 let typed = self
                     .checked_ports
                     .get(contract)
-                    .ok_or_else(|| fail("external call contract is absent"))?;
+                    .unwrap_or_else(|| unreachable!("source external call has a checked contract"));
                 let signature = typed.declaration.parameters.clone();
                 let returns = typed.completion.returns.clone();
                 need(
@@ -1686,7 +1686,7 @@ impl<'a> Engine<'a> {
                 let resolved = self
                     .entry_context
                     .bound_external_location(contract)
-                    .ok_or_else(|| fail("external endpoint requires its lowered source binding"))?;
+                    .unwrap_or_else(|| unreachable!("source external call has a bound endpoint"));
                 need(
                     resolved == endpoint,
                     "external endpoint disagrees with its bound declaration",
