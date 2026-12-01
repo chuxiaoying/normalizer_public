@@ -1109,10 +1109,10 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::UnknownInput, b::lit_null()));
                 };
                 let scalar = value.scalar()?;
-                need(
+                assert!(
                     value.ty() == Ty::UnknownInput || scalar.is_null() || value.ty() == Ty::Ref,
-                    "wide carrier conversion cannot erase an acquired type or reference",
-                )?;
+                    "source wide conversion preserves references and null",
+                );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
             }
             Node::NominalTypeTest { value, accepted } => {

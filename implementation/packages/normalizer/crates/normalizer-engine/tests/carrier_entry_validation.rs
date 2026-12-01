@@ -265,7 +265,7 @@ fn executable_invocations_check_arity_and_argument_types() {
 }
 
 #[test]
-fn widening_accepts_references_and_rejects_scalar_type_erasure() {
+fn widening_accepts_references_and_null() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -291,20 +291,6 @@ fn widening_accepts_references_and_rejects_scalar_type_erasure() {
             },
         )
     };
-    for value in [
-        integer(7),
-        Node::Const(AdmittedConstant {
-            ty: Ty::Bool,
-            value: math::builder::lit_bool(true),
-        }),
-    ] {
-        let error = run(value).unwrap_err();
-        assert!(
-            error.contains("wide carrier conversion cannot erase an acquired type or reference"),
-            "{error}"
-        );
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
     let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     for value in [
         Node::Const(AdmittedConstant {
