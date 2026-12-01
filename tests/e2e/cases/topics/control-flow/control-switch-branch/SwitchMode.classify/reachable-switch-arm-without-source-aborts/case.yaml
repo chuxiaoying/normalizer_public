@@ -1,0 +1,10 @@
+entry: src/SwitchMode.java#SwitchMode.classify
+reject:
+  kind: ABORT
+  location: src/SwitchMode.java
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - target=SwitchMode.unavailable
+    - location=src/SwitchMode.java#SwitchMode.classify
+    - kind=ABORT
+    - not-support
