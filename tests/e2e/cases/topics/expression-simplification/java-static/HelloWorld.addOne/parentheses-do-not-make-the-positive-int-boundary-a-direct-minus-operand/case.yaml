@@ -1,3 +1,4 @@
+# 测试意图：十进制最小负值的字面量特例要求直接受一元负号作用；括号内独立的越界正字面量应在解析阶段拒绝。
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

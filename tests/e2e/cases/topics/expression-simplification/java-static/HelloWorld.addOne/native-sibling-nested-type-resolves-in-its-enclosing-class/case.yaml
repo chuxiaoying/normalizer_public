@@ -1,3 +1,4 @@
+# 测试意图：同一外层类中的兄弟嵌套类型可按词法作用域解析，跨嵌套方法的构造与字段读取须保留实参来源。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

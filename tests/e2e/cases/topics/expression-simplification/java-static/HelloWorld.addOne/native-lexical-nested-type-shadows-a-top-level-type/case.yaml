@@ -1,3 +1,4 @@
+# 测试意图：同名顶层类与嵌套类并存时，构造表达式须按词法作用域绑定到嵌套类，字段值由该构造器决定。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

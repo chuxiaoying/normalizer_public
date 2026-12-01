@@ -1,3 +1,4 @@
+# 测试意图：限定名调用嵌套类的静态方法须保留完整所属类型，组合该目标方法的返回值。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

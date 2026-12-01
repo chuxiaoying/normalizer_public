@@ -1,3 +1,4 @@
+# 测试意图：方法接收者若是局部变量，应按实际对象调用实例方法，即使其变量名恰与嵌套类型同名。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
