@@ -1,0 +1,25 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_8f0348adfeb62d 171-172
+tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/another-table-cannot-supply-the-group-key/src/GroupService.java
+  s_f8560e4e0e1283::t_daf03c1b8307fe 1-13
+tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/another-table-cannot-supply-the-group-key/case.yaml
+  s_f8560e4e0e1283::t_daf03c1b8307fe 1-7
+tests/seeds/topics/relational-data/java-group-aggregate.md
+  s_f8560e4e0e1283::t_daf03c1b8307fe 80-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c719cd0b651d3f84a2860e812a92fe4a4e610cb0",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
