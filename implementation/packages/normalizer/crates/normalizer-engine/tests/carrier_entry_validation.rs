@@ -5,7 +5,7 @@ use normalizer_engine::kernel_input::{
 };
 use normalizer_ir::carrier::{
     Action, CallPart, DispatchGroup, EagerBooleanOperator, EntryContext, Port, PublicParameter,
-    Record,
+    Record, State, StateKind,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -192,6 +192,58 @@ fn selected_entries_require_matching_business_contexts() {
         )
         .unwrap()
     );
+}
+
+#[test]
+fn state_write_requires_a_declared_scalar_path() {
+    let run = |target: Vec<&str>| {
+        let mut project = project_with_contexts(&["Probe.run"]);
+        project
+            .entry_contexts
+            .get_mut("Probe.run")
+            .unwrap()
+            .0
+            .environment
+            .insert(
+                "count".into(),
+                State {
+                    kind: StateKind::State,
+                    source: "src/Probe.java#Probe.count".into(),
+                    ty: Some("number".into()),
+                    fields: BTreeMap::new(),
+                },
+            );
+        let integer = |n| {
+            Node::Const(AdmittedConstant {
+                ty: Ty::Integer,
+                value: math::builder::lit_int(n),
+            })
+        };
+        project.functions.get_mut("Probe.run").unwrap().body = Node::Action {
+            returns: Ty::Integer,
+            steps: vec![
+                Action::WriteState {
+                    target: target.into_iter().map(str::to_owned).collect(),
+                    value: integer(2),
+                },
+                Action::Return { value: integer(1) },
+            ],
+        };
+        Loaded::from_carrier(project)
+            .unwrap()
+            .render_entry("Probe.run")
+    };
+    for (target, reason) in [
+        (vec!["missing"], "undeclared state root"),
+        (vec!["count", "missing"], "undeclared state field"),
+    ] {
+        let error = run(target).unwrap_err();
+        assert!(error.contains("NORM-STATE-DECLARATION"), "{error}");
+        assert!(error.contains(reason), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let expected = "E:\n  count:\n    kind: state\n    source: src/Probe.java#Probe.count\n    type: number\nP:\n  parameters: {}\nR: '1'\nS:\n- write:\n    target: count\n    value: '2'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(run(vec!["count"]).unwrap(), expected);
 }
 
 #[test]
