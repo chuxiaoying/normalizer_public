@@ -1,3 +1,4 @@
+intent: "一个分量有显式访问器不改变另一个分量的生成访问器；读取后者时应按其实际字段值返回，不串到同记录其他方法。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

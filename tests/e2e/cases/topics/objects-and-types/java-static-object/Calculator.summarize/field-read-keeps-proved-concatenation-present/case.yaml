@@ -1,3 +1,4 @@
+intent: "字段读取能保留构造时已证明存在的文本；非空拼接结果存入后不应被退化成可空未知值或丢掉输入后缀。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

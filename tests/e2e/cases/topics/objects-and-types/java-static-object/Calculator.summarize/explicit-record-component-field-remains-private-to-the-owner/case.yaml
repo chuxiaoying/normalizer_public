@@ -1,3 +1,4 @@
+intent: "自定义公开访问器不改变记录分量字段的私有性；从另一类直接读取字段必须拒绝，不能替换为隐式的方法调用。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments: ["[NORM-RECORD-ACCESS]"]

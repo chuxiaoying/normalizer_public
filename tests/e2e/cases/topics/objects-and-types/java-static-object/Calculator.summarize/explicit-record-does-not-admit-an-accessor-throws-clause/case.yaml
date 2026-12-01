@@ -1,3 +1,4 @@
+intent: "显式记录分量访问器不能声明 throws 子句；即使声明的是非受检异常，签名仍须遵守记录访问器的语法。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

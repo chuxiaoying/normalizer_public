@@ -1,3 +1,4 @@
+intent: "时钟操作的已声明 long 类型决定绑定 long 重载；类型绑定不能提前取得或折叠时钟，调用仍保留唯一实际回执。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

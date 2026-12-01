@@ -1,3 +1,4 @@
+intent: "普通赋值中接收者正常取得后，右侧再求值；右侧除零虽阻止实际字段写入，却不能抹去较早构造时的时钟读取。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
