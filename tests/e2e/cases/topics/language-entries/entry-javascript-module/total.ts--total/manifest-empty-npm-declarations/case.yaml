@@ -1,3 +1,4 @@
+# 测试意图：各类依赖表均为空时，打包开关设为 true 也没有可引入的包；模块仍满足无外部依赖的准入条件。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：打包依赖字段采用对象形式时不符合支持的清单结构，应将诊断定位到该字段。
 entry: src/total.ts#total
 reject:
   fragments:
