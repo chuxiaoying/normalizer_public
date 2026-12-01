@@ -1,3 +1,4 @@
+# 测试意图：选择表达式中的自增同样受 final 局部不可再赋值约束，应报告具体绑定的类型诊断。
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: PREPROCESS_REQUIRED

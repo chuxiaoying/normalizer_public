@@ -1,3 +1,4 @@
+# 测试意图：后缀递增作用于符号输入时，标签守卫应比较入口原值，不能把命中条件偏移一位。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

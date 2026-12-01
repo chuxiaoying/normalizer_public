@@ -1,3 +1,4 @@
+# 测试意图：后缀递减用旧值选择标签；即使进入空的默认分支，分派后的局部读取也应取得递减后的值。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：short 后缀递增用旧值分派，后续读取使用窄化写回值；到达上界时须同时保留上界标签和写回后的负值。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
