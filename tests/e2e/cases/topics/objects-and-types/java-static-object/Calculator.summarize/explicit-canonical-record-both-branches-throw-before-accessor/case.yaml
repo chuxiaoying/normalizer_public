@@ -1,3 +1,4 @@
+intent: "显式规范构造器可在两条互斥路径分别异常完成；保留不同路径的异常含义，不补默认字段，也不执行后续访问器。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

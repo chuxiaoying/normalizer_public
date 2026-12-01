@@ -1,3 +1,4 @@
+intent: "正常读到构造字段的路径与被 catch 处理的业务拒绝路径可在共同 return 收束；状态按路径选择，不能抹去 catch 写入的后备值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

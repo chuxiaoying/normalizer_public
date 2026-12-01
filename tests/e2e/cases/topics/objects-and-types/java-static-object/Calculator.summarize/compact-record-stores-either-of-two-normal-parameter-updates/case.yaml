@@ -1,3 +1,4 @@
+intent: "同一紧凑构造器的两次正常完成可以在不同分支改写其形参；各对象独立存储自己的最终值，不能共用上一次状态。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

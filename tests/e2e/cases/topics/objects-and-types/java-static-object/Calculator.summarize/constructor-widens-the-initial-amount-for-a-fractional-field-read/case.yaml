@@ -1,3 +1,4 @@
+intent: "整数构造实参可拓宽存入小数字段；后续乘以小数因子须保留精确分数，而不能沿用来源整数域截断。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

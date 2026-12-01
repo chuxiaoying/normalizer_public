@@ -1,3 +1,4 @@
+intent: "构造器与同名的普通实例方法是两个不同声明；先按构造参数初始化字段，再将后续方法实参用于该对象上的独立调用。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

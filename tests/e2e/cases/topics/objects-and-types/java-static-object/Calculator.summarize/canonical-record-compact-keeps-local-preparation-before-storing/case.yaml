@@ -1,3 +1,4 @@
+intent: "紧凑构造器可先用局部计算改写分量形参；正常完成才把形参最终值存入字段，访问器应读取这次存储的结果。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

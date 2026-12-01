@@ -1,3 +1,4 @@
+intent: "显式规范构造器可由互斥的两条路径各自写入同一分量一次；访问器保持构造器实际作出的截断选择。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

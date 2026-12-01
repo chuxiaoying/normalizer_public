@@ -1,3 +1,4 @@
+intent: "无参构造器能调用同一对象的显式初始化构造器；委托和直接分配都应各初始化一次最终字段并保留各自实参值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

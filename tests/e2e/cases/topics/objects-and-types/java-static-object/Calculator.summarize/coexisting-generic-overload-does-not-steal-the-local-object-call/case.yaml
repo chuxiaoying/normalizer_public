@@ -1,3 +1,4 @@
+intent: "本地对象调用按实参类型选择精确重载；同名泛型方法的 int 参数不应抢占匹配 long 实参的非泛型实现。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

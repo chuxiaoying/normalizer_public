@@ -1,3 +1,4 @@
+intent: "构造体可以写入已经取得的同伴对象再初始化 this 的最终字段；两个写入随同一实参变化，但分别归属各自身份。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

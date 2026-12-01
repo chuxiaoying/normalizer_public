@@ -1,3 +1,4 @@
+intent: "已闭合且不逃逸的匿名实现保留其对象状态；同一实例的第二次调用从首次写入后继续，而不是重新执行字段初始化。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

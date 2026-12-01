@@ -1,3 +1,4 @@
+intent: "实例方法可沿已初始化的对象字段链定位真正的接收者；中间对象不是外部回执，最终调用应保留构造时写入的分支值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
