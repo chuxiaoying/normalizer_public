@@ -1,0 +1,77 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/matching-text-tag-and-exact-threshold-select-a-complete-vector/case.yaml
+  s_85b97adf1e602f::t_18e3c649f90ca2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/multi-arm-vector-choice/case.yaml
+  s_85b97adf1e602f::t_c369b5504752fc 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/named-numerical-comparison-is-shared-across-slots/case.yaml
+  s_85b97adf1e602f::t_eea5a761c0d31c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/negated-eligibility-with-an-exact-amount-selects-the-whole-vector/case.yaml
+  s_85b97adf1e602f::t_06022097734ae9 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/negation-of-false-selects-the-left-number-without-inventing-an-input/case.yaml
+  s_85b97adf1e602f::t_fc82cfefab929a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/negation-of-true-selects-the-right-number-without-inventing-an-input/case.yaml
+  s_85b97adf1e602f::t_4580d73d183976 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/nested-fallback-only-changes-its-own-vector-slot/case.yaml
+  s_85b97adf1e602f::t_43f9957a913636 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/nested-varying-slot-reduces-whole-vector-case-arms/case.yaml
+  s_85b97adf1e602f::t_f61e9e7bb706b2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/one-closed-boolean-guard-selects-both-vector-slots/case.yaml
+  s_85b97adf1e602f::t_d500563c1b5ec3 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/original/case.yaml
+  s_85b97adf1e602f::t_13eda89d618e41 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-clock-is-the-fallback-of-one-nested-vector-slot/case.yaml
+  s_85b97adf1e602f::t_efd66426ec6877 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-clock-tests-only-one-nested-vector-slot/case.yaml
+  s_85b97adf1e602f::t_8ac21c13422af8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/preacquired-vector-member-uses-only-its-return-arm-facts/case.yaml
+  s_85b97adf1e602f::t_e0bae4e507f805 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/readonly-vector-is-not-limited-to-integer-valued-positions/case.yaml
+  s_85b97adf1e602f::t_56b5e122c10b11 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/readonly-vector-retains-fractional-positions-in-source-order/case.yaml
+  s_85b97adf1e602f::t_79844d3cd8db38 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/right-item-failure-retains-the-earlier-clock/case.yaml
+  s_85b97adf1e602f::t_f5b6344c77996b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/separately-acquired-clocks-keep-their-vector-positions/case.yaml
+  s_85b97adf1e602f::t_a9a2e3fd4fe021 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/settled-clock-arithmetic-is-one-invariant-vector-slot/case.yaml
+  s_85b97adf1e602f::t_90a96abee8638c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/settled-clock-guard-keeps-one-invariant-vector-slot/case.yaml
+  s_85b97adf1e602f::t_1a0b752a6dd3e6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/shared-conjunction-selects-the-complete-vector/case.yaml
+  s_85b97adf1e602f::t_730ff60355db62 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/sparse-vector-is-not-a-closed-element-list/case.yaml
+  s_85b97adf1e602f::t_99582f5a6bf6fb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/three-range-price-slot-stays-independent-of-urgent-slot/case.yaml
+  s_85b97adf1e602f::t_0ad8ebdbee8038 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/two-differing-slots-retain-one-shared-vector-selection/case.yaml
+  s_85b97adf1e602f::t_1dbc16f423d058 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-complementary-fractional-slot-guards-preserve-slot-assignment/case.yaml
+  s_85b97adf1e602f::t_1694024e56d8dd 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-return-branches-share-only-the-already-acquired-clock-slot/case.yaml
+  s_85b97adf1e602f::t_202a99c7a63aab 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-return-precomputed-slot-agrees-with-branch-array-shape/case.yaml
+  s_85b97adf1e602f::t_cda8a324647e41 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-shared-guard-can-read-an-already-computed-conditional-number/case.yaml
+  s_85b97adf1e602f::t_52fc22c5472108 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-shared-nested-slot-does-not-duplicate-its-own-condition/case.yaml
+  s_85b97adf1e602f::t_32dc72cd9792c6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-slot-keeps-exact-native-multiplication/case.yaml
+  s_85b97adf1e602f::t_9cef9c3786cd6a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/vector-slot-order-is-not-commutative/case.yaml
+  s_85b97adf1e602f::t_16f8f6b07f4f5e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0a2d527bb222c3ce84cfdc053ef30c9ca98ba48d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
