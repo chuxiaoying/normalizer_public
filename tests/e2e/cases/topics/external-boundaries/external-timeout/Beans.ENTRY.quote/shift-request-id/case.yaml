@@ -1,3 +1,4 @@
+# 测试意图：请求标识的偏移属于端口实参。查询相邻标识时，成功报价和超时条件仍须关联到这次以偏移后标识发起的调用。
 entry: src/QuoteService.java#Beans.ENTRY.quote
 expected:
   schema: normalizer.pers/1
