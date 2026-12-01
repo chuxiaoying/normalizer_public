@@ -1,3 +1,4 @@
+# 测试意图：平台异常基类的全限定名与简单名指向同一类型，应捕获相同的子类异常并得到同一恢复结果。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

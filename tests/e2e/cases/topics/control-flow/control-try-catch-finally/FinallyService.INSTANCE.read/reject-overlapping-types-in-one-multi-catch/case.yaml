@@ -1,3 +1,4 @@
+# 测试意图：同一个多类型 catch 内的候选不可互为父子类，重叠的异常域须在执行前拒绝。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:
   fragments:
