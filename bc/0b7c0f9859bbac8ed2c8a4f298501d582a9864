@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/one-of-two-failures-controls-the-fourth-call/src/Nest.java
+  s_f8560e4e0e1283::t_2c7f688c2ab6dd 1-26
+tests/seeds/topics/external-boundaries/java-external-failure-conjunction.md
+  s_f8560e4e0e1283::t_0f2b9b3e6a7f9b 107
+  s_f8560e4e0e1283::t_2c7f688c2ab6dd 106
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/one-of-two-failures-controls-the-fourth-call/case.yaml
+  s_f8560e4e0e1283::t_0f2b9b3e6a7f9b 28-29
+  s_f8560e4e0e1283::t_2c7f688c2ab6dd 1-27,30-37
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_0f2b9b3e6a7f9b 145
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bc0b7c0f9859bbac8ed2c8a4f298501d582a9864",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
