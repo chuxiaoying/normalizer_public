@@ -1,3 +1,4 @@
+# 测试意图：冒号分支的 break 截断贯穿，后续组的更新只属于实际到达该组的路径。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

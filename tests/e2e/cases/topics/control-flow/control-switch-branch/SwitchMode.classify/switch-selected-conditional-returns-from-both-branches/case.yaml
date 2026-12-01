@@ -1,3 +1,4 @@
+# 测试意图：已选标签内的条件两臂均可结束方法，须按实参命中的路径交付相应返回值。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：箭头分支抛出的异常只属于命中该标签的输入，其余分支仍可正常返回。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

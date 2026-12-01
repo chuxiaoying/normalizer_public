@@ -1,3 +1,4 @@
+# 测试意图：抛出分支应在本地作用域内求出异常消息，仅把该载荷归入命中该标签的异常路径。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

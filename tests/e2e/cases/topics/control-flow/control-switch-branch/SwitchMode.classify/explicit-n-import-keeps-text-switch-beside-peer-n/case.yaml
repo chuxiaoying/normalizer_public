@@ -1,3 +1,4 @@
+# 测试意图：显式导入的内置 N 应绑定文本 trim 操作，即使工程内另有同名类；分派须保留处理后文本为 null 的异常。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

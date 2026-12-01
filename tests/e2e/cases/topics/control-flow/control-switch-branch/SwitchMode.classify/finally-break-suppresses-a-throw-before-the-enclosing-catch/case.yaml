@@ -1,3 +1,4 @@
+# 测试意图：finally 中的 break 替代待传播的异常并退出 switch，外层 catch 不应处理已被替代的异常。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

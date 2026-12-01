@@ -1,3 +1,4 @@
+# 测试意图：交换互斥且各自立即返回的整数标签顺序，不应改变规范 CASE 或标签与返回值的对应关系。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

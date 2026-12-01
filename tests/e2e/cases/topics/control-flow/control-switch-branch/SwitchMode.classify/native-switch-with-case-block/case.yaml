@@ -1,3 +1,4 @@
+# 测试意图：在标签体增加显式语句块不改变 return 的目标，标签匹配及默认结果保持原有映射。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

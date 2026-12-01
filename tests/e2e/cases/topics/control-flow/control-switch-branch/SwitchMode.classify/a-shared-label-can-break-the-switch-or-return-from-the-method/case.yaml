@@ -1,3 +1,4 @@
+# 测试意图：多个标签共用一个分支时，分支内条件可分别结束 switch 或结束整个方法，只有前者进入后续语句。
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1
