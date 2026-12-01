@@ -729,10 +729,8 @@ impl<'a> Engine<'a> {
         env: &mut Env,
         path: Expr,
     ) -> Result<Value> {
-        let path = self.normal_path(path);
-        if path.as_bool() == Some(false) {
-            return Ok(Value::Term(returns.clone(), b::lit_null()));
-        }
+        // node_operand admits the initial live path; recursive calls retain
+        // that path or use an arm screened by observe before entering here.
         if let Some(([(guard, present), rest @ ..], default)) = reference.as_total_case_when() {
             self.budget()?;
             // Observe an acquired reference selection. The factory and earlier
