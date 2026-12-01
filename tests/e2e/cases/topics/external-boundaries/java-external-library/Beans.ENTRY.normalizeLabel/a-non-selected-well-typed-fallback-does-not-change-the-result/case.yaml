@@ -1,3 +1,4 @@
+# 测试意图：主文本确定非空白且后备实参可正常求值时，后备文本不影响选中的结果。
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

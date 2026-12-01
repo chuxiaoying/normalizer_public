@@ -1,3 +1,4 @@
+# 测试意图：Java 字面量中的转义空白须先解码再参与裁剪，规范结果应保留两侧空白之间的可见文本。
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：裁剪与空白默认选择是有纯语义合同的文本操作。未知输入保留二者的组合及先后关系，无需生成外部调用。
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1
