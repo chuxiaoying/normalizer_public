@@ -1,0 +1,48 @@
+entry: src/Fail.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Fail.ts#onLoad, returns: void}
+  P: {parameters: {}}
+  E:
+    state: {kind: state, source: 'src/Fail.ts#state', fields: {accepted: bool}}
+  S:
+    - call: {external: 'src/Fail.ts#ports.first', args: [], returns: bool, result: '$e_0'}
+    - write: {target: state.accepted, value: '$e_0', when: 'completion.is_return($e_0)'}
+    - call: {external: 'src/Fail.ts#ports.second', args: [], returns: bool, result: '$e_1', when: 'completion.is_throw($e_0, FirstError)'}
+    - write:
+        target: state.accepted
+        value: '$e_1'
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            ELSE completion.is_return($e_1)
+          END
+    - call:
+        external: 'src/Fail.ts#ports.third'
+        args: []
+        returns: bool
+        result: '$e_2'
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            ELSE completion.is_throw($e_1, SecondError)
+          END
+    - write:
+        target: state.accepted
+        value: '$e_2'
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            WHEN completion.is_return($e_1) THEN false
+            ELSE completion.is_return($e_2)
+          END
+    - write:
+        target: state.accepted
+        value: true
+        when: |-
+          CASE
+            WHEN completion.is_return($e_0) THEN false
+            WHEN completion.is_return($e_1) THEN false
+            ELSE completion.is_throw($e_2, ThirdError)
+          END
+  R: void
