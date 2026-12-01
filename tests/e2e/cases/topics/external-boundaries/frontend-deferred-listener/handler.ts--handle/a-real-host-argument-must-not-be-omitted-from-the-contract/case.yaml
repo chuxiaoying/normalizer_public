@@ -1,3 +1,4 @@
+# 测试意图：宿主操作声明了必需实参时，不能将其建模为零参数登记；监听器调用合同与真实方法签名不符应被拒绝。
 entry: src/handler.ts#handle
 reject:
   fragments:

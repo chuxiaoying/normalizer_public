@@ -1,3 +1,4 @@
+# 测试意图：登记函数若当场执行回调，首次通知就发生在登记审计之前；随后有条件的再次派发产生另一笔通知。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

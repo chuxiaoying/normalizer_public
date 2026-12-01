@@ -1,3 +1,4 @@
+# 测试意图：由派发布尔值选择非空或空文本后，再显式比较文本是否非空，得到的通知条件应还原为原布尔值；注册仍无条件发生。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

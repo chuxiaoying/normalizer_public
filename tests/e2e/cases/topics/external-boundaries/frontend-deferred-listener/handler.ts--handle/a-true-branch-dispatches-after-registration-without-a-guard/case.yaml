@@ -1,3 +1,4 @@
+# 测试意图：派发条件恒真时，通知在注册审计之后无条件执行；保留两个外部效果的顺序。
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
