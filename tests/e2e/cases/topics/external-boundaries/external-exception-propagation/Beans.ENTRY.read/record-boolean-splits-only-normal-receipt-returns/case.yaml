@@ -1,3 +1,4 @@
+# 测试意图：请求记录中的确认标志只选择正常返回值；即使请求未确认，外部读取仍使用请求中的代码，读取失败仍向外传播。
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

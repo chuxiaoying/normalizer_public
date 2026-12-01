@@ -1,3 +1,4 @@
+# 测试意图：两个入口开关必须同时成立才返回成功回执；其余正常路径返回零。开关组合不限制此前的外部调用或其异常传播。
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

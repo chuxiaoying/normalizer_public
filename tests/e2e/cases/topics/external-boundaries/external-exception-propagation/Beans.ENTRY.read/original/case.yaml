@@ -1,3 +1,4 @@
+# 测试意图：透传外部调用时，入口的正常值取自该次调用的成功回执；同一调用以声明的异常完成时，入口须向外传播该异常。
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
