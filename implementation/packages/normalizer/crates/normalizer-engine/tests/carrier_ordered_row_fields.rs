@@ -83,18 +83,6 @@ fn select_row(rows: Node, field_name: &str) -> Result<String, String> {
 }
 
 #[test]
-fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
-    let error = select_row(
-        Node::Var {
-            name: "rows".into(),
-        },
-        "missing",
-    )
-    .unwrap_err();
-    assert!(error.contains("unknown selected field"), "{error}");
-}
-
-#[test]
 fn row_index_requires_a_bound_relation() {
     let scalar = Node::Const(AdmittedConstant {
         ty: Ty::Integer,

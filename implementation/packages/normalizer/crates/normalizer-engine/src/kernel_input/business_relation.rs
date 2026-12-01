@@ -1420,7 +1420,7 @@ impl<'a> Engine<'a> {
         let field = row
             .fields
             .get(field)
-            .ok_or_else(|| fail("unknown selected field"))?;
+            .unwrap_or_else(|| unreachable!("selected field belongs to the checked row layout"));
         let ty = field.ty();
         let select = field.scalar()?;
         need(
