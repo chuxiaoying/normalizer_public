@@ -1,3 +1,4 @@
+intent: "依赖模块不能用文件级 @ts-nocheck 关闭严格预检，即使当前函数本身类型正确也须定位并拒绝该指令。"
 entry: src/main.ts#run
 reject:
   fragments:

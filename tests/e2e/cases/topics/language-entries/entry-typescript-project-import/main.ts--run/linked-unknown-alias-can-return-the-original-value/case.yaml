@@ -1,3 +1,4 @@
+intent: "跨模块解析为 unknown 的别名允许原值直接返回，输入与输出都保留未知类型。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "跨模块传参只求条件表达式的可达分支，未选中的无源码调用不妨碍实际文本值原样返回。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1

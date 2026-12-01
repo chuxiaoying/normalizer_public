@@ -1,3 +1,4 @@
+intent: "通过导入别名取得的未知类型参数可直接抛出，异常载荷保留原值及其类型。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1

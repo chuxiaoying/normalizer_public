@@ -1,3 +1,4 @@
+intent: "独立工程的全局作用域不隐式包含浏览器 document，直接读取该名字须在类型检查阶段拒绝。"
 entry: src/main.ts#run
 reject:
   fragments:

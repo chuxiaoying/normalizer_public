@@ -1,3 +1,4 @@
+intent: "导入的未知类型别名保留运行时收窄语义，文本路径返回原值，非文本路径保留原 TypeError 与消息。"
 entry: src/main.ts#run
 expected:
   schema: normalizer.pers/1
