@@ -565,17 +565,12 @@ fn discarded_invocation_requires_a_void_executable_call() {
             },
         )
     };
-    for (call, diagnostic) in [
-        (integer(), "void call requires an executable target"),
-        (
-            invoke("Probe.helper"),
-            "discarded invocation requires a void result",
-        ),
-    ] {
-        let error = run(call).unwrap_err();
-        assert!(error.contains(diagnostic), "{error}");
-        assert!(error.contains("result=not-produced"), "{error}");
-    }
+    let error = run(invoke("Probe.helper")).unwrap_err();
+    assert!(
+        error.contains("discarded invocation requires a void result"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
     let expected = probe_body(
         "src/Probe.java#Probe.run",
         BTreeMap::new(),

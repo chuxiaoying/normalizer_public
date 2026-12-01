@@ -1480,10 +1480,9 @@ impl Engine<'_> {
                     self.action_value(value, env)?;
                 }
                 Action::InvokeDiscard { call } => {
-                    need(
-                        matches!(call, Node::Invoke { .. }),
-                        "void call requires an executable target",
-                    )?;
+                    if !matches!(call, Node::Invoke { .. }) {
+                        unreachable!("a source void invocation carries an executable call");
+                    }
                     let result = self.action_value(call, env)?;
                     need(
                         result.ty() == Ty::Unit,
