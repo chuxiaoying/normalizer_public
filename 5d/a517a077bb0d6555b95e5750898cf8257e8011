@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/a-child-block-cannot-redeclare-a-method-parameter/case.yaml
+  s_85b97adf1e602f::t_8712dcf75008cc 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/a-child-block-cannot-redeclare-a-visible-local/case.yaml
+  s_85b97adf1e602f::t_631411d87ca76f 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/a-name-can-be-reused-after-the-earlier-child-block/case.yaml
+  s_85b97adf1e602f::t_ca56d805b47045 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/catch-binding-cannot-redeclare-a-method-parameter/case.yaml
+  s_85b97adf1e602f::t_c49599eb35bcaa 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/enhanced-for-binding-cannot-redeclare-a-method-parameter/case.yaml
+  s_85b97adf1e602f::t_16f5d7dc4c9c40 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/even-an-unused-helper-cannot-redeclare-a-local-in-the-same-scope/case.yaml
+  s_85b97adf1e602f::t_6ea23aef98855b 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/later-local-does-not-hide-the-enclosing-class-field-earlier/case.yaml
+  s_85b97adf1e602f::t_9e9945e7e32ef2 1
+tests/e2e/cases/topics/basic-contracts/java-lexical-declaration-scope/LexicalScope.INSTANCE.read/original/case.yaml
+  s_85b97adf1e602f::t_48447a7422d768 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-does-not-hide-the-bill-state-and-table-collision/case.yaml
+  s_85b97adf1e602f::t_0cb80558214885 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/array-named-value-does-not-hide-the-state-and-table-collision/case.yaml
+  s_85b97adf1e602f::t_cd99a9f2476db5 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/counting-bills-before-applying-the-matched-quota-keeps-both-sources/case.yaml
+  s_85b97adf1e602f::t_a948ff402611be 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/counting-bills-before-reporting-release-keeps-both-sources/case.yaml
+  s_85b97adf1e602f::t_1ad265ee16d885 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/original/case.yaml
+  s_85b97adf1e602f::t_74e2f06a8c0a34 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/QuotaService.INSTANCE.difference/original/case.yaml
+  s_85b97adf1e602f::t_cd489fac684910 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/QuotaService.INSTANCE.difference/retain-roots-through-local-aliases/case.yaml
+  s_85b97adf1e602f::t_9f8af5dc5cfded 1
+tests/e2e/cases/topics/basic-contracts/java-name-collision/QuotaService.INSTANCE.difference/reverse-quota-difference/case.yaml
+  s_85b97adf1e602f::t_ac355a8de1df98 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5da517a077bb0d6555b95e5750898cf8257e8011",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

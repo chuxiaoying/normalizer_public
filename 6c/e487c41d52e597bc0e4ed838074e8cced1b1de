@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/a-primitive-element-array-is-not-a-primitive-cast/case.yaml
+  s_85b97adf1e602f::t_8d3c30e3b11e63 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/capitalized-local-subtraction-is-not-a-cast/case.yaml
+  s_85b97adf1e602f::t_b0fae5b56a2403 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/lowercase-local-has-identical-binding/case.yaml
+  s_85b97adf1e602f::t_06aad1e76a8ae1 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/missing-grouped-value-is-rejected-as-a-name/case.yaml
+  s_85b97adf1e602f::t_5d20db1fe1b21f 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/nested-grouping-and-comment-preserve-addition/case.yaml
+  s_85b97adf1e602f::t_8045a08e3a3d71 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/original/case.yaml
+  s_85b97adf1e602f::t_c0cfa52449c60c 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/primitive-cast-accepts-signed-negative-operand/case.yaml
+  s_85b97adf1e602f::t_ff5d4b9eed7ba1 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/primitive-cast-accepts-signed-positive-operand/case.yaml
+  s_85b97adf1e602f::t_a2105a35a3208a 1
+tests/e2e/cases/topics/basic-contracts/java-grouping-signed-operand/SignedGrouping.read/primitive-prefix-identifiers-start-grouped-values/case.yaml
+  s_85b97adf1e602f::t_2aaf18baf81234 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6ce487c41d52e597bc0e4ed838074e8cced1b1de",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
