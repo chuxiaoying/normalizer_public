@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/compound-text-write-through-a-nested-field-updates-its-alias/case.yaml
+  s_85b97adf1e602f::t_c83608e5636de2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/conditional-generic-rebind-keeps-the-instantiation-and-original-label/case.yaml
+  s_85b97adf1e602f::t_41c46430bba511 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/constant-false-does-not-encounter-a-native-call/case.yaml
+  s_85b97adf1e602f::t_58cf2430f65380 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/constructor-cannot-use-a-missing-second-argument/case.yaml
+  s_85b97adf1e602f::t_5fc035c9a4178c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/constructor-generic-arguments-require-a-closing-delimiter/case.yaml
+  s_85b97adf1e602f::t_767c1e933151d2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/constructor-generic-arguments-require-a-type-after-the-comma/case.yaml
+  s_85b97adf1e602f::t_3cccf69a2f987a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/contradictory-modifiers-cannot-hide-an-illegal-declaration/case.yaml
+  s_85b97adf1e602f::t_9932471700699c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/cr-and-crlf-both-end-line-comments/case.yaml
+  s_85b97adf1e602f::t_f445c2624cd5dc 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/cr-only-line-count-keeps-the-physical-declaration-location/case.yaml
+  s_85b97adf1e602f::t_063525fd7be487 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/default-modifier-cannot-declare-a-class-method/case.yaml
+  s_85b97adf1e602f::t_a5c3557e0c1584 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/default-modifier-cannot-declare-a-nested-class/case.yaml
+  s_85b97adf1e602f::t_0328789badef48 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/default-modifier-cannot-declare-an-interface-field/case.yaml
+  s_85b97adf1e602f::t_f272cade4665b0 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/diamond-preserves-an-inferred-product-and-its-old-alias/case.yaml
+  s_85b97adf1e602f::t_abbe89cff0a22d 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/diamond-uses-the-declared-type-for-a-null-constructor-argument/case.yaml
+  s_85b97adf1e602f::t_ff128728f3db20 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/dollar-can-start-or-continue-a-java-local/case.yaml
+  s_85b97adf1e602f::t_58450adc052d3b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/doubled-backslash-remains-literal-and-is-not-a-java-source-escape/case.yaml
+  s_85b97adf1e602f::t_2272cb68b27ce2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/duplicate-default-modifier-is-rejected-on-unused-interface-method/case.yaml
+  s_85b97adf1e602f::t_d8b9acccf6d9aa 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/duplicate-names-do-not-create-one-parameter/case.yaml
+  s_85b97adf1e602f::t_c856c1153b0426 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/duplicate-native-modifier-is-rejected-on-unused-helper/case.yaml
+  s_85b97adf1e602f::t_e42adc80a9175c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/each-local-declarator-requires-its-own-name/case.yaml
+  s_85b97adf1e602f::t_6aff96dd8c9020 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/each-named-parameter-survives-a-comment-and-final/case.yaml
+  s_85b97adf1e602f::t_38a8237f81ebf2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/empty-import-is-not-dropped/case.yaml
+  s_85b97adf1e602f::t_261f0c0ef05ed7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/end-of-file-after-a-class-name-must-not-hide-the-missing-body/case.yaml
+  s_85b97adf1e602f::t_a37f3f56d5432a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/escaped-cr-diagnostic-points-to-the-following-token/case.yaml
+  s_85b97adf1e602f::t_f4d0f3240447be 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b2019bfc360b574e7ac76951505824f46ac213da",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
