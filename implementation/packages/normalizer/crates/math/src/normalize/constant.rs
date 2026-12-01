@@ -101,6 +101,8 @@ mod tests {
         let cases = [
             builder::eq(builder::lit_str("ready"), builder::lit_bool(true)),
             builder::eq(builder::lit_int(1), builder::lit_bool(true)),
+            builder::ne(builder::lit_bool(true), builder::lit_int(1)),
+            builder::ne(builder::lit_str("ready"), builder::lit_bool(false)),
             builder::lt(builder::lit_str("a"), builder::lit_str("b")),
         ];
         for expression in cases {
@@ -117,6 +119,14 @@ mod tests {
         assert_eq!(
             fold(&builder::lt(builder::lit_int(2), builder::lit_int(3))),
             builder::lit_bool(true)
+        );
+        assert_eq!(
+            fold(&builder::ne(builder::lit_bool(true), builder::lit_bool(false))),
+            builder::lit_bool(true)
+        );
+        assert_eq!(
+            fold(&builder::eq(builder::lit_null(), builder::lit_bool(false))),
+            builder::lit_bool(false)
         );
     }
 }
