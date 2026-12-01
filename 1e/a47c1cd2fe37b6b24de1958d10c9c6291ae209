@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-first-max-arm-contributes-no-range-members/case.yaml
+  s_85b97adf1e602f::t_539b336f725d4f 1
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-max-fallback-contributes-no-range-members/case.yaml
+  s_85b97adf1e602f::t_afc2f415f285de 1
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/positive-max-fallback-keeps-all-four-range-members/case.yaml
+  s_85b97adf1e602f::t_37ab7801df4072 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1ea47c1cd2fe37b6b24de1958d10c9c6291ae209",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
