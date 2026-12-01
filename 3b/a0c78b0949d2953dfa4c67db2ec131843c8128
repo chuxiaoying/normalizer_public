@@ -1,0 +1,59 @@
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-empty-binds-immediately-before/case.yaml
+  s_85b97adf1e602f::t_b19c312d3f3384 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-initialization-cannot-ignore-trailing-input/case.yaml
+  s_85b97adf1e602f::t_3caf9dad5c8709 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/missing-key-does-not-observe-the-null-of-another-key/case.yaml
+  s_85b97adf1e602f::t_cc5ac47ff9e102 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/namespaced-map-operation-must-be-declared/case.yaml
+  s_85b97adf1e602f::t_4cd7daedf16352 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/non-map-binding-is-refused/case.yaml
+  s_85b97adf1e602f::t_400265103775ad 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/non-map-put-binding-is-refused/case.yaml
+  s_85b97adf1e602f::t_6954a14ae4c90a 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/non-text-fallback-is-refused/case.yaml
+  s_85b97adf1e602f::t_1d1a7600373da5 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/non-text-map-get-binding/case.yaml
+  s_85b97adf1e602f::t_bb69d8d88d06b9 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/nullable-result-needs-an-explicit-return-contract/case.yaml
+  s_85b97adf1e602f::t_b3374c819497f7 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/ordinary-java-assignment-cannot-rewrite-local-map-identity/case.yaml
+  s_85b97adf1e602f::t_7229f9b92db8e5 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/original/case.yaml
+  s_85b97adf1e602f::t_1df99f2070a103 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/punctuation-cannot-replace-a-local-extension-binding/case.yaml
+  s_85b97adf1e602f::t_bfe58675cbec6c 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/put-value-must-be-text/case.yaml
+  s_85b97adf1e602f::t_3c399187b7cc93 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/qualified-host-hashmap-is-outside-the-allowlist/case.yaml
+  s_85b97adf1e602f::t_bd7af9ed1e7ba4 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/qualified-text-return-and-local-preserve-null-versus-absence/case.yaml
+  s_85b97adf1e602f::t_6c38c2a372acf5 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/string-binding-is-not-a-map/case.yaml
+  s_85b97adf1e602f::t_e988554733d5e5 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/switch-break-preserves-absence/case.yaml
+  s_85b97adf1e602f::t_4eb9e8fc8f0fa1 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/switch-break-preserves-prior-payload/case.yaml
+  s_85b97adf1e602f::t_47f265c729ef5a 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/symbolic-map-key-is-not-treated-as-a-literal-key/case.yaml
+  s_85b97adf1e602f::t_f6d1fd5a60b42d 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/unknown-accumulation-does-not-guess-an-operation/case.yaml
+  s_85b97adf1e602f::t_7fb5536f52f4fa 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/unrecognized-escape-is-not-a-text-key/case.yaml
+  s_85b97adf1e602f::t_a8290c6778066d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3ba0c78b0949d2953dfa4c67db2ec131843c8128",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
