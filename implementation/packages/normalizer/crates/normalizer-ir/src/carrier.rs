@@ -1073,32 +1073,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 validate_sync_scope(yes)?;
                 validate_sync_scope(no)?;
             }
-            Action::Dispatch { groups, .. } => {
-                for group in groups {
-                    validate_sync_scope(&group.body)?;
-                }
-            }
             Action::Scope { body } => validate_sync_scope(body)?,
-            Action::BoundedLoop {
-                setup,
-                update,
-                body,
-                ..
-            } => {
-                validate_sync_scope(setup)?;
-                validate_sync_scope(update)?;
-                validate_sync_scope(body)?;
-            }
-            Action::Unwind { protected, cleanup } => {
-                validate_sync_scope(protected)?;
-                validate_sync_scope(cleanup)?;
-            }
-            Action::Handle { body, handlers } => {
-                validate_sync_scope(body)?;
-                for handler in handlers {
-                    validate_sync_scope(&handler.body)?;
-                }
-            }
             Action::Rethrow => {}
             _ => return Err("synchronous scope contains a task or an unadmitted operation".into()),
         }
