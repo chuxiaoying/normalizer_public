@@ -1,0 +1,10 @@
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  types:
+    Review: {fields: {id: number, payload: unknown}}
+  P:
+    parameters:
+      reviews: {position: 0, type: 'Review[]'}
+  R: COALESCE(SUM(SELECT 1 FROM reviews AS r), 0)

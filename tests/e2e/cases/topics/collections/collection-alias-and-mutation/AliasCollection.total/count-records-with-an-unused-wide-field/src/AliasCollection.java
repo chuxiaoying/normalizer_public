@@ -1,0 +1,8 @@
+class Review { int id; Object payload; }
+class AliasCollection {
+    static int total(Review[] reviews) {
+        int count;
+        /* @normalizer-ir count = count from reviews as review */
+        return count;
+    }
+}
