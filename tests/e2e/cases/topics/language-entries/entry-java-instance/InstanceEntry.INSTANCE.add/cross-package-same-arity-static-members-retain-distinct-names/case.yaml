@@ -1,3 +1,4 @@
+# 测试意图：跨包静态调用按成员名和签名绑定；同类中参数个数相同而名称不同的方法仍有各自的计算结果。
 entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1

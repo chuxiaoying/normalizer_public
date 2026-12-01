@@ -1,3 +1,4 @@
+# 测试意图：两个包中的同名方法各自使用同一入口数量；分别展开各自的增量后，共有的输入项可在差值中相消。
 entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1

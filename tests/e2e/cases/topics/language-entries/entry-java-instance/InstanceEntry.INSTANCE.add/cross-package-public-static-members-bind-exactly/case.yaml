@@ -1,3 +1,4 @@
+# 测试意图：导入类型的简名与显式全限定名可分别选中不同包中的同名静态方法；两个结果必须按各自声明参与计算。
 entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：将 this 转换为自身声明类型不改变对象身份，启动时建立的依赖字段绑定仍应指向同一辅助实例。
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

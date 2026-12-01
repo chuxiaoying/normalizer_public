@@ -1,3 +1,4 @@
+# 测试意图：跨包链接应只展开实际选中的源码成员；未被引用的泛型方法不应改变该调用的结果。
 entry: src/example/use/Entry.java#example.use.Entry.run
 expected:
   schema: normalizer.pers/1
