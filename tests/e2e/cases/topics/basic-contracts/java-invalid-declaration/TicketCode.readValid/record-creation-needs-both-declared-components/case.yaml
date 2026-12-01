@@ -1,3 +1,4 @@
+# 测试意图：仅有规范构造器的 record 在创建时需要全部组件对应的实参，即使后续只读取其中一个组件也不能省略其余实参。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

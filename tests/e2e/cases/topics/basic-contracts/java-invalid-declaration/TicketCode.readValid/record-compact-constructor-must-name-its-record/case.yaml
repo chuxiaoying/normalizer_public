@@ -1,3 +1,4 @@
+# 测试意图：紧凑构造器必须使用所属 record 的名称，其他名称不能绑定为该 record 的构造器。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ["[SOURCE-PARSE-FAILED]", "[MEMBER-NAME-UNPARSED]"]

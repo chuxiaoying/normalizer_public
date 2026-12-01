@@ -1,3 +1,4 @@
+# 测试意图：显式声明的 record 组件访问器必须带方法体，不能用分号结尾的声明替代实现。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD-ACCESSOR]"]

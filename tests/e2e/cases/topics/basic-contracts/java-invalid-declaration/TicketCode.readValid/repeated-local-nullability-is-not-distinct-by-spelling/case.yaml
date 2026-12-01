@@ -1,3 +1,4 @@
+# 测试意图：同一局部可空注解的简写与全限定写法指向同一声明，混用两种拼写仍属于重复标注，应在解析时拒绝。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

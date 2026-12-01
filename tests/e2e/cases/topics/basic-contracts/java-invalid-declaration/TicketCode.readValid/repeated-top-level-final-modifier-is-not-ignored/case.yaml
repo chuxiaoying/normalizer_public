@@ -1,3 +1,4 @@
+# 测试意图：顶层类型修饰符须逐项校验，重复 final 应在声明位置报告错误，即使入口未使用该类型。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
