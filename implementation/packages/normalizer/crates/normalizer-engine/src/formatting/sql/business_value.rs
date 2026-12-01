@@ -333,12 +333,15 @@ fn protected_failure_prefix(
         let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
         let mut prefix = Vec::new();
         for (test, stopped) in arms {
-            if stopped.as_bool() != Some(false)
-                || test.may_observe_sql_unknown()
-                || !receipts_available(test, Some(&remaining), ctx)
-            {
+            if stopped.as_bool() != Some(false) || test.may_observe_sql_unknown() {
                 return None;
             }
+            // The caller admitted this CASE as safe in the same first-match
+            // domain; recursive AND decomposition makes the same guarantee.
+            assert!(
+                receipts_available(test, Some(&remaining), ctx),
+                "failure prefix tests must have acquired receipts"
+            );
             remaining = b::first_match_domains(remaining, test).1;
             prefix.push(test.clone());
         }
