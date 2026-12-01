@@ -195,6 +195,57 @@ fn selected_entries_require_matching_business_contexts() {
 }
 
 #[test]
+fn standard_trim_requires_text_and_preserves_null_and_nonbreaking_space() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let text = |value| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Text,
+            value,
+        })
+    };
+    let run = |input, expected| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::If {
+                cond: Box::new(Node::TextEqual {
+                    left: Box::new(Node::TrimText {
+                        value: Box::new(input),
+                    }),
+                    right: Box::new(expected),
+                }),
+                then: Box::new(integer(1)),
+                otherwise: Box::new(integer(0)),
+            },
+        )
+    };
+    let error = run(integer(7), text(math::builder::lit_str("7"))).unwrap_err();
+    assert!(
+        error.contains("standard trim requires a nullable text operand"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let expected_output = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    for (input, expected) in [
+        (math::builder::lit_str("  A  "), math::builder::lit_str("A")),
+        (
+            math::builder::lit_str("\u{00a0}"),
+            math::builder::lit_str("\u{00a0}"),
+        ),
+        (math::builder::lit_null(), math::builder::lit_null()),
+    ] {
+        assert_eq!(run(text(input), text(expected)).unwrap(), expected_output);
+    }
+}
+
+#[test]
 fn native_text_equality_requires_text_or_null_on_both_sides() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
