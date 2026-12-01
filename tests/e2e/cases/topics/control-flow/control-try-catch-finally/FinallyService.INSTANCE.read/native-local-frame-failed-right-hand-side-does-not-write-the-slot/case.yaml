@@ -1,3 +1,4 @@
+# 测试意图：赋值右侧越界时尚未完成写回，处理器应读取旧值；正常读取成功时才以新值继续。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

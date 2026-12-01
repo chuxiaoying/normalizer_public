@@ -1,3 +1,4 @@
+# 测试意图：try 正常完成时对外层局部的赋值须进入 finally，清理所作的再次赋值应在继续路径可见。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：自动关闭要求可分析的资源清理实现，仅有 native 声明时须针对资源类给出准入诊断。
 entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:

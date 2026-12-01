@@ -1,3 +1,4 @@
+# 测试意图：正常路径和异常恢复路径各自携带最新局部值进入公共 finally，清理后的返回应保留两条路径的差异。
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
