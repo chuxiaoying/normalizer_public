@@ -1,3 +1,4 @@
+# 测试意图：同一源码类型的实例检查须区分实际分配的对象与空引用，两项已知结果共同决定的条件可直接消去。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

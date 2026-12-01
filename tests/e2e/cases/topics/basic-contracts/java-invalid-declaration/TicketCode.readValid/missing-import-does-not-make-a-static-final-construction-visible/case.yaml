@@ -1,3 +1,4 @@
+# 测试意图：静态常量字段的构造初值只能引用当前编译单元可见的类型，其他包存在同名类不足以通过字段声明检查。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments: ["[NORM-FIELD-DECLARATION]", "checkout.Rates", "stage=admission"]
