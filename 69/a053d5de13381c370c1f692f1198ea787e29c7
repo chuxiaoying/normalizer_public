@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/postfix-short-selector-dispatches-before-the-narrowing-store/case.yaml
+  s_85b97adf1e602f::t_295bdb723cb80b 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-postfix-decrement-keeps-write-on-default/case.yaml
+  s_85b97adf1e602f::t_e9e774deb94b7f 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-postfix-increment-dispatches-on-old-value/case.yaml
+  s_85b97adf1e602f::t_2d451aa45460c0 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-prefix-decrement-dispatches-on-new-value/case.yaml
+  s_85b97adf1e602f::t_d3d3f2a667bf3d 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-prefix-increment-dispatches-on-new-value/case.yaml
+  s_85b97adf1e602f::t_1770a4421f2ec5 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-rejects-final-operand/case.yaml
+  s_85b97adf1e602f::t_5b589af1658941 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-rejects-uninitialized-operand/case.yaml
+  s_85b97adf1e602f::t_981ad5962470de 1
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-selector-updates-before-symbolic-dispatch/case.yaml
+  s_85b97adf1e602f::t_da6cc379d06e73 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "69a053d5de13381c370c1f692f1198ea787e29c7",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
