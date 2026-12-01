@@ -1,0 +1,78 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/satisfies-does-not-accept-a-field-of-the-wrong-type/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/selected-record-alias-keeps-both-typed-parameter-fields/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/shorter-text-choice-compares-before-a-dynamic-assembled-title/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/square-one-integer-choice-after-a-pure-text-check/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/structurally-compatible-record-does-not-acquire-a-class-prototype/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/switch-case-label-can-be-a-local-runtime-call/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/symbolic-number-plus-a-fraction-keeps-the-parameter/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/symbolic-optional-call-keeps-selected-closure-identity/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/symbolic-optional-callback-uses-the-fallback-only-when-absent/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/template-displays-null-in-the-original-selection-domain/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-and-an-independent-nullable-value-keep-their-branches/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-and-null-join-in-the-declared-nullable-domain/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-comparison-retains-a-caller-provided-candidate-arm/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-folds-only-in-source-order/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-joins-the-native-utf16-pair/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-preserves-source-operand-order/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-reversed-native-units-stay-unpaired/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-stays-in-the-selected-branch/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-concatenation-swapped-operands-preserve-the-different-result/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-inequality-keeps-a-caller-title-arm-without-forcing-comparison/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-selection-compared-to-its-label-reduces-to-the-text-guard/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-selector-keeps-the-suffix-after-its-symbolic-label-choice/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-tuple-spread-keeps-the-actual-argument/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/the-selected-module-entry-must-be-exported/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/the-typescript-compiler-rejects-duplicate-entry-parameters/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/throwing-closure-factory-does-not-acquire-captures/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/throwing-optional-factory-does-not-run-the-fallback/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/throwing-record-construction-skips-destructure-default/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/tuple-spread-keeps-the-local-function-argument-order/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/two-acquired-text-labels-imply-exclusion-of-a-third/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/typed-number-complement-must-keep-the-gap-between-zero-and-one/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/typed-number-parameter-is-not-an-integer-range/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unused-tuple-type-does-not-replace-the-scalar-entry/case.yaml
+  h_c70aa1407e9daa 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8a25a0ef55bb1c0680f22f8867a12280827172e9",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
