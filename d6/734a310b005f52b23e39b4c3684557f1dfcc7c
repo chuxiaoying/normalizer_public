@@ -1,0 +1,73 @@
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/native-array-equality-observes-identity/case.yaml
+  s_85b97adf1e602f::t_945f0562a7d9c6 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/native-array-equality-reversed-source-operands-keep-one-identity-test/case.yaml
+  s_85b97adf1e602f::t_3c3021cf64e718 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/ordinary-helper-catch-has-the-same-store-and-return/case.yaml
+  s_85b97adf1e602f::t_896869b78ebe12 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/original/case.yaml
+  s_85b97adf1e602f::t_8941c6d99e1026 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/positional-first-observes-the-selected-local-alias-after-revision/case.yaml
+  s_85b97adf1e602f::t_7103e43b1c2bd4 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/projected-offset/case.yaml
+  s_85b97adf1e602f::t_5020716214ff88 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/reference-equality-selects-the-matched-or-unmatched-fee/case.yaml
+  s_85b97adf1e602f::t_9e1b40efc716c5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/restore-the-original-slot-without-dropping-the-two-writes/case.yaml
+  s_85b97adf1e602f::t_dadb3eb4575947 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/reversing-two-slot-deductions-preserves-the-guarded-total/case.yaml
+  s_85b97adf1e602f::t_00685816e192bb 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/same-slot-shadowing-keeps-both-effects-but-only-the-latest-in-the-sum/case.yaml
+  s_85b97adf1e602f::t_5998a526bf9159 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/simple-borrowed-store-rhs-failure-precedes-every-bounds-domain/case.yaml
+  s_85b97adf1e602f::t_df864bffe08dc5 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/simple-store-acquires-the-rhs-before-checking-an-out-of-bounds-slot/case.yaml
+  s_85b97adf1e602f::t_d7492bb51f5218 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/simple-store-overwrites-a-slot-also-written-by-the-rhs/case.yaml
+  s_85b97adf1e602f::t_c3da726a8ee4ab 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/simple-store-rhs-failure-precedes-even-the-null-check/case.yaml
+  s_85b97adf1e602f::t_c1a6b7458c54b7 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/success-and-bounds-fallback-use-different-array-totals/case.yaml
+  s_85b97adf1e602f::t_874655a223b82a 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/sum-reads-the-last-enabled-write-to-the-same-slot/case.yaml
+  s_85b97adf1e602f::t_e5a00298e0c2da 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/symbolic-index-excludes-the-written-slot-on-its-domain/case.yaml
+  s_85b97adf1e602f::t_9a21beddd60e0c 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/symbolic-index-keeps-normal-and-bounds-domains/case.yaml
+  s_85b97adf1e602f::t_660e19c9f37e65 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/symbolic-index-observes-alias-write/case.yaml
+  s_85b97adf1e602f::t_b47578d0aacf1f 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/throwing-index-does-not-invent-a-bounds-failure/case.yaml
+  s_85b97adf1e602f::t_cc2fd30df8f28f 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/throwing-index-is-caught-before-array-access/case.yaml
+  s_85b97adf1e602f::t_4b27f7a8cc7e54 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/two-guarded-slot-adjustments-share-the-acquired-total/case.yaml
+  s_85b97adf1e602f::t_cc603c047a6553 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/unchanged-slot-write-does-not-shadow-a-symbolic-read/case.yaml
+  s_85b97adf1e602f::t_b5129ef8dc4a68 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/unmatched-catch-does-not-convert-bounds-failure-to-a-sum/case.yaml
+  s_85b97adf1e602f::t_fb5b839695eb32 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/updating-a-distinct-array-cannot-replace-the-read-head/case.yaml
+  s_85b97adf1e602f::t_fffe5426a1b85c 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/write-second-slot/case.yaml
+  s_85b97adf1e602f::t_57f5bee387c048 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/writing-an-integer-slot-preserves-the-record-array-count/case.yaml
+  s_85b97adf1e602f::t_e66acb57d652ff 1
+tests/e2e/cases/topics/collections/collection-alias-and-mutation/AliasCollection.total/writing-the-observed-value-keeps-the-effect-with-no-sum-delta/case.yaml
+  s_85b97adf1e602f::t_ae9fceee88cd37 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d6734a310b005f52b23e39b4c3684557f1dfcc7c",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
