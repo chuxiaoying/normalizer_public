@@ -1,3 +1,4 @@
+# 测试意图：Java 入口定位符必须同时给出项目相对源路径和调用目标；缺少两部分之间的完整定位结构时应报告入口格式错误。
 entry: 'src/InstanceEntry.java'
 reject:
   fragments:

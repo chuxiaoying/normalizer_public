@@ -1,3 +1,4 @@
+# 测试意图：实例方法的接收者必须有具名对象类型；静态字段保存整数时，不能据此绑定同类中声明的实例方法。
 entry: 'src/InstanceEntry.java#InstanceEntry.INSTANCE.add'
 reject:
   fragments:
