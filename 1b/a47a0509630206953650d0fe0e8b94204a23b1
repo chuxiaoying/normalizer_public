@@ -1,0 +1,73 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-assignment-expression-uses-the-updated-local/case.yaml
+  s_85b97adf1e602f::t_47c53fea7332fb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-binds-an-inferred-local-object-to-its-actual-class/case.yaml
+  s_85b97adf1e602f::t_8151e3f3edd4a4 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-character-promotes-from-the-inferred-native-type/case.yaml
+  s_85b97adf1e602f::t_a50d926b055edc 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-conditional-of-two-integers-has-one-native-type/case.yaml
+  s_85b97adf1e602f::t_d93b8a8febd404 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-conditional-promotes-int-and-long-without-runtime-conversion/case.yaml
+  s_85b97adf1e602f::t_27110a801cb940 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-factory-result-keeps-its-record-accessor/case.yaml
+  s_85b97adf1e602f::t_cc76c62017e96b 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-a-common-type-for-both-allocated-arms/case.yaml
+  s_85b97adf1e602f::t_e1983637866374 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-an-actual-boolean/case.yaml
+  s_85b97adf1e602f::t_736c7e7409b8d3 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-float-and-keeps-exact-binary-fractions/case.yaml
+  s_85b97adf1e602f::t_05a43b691ad7a5 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-int-without-changing-an-unknown-operand/case.yaml
+  s_85b97adf1e602f::t_3558cd25c9262e 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-text-across-a-second-local-binding/case.yaml
+  s_85b97adf1e602f::t_10edd4f305e80c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-the-clock-return-with-one-observation/case.yaml
+  s_85b97adf1e602f::t_fb80d4c4040370 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-the-declared-type-of-a-local-field/case.yaml
+  s_85b97adf1e602f::t_5879c25041537e 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-infers-the-type-of-an-array-length/case.yaml
+  s_85b97adf1e602f::t_3bd7b8b554cd2f 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-keeps-the-explicit-record-accessor-body/case.yaml
+  s_85b97adf1e602f::t_a4f1725f130a00 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-keeps-the-inferred-double-source-type/case.yaml
+  s_85b97adf1e602f::t_3048fed7d7c321 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-keeps-the-inferred-long-source-type/case.yaml
+  s_85b97adf1e602f::t_ec8427f568ceee 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-preserves-the-inferred-array-element-type/case.yaml
+  s_85b97adf1e602f::t_c1dbdab5cfb85b 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-receiver-keeps-the-ordinary-method-binding/case.yaml
+  s_85b97adf1e602f::t_982bfe2243e5b5 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-record-receiver-uses-its-synthetic-accessor/case.yaml
+  s_85b97adf1e602f::t_56a78d93570b1b 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-bare-array-initializer/case.yaml
+  s_85b97adf1e602f::t_a11a66d4796570 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-brackets-on-the-declarator/case.yaml
+  s_85b97adf1e602f::t_1b7ba4f5bd80eb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-later-assignment-that-would-change-int-to-long/case.yaml
+  s_85b97adf1e602f::t_b0d4c771e04902 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-multiple-declarators/case.yaml
+  s_85b97adf1e602f::t_646b512e312ccd 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-null-without-a-standalone-type/case.yaml
+  s_85b97adf1e602f::t_5d83043d5531eb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-reference-to-the-binding-in-its-initializer/case.yaml
+  s_85b97adf1e602f::t_94ab4823bf7239 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-uninitialized-var/case.yaml
+  s_85b97adf1e602f::t_41e8e853934606 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-var-reject-write-to-initialized-final/case.yaml
+  s_85b97adf1e602f::t_dc6d8d0e9d7778 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1ba47a0509630206953650d0fe0e8b94204a23b1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

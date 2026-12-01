@@ -1,0 +1,69 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/adjacent-thresholds-on-different-fields-are-not-complementary/case.yaml
+  s_85b97adf1e602f::t_9ba995d1497f91 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/equality-chooses-original-value/case.yaml
+  s_85b97adf1e602f::t_87fcd6e30e3a51 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/explicit-null-first-shares-two-non-null-bands/case.yaml
+  s_85b97adf1e602f::t_fc37f3746df184 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/guarded-helper-write-stays-on-the-short-circuit-domain/case.yaml
+  s_85b97adf1e602f::t_a0ae3c206345da 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/negated-guard-does-not-read-the-flag-of-a-null-box/case.yaml
+  s_85b97adf1e602f::t_ad28f4f2d486bf 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/nested-protected-integer-returns-share-the-partition-form/case.yaml
+  s_85b97adf1e602f::t_6b9783a811838c 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/nested-protected-three-way-field-partition-shares-one-result/case.yaml
+  s_85b97adf1e602f::t_d3c390ee103c34 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/null-or-integer-helper-write-is-not-hoisted/case.yaml
+  s_85b97adf1e602f::t_cbea9095fabc1a 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/one-nullable-reference-does-not-protect-the-other/case.yaml
+  s_85b97adf1e602f::t_eddc243746ab3b 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/original/case.yaml
+  s_85b97adf1e602f::t_557d8bb5c1d451 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/prior-early-result-retains-its-domain-before-null-partition/case.yaml
+  s_85b97adf1e602f::t_69edd910cc1887 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/priority-shipping-helper-returns-on-its-entire-call-domain/case.yaml
+  s_85b97adf1e602f::t_34119df1a62910 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/protected-complemented-integer-test-shares-the-partition-form/case.yaml
+  s_85b97adf1e602f::t_a9132c5066d288 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/protected-field-gap-keeps-the-real-fallback/case.yaml
+  s_85b97adf1e602f::t_0812e5493e5bb3 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/protected-three-way-field-partition-is-complete/case.yaml
+  s_85b97adf1e602f::t_1e7d695810c382 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/reverse-signed-gap-and-test/case.yaml
+  s_85b97adf1e602f::t_20206cf5d9b14c 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/reversed-short-circuit-integer-comparison-shares-the-partition/case.yaml
+  s_85b97adf1e602f::t_cab5ab4309eda7 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/sequential-protected-integer-returns-form-one-partition/case.yaml
+  s_85b97adf1e602f::t_fc3fbdfc73f60b 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/short-circuit-null-guard-shares-the-sequential-partition/case.yaml
+  s_85b97adf1e602f::t_e73aac43d3ae29 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/short-circuit-null-or-comparison-shares-the-sequential-partition/case.yaml
+  s_85b97adf1e602f::t_80de733d3938c0 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/short-circuit-null-or-skips-impossible-later-null-throw/case.yaml
+  s_85b97adf1e602f::t_773179e265f121 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/three-way-integer-partition-does-not-turn-null-into-a-return/case.yaml
+  s_85b97adf1e602f::t_fb76dd3af009c7 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/trailing-null-fallback-preserves-two-non-null-bands/case.yaml
+  s_85b97adf1e602f::t_e4c5cea5232ad2 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/trailing-null-fallback-shares-the-sequential-partition/case.yaml
+  s_85b97adf1e602f::t_687f8375e681c4 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/trailing-null-fallback-with-write-keeps-the-actual-acquisition-domain/case.yaml
+  s_85b97adf1e602f::t_3747f068f43b84 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/unguarded-integer-field-still-has-a-null-completion/case.yaml
+  s_85b97adf1e602f::t_40a32878c7d539 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2413a6f9f7b843faa170a0009bd5d5bba55c2eb6",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

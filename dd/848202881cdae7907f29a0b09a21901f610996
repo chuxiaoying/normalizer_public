@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/unused-wide-input-keeps-the-original-parameter/src/Entry.java
+  s_bf25257a817dfa::t_19f09d29f0da63 1-5
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/unused-wide-input-keeps-the-original-parameter/src/value.ts
+  s_bf25257a817dfa::t_19f09d29f0da63 1-3
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/unused-wide-input-keeps-the-original-parameter/case.yaml
+  s_bf25257a817dfa::t_19f09d29f0da63 1-8
+tests/e2e/cases/topics/language-entries/entry-java-wide-text-pattern/Entry.read/unused-wide-input-keeps-the-original-parameter/case.yaml
+  s_bf25257a817dfa::t_19f09d29f0da63 1-8
+tests/seeds/topics/language-entries/java-wide-text-pattern.md
+  s_bf25257a817dfa::t_19f09d29f0da63 55-56
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_78d4fbf7437db6 543
+tests/seeds/topics/language-entries/typescript-function.md
+  s_bf25257a817dfa::t_19f09d29f0da63 41-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dd848202881cdae7907f29a0b09a21901f610996",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/node-log-distinguishes-early-return-and-continuation/case.yaml
+  s_85b97adf1e602f::t_342712a8714588 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/original/case.yaml
+  s_85b97adf1e602f::t_89b649421c25f3 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/select-negative-fallback/case.yaml
+  s_85b97adf1e602f::t_b083de4d07497c 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/select-value/case.yaml
+  s_85b97adf1e602f::t_94e3d8d23330f5 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/selected-quota-is-compared-on-both-return-paths/case.yaml
+  s_85b97adf1e602f::t_cd1f561395450e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fd8ae1e769c0425b711656ea9bc30f16f4c8892a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

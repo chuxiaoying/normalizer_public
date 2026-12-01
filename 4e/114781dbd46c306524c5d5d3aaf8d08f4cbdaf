@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/binary-int-literal-is-exact/case.yaml
+  s_85b97adf1e602f::t_97faec54bce8bb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/character-and-long-arithmetic-promotes-before-local-storage/case.yaml
+  s_85b97adf1e602f::t_cb6260438323e4 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/evaluates-character-code-unit-in-arithmetic/case.yaml
+  s_85b97adf1e602f::t_14217f7a9fb6ab 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/evaluates-integer-constants-without-wrap/case.yaml
+  s_85b97adf1e602f::t_398e081222a144 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/exact-arithmetic-below-java-long-minimum/case.yaml
+  s_85b97adf1e602f::t_a05f5c8dddb353 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/hex-int-literal-preserves-the-sign-bit/case.yaml
+  s_85b97adf1e602f::t_af846b95331097 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/hex-int-minimum-keeps-its-source-sign-before-promotion/case.yaml
+  s_85b97adf1e602f::t_1335856525aef8 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/hex-long-literal-preserves-the-sign-bit/case.yaml
+  s_85b97adf1e602f::t_3012a5f34ba5ec 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/int-minimum-token-does-not-wrap-later-exact-arithmetic/case.yaml
+  s_85b97adf1e602f::t_50ff405881557c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/long-first-conditional-keeps-wide-positive-value-and-int-fallback/case.yaml
+  s_85b97adf1e602f::t_67879514038095 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-char-local-initializer-keeps-the-unsigned-upper-bound/case.yaml
+  s_85b97adf1e602f::t_061998c4258f89 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/negative-identifier-is-not-the-long-boundary-literal/case.yaml
+  s_85b97adf1e602f::t_bd4c2e77562f8f 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-lower-case-long-suffix-follows-a-complete-binary-literal/case.yaml
+  s_85b97adf1e602f::t_cc85d48de219c0 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-octal-separator-after-leading-zero/case.yaml
+  s_85b97adf1e602f::t_d16922faf3d136 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-reject-digit-outside-binary-radix/case.yaml
+  s_85b97adf1e602f::t_1e6c0f0e7b878d 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-reject-underscore-following-an-integer-suffix/case.yaml
+  s_85b97adf1e602f::t_73674f6a1efa51 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-reject-underscore-next-to-binary-prefix/case.yaml
+  s_85b97adf1e602f::t_e6c0da4dbef2c0 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-reject-underscore-next-to-integer-suffix/case.yaml
+  s_85b97adf1e602f::t_059f766af506ee 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-several-underscores-between-decimal-digits/case.yaml
+  s_85b97adf1e602f::t_2a1d459dad5d22 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/numeric-lexeme-signed-binary-width-before-business-promotion/case.yaml
+  s_85b97adf1e602f::t_0a774218b315a6 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/octal-int-literal-is-exact/case.yaml
+  s_85b97adf1e602f::t_2293eba558e5ed 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/overwide-hex-int-rejects-instead-of-guessing-width/case.yaml
+  s_85b97adf1e602f::t_6f53d694f62723 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/positive-long-boundary-is-not-a-legal-literal/case.yaml
+  s_85b97adf1e602f::t_10d37e9e144abb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/the-same-positive-magnitude-is-legal-with-a-long-suffix/case.yaml
+  s_85b97adf1e602f::t_9c4690f42a5470 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/unsuffixed-positive-int-boundary-is-not-a-legal-source-token/case.yaml
+  s_85b97adf1e602f::t_5c6c2f2f3988ab 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4e114781dbd46c306524c5d5d3aaf8d08f4cbdaf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

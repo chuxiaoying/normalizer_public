@@ -1,0 +1,119 @@
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-cancel-acquired-integer-before-comparing-distinct-offsets/case.yaml
+  s_85b97adf1e602f::t_c40843ea2c7201 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-cancel-acquired-integer-before-comparing-identical-offsets/case.yaml
+  s_85b97adf1e602f::t_f3761dbcc9e0bf 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-divisible-disequality-preserves-the-excluded-point/case.yaml
+  s_85b97adf1e602f::t_278339124fcd36 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-divisible-equality-preserves-one-point/case.yaml
+  s_85b97adf1e602f::t_306c840f075736 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-fractional-positive-lower-bound/case.yaml
+  s_85b97adf1e602f::t_7c64d48a97a02c 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-fractional-positive-upper-bound/case.yaml
+  s_85b97adf1e602f::t_642792576451d2 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-negative-coefficient-non-divisible-equality/case.yaml
+  s_85b97adf1e602f::t_b49fcf4af2f86f 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-negative-endpoint-non-divisible-disequality/case.yaml
+  s_85b97adf1e602f::t_284b91efb9b0c6 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-non-divisible-disequality/case.yaml
+  s_85b97adf1e602f::t_67e96cc5c682ec 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-non-divisible-equality/case.yaml
+  s_85b97adf1e602f::t_c3cb9215b8df05 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-reverse-negative-coefficient-closed-bound/case.yaml
+  s_85b97adf1e602f::t_560cb5858d038f 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-integer-reverse-negative-coefficient-strict-bound/case.yaml
+  s_85b97adf1e602f::t_f348e9a94a46d5 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-a-compatible-lower-rank-system-keeps-its-free-inputs/case.yaml
+  s_85b97adf1e602f::t_30d584a8397b90 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-derived-inconsistent-row-without-a-proportional-pair/case.yaml
+  s_85b97adf1e602f::t_a10fcb71ce822d 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-equivalent-equations-with-mixed-primitive-coefficients/case.yaml
+  s_85b97adf1e602f::t_db3a8eff0ef034 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-equivalent-equations-with-negative-overall-scale/case.yaml
+  s_85b97adf1e602f::t_ce679d12a271eb 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-inconsistent-equations-do-not-collapse-by-coefficients/case.yaml
+  s_85b97adf1e602f::t_48f4ae32cdaba9 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/affine-system-one-inconsistent-row-among-three-unknowns/case.yaml
+  s_85b97adf1e602f::t_aa50309cc24dd8 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/authorization-is-shared-across-both-exact-gap-outcomes/case.yaml
+  s_85b97adf1e602f::t_8b8a7a4ef8eb4f 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/boolean-approval-and-exact-quota-do-not-share-an-affine-system/case.yaml
+  s_85b97adf1e602f::t_c37b0294331618 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/both-sides-of-an-affine-bound-leave-one-integer-in-the-domain/case.yaml
+  s_85b97adf1e602f::t_327b0926cf8e20 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/distributive-zero-row-does-not-replace-the-independent-quota/case.yaml
+  s_85b97adf1e602f::t_2e12babfd91f40 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/independent-affine-equations-determine-the-unique-integer-solution/case.yaml
+  s_85b97adf1e602f::t_758d3f8896c16e 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/large-compound-factor-keeps-the-independent-approval/case.yaml
+  s_85b97adf1e602f::t_58788690a6eff0 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/long-contribution-chain-keeps-the-independent-approval/case.yaml
+  s_85b97adf1e602f::t_af5697f4a1c52a 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/negative-coefficient-reversal-keeps-the-same-integer-set/case.yaml
+  s_85b97adf1e602f::t_363fea269daf06 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/negative-fractional-lower-bound-keeps-the-other-integers/case.yaml
+  s_85b97adf1e602f::t_b1364ad2f451e0 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/negative-fractional-upper-bound-uses-the-integer-floor/case.yaml
+  s_85b97adf1e602f::t_37d4bb7b7bf446 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/original/case.yaml
+  s_85b97adf1e602f::t_10addc6ed7417f 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/paired-integer-singleton-does-not-remove-an-independent-approval/case.yaml
+  s_85b97adf1e602f::t_401a44a25a0202 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/positive-rank-subsystem-must-not-hide-an-inconsistent-extra-row/case.yaml
+  s_85b97adf1e602f::t_e414b136bc1518 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/proportional-equations-do-not-erase-an-independent-limiting-equality/case.yaml
+  s_85b97adf1e602f::t_64a8376f02b478 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/proportional-equations-have-one-integer-solution-domain/case.yaml
+  s_85b97adf1e602f::t_e9e628516640f0 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/proportional-rows-across-an-intervening-independent-row-collapse-once/case.yaml
+  s_85b97adf1e602f::t_5714f5bfc1cc5d 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/rational-only-row-contradiction-after-free-column/case.yaml
+  s_85b97adf1e602f::t_cfedcad3b8b593 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/rational-only-row-contradiction-with-a-free-integer/case.yaml
+  s_85b97adf1e602f::t_42863cd439edaf 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/rational-only-row-contradiction-with-a-larger-common-factor/case.yaml
+  s_85b97adf1e602f::t_132b40f26fac4d 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/rational-only-row-contradiction-with-reversed-source-equations/case.yaml
+  s_85b97adf1e602f::t_15a41383420efe 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/reduced-integer-row-with-compatible-free-values/case.yaml
+  s_85b97adf1e602f::t_095c87a289f5fd 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/reversed-paired-bounds-exclude-every-integer-difference/case.yaml
+  s_85b97adf1e602f::t_4d346d90dfc879 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/same-input-with-two-unequal-flat-offsets/case.yaml
+  s_85b97adf1e602f::t_82ad6dd162dc08 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/scaled-integer-difference-always-differs-from-an-odd-number/case.yaml
+  s_85b97adf1e602f::t_b0c0bbf2c64d22 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/scaled-integer-difference-cannot-equal-an-odd-number/case.yaml
+  s_85b97adf1e602f::t_ad515ef2efa2a5 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/scaled-integer-difference-keeps-the-solvable-gap/case.yaml
+  s_85b97adf1e602f::t_18cb27d84f8091 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/second-offset-remains-reachable-after-checking-the-closed-pair/case.yaml
+  s_85b97adf1e602f::t_fa92831265677b 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/shift-equation/case.yaml
+  s_85b97adf1e602f::t_fc0d12985edbf4 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/strict-limit/case.yaml
+  s_85b97adf1e602f::t_2878aac9eec51b 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/strict-paired-bounds-keep-a-two-point-offset-domain/case.yaml
+  s_85b97adf1e602f::t_28a7d3c32c57be 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/the-rational-row-is-not-a-contradiction-in-the-decimal-domain/case.yaml
+  s_85b97adf1e602f::t_afe9e110f85ffc 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/two-strict-paired-bounds-fix-one-negative-offset/case.yaml
+  s_85b97adf1e602f::t_46a495a06fa5a3 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/zero-free-sum-conflicts-with-an-inconsistent-leading-input/case.yaml
+  s_85b97adf1e602f::t_952a7f6bc5b320 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bf41e41ae9684099d6ffeeba036fde984dba0014",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
