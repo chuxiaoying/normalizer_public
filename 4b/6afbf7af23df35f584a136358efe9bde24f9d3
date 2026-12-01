@@ -1,0 +1,32 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-spreads-the-acquired-numeric-pair/case.yaml
+  s_bf25257a817dfa::t_9e81cc94b9a01d 1-9
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-tuple-spread-keeps-the-actual-argument/case.yaml
+  s_bf25257a817dfa::t_e6c61bb99f9888 1-6
+tests/seeds/topics/language-entries/javascript-module.md
+  s_bf25257a817dfa::t_e6c61bb99f9888 339-340
+  s_bf25257a817dfa::t_9e81cc94b9a01d 337-338
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-spreads-the-acquired-numeric-pair/src/total.ts
+  s_bf25257a817dfa::t_9e81cc94b9a01d 1-7
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_25b5353ebc1990 816-818
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-tuple-spread-keeps-the-actual-argument/src/total.ts
+  s_bf25257a817dfa::t_e6c61bb99f9888 1-5
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_0eb0acd628d34e 557
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4b6afbf7af23df35f584a136358efe9bde24f9d3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
