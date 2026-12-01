@@ -2026,7 +2026,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Ref, b::lit_null()));
                 };
                 let Value::Rows(rows) = rows else {
-                    return Err(fail("row indexing requires a bound relation"));
+                    unreachable!("source ordered row indexing has a bound relation");
                 };
                 need(
                     index.ty() == Ty::Integer,

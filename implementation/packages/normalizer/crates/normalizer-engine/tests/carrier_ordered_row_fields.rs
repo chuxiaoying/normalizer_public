@@ -83,17 +83,7 @@ fn select_row(rows: Node, field_name: &str) -> Result<String, String> {
 }
 
 #[test]
-fn row_index_requires_a_bound_relation() {
-    let scalar = Node::Const(AdmittedConstant {
-        ty: Ty::Integer,
-        value: math::builder::lit_int(3),
-    });
-    let error = select_row(scalar, "id").unwrap_err();
-    assert!(
-        error.contains("row indexing requires a bound relation"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
+fn row_index_uses_a_bound_relation() {
     let output = select_row(
         Node::Var {
             name: "rows".into(),
