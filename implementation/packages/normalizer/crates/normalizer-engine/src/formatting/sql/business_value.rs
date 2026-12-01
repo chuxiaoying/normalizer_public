@@ -2,9 +2,16 @@ use super::FormatCtx;
 use math::{builder as b, BinOpKind, Expr, SymVarOrigin};
 fn direct_input(value: &Expr, ctx: &FormatCtx) -> bool {
     matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-        if matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
-            && !name.starts_with('$') && !name.contains(['.', '[', ']'])
-            && ctx.business_inputs.as_ref().is_some_and(|inputs| inputs.contains_key(name)))
+    if matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
+        && !name.starts_with('$') && !name.contains(['.', '[', ']'])
+        && {
+            // Source output is closed against these inputs before it is
+            // normalized and handed to the business value planner.
+            let inputs = ctx.business_inputs.as_ref()
+                .expect("business value needs declared inputs");
+            assert!(inputs.contains_key(name), "business value input must be declared");
+            true
+        })
 }
 
 fn total_value(value: &Expr, ctx: &FormatCtx, row: Option<&str>) -> bool {
