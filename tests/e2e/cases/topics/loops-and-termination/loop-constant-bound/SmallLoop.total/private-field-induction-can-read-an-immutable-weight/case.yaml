@@ -1,3 +1,4 @@
+intent: "遍历私有对象计数器不妨碍读取另一已取得对象的不可变权重；按两种构造路径选各自的权重与累加结果。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

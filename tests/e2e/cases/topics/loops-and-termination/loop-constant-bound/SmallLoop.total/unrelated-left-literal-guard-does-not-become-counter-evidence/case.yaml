@@ -1,3 +1,4 @@
+intent: "字面量在左侧并不意味着比较就是归纳槽约束；区分无关门控和真实索引条件，保留实际跳步与体值。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

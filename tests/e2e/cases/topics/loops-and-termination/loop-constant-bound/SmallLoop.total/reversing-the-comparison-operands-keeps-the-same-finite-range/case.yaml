@@ -1,3 +1,4 @@
+intent: "比较两侧互换并反转关系不改变同一整数值域；有限循环的开始、步进和排他上界均保持不变。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

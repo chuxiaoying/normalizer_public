@@ -1,3 +1,4 @@
+intent: "允许进入的单轮路径先写入局部再立即返回；零轮路径仍读取原值，不能合并前缀。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

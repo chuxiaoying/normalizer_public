@@ -1,3 +1,4 @@
+intent: "长整数字面量超出目标 int 的初始范围时不能作为合法归纳初值；不借业务精确数值合同绕过源码的类型约束。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

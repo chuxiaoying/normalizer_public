@@ -1,3 +1,4 @@
+intent: "可进入即抛出的循环须保留自己的异常完成；只有未进入路径走后续正常返回。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

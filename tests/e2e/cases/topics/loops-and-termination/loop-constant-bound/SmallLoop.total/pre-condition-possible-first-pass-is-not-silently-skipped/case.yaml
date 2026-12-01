@@ -1,3 +1,4 @@
+intent: "前测仍可能为真且循环体没有让条件终止的证据时，不能按零轮计算，须拒绝不完整执行。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

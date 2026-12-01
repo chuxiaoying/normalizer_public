@@ -1,3 +1,4 @@
+intent: "只更新对象字段却不推进两个头部局部槽，不能让其比较终止；必须有与守卫实际绑定相符的进度。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   kind: PREPROCESS_REQUIRED

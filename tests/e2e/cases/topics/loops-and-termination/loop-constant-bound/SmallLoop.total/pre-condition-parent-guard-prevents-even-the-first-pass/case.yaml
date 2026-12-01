@@ -1,3 +1,4 @@
+intent: "支配循环的提前返回已排除条件为真的全部路径；剩余路径一次都不进循环并保持原值。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "反向书写的严格升序条件排除上端点；先求比较槽的真实对象身份再应用固定步进证明。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

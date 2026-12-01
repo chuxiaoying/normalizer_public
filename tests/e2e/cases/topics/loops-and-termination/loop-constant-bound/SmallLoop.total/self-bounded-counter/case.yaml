@@ -1,3 +1,4 @@
+intent: "归纳槽不能同时冒充独立上界；不能用自比较伪造有效循环证明，应按完整源码行为交付或明确拒绝。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

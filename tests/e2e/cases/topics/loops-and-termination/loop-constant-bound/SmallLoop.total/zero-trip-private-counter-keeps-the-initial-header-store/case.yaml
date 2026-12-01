@@ -1,3 +1,4 @@
+intent: "私有对象通过别名的初始化先于前测；零轮时别名写入仍发生，随后原引用读取同一字段的新值。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

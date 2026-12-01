@@ -1,3 +1,4 @@
+intent: "只有比较针对同一已取得且未改写的值才能用对立关系消去；右侧重赋后读取的是零，不是左侧测试的旧操作数。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

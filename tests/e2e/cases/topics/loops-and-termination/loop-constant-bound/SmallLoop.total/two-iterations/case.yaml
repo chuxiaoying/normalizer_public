@@ -1,3 +1,4 @@
+intent: "两轮的已知半开区间只执行索引零与一；结果是该实际前缀累加，不访问终止索引。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

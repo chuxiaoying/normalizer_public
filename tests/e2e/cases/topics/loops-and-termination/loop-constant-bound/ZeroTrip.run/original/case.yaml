@@ -1,3 +1,4 @@
+intent: "零轮循环不执行体内操作；正常方法返回仍使用进入时的符号实参，而不是循环中未发生的赋值。"
 entry: src/ZeroTrip.java#ZeroTrip.run
 expected:
   schema: normalizer.pers/1

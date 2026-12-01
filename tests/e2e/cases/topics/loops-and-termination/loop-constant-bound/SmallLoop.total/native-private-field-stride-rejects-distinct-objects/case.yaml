@@ -1,3 +1,4 @@
+intent: "初始化、条件和更新通过不同私有对象时不能当作同一计数器；更新别名对象不提供被测试字段的进度证据。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

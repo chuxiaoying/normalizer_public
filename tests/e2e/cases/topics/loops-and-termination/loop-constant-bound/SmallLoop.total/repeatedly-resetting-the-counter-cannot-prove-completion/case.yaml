@@ -1,3 +1,4 @@
+intent: "当前索引反复被重置就可能无法推进到退出边界；不能以头部递增的形式作为有限性证明。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

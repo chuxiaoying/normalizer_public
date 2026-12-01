@@ -1,3 +1,4 @@
+intent: "头部更新另一个局部值，无法证明守卫里的索引向退出方向前进；不以无关副作用作为步进。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "严格下降循环从实际初始化的索引开始，逐次递减但不含边界；不能用下端点作第一项。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

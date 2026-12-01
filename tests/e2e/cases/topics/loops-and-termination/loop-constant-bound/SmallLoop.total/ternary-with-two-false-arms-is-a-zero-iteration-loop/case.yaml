@@ -1,3 +1,4 @@
+intent: "三元前测的两个分支都是假，输入分支不改变零轮结论；循环体的更新不发生，返回原值。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

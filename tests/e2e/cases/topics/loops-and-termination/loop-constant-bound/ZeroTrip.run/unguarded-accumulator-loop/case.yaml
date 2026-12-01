@@ -1,3 +1,4 @@
+intent: "符号上界而无可独立证明的有限工作量或关系交接时，不得展开或猜测累加器最终值。"
 entry: src/ZeroTrip.java#ZeroTrip.run
 reject:
   fragments:

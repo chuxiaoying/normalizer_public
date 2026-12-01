@@ -1,3 +1,4 @@
+intent: "负号长整数字面量决定真实初值与上界；跨过零仍按同一精确单位步长纳入每个实际索引。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
