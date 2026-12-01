@@ -35,7 +35,7 @@ pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Primitive)> {
         unreachable!("a registered field intrinsic has exactly two arguments");
     };
     let crate::Lit::Str(name) = field.as_lit()? else {
-        return None;
+        unreachable!("a registered field intrinsic has a literal field name");
     };
     Some((record, name.as_str(), result))
 }
