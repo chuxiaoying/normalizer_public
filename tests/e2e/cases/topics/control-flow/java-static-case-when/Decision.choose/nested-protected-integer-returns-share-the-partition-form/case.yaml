@@ -1,3 +1,4 @@
+# 测试意图：空引用早返回后的嵌套二分，应与按同一整数阈值顺序返回得到相同的 CASE。
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

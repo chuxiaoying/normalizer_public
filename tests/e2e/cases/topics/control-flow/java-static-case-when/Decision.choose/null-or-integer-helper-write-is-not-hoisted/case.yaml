@@ -1,3 +1,4 @@
+# 测试意图：判空析取跳过右侧方法的路径不产生写入；非空路径调用方法后，即使返回条件不成立也保留字段更新。
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

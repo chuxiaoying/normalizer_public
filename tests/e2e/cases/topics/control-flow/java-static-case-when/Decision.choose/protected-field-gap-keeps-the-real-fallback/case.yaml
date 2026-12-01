@@ -1,3 +1,4 @@
+# 测试意图：两个严格整数阈值之间存在可行值时，默认分支必须覆盖整个间隙。
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：把空值结果推迟到非空高段、低段及中间段之后，不改变完整分区的规范表示。
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1
