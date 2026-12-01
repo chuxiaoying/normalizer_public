@@ -192,3 +192,30 @@ pub(crate) fn expr_implied_by_linear_context(expr: &Expr, context: &[Expr]) -> b
     // The Boolean proof caller checks each leaf of a conjunction.
     any_matching_bound(expr, context, bound_implies)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{builder as b, ScalarSymbolType};
+
+    #[test]
+    fn literal_comparisons_do_not_create_subject_constraints() {
+        let constants = b::lt(b::lit_int(2), b::lit_int(3));
+        assert!(extract_linear_constraint(&constants).is_none());
+
+        let quantity = b::param("quantity", ScalarSymbolType::Integer);
+        let bound = extract_linear_constraint(&b::lt(quantity.clone(), b::lit_int(3)))
+            .expect("an acquired integer parameter has a linear bound");
+        assert_eq!(bound.subject, quantity);
+        assert_eq!(
+            bound.bound,
+            ConstraintBound::Interval {
+                low: None,
+                high: Some(2.into())
+            }
+        );
+
+        let decimal = b::param("price", ScalarSymbolType::ExactDecimal);
+        assert!(extract_linear_constraint(&b::lt(decimal, b::lit_int(3))).is_none());
+    }
+}
