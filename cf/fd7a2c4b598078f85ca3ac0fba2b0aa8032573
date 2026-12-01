@@ -1,0 +1,41 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--cardUnits/chapter-nine-independent-consumption/case.yaml
+  s_85b97adf1e602f::t_f50cf036ce4c50 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--cardUnits/original/case.yaml
+  s_85b97adf1e602f::t_6a884253529a9b 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--cardUnits/projection-origin-keeps-inline-function-comment/case.yaml
+  s_85b97adf1e602f::t_3c8d3dd4ca13ae 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--noticeRole/original/case.yaml
+  s_85b97adf1e602f::t_01de968ff98f74 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--saveDisabled/original/case.yaml
+  s_85b97adf1e602f::t_301df5a4717d51 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--saveDisabled/same-structure-does-not-copy-the-unselected-instance/case.yaml
+  s_85b97adf1e602f::t_098e1b9edd7c73 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--saveDisabled/saving-and-loading-must-both-hold/case.yaml
+  s_85b97adf1e602f::t_754bb28a99d386 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--addOne/literal-bracket-state-update-preserves-read-and-write-order/case.yaml
+  s_85b97adf1e602f::t_89adf151d4dcc9 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--addOne/original/case.yaml
+  s_85b97adf1e602f::t_5400c8a0484359 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--addOne/quoted-vo-fields-keep-the-order-of-writes/case.yaml
+  s_85b97adf1e602f::t_cbc0249a8c7b64 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--addOne/reject-declared-framework-dependency/case.yaml
+  s_85b97adf1e602f::t_337db453c25dc8 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onEditorKey/original/case.yaml
+  s_85b97adf1e602f::t_3d3ed4ebc3ddc0 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cffd7a2c4b598078f85ca3ac0fba2b0aa8032573",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
