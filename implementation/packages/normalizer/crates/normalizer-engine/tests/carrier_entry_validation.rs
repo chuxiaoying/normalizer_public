@@ -11,6 +11,25 @@ fn probe(
     signature: Vec<Parameter>,
     returns: &str,
 ) -> Result<String, String> {
+    probe_body(
+        path,
+        parameters,
+        signature,
+        returns,
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_integer(1),
+        }),
+    )
+}
+
+fn probe_body(
+    path: &str,
+    parameters: BTreeMap<String, PublicParameter>,
+    signature: Vec<Parameter>,
+    returns: &str,
+    body: Node,
+) -> Result<String, String> {
     let function = Function {
         params: signature,
         returns: "number".into(),
@@ -18,10 +37,7 @@ fn probe(
             path: "src/Probe.java".into(),
             excerpt: String::new(),
         },
-        body: Node::Const(AdmittedConstant {
-            ty: Ty::Integer,
-            value: math::builder::lit_integer(1),
-        }),
+        body,
     };
     let context = EntryContext {
         function: path.into(),
@@ -48,6 +64,29 @@ fn probe(
     };
     let loaded = Loaded::from_carrier(project).unwrap();
     loaded.render_entry(&entry)
+}
+
+#[test]
+fn unresolved_variable_fails_instead_of_producing_a_result() {
+    let error = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number",
+        Node::Var {
+            name: "missing".into(),
+        },
+    )
+    .unwrap_err();
+    assert!(error.contains("unknown variable missing"), "{error}");
+    assert!(error.contains("result=not-produced"), "{error}");
+    assert!(probe(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number"
+    )
+    .is_ok());
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
