@@ -1,3 +1,4 @@
+# 测试意图：从未知类型返回文本须有运行时类型判断，仅靠 TypeScript 类型断言不足以证明入口符合该返回合同。
 entry: src/value.ts#read
 reject:
   fragments:

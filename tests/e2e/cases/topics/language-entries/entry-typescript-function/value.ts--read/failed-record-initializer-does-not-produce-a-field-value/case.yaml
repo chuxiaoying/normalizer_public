@@ -1,3 +1,4 @@
+# 测试意图：字段初始化无条件抛错时，记录无法正常构造，后续字段读取没有可返回的值。
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
