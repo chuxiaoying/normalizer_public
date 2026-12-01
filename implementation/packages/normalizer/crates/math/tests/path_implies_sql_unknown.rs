@@ -1,0 +1,24 @@
+use math::builder::{eq, lit_bool, lit_null, lit_str, not, param, path_implies, sql_column};
+use math::domains::relation::TableSource;
+use math::ScalarSymbolType;
+
+#[test]
+fn nullable_sql_comparison_cannot_supply_a_two_valued_proof() {
+    let table = TableSource {
+        name: "invoice".into(),
+        snapshot: Some(3),
+    };
+    let column = sql_column("row", table, 0, "memo", "text?");
+    let unknown = eq(column.clone(), lit_str("ready"));
+    let flag = param("flag", ScalarSymbolType::Boolean);
+
+    assert!(unknown.may_observe_sql_unknown());
+    assert!(!path_implies(&unknown, &flag));
+    assert!(!path_implies(&flag, &unknown));
+
+    let is_null = eq(column, lit_null());
+    assert!(!is_null.may_observe_sql_unknown());
+    assert!(path_implies(&is_null, &is_null));
+    assert!(path_implies(&flag, &lit_bool(true)));
+    assert!(!path_implies(&flag, &not(flag.clone())));
+}
