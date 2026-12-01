@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-defaulted-formal-is-not-a-required-business-input/case.yaml
+  s_85b97adf1e602f::t_f2118a67e704d4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-module-mutable-value-is-not-a-closed-scalar-input/case.yaml
+  s_85b97adf1e602f::t_8f13553f71f8a9 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-real-fractional-path-keeps-its-clock-observation/case.yaml
+  s_85b97adf1e602f::t_9380bfe76868fa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-throwing-parameter-default-stops-the-call-before-the-body/case.yaml
+  s_85b97adf1e602f::t_468087933c20b2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-type-suppression-cannot-bypass-module-admission/case.yaml
+  s_85b97adf1e602f::t_9c96b371ec8ec8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/above-safe-integer-fraction-is-kept-until-the-exact-sum/case.yaml
+  s_85b97adf1e602f::t_0ac34fc45aaf06 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/add-offset/case.yaml
+  s_85b97adf1e602f::t_76fe03734175be 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/adjacent-large-source-integers-have-a-nonzero-difference/case.yaml
+  s_85b97adf1e602f::t_f7c5fe93609884 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/an-inferred-library-any-does-not-acquire-a-business-domain/case.yaml
+  s_85b97adf1e602f::t_bcf04b7212a1e8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/an-invocation-must-not-invent-a-generators-completion-contract/case.yaml
+  s_85b97adf1e602f::t_18221679b78897 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/boolean-plus-number-is-not-business-number-addition/case.yaml
+  s_85b97adf1e602f::t_bf718553fcd83a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/checked-number-field-keeps-the-fractional-solution/case.yaml
+  s_85b97adf1e602f::t_53ea01cd8f734c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/complemented-nullable-branch-shares-the-same-case/case.yaml
+  s_85b97adf1e602f::t_dcc3108e5406e7 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/concatenated-literal-choices-share-one-preview-decision/case.yaml
+  s_85b97adf1e602f::t_2d8440c5f677fa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/condition-failure-does-not-invoke-an-acquired-local-closure/case.yaml
+  s_85b97adf1e602f::t_94da9b5e5c214d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/defaulted-destructure-does-not-replace-explicit-null/case.yaml
+  s_85b97adf1e602f::t_2d6aa59118d264 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "80927fd82a4f1957de0abf9ad136ba7fb8033fa0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
