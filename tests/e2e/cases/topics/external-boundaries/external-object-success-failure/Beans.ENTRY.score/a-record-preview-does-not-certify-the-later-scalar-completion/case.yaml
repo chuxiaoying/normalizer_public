@@ -1,3 +1,4 @@
+# 测试意图：预览回执只提供验证失败时的后备等级。验证成功时分数自减为零，加急路径的 finally 返回则覆盖两种结果。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

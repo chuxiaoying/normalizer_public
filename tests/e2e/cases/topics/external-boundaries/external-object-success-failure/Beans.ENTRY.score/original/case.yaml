@@ -1,3 +1,4 @@
+# 测试意图：查询正常完成后才能从该次对象回执投影分数；查询失败时应传播该次调用的异常。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

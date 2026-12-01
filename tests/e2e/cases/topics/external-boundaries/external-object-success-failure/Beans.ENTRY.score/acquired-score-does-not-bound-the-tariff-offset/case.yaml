@@ -1,3 +1,4 @@
+# 测试意图：从回执取得的整数没有天然的数组范围保证；用该分数平移合法下标后，无法证明仍在费率数组内，应拒绝投影。
 entry: src/ProfileService.java#Beans.ENTRY.score
 reject:
   kind: PREPROCESS_REQUIRED

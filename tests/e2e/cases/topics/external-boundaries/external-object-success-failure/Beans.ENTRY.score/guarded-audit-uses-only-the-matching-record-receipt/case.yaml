@@ -1,3 +1,4 @@
+# 测试意图：发布审计须同时满足发布开关及对应查询成功。即使审计参数化为零，也不能用先前的预览回执证明后一次查询成功。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

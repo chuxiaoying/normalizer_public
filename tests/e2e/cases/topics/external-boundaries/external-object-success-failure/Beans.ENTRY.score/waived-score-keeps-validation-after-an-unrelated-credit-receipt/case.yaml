@@ -1,3 +1,4 @@
+# 测试意图：免计分数后正常返回值只取自续期奖励回执；另一次资料查询仍须执行，奖励已取得也不能屏蔽资料查询失败。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

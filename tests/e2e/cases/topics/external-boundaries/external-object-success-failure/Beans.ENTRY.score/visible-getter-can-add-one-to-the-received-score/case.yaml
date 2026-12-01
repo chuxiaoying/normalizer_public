@@ -1,3 +1,4 @@
+# 测试意图：访问器的可见方法体决定投影后的业务值。读取分数后加一必须反映在成功结果中，调用失败时仍传播异常。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

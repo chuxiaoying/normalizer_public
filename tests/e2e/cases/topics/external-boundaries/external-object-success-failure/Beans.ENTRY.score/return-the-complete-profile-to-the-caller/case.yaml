@@ -1,3 +1,4 @@
+# 测试意图：入口可以直接交付外部查询返回的完整记录，保留记录类型和回执身份；失败时传播查询异常。
 entry: src/ProfileService.java#Beans.ENTRY.load
 expected:
   schema: normalizer.pers/1

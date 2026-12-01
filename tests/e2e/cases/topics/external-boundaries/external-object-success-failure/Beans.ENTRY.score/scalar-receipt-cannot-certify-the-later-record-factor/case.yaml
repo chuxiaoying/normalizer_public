@@ -1,3 +1,4 @@
+# 测试意图：后一次查询的分数乘零可从正常结果中消去，但此前的标量回执不能保证记录查询成功，其失败仍应传播。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

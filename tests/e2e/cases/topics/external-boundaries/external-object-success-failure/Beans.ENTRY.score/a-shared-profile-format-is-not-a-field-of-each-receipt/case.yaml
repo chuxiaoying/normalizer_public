@@ -1,3 +1,4 @@
+# 测试意图：类共享的静态格式对象不属于各份回执的实例字段；通过访问器取得的两个分数仍应分别归属预览和查询回执。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

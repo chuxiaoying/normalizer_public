@@ -1,3 +1,4 @@
+# 测试意图：记录类声明构造器不会在外部返回记录时额外触发本地构造；分数投影和异常均关联到实际查询调用。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

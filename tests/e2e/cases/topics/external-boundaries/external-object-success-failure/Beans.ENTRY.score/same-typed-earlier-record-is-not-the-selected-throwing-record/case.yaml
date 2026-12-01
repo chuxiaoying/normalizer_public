@@ -1,3 +1,4 @@
+# 测试意图：预览与正式查询即使返回同型记录，也各有独立身份；分数分别用于差值，异常只由可能失败的正式查询触发。
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1
