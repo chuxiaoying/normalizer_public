@@ -30,10 +30,24 @@ fn resource_limit(detail: &'static str) -> ! {
     std::panic::panic_any(DecimalResourceLimit(detail))
 }
 
+fn expansion_limit() -> ! {
+    resource_limit("exact decimal expansion exceeded the digit budget");
+}
+
 fn check_expansion(digits: u32) {
     if digits > MAX_RADIX_EXPANSION {
-        resource_limit("exact decimal expansion exceeded the digit budget");
+        expansion_limit();
     }
+}
+
+/// Check the actual expansion budget before narrowing a count from exact arithmetic.
+fn checked_rounding_expansion(digits: BigInt) -> u32 {
+    if digits > BigInt::from(MAX_RADIX_EXPANSION) {
+        expansion_limit();
+    }
+    digits
+        .try_into()
+        .expect("removed places are positive and bounded by the expansion budget")
 }
 
 fn combined_scale(left: u32, right: u32) -> u32 {
@@ -290,10 +304,7 @@ pub fn round_at(value: Expr, scale: Expr, mode: Mode) -> Expr {
         if removed > coefficient_digits {
             return b::lit_int(0);
         }
-        let removed: u32 = removed
-            .try_into()
-            .unwrap_or_else(|_| resource_limit("exact decimal rounding exceeds the digit budget"));
-        check_expansion(removed);
+        let removed = checked_rounding_expansion(removed);
         let divisor = BigInt::from(10).pow(removed);
         let negative = coefficient.sign() == Sign::Minus;
         let absolute = if negative { -coefficient } else { coefficient };
