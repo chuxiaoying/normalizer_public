@@ -1,0 +1,41 @@
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/callback-cannot-write-an-undeclared-state-field/case.yaml
+  s_85b97adf1e602f::t_5735ffee936f85 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/callback-guard-is-applied-to-each-observation/case.yaml
+  s_85b97adf1e602f::t_0846c2794f643c 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/called-listener-writes-nested-boolean-around-notice/case.yaml
+  s_85b97adf1e602f::t_afcd890498dd24 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/false-dispatch-does-not-observe-state/case.yaml
+  s_85b97adf1e602f::t_599f93b036b010 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/notification-moved-after-both-writes/case.yaml
+  s_85b97adf1e602f::t_418b5812372f9a 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/original/case.yaml
+  s_85b97adf1e602f::t_0bbf02f1eeaa14 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/registered-without-invocation-has-no-state-or-notice/case.yaml
+  s_85b97adf1e602f::t_9e6b97ba2c4ae2 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-callback-and-state/Dispatch.ts--dispatch/registration-that-calls-the-function-really-writes/case.yaml
+  s_85b97adf1e602f::t_c524c67db852b6 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/caught-rejection-keeps-its-own-required-completion-tag/case.yaml
+  s_85b97adf1e602f::t_e84cc09df0fc43 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/changing-the-catch-type-changes-the-retry-domain/case.yaml
+  s_85b97adf1e602f::t_4c42be75f621f4 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/one-attempt-never-publishes-a-second-receipt/case.yaml
+  s_85b97adf1e602f::t_ef1ed6ab1f7887 1
+tests/e2e/cases/compositions/external-boundaries-and-control-flow/composition-retry-and-exception-path/QuoteRetry.INSTANCE.quote/original/case.yaml
+  s_85b97adf1e602f::t_ca98789b0a5eca 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "74e9cf4e32c2e93353ef3924c25ec4355354c4c9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
