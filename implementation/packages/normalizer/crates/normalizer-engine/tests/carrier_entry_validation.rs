@@ -195,6 +195,63 @@ fn selected_entries_require_matching_business_contexts() {
 }
 
 #[test]
+fn widening_accepts_references_and_rejects_scalar_type_erasure() {
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let run = |value| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps: vec![
+                    Action::Discard {
+                        value: Node::AsWideValue {
+                            value: Box::new(value),
+                        },
+                    },
+                    Action::Return { value: integer(1) },
+                ],
+            },
+        )
+    };
+    for value in [
+        integer(7),
+        Node::Const(AdmittedConstant {
+            ty: Ty::Bool,
+            value: math::builder::lit_bool(true),
+        }),
+    ] {
+        let error = run(value).unwrap_err();
+        assert!(
+            error.contains("wide carrier conversion cannot erase an acquired type or reference"),
+            "{error}"
+        );
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    for value in [
+        Node::Const(AdmittedConstant {
+            ty: Ty::Ref,
+            value: math::builder::lit_null(),
+        }),
+        Node::AllocateClosure {
+            function: "Probe.helper".into(),
+            captures: vec![],
+            arity: 0,
+        },
+    ] {
+        assert_eq!(run(value).unwrap(), expected);
+    }
+}
+
+#[test]
 fn standard_trim_requires_text_and_preserves_null_and_nonbreaking_space() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
