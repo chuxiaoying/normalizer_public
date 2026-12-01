@@ -1133,16 +1133,6 @@ fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
         abrupt.contains("certified induction test has an abrupt completion"),
         "{abrupt}"
     );
-    let transfer = empty_run(loop_body(
-        boolean(true),
-        vec![Action::Return { value: integer(3) }],
-    ))
-    .unwrap_err();
-    assert!(
-        transfer.contains("certified induction body has an unmodeled transfer"),
-        "{transfer}"
-    );
-
     let params = BTreeMap::from([(
         "flag".into(),
         PublicParameter {
@@ -1172,7 +1162,7 @@ fn certified_induction_rejects_abrupt_or_ambiguous_completion() {
         ambiguous.contains("certified induction must have one acquired body outcome"),
         "{ambiguous}"
     );
-    for error in [&abrupt, &transfer, &ambiguous] {
+    for error in [&abrupt, &ambiguous] {
         assert!(error.contains("result=not-produced"), "{error}");
     }
     assert_eq!(

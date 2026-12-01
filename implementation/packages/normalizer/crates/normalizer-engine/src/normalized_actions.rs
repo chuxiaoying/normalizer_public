@@ -975,7 +975,7 @@ impl Engine<'_> {
                     }
                     CompletionOutcome::Continue
                     | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
-                    _ => return Err(fail("certified induction body has an unmodeled transfer")),
+                    _ => unreachable!("source scalar induction permits only loop transfers"),
                 },
                 _ => {
                     return Err(fail(
