@@ -60,6 +60,8 @@ R: value + 1
 
 如果先用 `Counter alias = this` 保存入口接收者，再执行 `alias.value = increment`，写入仍针对 `Beans.ENTRY.value`。随后比较 `alias.value == increment` 为真；P 保留入参，E 保留状态来源，S 恰有这次写入。
 
+接收者别名同样保留布尔和文本字段的声明域。写入后读取同一字段，返回本次写入的 input；P 声明 input，E 声明旧状态来源，S 记录一次写入。字段、形参和返回都允许空值时，text? 仍允许写入并返回 null，不用空串替换。记录型状态允许写其字段，不能经接收者别名整体替换已声明的记录根；后者拒绝分析且不生成 PERS。
+
 如果 `app.Beans` 的静态块在启动时把另一包内公开的 `@N.EntryState` 字段 `ENTRY.units` 设为 10，分析 `Beans.ENTRY.read` 时仍从该次入口的 E 读取 `units`。启动值不是本次输入，启动写入也不是本次 S。字段标记只定义状态边界，不改变 Java 可见性；把这项跨包字段改成私有，原静态块不能再直接写入。
 
 ## 未观察的字段不参与局部语义指令

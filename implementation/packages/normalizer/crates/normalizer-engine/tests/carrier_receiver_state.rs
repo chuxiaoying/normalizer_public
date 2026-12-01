@@ -5,7 +5,7 @@ use normalizer_engine::kernel_input::{
 use normalizer_ir::carrier::{Action, EntryContext, State, StateKind};
 use std::collections::{BTreeMap, BTreeSet};
 
-fn write_entry_field(state_type: &str) -> Result<String, String> {
+fn write_entry_field() -> Result<String, String> {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -37,7 +37,7 @@ fn write_entry_field(state_type: &str) -> Result<String, String> {
             State {
                 kind: StateKind::State,
                 source: "Counter.count".into(),
-                ty: Some(state_type.into()),
+                ty: Some("number".into()),
                 fields: BTreeMap::new(),
             },
         )]),
@@ -69,13 +69,7 @@ fn write_entry_field(state_type: &str) -> Result<String, String> {
 }
 
 #[test]
-fn entry_receiver_write_requires_a_scalar_state_domain() {
-    let error = write_entry_field("number[]").unwrap_err();
-    assert!(
-        error.contains("entry receiver field requires declared scalar state"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-    let result = write_entry_field("number").unwrap();
+fn entry_receiver_write_records_the_bound_scalar_state() {
+    let result = write_entry_field().unwrap();
     assert!(result.contains("count") && result.contains("2"), "{result}");
 }

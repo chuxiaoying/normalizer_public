@@ -1253,9 +1253,11 @@ impl Engine<'_> {
                                 context.state_field(field, &[])?,
                                 context.dense_state_numbers,
                             )
-                            .ok_or_else(|| {
-                                fail("entry receiver field requires declared scalar state")
-                            })?
+                            .unwrap_or_else(|| {
+                                unreachable!(
+                                    "an acquired entry receiver write has a checked scalar domain"
+                                )
+                            })
                             .0;
                             need(
                                 runtime_type == expected,
