@@ -1,3 +1,4 @@
+# 测试意图：同一非空条件同时控制全部插入时，只有全空和全部按序出现两种结果；部分键单独出现的组合不可达。
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：返回类型的别名若解析到内建只读 Map，应保留有序键值对及其文本类型。
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1

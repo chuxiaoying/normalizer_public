@@ -1,3 +1,4 @@
+# 测试意图：文本键和值须保留原始 UTF-16 码元。孤立代理码元构成的同一键仍可原位覆盖，值也应无损保留。
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1
