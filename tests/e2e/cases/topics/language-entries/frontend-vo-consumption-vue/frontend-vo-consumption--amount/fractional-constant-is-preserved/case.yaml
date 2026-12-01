@@ -1,0 +1,9 @@
+entry: src/ArrearsPage.ts#amount
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  R: '0.5'
