@@ -1,3 +1,4 @@
+intent: "同样读取保存和加载标志时，源码要求两者同时成立的禁用条件须保留为合取。"
 entry: src/Panel.ts#saveDisabled
 expected:
   schema: normalizer.pers/1

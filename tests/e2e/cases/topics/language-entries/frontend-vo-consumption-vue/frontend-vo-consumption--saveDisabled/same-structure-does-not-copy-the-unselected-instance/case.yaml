@@ -1,3 +1,4 @@
+intent: "页面含有结构相同的多个状态实例时，属性依赖须定位到实际读取的具名实例，仅纳入该实例的字段。"
 entry: src/Panel.ts#saveDisabled
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "保存按钮的禁用条件取决于两个独立的当前状态，加载或保存任一成立都应禁用。"
 entry: src/Panel.ts#saveDisabled
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "提供函数名称前的普通说明注释不改变组件属性与源码函数的绑定，状态来源和数量选择公式应一致。"
 entry: src/OrderView.ts#cardUnits
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "组件角色由文本状态的真值决定，可归一为空串对应普通状态提示、非空消息对应警报。"
 entry: src/Panel.ts#noticeRole
 expected:
   schema: normalizer.pers/1
