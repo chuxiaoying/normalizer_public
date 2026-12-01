@@ -93,9 +93,10 @@ fn owned_column_domain<'a>(
     table: &str,
     (owner, column): (&str, &str),
 ) -> Option<&'a str> {
-    if owner != table {
-        return None;
-    }
+    // Physical row fields are created under their source table, and local
+    // projections retain that source. Each caller has already selected the
+    // matching base binding; a different Rows value cannot escape as a scalar.
+    assert_eq!(owner, table, "physical column keeps its source binding");
     columns.get(column).map(String::as_str)
 }
 
