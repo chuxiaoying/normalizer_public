@@ -863,7 +863,7 @@ fn executable_calls_require_a_registered_target() {
 }
 
 #[test]
-fn array_length_requires_an_acquired_array() {
+fn array_length_counts_a_materialized_array() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -883,16 +883,11 @@ fn array_length_requires_an_acquired_array() {
         array: Box::new(array),
     };
 
-    let error = run(length(integer(2))).unwrap_err();
-    assert!(
-        error.contains("length requires an acquired dense array"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     let array = Node::NewIntegerArray {
         values: vec![integer(4), integer(5)],
     };
-    assert_eq!(run(length(array)).unwrap(), run(integer(2)).unwrap());
+    let expected = "P:\n  parameters: {}\nR: '2'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(run(length(array)).unwrap(), expected);
 }
 
 #[test]

@@ -1843,7 +1843,7 @@ impl<'a> Engine<'a> {
                     self.source_nonnull_array_path(active, null);
                     length
                 } else {
-                    return Err(fail("length requires an acquired dense array"));
+                    unreachable!("the Java adapter emits length only for an acquired array or row relation");
                 };
                 Ok(Value::Term(
                     Ty::Integer,
