@@ -1,0 +1,83 @@
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/a-qualified-java-text-type-keeps-the-external-domain/case.yaml
+  s_85b97adf1e602f::t_dea469b2ffdd38 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-explicit-instance-receiver-keeps-the-declared-external-site/case.yaml
+  s_85b97adf1e602f::t_d8d851c176a4d8 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-ordinary-local-method-is-not-an-external-contract/case.yaml
+  s_85b97adf1e602f::t_074ad090c5bb8d 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-unused-declaration-does-not-acquire-a-receipt/case.yaml
+  s_85b97adf1e602f::t_fb3a0b7686e74c 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/boolean-field-projects-from-the-same-declared-receipt/case.yaml
+  s_85b97adf1e602f::t_0ee50f68bdb043 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/calendar-day-port-receipt-keeps-its-date-domain/case.yaml
+  s_85b97adf1e602f::t_29a2a9e9c23dbc 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/decimal-port-receipt-keeps-its-declared-number-domain/case.yaml
+  s_85b97adf1e602f::t_515acc18b1bd77 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/duplicate-source-port-signature-cannot-bind-a-receipt/case.yaml
+  s_85b97adf1e602f::t_e6549385c43aab 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/external-failure-needs-its-own-source-declaration/case.yaml
+  s_85b97adf1e602f::t_5c17c0ca7b0234 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/external-receiver-must-not-be-a-scalar-field/case.yaml
+  s_85b97adf1e602f::t_8db6bd7174fd76 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/instance-port-initialized-locally-is-not-an-injected-external-port/case.yaml
+  s_85b97adf1e602f::t_945d6effcaaf07 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/missing-port-interface-cannot-supply-a-boundary-signature/case.yaml
+  s_85b97adf1e602f::t_23c77c264a4f3e 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/nested-field-keeps-the-declared-receipt-path/case.yaml
+  s_85b97adf1e602f::t_a0da2e8aeba787 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/original/case.yaml
+  s_85b97adf1e602f::t_94408169315800 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/proven-external-receiver-does-not-depend-on-final/case.yaml
+  s_85b97adf1e602f::t_6d868a96129af3 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/qualified-access-cannot-replace-the-injected-port-with-a-local-instance/case.yaml
+  s_85b97adf1e602f::t_4e8efb6c036d46 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/static-external-field-is-not-an-injected-instance-port/case.yaml
+  s_85b97adf1e602f::t_44ad41b9e596d0 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/unqualified-access-cannot-replace-the-injected-port-with-a-local-instance/case.yaml
+  s_85b97adf1e602f::t_49d47c69c76cbd 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/unused-port-empty-packet-declaration-does-not-acquire-a-receipt/case.yaml
+  s_85b97adf1e602f::t_77b6fc89ee8d68 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/unused-port-interface-declaration-does-not-acquire-a-receipt/case.yaml
+  s_85b97adf1e602f::t_2c4d55fac1082d 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-exception/case.yaml
+  s_85b97adf1e602f::t_84f62049dd7eb4 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-object-payload/case.yaml
+  s_85b97adf1e602f::t_696674edd92ec9 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-payload/case.yaml
+  s_85b97adf1e602f::t_b3d1443659d4f9 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/holder-receiver-polling/case.yaml
+  s_85b97adf1e602f::t_fed119ae2b6387 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-constant-port/case.yaml
+  s_85b97adf1e602f::t_f12dbcb07da829 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-exception/case.yaml
+  s_85b97adf1e602f::t_d3aabb1b42a376 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_7f46ddde4c90db 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/plain-string-payload/case.yaml
+  s_85b97adf1e602f::t_5d1ebff8c50dd8 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/polling-loop/case.yaml
+  s_85b97adf1e602f::t_a543fd3f6657a7 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/case.yaml
+  s_85b97adf1e602f::t_595bb95e044f43 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-payload/case.yaml
+  s_85b97adf1e602f::t_00cd50bd85327b 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/super-qualified-receiver-field/case.yaml
+  s_85b97adf1e602f::t_5e9111e36a081b 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/user-object-payload/case.yaml
+  s_85b97adf1e602f::t_7b6088393377e3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6d39d0d77b860396e33e81ea8ddc041f9eb7508b",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
