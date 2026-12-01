@@ -1,3 +1,4 @@
+# 测试意图：结构类型允许普通记录赋给类类型变量，但运行时实例判定仍取决于实际原型。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

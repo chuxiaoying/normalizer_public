@@ -1,3 +1,4 @@
+# 测试意图：字段初始化抛错使记录构造中止，后续解构默认值无法产生正常返回，原异常及其载荷须保留。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

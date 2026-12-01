@@ -1,3 +1,4 @@
+# 测试意图：模块入口必须能解析到已导出的函数定义，仅有同名局部函数应在入口解析时拒绝。
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：候选文本包含调用方输入时，固定候选与目标不同仍不足以判定整体不等，须保留文本不等判断。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：参数文本的拼接遵循表达式中的左右次序，即使该次序与入口参数声明相反。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

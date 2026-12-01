@@ -1,3 +1,4 @@
+# 测试意图：常量文本拼接可以折叠为单个字面值，字符排列须遵循源码中的拼接顺序。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
