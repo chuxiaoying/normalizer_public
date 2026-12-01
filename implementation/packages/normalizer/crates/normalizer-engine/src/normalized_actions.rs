@@ -1102,16 +1102,14 @@ impl Engine<'_> {
                     leaf,
                     optional,
                 } => {
-                    let Value::Sequence {
+                    let Some(Value::Sequence {
                         item: Ty::Ref,
                         name,
                         null,
                         ..
-                    } = env
-                        .get(source)
-                        .ok_or_else(|| fail("eager projection needs an acquired input array"))?
+                    }) = env.get(source)
                     else {
-                        return Err(fail("eager projection needs its bound record array"));
+                        unreachable!("eager projection has a bound record array");
                     };
                     let path =
                         self.source_nonnull_array_path(self.action_path.clone(), null.clone());
