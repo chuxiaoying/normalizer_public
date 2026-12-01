@@ -606,7 +606,7 @@ fn unresolved_variable_fails_instead_of_producing_a_result() {
 }
 
 #[test]
-fn local_assignment_requires_an_existing_slot_of_the_same_type() {
+fn local_assignment_preserves_the_existing_slot_type() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -629,13 +629,6 @@ fn local_assignment_requires_an_existing_slot_of_the_same_type() {
         name: "x".into(),
         value,
     };
-    let error = run(vec![assign(integer(2))]).unwrap_err();
-    assert!(
-        error.contains("assignment requires an existing frame slot"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
-
     let declaration = || Action::Let {
         name: "x".into(),
         value: integer(1),

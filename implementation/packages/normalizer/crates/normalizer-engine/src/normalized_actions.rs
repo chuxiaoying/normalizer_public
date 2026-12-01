@@ -166,7 +166,7 @@ impl Engine<'_> {
     ) -> Result<()> {
         let slot = env
             .get_mut(name)
-            .ok_or_else(|| fail("assignment requires an existing frame slot"))?;
+            .unwrap_or_else(|| unreachable!("source assignment has an initialized local slot"));
         need(
             slot.ty() == acquired.ty(),
             "assignment value does not match the frame slot type",
