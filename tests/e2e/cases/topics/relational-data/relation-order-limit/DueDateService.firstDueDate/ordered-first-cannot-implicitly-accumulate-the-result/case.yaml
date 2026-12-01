@@ -1,3 +1,4 @@
+intent: "有序首项交付的是一个选择结果而非累加，不能用仅为求和定义的复合赋值隐式增加旧值。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   fragments:

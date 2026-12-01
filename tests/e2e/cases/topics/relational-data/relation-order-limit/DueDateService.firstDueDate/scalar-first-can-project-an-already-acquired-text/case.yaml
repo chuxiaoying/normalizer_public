@@ -1,3 +1,4 @@
+intent: "同一个已取得文本可在有序有行时作为投影、无行时作为缺省；返回式可归为该值，但既有表观察要保留。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1

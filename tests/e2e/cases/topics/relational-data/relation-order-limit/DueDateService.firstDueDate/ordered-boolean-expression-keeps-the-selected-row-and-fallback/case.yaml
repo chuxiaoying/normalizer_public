@@ -1,3 +1,4 @@
+intent: "可投影由已取得阈值和所选行计算出的布尔值；保留排序和严格比较边界，只有空关系使用真缺省。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

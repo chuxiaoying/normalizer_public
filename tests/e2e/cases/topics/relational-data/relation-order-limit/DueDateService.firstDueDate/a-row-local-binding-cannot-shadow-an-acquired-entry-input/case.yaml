@@ -1,3 +1,4 @@
+intent: "逐行计算名不得遮蔽已取得的入口账户号；无法保留外层过滤的唯一参数绑定时应拒绝冲突。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "调用者提供的记录数组可按优先级与唯一键选择首项；定形保持给定顺序、整数投影和无行零缺省。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

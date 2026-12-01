@@ -1,3 +1,4 @@
+intent: "按全序取得的首行布尔值可以是 false；必须原样保留，不能把假值当成空集并替换成 true。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

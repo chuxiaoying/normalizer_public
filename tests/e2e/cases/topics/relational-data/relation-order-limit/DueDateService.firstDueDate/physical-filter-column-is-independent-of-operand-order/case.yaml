@@ -1,3 +1,4 @@
+intent: "交换账户等值比较的左右不改变表列和入口值各自的身份，筛选、排序及首项缺省应定成同一合同。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1

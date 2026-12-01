@@ -1,3 +1,4 @@
+intent: "整数缺省只能配匹配域的标量投影，不能用来给整条记录首项提供不存在时的记录值。"
 entry: src/PriorityService.java#PriorityService.amount
 reject:
   kind: PREPROCESS_REQUIRED

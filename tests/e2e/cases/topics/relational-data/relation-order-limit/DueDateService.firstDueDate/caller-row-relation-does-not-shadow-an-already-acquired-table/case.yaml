@@ -1,3 +1,4 @@
+intent: "对调用者取得的行另用排序别名，不会遮蔽先前同名物理表；表计数与调用者行首项仍分别来自各自的来源。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

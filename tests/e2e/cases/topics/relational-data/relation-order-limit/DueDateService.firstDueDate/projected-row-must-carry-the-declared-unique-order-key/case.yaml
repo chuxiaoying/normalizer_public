@@ -1,3 +1,4 @@
+intent: "有序首项依赖可见的唯一行键；投影未交付声明中所需的键时，不能假装下游仍能引用它排序。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   kind: PREPROCESS_REQUIRED

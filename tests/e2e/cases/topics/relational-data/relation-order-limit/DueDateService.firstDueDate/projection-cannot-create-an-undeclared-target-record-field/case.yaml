@@ -1,3 +1,4 @@
+intent: "物理列可以重命名给目标中实际存在的投影槽，不能创建目标记录没有声明的字段，即使后面只统计行数。"
 entry: src/ReviewLayout.java#ReviewLayout.count
 reject:
   kind: PREPROCESS_REQUIRED
