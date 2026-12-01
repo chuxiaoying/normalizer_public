@@ -1,0 +1,77 @@
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/a-number-and-a-boolean-are-incompatible-branches/case.yaml
+  s_85b97adf1e602f::t_a8608264ae7208 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/another-numeric-default-retains-the-condition/case.yaml
+  s_85b97adf1e602f::t_7eb9a90d4517f8 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/constant-boolean-condition-is-valid-and-folds/case.yaml
+  s_85b97adf1e602f::t_344467483595f2 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/fixed-condition-does-not-erase-a-void-numeric-arm/case.yaml
+  s_85b97adf1e602f::t_069bc7e9faf478 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/legal-unused-scalar-method-does-not-change-the-result/case.yaml
+  s_85b97adf1e602f::t_612662d8c6d878 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/null-reference-numeric-cast-takes-only-the-handler/case.yaml
+  s_85b97adf1e602f::t_d1ca4b6e6125e6 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-return-type-also-admits-equivalent-if-and-two-returns/case.yaml
+  s_85b97adf1e602f::t_59c9e17ce4fe48 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-target-applies-to-local-initializer-and-assignment/case.yaml
+  s_85b97adf1e602f::t_d3d9c383dd536e 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-target-does-not-box-an-external-void-expression/case.yaml
+  s_85b97adf1e602f::t_cdc731e56c19ba 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-target-does-not-invent-a-missing-arm-binding/case.yaml
+  s_85b97adf1e602f::t_7b395719db3d83 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-target-does-not-make-a-numeric-guard-boolean/case.yaml
+  s_85b97adf1e602f::t_e0908961881cf0 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/object-target-reaches-nested-arms-not-the-entry-result/case.yaml
+  s_85b97adf1e602f::t_586550dd835029 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/original/case.yaml
+  s_85b97adf1e602f::t_f2d1474d206d8e 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/qualified-external-void-does-not-become-an-object/case.yaml
+  s_85b97adf1e602f::t_5a45c8d45d39ee 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/qualified-object-target-is-unambiguous-with-a-same-named-class/case.yaml
+  s_85b97adf1e602f::t_96f61d0aa282f5 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-array-as-ternary-condition-at-entry/case.yaml
+  s_85b97adf1e602f::t_d77fc9495cdda4 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-incompatible-return-in-constant-false-if-at-entry/case.yaml
+  s_85b97adf1e602f::t_7bea79e9f5a046 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-incompatible-unselected-ternary-arm-at-entry/case.yaml
+  s_85b97adf1e602f::t_3a6d8cfe287aad 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-undeclared-value-in-unused-method-at-entry/case.yaml
+  s_85b97adf1e602f::t_2505a7ba36e726 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-unused-method-with-incompatible-local-assignment-at-entry/case.yaml
+  s_85b97adf1e602f::t_48101b4d71240f 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-unused-method-with-incompatible-return-at-entry/case.yaml
+  s_85b97adf1e602f::t_a3b3c33adea123 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/reject-unused-method-with-numeric-if-condition-at-entry/case.yaml
+  s_85b97adf1e602f::t_95ff124b469e3d 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/root-object-return-admits-conditional-boxing-in-unused-helper/case.yaml
+  s_85b97adf1e602f::t_e3450990841392 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/same-package-object-declaration-wins-over-java-lang/case.yaml
+  s_85b97adf1e602f::t_aa5bcae460f21b 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/sequence-in-the-else-arm-keeps-the-actual-error-direction/case.yaml
+  s_85b97adf1e602f::t_5a1f0a69eb581c 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/sequence-in-the-then-arm-is-a-type-error-not-an-internal-panic/case.yaml
+  s_85b97adf1e602f::t_529650fa6ec5f3 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/source-object-name-is-not-implicitly-the-java-root-class/case.yaml
+  s_85b97adf1e602f::t_f2c3298068e9bc 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/statically-valid-division-in-constant-false-if-never-runs/case.yaml
+  s_85b97adf1e602f::t_75a7428f5dc2b6 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/unexecuted-external-void-statement-does-not-create-an-effect/case.yaml
+  s_85b97adf1e602f::t_d430c5dc7022c1 1
+tests/e2e/cases/topics/basic-contracts/java-conditional-type-admission/Shape.read/unrelated-object-declaration-does-not-shadow-java-lang/case.yaml
+  s_85b97adf1e602f::t_7ecf9f210e09ab 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "57cc38a77b0fa791c5686ededa26e4ef3b4d0533",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
