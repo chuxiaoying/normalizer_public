@@ -1,3 +1,4 @@
+# 测试意图：排除整数差的偶数倍无法取得的奇数，不会排除任何输入对，不等判断恒真。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

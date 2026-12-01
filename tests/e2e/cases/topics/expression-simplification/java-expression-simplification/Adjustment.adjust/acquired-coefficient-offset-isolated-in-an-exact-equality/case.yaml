@@ -1,3 +1,4 @@
+# 测试意图：等式中整数差的系数整除常量偏移时，应约去系数并保留两输入间的精确差值。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

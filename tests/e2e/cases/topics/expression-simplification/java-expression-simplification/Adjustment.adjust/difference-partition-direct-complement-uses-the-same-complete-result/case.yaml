@@ -1,3 +1,4 @@
+# 测试意图：直接使用严格比较与其补集应覆盖全部输入对，完整返回结果与按整数差划分的等价写法一致。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

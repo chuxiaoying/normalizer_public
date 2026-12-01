@@ -1,3 +1,4 @@
+# 测试意图：两个独立输入的等倍差为零当且仅当二者相等；该关系仍须区分不同返回路径。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

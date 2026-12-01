@@ -1,3 +1,4 @@
+# 测试意图：抵消同值项只消去该项的贡献，另一独立输入仍决定返回值。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

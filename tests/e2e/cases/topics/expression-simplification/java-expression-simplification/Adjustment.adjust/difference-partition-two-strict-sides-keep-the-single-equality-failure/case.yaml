@@ -1,3 +1,4 @@
+# 测试意图：方向相反的严格差值守卫遗漏相等端点，须保留该点的异常；两侧正常返回各自定形。
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1
