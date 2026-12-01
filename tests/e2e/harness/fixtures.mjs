@@ -49,14 +49,12 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   const manifests = rootManifests.concat(mavenDirectories.flatMap(item =>
     readParentPoms(root, directory, item.name))).sort();
   const fixture = YAML.parse(readFileSync(join(root, file), 'utf8'));
-  const { entry: locator, expected, reject, profile, projectRoot } = fixture;
+  const { entry: locator, expected, intent, reject, profile, projectRoot } = fixture;
+  assert.ok(Object.hasOwn(fixture, 'intent'), file + ': missing required intent');
+  assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
-  const keys = ['entry', reject ? 'reject' : 'expected'];
-  if (Object.hasOwn(fixture, 'intent')) {
-    assert.ok(typeof fixture.intent === 'string' && fixture.intent.trim(), file + ': intent must be a nonempty string');
-    keys.push('intent');
-  }
+  const keys = ['entry', 'intent', reject ? 'reject' : 'expected'];
   if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(language === 'java' && !scene && Boolean(reject) === (profile === 'diagnostic-debug'),
       file + ': diagnostic-debug requires a Java rejection; other profiles require a successful Java source case');
