@@ -1,3 +1,4 @@
+# 测试意图：MA-01 零作减数时可消去该层减法，与加零原例得到同一符号结果。
 entry: src/Constant.java#Constant.normalize
 expected:
   schema: normalizer.pers/1
