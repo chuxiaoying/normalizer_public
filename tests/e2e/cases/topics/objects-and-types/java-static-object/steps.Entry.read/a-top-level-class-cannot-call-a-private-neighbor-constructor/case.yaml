@@ -1,3 +1,4 @@
+intent: "同包顶层类之间并不共享 private 构造器权限；其他成员可见也不能让未获准的分配先执行。"
 entry: src/steps/Entry.java#steps.Entry.read
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,3 +1,4 @@
+intent: "不同顶层类即使来自同一源码包也不共享 private 字段；能调用构造器不构成对构造结果内部字段的访问授权。"
 entry: src/steps/Entry.java#steps.Entry.read
 reject:
   kind: PREPROCESS_REQUIRED

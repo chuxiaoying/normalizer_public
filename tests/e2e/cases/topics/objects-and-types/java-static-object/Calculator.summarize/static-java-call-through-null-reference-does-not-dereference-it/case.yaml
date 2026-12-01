@@ -1,3 +1,4 @@
+intent: "Java 允许通过空引用表达式选择已静态绑定的方法；求值该表达式不触发实例空检查，随后仍执行真正的静态体。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

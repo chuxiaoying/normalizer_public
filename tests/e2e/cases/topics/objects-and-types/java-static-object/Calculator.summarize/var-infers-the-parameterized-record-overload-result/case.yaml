@@ -1,3 +1,4 @@
+intent: "var 先依已选有参记录重载推断其返回值类型；不能把有参调用错当分量访问器并夺走实参对结果的贡献。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

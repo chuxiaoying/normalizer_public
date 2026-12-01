@@ -1,3 +1,4 @@
+intent: "记录构造交付中的分量初始化不是任意对象字段写入；对分量实参指向对象的写操作不能作为受支持的分量存储接受。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "未调用的接口私有泛型辅助方法不会改变已合法继承的默认分派；返回只按真实的默认体及业务分支求值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

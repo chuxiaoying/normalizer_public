@@ -1,3 +1,4 @@
+intent: "规范构造器可以先通过局部标量计算准备分量，再写入一次；生成访问器读取已经化简的分量而非中间绑定。"
 entry: src/Demo.java#Demo.run
 expected:
   schema: normalizer.pers/1

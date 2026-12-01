@@ -1,3 +1,4 @@
+intent: "自引用字段类型是闭合的源码类型，不意味着要无限递归构造；新对象未写入的 next 按 null 参与守卫，独立保留本地整数值。"
 entry: src/SelfField.java#SelfField.run
 expected:
   schema: normalizer.pers/1
