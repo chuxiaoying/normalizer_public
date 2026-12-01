@@ -1,0 +1,61 @@
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/a-declared-field-initializer-is-observed-before-the-constructor-write/case.yaml
+  s_85b97adf1e602f::t_c6e48e8987fecd 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/constructor-cannot-delegate-twice/case.yaml
+  s_85b97adf1e602f::t_d24cc2e6607c7e 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/constructor-prologue-updates-a-parameter-before-this-delegation/case.yaml
+  s_85b97adf1e602f::t_a08970a3d11ecf 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/delegating-constructor-uses-the-result-of-its-receiver-free-static-helper/case.yaml
+  s_85b97adf1e602f::t_ae31f74846796d 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/implicit-object-super-cannot-receive-the-pairs-business-argument/case.yaml
+  s_85b97adf1e602f::t_34e816c12ecd4a 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/implicit-record-keeps-the-two-component-arguments-in-order/case.yaml
+  s_85b97adf1e602f::t_df96d9d591bb47 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/implicit-record-needs-an-argument-for-each-component/case.yaml
+  s_85b97adf1e602f::t_be81cb57cef024 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/local-absence-selects-a-present-record-fallback/case.yaml
+  s_85b97adf1e602f::t_48971f8b2183e1 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/locals-before-object-super-survive-in-the-constructor/case.yaml
+  s_85b97adf1e602f::t_84f17c250c7f28 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/locals-before-this-delegation-are-available-to-the-callee/case.yaml
+  s_85b97adf1e602f::t_fab635cc473b4b 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/native-super-constructor-delegation-keeps-the-same-fields/case.yaml
+  s_85b97adf1e602f::t_287470594f8870 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/native-this-constructor-delegation-keeps-the-same-fields/case.yaml
+  s_85b97adf1e602f::t_5562b143872eb0 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/original/case.yaml
+  s_85b97adf1e602f::t_67a724d5f4ed41 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/preconstruction-receiver-read-is-invalid/case.yaml
+  s_85b97adf1e602f::t_89b721424552ce 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/prologue-exception-precedes-constructor-body/case.yaml
+  s_85b97adf1e602f::t_5d564169b3530a 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/record-constructor-keeps-the-allocated-reference-component/case.yaml
+  s_85b97adf1e602f::t_d7a7c18ed96520 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/record-initializer-invokes-a-fresh-receiver-before-storing-components/case.yaml
+  s_85b97adf1e602f::t_a31b87308b3fe6 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/this-delegation-evaluates-negated-and-widened-argument/case.yaml
+  s_85b97adf1e602f::t_f480359d85b7b9 1
+tests/e2e/cases/topics/basic-contracts/basic-return-shape/PairFactory.make/widen-gap/case.yaml
+  s_85b97adf1e602f::t_c81a31dd5117e9 1
+tests/e2e/cases/topics/basic-contracts/basic-unsupported-source-boundary/UnsupportedBoundary.format/a-familiar-spelling-does-not-close-an-opaque-method/case.yaml
+  s_85b97adf1e602f::t_9d828d9358638d 1
+tests/e2e/cases/topics/basic-contracts/basic-unsupported-source-boundary/UnsupportedBoundary.format/increment-before-format/case.yaml
+  s_85b97adf1e602f::t_4a60b58de5c818 1
+tests/e2e/cases/topics/basic-contracts/basic-unsupported-source-boundary/UnsupportedBoundary.format/original/case.yaml
+  s_85b97adf1e602f::t_c16df8a02b4a39 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6a0e318fd977a25d2a7c1922a0ff15008d878000",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
