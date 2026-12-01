@@ -1109,7 +1109,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
                     .ok_or("wait requires a locally started task")?;
                 *waited = true;
             }
-            _ => return Err("unclosed operation in settled entry".into()),
+            _ => unreachable!("the TypeScript adapter emits closed settled actions"),
         }
     }
     if tasks.values().any(|waited| !*waited) {
