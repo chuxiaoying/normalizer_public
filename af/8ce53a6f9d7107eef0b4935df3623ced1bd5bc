@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/decimal-projection-cannot-retype-an-integer-row/src/JoinService.java
+  s_f8560e4e0e1283::t_85962caeb4ed7f 1-16
+tests/seeds/topics/relational-data/java-join.md
+  s_f8560e4e0e1283::t_85962caeb4ed7f 90-91
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/decimal-projection-cannot-retype-an-integer-row/case.yaml
+  s_f8560e4e0e1283::t_85962caeb4ed7f 1-7
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_446a32ba48362d 42-44
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_f8560e4e0e1283::t_82ddf8d102c73d 847-850
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "af8ce53a6f9d7107eef0b4935df3623ced1bd5bc",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
