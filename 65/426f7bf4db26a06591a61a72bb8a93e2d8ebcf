@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-cancel-equivalent-products-with-unrelated-addend/case.yaml
+  s_85b97adf1e602f::t_fd928a375c0249 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-inclusive-lower-bound-for-a-nondivisible-difference/case.yaml
+  s_85b97adf1e602f::t_a0b6b0100ecf51 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-negative-scale-reverses-the-ordered-relation/case.yaml
+  s_85b97adf1e602f::t_9552f02a5bae49 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-nondivisible-equality-has-no-integer-pair/case.yaml
+  s_85b97adf1e602f::t_b70ccc038f4ff8 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-nondivisible-inequality-excludes-no-integer-pair/case.yaml
+  s_85b97adf1e602f::t_10b1aa753e6d05 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-offset-isolated-in-an-exact-equality/case.yaml
+  s_85b97adf1e602f::t_b685ecb0b446d0 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-one-sum-does-not-absorb-an-unrelated-addend/case.yaml
+  s_85b97adf1e602f::t_80e761277172b5 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-same-base-under-commutation/case.yaml
+  s_85b97adf1e602f::t_79b64b48b83f3f 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-strict-upper-bound-for-a-nondivisible-difference/case.yaml
+  s_85b97adf1e602f::t_42ed496a6dbe51 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-sum-to-one/case.yaml
+  s_85b97adf1e602f::t_8b6e8b0967ca58 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-sum-to-zero/case.yaml
+  s_85b97adf1e602f::t_3042c1a1e757d9 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-three-copies-of-one-acquired-value/case.yaml
+  s_85b97adf1e602f::t_d4999c7807bd67 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-unequal-coefficients-are-not-a-shared-scale/case.yaml
+  s_85b97adf1e602f::t_af31df71eb7345 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-zero-comparison-still-distinguishes-two-inputs/case.yaml
+  s_85b97adf1e602f::t_1a04e809d6da3b 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/acquired-coefficient-zero-multiplier-keeps-the-unrelated-term/case.yaml
+  s_85b97adf1e602f::t_7dcac9759cd2e9 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/closed-decimal-division-preserves-its-exact-fraction/case.yaml
+  s_85b97adf1e602f::t_90365779ef5a74 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/difference-partition-direct-complement-uses-the-same-complete-result/case.yaml
+  s_85b97adf1e602f::t_b108d0843e0d03 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/difference-partition-direct-strict-comparisons-keep-the-same-failure/case.yaml
+  s_85b97adf1e602f::t_c620984c907991 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/difference-partition-scaled-complements-cover-all-integer-pairs/case.yaml
+  s_85b97adf1e602f::t_e76ab79b44568d 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/difference-partition-the-omitted-cell-can-be-an-offset-equality/case.yaml
+  s_85b97adf1e602f::t_2b578c8d5b577c 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/difference-partition-two-strict-sides-keep-the-single-equality-failure/case.yaml
+  s_85b97adf1e602f::t_03e9a53c98fde9 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/explicit-decimal-to-integer-cast-truncates-toward-zero/case.yaml
+  s_85b97adf1e602f::t_a68439593940d6 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/mixed-parity-has-no-integer-solution/case.yaml
+  s_85b97adf1e602f::t_53885fd181b6fb 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/original/case.yaml
+  s_85b97adf1e602f::t_6b5ed8ebdbedb6 1
+tests/e2e/cases/topics/expression-simplification/java-expression-simplification/Adjustment.adjust/solve-with-scaled-difference/case.yaml
+  s_85b97adf1e602f::t_338b2dec3cb6bd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "65426f7bf4db26a06591a61a72bb8a93e2d8ebcf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
