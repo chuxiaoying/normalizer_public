@@ -1,3 +1,4 @@
+intent: "类的泛型接口实参与辅助方法声明匹配时，可沿该实例执行源码；类型实参只确定合法绑定，不替代实际方法贡献。"
 entry: src/ArityDemo.java#ArityDemo.INSTANCE.run
 expected:
   schema: normalizer.pers/1

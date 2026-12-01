@@ -1,3 +1,4 @@
+intent: "接口 default 依然按语言规则参与继承和分派，不能再用 final 禁止覆盖；不合法的组合不能从可执行体获得准入。"
 entry: src/Billing.java#Billing.charge
 reject:
   fragments:

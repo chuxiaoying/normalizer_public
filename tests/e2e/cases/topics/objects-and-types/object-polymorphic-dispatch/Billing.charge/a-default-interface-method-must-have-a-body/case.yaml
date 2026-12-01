@@ -1,3 +1,4 @@
+intent: "default 代表可执行的接口实例实现，必须有源码体；缺少方法体不能降格成合法抽象方法。"
 entry: src/Billing.java#Billing.charge
 reject:
   fragments:
