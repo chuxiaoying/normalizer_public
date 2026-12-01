@@ -1,3 +1,4 @@
+# 测试意图：可空字段的判空以成功取得对应行为前提。第二行不存在时仍抛越界异常，有行且备注为空时才返回真。
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

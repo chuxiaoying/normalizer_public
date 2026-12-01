@@ -1,3 +1,4 @@
+# 测试意图：数组别名共享同一次查询的结果。通过别名读取第二行，其排序、字段来源和越界条件均应沿用原数组。
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

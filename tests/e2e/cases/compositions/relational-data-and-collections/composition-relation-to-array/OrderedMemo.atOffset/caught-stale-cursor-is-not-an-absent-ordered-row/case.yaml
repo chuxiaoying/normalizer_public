@@ -1,3 +1,4 @@
+# 测试意图：游标失效时，捕获校验异常得到假值；有效游标读取第二行时，行数不足仍须暴露数组越界异常。
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

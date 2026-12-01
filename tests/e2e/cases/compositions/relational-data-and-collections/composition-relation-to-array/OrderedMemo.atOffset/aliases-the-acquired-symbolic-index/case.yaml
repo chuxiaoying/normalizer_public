@@ -1,3 +1,4 @@
+# 测试意图：给动态下标和选中行分别命名后，字段读取仍取入口指定的位置，负数及达到结果长度的下标仍越界。
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

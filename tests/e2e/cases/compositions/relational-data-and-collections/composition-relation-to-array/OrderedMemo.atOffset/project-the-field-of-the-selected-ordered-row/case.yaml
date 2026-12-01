@@ -1,3 +1,4 @@
+# 测试意图：从两个可空首行中选择其一后，存在性守卫与字段投影必须指向同一分支的记录；该分支无行时返回零。
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1
