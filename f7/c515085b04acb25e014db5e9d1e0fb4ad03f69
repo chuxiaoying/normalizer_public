@@ -1,0 +1,113 @@
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/an-application-clock-with-an-argument-is-not-a-time-acquisition/case.yaml
+  s_85b97adf1e602f::t_ef3371b285acfe 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/an-application-field-does-not-bind-the-stdlib-namespace/case.yaml
+  s_85b97adf1e602f::t_1ed4c1246c59c5 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/compound-boolean-and-evaluates-rhs-even-after-false/case.yaml
+  s_85b97adf1e602f::t_1db81a1db02167 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/compound-boolean-or-evaluates-rhs-even-after-true/case.yaml
+  s_85b97adf1e602f::t_e8f3c2526b4461 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/compound-boolean-xor-yields-the-changed-slot/case.yaml
+  s_85b97adf1e602f::t_a64275a9f976fb 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/conditional-unboxing-defaults-only-an-absent-local-override/case.yaml
+  s_85b97adf1e602f::t_859f085d058303 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/decimal-comparison-does-not-eagerly-acquire-clock/case.yaml
+  s_85b97adf1e602f::t_da1ecb6f7b2f16 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/decimal-short-circuit-uses-the-same-total-values-as-eager-and/case.yaml
+  s_85b97adf1e602f::t_7cbb2f641f6abe 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-and-binds-before-or/case.yaml
+  s_85b97adf1e602f::t_4d43e03bba68f1 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-and-does-not-coerce-the-integer-operand/case.yaml
+  s_85b97adf1e602f::t_45f3a716bf5e0f 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-and-uses-two-boolean-values/case.yaml
+  s_85b97adf1e602f::t_4d3adfbe3d9503 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-compound-and-uses-the-bound-slot/case.yaml
+  s_85b97adf1e602f::t_61fd779dc2e448 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-compound-or-observes-clock-on-the-right/case.yaml
+  s_85b97adf1e602f::t_2de487cad89f66 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-compound-xor-updates-the-bound-slot/case.yaml
+  s_85b97adf1e602f::t_55cd825f6fc7c7 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-conditional-left-failure-protects-only-the-right/case.yaml
+  s_85b97adf1e602f::t_316e10e22f8dc7 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-false-and-still-acquires-clock/case.yaml
+  s_85b97adf1e602f::t_3923732d151961 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-left-throw-preempts-right-acquisition/case.yaml
+  s_85b97adf1e602f::t_d4fdaae06b24c9 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-or-uses-two-boolean-values/case.yaml
+  s_85b97adf1e602f::t_29cffdc3ba4334 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-right-throw-is-not-masked-by-true/case.yaml
+  s_85b97adf1e602f::t_caf46aa9a5f1c5 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-right-throw-keeps-earlier-observation/case.yaml
+  s_85b97adf1e602f::t_25db4fb5213702 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-true-or-still-acquires-clock/case.yaml
+  s_85b97adf1e602f::t_83e4936984bc45 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-boolean-xor-is-inequality-of-acquired-values/case.yaml
+  s_85b97adf1e602f::t_a8e9d58c3ed324 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/eager-decimal-comparison-really-acquires-clock-on-every-path/case.yaml
+  s_85b97adf1e602f::t_cd12279e1df7ae 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/explicit-decimal-conditional-selects-the-same-total-boolean-form/case.yaml
+  s_85b97adf1e602f::t_5ed9dcd8f4af8a 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/inactive-is-false/case.yaml
+  s_85b97adf1e602f::t_d84b9adb1d661c 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/machine-bit-mask-is-not-inferred-from-a-business-number/case.yaml
+  s_85b97adf1e602f::t_fcfd0d0b5b56f5 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-eager-increments-update-the-same-slot/case.yaml
+  s_85b97adf1e602f::t_3a56913943bd76 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-eager-right-operand-sees-the-first-slot-update/case.yaml
+  s_85b97adf1e602f::t_af3a599e0aa9d2 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-false-short-circuit-keeps-the-original-slot/case.yaml
+  s_85b97adf1e602f::t_dfe48803f38927 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-first-operand-failure-keeps-the-unmodified-slot/case.yaml
+  s_85b97adf1e602f::t_3c3b8cf647f089 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-short-circuit-increment-only-updates-the-live-arm/case.yaml
+  s_85b97adf1e602f::t_eadd99f41a01e7 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-slot-write-survives-the-second-operand-failure/case.yaml
+  s_85b97adf1e602f::t_9070b1cf730775 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-ternary-joins-the-two-local-slot-writes/case.yaml
+  s_85b97adf1e602f::t_71ca1cd31f7501 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-ternary-keeps-prefix-versus-postfix-result/case.yaml
+  s_85b97adf1e602f::t_720cc0335f6064 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nonnegative-value/case.yaml
+  s_85b97adf1e602f::t_73c39eeafdec46 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nullable-boolean-guard-only-unboxes-a-present-approval/case.yaml
+  s_85b97adf1e602f::t_b128750fc8c2c3 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/original/case.yaml
+  s_85b97adf1e602f::t_9d7302d9fe43b7 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/reversed-decimal-short-circuit-keeps-the-same-total-boolean-form/case.yaml
+  s_85b97adf1e602f::t_3581b6975cf853 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/short-circuit-executes-the-right-local-assignment-only-when-needed/case.yaml
+  s_85b97adf1e602f::t_2922ee904c90ad 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/short-circuit-false-and-does-not-acquire-eager-comparison/case.yaml
+  s_85b97adf1e602f::t_0e7b9adc8f4d88 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/short-circuit-or-skips-the-throw-when-its-left-is-true/case.yaml
+  s_85b97adf1e602f::t_1ddaeeac34d0b4 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/storing-the-same-value-in-both-ternary-arms-updates-the-caller-frame/case.yaml
+  s_85b97adf1e602f::t_538ef6d003e646 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/ternary-prefix-and-postfix-with-the-same-updated-local/case.yaml
+  s_85b97adf1e602f::t_e8847b63ec398b 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/ternary-rejoins-two-locals-when-both-final-values-agree/case.yaml
+  s_85b97adf1e602f::t_01b8bd8c847a6b 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/text-presence-after-the-clear-is-exactly-the-keep-guard/case.yaml
+  s_85b97adf1e602f::t_9fab7c7d1c4710 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/throwing-receiver-finishes-before-the-field-read/case.yaml
+  s_85b97adf1e602f::t_ade73be2e67953 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/throwing-ternary-condition-does-not-demand-an-unavailable-body/case.yaml
+  s_85b97adf1e602f::t_73f49b06615f55 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/throwing-ternary-condition-does-not-increment-a-slot/case.yaml
+  s_85b97adf1e602f::t_61dbf67532009e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f7c515085b04acb25e014db5e9d1e0fb4ad03f69",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
