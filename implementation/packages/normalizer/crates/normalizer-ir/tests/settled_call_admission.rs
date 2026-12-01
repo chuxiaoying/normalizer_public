@@ -1,4 +1,4 @@
-use normalizer_ir::carrier::{Action, SettledSteps};
+use normalizer_ir::carrier::SettledSteps;
 use serde_json::{json, Value};
 
 fn steps(action: Value) -> Result<SettledSteps, serde_json::Error> {
@@ -29,26 +29,5 @@ fn settled_calls_accept_only_closed_arguments() {
             steps(action).unwrap_err().to_string(),
             "unclosed operation in settled entry"
         );
-    }
-}
-
-#[test]
-fn settled_entry_preserves_synchronous_call_binding_and_site() {
-    for port in [Some("audit"), None] {
-        let parsed = steps(json!({
-            "op": "call_sync", "port": port, "target": "submit", "site": "site-1"
-        }))
-        .unwrap();
-        let [Action::CallSync {
-            port: actual_port,
-            target,
-            site,
-        }] = parsed.as_slice()
-        else {
-            panic!("synchronous call must remain in the settled entry");
-        };
-        assert_eq!(actual_port.as_deref(), port);
-        assert_eq!(target, "submit");
-        assert_eq!(site, "site-1");
     }
 }

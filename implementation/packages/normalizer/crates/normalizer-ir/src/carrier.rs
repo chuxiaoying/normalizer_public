@@ -1085,7 +1085,6 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     for action in steps {
         match action {
             Action::Rethrow | Action::LocalIr { .. } => {}
-            Action::CallSync { .. } => {}
             Action::WriteState { value, .. } if expression_is_closed(value) => {}
             Action::Let { value, .. } | Action::Return { value } if expression_is_closed(value) => {
             }
