@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/conditional-failure-alone-enables-third-call/case.yaml
+  s_85b97adf1e602f::t_a79acb3889805b 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-flag-cannot-coincide-with-a-successful-value/case.yaml
+  s_85b97adf1e602f::t_ea0809af06ab69 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-type-tests-keep-one-normal-prefix/case.yaml
+  s_85b97adf1e602f::t_d21cbb691bce32 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/false-first-arm-then-failing-third-call/case.yaml
+  s_85b97adf1e602f::t_3466341494a808 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/one-of-two-failures-controls-the-fourth-call/case.yaml
+  s_85b97adf1e602f::t_a9900748d8dd3a 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/only-one-failure-enables-the-third-call/case.yaml
+  s_85b97adf1e602f::t_564c8be052cd02 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_59a27b424b5bd0 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-conjunction-and-its-complement-keep-the-fixed-fee/case.yaml
+  s_85b97adf1e602f::t_e5a9c1f618256d 1
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/permit-disjunction-and-its-complement-keep-the-fixed-fee/case.yaml
+  s_85b97adf1e602f::t_85fae3fe0723ae 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6e4f948a209893f7626a3b7af7e81f5a2de21f8d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
