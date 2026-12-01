@@ -1,3 +1,4 @@
+intent: "按已取得回执向量的可空文本字段计数时跳过 null，重复的非空文本仍各计一次；不把空值改写为空串，也不省略取得向量的调用。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

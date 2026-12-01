@@ -1,3 +1,4 @@
+intent: "同一端口的后续读取返回相同类型，也不能覆盖已捕获的第一份向量；保留三次调用的实际顺序，投影计数仍只引用归档回执。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "已取得库存才能按可用量筛选并去重库位文本；端口拒绝时保留声明的异常完成，但不得执行成功路径上的计数写入。"
 entry: src/Inventory.ts#onLoad
 expected:
   schema: normalizer.pers/1

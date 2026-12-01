@@ -1,3 +1,4 @@
+intent: "端口形参的合法美元符绑定不改写入口参数的身份；外部调用按位置传递实际入参，写入取该次调用的回执。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

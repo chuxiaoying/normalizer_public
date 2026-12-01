@@ -1,3 +1,4 @@
+intent: "按文本去重计数时，过滤和定形必须区分两种不同的孤立 UTF-16 码元；不能因都不是完整字符而将两个排除条件合并。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
