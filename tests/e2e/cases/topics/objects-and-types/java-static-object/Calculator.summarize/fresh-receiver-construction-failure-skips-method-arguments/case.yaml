@@ -1,3 +1,4 @@
+intent: "方法接收者须先构造成功才轮到方法实参；构造异常先结束路径，不能再求值右侧无源码的实参调用。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

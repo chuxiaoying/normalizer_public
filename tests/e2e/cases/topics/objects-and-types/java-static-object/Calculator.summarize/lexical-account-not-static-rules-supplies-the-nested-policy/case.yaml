@@ -1,3 +1,4 @@
+intent: "局部变量优先于同名类型提供实际接收者；沿该局部对象读取的策略及其构造分支不能被同名类静态字段替换。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

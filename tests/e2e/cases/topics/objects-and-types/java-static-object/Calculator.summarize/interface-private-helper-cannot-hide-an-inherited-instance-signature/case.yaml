@@ -1,3 +1,4 @@
+intent: "子接口的私有方法不能以同签名遮盖父接口的实例声明；即使入口没有实例化，仍需拒绝不合法的类型形状。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

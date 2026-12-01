@@ -1,3 +1,4 @@
+intent: "新建记录的自动访问器绑定到其声明对应的构造参数位置；首分量依赖原实参，不能被邻近的常量掩盖。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

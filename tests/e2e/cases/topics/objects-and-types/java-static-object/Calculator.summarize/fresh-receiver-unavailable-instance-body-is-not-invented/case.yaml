@@ -1,3 +1,4 @@
+intent: "新接收者的已绑定方法若没有源码实现且没有标准或外部合同，执行到调用时须拒绝，不按字段内容推断一个默认方法体。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

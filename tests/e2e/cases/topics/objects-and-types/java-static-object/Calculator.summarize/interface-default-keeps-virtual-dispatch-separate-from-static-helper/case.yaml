@@ -1,3 +1,4 @@
+intent: "默认方法内部的抽象调用按具体实例动态分派，而随后通过接口类型名指定的静态辅助调用不参与虚分派；两步的偏移都要保留。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

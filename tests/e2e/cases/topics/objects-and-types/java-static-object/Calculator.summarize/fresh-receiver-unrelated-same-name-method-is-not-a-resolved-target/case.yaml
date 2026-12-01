@@ -1,3 +1,4 @@
+intent: "新建对象的成员只从该类型的可达声明解析；其他无关类有同名方法也不能作为候选补全目标。"
 entry: src/Calculator.java#Calculator.summarize
 reject:
   fragments:

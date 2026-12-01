@@ -1,3 +1,4 @@
+intent: "类型测试和随后的虚调用要共享实际对象身份；按具体类型选出的最低数额必须传给同一实例的对应实现。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1
