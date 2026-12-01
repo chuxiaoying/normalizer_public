@@ -1,3 +1,4 @@
+intent: "方法内较早的时钟读取在其后异常时仍保留；调用返回之后的另一次读取只在该实现正常完成的路径发生。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1

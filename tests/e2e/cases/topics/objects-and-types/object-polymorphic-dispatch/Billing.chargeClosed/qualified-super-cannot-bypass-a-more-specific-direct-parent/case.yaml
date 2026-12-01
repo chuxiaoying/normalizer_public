@@ -1,3 +1,4 @@
+intent: "当已实现更具体的直接接口时，不能经不那么具体的直接父接口限定 super 绕过其重写；拒绝非法调用绑定。"
 entry: src/Billing.java#Billing.chargeClosed
 reject:
   fragments:

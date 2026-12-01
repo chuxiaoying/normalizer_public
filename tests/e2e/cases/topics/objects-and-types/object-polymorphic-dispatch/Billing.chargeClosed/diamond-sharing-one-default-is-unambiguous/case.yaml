@@ -1,3 +1,4 @@
+intent: "菱形继承两条路径若指向同一默认声明，就仍有唯一实现；不按经过的接口数量把同一方法计算两次或判成冲突。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1

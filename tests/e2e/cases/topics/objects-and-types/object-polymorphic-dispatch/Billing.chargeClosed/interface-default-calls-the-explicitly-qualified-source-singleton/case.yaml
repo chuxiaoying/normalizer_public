@@ -1,3 +1,4 @@
+intent: "默认体中的类型限定明确指定另一静态装配实例；不能把该实体的调用误分派给当前默认方法的 this。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1

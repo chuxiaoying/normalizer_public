@@ -1,3 +1,4 @@
+intent: "明确构造唯一具体类型后，开放接口定义并不阻止该次虚调用执行源码；输入的偏移结果来自该实例实现，不来自无关类。"
 entry: src/Billing.java#Billing.chargeClosed
 expected:
   schema: normalizer.pers/1
