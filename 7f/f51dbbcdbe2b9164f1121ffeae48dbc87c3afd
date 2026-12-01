@@ -1,0 +1,31 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_cb247ee18ad2bf 558
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-arm-preserves-text-when-passed-to-a-text-helper/src/SwitchMode.java
+  s_bf25257a817dfa::t_7009e56f0fd43b 1-12
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-arm-preserves-text-when-passed-to-a-text-helper/case.yaml
+  s_bf25257a817dfa::t_29e3ffa28f41cc 10-14
+  s_bf25257a817dfa::t_7009e56f0fd43b 1-9
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-arm-preserves-text-when-passed-to-a-wide-helper/src/SwitchMode.java
+  s_bf25257a817dfa::t_7009e56f0fd43b 1-12
+tests/seeds/topics/control-flow/java-switch-branch.md
+  s_bf25257a817dfa::t_7009e56f0fd43b 59-60
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/switch-arm-preserves-text-when-passed-to-a-wide-helper/case.yaml
+  s_bf25257a817dfa::t_7009e56f0fd43b 1-9
+  s_bf25257a817dfa::t_29e3ffa28f41cc 10-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7ff51dbbcdbe2b9164f1121ffeae48dbc87c3afd",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
