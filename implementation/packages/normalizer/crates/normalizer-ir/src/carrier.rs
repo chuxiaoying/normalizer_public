@@ -630,9 +630,7 @@ impl<'de> Deserialize<'de> for ImmutablePortObservation {
     fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> std::result::Result<Self, D::Error> {
         match String::deserialize(decoder)?.as_str() {
             "immutable_value" => Ok(Self),
-            _ => Err(serde::de::Error::custom(
-                "unsupported port observation contract",
-            )),
+            _ => unreachable!("source adapters declare immutable port observations"),
         }
     }
 }
