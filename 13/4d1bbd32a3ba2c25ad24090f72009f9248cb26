@@ -1,0 +1,37 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/accept-empty-package-manifest/case.yaml
+  s_85b97adf1e602f::t_252d2849bba206 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/directive-in-return-expression/case.yaml
+  s_85b97adf1e602f::t_ed29c69026fc5e 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/entry-state-annotation-binds-one-source-variable/case.yaml
+  s_85b97adf1e602f::t_0ce81a0998591c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/forward-local-reference/case.yaml
+  s_85b97adf1e602f::t_653609375f7267 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/local-caption-branches/case.yaml
+  s_85b97adf1e602f::t_8cfcadfc3dc390 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/optional-parameter-is-not-a-no-argument-supplier/case.yaml
+  s_85b97adf1e602f::t_9d9fa7339d3811 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/original/case.yaml
+  s_85b97adf1e602f::t_946cae774c9681 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/prepared-component-projection-has-no-function-argument/case.yaml
+  s_85b97adf1e602f::t_050ab894d7afd2 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/projection-preflight-rejects-an-unused-helper-with-resolved-any/case.yaml
+  s_85b97adf1e602f::t_b95cc22daea64f 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--caption/renamed-loading-caption/case.yaml
+  s_85b97adf1e602f::t_a49a6c47ac60f7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "134d1bbd32a3ba2c25ad24090f72009f9248cb26",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
