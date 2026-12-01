@@ -213,12 +213,6 @@ pub(crate) fn canonicalize_terminal_completion(
     }
     let partition =
         crate::domains::completion::failure_partition(condition.as_not().unwrap_or(condition))?;
-    if earlier
-        .iter()
-        .any(|(guard, _)| guard.may_observe_sql_unknown())
-    {
-        return None;
-    }
     use crate::builder as b;
     let remaining = earlier.iter().fold(
         parent.cloned().unwrap_or_else(|| b::lit_bool(true)),
@@ -244,11 +238,6 @@ fn preferred_complement_for_case(
     no: &Expr,
     context: &dyn SortContext,
 ) -> Option<Expr> {
-    // In SQL a third outcome can fall through in both orientations.
-    // NOT UNKNOWN does not select the former ELSE arm.
-    if condition.may_observe_sql_unknown() {
-        return None;
-    }
     let complement = crate::normalize_with(crate::builder::not(condition.clone()), context);
     let original = crate::builder::case_when(vec![(condition.clone(), yes.clone())], no.clone());
     let swapped = crate::builder::case_when(vec![(complement.clone(), no.clone())], yes.clone());
