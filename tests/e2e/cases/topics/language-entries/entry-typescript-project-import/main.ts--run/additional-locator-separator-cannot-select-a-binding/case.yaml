@@ -1,3 +1,4 @@
+intent: "入口定位符只能指定一个导出绑定，多余的井号使绑定部分不符合入口语法。"
 entry: 'src/main.ts#run#other'
 reject:
   fragments:

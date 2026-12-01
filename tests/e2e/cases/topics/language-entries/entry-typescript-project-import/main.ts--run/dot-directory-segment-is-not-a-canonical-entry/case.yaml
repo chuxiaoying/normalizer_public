@@ -1,3 +1,4 @@
+intent: "入口定位要求路径已规范化，指向同一文件的显式当前目录段也应拒绝。"
 entry: 'src/./main.ts#run'
 reject:
   fragments:

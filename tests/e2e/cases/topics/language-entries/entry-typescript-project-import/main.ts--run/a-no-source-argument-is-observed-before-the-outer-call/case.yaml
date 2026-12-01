@@ -1,3 +1,4 @@
+intent: "嵌套调用先求值实参，实参中的无源码方法最先触发拒绝，诊断应指向该方法。"
 entry: src/main.ts#run
 reject:
   fragments:

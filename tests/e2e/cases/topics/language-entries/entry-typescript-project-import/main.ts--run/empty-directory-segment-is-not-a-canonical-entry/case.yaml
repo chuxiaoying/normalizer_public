@@ -1,3 +1,4 @@
+intent: "入口定位不接受由连续斜线形成的空路径段，即使合并斜线即可找到合法源码。"
 entry: 'src//main.ts#run'
 reject:
   fragments:
