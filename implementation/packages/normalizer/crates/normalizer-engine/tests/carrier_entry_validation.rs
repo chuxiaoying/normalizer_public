@@ -73,6 +73,18 @@ fn probe_body(
             value: math::builder::lit_int(2),
         }),
     };
+    let void_helper = Function {
+        params: vec![],
+        returns: "unit".into(),
+        origin: Origin {
+            path: "src/Probe.java".into(),
+            excerpt: String::new(),
+        },
+        body: Node::Const(AdmittedConstant {
+            ty: Ty::Unit,
+            value: math::builder::lit_null(),
+        }),
+    };
     let method = Function {
         params: vec![Parameter {
             name: "this".into(),
@@ -94,6 +106,7 @@ fn probe_body(
         functions: BTreeMap::from([
             (entry.clone(), function),
             ("Probe.helper".into(), helper),
+            ("Probe.void_helper".into(), void_helper),
             ("Probe.method".into(), method),
         ]),
         entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
@@ -103,6 +116,55 @@ fn probe_body(
     };
     let loaded = Loaded::from_carrier(project).unwrap();
     loaded.render_entry(&entry)
+}
+
+#[test]
+fn discarded_invocation_requires_a_void_executable_call() {
+    let integer = || {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(2),
+        })
+    };
+    let invoke = |name: &str| Node::Invoke {
+        function: name.into(),
+        args: vec![],
+    };
+    let run = |call| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            Node::Action {
+                returns: Ty::Integer,
+                steps: vec![
+                    Action::InvokeDiscard { call },
+                    Action::Return { value: integer() },
+                ],
+            },
+        )
+    };
+    for (call, diagnostic) in [
+        (integer(), "void call requires an executable target"),
+        (
+            invoke("Probe.helper"),
+            "discarded invocation requires a void result",
+        ),
+    ] {
+        let error = run(call).unwrap_err();
+        assert!(error.contains(diagnostic), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let expected = probe_body(
+        "src/Probe.java#Probe.run",
+        BTreeMap::new(),
+        vec![],
+        "number",
+        integer(),
+    )
+    .unwrap();
+    assert_eq!(run(invoke("Probe.void_helper")).unwrap(), expected);
 }
 
 #[test]
