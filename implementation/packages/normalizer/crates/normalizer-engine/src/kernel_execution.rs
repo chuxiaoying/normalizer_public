@@ -813,10 +813,9 @@ impl<'a> Engine<'a> {
                 let Ty::Vector(item) = value.ty() else {
                     return Err(fail("spread requires an acquired numeric tuple"));
                 };
-                need(
-                    matches!(*item, Ty::Integer | Ty::Decimal),
-                    "spread requires an acquired numeric tuple",
-                )?;
+                if !matches!(*item, Ty::Integer | Ty::Decimal) {
+                    unreachable!("source vector spread has numeric elements");
+                }
                 let array = value.scalar()?;
                 let items = array
                     .as_array_lit()

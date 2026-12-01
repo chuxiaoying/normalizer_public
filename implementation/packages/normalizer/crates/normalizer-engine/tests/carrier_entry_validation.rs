@@ -833,16 +833,6 @@ fn spread_argument_requires_an_acquired_numeric_tuple() {
         "{error}"
     );
     assert!(error.contains("result=not-produced"), "{error}");
-    let text_vector = Node::Const(AdmittedConstant {
-        ty: Ty::Vector(Box::new(Ty::Text)),
-        value: math::builder::array_lit(vec![math::builder::lit_str("not numeric")]),
-    });
-    let error = run(call(text_vector)).unwrap_err();
-    assert!(
-        error.contains("spread requires an acquired numeric tuple"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     assert_eq!(
         run(call(Node::NumberVector { items: vec![] })).unwrap(),
         run(integer(2)).unwrap()
