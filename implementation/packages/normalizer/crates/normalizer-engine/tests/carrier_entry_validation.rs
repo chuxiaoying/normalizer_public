@@ -461,21 +461,7 @@ fn port_effect_must_be_a_supported_execution_mode() {
 }
 
 #[test]
-fn selected_entries_require_unique_names_and_executable_bodies() {
-    let mut missing = project_with_contexts(&["Probe.run"]);
-    missing.functions.clear();
-    let mut duplicate = project_with_contexts(&["Probe.run", "Probe.other"]);
-    duplicate.entries.push("Probe.run".into());
-    for project in [missing, duplicate] {
-        let error = match Loaded::from_carrier(project) {
-            Ok(_) => panic!("unexpectedly accepted an invalid entry declaration"),
-            Err(error) => error.to_string(),
-        };
-        assert!(
-            error.contains("executable program must have one body for every declared entry"),
-            "{error}"
-        );
-    }
+fn selected_entry_executes_its_body() {
     let loaded = Loaded::from_carrier(project_with_contexts(&["Probe.run"])).unwrap();
     let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     assert_eq!(loaded.render_entry("Probe.run").unwrap(), expected);

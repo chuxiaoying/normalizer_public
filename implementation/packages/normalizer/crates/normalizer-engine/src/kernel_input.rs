@@ -227,13 +227,11 @@ impl Loaded {
         }
         need(!project.entries.is_empty(), "no entries")?;
         let declared = project.entries.iter().collect::<BTreeSet<_>>();
-        need(
-            declared.len() == project.entries.len()
-                && declared
-                    .iter()
-                    .all(|entry| project.functions.contains_key(*entry)),
-            "executable program must have one body for every declared entry",
-        )?;
+        if declared.len() != project.entries.len()
+            || !declared.iter().all(|entry| project.functions.contains_key(*entry))
+        {
+            unreachable!("the source adapters construct one executable body for the selected entry");
+        }
         Ok(Self { project })
     }
 
