@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/repeated-clamp-does-not-add-a-redundant-guard/src/RangeValue.java
+  s_bf25257a817dfa::t_80bc514757ec5e 1-7
+tests/seeds/topics/loops-and-termination/java-loop-fold.md
+  s_bf25257a817dfa::t_80bc514757ec5e 199-200
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/repeated-clamp-does-not-add-a-redundant-guard/case.yaml
+  s_bf25257a817dfa::t_80bc514757ec5e 1-12
+coverage-handoff/phase-2/results.tsv
+  s_bf25257a817dfa::t_72772b95c124e8 511-512
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e284a8f3ed53a7bb9768845423a29b0de22f8035",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
