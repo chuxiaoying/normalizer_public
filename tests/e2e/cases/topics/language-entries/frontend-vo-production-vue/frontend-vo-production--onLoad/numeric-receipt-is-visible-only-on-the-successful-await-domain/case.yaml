@@ -1,3 +1,4 @@
+intent: "精确数值回执只能在成功等待的域内参与加法和状态写入；显式捕获的失败域写零并传递原异常，不能读取失败回执的数值。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

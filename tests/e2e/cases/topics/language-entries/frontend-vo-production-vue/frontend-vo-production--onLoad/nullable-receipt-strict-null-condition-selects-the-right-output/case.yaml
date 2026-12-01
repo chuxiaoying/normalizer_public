@@ -1,3 +1,4 @@
+intent: "严格等于 null 的条件只在缺值臂选后备文本；相反分支使用已取得的原字段，不再次调用端口。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

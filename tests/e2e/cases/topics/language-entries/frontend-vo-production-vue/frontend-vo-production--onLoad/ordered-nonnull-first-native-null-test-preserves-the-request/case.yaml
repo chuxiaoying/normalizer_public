@@ -1,3 +1,4 @@
+intent: "有序首项的投影字段与空序列后备值均不为空时，严格 null 测试可定为恒假；此前已经发出的读取仍保留。"
 entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1

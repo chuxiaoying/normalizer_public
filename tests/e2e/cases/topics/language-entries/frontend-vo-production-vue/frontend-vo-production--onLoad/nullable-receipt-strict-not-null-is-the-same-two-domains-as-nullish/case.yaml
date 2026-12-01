@@ -1,3 +1,4 @@
+intent: "在只含文本和 null 的声明域内，严格非空判断和空值合并可定为同一选择；非空臂保留回执的实际字段，不把空串当成缺值。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

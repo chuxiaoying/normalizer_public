@@ -1,3 +1,4 @@
+intent: "对两个可空文本状态字段的复制应保留原状态值及其来源；null 可以原样写入，不默认成空文本。"
 entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1

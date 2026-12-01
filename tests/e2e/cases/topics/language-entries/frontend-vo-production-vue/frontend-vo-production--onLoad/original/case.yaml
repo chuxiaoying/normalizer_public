@@ -1,3 +1,4 @@
+intent: "页面加载把本次账户与日期输入、依赖档案的账单请求和净额汇总串成一次调用；保留等待次序、配额裁剪、状态写入及两个端口各自的失败路径。"
 entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1

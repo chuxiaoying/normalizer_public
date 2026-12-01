@@ -1,3 +1,4 @@
+intent: "外部端口允许接收可空文本时，直接传原始形参，不偷偷补默认值；状态使用该次调用的结果。"
 entry: src/View.ts#onLoad
 expected:
   schema: normalizer.pers/1

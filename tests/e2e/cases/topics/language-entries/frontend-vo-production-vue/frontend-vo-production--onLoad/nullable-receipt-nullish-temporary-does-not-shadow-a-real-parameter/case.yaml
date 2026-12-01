@@ -1,3 +1,4 @@
+intent: "空值合并的中间取值不得遮蔽与内部生成名相撞的入口形参；null 路径应使用真实参数，非空路径仍读原回执字段。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "本地关系指令只能更新当前块中可写的局部目标；const 不因所赋值来自扩展语义就变得可写，场景应拒绝。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:
