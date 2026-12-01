@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cannot-define-the-official-intrinsic-package-type/case.yaml
+  s_85b97adf1e602f::t_5a909787762327 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/casting-this-to-its-declared-class-preserves-startup-binding/case.yaml
+  s_85b97adf1e602f::t_5a27e1d6977e1a 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/chapter-four-assembled-controller-calls-its-source-service/case.yaml
+  s_85b97adf1e602f::t_a51be6c1e9e588 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/chapter-four-selected-service-uses-its-original-static-root/case.yaml
+  s_85b97adf1e602f::t_2030c91d9c58e7 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-methods-use-one-acquired-numeric-input/case.yaml
+  s_85b97adf1e602f::t_8ea3b33ac049ac 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-package-private-member-is-rejected/case.yaml
+  s_85b97adf1e602f::t_1a93d1e086bca0 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-package-private-type-is-rejected/case.yaml
+  s_85b97adf1e602f::t_aeee5830994357 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-primitive-bridge-keeps-same-owner-text-call/case.yaml
+  s_85b97adf1e602f::t_894aca862a8ed0 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-public-static-members-bind-exactly/case.yaml
+  s_85b97adf1e602f::t_0241768ba521a3 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-same-arity-static-members-retain-distinct-names/case.yaml
+  s_85b97adf1e602f::t_b2239808b6f44f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-source-member-does-not-execute-unused-native-peer/case.yaml
+  s_85b97adf1e602f::t_fab7e761b81b37 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-source-selection-ignores-unused-generic-member/case.yaml
+  s_85b97adf1e602f::t_9bddeed58251f0 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/cross-package-static-call-keeps-its-arity-beside-instance-overload/case.yaml
+  s_85b97adf1e602f::t_b7bf2b77e73f3b 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/declared-singleton-dispatches-to-inherited-closed-pricing/case.yaml
+  s_85b97adf1e602f::t_bbb22381c7ff97 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/empty-record-implicit-canonical-constructor-resolves-selected-receiver/case.yaml
+  s_85b97adf1e602f::t_1eeabc7d0ce173 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/entry-field-cannot-instantiate-its-interface-declaration/case.yaml
+  s_85b97adf1e602f::t_1fbb5b51efd032 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7bd335a4b5c135fa8755b536085c205adac7ece3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
