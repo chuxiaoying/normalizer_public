@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-empty-text-is-not-missing/case.yaml
+  s_85b97adf1e602f::t_75f4052bcdb1e1 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-literal-keeps-the-native-null-spelling/case.yaml
+  s_85b97adf1e602f::t_03f808a7d539df 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-nullable-conditional-shows-the-correct-left-value/case.yaml
+  s_85b97adf1e602f::t_556fb975209464 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-nullable-conditional-shows-the-correct-right-value/case.yaml
+  s_85b97adf1e602f::t_8e966fa69c327b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-template-lone-null-becomes-text/case.yaml
+  s_85b97adf1e602f::t_facbb6915b0499 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-template-shows-the-actual-null-branch/case.yaml
+  s_85b97adf1e602f::t_3b7fdc99c23faa 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-null-text-template-single-nullable-text-is-checked-once/case.yaml
+  s_85b97adf1e602f::t_d5de598b4c1887 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-nullish-fallback-preserves-empty-text/case.yaml
+  s_85b97adf1e602f::t_4cf3e335006c98 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-nullish-text-fallback-acquires-rhs-only-on-null/case.yaml
+  s_85b97adf1e602f::t_5e546b4b449c90 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-nullish-text-fallback-throw-keeps-the-nonnull-value/case.yaml
+  s_85b97adf1e602f::t_b9b03a9133cb41 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-nullish-text-left-helper-is-acquired-once-before-fallback/case.yaml
+  s_85b97adf1e602f::t_6a476dce601292 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-choice-matches-only-the-second-priority-label/case.yaml
+  s_85b97adf1e602f::t_88364f40df2fd4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-choice-never-equals-the-unlisted-label/case.yaml
+  s_85b97adf1e602f::t_37b6a9436f24cd 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-comparison-preserves-lone-utf16-unit/case.yaml
+  s_85b97adf1e602f::t_66a8cb3a58ab45 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-equality-observes-content/case.yaml
+  s_85b97adf1e602f::t_f72ae20c1adfb6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-text-inequality-keeps-both-input-bindings/case.yaml
+  s_85b97adf1e602f::t_aa0d9d3ac9bbe8 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a4f1b5c52ab9f15a0d46e1383974dc7411a1df55",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
