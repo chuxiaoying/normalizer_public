@@ -2164,7 +2164,7 @@ impl<'a> Engine<'a> {
             }
             Node::ReadCell { cell } => {
                 let Some((cell, path)) = self.node_operand(cell, env, path)? else {
-                    return Ok(Value::Term(Ty::Ref, b::lit_null()));
+                    unreachable!("a source listener reads its bound cell on a continuing path");
                 };
                 let cell = self.checked_lexical_cell(cell)?;
                 Ok(Value::Term(
@@ -2213,7 +2213,7 @@ impl<'a> Engine<'a> {
             }
             Node::SameClosure { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
-                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                    unreachable!("a source listener compares its bound cell and callback on a continuing path");
                 };
                 let left = self.checked_callback(left)?.1;
                 let right = self.checked_callback(right)?.1;
