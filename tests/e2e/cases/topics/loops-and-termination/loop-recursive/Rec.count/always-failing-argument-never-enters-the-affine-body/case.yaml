@@ -1,0 +1,10 @@
+entry: src/Rec.java#Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Rec.java#Rec.count, returns: number}
+  P:
+    parameters:
+      divisor: {position: 0, type: number}
+  throws:
+    - type: java.lang.ArithmeticException
+      when: 'true'

@@ -1030,7 +1030,7 @@ fn virtual_dispatch_requires_receiver_mapping_and_executable_body() {
 }
 
 #[test]
-fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
+fn rectangular_initial_abrupt_completion_skips_bounds() {
     let run = |body| {
         probe_body(
             "src/Probe.java#Probe.run",
@@ -1051,13 +1051,6 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
     let unreachable = || Node::Var {
         name: "must_not_be_read".into(),
     };
-    let affine = Node::AffineRecurrence {
-        value: Box::new(abort()),
-        boundary: 0,
-        base: 0,
-        step: 1,
-        increment: 1,
-    };
     let initial = Node::RectangularCount {
         initial: Box::new(abort()),
         increment: 1,
@@ -1068,9 +1061,7 @@ fn abrupt_operands_preserve_exception_and_skip_remaining_work() {
         expected.contains("java.lang.NullPointerException"),
         "{expected}"
     );
-    for expression in [affine, initial] {
-        assert_eq!(run(expression).unwrap(), expected);
-    }
+    assert_eq!(run(initial).unwrap(), expected);
 }
 
 #[test]

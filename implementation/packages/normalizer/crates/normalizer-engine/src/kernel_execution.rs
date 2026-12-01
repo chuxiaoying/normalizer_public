@@ -1415,9 +1415,9 @@ impl<'a> Engine<'a> {
                 step,
                 increment,
             } => {
-                let Some((value, path)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
-                };
+                // The source proof binds the already acquired formal;
+                // argument failures are handled before entering this frame.
+                let value = self.node(value, env, path.clone())?;
                 need(
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer",

@@ -56,3 +56,7 @@ R: |-
     ELSE 0
   END
 ```
+
+**实参先求值，再进入递推。** 将这一递推作为 `tally(n)`，由入口 `count(divisor)` 调用 `tally(6 / divisor)`。除数为零时，入口抛出 `java.lang.ArithmeticException`，不进入递推；正常路径先按 Java 整数除法向零截断，再对所得整数计数。完整 R 是 `CASE WHEN 0 > QUOTIENT(6, divisor) THEN 0 ELSE QUOTIENT(6, divisor) END`，异常条件为 `divisor == 0`，没有环境读取和外部动作。例如除数为 2 得 3，为 -2 或 7 得 0。此处按 CF-04 的取大值族比较两种严格候选：固定较简单的字面量 0 在左边后，同成本时 `>` 排在 `<` 前，不能沿用源码的守卫方向。
+
+若实参改为 `6 / (divisor - divisor)`，分母恒为零，所有输入均先抛出同一算术异常，递推体不执行。P 仍保留入口参数，结果不包含正常 R，也没有 E 或 S。
