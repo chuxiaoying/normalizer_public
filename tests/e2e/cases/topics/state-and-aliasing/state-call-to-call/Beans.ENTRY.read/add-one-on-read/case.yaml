@@ -1,3 +1,4 @@
+intent: "直接读取入口状态并对结果加一，不等同于写入字段；PERS 应保留旧值来源与返回式，不产生未执行的递增动作。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

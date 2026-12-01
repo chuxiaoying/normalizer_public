@@ -1,3 +1,4 @@
+intent: "静态装配可以先计算局部容量再构建正确数组；该局部值不进入 PERS，业务读取仍使用入口状态的实际长度。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

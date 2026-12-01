@@ -1,3 +1,4 @@
+intent: "对旧状态读值作纯减法只改变返回表达式；未调用修改方法时，不能把减一解释成对状态字段的写入。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "局部自环上的读取可沿同一分配证明固定值；入口根的循环字段是独立快照路径，不能因形状相似而以本地值替换。"
 entry: src/CycleState.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

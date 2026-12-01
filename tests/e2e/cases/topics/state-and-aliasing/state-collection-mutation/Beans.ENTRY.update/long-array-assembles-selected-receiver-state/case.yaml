@@ -1,3 +1,4 @@
+intent: "装配可用正确元素类型的 long 数组定位入口状态；运行时长度仍是状态观察而非静态容量，与入口偏移独立。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

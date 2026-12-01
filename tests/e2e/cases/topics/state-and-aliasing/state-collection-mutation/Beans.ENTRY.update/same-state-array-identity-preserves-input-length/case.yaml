@@ -1,3 +1,4 @@
+intent: "对同一个取得的状态数组做身份自比较可以证明真；返回读取的是独立输入数组长度，不把两个数组身份捆绑。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "读取循环状态根自身的直接字段只需取得根及对应分量；不能无故读取 next 或从装配身份猜测业务值。"
 entry: src/CycleState.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

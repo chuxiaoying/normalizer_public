@@ -1,3 +1,4 @@
+intent: "空目标数组使索引先失败；不能因右侧读另一个借入数组就先要求两数组互斥或改变原异常次序。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

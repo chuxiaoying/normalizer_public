@@ -1,3 +1,4 @@
+intent: "来源于另一输入的数组长度也是非负下标；目标状态数组为空时该索引必越界，不能因符号未知发布写入。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

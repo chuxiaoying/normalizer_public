@@ -1,3 +1,4 @@
+intent: "没有状态标记的普通字段不是同次取得的数组状态；只发布实际被读写的数组根，不发布无关 audit 字段。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

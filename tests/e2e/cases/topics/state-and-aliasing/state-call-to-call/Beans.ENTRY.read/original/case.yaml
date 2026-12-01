@@ -1,3 +1,4 @@
+intent: "把纯读取方法作为入口时，只观察已声明状态快照；源码存在可写的兄弟方法不代表这次会调用或写入。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "新分配的局部数组位置写入仅修改自身；输入与状态两数组的长度保持独立来源，不把本地写记成状态回执。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

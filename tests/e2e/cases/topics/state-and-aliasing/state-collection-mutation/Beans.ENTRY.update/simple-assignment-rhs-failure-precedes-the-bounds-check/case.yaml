@@ -1,3 +1,4 @@
+intent: "普通数组赋值要先计算右侧再验证存储索引；因此三除以零先终止，不能先报越界或发布槽写入。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

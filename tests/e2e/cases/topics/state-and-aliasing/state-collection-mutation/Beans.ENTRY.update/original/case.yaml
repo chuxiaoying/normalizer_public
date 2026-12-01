@@ -1,3 +1,4 @@
+intent: "通过一个实现绑定读取状态数组，就能让不同局部名字引用同一位置；成功写入后读取新值，越界时不留下写操作。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
