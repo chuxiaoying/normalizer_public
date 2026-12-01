@@ -1,0 +1,57 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/a-text-literal-is-not-the-input-protected-by-the-null-guard/case.yaml
+  s_85b97adf1e602f::t_7e0dcb6050932e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/alias-to-the-real-readonly-map-keeps-ordered-entries/case.yaml
+  s_85b97adf1e602f::t_6dc20ba154dab6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/an-array-result-is-not-a-built-in-ordered-map/case.yaml
+  s_85b97adf1e602f::t_372b55bf51937a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/duplicate-keys-are-not-ordered-unique-inserts/case.yaml
+  s_85b97adf1e602f::t_5fa15522f621f6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/empty-map-is-a-concrete-constant/case.yaml
+  s_85b97adf1e602f::t_1ef42aef670754 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/independent-null-decisions-report-analysis-incomplete/case.yaml
+  s_85b97adf1e602f::t_bd4f20e58dc89a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/inverse-with-swapped-branches-keeps-the-same-map/case.yaml
+  s_85b97adf1e602f::t_35a81543009a7f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/literal-duplicate-key-replaces-value-in-place/case.yaml
+  s_85b97adf1e602f::t_3daa2fe4c0942d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/literal-map-keeps-its-position-after-a-guarded-replacement/case.yaml
+  s_85b97adf1e602f::t_e2ca643cec76d6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/literal-map-preserves-lone-surrogates-in-key-and-value/case.yaml
+  s_85b97adf1e602f::t_7c762b2978ba4e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/map-constructor-shadowing-invalidates-purity-proof/case.yaml
+  s_85b97adf1e602f::t_80b3542c6b39a2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/moving-insertions-changes-map-iteration-order/case.yaml
+  s_85b97adf1e602f::t_f4d8fbf867fa42 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/original/case.yaml
+  s_85b97adf1e602f::t_ad2ed57ba756fd 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/parameter-named-map-invalidates-purity-proof/case.yaml
+  s_85b97adf1e602f::t_3813c5a5fd77e6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/repeated-guard-does-not-force-unbounded-map-expansion/case.yaml
+  s_85b97adf1e602f::t_af513026b22f22 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/repeated-null-decision-keeps-interleaved-key-order/case.yaml
+  s_85b97adf1e602f::t_ab70ae5bb86618 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/same-named-project-map-type-is-actually-a-number/case.yaml
+  s_85b97adf1e602f::t_b3f91de4e7a351 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/shared-null-guard-does-not-publish-impossible-maps/case.yaml
+  s_85b97adf1e602f::t_22f6dba0157a97 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/testing-a-different-value-cannot-authorize-an-insert/case.yaml
+  s_85b97adf1e602f::t_061fbffb3c6f9b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/unconditionally-inserting-a-nullable-value-is-not-a-null-guard/case.yaml
+  s_85b97adf1e602f::t_4ffa818b122685 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6104b13f0d92ff7fbaa0ec71fb729a0940290208",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
