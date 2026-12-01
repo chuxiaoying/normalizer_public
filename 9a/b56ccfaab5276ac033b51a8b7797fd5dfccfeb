@@ -1,0 +1,43 @@
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/an-exclusion-matching-a-real-alternative-cannot-be-absorbed/case.yaml
+  s_85b97adf1e602f::t_d2c5a285690505 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/comparing-total-boolean-to-false-negates-the-predicate/case.yaml
+  s_85b97adf1e602f::t_ad91e0506c7bb2 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/comparing-total-boolean-to-true-retains-the-predicate/case.yaml
+  s_85b97adf1e602f::t_5d516ef84be848 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/every-valid-score-implies-the-redundant-exclusion/case.yaml
+  s_85b97adf1e602f::t_b430b9a45a7a16 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/explicit-false-default-is-the-same-boolean-predicate/case.yaml
+  s_85b97adf1e602f::t_842defaa7fa800 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/independent-permission-survives-factoring-two-disjunctions/case.yaml
+  s_85b97adf1e602f::t_f2607e1f028f1e 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/known-adjacent-and-equal-points-do-not-match-strict-comparisons/case.yaml
+  s_85b97adf1e602f::t_cfc2d1436a1958 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/known-integer-comparisons-execute-with-exact-endpoints/case.yaml
+  s_85b97adf1e602f::t_31698047b79841 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/one-total-integer-is-always-positive-negative-or-zero/case.yaml
+  s_85b97adf1e602f::t_ec4b384c135960 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/original/case.yaml
+  s_85b97adf1e602f::t_cc80241a173c5a 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/raise-score-threshold/case.yaml
+  s_85b97adf1e602f::t_f202bc88e1f9bf 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/remove-redundant-switch/case.yaml
+  s_85b97adf1e602f::t_a26868d3d69f0f 1
+tests/e2e/cases/topics/expression-simplification/expr-boolean-algebra/Eligibility.eligible/zero-from-a-different-integer-does-not-prove-exhaustiveness/case.yaml
+  s_85b97adf1e602f::t_f5fdb4f8a8fdf8 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9ab56ccfaab5276ac033b51a8b7797fd5dfccfeb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

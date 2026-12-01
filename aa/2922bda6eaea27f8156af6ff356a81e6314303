@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/undeclared-value-does-not-become-an-environment-input/src/total.ts
+  s_bf25257a817dfa::t_bef32546d32ab2 1-3
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/undeclared-local-is-rejected-before-frame-execution/src/HelloWorld.java
+  s_bf25257a817dfa::t_bef32546d32ab2 1-5
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_89ee7370b11b02 2251-2253
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_3192a002b31b54 509
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/undeclared-local-is-rejected-before-frame-execution/case.yaml
+  s_bf25257a817dfa::t_1c4eeaa390b443 4,7
+  s_bf25257a817dfa::t_bef32546d32ab2 1-3,5-6,8
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/undeclared-value-does-not-become-an-environment-input/case.yaml
+  s_bf25257a817dfa::t_bef32546d32ab2 1-3,5-6,8-9
+  s_bf25257a817dfa::t_1c4eeaa390b443 4,7
+tests/seeds/topics/language-entries/javascript-module.md
+  s_bf25257a817dfa::t_bef32546d32ab2 9-10
+tests/seeds/topics/expression-simplification/java-static.md
+  s_bf25257a817dfa::t_bef32546d32ab2 43-44
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "aa2922bda6eaea27f8156af6ff356a81e6314303",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/expression-simplification/expr-equation-normal-form/Equation.matches/affine-offset-normal-form-keeps-a-different-solution-set/case.yaml
+  s_85b97adf1e602f::t_577eb460bd2df6 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-normal-form/Equation.matches/affine-offset-normal-form-survives-reversed-equation/case.yaml
+  s_85b97adf1e602f::t_cf1281050384ef 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-normal-form/Equation.matches/original/case.yaml
+  s_85b97adf1e602f::t_6e7fe33351e2d6 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-normal-form/Equation.matches/subtract-offset/case.yaml
+  s_85b97adf1e602f::t_bbfe4758336ea0 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-normal-form/Equation.matches/target-shift-is-the-same-solved-constraint-as-subtract-offset/case.yaml
+  s_85b97adf1e602f::t_cb8b9d85421eee 1
+tests/e2e/cases/topics/expression-simplification/expr-unknown-condition-preservation/Unknown.choose/increment-enabled-branch/case.yaml
+  s_85b97adf1e602f::t_233d718e25b1ae 1
+tests/e2e/cases/topics/expression-simplification/expr-unknown-condition-preservation/Unknown.choose/original/case.yaml
+  s_85b97adf1e602f::t_b56a3f59e968a4 1
+tests/e2e/cases/topics/expression-simplification/expr-unknown-condition-preservation/Unknown.choose/widen-disabled-branch/case.yaml
+  s_85b97adf1e602f::t_b3b07f08ef61e7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4f08feb52af3b77f5e410a4a601f9b0a09853600",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

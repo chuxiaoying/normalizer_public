@@ -1,0 +1,51 @@
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.cap/change-adjustment-without-case/case.yaml
+  s_85b97adf1e602f::t_410f41a27878d8 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.cap/inline-single-use-conditional/case.yaml
+  s_85b97adf1e602f::t_67ba487ec8b10b 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.cap/original/case.yaml
+  s_85b97adf1e602f::t_0a5b631decbfe8 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.cap/reverse-case-arms/case.yaml
+  s_85b97adf1e602f::t_0d1f572c0549c7 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.difference/a-guarded-difference-keeps-both-repeated-sums-inside-the-same-arm/case.yaml
+  s_85b97adf1e602f::t_a8dac24524f9b0 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.difference/original/case.yaml
+  s_85b97adf1e602f::t_e918117ecd2592 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.difference/reverse-independent-source-declarations/case.yaml
+  s_85b97adf1e602f::t_9a909b48264c02 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.difference/reverse-subtraction-keeps-definitions-but-changes-result/case.yaml
+  s_85b97adf1e602f::t_469fb95fa67cbb 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/a-conditional-per-parcel-adjustment-uses-the-record-row-field/case.yaml
+  s_85b97adf1e602f::t_30e6df7bcdc720 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/else-binding-stays-inside-its-guarded-result/case.yaml
+  s_85b97adf1e602f::t_610f2a789d39fd 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/original/case.yaml
+  s_85b97adf1e602f::t_c62b5a48f3a468 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/renamed-local-bindings-keep-the-same-let/case.yaml
+  s_85b97adf1e602f::t_9e14409efbebd4 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/repeated-query-without-case-stays-inline/case.yaml
+  s_85b97adf1e602f::t_1ef3d2bac4585a 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/repeated-use-under-return-guard-is-not-hoisted/case.yaml
+  s_85b97adf1e602f::t_8b490bb71435eb 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/separate-equivalent-aggregates-share-the-same-let/case.yaml
+  s_85b97adf1e602f::t_394376f8a26815 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/single-use-stays-inline/case.yaml
+  s_85b97adf1e602f::t_4ad9a23e5a74f3 1
+tests/e2e/cases/topics/expression-simplification/expr-case-when-let-extraction/CaseReuse.square/third-guarded-use-blocks-global-let/case.yaml
+  s_85b97adf1e602f::t_26d4b206436773 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0c2e167d05f86b149909a04b38163bec36c15f0c",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
