@@ -1,0 +1,33 @@
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/initial-division-finishes-before-the-bounded-loop/src/BreakContinue.java
+  s_bf25257a817dfa::t_10f09eea71ecae 1-10
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_6ccd0257b02f45 321
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_5667956a529b87 937-940
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/always-failing-initializer-skips-the-bounded-condition/case.yaml
+  s_bf25257a817dfa::t_10f09eea71ecae 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/initial-division-finishes-before-the-bounded-loop/case.yaml
+  s_bf25257a817dfa::t_10f09eea71ecae 1-11
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/always-failing-initializer-skips-the-bounded-condition/src/BreakContinue.java
+  s_bf25257a817dfa::t_10f09eea71ecae 1-10
+tests/seeds/topics/loops-and-termination/java-break-continue.md
+  s_bf25257a817dfa::t_10f09eea71ecae 62-63
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_9ae2165c3371d6 544
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0ecdd024afbe9406e94c8a93a377791d54b92de2",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
