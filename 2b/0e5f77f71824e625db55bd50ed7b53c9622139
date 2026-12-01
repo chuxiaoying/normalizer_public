@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/fractional-constant-is-preserved/case.yaml
+  s_bf25257a817dfa::t_508ead28ab039c 1-9
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_b634f3d3b80644 478
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/fractional-constant-is-preserved/src/ArrearsPage.ts
+  s_bf25257a817dfa::t_508ead28ab039c 1-4
+tests/seeds/topics/language-entries/frontend-vo-consumption-vue.md
+  s_bf25257a817dfa::t_508ead28ab039c 150-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2b0e5f77f71824e625db55bd50ed7b53c9622139",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
