@@ -1,0 +1,13 @@
+entry: src/GuardedResult.java#GuardedResult.pure
+profile: math-candidate-fallback
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: number}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      a: {position: 1, type: number}
+      b: {position: 2, type: number}
+      c: {position: 3, type: number}
+      d: {position: 4, type: number}
+  R: 'a * a * b * b * c * c * c * d * d * d * CASE WHEN rush THEN a ELSE b END'

@@ -31,6 +31,18 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 
 export function assertProfile(mode, input) {
   const { run, file } = input;
+  if (mode === 'math-candidate-fallback') {
+    const { root, args } = input;
+    const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
+      cwd: root, encoding: 'utf8', timeout: 120_000,
+      env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_CANDIDATE_NODES: '70' },
+    });
+    if (limited.error) throw limited.error;
+    assert.equal(limited.signal, null, file + ': CLI terminated by signal');
+    assert.equal(limited.status, 0, limited.stderr.trim() || file + ': limited candidate CLI failed');
+    assert.equal(limited.stdout, run.stdout, file + ': candidate fallback must preserve the complete PERS');
+    return;
+  }
   if (mode === 'diagnostic-debug') {
     const { root, args, locator, rejection } = input;
     const debug = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
