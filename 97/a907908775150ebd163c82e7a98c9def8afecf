@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/reachable-switch-arm-without-source-aborts/src/SwitchMode.java
+  s_bf25257a817dfa::t_2f31346ff81f6e 1-9
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/reachable-switch-arm-without-source-aborts/case.yaml
+  s_bf25257a817dfa::t_2f31346ff81f6e 1-2,5-7,9-10
+  s_bf25257a817dfa::t_0e5e6744a5923d 3
+  s_bf25257a817dfa::t_4b812ae468e605 4,8
+tests/seeds/topics/control-flow/java-switch-branch.md
+  s_bf25257a817dfa::t_2f31346ff81f6e 57-58
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_8bff73c6800761 564
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "97a907908775150ebd163c82e7a98c9def8afecf",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
