@@ -1,3 +1,4 @@
+intent: "异步取得的记录字段声明为可空文本时，联合类型的书写次序不影响字段可空性，聚合按非空文本值计数。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

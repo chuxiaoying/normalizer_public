@@ -1,3 +1,4 @@
+intent: "行计数要求来源为行向量，端口返回的标量计数即使已成功取得也不能作为可枚举的行来源。"
 entry: src/Inventory.ts#onLoad
 reject:
   kind: PREPROCESS_REQUIRED

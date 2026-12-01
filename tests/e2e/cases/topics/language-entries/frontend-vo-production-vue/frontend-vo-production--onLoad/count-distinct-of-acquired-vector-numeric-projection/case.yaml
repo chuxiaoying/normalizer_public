@@ -1,3 +1,4 @@
+intent: "回执向量中数值字段的去重计数统计不同金额的个数，结果写入页面状态。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

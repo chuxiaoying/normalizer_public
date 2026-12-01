@@ -1,3 +1,4 @@
+intent: "回执向量的非空文本字段可作去重键，聚合统计不同文本值，重复文本仅计一次。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1
