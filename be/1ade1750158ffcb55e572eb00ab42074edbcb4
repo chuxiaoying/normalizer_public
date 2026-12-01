@@ -1,0 +1,37 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-access-missing-value-is-consumed-by-nullish-fallback/case.yaml
+  s_85b97adf1e602f::t_0c3d00aa1ab887 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-and-fallback-can-both-fail-without-a-return/case.yaml
+  s_85b97adf1e602f::t_189d161039bd19 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-argument-throw-does-not-leak-to-absent-arm/case.yaml
+  s_85b97adf1e602f::t_24ebd86124dbad 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-factory-arguments-run-before-a-null-result/case.yaml
+  s_85b97adf1e602f::t_659279cd7fd810 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-fallback-throw-does-not-leak-to-present-arm/case.yaml
+  s_85b97adf1e602f::t_c6b08c51cb1340 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-on-already-absent-path-observes-only-the-fallback/case.yaml
+  s_85b97adf1e602f::t_72f10cd6697559 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-on-already-selected-path-observes-its-argument/case.yaml
+  s_85b97adf1e602f::t_f7d60261a91427 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-retains-two-instances-and-absence/case.yaml
+  s_85b97adf1e602f::t_91a49eddfd9bd3 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-spreads-the-acquired-numeric-pair/case.yaml
+  s_85b97adf1e602f::t_95c13242ad5792 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-callback-spreads-the-actual-string/case.yaml
+  s_85b97adf1e602f::t_1081118f05fae3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "be1ade1750158ffcb55e572eb00ab42074edbcb4",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
