@@ -499,8 +499,8 @@ fn selected_entries_require_unique_names_and_executable_bodies() {
         );
     }
     let loaded = Loaded::from_carrier(project_with_contexts(&["Probe.run"])).unwrap();
-    let result = loaded.render_entry("Probe.run").unwrap();
-    assert!(result.contains("R: '1'"), "{result}");
+    let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(loaded.render_entry("Probe.run").unwrap(), expected);
 }
 
 #[test]
