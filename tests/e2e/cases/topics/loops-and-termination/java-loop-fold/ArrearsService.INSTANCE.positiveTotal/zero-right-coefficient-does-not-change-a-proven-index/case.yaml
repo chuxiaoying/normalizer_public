@@ -1,3 +1,4 @@
+intent: "右侧零系数同样不改变已证明有效的索引；去掉零项后仍须保持原向量、访问范围和不满足长度时的零值。"
 entry: src/SlotService.java#SlotService.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "内层前测循环的 break 只结束该循环；后测循环体的剩余部分仍执行，内层跳出不能冒充外层退出。"
 entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1

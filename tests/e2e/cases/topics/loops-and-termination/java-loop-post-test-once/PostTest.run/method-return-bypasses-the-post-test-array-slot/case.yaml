@@ -1,3 +1,4 @@
+intent: "循环体内直接 return 的路径不执行后测数组访问；其余路径保留真实下标异常和正常返回。"
 entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1

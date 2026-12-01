@@ -1,3 +1,4 @@
+intent: "循环体提前 return 的路径结束本次方法调用，不再求后测；另一条路径使用更新值并保持不同的返回结果。"
 entry: src/PostTest.java#PostTest.run
 expected:
   schema: normalizer.pers/1
