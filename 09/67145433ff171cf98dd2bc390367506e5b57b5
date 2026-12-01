@@ -1,0 +1,41 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-function/Order.ts--handleOrder/original/case.yaml
+  s_85b97adf1e602f::t_d9fbeedb939ed3 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/Order.ts--handleOrder/reordered-disjoint-mode-tests-have-the-same-pers/case.yaml
+  s_85b97adf1e602f::t_2bc29b08a33cff 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/a-native-literal-match-narrows-that-value/case.yaml
+  s_85b97adf1e602f::t_a4a63373831812 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/abrupt-base-does-not-yield-a-named-projection/case.yaml
+  s_85b97adf1e602f::t_04d35f018da586 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/an-assertion-is-not-runtime-narrowing/case.yaml
+  s_85b97adf1e602f::t_753159fd245036 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/different-wide-inputs-do-not-share-a-text-membership-partition/case.yaml
+  s_85b97adf1e602f::t_ee1161dd66683d 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/failed-computed-key-retains-the-base-object-acquisition/case.yaml
+  s_85b97adf1e602f::t_063c3f1d23b821 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/failed-record-initializer-does-not-produce-a-field-value/case.yaml
+  s_85b97adf1e602f::t_5c5fdd1cf3b608 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/first-failing-argument-prevents-the-later-one/case.yaml
+  s_85b97adf1e602f::t_790f843c58ef3b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/independent-native-text-tags-retain-first-match/case.yaml
+  s_85b97adf1e602f::t_846e16ca013a1b 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/later-argument-failure-is-only-observed-after-earlier-completion/case.yaml
+  s_85b97adf1e602f::t_ae197ae63fb9fa 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/left-text-failure-guards-the-right-comparison-operand/case.yaml
+  s_85b97adf1e602f::t_7b1ce9fbb0a70d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0967145433ff171cf98dd2bc390367506e5b57b5",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
