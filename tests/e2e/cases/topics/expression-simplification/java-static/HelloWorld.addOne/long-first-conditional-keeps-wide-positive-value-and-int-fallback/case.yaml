@@ -1,3 +1,4 @@
+# 测试意图：条件值由 long 与 int 两臂形成时须保留宽数值类型，两臂均被调用时宽正值和较窄的回退值均准确进入总和。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

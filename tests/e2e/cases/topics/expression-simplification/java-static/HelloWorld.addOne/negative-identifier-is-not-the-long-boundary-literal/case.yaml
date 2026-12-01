@@ -1,3 +1,4 @@
+# 测试意图：一元负号应用于带下划线的合法标识符时应保留参数依赖，即使名称后半部与 long 边界字面量相似。
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
