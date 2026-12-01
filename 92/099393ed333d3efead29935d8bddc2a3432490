@@ -1,0 +1,83 @@
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-declared-platform-argument-error-selects-the-local-fallback/case.yaml
+  s_85b97adf1e602f::t_14fd22ede3d15a 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/all-declared-failure-tags-share-one-published-fallback/case.yaml
+  s_85b97adf1e602f::t_8e9f7ca66566bf 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/an-ordinary-shadowing-parameter-is-not-the-external-field/case.yaml
+  s_85b97adf1e602f::t_dbad9f5a051726 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/client-static-helper-is-local-and-keeps-the-port-boundary/case.yaml
+  s_85b97adf1e602f::t_e47aff020a2fa4 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/closed-receipt-success-and-fallback-are-published-once/case.yaml
+  s_85b97adf1e602f::t_bea6e9ec78b31f 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/conditional-call-keeps-completion-behind-actual-acquisition/case.yaml
+  s_85b97adf1e602f::t_42b2d9d8323623 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/deep-eligibility-keeps-the-complete-guarded-port-argument/case.yaml
+  s_85b97adf1e602f::t_badf5af675884b 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/explicit-empty-client-constructor-does-not-change-the-port/case.yaml
+  s_85b97adf1e602f::t_1f0efb0e62dbf8 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/explicit-this-still-selects-the-declared-external-field/case.yaml
+  s_85b97adf1e602f::t_a2fd45e181fc1e 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/explicitly-qualified-port-ignores-same-named-scalar-local/case.yaml
+  s_85b97adf1e602f::t_ce631836685274 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/external-method-keeps-its-native-java-identifier/case.yaml
+  s_85b97adf1e602f::t_114842f4bb1135 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/fallback-to-negative-one/case.yaml
+  s_85b97adf1e602f::t_6eff25d1fa9c9c 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/guarded-later-effect-keeps-its-uncalled-and-escaping-domains-separate/case.yaml
+  s_85b97adf1e602f::t_f087f0f3325d1b 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/inherited-source-default-does-not-bind-the-port-noarg-overload/case.yaml
+  s_85b97adf1e602f::t_9a1501f7849eab 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/later-effect-ignores-the-escaping-exception-domain/case.yaml
+  s_85b97adf1e602f::t_fafe64320d429d 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/nullable-receipt-is-the-actual-returned-value/case.yaml
+  s_85b97adf1e602f::t_b5accf638afe93 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/nullable-request-is-forwarded-without-a-new-default/case.yaml
+  s_85b97adf1e602f::t_75aa13ccbcb940 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/one-acquired-receipt-guard-cancels-only-after-success/case.yaml
+  s_85b97adf1e602f::t_f25faf1e562c0c 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/original/case.yaml
+  s_85b97adf1e602f::t_5842c46ccd0428 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/port-formal-name-does-not-become-an-entry-parameter/case.yaml
+  s_85b97adf1e602f::t_22189bb592aa68 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/rename-external-method/case.yaml
+  s_85b97adf1e602f::t_446df319f5a56f 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/repeating-one-declared-failure-keeps-one-completion/case.yaml
+  s_85b97adf1e602f::t_e0c2206fc60251 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/same-source-port-declaration-keeps-distinct-assembled-receiver-ids/case.yaml
+  s_85b97adf1e602f::t_24ccfc12a9786b 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/submit-uses-the-fallback-when-the-first-rule-is-false/case.yaml
+  s_85b97adf1e602f::t_11128ea6c5822c 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/submit-uses-the-negative-polarity-of-the-selected-rule/case.yaml
+  s_85b97adf1e602f::t_8b9b29e9bbd3a4 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/submit-uses-the-positive-polarity-of-the-selected-rule/case.yaml
+  s_85b97adf1e602f::t_0a207a3123877e 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/submit-uses-the-same-tier-when-both-rules-are-false/case.yaml
+  s_85b97adf1e602f::t_b9d676dc5ffb9c 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/successive-receipts-are-only-read-after-issuance/case.yaml
+  s_85b97adf1e602f::t_e8e44a5866eb1b 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/swapping-zero-factor-preserves-call-and-failure/case.yaml
+  s_85b97adf1e602f::t_779a4c59cab426 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/third-call-needs-both-issued-successful-positive-receipts/case.yaml
+  s_85b97adf1e602f::t_e2edae4531ad18 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/timeout-fallback/case.yaml
+  s_85b97adf1e602f::t_5f86715b8deb77 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/typing-determines-the-external-risk-call-not-the-field-name/case.yaml
+  s_85b97adf1e602f::t_8228527dd99b1d 1
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/zero-factor-does-not-erase-the-observed-call/case.yaml
+  s_85b97adf1e602f::t_17f9cccf969fd6 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "92099393ed333d3efead29935d8bddc2a3432490",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
