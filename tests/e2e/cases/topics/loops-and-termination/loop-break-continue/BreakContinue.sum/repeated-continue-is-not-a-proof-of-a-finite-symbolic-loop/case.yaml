@@ -1,3 +1,4 @@
+intent: "把限制候选范围的 break 换成 continue 后，后续仍可能反复测试未知上界；不能用有限次数的累计写入替代有限的执行证明。"
 entry: src/BreakContinue.java#BreakContinue.sum
 reject:
   fragments:

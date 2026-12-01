@@ -1,3 +1,4 @@
+intent: "内层循环写入外层索引使外层不再满足单一固定步进；不能只依据外层头部声明就承诺完整执行边界。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

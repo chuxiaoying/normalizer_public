@@ -1,3 +1,4 @@
+intent: "循环体给 this 整体赋值不是合法的接收者字段更新；不得假设接收者不受影响并据此承诺索引的执行边界。"
 entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
 reject:
   fragments:

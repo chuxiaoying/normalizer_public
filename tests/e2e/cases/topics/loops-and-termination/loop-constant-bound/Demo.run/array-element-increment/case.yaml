@@ -1,3 +1,4 @@
+intent: "数组槽的自增必须表达同一目标的读取、加一和写回及原有索引求值；没有可靠承接时应报表达式缺口，不能忽略更新。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

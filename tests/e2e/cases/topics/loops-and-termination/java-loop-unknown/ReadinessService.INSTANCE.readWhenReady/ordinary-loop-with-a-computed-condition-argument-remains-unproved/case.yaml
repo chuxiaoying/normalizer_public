@@ -1,3 +1,4 @@
+intent: "就绪检查与等待动作依赖不同账号表达式，不能宣称它们构成同一可识别轮询；没有其他进度证据时按普通循环拒绝。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:

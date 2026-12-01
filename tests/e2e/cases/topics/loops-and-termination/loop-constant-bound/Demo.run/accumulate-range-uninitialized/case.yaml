@@ -1,3 +1,4 @@
+intent: "关系累加需要在当前路径取得已有数值；未初始化的目标不能隐式补零，应拒绝构造可执行分析。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

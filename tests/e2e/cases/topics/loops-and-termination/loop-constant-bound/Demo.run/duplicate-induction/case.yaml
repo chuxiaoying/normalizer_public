@@ -1,3 +1,4 @@
+intent: "有界归纳变量需要唯一明确的初始化和绑定；重复声明同名索引不能用任意一个初值建立循环范围。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

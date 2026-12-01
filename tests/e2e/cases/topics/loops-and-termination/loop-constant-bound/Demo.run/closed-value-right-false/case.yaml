@@ -1,3 +1,4 @@
+intent: "含符号上界的循环不能只因返回字面量就省略执行；若未交付可证明的完整循环合同，不能发布看似与循环无关的返回值。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

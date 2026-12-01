@@ -1,3 +1,4 @@
+intent: "增强循环必须从可迭代的取得域取元素；标量整数不能作为集合源，也不能默认成空集合。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

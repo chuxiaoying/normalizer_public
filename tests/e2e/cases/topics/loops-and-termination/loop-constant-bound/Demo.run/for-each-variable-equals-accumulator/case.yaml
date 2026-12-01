@@ -1,3 +1,4 @@
+intent: "迭代元素槽会在每轮重新绑定，不是跨轮累加器；不能凭同名自加把它伪装成持续保留的求和变量。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,3 +1,4 @@
+intent: "针对状态字段的可证区间需要受支持的边界关系；不等于比较不能直接套用小于式的退出证明。"
 entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
 reject:
   fragments:

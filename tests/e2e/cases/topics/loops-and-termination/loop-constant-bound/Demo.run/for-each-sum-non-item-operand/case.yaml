@@ -1,3 +1,4 @@
+intent: "增强循环的累加项是独立的入口值而非当前元素；不能把该循环错误识别成元素值求和，缺少合法交接时应拒绝。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

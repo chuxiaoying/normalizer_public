@@ -1,3 +1,4 @@
+intent: "外部就绪测试配合普通本地循环体，不应冒充只有外部轮询协议的特殊形态；缺少迭代界按普通循环拒绝。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
   fragments:
