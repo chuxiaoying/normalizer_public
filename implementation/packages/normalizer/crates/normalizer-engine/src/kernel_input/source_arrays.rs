@@ -448,7 +448,11 @@ impl Engine<'_> {
         if live.as_bool() == Some(false) {
             return Ok(());
         }
-        let array = array.ok_or_else(|| fail("array identity is not acquired"))?;
+        // A missing concrete array has length zero and returns above after
+        // recording the bounds failure; a live write always has an identity.
+        let Some(array) = array else {
+            unreachable!("a live local array write has a concrete identity");
+        };
         let reference = array.reference();
         let value = value.scalar()?;
         if let Some(slot) = literal_integer(&index) {
