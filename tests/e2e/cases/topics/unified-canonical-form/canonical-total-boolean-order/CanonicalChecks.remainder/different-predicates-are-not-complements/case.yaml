@@ -1,3 +1,4 @@
+intent: "第一和第二布尔来源不同，第一或非第二并非恒真；只能提取共同守卫，并保留剩余约束。"
 entry: src/CanonicalChecks.java#CanonicalChecks.remainder
 expected:
   schema: normalizer.pers/1

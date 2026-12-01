@@ -1,3 +1,4 @@
+intent: "授权和审核的并集决定正常执行域；正常路径才使用独立优先标记，二者都缺失时保留拒绝异常。"
 entry: src/CanonicalChecks.java#CanonicalChecks.tier
 expected:
   schema: normalizer.pers/1

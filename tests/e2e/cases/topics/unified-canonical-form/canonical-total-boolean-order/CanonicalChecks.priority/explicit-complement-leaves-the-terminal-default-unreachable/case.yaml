@@ -1,3 +1,4 @@
+intent: "在顺序检查的剩余域中，布尔条件及其显式补集封闭所有正常路径；再后的默认不构造输出。"
 entry: src/CanonicalChecks.java#CanonicalChecks.priority
 expected:
   schema: normalizer.pers/1

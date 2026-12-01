@@ -1,3 +1,4 @@
+intent: "同一选择的真臂使用验证标记，假臂才使用集合计数谓词；最外层取反不得吞掉原计数及其作用域。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1

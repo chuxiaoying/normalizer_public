@@ -1,3 +1,4 @@
+intent: "取反后的布尔量仍是可参与等值比较的独立已取得值；规范比较需保留否定、等值和外层活动约束。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "较多彼此独立的分片告警可能超过候选规模预算；此时拒绝交付规范形，不把分析未完成呈现为业务告警值。"
 entry: src/BooleanBudget.java#BooleanBudget.classify
 reject:
   kind: ANALYSIS_INCOMPLETE

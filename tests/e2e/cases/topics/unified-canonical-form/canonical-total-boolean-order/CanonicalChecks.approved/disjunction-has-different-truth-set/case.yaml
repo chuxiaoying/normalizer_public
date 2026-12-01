@@ -1,3 +1,4 @@
+intent: "析取与合取对相同输入有不同真集；可排列已取得的纯布尔项，不把 OR 当作 AND 定形。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "总合取允许交换顺序并固定结合；右侧分组改写不能引入新的真值或丢失任何输入约束。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1

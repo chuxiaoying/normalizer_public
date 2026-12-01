@@ -1,3 +1,4 @@
+intent: "有限的布尔组合也可能超出当前定形候选预算；应明确报告没有规范结果，不交付只覆盖部分真值域的 CASE。"
 entry: src/BooleanBudget.java#BooleanBudget.classify
 reject:
   fragments:

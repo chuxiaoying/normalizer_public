@@ -1,3 +1,4 @@
+intent: "分别合并同一小数变量上的强弱下界；重量和体积绑定不同，不能把一项保留下界替代另一项。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1

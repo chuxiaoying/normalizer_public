@@ -1,3 +1,4 @@
+intent: "小规模布尔的完整真假划分在预算内可以统一定形；假臂仍对应两个入参都不成立。"
 entry: src/BooleanBudget.java#BooleanBudget.classify
 profile: math-budget-config
 expected:

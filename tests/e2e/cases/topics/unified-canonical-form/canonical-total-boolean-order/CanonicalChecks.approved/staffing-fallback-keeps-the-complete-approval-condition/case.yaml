@@ -1,3 +1,4 @@
+intent: "两个候补人选按对构成独立保障义务；组合放大时保留每一对至少有一人的完整条件，不随意输出近似结果。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 profile: math-path-proof
 expected:

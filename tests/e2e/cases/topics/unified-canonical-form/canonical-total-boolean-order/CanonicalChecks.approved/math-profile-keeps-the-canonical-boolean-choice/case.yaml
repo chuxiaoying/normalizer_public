@@ -1,3 +1,4 @@
+intent: "公开数学剖析可观测确有完整的两路布尔选择；开启剖析不得改变守卫或业务输出结构。"
 entry: src/ProfiledDecision.java#ProfiledDecision.classify
 profile: math-normalize
 expected:

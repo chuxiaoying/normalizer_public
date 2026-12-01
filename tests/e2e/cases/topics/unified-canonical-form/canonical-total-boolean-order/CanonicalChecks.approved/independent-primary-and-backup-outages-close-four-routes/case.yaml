@@ -1,3 +1,4 @@
+intent: "四组独立的主备失效条件会产生组合候选；分析预算不足时不能把未穷尽的候选当作完整的故障定形结果。"
 entry: src/BooleanBudget.java#BooleanBudget.classify
 reject:
   kind: ANALYSIS_INCOMPLETE

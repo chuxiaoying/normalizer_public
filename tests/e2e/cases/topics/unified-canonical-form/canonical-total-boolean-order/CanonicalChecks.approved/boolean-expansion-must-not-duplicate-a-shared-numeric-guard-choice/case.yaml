@@ -1,3 +1,4 @@
+intent: "以同一个已取得条件数值作比较对象时，保留这次选择的身份；定形不能为了布尔展开把数值选择复制到多个守卫。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
