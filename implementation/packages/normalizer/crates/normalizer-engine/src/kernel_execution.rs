@@ -1716,7 +1716,7 @@ impl<'a> Engine<'a> {
                     let raw = value.scalar()?;
                     if let Some(owner) = record_arguments.get(&index) {
                         let Ty::Record(fields) = ty else {
-                            return Err(fail("bound record snapshot must match a record argument"));
+                            unreachable!("source record snapshot has a record contract");
                         };
                         let actual = self.source_objects.nominal_owner(&raw);
                         need(

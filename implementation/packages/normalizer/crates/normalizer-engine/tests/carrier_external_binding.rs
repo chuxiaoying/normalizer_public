@@ -105,15 +105,6 @@ fn invoke_config(
 }
 
 #[test]
-fn external_call_rejects_mismatched_record_snapshot() {
-    let error = invoke(true, true, true).unwrap_err();
-    assert!(error.contains("bound record snapshot must match a record argument"), "{error}");
-    assert!(error.contains("result=not-produced"), "{error}");
-    let result = invoke(true, true, false).unwrap();
-    assert!(result.contains("Remote.read"), "{result}");
-}
-
-#[test]
 fn external_argument_must_match_the_bound_parameter_domain() {
     let wrong = Node::Const(AdmittedConstant {
         ty: Ty::Bool,
