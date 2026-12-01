@@ -6,8 +6,7 @@ use normalizer_ir::carrier::{Action, EntryContext};
 use normalizer_ir::local::relation::{Clause, Operation, Query, RowLayout, RowOperation, Scalar};
 use std::collections::{BTreeMap, BTreeSet};
 
-#[test]
-fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
+fn select_row(rows: Node, field_name: &str) -> Result<String, String> {
     let field = |name: &str| Scalar::Path(vec!["r".into(), name.into()]);
     let query = Query {
         binding: "rows".into(),
@@ -40,7 +39,7 @@ fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
                 Action::Let {
                     name: "selected".into(),
                     value: Node::OrderedRowIndex {
-                        rows: Box::new(var("rows")),
+                        rows: Box::new(rows),
                         index: Box::new(Node::Const(AdmittedConstant {
                             ty: Ty::Integer,
                             value: math::builder::lit_integer(0),
@@ -50,7 +49,7 @@ fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
                 Action::Return {
                     value: Node::OrderedRowField {
                         row: Box::new(var("selected")),
-                        field: "missing".into(),
+                        field: field_name.into(),
                         returns: Ty::Integer,
                     },
                 },
@@ -80,9 +79,42 @@ fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
         exceptions: BTreeMap::new(),
         ports: BTreeMap::new(),
     };
-    let error = Loaded::from_carrier(project)
-        .unwrap()
-        .render_entry(&entry)
-        .unwrap_err();
+    Loaded::from_carrier(project)?.render_entry(&entry)
+}
+
+#[test]
+fn selected_row_rejects_a_field_not_in_its_acquired_layout() {
+    let error = select_row(
+        Node::Var {
+            name: "rows".into(),
+        },
+        "missing",
+    )
+    .unwrap_err();
     assert!(error.contains("unknown selected field"), "{error}");
+}
+
+#[test]
+fn row_index_requires_a_bound_relation() {
+    let scalar = Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(3),
+    });
+    let error = select_row(scalar, "id").unwrap_err();
+    assert!(
+        error.contains("row indexing requires a bound relation"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    let output = select_row(
+        Node::Var {
+            name: "rows".into(),
+        },
+        "id",
+    )
+    .unwrap();
+    assert!(
+        output.contains("items") && output.contains("id"),
+        "{output}"
+    );
 }
