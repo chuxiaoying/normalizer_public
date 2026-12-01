@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-flag-cannot-coincide-with-a-successful-value/case.yaml
+  s_f8560e4e0e1283::t_ab073366cb1cee 1-10
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-flag-cannot-coincide-with-a-successful-value/src/Nest.java
+  s_f8560e4e0e1283::t_ab073366cb1cee 1-15
+tests/seeds/topics/external-boundaries/java-external-failure-conjunction.md
+  s_f8560e4e0e1283::t_ab073366cb1cee 108-109
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_59b021ff101061 149-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9396e2e3a21ed149a34142ecfe3e7565b0f3e057",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
