@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/math/tests/path_implies_sql_unknown.rs
+  s_bf25257a817dfa::t_874edca4fcbe5b 2-19,21
+  s_bf25257a817dfa::t_b8cf7fb5b4aba1 1,20
+  s_bf25257a817dfa::t_0b05711c58e1af 22-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a68da715c74cd21bc9a3db12c85de9887af0298b",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
