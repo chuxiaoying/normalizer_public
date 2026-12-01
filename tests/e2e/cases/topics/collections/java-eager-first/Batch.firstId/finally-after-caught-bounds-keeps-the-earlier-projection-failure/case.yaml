@@ -1,3 +1,4 @@
+# 测试意图：finally 可有条件地替换越界处理器的返回值，但先于 try 的投影失败不会进入该 finally。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

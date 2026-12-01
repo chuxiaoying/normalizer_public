@@ -1,3 +1,4 @@
+# 测试意图：投影成功后，局部别名与投影数组的身份比较恒真，但比较结果可确定不能消除先前逐行解引用的异常。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

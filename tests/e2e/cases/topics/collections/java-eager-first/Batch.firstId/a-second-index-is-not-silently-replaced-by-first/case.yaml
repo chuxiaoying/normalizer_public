@@ -1,3 +1,4 @@
+# 测试意图：完整投影先检查每行的可空成员；成功后才按第二个位置读取，长度不足二产生越界，任意行的空成员则先触发空指针异常。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

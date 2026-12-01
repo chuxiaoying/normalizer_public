@@ -1,3 +1,4 @@
+# 测试意图：从输入行数组的局部别名建立投影，首项来源和全体行的空成员检查都应追溯到同一入口数组。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

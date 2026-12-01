@@ -1,3 +1,4 @@
+# 测试意图：把投影数组的顺序索引求和化为直接按行求和时，来自入口的否定开关仍须保留为筛选条件。
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1
