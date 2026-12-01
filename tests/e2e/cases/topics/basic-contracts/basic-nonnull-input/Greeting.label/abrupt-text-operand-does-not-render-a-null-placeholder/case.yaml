@@ -1,3 +1,4 @@
+# 测试意图：文本拼接的操作数求值必然越界时，应传播该异常，不能交付含空值占位符的正常文本。
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1

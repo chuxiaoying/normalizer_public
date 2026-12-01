@@ -1,3 +1,4 @@
+# 测试意图：可空文本表达式在取得值前即抛出时，后续判空不能把求值失败当成空值。
 entry: src/OptionalText.java#OptionalText.isMissing
 expected:
   schema: normalizer.pers/1

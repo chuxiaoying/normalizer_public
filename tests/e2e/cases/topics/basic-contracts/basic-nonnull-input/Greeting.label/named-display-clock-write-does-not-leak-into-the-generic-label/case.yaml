@@ -1,3 +1,4 @@
+# 测试意图：仅在显示具名标签时发生的时钟读取与状态写入须保留同一守卫，通用标签路径不承担这项观察。
 entry: src/Greeting.java#Greeting.INSTANCE.label
 expected:
   schema: normalizer.pers/1

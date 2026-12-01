@@ -1,3 +1,4 @@
+# 测试意图：可空记录引用可按原身份直接返回，未访问的成员不会触发解引用或方法执行。
 entry: src/NullableData.java#NullableData.run
 expected:
   schema: normalizer.pers/1

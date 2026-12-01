@@ -1,3 +1,4 @@
+# 测试意图：被调方法只会抛出时，非空返回合同没有正常值需要检查，应保留实际异常及其载荷。
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1

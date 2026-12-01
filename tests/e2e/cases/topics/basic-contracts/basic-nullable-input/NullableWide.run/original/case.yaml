@@ -1,3 +1,4 @@
+# 测试意图：可空的宽类型形参可直接作为原值返回，保留其未知值域及可空性。
 entry: src/NullableWide.java#NullableWide.run
 expected:
   schema: normalizer.pers/1

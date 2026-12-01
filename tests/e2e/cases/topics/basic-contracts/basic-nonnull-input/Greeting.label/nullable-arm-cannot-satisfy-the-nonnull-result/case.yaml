@@ -1,3 +1,4 @@
+# 测试意图：非空文本结果要求所有可达返回臂均有存在性证明；另一臂为非空常量不足以放行可空输入。
 entry: src/Greeting.java#Greeting.label
 reject:
   kind: PREPROCESS_REQUIRED

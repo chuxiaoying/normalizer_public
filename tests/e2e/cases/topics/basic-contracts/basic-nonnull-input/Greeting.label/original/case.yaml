@@ -1,3 +1,4 @@
+# 测试意图：默认非空文本形参可直接满足非空返回合同，返回式保留被选参数的身份。
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1

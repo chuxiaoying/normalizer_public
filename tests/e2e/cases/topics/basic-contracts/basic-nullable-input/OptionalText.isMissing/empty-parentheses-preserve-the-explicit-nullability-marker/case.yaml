@@ -1,3 +1,4 @@
+# 测试意图：可空标记的空参数列表不改变标记语义，入口仍接受空文本引用并可直接判空。
 entry: src/OptionalText.java#OptionalText.isMissing
 expected:
   schema: normalizer.pers/1

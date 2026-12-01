@@ -1,3 +1,4 @@
+# 测试意图：纯文本常量按源码顺序拼接，空串贡献零个字符，完整 Unicode 文本仍须保留。
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1

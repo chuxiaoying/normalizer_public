@@ -1,3 +1,4 @@
+# 测试意图：深层拼接产生的文本在可空选择后用于显示时，应只保留一次显示条件，缺失路径仍产生带方括号的 null 文本。
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1
