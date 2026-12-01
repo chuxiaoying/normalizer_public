@@ -91,3 +91,32 @@ fn fold_unary(op: UnaryOpKind, operand: &Expr) -> Option<Expr> {
         UnaryOpKind::Not => operand.as_bool().map(|value| builder::lit_bool(!value)),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn unsupported_literal_comparisons_remain_unfolded() {
+        let cases = [
+            builder::eq(builder::lit_str("ready"), builder::lit_bool(true)),
+            builder::eq(builder::lit_int(1), builder::lit_bool(true)),
+            builder::lt(builder::lit_str("a"), builder::lit_str("b")),
+        ];
+        for expression in cases {
+            assert_eq!(fold(&expression), expression);
+        }
+
+        assert_eq!(
+            fold(&builder::eq(
+                builder::lit_str("ready"),
+                builder::lit_str("ready")
+            )),
+            builder::lit_bool(true)
+        );
+        assert_eq!(
+            fold(&builder::lt(builder::lit_int(2), builder::lit_int(3))),
+            builder::lit_bool(true)
+        );
+    }
+}
