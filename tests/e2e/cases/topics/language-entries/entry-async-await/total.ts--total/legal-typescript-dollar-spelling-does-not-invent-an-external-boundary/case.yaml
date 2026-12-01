@@ -1,3 +1,4 @@
+# 测试意图：美元符号是合法的 TypeScript 标识符字符。无源码调用的诊断应保留接收者和方法的实际拼写，不能从命名推导端口身份。
 entry: src/total.ts#total
 reject:
   fragments:
