@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-closed-text-selection-explicitly-equivalent-to-the-dispatch-boolean/case.yaml
+  s_85b97adf1e602f::t_74da1884916fc4 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-false-branch-does-not-dispatch-the-registered-callback/case.yaml
+  s_85b97adf1e602f::t_650736424a0a53 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-host-conversion-is-not-a-proven-pure-callback-result/case.yaml
+  s_85b97adf1e602f::t_da862b5ced7154 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-negated-true-guard-keeps-registration-but-skips-dispatch/case.yaml
+  s_85b97adf1e602f::t_586286c15fb119 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-real-host-argument-must-not-be-omitted-from-the-contract/case.yaml
+  s_85b97adf1e602f::t_c75a007fd7ec29 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-true-branch-dispatches-after-registration-without-a-guard/case.yaml
+  s_85b97adf1e602f::t_3514951bf1cf22 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/alternate-branch-keeps-its-distinct-audit-action/case.yaml
+  s_85b97adf1e602f::t_8d46035c480231 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-actual-invocation-during-registration-is-not-deferred/case.yaml
+  s_85b97adf1e602f::t_b174b8f60cd3b2 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-executed-module-initializer-cannot-be-ignored/case.yaml
+  s_85b97adf1e602f::t_dbd2ab35840339 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "58b28cd2d8bb40a3c9f3aa0c8146e6242b89ea50",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
