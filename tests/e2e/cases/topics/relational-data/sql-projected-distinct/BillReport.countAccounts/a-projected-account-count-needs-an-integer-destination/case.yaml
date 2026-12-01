@@ -1,3 +1,4 @@
+intent: "即使两支都投影合法账户号，去重计数仍是整数，不可把结果绑定到原本为文本的局部量。"
 entry: src/BillReport.java#BillReport.countAccounts
 reject:
   kind: PREPROCESS_REQUIRED

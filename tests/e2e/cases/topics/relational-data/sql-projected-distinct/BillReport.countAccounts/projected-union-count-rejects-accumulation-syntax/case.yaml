@@ -1,3 +1,4 @@
+intent: "投影并集计数交付的是独立整数基数，必须用普通赋值；不能用求和的累加形式把已有值混入。"
 entry: src/BillReport.java#BillReport.countAccounts
 reject:
   kind: PREPROCESS_REQUIRED

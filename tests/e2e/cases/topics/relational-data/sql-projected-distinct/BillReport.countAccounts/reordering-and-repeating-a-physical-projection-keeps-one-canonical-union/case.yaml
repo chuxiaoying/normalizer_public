@@ -1,3 +1,4 @@
+intent: "无序并集可交换分支并消除重复的同快照同列投影，但另一快照或另一物理账户列仍独立贡献值。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "并集某支使用来自有序路由规则的首项阈值时，应保留阈值自身的列、排序和空集缺省，不把它们归到待处理账单表。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

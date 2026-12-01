@@ -1,3 +1,4 @@
+intent: "临时投影可以携带捕获的报价，但本并集合同只接受直接且已证明非空的物理列；捕获值不能伪装成列。"
 entry: src/Invoice.java#Invoice.count
 reject:
   fragments:

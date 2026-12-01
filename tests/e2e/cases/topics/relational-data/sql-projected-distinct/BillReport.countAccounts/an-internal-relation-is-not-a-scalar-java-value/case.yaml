@@ -1,3 +1,4 @@
+intent: "关系可以参与投影聚合，但关系句柄本身不是 Java 数值，不能绕过聚合直接赋给长整数返回局部量。"
 entry: src/BillReport.java#BillReport.countAccounts
 reject:
   fragments:

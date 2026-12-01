@@ -1,3 +1,4 @@
+intent: "合法来源上的去重计数只产生一个整数，不会产生逐支结果数组，更不能写入文本数组目标。"
 entry: src/BillReport.java#BillReport.countAccounts
 reject:
   kind: PREPROCESS_REQUIRED

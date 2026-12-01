@@ -1,3 +1,4 @@
+intent: "布尔物理列可在同类型合同下作为去重键；真和假都是可计入的不同非空值，不能把假当过滤条件。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

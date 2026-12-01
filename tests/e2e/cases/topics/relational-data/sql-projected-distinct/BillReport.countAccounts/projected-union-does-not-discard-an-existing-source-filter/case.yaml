@@ -1,3 +1,4 @@
+intent: "对已按正账户号筛选的来源做并集投影时，原筛选仍约束该支；不把条件提到全并集或丢失。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

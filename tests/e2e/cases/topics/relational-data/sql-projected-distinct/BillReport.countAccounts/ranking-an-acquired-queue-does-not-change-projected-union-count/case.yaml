@@ -1,3 +1,4 @@
+intent: "完整队列仅经过排序而未截断时，排序不改变账户去重计数；可省去该支的排序，但保留区域筛选和来源。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

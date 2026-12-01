@@ -1,3 +1,4 @@
+intent: "两张账单表各自投影非空账户列，再对并集中的账户值去重并计数；结果不是账单总行数。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

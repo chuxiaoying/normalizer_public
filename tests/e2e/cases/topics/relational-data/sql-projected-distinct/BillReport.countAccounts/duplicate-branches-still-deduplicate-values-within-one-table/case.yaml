@@ -1,3 +1,4 @@
+intent: "同一快照的同一列写两次只构成一支；即使只剩单表，仍须对该列值去重后再计数。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1
