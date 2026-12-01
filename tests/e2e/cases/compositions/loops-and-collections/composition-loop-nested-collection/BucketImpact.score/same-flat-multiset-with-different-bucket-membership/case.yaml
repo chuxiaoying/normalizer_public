@@ -1,3 +1,4 @@
+# 测试意图：分桶归集对成员归属敏感。即使所有条目及其总额相同，跨桶调换条目也可改变各桶净额的平方和。
 entry: src/BucketImpact.java#BucketImpact.score
 expected:
   schema: normalizer.pers/1
