@@ -199,4 +199,6 @@ R: |-
 
 **重复钳制不改变计数。** `count from [0, max(max(hi, 0), 0))` 中，内层已保证上界非负，外层再取同一零与它的最大值不会改变上界。这个入口与 `count from [0, max(hi, 0))` 共用完整预期：`hi > 0` 时结果为 `hi`，否则为 0。不能再保留一项依赖内层 CASE 的冗余守卫。
 
+**不可达的负数臂不否定非负上界。** `count from [0, max(-3, 0))` 与换边后的 `count from [0, max(0, -3))` 都为空，完整 R 为 0，没有参数、环境读取、动作或异常。前者的负数候选不会命中，后者的负数缺省不会命中；不能在已经为空的候选域上要求负数本身非负。与 `count from [0, max(-3, 4))` 返回 4 对照，不能把所有带负数的边界都判成空集。
+
 **投影读取已创建的局部记录。** 在同一个账户、OPEN 状态、正金额筛选合同下，每笔贡献改为 `row.amount + row.accountId`。局部 `Account account = new Account(accountId)` 只保存已取得的入口值，查询投影中的 `account.id` 因此仍是原 accountId，不是当前表别名下的物理列。直接投影 accountId 与投影该局部记录的 id 应得到同一完整 PERS：只声明 bill 的 account_id、amount、status 三列，按原筛选求 `bill.amount + accountId` 的和，空集为 0，不新增 E 或 S。SE-01 要求执行真实的创建与字段读取，RA-02 保留扩展句的绑定；不能把一个合法的本地字段读取拒绝为“不够不可变”。例：账户 7 有两笔 OPEN 正金额 5、2 时结果为 21；非正金额、其他账户、CLOSED 账单不贡献。
