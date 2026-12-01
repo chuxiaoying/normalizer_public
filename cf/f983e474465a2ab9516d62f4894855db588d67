@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-selected-record-keeps-the-paired-fields-in-its-port-snapshot/case.yaml
+  s_85b97adf1e602f::t_536acf6cb5e346 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/ambiguous-reference/case.yaml
+  s_85b97adf1e602f::t_a47c343bcf1564 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/chapter-seven-state-write-then-call/case.yaml
+  s_85b97adf1e602f::t_ab517e822714b9 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/original/case.yaml
+  s_85b97adf1e602f::t_e65f0a079af84a 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/project-string-data-keeps-its-certified-port-snapshot/case.yaml
+  s_85b97adf1e602f::t_13ea575e5441d2 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/read-boundary-after-mutation/case.yaml
+  s_85b97adf1e602f::t_0f3a9297bc84bd 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/record-by-value-keeps-each-call-arguments/case.yaml
+  s_85b97adf1e602f::t_0666149dd71b3b 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/typed-source-view-keeps-the-allocated-request-snapshot/case.yaml
+  s_85b97adf1e602f::t_7eb15792c33bd4 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/unrelated-alias/case.yaml
+  s_85b97adf1e602f::t_ef05cd33ac02c3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cff983e474465a2ab9516d62f4894855db588d67",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
