@@ -1,0 +1,102 @@
+use normalizer_engine::kernel_input::business_entry::EntryContext as EngineContext;
+use normalizer_engine::kernel_input::{
+    AdmittedConstant, Function, Loaded, Node, Origin, Project, Ty, KERNEL_INPUT_SCHEMA,
+};
+use normalizer_ir::carrier::{EntryContext, Parameter, Port};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn invoke(has_port: bool, has_binding: bool, invalid_snapshot: bool) -> Result<String, String> {
+    let origin = || Origin {
+        path: "src/Probe.java".into(),
+        excerpt: String::new(),
+    };
+    let parameter = Parameter {
+        name: "count".into(),
+        typ: Ty::Integer,
+    };
+    let port = Port::from_source(
+        origin(),
+        "Remote.read".into(),
+        vec![parameter],
+        Ty::Integer,
+        vec![],
+    );
+    let body = Node::ExternalCall {
+        contract: "remote".into(),
+        endpoint: "Remote.read".into(),
+        args: vec![Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(3),
+        })],
+        record_arguments: if invalid_snapshot {
+            BTreeMap::from([(0, "Record".into())])
+        } else {
+            BTreeMap::new()
+        },
+    };
+    let entry = "Probe.run".to_owned();
+    let context = EntryContext {
+        function: "src/Probe.java#Probe.run".into(),
+        returns: "number".into(),
+        parameters: BTreeMap::new(),
+        types: BTreeMap::new(),
+        external_results: BTreeMap::from([("remote".into(), "number".into())]),
+        environment: BTreeMap::new(),
+        filter_state_to_observed: false,
+        dense_state_numbers: false,
+        executable_layouts: BTreeMap::new(),
+        open_references: BTreeSet::new(),
+        bound_port_locations: if has_binding {
+            BTreeMap::from([("remote".into(), "Remote.read".into())])
+        } else {
+            BTreeMap::new()
+        },
+    };
+    let project = Project {
+        schema: KERNEL_INPUT_SCHEMA.into(),
+        entries: vec![entry.clone()],
+        functions: BTreeMap::from([(
+            entry.clone(),
+            Function {
+                params: vec![],
+                returns: "number".into(),
+                origin: origin(),
+                body,
+            },
+        )]),
+        entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
+        heap_fields: BTreeMap::new(),
+        exceptions: BTreeMap::new(),
+        ports: if has_port {
+            BTreeMap::from([("remote".into(), port)])
+        } else {
+            BTreeMap::new()
+        },
+    };
+    Loaded::from_carrier(project)?.render_entry(&entry)
+}
+
+#[test]
+fn external_call_requires_contract_binding_and_matching_record_snapshot() {
+    for (port, binding, snapshot, expected) in [
+        (false, true, false, "external call contract is absent"),
+        (
+            true,
+            false,
+            false,
+            "external endpoint requires its lowered source binding",
+        ),
+        (
+            true,
+            true,
+            true,
+            "bound record snapshot must match a record argument",
+        ),
+    ] {
+        let error = invoke(port, binding, snapshot).unwrap_err();
+        assert!(error.contains(expected), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let result = invoke(true, true, false).unwrap();
+    assert!(result.contains("Remote.read"), "{result}");
+}
