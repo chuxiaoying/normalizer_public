@@ -1,0 +1,24 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_f8560e4e0e1283::t_0ce4ccdfe2cf2b 1041-1043
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_88d8d27ea1f32c 101-105
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/tests.rs
+  s_f8560e4e0e1283::t_5056a0720a0325 2,23-26
+  s_f8560e4e0e1283::t_0ce4ccdfe2cf2b 1,3-22,27-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a957b8cc589687a7274d98413d63bbd78a51ec61",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
