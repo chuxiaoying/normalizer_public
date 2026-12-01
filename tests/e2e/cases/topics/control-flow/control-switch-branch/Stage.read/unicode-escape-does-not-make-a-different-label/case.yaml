@@ -1,3 +1,4 @@
+# 测试意图：非空文本选择值按完整标签值匹配，未命中时选择默认结果。
 entry: src/Stage.java#Stage.read
 reject:
   kind: PREPROCESS_REQUIRED

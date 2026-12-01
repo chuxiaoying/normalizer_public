@@ -1,3 +1,4 @@
+# 测试意图：显式 null 标签允许可空文本选择值在缺失时正常返回，默认分支只承接其余值。
 entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1

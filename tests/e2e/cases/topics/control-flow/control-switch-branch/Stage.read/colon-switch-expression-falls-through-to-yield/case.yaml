@@ -1,3 +1,4 @@
+# 测试意图：冒号式 switch 表达式可从匹配标签贯穿至后续 yield，实际到达的 yield 决定该路径的值。
 entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1
