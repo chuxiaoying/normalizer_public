@@ -1,0 +1,117 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/a-java-source-error-is-not-a-native-text-completion/case.yaml
+  s_85b97adf1e602f::t_87805c530d0138 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/a-parenthesized-expression-does-not-bind-the-resource/case.yaml
+  s_85b97adf1e602f::t_41bbf28d681f2a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/a-throwing-resource-close-is-not-assumed-to-complete-normally/case.yaml
+  s_85b97adf1e602f::t_09335fa36434ac 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/always-failed-resource-acquisition-never-closes-but-still-runs-finally/case.yaml
+  s_85b97adf1e602f::t_2c0a40de116156 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/always-throw-after-finally-write/case.yaml
+  s_85b97adf1e602f::t_246c6858e39c36 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/an-unmatched-exception-keeps-its-own-completion-beside-a-rethrow/case.yaml
+  s_85b97adf1e602f::t_13b7316d434c1c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/array-write-before-return-is-guarded-and-finally-is-shared/case.yaml
+  s_85b97adf1e602f::t_1845d8567756da 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/billing-three-local-units-still-runs-the-final-audit-write/case.yaml
+  s_85b97adf1e602f::t_f25917cc6ee2a3 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/builtin-finally-throw-retains-public-type/case.yaml
+  s_85b97adf1e602f::t_361e939a1a3614 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/catch-recovery-method-updates-the-object-before-finally/case.yaml
+  s_85b97adf1e602f::t_34ccd91e1dee1d 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/change-catch-fallback/case.yaml
+  s_85b97adf1e602f::t_ad2bae072bd945 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/conditional-finally-return-only-overrides-its-domain/case.yaml
+  s_85b97adf1e602f::t_abda5582ee3515 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/conditional-finally-throw-overrides-only-its-domain/case.yaml
+  s_85b97adf1e602f::t_56839bf2f5e385 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/count-two-completions/case.yaml
+  s_85b97adf1e602f::t_615fe110a583da 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/early-no-acquisition-does-not-inherit-rethrow-or-close-failure/case.yaml
+  s_85b97adf1e602f::t_13ec19967f4f14 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/existing-resource-reference-closes-before-its-units-are-read/case.yaml
+  s_85b97adf1e602f::t_37718c53adaba9 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/failed-recovery-rethrows-the-primary-error-instead-of-its-own/case.yaml
+  s_85b97adf1e602f::t_24a7b335f0e0e4 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/finally-audits-before-a-break-leaves-the-fixed-loop/case.yaml
+  s_85b97adf1e602f::t_0fc9379655e741 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/finally-postfix-increment-updates-the-local-before-the-continuation/case.yaml
+  s_85b97adf1e602f::t_e001a53ebf5e60 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/finally-throw-rejects-non-throwable-type/case.yaml
+  s_85b97adf1e602f::t_9822873c7faab1 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/if-with-two-terminal-arms-remains-terminal-under-finally/case.yaml
+  s_85b97adf1e602f::t_e8742cb2c2d659 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/implicit-close-alone-contributes-to-the-reported-state-change/case.yaml
+  s_85b97adf1e602f::t_4485369274b688 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/inactive-finally-return-does-not-erase-pending-result/case.yaml
+  s_85b97adf1e602f::t_629511291eb170 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/inferred-resource-closes-its-actual-alias-before-the-read/case.yaml
+  s_85b97adf1e602f::t_c5dd7587163e05 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/inner-catch-consumes-failure-before-the-outer-catch/case.yaml
+  s_85b97adf1e602f::t_19101d1a05f761 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/loop-continue-closes-its-source-resource-before-the-post-test/case.yaml
+  s_85b97adf1e602f::t_54c68f9b25683e 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/multi-catch-rethrow-preserves-each-actual-type-and-payload/case.yaml
+  s_85b97adf1e602f::t_849f003083e429 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-multi-catch-retains-the-matching-alternative/case.yaml
+  s_85b97adf1e602f::t_08c9b1fbd40d8f 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-try-with-resources-closes-before-finally-on-both-paths/case.yaml
+  s_85b97adf1e602f::t_b7cb6660463aa3 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/nested-rethrow-remains-pending-through-outer-finally/case.yaml
+  s_85b97adf1e602f::t_f17fab39fae563 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/null-resource-runs-the-body-without-a-close/case.yaml
+  s_85b97adf1e602f::t_7ab87cd2afdabe 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/original/case.yaml
+  s_85b97adf1e602f::t_63fecc75138976 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/outer-catch-sees-the-rethrow-and-finally-still-runs/case.yaml
+  s_85b97adf1e602f::t_964c4c9635e575 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/payload-bearing-terminal-finally-keeps-the-new-failure/case.yaml
+  s_85b97adf1e602f::t_173a273407888a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/qualified-native-resource-closes-using-its-two-bound-final-fields/case.yaml
+  s_85b97adf1e602f::t_e4945b00eaf866 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-and-finally-complete-before-the-continuing-read/case.yaml
+  s_85b97adf1e602f::t_16c6e9cd20c6a3 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-body-local-is-used-before-close-and-finally/case.yaml
+  s_85b97adf1e602f::t_1599f4e31c7367 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-closes-before-finally-even-without-a-catch/case.yaml
+  s_85b97adf1e602f::t_5fbbf9b2b5038f 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-constructor-array-acquisition-guards-body-and-close/case.yaml
+  s_85b97adf1e602f::t_c25c5403eee6f7 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resources-use-the-close-inherited-from-a-source-interface/case.yaml
+  s_85b97adf1e602f::t_30994e96a42e01 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/rethrow-preserves-the-original-payload-and-normal-return/case.yaml
+  s_85b97adf1e602f::t_7859e34683a441 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/rethrow-through-supertype-still-runs-the-shared-finally/case.yaml
+  s_85b97adf1e602f::t_440fb352cfb6b1 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/return-from-finally-overrides-try-and-catch/case.yaml
+  s_85b97adf1e602f::t_5507b112596a1a 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/second-finally-write-reads-the-first-write/case.yaml
+  s_85b97adf1e602f::t_4e687bedcee6a1 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/shared-cleanup-over-normal-and-exceptional-domain/case.yaml
+  s_85b97adf1e602f::t_0ecef78984db01 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/source-state-write-precedes-throw-and-finally-write/case.yaml
+  s_85b97adf1e602f::t_1b7124d1005545 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/terminal-finally-throw-replaces-the-pending-remote-failure/case.yaml
+  s_85b97adf1e602f::t_57f326d9e8862b 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/terminal-lexical-block-remains-terminal-under-finally/case.yaml
+  s_85b97adf1e602f::t_8b28806008c7b7 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/two-finally-returns-override-pending-completions-on-both-domains/case.yaml
+  s_85b97adf1e602f::t_1d5b8ea770faee 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/unmatched-remote-failure-propagates-after-finally-write/case.yaml
+  s_85b97adf1e602f::t_09b5e10a10dda8 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2eeebdee54be1107be37021cd80fb8b68585983f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
