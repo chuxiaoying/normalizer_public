@@ -2,7 +2,7 @@ use normalizer_engine::kernel_input::business_entry::EntryContext as EngineConte
 use normalizer_engine::kernel_input::{
     AdmittedConstant, Function, Loaded, Node, Origin, Project, Ty, KERNEL_INPUT_SCHEMA,
 };
-use normalizer_ir::carrier::{EntryContext, Parameter, Port};
+use normalizer_ir::carrier::{Action, EntryContext, Parameter, Port, PublicParameter, Record};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn invoke(has_port: bool, has_binding: bool, invalid_snapshot: bool) -> Result<String, String> {
@@ -175,4 +175,123 @@ fn external_record_snapshot_checks_each_field_against_the_contract() {
     .unwrap();
     let expected = "P:\n  parameters: {}\nR: $e_0\nS:\n- call:\n    args:\n    - |-\n      {\n        count: 3\n      }\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     assert_eq!(output, expected);
+}
+
+#[test]
+fn vector_branches_reuse_an_acquired_record_field() {
+    let origin = || Origin {
+        path: "src/Probe.java".into(),
+        excerpt: String::new(),
+    };
+    let field = BTreeMap::from([("count".into(), Ty::Integer)]);
+    let port = Port::from_source(
+        origin(),
+        "Remote.read".into(),
+        vec![],
+        Ty::Record(field),
+        vec![],
+    );
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let number = |n| Node::WidenInteger {
+        value: Box::new(integer(n)),
+    };
+    let vector = |n| Node::NumberVector {
+        items: vec![
+            Node::WidenInteger {
+                value: Box::new(Node::Var {
+                    name: "count".into(),
+                }),
+            },
+            number(n),
+        ],
+    };
+    let body = Node::Action {
+        returns: Ty::Vector(Box::new(Ty::Decimal)),
+        steps: vec![
+            Action::Let {
+                name: "reply".into(),
+                value: Node::ExternalCall {
+                    contract: "remote".into(),
+                    endpoint: "Remote.read".into(),
+                    args: vec![],
+                    record_arguments: BTreeMap::new(),
+                },
+            },
+            Action::Let {
+                name: "count".into(),
+                value: Node::Field {
+                    value: Box::new(Node::Var {
+                        name: "reply".into(),
+                    }),
+                    name: "count".into(),
+                },
+            },
+            Action::Return {
+                value: Node::If {
+                    cond: Box::new(Node::Var {
+                        name: "flag".into(),
+                    }),
+                    then: Box::new(vector(1)),
+                    otherwise: Box::new(vector(2)),
+                },
+            },
+        ],
+    };
+    let entry = "Probe.run".to_string();
+    let context = EntryContext {
+        function: "src/Probe.java#Probe.run".into(),
+        returns: "number[]".into(),
+        parameters: BTreeMap::from([(
+            "flag".into(),
+            PublicParameter {
+                position: 0,
+                ty: "bool".into(),
+            },
+        )]),
+        types: BTreeMap::from([(
+            "Reply".into(),
+            Record {
+                fields: BTreeMap::from([("count".into(), "number".into())]),
+            },
+        )]),
+        external_results: BTreeMap::from([("remote".into(), "Reply".into())]),
+        environment: BTreeMap::new(),
+        filter_state_to_observed: false,
+        dense_state_numbers: false,
+        executable_layouts: BTreeMap::new(),
+        open_references: BTreeSet::new(),
+        bound_port_locations: BTreeMap::from([("remote".into(), "Remote.read".into())]),
+    };
+    let project = Project {
+        schema: KERNEL_INPUT_SCHEMA.into(),
+        entries: vec![entry.clone()],
+        functions: BTreeMap::from([(
+            entry.clone(),
+            Function {
+                params: vec![normalizer_engine::kernel_input::Parameter {
+                    name: "flag".into(),
+                    typ: "bool".into(),
+                }],
+                returns: "vector<decimal>".into(),
+                origin: origin(),
+                body,
+            },
+        )]),
+        entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
+        heap_fields: BTreeMap::new(),
+        exceptions: BTreeMap::new(),
+        ports: BTreeMap::from([("remote".into(), port)]),
+    };
+    let result = Loaded::from_carrier(project)
+        .unwrap()
+        .render_entry(&entry)
+        .unwrap();
+    // The acquired count is shared by both vectors; only the second slot varies.
+    let expected = "P:\n  parameters:\n    flag:\n      position: 0\n      type: bool\nR: '[$e_0.count, (CASE WHEN flag THEN 1 ELSE 2 END)]'\nS:\n- call:\n    args: []\n    external: Remote.read\n    result: $e_0\n    returns: Reply\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number[]\nschema: normalizer.pers/1\ntypes:\n  Reply:\n    fields:\n      count: number\n";
+    assert_eq!(result, expected);
 }
