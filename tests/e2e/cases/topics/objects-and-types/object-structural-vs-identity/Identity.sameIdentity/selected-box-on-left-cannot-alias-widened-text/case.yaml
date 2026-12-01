@@ -1,3 +1,4 @@
+intent: "条件选中的两个 Box 借入对象都与拓宽后的文本引用不相交；左侧条件合并不应削弱这一类型来源事实。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "两个借入引用允许指向同一对象；结果须保留身份条件，不能使用字段相等去判断引用是否同一。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

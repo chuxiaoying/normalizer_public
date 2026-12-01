@@ -1,3 +1,4 @@
+intent: "先取得的宽引用不可能与比较右侧随后新建的对象同一；先后次序不改变由分配身份成立的不等。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

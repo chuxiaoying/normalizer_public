@@ -1,3 +1,4 @@
+intent: "局部引用有条件替换为新分配对象时，原身份比较只在未替换路径为真；交换到左侧读取别名不改变判断。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

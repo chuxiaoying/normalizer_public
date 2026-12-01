@@ -1,3 +1,4 @@
+intent: "公开结果按规范的参数身份排序引用比较；交换形参位置不应以分配内部处理顺序决定表达式排列。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

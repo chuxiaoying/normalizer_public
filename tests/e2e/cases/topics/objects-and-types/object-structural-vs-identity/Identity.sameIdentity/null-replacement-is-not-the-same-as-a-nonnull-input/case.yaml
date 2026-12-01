@@ -1,3 +1,4 @@
+intent: "以 null 替换原本非空的借入引用会使两者不同；在没发生替换的路径，别名仍与原引用相等。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

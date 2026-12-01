@@ -1,3 +1,4 @@
+intent: "完成本地 new 后可证明结果引用非空；与右侧 null 比较不需要再生成一个关于该对象可空性的分支。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1

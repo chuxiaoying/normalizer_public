@@ -1,3 +1,4 @@
+intent: "右侧的宽值来自条件选择的文本，两臂都不可能是左侧 Box；不需要把宽值定型为最后声明的一侧才能证明不等。"
 entry: src/Identity.java#Identity.sameIdentity
 expected:
   schema: normalizer.pers/1
