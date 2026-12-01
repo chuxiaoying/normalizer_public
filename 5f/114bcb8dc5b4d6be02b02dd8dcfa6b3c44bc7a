@@ -1,0 +1,31 @@
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-filter-fold/QuotaFold.charge/add-instead-of-subtracting-per-selected-reading/case.yaml
+  s_85b97adf1e602f::t_89bd1efe00f2e2 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-filter-fold/QuotaFold.charge/include-readings-at-the-cutoff/case.yaml
+  s_85b97adf1e602f::t_fc34821b13bba4 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-filter-fold/QuotaFold.charge/original/case.yaml
+  s_85b97adf1e602f::t_d28782e036c745 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-nested-collection/BucketImpact.score/empty-inner-ranges-contribute-zero/case.yaml
+  s_85b97adf1e602f::t_4c0d5162472281 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-nested-collection/BucketImpact.score/only-the-first-member-of-each-bucket-is-visited/case.yaml
+  s_85b97adf1e602f::t_35c53652aad168 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-nested-collection/BucketImpact.score/original/case.yaml
+  s_85b97adf1e602f::t_9498e5cc4351fe 1
+tests/e2e/cases/compositions/loops-and-collections/composition-loop-nested-collection/BucketImpact.score/same-flat-multiset-with-different-bucket-membership/case.yaml
+  s_85b97adf1e602f::t_a5c50e8b76656e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5f114bcb8dc5b4d6be02b02dd8dcfa6b3c44bc7a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
