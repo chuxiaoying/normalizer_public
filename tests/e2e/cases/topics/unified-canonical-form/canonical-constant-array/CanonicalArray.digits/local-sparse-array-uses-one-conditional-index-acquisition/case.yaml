@@ -1,3 +1,4 @@
+intent: "条件下标的来源调用只在命中该选择时取得一次；稀疏数组更新与后续读取不应为了建模而重复调用。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

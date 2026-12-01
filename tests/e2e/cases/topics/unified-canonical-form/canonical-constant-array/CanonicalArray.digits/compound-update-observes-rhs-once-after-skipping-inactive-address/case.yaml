@@ -1,3 +1,4 @@
+intent: "较早返回的路径不再取得右值；更新路径才观察一次调整并写入选中的槽，不重复执行观察。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

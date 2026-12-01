@@ -1,3 +1,4 @@
+intent: "仅越过真实长度的下标候选进入捕获；另一合法候选实际写入目标槽，选择不依赖隐式截断。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

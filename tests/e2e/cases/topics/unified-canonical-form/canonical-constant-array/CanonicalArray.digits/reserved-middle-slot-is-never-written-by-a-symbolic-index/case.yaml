@@ -1,3 +1,4 @@
+intent: "明确的合法守卫排除了保留槽以及越界位置；写入只能影响允许的地址，其他出路沿用原值。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

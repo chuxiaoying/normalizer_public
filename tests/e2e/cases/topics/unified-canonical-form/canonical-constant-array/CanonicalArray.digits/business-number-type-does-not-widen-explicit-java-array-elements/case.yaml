@@ -1,3 +1,4 @@
+intent: "对业务 number 的统一不放宽 Java 具体数组元素类型的约束；int 数组不能被当作 long 数组赋值。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:

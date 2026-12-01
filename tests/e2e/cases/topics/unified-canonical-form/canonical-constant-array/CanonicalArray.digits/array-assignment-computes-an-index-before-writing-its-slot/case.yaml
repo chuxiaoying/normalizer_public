@@ -1,3 +1,4 @@
+intent: "先求下标表达式以定位具体槽，再取得右值并写入；没有写到的槽位和右侧的时钟观察都须保留。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

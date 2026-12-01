@@ -1,3 +1,4 @@
+intent: "只读取条件选到的数组；空的另一条路径真实越界，不因有一个可读实例而生成该路径的元素。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "选择后与短数组比较依据对象身份；两种形状的元素内容不参与引用相等证明。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

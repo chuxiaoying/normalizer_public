@@ -1,3 +1,4 @@
+intent: "只有实际选中的短数组在给定下标越界；捕获值应用于该路径，长数组正常取到原槽。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

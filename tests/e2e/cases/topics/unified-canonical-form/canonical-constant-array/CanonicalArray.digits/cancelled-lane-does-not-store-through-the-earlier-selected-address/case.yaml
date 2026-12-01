@@ -1,3 +1,4 @@
+intent: "关闭路径较早返回后不会使用此前选择的写地址；仅余下的活动路径写相应槽。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

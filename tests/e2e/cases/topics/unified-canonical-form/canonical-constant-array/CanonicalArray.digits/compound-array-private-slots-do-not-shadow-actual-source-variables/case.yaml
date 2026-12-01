@@ -1,3 +1,4 @@
+intent: "复合数组更新生成的中间身份不能遮蔽近同名的源码变量；应使用真实下标与真实右值绑定。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

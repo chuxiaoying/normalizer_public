@@ -1,3 +1,4 @@
+intent: "数组下标的精确整数计算不默认回卷；超出局部数组范围按真实越界处理，不能别名到现有槽。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

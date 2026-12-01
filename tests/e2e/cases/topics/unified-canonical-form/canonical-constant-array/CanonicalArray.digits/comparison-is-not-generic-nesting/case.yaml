@@ -1,3 +1,4 @@
+intent: "数组初始化表达式中的小于符号是原生数值比较；其选择出的元素按原位置装入，不误解析成泛型记号。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1
