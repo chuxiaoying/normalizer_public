@@ -1,0 +1,73 @@
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/a-known-boolean-keeps-its-domain-through-the-standard-conversion/case.yaml
+  s_85b97adf1e602f::t_10d02189b0a100 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/a-number-slot-does-not-stand-in-for-the-error-text/case.yaml
+  s_85b97adf1e602f::t_784b22012ff2dd 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/a-present-but-unsuccessful-reply-does-not-count-its-traces/case.yaml
+  s_85b97adf1e602f::t_5a80ba5e7d985d 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/a-reserved-local-directive-is-never-silently-ignored/case.yaml
+  s_85b97adf1e602f::t_23dcc77dbdcaee 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-empty-string-in-the-helper-rest-slot-still-counts/case.yaml
+  s_85b97adf1e602f::t_07b388c14ecc47 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-incomplete-receipt-helper-is-rejected-at-its-return-type/case.yaml
+  s_85b97adf1e602f::t_6103e41e173e9b 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-unobserved-typed-diagnostic-field-does-not-change-the-count/case.yaml
+  s_85b97adf1e602f::t_4c2481e1a134d6 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/checking-error-truthiness-does-not-count-successful-traces/case.yaml
+  s_85b97adf1e602f::t_8827d61e8a66c5 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-call-arguments-specialize-only-the-helper/case.yaml
+  s_85b97adf1e602f::t_d1dfaf2eda5c48 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-guard-does-not-skip-source-type-check/case.yaml
+  s_85b97adf1e602f::t_9bc188e47f1961 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-guard-false-else/case.yaml
+  s_85b97adf1e602f::t_6bb0ab8c937405 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-guard-false-preserves-symbolic-following-conditions/case.yaml
+  s_85b97adf1e602f::t_e548f63b126599 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-guard-nested-returns/case.yaml
+  s_85b97adf1e602f::t_18acd1576a7464 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-guard-true-no-else/case.yaml
+  s_85b97adf1e602f::t_1ba1416f9bc48e 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/constant-true-empty-arm-continues-to-the-symbolic-tail/case.yaml
+  s_85b97adf1e602f::t_01b711585a0c89 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/empty-text-slot-short-circuits-before-reading-the-reply-flag/case.yaml
+  s_85b97adf1e602f::t_06dd0117da1137 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/missing-optional-boolean-field-does-not-count-rest/case.yaml
+  s_85b97adf1e602f::t_4234c84b761583 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/nested-selected-empty-else-continues-to-the-symbolic-tail/case.yaml
+  s_85b97adf1e602f::t_0b60cbd2a95151 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/not-ready-reply-short-circuits-before-reading-the-boolean-value/case.yaml
+  s_85b97adf1e602f::t_af0590ebb901c4 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/omitted-optional-reply-is-not-shifted-into-the-first-slot/case.yaml
+  s_85b97adf1e602f::t_759390507e290a 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/optional-slot-with-explicit-undefined-is-not-a-success/case.yaml
+  s_85b97adf1e602f::t_d829dc59784091 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/original/case.yaml
+  s_85b97adf1e602f::t_f0c6d981f5a5e6 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/present-record-counts-its-own-ordered-trace-even-with-false-member/case.yaml
+  s_85b97adf1e602f::t_83bf5656da7cc9 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/required-first-slot-cannot-be-removed-by-shifting-the-array/case.yaml
+  s_85b97adf1e602f::t_bfd108aea5067b 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/rest-count-excludes-the-two-fixed-slots/case.yaml
+  s_85b97adf1e602f::t_8197dfb0593393 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/string-length-condition-follows-actual-typed-errors/case.yaml
+  s_85b97adf1e602f::t_02d2c610167a21 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/text-that-says-undefined-is-not-the-undefined-value/case.yaml
+  s_85b97adf1e602f::t_05adb2ce52c2c1 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/type-only-import-is-not-opened-by-the-closed-module-typecheck/case.yaml
+  s_85b97adf1e602f::t_86cfecb5a153e7 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "492f1c1559cbfabd2b830ea0993a837e002c92fb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
