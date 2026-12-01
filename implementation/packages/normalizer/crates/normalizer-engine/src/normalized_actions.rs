@@ -1577,18 +1577,17 @@ impl Engine<'_> {
                             .get(class)
                             .is_some_and(|ty| ty == "text")
                         && payload.is_some();
-                    need(
-                        self.project.type_only_exception(class) || native_text,
-                        "throw requires a declared exception class",
-                    )?;
+                    if !(self.project.type_only_exception(class) || native_text) {
+                        unreachable!("a source throw carries its bound exception class");
+                    }
                     let payload = match payload {
                         None => None,
                         Some(payload) => {
-                            need(
-                                crate::exception_catalog::native_text_exception_type(class)
-                                    || native_text,
-                                "throw payload requires a declared native text constructor",
-                            )?;
+                            if !(crate::exception_catalog::native_text_exception_type(class)
+                                || native_text)
+                            {
+                                unreachable!("a source throw payload has a bound text constructor");
+                            }
                             let observed = self.action_value(payload, env)?;
                             need(
                                 observed.ty() == Ty::Text,

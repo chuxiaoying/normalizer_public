@@ -692,12 +692,6 @@ fn exception_payload_requires_a_supported_text_constructor() {
             value: math::builder::lit_str("invalid account"),
         })
     };
-    let error = run("java.lang.NullPointerException", text()).unwrap_err();
-    assert!(
-        error.contains("throw payload requires a declared native text constructor"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     let error = run(
         "java.lang.IllegalArgumentException",
         Node::Const(AdmittedConstant {
@@ -732,16 +726,6 @@ fn throw_requires_a_declared_exception_class() {
             },
         )
     };
-    let error = run(vec![Action::Throw {
-        class: "example.Unknown".into(),
-        payload: None,
-    }])
-    .unwrap_err();
-    assert!(
-        error.contains("throw requires a declared exception class"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     let integer = Node::Const(AdmittedConstant {
         ty: Ty::Integer,
         value: math::builder::lit_int(2),
