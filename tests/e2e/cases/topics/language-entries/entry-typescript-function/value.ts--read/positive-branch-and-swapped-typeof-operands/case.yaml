@@ -1,3 +1,4 @@
+# 测试意图：互换 typeof 严格相等的操作数，并改用正向分支返回，仍应得到相同的正常返回域和类型错误。
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1

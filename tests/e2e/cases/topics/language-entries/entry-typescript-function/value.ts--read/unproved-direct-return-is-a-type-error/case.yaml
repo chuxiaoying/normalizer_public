@@ -1,3 +1,4 @@
+# 测试意图：声明返回文本的函数直接返回未经收窄的未知输入，应在 TypeScript 静态检查阶段报告返回类型不匹配。
 entry: src/value.ts#read
 reject:
   fragments:

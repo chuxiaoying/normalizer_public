@@ -1,3 +1,4 @@
+# 测试意图：记录字段按声明顺序初始化，即使首字段未被读取，其初始化抛错仍会阻止后续字段初始化和正常返回。
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1
