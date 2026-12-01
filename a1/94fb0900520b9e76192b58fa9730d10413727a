@@ -1,0 +1,25 @@
+coverage-handoff/phase-3/results.tsv
+  s_f8560e4e0e1283::t_993c402f2831ce 143
+tests/seeds/topics/external-boundaries/java-external-failure-conjunction.md
+  s_f8560e4e0e1283::t_da45c4f4c96f96 110-111
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-type-tests-keep-one-normal-prefix/src/Nest.java
+  s_f8560e4e0e1283::t_da45c4f4c96f96 1-47
+tests/e2e/cases/topics/external-boundaries/java-external-failure-conjunction/Nest.INSTANCE.run/failure-type-tests-keep-one-normal-prefix/case.yaml
+  s_f8560e4e0e1283::t_da45c4f4c96f96 1-30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a194fb0900520b9e76192b58fa9730d10413727a",
+  "prompts": {},
+  "sessions": {
+    "s_f8560e4e0e1283": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee7-4a65-7370-b0b5-6a592c14a6ef",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
