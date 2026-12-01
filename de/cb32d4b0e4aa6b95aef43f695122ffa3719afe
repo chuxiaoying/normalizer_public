@@ -1,0 +1,37 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/chained-local-read/case.yaml
+  s_85b97adf1e602f::t_508d64839485a7 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/dotted-key-is-not-a-nested-path/case.yaml
+  s_85b97adf1e602f::t_eb3038562df672 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/exact-bracket-key-through-record-alias/case.yaml
+  s_85b97adf1e602f::t_00259169da1c61 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/exact-field-bracket-notation/case.yaml
+  s_85b97adf1e602f::t_1578e2ba51d978 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/fractional-constant-is-preserved/case.yaml
+  s_85b97adf1e602f::t_6d7d790ff2f68a 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/local-fallback-three/case.yaml
+  s_85b97adf1e602f::t_1884a90d7be68c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/missing-component-observation/case.yaml
+  s_85b97adf1e602f::t_f85ea2624f094c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/original/case.yaml
+  s_85b97adf1e602f::t_4798d3b64caeb1 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/plain-state-record-alias/case.yaml
+  s_85b97adf1e602f::t_9159ebd557ec1b 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/quoted-vo-field-names-keep-the-same-state-path/case.yaml
+  s_85b97adf1e602f::t_083a1df1a270dd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "decb32d4b0e4aa6b95aef43f695122ffa3719afe",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
