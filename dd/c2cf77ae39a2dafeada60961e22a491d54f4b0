@@ -1,0 +1,61 @@
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/a-locally-prepared-singleton-uses-the-missing-second-slot-fallback/case.yaml
+  s_85b97adf1e602f::t_0b73b9c6f473ff 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/allocation-after-first-does-not-replace-the-borrowed-input/case.yaml
+  s_85b97adf1e602f::t_d9f9ce4a5e376d 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/different-array-empty-check-does-not-disappear/case.yaml
+  s_85b97adf1e602f::t_2a34655e0bd9af 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/earlier-local-allocation-failure-prevents-the-query/case.yaml
+  s_85b97adf1e602f::t_de4aa555e1d3b8 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/empty-array-is-within-negated-upper-length-bound/case.yaml
+  s_85b97adf1e602f::t_e05beed663e58a 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/empty-array-is-within-the-count-bound/case.yaml
+  s_85b97adf1e602f::t_7216cc3255cb41 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/empty-check-after-count-bound-is-the-same-observation/case.yaml
+  s_85b97adf1e602f::t_e5ac54db511aa2 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/empty-fallback-on-the-complement-of-positive-cardinality/case.yaml
+  s_85b97adf1e602f::t_ee9bfac226a4d9 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/exact-slice-offset-beyond-machine-word/case.yaml
+  s_85b97adf1e602f::t_3b7dc03bfbfe02 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/first-fallback-uses-the-correct-local-array-slot/case.yaml
+  s_85b97adf1e602f::t_e0dd3650cb3fea 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/first-value-plus-one/case.yaml
+  s_85b97adf1e602f::t_2adefdc2e98fd1 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/integer-first-fallback-stays-numeric-before-the-adjustment/case.yaml
+  s_85b97adf1e602f::t_ba8fab25231654 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/negative-slice-offset-is-not-an-empty-array/case.yaml
+  s_85b97adf1e602f::t_1dc388b04e4ac9 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/original/case.yaml
+  s_85b97adf1e602f::t_6e3930af9ff15d 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/reassign-after-extension-initializes-local/case.yaml
+  s_85b97adf1e602f::t_18e66f752fdc78 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/second-element-source/case.yaml
+  s_85b97adf1e602f::t_54eb752463fcb3 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/slice-offset-must-be-a-closed-literal/case.yaml
+  s_85b97adf1e602f::t_e7135d05546f9d 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstOrZero/zero-length-still-satisfies-a-negative-lower-bound/case.yaml
+  s_85b97adf1e602f::t_4dd097e10112b1 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/a-long-array-alias-observes-length-without-reading-an-element/case.yaml
+  s_85b97adf1e602f::t_19409d5c9c0f37 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/a-short-array-length-is-the-same-business-cardinality/case.yaml
+  s_85b97adf1e602f::t_853cceaead486b 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/aliased-java-character-array-size-counts-two-bytes-per-unit/case.yaml
+  s_85b97adf1e602f::t_b6a236dc0736ab 1
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/array-length-guard-with-symbolic-limit-keeps-the-full-disjunction/case.yaml
+  s_85b97adf1e602f::t_8479d839570838 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ddc2cf77ae39a2dafeada60961e22a491d54f4b0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
