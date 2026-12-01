@@ -1,0 +1,75 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-local-annotation-cannot-declare-input-nullability/case.yaml
+  s_85b97adf1e602f::t_fc77a05f605fdc 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-literal-right-shift-preserves-a-negative-sign/case.yaml
+  s_85b97adf1e602f::t_6eb6024a36eecb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nested-else-reassigns-a-text-local-to-null/case.yaml
+  s_85b97adf1e602f::t_7274c70d613966 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nominal-type-test-does-not-mask-operand-failure/case.yaml
+  s_85b97adf1e602f::t_77c69b1bea580e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nullable-generic-local-keeps-its-instantiation-after-a-guard/case.yaml
+  s_85b97adf1e602f::t_2765c6d9c5364b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nullable-inferred-text-local-admits-later-null-store/case.yaml
+  s_85b97adf1e602f::t_8cd7dae9c7bd5d 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nullable-local-marker-cannot-cover-the-primitive-second-declarator/case.yaml
+  s_85b97adf1e602f::t_7f09abdf1b19a7 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nullable-marker-cannot-cover-an-inferred-primitive/case.yaml
+  s_85b97adf1e602f::t_7c840cf6a3123e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nullable-text-guard-keeps-java-null-suffix-concatenation/case.yaml
+  s_85b97adf1e602f::t_c22e453e1f0036 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/original/case.yaml
+  s_85b97adf1e602f::t_c364d7cac7c911 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/parenthesized-keyword-prefix-names-are-not-casts/case.yaml
+  s_85b97adf1e602f::t_2a4ff2a646b277 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/parenthesized-reference-before-dot-retains-the-local-receiver/case.yaml
+  s_85b97adf1e602f::t_2f87430562900c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/public-generic-product-in-matching-file-keeps-typed-constructor/case.yaml
+  s_85b97adf1e602f::t_9787e3eeb1a757 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/public-type-must-match-its-own-source-filename/case.yaml
+  s_85b97adf1e602f::t_88cf8bf0a28d2b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/reaching-a-native-call-without-external-contract-panics/case.yaml
+  s_85b97adf1e602f::t_a90db88af18d92 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/record-accessor-cannot-be-both-public-and-private/case.yaml
+  s_85b97adf1e602f::t_7f0a9d672f9cc2 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/record-accessor-requires-a-source-body/case.yaml
+  s_85b97adf1e602f::t_66f529508cb26b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/record-compact-constructor-must-name-its-record/case.yaml
+  s_85b97adf1e602f::t_ebc31f1664b060 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/record-creation-needs-both-declared-components/case.yaml
+  s_85b97adf1e602f::t_7bb9a12153a481 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/repeated-local-nullability-is-not-distinct-by-spelling/case.yaml
+  s_85b97adf1e602f::t_67d850eec7996f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/repeated-top-level-final-modifier-is-not-ignored/case.yaml
+  s_85b97adf1e602f::t_897dcf03318f81 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/reserved-word-cannot-bind-an-unused-type-parameter/case.yaml
+  s_85b97adf1e602f::t_963b358c69964f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/reserved-word-cannot-name-a-method-parameter/case.yaml
+  s_85b97adf1e602f::t_cd0c7e78521c8f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/right-hand-calendar-day-is-not-an-integer-addend/case.yaml
+  s_85b97adf1e602f::t_d78b0735828eb3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/selection-without-a-receiver-is-not-a-decimal-start/case.yaml
+  s_85b97adf1e602f::t_4d5394349aaa62 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/separate-package-calendar-name-does-not-shadow-the-standard-import/case.yaml
+  s_85b97adf1e602f::t_3f1e29e99863bb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/separate-package-decimal-name-does-not-shadow-the-standard-import/case.yaml
+  s_85b97adf1e602f::t_e9d4189a66defb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/source-owned-calendar-and-decimal-names-invoke-their-own-methods/case.yaml
+  s_85b97adf1e602f::t_310762efedae9e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/standard-trim-does-not-stringify-its-integer-argument/case.yaml
+  s_85b97adf1e602f::t_7a7b49199fa0e2 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "082ccddcb6adddfbfd3fa85c14c2873a1d9a469d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
