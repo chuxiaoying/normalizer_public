@@ -518,6 +518,65 @@ fn eager_projection_requires_a_bound_record_array() {
     }];
     assert!(run(params, signature, action(vec![])).is_ok());
 }
+
+#[test]
+fn local_object_write_requires_a_declared_layout_field() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+    let object = || Node::NewObject {
+        nominal: "Box".into(),
+        fields: BTreeMap::from([(
+            "count".into(),
+            AdmittedConstant {
+                ty: Ty::Integer,
+                value: math::builder::lit_int(1),
+            },
+        )]),
+        initializers: vec![],
+    };
+    let variable = || Node::Var { name: "box".into() };
+    let action = |field: &str| Node::Action {
+        returns: Ty::Integer,
+        steps: vec![
+            Action::Let {
+                name: "box".into(),
+                value: object(),
+            },
+            Action::StoreObjectField {
+                object: variable(),
+                field: field.into(),
+                value: integer(2),
+            },
+            Action::Return {
+                value: Node::ObjectField {
+                    object: Box::new(variable()),
+                    field: "count".into(),
+                    returns: Ty::Integer,
+                },
+            },
+        ],
+    };
+    let error = run(action("missing")).unwrap_err();
+    assert!(
+        error.contains("write must use a field from the local object's layout"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    assert_eq!(run(action("count")).unwrap(), run(integer(2)).unwrap());
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
