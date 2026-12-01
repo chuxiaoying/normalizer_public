@@ -883,18 +883,15 @@ fn format_binop_child_with_precedence(
     }
 }
 
-// The FALSE continuation of a host guard is useful proof, but SQL
-// UNKNOWN also skips WHEN. In that case the next arm gains no inverse fact.
+// These are business CASE domains. Physical SQL predicates remain inside
+// their relation; scalar/selected Boolean projections reject SQL UNKNOWN
+// before crossing that boundary. IS [NOT] NULL is itself two-valued.
 fn observation_arm_domains(remaining: &Expr, guard: &Expr) -> (Expr, Expr) {
-    use math::builder as b;
-    if guard.may_observe_sql_unknown() {
-        (
-            math::normalize(b::and(remaining.clone(), guard.clone())),
-            remaining.clone(),
-        )
-    } else {
-        b::first_match_domains(remaining.clone(), guard)
-    }
+    assert!(
+        !guard.may_observe_sql_unknown(),
+        "business CASE guards are two-valued"
+    );
+    math::builder::first_match_domains(remaining.clone(), guard)
 }
 
 fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
