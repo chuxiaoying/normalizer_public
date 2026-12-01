@@ -1,0 +1,18 @@
+coverage-handoff/phase-6/results.tsv
+  h_c70aa1407e9daa 237
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-review-is-required-for-the-held-express-rate/case.yaml
+  h_c70aa1407e9daa 1-9
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/manual-review-is-required-for-the-held-express-rate/src/Shipment.java
+  h_c70aa1407e9daa 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6c1d45fcb2bbf9194ebfcf12ac986bd7d2afba5b",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
