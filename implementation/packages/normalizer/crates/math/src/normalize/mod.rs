@@ -304,13 +304,18 @@ pub(crate) fn exact_acquired_arithmetic(value: &Expr, ctx: &dyn crate::SortConte
 /// Reapply exact integer laws after lexical member binding. Branches and
 /// relation rows are separate scopes; their callers supply their own domains.
 pub fn canonicalize_bound_integer_ops(value: &Expr, ctx: &dyn crate::SortContext) -> Expr {
-    if ctx.choice_slots().is_none()
-        || matches!(
-            value.kind(),
-            ExprKind::CaseWhen { .. } | ExprKind::RelationAggregate { .. } | ExprKind::Relation(_)
-        )
-    {
+    if ctx.choice_slots().is_none() {
         return value.clone();
+    }
+    match value.kind() {
+        ExprKind::CaseWhen { .. } => {
+            // The terminal comparison can use the enclosing member slot
+            // without moving a guard or entering an earlier arm's domain.
+            return crate::case_orientation::canonicalize_terminal_extremum(value, ctx)
+                .unwrap_or_else(|| value.clone());
+        }
+        ExprKind::RelationAggregate { .. } | ExprKind::Relation(_) => return value.clone(),
+        _ => {}
     }
     let rebuilt = rebuild::rebuild_with_children_simplified(value, &|child| {
         canonicalize_bound_integer_ops(child, ctx)
