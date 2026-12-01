@@ -1,3 +1,4 @@
+intent: "组件属性由页面状态投影取得，给提供函数声明必需的数值参数应在场景准入时拒绝。"
 entry: src/ArrearsPage.ts#caption
 reject:
   fragments:

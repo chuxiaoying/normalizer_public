@@ -1,3 +1,4 @@
+intent: "前端准备工程允许提供依赖表为空的包清单，清单的存在不改变标题属性所读的状态及其文本结果。"
 entry: src/ArrearsPage.ts#caption
 expected:
   schema: normalizer.pers/1

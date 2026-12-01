@@ -1,3 +1,4 @@
+intent: "将加载标志和两个标题文本分别绑定到局部常量后，应还原与直接读取页面状态相同的标题选择及字段依赖。"
 entry: src/ArrearsPage.ts#caption
 expected:
   schema: normalizer.pers/1

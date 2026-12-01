@@ -1,3 +1,4 @@
+intent: "前端准备模块的类型预检覆盖未调用的辅助函数，其中从库调用推导出的 any 也应阻止该工程进入分析。"
 entry: src/ArrearsPage.ts#caption
 reject:
   fragments:

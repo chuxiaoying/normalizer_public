@@ -1,3 +1,4 @@
+intent: "同一页面中的组件属性分别计算状态依赖，标题只由加载标志选择文本，金额属性读取的字段不进入标题合同。"
 entry: src/ArrearsPage.ts#caption
 expected:
   schema: normalizer.pers/1
