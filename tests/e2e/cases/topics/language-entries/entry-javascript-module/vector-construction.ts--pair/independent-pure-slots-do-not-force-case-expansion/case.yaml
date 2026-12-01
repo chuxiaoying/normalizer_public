@@ -1,3 +1,4 @@
+# 测试意图：多个槽位分别受独立纯条件控制时，可逐槽保留选择，避免枚举各条件组合产生的整向量分支。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

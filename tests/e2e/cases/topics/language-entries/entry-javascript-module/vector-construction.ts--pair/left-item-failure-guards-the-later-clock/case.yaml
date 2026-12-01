@@ -1,3 +1,4 @@
+# 测试意图：前项可能抛错时，后项时钟读取仅属于前项成功路径，该路径正常返回带读数的向量。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

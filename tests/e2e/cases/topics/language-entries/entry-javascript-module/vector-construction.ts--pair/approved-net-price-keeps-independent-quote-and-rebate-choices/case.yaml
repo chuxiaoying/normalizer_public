@@ -1,3 +1,4 @@
+# 测试意图：单个向量元素的净价受审批条件约束，获批路径中的报价与折扣各依赖独立条件，须分别选择后再相减。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

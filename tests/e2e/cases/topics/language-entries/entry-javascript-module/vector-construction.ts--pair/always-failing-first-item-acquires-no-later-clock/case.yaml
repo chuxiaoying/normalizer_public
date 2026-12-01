@@ -1,3 +1,4 @@
+# 测试意图：向量按元素顺序求值，首项必然抛错时只产生该异常，后续时钟读取不可达。
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1
