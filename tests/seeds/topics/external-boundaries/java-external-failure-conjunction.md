@@ -99,3 +99,5 @@ throws:
       END
     END
 ```
+
+条件调用失败才执行后续端口时，继续条件必须保护尚未发生的回执。例如先调用 `first(id)`；只有它返回 false 才调用可能抛 `NErr` 的 `second(id)`；只有第二次调用抛出该异常才调用 `third(id)`。第二次调用无论正常返回 true 或 false 都不调用第三次，且自身调用仍保留在 S。令 `C = CASE WHEN $e_0 THEN false ELSE completion.is_throw($e_1, NErr) END`，第三次调用的条件为 C，返回为 `CASE WHEN C THEN $e_2 ELSE false END`。异常被捕获，不在入口的 `throws` 中出现；第一次调用为 true 时不观察第二次回执。按 CF-03 消去多余的同值 CASE，不改变回执取得范围。
