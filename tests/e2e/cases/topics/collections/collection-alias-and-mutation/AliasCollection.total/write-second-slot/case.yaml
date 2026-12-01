@@ -1,3 +1,4 @@
+# 测试意图：替换第二项后通过别名求和须扣除原第二项再计入新值，长度不足二时写入越界并终止。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

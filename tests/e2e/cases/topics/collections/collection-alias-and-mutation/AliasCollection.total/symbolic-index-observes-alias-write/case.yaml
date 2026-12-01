@@ -1,3 +1,4 @@
+# 测试意图：通过别名写入固定位置后，符号索引只有命中该位置才读取新值，写入或随后读取越界均须传播。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

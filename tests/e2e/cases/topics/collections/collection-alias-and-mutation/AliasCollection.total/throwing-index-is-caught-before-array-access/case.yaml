@@ -1,3 +1,4 @@
+# 测试意图：下标求值的异常被匹配处理器捕获时，应直接采用处理器返回值，后续数组访问及其越界检查均不可达。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

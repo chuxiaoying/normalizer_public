@@ -1,3 +1,4 @@
+# 测试意图：把读出的首项原样写回不产生总和差额，但非空路径的写入仍须保留，空数组仍在读取时越界。
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
