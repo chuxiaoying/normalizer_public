@@ -1,3 +1,4 @@
+# 测试意图：键的存在性按具体键分别判断，其他键即使存有 null，也不能影响缺失键返回后备值。
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1

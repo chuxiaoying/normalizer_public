@@ -1,3 +1,4 @@
+# 测试意图：后备值的选择只依赖键是否存在，条件写入 null 后应返回已存空值，未执行写入才返回后备文本。
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1

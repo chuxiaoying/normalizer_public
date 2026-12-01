@@ -1,3 +1,4 @@
+# 测试意图：空映射定义必须紧接对应的载体声明，不能在查键之后重新借用此前已绑定的声明再初始化一次。
 entry: src/Caption.java#Caption.select
 reject:
   fragments:
