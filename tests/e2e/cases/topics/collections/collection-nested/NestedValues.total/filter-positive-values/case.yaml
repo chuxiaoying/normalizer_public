@@ -1,3 +1,4 @@
+# 测试意图：正数筛选作用于每组的成员而非整组，内层无正数时该组贡献零，其他组仍独立求和。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

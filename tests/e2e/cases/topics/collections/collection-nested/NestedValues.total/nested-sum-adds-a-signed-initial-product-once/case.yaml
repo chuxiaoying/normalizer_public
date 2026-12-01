@@ -1,3 +1,4 @@
+# 测试意图：由两个有符号参数相乘得到的初值只计入一次，累加须保留完整乘积以及独立的嵌套求和。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

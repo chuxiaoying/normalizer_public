@@ -1,3 +1,4 @@
+# 测试意图：由两个独立输入数组构成的局部矩阵可按已知分组展开，每个数组只在自身范围内求和，空数组的贡献为零。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

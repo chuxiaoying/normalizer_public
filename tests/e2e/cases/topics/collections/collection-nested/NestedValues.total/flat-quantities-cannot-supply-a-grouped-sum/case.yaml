@@ -1,3 +1,4 @@
+# 测试意图：双层求和要求外层的每个元素本身可遍历，一维整数序列不满足该形状约束，应在构建阶段拒绝。
 entry: src/Stock.java#Stock.total
 reject:
   kind: PREPROCESS_REQUIRED

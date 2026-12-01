@@ -1,3 +1,4 @@
+# 测试意图：请求对象的数值字段与固定偏移共同形成累加初值，两者均只计入一次，不能随组数或组内元素数放大。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

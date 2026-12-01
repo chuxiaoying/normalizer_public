@@ -1,3 +1,4 @@
+# 测试意图：逐张账单累加的费率总和只来自独立输入数组，同名但未使用的矩阵参数不能替代作为外层行来源的账单表。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：嵌套求和的组别名与元素别名必须不同，重用组名会使内层绑定无效，应在解析时报告。
 entry: src/NestedValues.java#NestedValues.total
 reject:
   kind: PREPROCESS_REQUIRED

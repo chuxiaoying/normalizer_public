@@ -1,3 +1,4 @@
+# 测试意图：零初值是加法单位元，消去它之后仍须保留内层依赖当前组的两层求和及各层的空集零值。
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
