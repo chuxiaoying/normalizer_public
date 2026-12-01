@@ -946,7 +946,12 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
             value.as_relation_aggregate().is_some_and(|(kind, relation, _, _)| {
             kind == RelationAggregateKind::NthValue
                 && matches!(relation, math::domains::relation::RelationExpr::Base { name, .. }
-                    if ctx.scalar_arrays.contains(name))
+                    if {
+                        // A bare indexed sequence comes from a declared
+                        // numeric array parameter or state root.
+                        assert!(ctx.scalar_arrays.contains(name), "indexed array must be declared");
+                        true
+                    })
         })
         });
     if business
