@@ -1,3 +1,4 @@
+# 测试意图：实例字段的声明初值须先于构造器对该字段的更新生效，返回对象应反映两步合成后的值。
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

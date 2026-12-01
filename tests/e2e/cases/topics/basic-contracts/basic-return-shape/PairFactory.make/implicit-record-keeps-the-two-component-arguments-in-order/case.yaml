@@ -1,3 +1,4 @@
+# 测试意图：隐式记录构造器按分量声明次序绑定实参，两个同类型实参互换后字段来源也须互换。
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：执行 Object 构造前保存的局部值在委托返回后仍可用于初始化当前对象字段。
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

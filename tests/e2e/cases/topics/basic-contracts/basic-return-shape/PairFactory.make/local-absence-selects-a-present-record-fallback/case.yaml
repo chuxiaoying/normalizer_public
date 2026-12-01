@@ -1,3 +1,4 @@
+# 测试意图：局部记录可能缺失时，缺失路径可通过新建回退记录满足非空返回合同；两个字段都须保留各自的条件值。
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

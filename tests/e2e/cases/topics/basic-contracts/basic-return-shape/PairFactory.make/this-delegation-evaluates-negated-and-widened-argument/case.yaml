@@ -1,3 +1,4 @@
+# 测试意图：this 委托的实参按源码先求负并作数值拓宽，目标构造器须保留所得符号值与字段对应关系。
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1
