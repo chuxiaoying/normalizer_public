@@ -99,15 +99,15 @@ pub fn builtin_exception(name: &str) -> bool {
 }
 // Reads and writes share the declared state domain. Nullable text keeps
 // its own symbol contract even though both carriers have Ty::Text.
-fn adapter_state_domain(domain: &str, dense_numbers: bool) -> Option<(Ty, ScalarSymbolType)> {
-    Some(match domain {
+fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, ScalarSymbolType) {
+    match domain {
         "bool" => (Ty::Bool, ScalarSymbolType::Boolean),
         "number" if dense_numbers => (Ty::Decimal, ScalarSymbolType::ExactDecimal),
         "number" => (Ty::Integer, ScalarSymbolType::Integer),
         "text" => (Ty::Text, ScalarSymbolType::Text),
         "text?" => (Ty::Text, ScalarSymbolType::NullableText),
-        _ => return None,
-    })
+        _ => unreachable!("bound scalar state has a checked domain"),
+    }
 }
 
 impl Engine<'_> {
@@ -322,8 +322,7 @@ impl Engine<'_> {
             }
         }
         let domain = context.state_field(root, fields)?;
-        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers)
-            .unwrap_or_else(|| unreachable!("a bound state read has a checked scalar domain"));
+        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers);
         if guard.as_bool() == Some(false) {
             return Ok(Value::Term(ty, b::lit_null()));
         }
@@ -1179,8 +1178,7 @@ impl Engine<'_> {
                             "请在当前入口声明真实的状态字段和类型。",
                         )
                     })?;
-                    let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers)
-                        .unwrap_or_else(|| unreachable!("a bound state write targets a checked scalar domain"));
+                    let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers);
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
@@ -1249,16 +1247,10 @@ impl Engine<'_> {
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
-                            let expected = adapter_state_domain(
+                            let (expected, _) = adapter_state_domain(
                                 context.state_field(field, &[])?,
                                 context.dense_state_numbers,
-                            )
-                            .unwrap_or_else(|| {
-                                unreachable!(
-                                    "an acquired entry receiver write has a checked scalar domain"
-                                )
-                            })
-                            .0;
+                            );
                             need(
                                 runtime_type == expected,
                                 "entry receiver write disagrees with its declared state",
@@ -1648,7 +1640,7 @@ mod adapter_state_domain_tests {
     use super::*;
 
     #[test]
-    fn state_domain_preserves_numeric_mode_and_rejects_unknown_names() {
+    fn state_domain_preserves_numeric_mode_and_nullability() {
         for (domain, dense, expected) in [
             ("bool", false, (Ty::Bool, ScalarSymbolType::Boolean)),
             ("number", false, (Ty::Integer, ScalarSymbolType::Integer)),
@@ -1656,11 +1648,7 @@ mod adapter_state_domain_tests {
             ("text", false, (Ty::Text, ScalarSymbolType::Text)),
             ("text?", false, (Ty::Text, ScalarSymbolType::NullableText)),
         ] {
-            assert_eq!(adapter_state_domain(domain, dense), Some(expected));
-        }
-        for domain in ["", "number?", "decimal", "BOOL"] {
-            assert_eq!(adapter_state_domain(domain, false), None);
-            assert_eq!(adapter_state_domain(domain, true), None);
+            assert_eq!(adapter_state_domain(domain, dense), expected);
         }
     }
 }
