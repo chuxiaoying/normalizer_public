@@ -1,3 +1,4 @@
+# 测试意图：半开区间的非空对照：MAX 中未选中的负数不使区间变空，选中的正上界决定从零起的成员数。
 entry: src/RangeValue.java#RangeValue.run
 expected:
   schema: normalizer.pers/1
