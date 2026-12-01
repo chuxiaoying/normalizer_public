@@ -1122,7 +1122,7 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
     if let (Some(lower), Some(upper)) = (interval.lower.as_ref(), interval.upper.as_ref()) {
         // Over exact integers, open endpoints can also delimit a
         // singleton (9 < x + y < 11). Only use the shifted endpoints
-        // to prove emptiness or a point; keep the original representatives
+        // to identify a point; keep the original representatives
         // for a wider interval so the endpoint rules cannot oscillate.
         if let (NumberBound::Integer(low), NumberBound::Integer(high)) =
             (&lower.value, &upper.value)
@@ -1131,7 +1131,9 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
                 let first = low + i32::from(!lower.inclusive);
                 let last = high - i32::from(!upper.inclusive);
                 match first.cmp(&last) {
-                    std::cmp::Ordering::Greater => return vec![builder::lit_bool(false)],
+                    std::cmp::Ordering::Greater => {
+                        unreachable!("contradictory integer bounds were rejected by the AND context")
+                    }
                     std::cmp::Ordering::Equal => {
                         return vec![builder::eq(subject.clone(), builder::lit_integer(first))]
                     }
