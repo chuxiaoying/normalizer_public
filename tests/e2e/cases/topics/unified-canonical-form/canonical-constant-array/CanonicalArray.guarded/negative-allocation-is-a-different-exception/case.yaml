@@ -1,3 +1,4 @@
+intent: "数组分配遇到负长度和已分配数组遇到非法索引是不同失败；守卫外的正常值仍需保留。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "用全限定类名调用同一个入口接收实例时，必须保留其初始化元素的取得顺序和外部副作用；公开入口仍是静态包装。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1

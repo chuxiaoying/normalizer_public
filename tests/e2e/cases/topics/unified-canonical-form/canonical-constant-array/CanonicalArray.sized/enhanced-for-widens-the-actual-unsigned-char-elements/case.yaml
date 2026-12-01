@@ -1,3 +1,4 @@
+intent: "增强遍历读取实际 char 码元，赋给 int 时保持无符号拓宽；高码元不能符号扩展为负数。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

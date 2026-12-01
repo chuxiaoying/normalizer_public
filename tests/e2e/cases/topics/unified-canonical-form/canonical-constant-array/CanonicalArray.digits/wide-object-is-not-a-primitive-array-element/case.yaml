@@ -1,3 +1,4 @@
+intent: "宽对象参数不能直接构成原生整数数组元素；精确数学域不提供虚构的对象到整数转换。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   kind: PREPROCESS_REQUIRED

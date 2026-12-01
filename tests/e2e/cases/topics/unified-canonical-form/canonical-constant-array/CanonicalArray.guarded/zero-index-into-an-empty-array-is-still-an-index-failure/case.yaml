@@ -1,3 +1,4 @@
+intent: "零长度数组依然是有效对象，却没有索引零；读取路径必须交付越界，不把默认初始化值扩展到不存在的槽。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1

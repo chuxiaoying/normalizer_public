@@ -1,3 +1,4 @@
+intent: "逗号声明中第二变量的不闭合数组后缀属于语法错误；不能以保留第一变量为由忽略其余源码。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 reject:
   fragments:

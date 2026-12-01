@@ -1,3 +1,4 @@
+intent: "条件选出的数组在不同路径有不同长度；长度字段来自被选对象，而非分配集合中的统一上界。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

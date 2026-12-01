@@ -1,3 +1,4 @@
+intent: "外层数组长度数真实位置，包括值为空的行；不能把它解释成非空行计数。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

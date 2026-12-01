@@ -1,3 +1,4 @@
+intent: "同样内容的独立分配仍是另一个对象；引用比较为真才进入读取新实例的路径，不能用内容相等代替。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

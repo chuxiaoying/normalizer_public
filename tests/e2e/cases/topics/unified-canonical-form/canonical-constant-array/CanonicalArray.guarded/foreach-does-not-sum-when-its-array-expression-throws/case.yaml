@@ -1,3 +1,4 @@
+intent: "增强遍历应先求数组表达式；分配长度调用抛错时，循环体没有执行，也没有该域的累加结果。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1

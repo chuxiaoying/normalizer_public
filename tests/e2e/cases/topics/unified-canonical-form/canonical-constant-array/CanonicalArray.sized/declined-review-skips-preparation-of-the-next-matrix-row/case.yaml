@@ -1,3 +1,4 @@
+intent: "第一行准备在被拒路径写状态后抛错，后一行的准备不可达；不能因只读长度而把两次行构造都当作无动作。"
 entry: src/CanonicalArray.java#CanonicalArray.INSTANCE.sized
 expected:
   schema: normalizer.pers/1

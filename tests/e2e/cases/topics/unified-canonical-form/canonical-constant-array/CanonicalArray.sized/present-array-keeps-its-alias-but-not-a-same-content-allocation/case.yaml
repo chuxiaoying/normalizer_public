@@ -1,3 +1,4 @@
+intent: "已分配数组非空且与自身别名同一，但不与相同内容的另一次分配相等；三个引用事实可共同化简守卫。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

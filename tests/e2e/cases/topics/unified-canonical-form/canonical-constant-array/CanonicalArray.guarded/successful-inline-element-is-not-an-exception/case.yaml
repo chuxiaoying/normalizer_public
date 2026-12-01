@@ -1,3 +1,4 @@
+intent: "合法内联数组元素读取正常完成；其结果与另一分支相同时可合并，不应沿用错误下标用例的异常。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1

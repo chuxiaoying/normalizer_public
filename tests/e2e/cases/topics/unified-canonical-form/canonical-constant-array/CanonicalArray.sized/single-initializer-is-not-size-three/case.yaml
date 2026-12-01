@@ -1,3 +1,4 @@
+intent: "单个值为三的数组初始化只分配一个槽；不能把元素值误作容量，长度和首值依各自身份参与算术。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

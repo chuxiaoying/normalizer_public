@@ -1,3 +1,4 @@
+intent: "静态包装调用已装配的单例方法不删掉实际观察；公开入口身份不应被内部接收方法替换。"
 entry: src/CanonicalArray.java#CanonicalArray.guarded
 expected:
   schema: normalizer.pers/1
