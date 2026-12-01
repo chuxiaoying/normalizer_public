@@ -1,0 +1,30 @@
+tests/e2e/harness/profile.mjs
+  s_ba834f4c8e14dc::t_4e4ff65664de43 64
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.priority/original/case.yaml
+  s_ba834f4c8e14dc::t_4e4ff65664de43 2-3
+tests/README.md
+  s_ba834f4c8e14dc::t_61462b975a0bfe 46-47
+tests/e2e/harness/fixtures.mjs
+  s_ba834f4c8e14dc::t_4e4ff65664de43 68-73
+tests/e2e/business_examples.test.mjs
+  s_ba834f4c8e14dc::t_4e4ff65664de43 56
+coverage-handoff/phase-6/results.tsv
+  s_ba834f4c8e14dc::t_deeca4d19532bd 412-413
+  s_ba834f4c8e14dc::t_cb2e54c5ffeed2 409
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5478576ce3d7eca23ea46a54a57550fc546c21a0",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
