@@ -1,3 +1,4 @@
+intent: "名为 seed 的输入参数与显式 this 下的状态各有来源；任选空后备必须引用 E 的字段，而非被遮蔽的 P。"
 entry: src/StatePick.java#StatePick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

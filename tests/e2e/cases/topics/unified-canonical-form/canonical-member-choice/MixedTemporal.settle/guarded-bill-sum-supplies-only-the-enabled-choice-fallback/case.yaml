@@ -1,3 +1,4 @@
+intent: "只有启用域取得账单总额作空候选后备；停用域仍使用原数值，不共享条件取得的表值。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

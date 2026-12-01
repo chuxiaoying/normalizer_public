@@ -1,3 +1,4 @@
+intent: "区间后备只累加大于门槛的合法索引平方；保留半开上界与行筛选，不拿整个区间的二次和替代。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

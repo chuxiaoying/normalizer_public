@@ -1,3 +1,4 @@
+intent: "即使备注文本回执不参与最后的数值任选，调用本身仍是可观察动作；文本来源不能混入整数后备。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

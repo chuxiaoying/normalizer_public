@@ -1,3 +1,4 @@
+intent: "固定非零除数产生的已取得整数商可作后备；不把它转成比例或在任选阶段重复除法。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

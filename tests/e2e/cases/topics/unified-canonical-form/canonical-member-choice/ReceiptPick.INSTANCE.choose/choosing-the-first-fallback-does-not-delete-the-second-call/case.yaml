@@ -1,3 +1,4 @@
+intent: "正常算式选择第一次回执作为后备，不意味着随后已发生的独立调用可删除；PERS 仍保留真实动作顺序。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

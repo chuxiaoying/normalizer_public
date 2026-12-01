@@ -1,3 +1,4 @@
+intent: "重抛终止路径没有正常选择结果；保留已发生的写入、状态观察和实际异常身份，不补造后续返回。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

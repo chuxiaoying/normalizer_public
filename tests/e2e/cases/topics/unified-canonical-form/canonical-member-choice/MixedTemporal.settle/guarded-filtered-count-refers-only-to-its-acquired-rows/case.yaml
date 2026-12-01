@@ -1,3 +1,4 @@
+intent: "停用提前返回后不取账单；启用域内只计已取得表的正额行，把本地计数传给空候选后备。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

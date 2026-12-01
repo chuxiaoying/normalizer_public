@@ -1,3 +1,4 @@
+intent: "受保护调用只在对应执行域有回执；无条件选择只能引用确实在所有相关路径取得的那个默认值来源。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

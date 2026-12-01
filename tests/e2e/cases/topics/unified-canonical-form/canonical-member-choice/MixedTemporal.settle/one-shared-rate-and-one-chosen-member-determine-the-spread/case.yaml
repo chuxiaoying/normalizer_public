@@ -1,3 +1,4 @@
+intent: "同一纯 CASE 费率在整值中实际重复时可提取局部定义；与它组合的任选只读取原成员身份，不复制或与 CASE 合并。"
 entry: src/Rate.java#Rate.quote
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "交换加法中回执和成员的源码拼写仍得到同一规范纯值；两次先前端口动作的顺序保持不变。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

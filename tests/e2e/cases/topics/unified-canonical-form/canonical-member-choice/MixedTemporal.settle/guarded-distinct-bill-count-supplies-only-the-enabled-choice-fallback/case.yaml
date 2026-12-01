@@ -1,3 +1,4 @@
+intent: "启用域的两份账单来源参与实际去重联合计数；空候选后备在停用域仍为独立原值。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

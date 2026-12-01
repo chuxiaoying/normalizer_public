@@ -1,3 +1,4 @@
+intent: "日程模式才用受下界、筛选和平方投影约束的区间总和；其他模式仍给固定费后备，不能跨分支取日程值。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

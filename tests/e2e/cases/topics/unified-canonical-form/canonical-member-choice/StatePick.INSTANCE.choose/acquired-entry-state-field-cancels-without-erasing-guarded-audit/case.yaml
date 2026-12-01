@@ -1,3 +1,4 @@
+intent: "同一已取得入口字段的算术自抵消可以消去纯值引用；真正由条件触发的审计调用仍须保留。"
 entry: src/StatePick.java#StatePick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

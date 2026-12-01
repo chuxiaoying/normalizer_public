@@ -1,3 +1,4 @@
+intent: "远端记录字段属于实际已取得回执；作为空候选默认值时，不伪造成入口记录字段或另一条观察。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

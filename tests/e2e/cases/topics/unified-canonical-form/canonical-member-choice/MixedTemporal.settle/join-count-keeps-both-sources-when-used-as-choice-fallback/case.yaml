@@ -1,3 +1,4 @@
+intent: "连接计数保留账户筛选和账单关联，不能因最终只作为空候选后备就丢掉查询任一侧。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1

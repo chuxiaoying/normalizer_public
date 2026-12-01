@@ -1,3 +1,4 @@
+intent: "两份表在同一启用域分别取得，隔离各自总额后才组合默认值；不能把不同表的来源合并成同一观察。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

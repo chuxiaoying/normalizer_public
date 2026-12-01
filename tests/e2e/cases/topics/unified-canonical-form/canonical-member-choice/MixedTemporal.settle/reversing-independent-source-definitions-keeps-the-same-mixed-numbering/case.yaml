@@ -1,3 +1,4 @@
+intent: "两个独立定义交换源码顺序时，纯聚合不依赖成员，定形可稳定编号；仍保持各自唯一的来源和算术角色。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

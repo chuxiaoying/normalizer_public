@@ -1,3 +1,4 @@
+intent: "行计数包含可空列为空的行；向空候选交付该基数，不改写成仅非空列的计数。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

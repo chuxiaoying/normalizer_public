@@ -1,3 +1,4 @@
+intent: "两位数回执编号仍按事件身份的数值顺序比较；它和临时绑定结构一起定形，不按显示字符串调换观察。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

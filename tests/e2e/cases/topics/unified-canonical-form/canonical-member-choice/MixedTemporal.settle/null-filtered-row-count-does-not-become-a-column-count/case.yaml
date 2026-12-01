@@ -1,3 +1,4 @@
+intent: "空值谓词筛出的行依然计入行计数；不能用忽略空值的列计数代替选择后备中的行数。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

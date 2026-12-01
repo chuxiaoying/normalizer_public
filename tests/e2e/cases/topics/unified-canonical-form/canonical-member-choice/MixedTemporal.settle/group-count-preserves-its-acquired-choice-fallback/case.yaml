@@ -1,3 +1,4 @@
+intent: "按状态分组后的组数可用作空候选后备；不能拿原账单数或独立账户数替代组基数。"
 entry: src/GroupService.java#GroupService.statusGroupCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "先取得的成员及其依赖聚合不会因最后条件只读一条结果而改写发生时点；选择作用域保持原有效域。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

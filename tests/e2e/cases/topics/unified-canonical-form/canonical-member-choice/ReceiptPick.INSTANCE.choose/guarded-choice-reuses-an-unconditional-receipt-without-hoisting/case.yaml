@@ -1,3 +1,4 @@
+intent: "已无条件取得的回执可在两条路径复用；任选仅在实际守卫内发生，不能因共用后备而提升到守卫外。"
 entry: src/ReceiptPick.java#ReceiptPick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1
