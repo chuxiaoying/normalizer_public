@@ -1,0 +1,53 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-local-parent-directory/case.yaml
+  s_85b97adf1e602f::t_21a672765c9271 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-local-parent/case.yaml
+  s_85b97adf1e602f::t_5d441a35dfb998 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-metadata-does-not-hide-a-profile-dependency/case.yaml
+  s_85b97adf1e602f::t_e858f2ccd99d2c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-name-is-an-input-directory/case.yaml
+  s_85b97adf1e602f::t_5ab359af17f435 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-plugin-options-are-not-maven-package-declarations/case.yaml
+  s_85b97adf1e602f::t_d5374e3f6086af 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-build-plugin/case.yaml
+  s_85b97adf1e602f::t_5287c136be3e48 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-invalid-maven-xml/case.yaml
+  s_85b97adf1e602f::t_3ee5ec3e687c6b 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-local-parent-dependency/case.yaml
+  s_85b97adf1e602f::t_4e7c7ebe7d82e8 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-local-parent-without-artifact-id/case.yaml
+  s_85b97adf1e602f::t_e8bd4cf3aadaa4 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-management/case.yaml
+  s_85b97adf1e602f::t_908c6bc3b70911 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-missing-local-parent/case.yaml
+  s_85b97adf1e602f::t_5e53b8bf471117 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-non-project-maven-document/case.yaml
+  s_85b97adf1e602f::t_ba48faa7158b85 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-parent-mismatch/case.yaml
+  s_85b97adf1e602f::t_f73bd6968f9a57 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-profile/case.yaml
+  s_85b97adf1e602f::t_831547095cc8bf 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-repository-parent/case.yaml
+  s_85b97adf1e602f::t_d0996a2423ce1c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-reject-self-parent/case.yaml
+  s_85b97adf1e602f::t_9f4dc2cd50c003 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/manifest-verified-local-grandparent/case.yaml
+  s_85b97adf1e602f::t_174043b10b98ad 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/maven-parent-exists-only-outside-submitted-module/case.yaml
+  s_85b97adf1e602f::t_b4cd470df646f4 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4acab1149b25de6af8095735b86bfd9a7b475613",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
