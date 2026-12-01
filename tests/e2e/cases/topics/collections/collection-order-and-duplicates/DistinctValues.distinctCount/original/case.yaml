@@ -1,4 +1,4 @@
-# 测试意图：显式去重计数按元素值区分，同一值多次出现只贡献一个不同值。
+intent: "显式去重计数按元素值区分，同一值多次出现只贡献一个不同值。"
 entry: src/DistinctValues.java#DistinctValues.distinctCount
 expected:
   schema: normalizer.pers/1

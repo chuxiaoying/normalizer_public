@@ -1,4 +1,4 @@
-# 测试意图：保存监听器时先记录登记，只有入口实际派发才产生通知；回调返回的文本不改变 void 入口结果。
+intent: "保存监听器时先记录登记，只有入口实际派发才产生通知；回调返回的文本不改变 void 入口结果。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

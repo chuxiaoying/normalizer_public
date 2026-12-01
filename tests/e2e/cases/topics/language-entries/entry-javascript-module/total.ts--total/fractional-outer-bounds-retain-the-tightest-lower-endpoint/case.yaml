@@ -1,4 +1,4 @@
-# 测试意图：同一数值同时受两个下界约束时，较强的下界涵盖较弱下界，并须保留较强端点自身的开闭性。
+intent: "同一数值同时受两个下界约束时，较强的下界涵盖较弱下界，并须保留较强端点自身的开闭性。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

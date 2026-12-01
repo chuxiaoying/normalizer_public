@@ -1,4 +1,4 @@
-# 测试意图：外部读取方法改名后，应以实际声明标识调用；字段投影与失败条件仍引用这次调用的回执。
+intent: "外部读取方法改名后，应以实际声明标识调用；字段投影与失败条件仍引用这次调用的回执。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：循环体持续增加控制上界时，初始常量不能证明迭代有界，应针对该入口给出循环预处理诊断。
+intent: "循环体持续增加控制上界时，初始常量不能证明迭代有界，应针对该入口给出循环预处理诊断。"
 entry: src/Partition.java#Partition.choose
 reject:
   fragments:

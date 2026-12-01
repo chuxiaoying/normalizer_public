@@ -1,4 +1,4 @@
-# 测试意图：显式导入标准十进制类型时，同一文件再声明 BigDecimal 应报告对 java.math.BigDecimal 的遮蔽。
+intent: "显式导入标准十进制类型时，同一文件再声明 BigDecimal 应报告对 java.math.BigDecimal 的遮蔽。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

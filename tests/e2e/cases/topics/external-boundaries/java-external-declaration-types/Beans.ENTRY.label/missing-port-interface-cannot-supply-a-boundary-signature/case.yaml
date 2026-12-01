@@ -1,4 +1,4 @@
-# 测试意图：接收者所声明的端口类型缺失时，不能从另一类型的同名方法推导边界签名。
+intent: "接收者所声明的端口类型缺失时，不能从另一类型的同名方法推导边界签名。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

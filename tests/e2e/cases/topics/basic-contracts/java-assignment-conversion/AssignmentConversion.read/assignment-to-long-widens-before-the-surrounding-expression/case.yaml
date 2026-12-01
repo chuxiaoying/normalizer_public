@@ -1,4 +1,4 @@
-# 测试意图：向 long 局部变量赋入 int 时允许先拓宽，赋值产生的新值应继续参与外围的 long 加法。
+intent: "向 long 局部变量赋入 int 时允许先拓宽，赋值产生的新值应继续参与外围的 long 加法。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

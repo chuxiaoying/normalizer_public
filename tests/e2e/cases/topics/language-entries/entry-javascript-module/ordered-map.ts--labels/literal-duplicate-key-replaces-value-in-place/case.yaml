@@ -1,4 +1,4 @@
-# 测试意图：覆盖已有键只更新值，迭代位置由首次插入决定；先后写入 a、b、a 后仍应按 a、b 遍历。
+intent: "覆盖已有键只更新值，迭代位置由首次插入决定；先后写入 a、b、a 后仍应按 a、b 遍历。"
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1

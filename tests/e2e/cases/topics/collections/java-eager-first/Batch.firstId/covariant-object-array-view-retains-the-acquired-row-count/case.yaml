@@ -1,4 +1,4 @@
-# 测试意图：将记录数组协变为 Object 数组视图不改变数组来源，长度应直接取自原记录数组。
+intent: "将记录数组协变为 Object 数组视图不改变数组来源，长度应直接取自原记录数组。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

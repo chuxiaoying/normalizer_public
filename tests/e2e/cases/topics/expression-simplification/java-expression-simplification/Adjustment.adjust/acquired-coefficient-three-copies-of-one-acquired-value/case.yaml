@@ -1,4 +1,4 @@
-# 测试意图：同一已取得值的重复加数应按出现次数收为一个乘数。
+intent: "同一已取得值的重复加数应按出现次数收为一个乘数。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

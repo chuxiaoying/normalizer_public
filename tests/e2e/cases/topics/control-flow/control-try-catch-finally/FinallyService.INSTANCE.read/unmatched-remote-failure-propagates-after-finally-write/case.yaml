@@ -1,4 +1,4 @@
-# 测试意图：无关处理器不能消费远端失败，finally 正常写入后仍应传播实际失败，正常回执只用于成功域。
+intent: "无关处理器不能消费远端失败，finally 正常写入后仍应传播实际失败，正常回执只用于成功域。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

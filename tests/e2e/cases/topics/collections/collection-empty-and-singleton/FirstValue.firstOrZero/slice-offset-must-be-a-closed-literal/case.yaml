@@ -1,4 +1,4 @@
-# 测试意图：切片起点要求可直接确定的非负整数字面量，变量名不能作为动态起点接受。
+intent: "切片起点要求可直接确定的非负整数字面量，变量名不能作为动态起点接受。"
 entry: src/FirstValue.java#FirstValue.firstOrZero
 reject:
   fragments:

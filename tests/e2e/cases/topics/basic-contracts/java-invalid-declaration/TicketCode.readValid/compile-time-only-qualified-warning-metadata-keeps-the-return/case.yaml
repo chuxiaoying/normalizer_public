@@ -1,4 +1,4 @@
-# 测试意图：全限定 SuppressWarnings 仅提供编译期元数据，标注局部变量不改变该变量传递到返回值的业务语义。
+intent: "全限定 SuppressWarnings 仅提供编译期元数据，标注局部变量不改变该变量传递到返回值的业务语义。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

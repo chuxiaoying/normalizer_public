@@ -1,4 +1,4 @@
-# 测试意图：连续写入中的十进制常量可精确折叠，但两次写入均可观察，必须按先后顺序分别以 0.3 和 0.4记录。
+intent: "连续写入中的十进制常量可精确折叠，但两次写入均可观察，必须按先后顺序分别以 0.3 和 0.4记录。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：嵌套的严格上下界与等值回退可展平为三个非空结果，同时保留单独的空引用结果。
+intent: "嵌套的严格上下界与等值回退可展平为三个非空结果，同时保留单独的空引用结果。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

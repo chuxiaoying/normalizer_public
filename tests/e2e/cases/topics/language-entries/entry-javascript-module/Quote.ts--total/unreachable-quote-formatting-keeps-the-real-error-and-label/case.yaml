@@ -1,4 +1,4 @@
-# 测试意图：不可达路径中的报价格式化不应引入标签依赖；有效路径仍需保留路由关闭异常和基准标签拼接。
+intent: "不可达路径中的报价格式化不应引入标签依赖；有效路径仍需保留路由关闭异常和基准标签拼接。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

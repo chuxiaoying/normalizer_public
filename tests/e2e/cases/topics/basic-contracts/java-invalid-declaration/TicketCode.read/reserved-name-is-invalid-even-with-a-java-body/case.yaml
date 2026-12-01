@@ -1,4 +1,4 @@
-# 测试意图：方法具有 Java 实现体也不能使保留字成为合法方法名，应报告与无实现体声明相同的名称错误。
+intent: "方法具有 Java 实现体也不能使保留字成为合法方法名，应报告与无实现体声明相同的名称错误。"
 entry: src/TicketCode.java#TicketCode.read
 reject:
   fragments:

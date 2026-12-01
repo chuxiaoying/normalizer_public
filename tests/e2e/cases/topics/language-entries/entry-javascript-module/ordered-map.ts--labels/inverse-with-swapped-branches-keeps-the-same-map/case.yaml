@@ -1,4 +1,4 @@
-# 测试意图：将判空条件取反并对调条件插入的两个分支，所得键值和迭代顺序在各输入上都应相同。
+intent: "将判空条件取反并对调条件插入的两个分支，所得键值和迭代顺序在各输入上都应相同。"
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1

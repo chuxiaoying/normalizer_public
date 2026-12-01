@@ -1,4 +1,4 @@
-# 测试意图：复合赋值必须先读取原数组元素，已知位置越界时只发生越界异常，右值中的异常不可达。
+intent: "复合赋值必须先读取原数组元素，已知位置越界时只发生越界异常，右值中的异常不可达。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

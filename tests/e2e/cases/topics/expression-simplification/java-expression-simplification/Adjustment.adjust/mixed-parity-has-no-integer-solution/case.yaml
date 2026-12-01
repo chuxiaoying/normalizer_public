@@ -1,4 +1,4 @@
-# 测试意图：和差约束的奇偶性不相容时，整数解集为空，受该约束保护的返回分支应消去。
+intent: "和差约束的奇偶性不相容时，整数解集为空，受该约束保护的返回分支应消去。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

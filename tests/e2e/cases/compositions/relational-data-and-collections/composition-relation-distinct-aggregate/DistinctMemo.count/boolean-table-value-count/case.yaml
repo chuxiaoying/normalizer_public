@@ -1,4 +1,4 @@
-# 测试意图：账户范围内按布尔列的非空值逐行计数，真假都可计入，重复状态保留各自行的贡献。
+intent: "账户范围内按布尔列的非空值逐行计数，真假都可计入，重复状态保留各自行的贡献。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：恒假分支中的整数除法能通过静态检查，运行时不会求值，因此潜在的除零异常不应进入入口结果。
+intent: "恒假分支中的整数除法能通过静态检查，运行时不会求值，因此潜在的除零异常不应进入入口结果。"
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

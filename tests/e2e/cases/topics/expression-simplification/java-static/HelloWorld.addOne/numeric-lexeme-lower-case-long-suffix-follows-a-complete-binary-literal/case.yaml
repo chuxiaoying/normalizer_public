@@ -1,4 +1,4 @@
-# 测试意图：完整二进制数字后的小写 long 后缀合法，位间分隔符不改变数值。
+intent: "完整二进制数字后的小写 long 后缀合法，位间分隔符不改变数值。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

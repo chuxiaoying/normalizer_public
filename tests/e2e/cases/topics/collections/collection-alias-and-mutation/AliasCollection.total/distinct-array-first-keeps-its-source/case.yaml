@@ -1,4 +1,4 @@
-# 测试意图：路径已确定两个数组不同时，写入第二个数组只受其自身长度约束，随后的首项和默认值仍取自第一个数组。
+intent: "路径已确定两个数组不同时，写入第二个数组只受其自身长度约束，随后的首项和默认值仍取自第一个数组。"
 entry: src/DistinctArrays.java#DistinctArrays.run
 expected:
   schema: normalizer.pers/1

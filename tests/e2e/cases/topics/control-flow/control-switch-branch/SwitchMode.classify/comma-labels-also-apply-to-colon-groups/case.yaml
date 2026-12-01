@@ -1,4 +1,4 @@
-# 测试意图：冒号组可由逗号分隔的多个标签共同进入，各入口执行同一组语句。
+intent: "冒号组可由逗号分隔的多个标签共同进入，各入口执行同一组语句。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

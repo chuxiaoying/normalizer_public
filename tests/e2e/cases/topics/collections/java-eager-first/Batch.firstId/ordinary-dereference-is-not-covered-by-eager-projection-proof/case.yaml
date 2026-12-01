@@ -1,4 +1,4 @@
-# 测试意图：行数组成功完成投影仅证明已访问行的可空成员安全，独立参数上的同名字段仍需单独检查空引用。
+intent: "行数组成功完成投影仅证明已访问行的可空成员安全，独立参数上的同名字段仍需单独检查空引用。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

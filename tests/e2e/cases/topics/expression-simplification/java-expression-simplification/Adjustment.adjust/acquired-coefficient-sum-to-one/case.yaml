@@ -1,4 +1,4 @@
-# 测试意图：同一已取得值的有符号系数相加为一时，规范结果为该值本身。
+intent: "同一已取得值的有符号系数相加为一时，规范结果为该值本身。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

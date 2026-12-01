@@ -1,4 +1,4 @@
-# 测试意图：名为 pom.xml 的目录不能证明工程零依赖，入口检查应指出清单路径并报告输入错误。
+intent: "名为 pom.xml 的目录不能证明工程零依赖，入口检查应指出清单路径并报告输入错误。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

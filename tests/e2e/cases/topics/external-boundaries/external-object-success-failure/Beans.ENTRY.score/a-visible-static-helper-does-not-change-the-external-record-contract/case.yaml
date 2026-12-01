@@ -1,4 +1,4 @@
-# 测试意图：可见的静态辅助方法可以对回执分数加一，无须为该运算增加外部操作或改变记录字段合同。
+intent: "可见的静态辅助方法可以对回执分数加一，无须为该运算增加外部操作或改变记录字段合同。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

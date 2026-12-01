@@ -1,4 +1,4 @@
-# 测试意图：应用对象即使提供与内建文本操作同名的方法，也应按实际绑定的方法体求值。
+intent: "应用对象即使提供与内建文本操作同名的方法，也应按实际绑定的方法体求值。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

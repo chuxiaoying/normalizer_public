@@ -1,4 +1,4 @@
-# 测试意图：条件内的 break 只截断其自身路径，其他路径仍可贯穿并累积下一组的更新。
+intent: "条件内的 break 只截断其自身路径，其他路径仍可贯穿并累积下一组的更新。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

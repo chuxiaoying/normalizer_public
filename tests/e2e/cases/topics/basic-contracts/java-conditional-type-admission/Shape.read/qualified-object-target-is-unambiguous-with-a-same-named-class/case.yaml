@@ -1,4 +1,4 @@
-# 测试意图：工程中存在同名类时，全限定 java.lang.Object 仍指向根类型，允许条件两臂的整数和布尔值分别装箱。
+intent: "工程中存在同名类时，全限定 java.lang.Object 仍指向根类型，允许条件两臂的整数和布尔值分别装箱。"
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

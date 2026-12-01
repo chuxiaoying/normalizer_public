@@ -1,4 +1,4 @@
-# 测试意图：裁剪 Unicode 文本只应移除边缘空白，汉字和补充平面字符应完整保留。
+intent: "裁剪 Unicode 文本只应移除边缘空白，汉字和补充平面字符应完整保留。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

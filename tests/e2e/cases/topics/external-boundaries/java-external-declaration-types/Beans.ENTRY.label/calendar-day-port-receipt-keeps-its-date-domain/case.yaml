@@ -1,4 +1,4 @@
-# 测试意图：外部端口返回的 LocalDate 须保留日期域；入口直接转交该回执时也应声明日期结果。
+intent: "外部端口返回的 LocalDate 须保留日期域；入口直接转交该回执时也应声明日期结果。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1

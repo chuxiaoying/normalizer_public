@@ -1,4 +1,4 @@
-# 测试意图：常量下标表达式折叠为负数时，对任意长度的投影数组都必然越界，不能产生正常的元素结果。
+intent: "常量下标表达式折叠为负数时，对任意长度的投影数组都必然越界，不能产生正常的元素结果。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

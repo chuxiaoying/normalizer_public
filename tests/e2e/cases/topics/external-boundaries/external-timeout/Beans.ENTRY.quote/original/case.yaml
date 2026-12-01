@@ -1,4 +1,4 @@
-# 测试意图：报价端口成功时，入口直接返回本次调用取得的报价；若同一次调用以 Timeout 完成，则保留调用记录并向外传播超时。
+intent: "报价端口成功时，入口直接返回本次调用取得的报价；若同一次调用以 Timeout 完成，则保留调用记录并向外传播超时。"
 entry: src/QuoteService.java#Beans.ENTRY.quote
 expected:
   schema: normalizer.pers/1

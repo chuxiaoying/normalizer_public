@@ -1,4 +1,4 @@
-# 测试意图：宽入参传给同一 Object helper 时保留取得值；与文本实参对照，正常完成均返回常量，但入口 P 保留各自类型。
+intent: "宽入参传给同一 Object helper 时保留取得值；与文本实参对照，正常完成均返回常量，但入口 P 保留各自类型。"
 entry: src/Pricing.java#Pricing.calculate
 expected:
   schema: normalizer.pers/1

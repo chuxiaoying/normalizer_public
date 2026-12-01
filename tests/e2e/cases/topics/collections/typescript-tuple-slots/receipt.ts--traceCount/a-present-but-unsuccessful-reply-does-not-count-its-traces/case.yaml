@@ -1,4 +1,4 @@
-# 测试意图：回执对象存在但成功标志为假时，即使尾部携带追踪码也不能计入成功回执的数量。
+intent: "回执对象存在但成功标志为假时，即使尾部携带追踪码也不能计入成功回执的数量。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

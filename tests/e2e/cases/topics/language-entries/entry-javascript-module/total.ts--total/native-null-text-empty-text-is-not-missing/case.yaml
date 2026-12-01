@@ -1,4 +1,4 @@
-# 测试意图：模板插值须区分空字符串和 null：前者贡献零个字符，后者贡献文本 null，两条路径应得到不同的带括号结果。
+intent: "模板插值须区分空字符串和 null：前者贡献零个字符，后者贡献文本 null，两条路径应得到不同的带括号结果。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

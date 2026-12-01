@@ -1,4 +1,4 @@
-# 测试意图：标准裁剪对可空文本具有幂等性；连续裁剪可合为一次，外层后备值选择仍保留。
+intent: "标准裁剪对可空文本具有幂等性；连续裁剪可合为一次，外层后备值选择仍保留。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

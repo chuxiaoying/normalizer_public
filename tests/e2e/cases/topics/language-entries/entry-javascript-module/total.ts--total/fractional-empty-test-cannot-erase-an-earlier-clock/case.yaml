@@ -1,4 +1,4 @@
-# 测试意图：空区间使比较结果恒假，但判定之前已经发生的时钟采样仍须保留。
+intent: "空区间使比较结果恒假，但判定之前已经发生的时钟采样仍须保留。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：辅助类的静态校验若能在启动时确定正常完成，仍可沿既有装配展开实例方法，校验无需在入口调用时重做。
+intent: "辅助类的静态校验若能在启动时确定正常完成，仍可沿既有装配展开实例方法，校验无需在入口调用时重做。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

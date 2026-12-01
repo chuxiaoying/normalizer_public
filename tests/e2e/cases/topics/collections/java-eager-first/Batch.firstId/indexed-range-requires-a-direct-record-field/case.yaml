@@ -1,4 +1,4 @@
-# 测试意图：按索引对记录数组求和时只接纳元素上直接声明的标量字段，跨嵌套对象取同名数值字段应被拒绝。
+intent: "按索引对记录数组求和时只接纳元素上直接声明的标量字段，跨嵌套对象取同名数值字段应被拒绝。"
 entry: src/Batch.java#Batch.firstId
 reject:
   kind: PREPROCESS_REQUIRED

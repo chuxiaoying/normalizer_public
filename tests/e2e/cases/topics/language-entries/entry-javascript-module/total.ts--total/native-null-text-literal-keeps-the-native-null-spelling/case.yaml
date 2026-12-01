@@ -1,4 +1,4 @@
-# 测试意图：空值字面量参与原生字符串拼接时采用固定文本 null，可连同两侧分隔符一起折叠为文本常量。
+intent: "空值字面量参与原生字符串拼接时采用固定文本 null，可连同两侧分隔符一起折叠为文本常量。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

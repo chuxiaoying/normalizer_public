@@ -1,4 +1,4 @@
-# 测试意图：后缀递增用旧值匹配标签，进入命中分支后读取同一局部应取得新值。
+intent: "后缀递增用旧值匹配标签，进入命中分支后读取同一局部应取得新值。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

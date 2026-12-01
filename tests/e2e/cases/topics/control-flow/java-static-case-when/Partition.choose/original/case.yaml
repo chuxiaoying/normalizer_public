@@ -1,4 +1,4 @@
-# 测试意图：对象存在性与独立开关共同限定首项，须区分对象缺失和对象存在但开关关闭两种回退结果。
+intent: "对象存在性与独立开关共同限定首项，须区分对象缺失和对象存在但开关关闭两种回退结果。"
 entry: src/Partition.java#Beans.ENTRY.choose
 expected:
   schema: normalizer.pers/1

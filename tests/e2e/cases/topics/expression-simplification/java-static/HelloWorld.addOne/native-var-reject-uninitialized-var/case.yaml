@@ -1,4 +1,4 @@
-# 测试意图：var 需要初值才能推断局部类型，缺失初值的声明须在解析阶段拒绝。
+intent: "var 需要初值才能推断局部类型，缺失初值的声明须在解析阶段拒绝。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

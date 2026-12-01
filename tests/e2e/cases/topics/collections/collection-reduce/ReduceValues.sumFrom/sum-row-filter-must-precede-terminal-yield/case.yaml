@@ -1,4 +1,4 @@
-# 测试意图：求和的行筛选必须位于最终投影之前，yield 后出现的 where 应报告为多余的关系输入。
+intent: "求和的行筛选必须位于最终投影之前，yield 后出现的 where 应报告为多余的关系输入。"
 entry: src/ReduceValues.java#ReduceValues.sumFrom
 reject:
   kind: PREPROCESS_REQUIRED

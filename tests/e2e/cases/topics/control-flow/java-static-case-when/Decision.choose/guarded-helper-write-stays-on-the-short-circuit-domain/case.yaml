@@ -1,4 +1,4 @@
-# 测试意图：短路右侧方法对字段的写入属于整个非空调用域，不随该方法返回真假而收窄。
+intent: "短路右侧方法对字段的写入属于整个非空调用域，不随该方法返回真假而收窄。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

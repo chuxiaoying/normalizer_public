@@ -1,4 +1,4 @@
-# 测试意图：单独回车与回车换行都应终止单行注释，使两种行尾之后的赋值各执行一次。
+intent: "单独回车与回车换行都应终止单行注释，使两种行尾之后的赋值各执行一次。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

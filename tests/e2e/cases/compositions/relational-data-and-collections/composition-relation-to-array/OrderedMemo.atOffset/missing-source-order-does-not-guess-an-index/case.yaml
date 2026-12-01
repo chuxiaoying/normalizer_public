@@ -1,4 +1,4 @@
-# 测试意图：固定位置同样依赖来源顺序。查询未声明排序时，无法确定第二行，应拒绝位置投影。
+intent: "固定位置同样依赖来源顺序。查询未声明排序时，无法确定第二行，应拒绝位置投影。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 reject:
   kind: PREPROCESS_REQUIRED

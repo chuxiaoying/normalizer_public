@@ -1,4 +1,4 @@
-# 测试意图：复合或赋值即使产生恒真结果，右值中的时钟读取仍须发生。
+intent: "复合或赋值即使产生恒真结果，右值中的时钟读取仍须发生。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

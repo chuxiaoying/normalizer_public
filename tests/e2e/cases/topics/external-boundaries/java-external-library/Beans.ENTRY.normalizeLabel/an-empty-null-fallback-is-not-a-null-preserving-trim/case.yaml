@@ -1,4 +1,4 @@
-# 测试意图：空引用映射为空字符串的业务规则必须保留；单独使用保留 null 的裁剪操作无法表达这一区别。
+intent: "空引用映射为空字符串的业务规则必须保留；单独使用保留 null 的裁剪操作无法表达这一区别。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

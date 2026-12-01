@@ -1,4 +1,4 @@
-# 测试意图：空引用对字符串类型的实例检查恒为假，规范结果应保留这一布尔常量。
+intent: "空引用对字符串类型的实例检查恒为假，规范结果应保留这一布尔常量。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：捕获类型决定重试范围：首次终止性异常才触发第二次调用，两次均为该异常才返回备用值；暂时性异常从实际失败的调用向外传播。
+intent: "捕获类型决定重试范围：首次终止性异常才触发第二次调用，两次均为该异常才返回备用值；暂时性异常从实际失败的调用向外传播。"
 entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
 expected:
   schema: normalizer.pers/1

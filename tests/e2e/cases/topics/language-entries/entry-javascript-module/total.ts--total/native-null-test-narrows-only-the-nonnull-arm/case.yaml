@@ -1,4 +1,4 @@
-# 测试意图：可空文本在非空分支收窄为原文本，只有命中空值分支才替换为后备文本。
+intent: "可空文本在非空分支收窄为原文本，只有命中空值分支才替换为后备文本。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：筛选阈值与精确乘积比较时，乘数中的条件选择必须保留，移项后仍应由所选数量和费率共同决定计数条件。
+intent: "筛选阈值与精确乘积比较时，乘数中的条件选择必须保留，移项后仍应由所选数量和费率共同决定计数条件。"
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

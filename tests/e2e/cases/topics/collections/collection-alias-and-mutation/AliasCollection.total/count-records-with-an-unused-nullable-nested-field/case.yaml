@@ -1,4 +1,4 @@
-# 测试意图：记录计数不解引用未使用的可空嵌套字段，能否返回计数取决于此前对独立数组的写入是否成功。
+intent: "记录计数不解引用未使用的可空嵌套字段，能否返回计数取决于此前对独立数组的写入是否成功。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

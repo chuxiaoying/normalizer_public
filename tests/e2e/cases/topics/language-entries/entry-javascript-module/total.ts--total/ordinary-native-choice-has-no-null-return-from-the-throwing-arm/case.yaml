@@ -1,4 +1,4 @@
-# 测试意图：条件表达式中，抛错分支仅贡献带触发条件的异常，正常返回公式由另一分支独立确定。
+intent: "条件表达式中，抛错分支仅贡献带触发条件的异常，正常返回公式由另一分支独立确定。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

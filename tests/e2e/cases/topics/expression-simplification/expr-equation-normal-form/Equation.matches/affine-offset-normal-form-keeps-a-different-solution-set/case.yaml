@@ -1,4 +1,4 @@
-# 测试意图：MA-02 仿射等式归一化须保留解集差异。净偏移改变后，规范等式也必须改变。
+intent: "MA-02 仿射等式归一化须保留解集差异。净偏移改变后，规范等式也必须改变。"
 entry: src/Equation.java#Equation.matches
 expected:
   schema: normalizer.pers/1

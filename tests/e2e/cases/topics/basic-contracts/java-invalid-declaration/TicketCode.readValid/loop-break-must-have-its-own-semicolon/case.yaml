@@ -1,4 +1,4 @@
-# 测试意图：break 必须有独立的语句终止符，即使循环位于未调用方法中，缺失分号也应报告循环控制语法错误。
+intent: "break 必须有独立的语句终止符，即使循环位于未调用方法中，缺失分号也应报告循环控制语法错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

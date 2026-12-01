@@ -1,4 +1,4 @@
-# 测试意图：逆序筛选与投影使用同一镜像位置时，精确求和可还原为按源字段筛选正值并累加。
+intent: "逆序筛选与投影使用同一镜像位置时，精确求和可还原为按源字段筛选正值并累加。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

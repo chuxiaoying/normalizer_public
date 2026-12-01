@@ -1,4 +1,4 @@
-# 测试意图：表达式式箭头分支直接交付值时，应与同标签下通过语句 return 的完整结果一致。
+intent: "表达式式箭头分支直接交付值时，应与同标签下通过语句 return 的完整结果一致。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

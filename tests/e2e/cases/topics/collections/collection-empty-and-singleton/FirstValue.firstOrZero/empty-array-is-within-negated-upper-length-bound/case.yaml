@@ -1,4 +1,4 @@
-# 测试意图：同一数组的长度为零已包含在不超过二的范围中，合并空集分支后应保留精确的整数上界。
+intent: "同一数组的长度为零已包含在不超过二的范围中，合并空集分支后应保留精确的整数上界。"
 entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1

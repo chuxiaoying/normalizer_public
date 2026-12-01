@@ -1,4 +1,4 @@
-# 测试意图：文本块的空白处理须保留不换行空格，规范表示还须逐个保真 UTF-16 码元，包括孤立代理项。
+intent: "文本块的空白处理须保留不换行空格，规范表示还须逐个保真 UTF-16 码元，包括孤立代理项。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

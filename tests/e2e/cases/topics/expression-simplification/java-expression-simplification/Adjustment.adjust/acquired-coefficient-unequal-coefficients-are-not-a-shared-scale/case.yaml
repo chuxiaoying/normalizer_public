@@ -1,4 +1,4 @@
-# 测试意图：两个输入的系数绝对值不同时，不能按相同倍数的差约成两输入相等。
+intent: "两个输入的系数绝对值不同时，不能按相同倍数的差约成两输入相等。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

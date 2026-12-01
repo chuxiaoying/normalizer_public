@@ -1,4 +1,4 @@
-# 测试意图：对查询所得分数增加常量只改变正常返回值，字段仍来自同一次对象回执，失败仍传播原异常。
+intent: "对查询所得分数增加常量只改变正常返回值，字段仍来自同一次对象回执，失败仍传播原异常。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

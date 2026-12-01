@@ -1,4 +1,4 @@
-# 测试意图：固定读取第二个票号、按后续位置求和时，贡献次数取决于第二项之后的位置数；第二项不存在则直接返回零。
+intent: "固定读取第二个票号、按后续位置求和时，贡献次数取决于第二项之后的位置数；第二项不存在则直接返回零。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

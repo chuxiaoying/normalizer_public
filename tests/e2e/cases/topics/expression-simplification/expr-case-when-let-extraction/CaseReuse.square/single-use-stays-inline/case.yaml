@@ -1,4 +1,4 @@
-# 测试意图：含 CASE 的聚合只使用一次时保持内联，避免为单次引用增加 LET。
+intent: "含 CASE 的聚合只使用一次时保持内联，避免为单次引用增加 LET。"
 entry: src/CaseReuse.java#CaseReuse.square
 expected:
   schema: normalizer.pers/1

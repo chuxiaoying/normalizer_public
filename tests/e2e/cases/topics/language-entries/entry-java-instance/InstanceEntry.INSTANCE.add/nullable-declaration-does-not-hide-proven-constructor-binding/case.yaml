@@ -1,4 +1,4 @@
-# 测试意图：字段声明允许空值时，构造器实际注入的已知非空对象仍可排除空分支，入口应展开该对象的方法。
+intent: "字段声明允许空值时，构造器实际注入的已知非空对象仍可排除空分支，入口应展开该对象的方法。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

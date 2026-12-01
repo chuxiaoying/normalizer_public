@@ -1,4 +1,4 @@
-# 测试意图：声明、累加和返回均使用 long 时无需窄化，业务数值应与等值的合法整型累加一致。
+intent: "声明、累加和返回均使用 long 时无需窄化，业务数值应与等值的合法整型累加一致。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

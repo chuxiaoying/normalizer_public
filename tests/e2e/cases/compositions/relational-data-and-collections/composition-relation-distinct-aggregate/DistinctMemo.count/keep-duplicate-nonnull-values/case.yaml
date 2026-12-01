@@ -1,4 +1,4 @@
-# 测试意图：取消去重后，同一账户内相同的非空备注按出现次数计入；空值仍不贡献计数。
+intent: "取消去重后，同一账户内相同的非空备注按出现次数计入；空值仍不贡献计数。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：MA-03、MA-06：合取中恒真的常量比较可消去，符号输入仍受两个严格整数界约束，单点真集定形为等式。
+intent: "MA-03、MA-06：合取中恒真的常量比较可消去，符号输入仍受两个严格整数界约束，单点真集定形为等式。"
 entry: src/Constant.java#Constant.normalize
 expected:
   schema: normalizer.pers/1

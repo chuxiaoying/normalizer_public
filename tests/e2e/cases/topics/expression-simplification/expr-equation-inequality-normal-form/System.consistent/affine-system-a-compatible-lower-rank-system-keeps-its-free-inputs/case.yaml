@@ -1,4 +1,4 @@
-# 测试意图：相容的比例方程只保留独立约束，欠定系统的自由输入保持未定。
+intent: "相容的比例方程只保留独立约束，欠定系统的自由输入保持未定。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

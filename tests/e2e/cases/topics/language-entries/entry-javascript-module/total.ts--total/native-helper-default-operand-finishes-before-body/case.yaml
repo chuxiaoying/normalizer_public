@@ -1,4 +1,4 @@
-# 测试意图：缺省实参先于辅助函数体完成求值；其求值抛错时不能继续进入函数体的返回分支。
+intent: "缺省实参先于辅助函数体完成求值；其求值抛错时不能继续进入函数体的返回分支。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

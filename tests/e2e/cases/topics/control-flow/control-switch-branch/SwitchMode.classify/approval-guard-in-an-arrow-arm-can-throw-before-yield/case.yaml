@@ -1,4 +1,4 @@
-# 测试意图：箭头分支中的审批失败可先于 yield 抛出，异常域必须同时满足选中该分支和审批失败。
+intent: "箭头分支中的审批失败可先于 yield 抛出，异常域必须同时满足选中该分支和审批失败。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

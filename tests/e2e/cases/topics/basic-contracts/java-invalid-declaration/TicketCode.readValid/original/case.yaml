@@ -1,4 +1,4 @@
-# 测试意图：合法声明但未调用的 native 方法不妨碍入口执行，规范结果应只依赖实际返回的入口参数。
+intent: "合法声明但未调用的 native 方法不妨碍入口执行，规范结果应只依赖实际返回的入口参数。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

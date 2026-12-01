@@ -1,4 +1,4 @@
-# 测试意图：交换 MAX 的候选顺序保持区间基数。零上界置于首项时，末项的负数仍不贡献成员，计数同样归零。
+intent: "交换 MAX 的候选顺序保持区间基数。零上界置于首项时，末项的负数仍不贡献成员，计数同样归零。"
 entry: src/RangeValue.java#RangeValue.run
 expected:
   schema: normalizer.pers/1

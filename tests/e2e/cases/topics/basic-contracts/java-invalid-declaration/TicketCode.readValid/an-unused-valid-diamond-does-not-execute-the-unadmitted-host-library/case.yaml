@@ -1,4 +1,4 @@
-# 测试意图：菱形构造语法合法也不能放宽宿主类型准入范围，未调用方法引用的 java.util.List 仍应在链接时被拒绝。
+intent: "菱形构造语法合法也不能放宽宿主类型准入范围，未调用方法引用的 java.util.List 仍应在链接时被拒绝。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

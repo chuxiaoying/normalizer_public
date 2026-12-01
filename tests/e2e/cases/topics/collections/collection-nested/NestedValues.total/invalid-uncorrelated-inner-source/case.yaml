@@ -1,4 +1,4 @@
-# 测试意图：相关嵌套求和的内层数据源必须是当前外层行，重新遍历整个输入矩阵违反该关系操作的准入规则。
+intent: "相关嵌套求和的内层数据源必须是当前外层行，重新遍历整个输入矩阵违反该关系操作的准入规则。"
 entry: src/NestedValues.java#NestedValues.total
 reject:
   fragments:

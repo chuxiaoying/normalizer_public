@@ -1,4 +1,4 @@
-# 测试意图：把价格读取移到第二次选择后，价格与第二个代码必须来自同一记录，第一个代码仍来自第一次选择。
+intent: "把价格读取移到第二次选择后，价格与第二个代码必须来自同一记录，第一个代码仍来自第一次选择。"
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

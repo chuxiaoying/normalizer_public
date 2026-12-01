@@ -1,4 +1,4 @@
-# 测试意图：条件表达式的守卫必然抛出时，分支中的前缀递增不可执行，入口仅以守卫异常结束。
+intent: "条件表达式的守卫必然抛出时，分支中的前缀递增不可执行，入口仅以守卫异常结束。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

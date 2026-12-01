@@ -1,4 +1,4 @@
-# 测试意图：对本地对象调用修改方法只改变该接收者；与另行取得的回执计算差值时，外部分数仍来自原回执。
+intent: "对本地对象调用修改方法只改变该接收者；与另行取得的回执计算差值时，外部分数仍来自原回执。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

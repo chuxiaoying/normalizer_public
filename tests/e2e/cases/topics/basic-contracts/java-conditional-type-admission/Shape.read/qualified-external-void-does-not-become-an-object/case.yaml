@@ -1,4 +1,4 @@
-# 测试意图：通过 this 显式限定外部字段时，方法的 void 返回声明仍然有效，用该调用充当条件假臂应触发类型诊断。
+intent: "通过 this 显式限定外部字段时，方法的 void 返回声明仍然有效，用该调用充当条件假臂应触发类型诊断。"
 entry: src/Shape.java#Shape.read
 reject:
   fragments:

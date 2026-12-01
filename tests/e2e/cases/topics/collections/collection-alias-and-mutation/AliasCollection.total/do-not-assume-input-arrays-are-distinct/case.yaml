@@ -1,4 +1,4 @@
-# 测试意图：两个入口数组可能指向同一对象，写入其中一个后，另一个的总和仅在引用相同时计入该位置的新旧差额。
+intent: "两个入口数组可能指向同一对象，写入其中一个后，另一个的总和仅在引用相同时计入该位置的新旧差额。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

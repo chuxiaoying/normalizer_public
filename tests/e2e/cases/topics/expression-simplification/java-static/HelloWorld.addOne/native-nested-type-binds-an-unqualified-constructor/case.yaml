@@ -1,4 +1,4 @@
-# 测试意图：未限定的构造器名在所属类内可解析为嵌套类型，随后读取的是该实例初始化的字段。
+intent: "未限定的构造器名在所属类内可解析为嵌套类型，随后读取的是该实例初始化的字段。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

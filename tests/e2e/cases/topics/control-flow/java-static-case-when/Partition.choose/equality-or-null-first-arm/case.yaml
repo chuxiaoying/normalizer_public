@@ -1,4 +1,4 @@
-# 测试意图：引用相等或另一引用为空的首个守卫具有优先权，后续本引用为空的分支仅覆盖首项未命中的输入。
+intent: "引用相等或另一引用为空的首个守卫具有优先权，后续本引用为空的分支仅覆盖首项未命中的输入。"
 entry: src/Partition.java#Beans.ENTRY.choose
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：括号内已绑定的大写局部名是值，随后的减号按二元减法求值，保留对入口参数的偏移。
+intent: "括号内已绑定的大写局部名是值，随后的减号按二元减法求值，保留对入口参数的偏移。"
 entry: src/SignedGrouping.java#SignedGrouping.read
 expected:
   schema: normalizer.pers/1

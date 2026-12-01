@@ -1,4 +1,4 @@
-# 测试意图：应用类可以声明与内建时钟同名的静态方法；归一化须依据声明来源展开该方法。
+intent: "应用类可以声明与内建时钟同名的静态方法；归一化须依据声明来源展开该方法。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：布尔值位于文本加法左侧时，其真值拼写构成结果的前缀。
+intent: "布尔值位于文本加法左侧时，其真值拼写构成结果的前缀。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

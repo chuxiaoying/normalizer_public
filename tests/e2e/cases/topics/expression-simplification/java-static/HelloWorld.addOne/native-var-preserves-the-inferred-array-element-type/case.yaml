@@ -1,4 +1,4 @@
-# 测试意图：从数组下标读取推断出的局部应保留元素类型及该位置的实际符号值。
+intent: "从数组下标读取推断出的局部应保留元素类型及该位置的实际符号值。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：静态字段不属于异常实例的载荷；含该声明的异常类型不满足本例的准入条件。
+intent: "静态字段不属于异常实例的载荷；含该声明的异常类型不满足本例的准入条件。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

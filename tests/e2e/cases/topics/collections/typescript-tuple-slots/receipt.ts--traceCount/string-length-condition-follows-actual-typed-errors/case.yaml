@@ -1,4 +1,4 @@
-# 测试意图：按错误文本的可选长度判断时，非空错误只出现在无追踪码的路径，错误缺失的成功路径也不会计数。
+intent: "按错误文本的可选长度判断时，非空错误只出现在无追踪码的路径，错误缺失的成功路径也不会计数。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

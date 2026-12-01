@@ -1,4 +1,4 @@
-# 测试意图：文本类型检查失败时，异常的文本载荷应保留调用方提供的原因及按源码顺序追加的后缀。
+intent: "文本类型检查失败时，异常的文本载荷应保留调用方提供的原因及按源码顺序追加的后缀。"
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1

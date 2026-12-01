@@ -1,4 +1,4 @@
-# 测试意图：动态序列的首个终止位置限定候选前缀，无标记时使用全长。在此前缀按原顺序取首个合格费率，未命中返回后备值。
+intent: "动态序列的首个终止位置限定候选前缀，无标记时使用全长。在此前缀按原顺序取首个合格费率，未命中返回后备值。"
 entry: src/PrefixSelection.java#PrefixSelection.firstAbove
 expected:
   schema: normalizer.pers/1

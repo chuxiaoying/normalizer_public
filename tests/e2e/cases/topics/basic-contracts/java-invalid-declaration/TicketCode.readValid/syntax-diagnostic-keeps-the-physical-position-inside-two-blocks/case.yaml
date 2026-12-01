@@ -1,4 +1,4 @@
-# 测试意图：诊断嵌套语句块中缺失目标类型的 instanceof 时，应保留该表达式在原文件中的物理行列。
+intent: "诊断嵌套语句块中缺失目标类型的 instanceof 时，应保留该表达式在原文件中的物理行列。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

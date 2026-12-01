@@ -1,4 +1,4 @@
-# 测试意图：对象对其已实现的源码接口做实例检查时，应依据声明的实现关系确定结果为真。
+intent: "对象对其已实现的源码接口做实例检查时，应依据声明的实现关系确定结果为真。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

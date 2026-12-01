@@ -1,4 +1,4 @@
-# 测试意图：把空对象分支提前可以解除后续字段读取的非空守卫，但剩余域上的独立开关仍决定尾部两个结果。
+intent: "把空对象分支提前可以解除后续字段读取的非空守卫，但剩余域上的独立开关仍决定尾部两个结果。"
 entry: src/Partition.java#Beans.ENTRY.choose
 expected:
   schema: normalizer.pers/1

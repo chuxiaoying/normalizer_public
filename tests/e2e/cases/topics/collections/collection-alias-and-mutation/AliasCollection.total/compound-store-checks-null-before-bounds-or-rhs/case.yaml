@@ -1,4 +1,4 @@
-# 测试意图：可空数组的复合赋值先检查接收者，再检查下标，最后求右值；三类异常须分别受启用条件及对应前提约束。
+intent: "可空数组的复合赋值先检查接收者，再检查下标，最后求右值；三类异常须分别受启用条件及对应前提约束。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

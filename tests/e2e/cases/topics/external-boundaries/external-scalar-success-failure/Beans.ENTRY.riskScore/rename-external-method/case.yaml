@@ -1,4 +1,4 @@
-# 测试意图：端口方法重命名后，效果记录须标识新的实际目标，成功回执与失败恢复仍由该次调用决定。
+intent: "端口方法重命名后，效果记录须标识新的实际目标，成功回执与失败恢复仍由该次调用决定。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

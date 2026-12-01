@@ -1,4 +1,4 @@
-# 测试意图：从有序关系中约去负系数必须反转方向，并保留两个输入之间的顺序约束。
+intent: "从有序关系中约去负系数必须反转方向，并保留两个输入之间的顺序约束。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

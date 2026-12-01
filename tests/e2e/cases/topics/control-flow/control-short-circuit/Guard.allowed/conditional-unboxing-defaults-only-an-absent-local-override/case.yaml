@@ -1,4 +1,4 @@
-# 测试意图：可空布尔覆盖值缺失时采用默认真，存在时才拆箱并保留其实际真假。
+intent: "可空布尔覆盖值缺失时采用默认真，存在时才拆箱并保留其实际真假。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

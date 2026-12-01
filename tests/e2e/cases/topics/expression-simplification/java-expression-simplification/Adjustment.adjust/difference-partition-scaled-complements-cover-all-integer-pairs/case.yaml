@@ -1,4 +1,4 @@
-# 测试意图：相反方向的缩放整数差守卫严格互补时，返回路径覆盖全部输入对，末尾异常不可达。
+intent: "相反方向的缩放整数差守卫严格互补时，返回路径覆盖全部输入对，末尾异常不可达。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

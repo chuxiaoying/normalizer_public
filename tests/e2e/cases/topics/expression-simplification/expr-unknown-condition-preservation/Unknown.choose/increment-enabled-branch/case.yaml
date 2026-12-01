@@ -1,4 +1,4 @@
-# 测试意图：CF-04 未知条件的真假两臂都有确定归属。交换两臂的返回值后，增量应只出现在真臂。
+intent: "CF-04 未知条件的真假两臂都有确定归属。交换两臂的返回值后，增量应只出现在真臂。"
 entry: src/Unknown.java#Unknown.choose
 expected:
   schema: normalizer.pers/1

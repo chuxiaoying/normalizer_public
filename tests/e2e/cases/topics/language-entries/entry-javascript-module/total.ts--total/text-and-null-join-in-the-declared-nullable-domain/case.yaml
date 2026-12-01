@@ -1,4 +1,4 @@
-# 测试意图：文本常量与空值可合流为声明的可空文本类型，空值分支仍是正常返回路径。
+intent: "文本常量与空值可合流为声明的可空文本类型，空值分支仍是正常返回路径。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

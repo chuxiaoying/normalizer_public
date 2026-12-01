@@ -1,4 +1,4 @@
-# 测试意图：在整商非正且备注非空的提交路径上，剩余选择条件以反向决定档位：选中时传二十二，否则传十一。
+intent: "在整商非正且备注非空的提交路径上，剩余选择条件以反向决定档位：选中时传二十二，否则传十一。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

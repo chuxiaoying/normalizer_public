@@ -1,4 +1,4 @@
-# 测试意图：条件选择两个同型记录后，通过局部别名读取字段仍须保留各分支对应的入口参数及字段路径。
+intent: "条件选择两个同型记录后，通过局部别名读取字段仍须保留各分支对应的入口参数及字段路径。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

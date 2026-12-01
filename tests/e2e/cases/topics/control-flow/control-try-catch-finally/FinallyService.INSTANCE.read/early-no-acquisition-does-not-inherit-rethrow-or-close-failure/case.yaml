@@ -1,4 +1,4 @@
-# 测试意图：资源获取前早返回的路径不产生关闭效果，也不能继承取得资源后才可能发生的重抛或关闭异常。
+intent: "资源获取前早返回的路径不产生关闭效果，也不能继承取得资源后才可能发生的重抛或关闭异常。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：已选行的局部别名保留原查询位置；第二行存在时其备注可以为空，第二行不存在时仍抛越界异常。
+intent: "已选行的局部别名保留原查询位置；第二行存在时其备注可以为空，第二行不存在时仍抛越界异常。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：this 委托前取得的局部值可作为实参传给目标构造器，最终对象应保留其计算出的偏移。
+intent: "this 委托前取得的局部值可作为实参传给目标构造器，最终对象应保留其计算出的偏移。"
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

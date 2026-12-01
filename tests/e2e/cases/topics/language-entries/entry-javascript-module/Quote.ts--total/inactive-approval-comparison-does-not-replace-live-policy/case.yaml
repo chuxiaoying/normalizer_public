@@ -1,4 +1,4 @@
-# 测试意图：不可达分支中两个审批字段的比较不能改变生效的审批规则，结果仍由资格与冻结状态共同决定。
+intent: "不可达分支中两个审批字段的比较不能改变生效的审批规则，结果仍由资格与冻结状态共同决定。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

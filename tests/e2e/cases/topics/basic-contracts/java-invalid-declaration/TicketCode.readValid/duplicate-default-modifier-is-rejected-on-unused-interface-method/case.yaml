@@ -1,4 +1,4 @@
-# 测试意图：接口方法即使满足默认方法的其他条件，也不得重复声明 default，未调用时同样应报告重复修饰符。
+intent: "接口方法即使满足默认方法的其他条件，也不得重复声明 default，未调用时同样应报告重复修饰符。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：严格守卫间遗漏的唯一整数差可以非零，异常条件必须保留该偏移及实际载荷。
+intent: "严格守卫间遗漏的唯一整数差可以非零，异常条件必须保留该偏移及实际载荷。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

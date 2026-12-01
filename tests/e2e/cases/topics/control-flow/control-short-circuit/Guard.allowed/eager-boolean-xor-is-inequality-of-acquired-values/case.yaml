@@ -1,4 +1,4 @@
-# 测试意图：已取得的两个布尔值作异或时，按二者不相等统一定形。
+intent: "已取得的两个布尔值作异或时，按二者不相等统一定形。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：局部接收者遮蔽入口状态时，对局部对象的赋值不产生入口状态写入，即使字段名称完全相同。
+intent: "局部接收者遮蔽入口状态时，对局部对象的赋值不产生入口状态写入，即使字段名称完全相同。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

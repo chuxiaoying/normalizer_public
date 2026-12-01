@@ -1,4 +1,4 @@
-# 测试意图：先扣减余量再创建订单时，端口实参须使用更新后的余量；即使订单调用失败，先前的状态写入仍可观察。
+intent: "先扣减余量再创建订单时，端口实参须使用更新后的余量；即使订单调用失败，先前的状态写入仍可观察。"
 entry: src/Dispatch.java#Beans.DISPATCH.place
 expected:
   schema: normalizer.pers/1

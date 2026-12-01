@@ -1,4 +1,4 @@
-# 测试意图：普通局部定义的右侧须为已支持的操作，未知操作应在指令解析阶段拒绝。
+intent: "普通局部定义的右侧须为已支持的操作，未知操作应在指令解析阶段拒绝。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

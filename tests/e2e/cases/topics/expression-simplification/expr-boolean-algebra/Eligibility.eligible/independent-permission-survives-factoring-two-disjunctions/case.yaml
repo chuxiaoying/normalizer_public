@@ -1,4 +1,4 @@
-# 测试意图：布尔因式提取可合并两项析取的公共条件并消去矛盾组合，外层独立权限仍约束全部成功路径。
+intent: "布尔因式提取可合并两项析取的公共条件并消去矛盾组合，外层独立权限仍约束全部成功路径。"
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

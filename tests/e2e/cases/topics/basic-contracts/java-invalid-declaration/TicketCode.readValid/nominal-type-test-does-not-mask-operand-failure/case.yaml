@@ -1,4 +1,4 @@
-# 测试意图：即使实例类型已知，instanceof 也必须先求出操作数；构造实参必然越界时，应保留越界异常这一唯一结果。
+intent: "即使实例类型已知，instanceof 也必须先求出操作数；构造实参必然越界时，应保留越界异常这一唯一结果。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

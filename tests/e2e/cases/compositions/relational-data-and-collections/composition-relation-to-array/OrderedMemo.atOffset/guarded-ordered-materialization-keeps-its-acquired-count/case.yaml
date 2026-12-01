@@ -1,4 +1,4 @@
-# 测试意图：条件执行的查询只在启用路径产生外部读取，其结果长度也只在该路径参与返回；禁用路径保留独立的缺省值。
+intent: "条件执行的查询只在启用路径产生外部读取，其结果长度也只在该路径参与返回；禁用路径保留独立的缺省值。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

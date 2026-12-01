@@ -1,4 +1,4 @@
-# 测试意图：没有任何键值对的 Map 是确定的空映射，即使入口签名仍包含可空文本参数。
+intent: "没有任何键值对的 Map 是确定的空映射，即使入口签名仍包含可空文本参数。"
 entry: src/ordered-map.ts#labels
 expected:
   schema: normalizer.pers/1

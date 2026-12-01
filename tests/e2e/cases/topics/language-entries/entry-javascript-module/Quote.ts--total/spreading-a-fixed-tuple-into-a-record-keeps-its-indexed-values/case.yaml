@@ -1,4 +1,4 @@
-# 测试意图：定长元组展开为记录时，位置映射到对应的字符串索引键；按这些键读回的数值仍来自原元组相应位置。
+intent: "定长元组展开为记录时，位置映射到对应的字符串索引键；按这些键读回的数值仍来自原元组相应位置。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

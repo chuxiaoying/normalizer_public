@@ -1,4 +1,4 @@
-# 测试意图：satisfies 的形状检查成功后，字段读取保留记录实际构造的数值。
+intent: "satisfies 的形状检查成功后，字段读取保留记录实际构造的数值。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

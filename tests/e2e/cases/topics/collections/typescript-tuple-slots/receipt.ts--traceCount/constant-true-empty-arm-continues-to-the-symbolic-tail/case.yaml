@@ -1,4 +1,4 @@
-# 测试意图：恒真分支是空块时执行应继续，随后依赖入口参数的回执选择仍决定追踪码数。
+intent: "恒真分支是空块时执行应继续，随后依赖入口参数的回执选择仍决定追踪码数。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

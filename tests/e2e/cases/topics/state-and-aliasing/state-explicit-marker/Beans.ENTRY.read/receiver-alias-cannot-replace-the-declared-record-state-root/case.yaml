@@ -1,4 +1,4 @@
-# 测试意图：本地别名仍指向入口接收者，不能借此整体替换已声明的记录状态根；保留字段级写入边界并拒绝交付 PERS。
+intent: "本地别名仍指向入口接收者，不能借此整体替换已声明的记录状态根；保留字段级写入边界并拒绝交付 PERS。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,4 +1,4 @@
-# 测试意图：若显式空值分支与空白默认操作使用相同后备值，判空可并入该操作，保留对其余空白文本的处理。
+intent: "若显式空值分支与空白默认操作使用相同后备值，判空可并入该操作，保留对其余空白文本的处理。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

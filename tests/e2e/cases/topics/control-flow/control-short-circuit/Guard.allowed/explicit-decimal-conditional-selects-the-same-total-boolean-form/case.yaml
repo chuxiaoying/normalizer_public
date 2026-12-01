@@ -1,4 +1,4 @@
-# 测试意图：以显式条件式表达纯小数谓词的合取时，应与短路写法定形一致并保留两项约束。
+intent: "以显式条件式表达纯小数谓词的合取时，应与短路写法定形一致并保留两项约束。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

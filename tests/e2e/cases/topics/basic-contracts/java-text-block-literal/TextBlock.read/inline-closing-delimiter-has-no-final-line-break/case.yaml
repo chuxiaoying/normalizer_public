@@ -1,4 +1,4 @@
-# 测试意图：结束定界符紧随末行内容时，字符串值保留内部换行，末尾不补换行。
+intent: "结束定界符紧随末行内容时，字符串值保留内部换行，末尾不补换行。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

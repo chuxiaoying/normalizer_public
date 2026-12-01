@@ -1,4 +1,4 @@
-# 测试意图：本地函数遮蔽内建 Map 后，构造表达式缺少合法构造签名并引入 any，应报告类型准入错误。
+intent: "本地函数遮蔽内建 Map 后，构造表达式缺少合法构造签名并引入 any，应报告类型准入错误。"
 entry: src/ordered-map.ts#labels
 reject:
   fragments:

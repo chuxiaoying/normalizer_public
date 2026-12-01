@@ -1,4 +1,4 @@
-# 测试意图：改变联合约束中的偏移会改变等式解集，独立的闭上界应原样保留。
+intent: "改变联合约束中的偏移会改变等式解集，独立的闭上界应原样保留。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

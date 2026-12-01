@@ -1,4 +1,4 @@
-# 测试意图：文件末尾的反斜线不能闭合字符串或其外围作用域，残缺的未调用方法仍应导致未闭合块诊断。
+intent: "文件末尾的反斜线不能闭合字符串或其外围作用域，残缺的未调用方法仍应导致未闭合块诊断。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

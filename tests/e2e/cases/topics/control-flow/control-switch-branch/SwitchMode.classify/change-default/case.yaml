@@ -1,4 +1,4 @@
-# 测试意图：更改默认返回值只改变所有标签均未命中的输入域，显式标签结果保持一致。
+intent: "更改默认返回值只改变所有标签均未命中的输入域，显式标签结果保持一致。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

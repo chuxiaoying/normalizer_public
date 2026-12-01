@@ -1,4 +1,4 @@
-# 测试意图：源码解析必须覆盖文件末尾的所有顶层声明，类名之后即到文件尾应报告缺少类体起始符。
+intent: "源码解析必须覆盖文件末尾的所有顶层声明，类名之后即到文件尾应报告缺少类体起始符。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

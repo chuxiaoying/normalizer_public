@@ -1,4 +1,4 @@
-# 测试意图：派生行含较大公因子时仍须检查整除性，非整数解使整个合取恒假。
+intent: "派生行含较大公因子时仍须检查整除性，非整数解使整个合取恒假。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

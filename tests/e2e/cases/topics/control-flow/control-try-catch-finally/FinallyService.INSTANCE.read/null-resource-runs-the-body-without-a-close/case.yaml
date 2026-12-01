@@ -1,4 +1,4 @@
-# 测试意图：空资源允许执行资源体，离开时仅在确实取得非空实例的路径调用 close。
+intent: "空资源允许执行资源体，离开时仅在确实取得非空实例的路径调用 close。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：即使循环体一次也不执行，循环初始化对入口字段的赋值仍是可观察写入；退出后读取该字段应取得初始化值。
+intent: "即使循环体一次也不执行，循环初始化对入口字段的赋值仍是可观察写入；退出后读取该字段应取得初始化值。"
 entry: src/SnapshotEntry.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1

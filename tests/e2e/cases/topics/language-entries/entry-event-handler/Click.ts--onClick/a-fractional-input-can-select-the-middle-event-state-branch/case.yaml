@@ -1,4 +1,4 @@
-# 测试意图：事件数值允许小数，零与一之间的开区间可达；依赖该区间的状态写入必须保留两种取值。
+intent: "事件数值允许小数，零与一之间的开区间可达；依赖该区间的状态写入必须保留两种取值。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

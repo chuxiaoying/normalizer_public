@@ -1,4 +1,4 @@
-# 测试意图：无条件写入短路合取的结果时，写入值和返回值均须在未取得回执的路径取假。
+intent: "无条件写入短路合取的结果时，写入值和返回值均须在未取得回执的路径取假。"
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：资源体更新状态后，隐式 close 的追加更新应作为独立有序写入，并计入后续读取的状态差值。
+intent: "资源体更新状态后，隐式 close 的追加更新应作为独立有序写入，并计入后续读取的状态差值。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

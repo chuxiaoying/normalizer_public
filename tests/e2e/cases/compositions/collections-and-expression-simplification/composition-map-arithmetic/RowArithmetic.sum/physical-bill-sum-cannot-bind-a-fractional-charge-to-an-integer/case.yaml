@@ -1,4 +1,4 @@
-# 测试意图：来自账单关系的金额经小数率加权求和后不能交给整数变量，即使后续查询只观察最终计数也应拒绝。
+intent: "来自账单关系的金额经小数率加权求和后不能交给整数变量，即使后续查询只观察最终计数也应拒绝。"
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:
   kind: PREPROCESS_REQUIRED

@@ -1,4 +1,4 @@
-# 测试意图：解析带 CRLF 的嵌套 finally 块时，残缺的 instanceof 表达式应定位到原文件的准确行列。
+intent: "解析带 CRLF 的嵌套 finally 块时，残缺的 instanceof 表达式应定位到原文件的准确行列。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

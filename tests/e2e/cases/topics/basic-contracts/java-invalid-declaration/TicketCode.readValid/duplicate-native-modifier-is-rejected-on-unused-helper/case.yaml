@@ -1,4 +1,4 @@
-# 测试意图：native 修饰符在同一方法声明中只能出现一次，未调用的方法也应在原声明行报告重复。
+intent: "native 修饰符在同一方法声明中只能出现一次，未调用的方法也应在原声明行报告重复。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：交换总定义的小数比较的短路次序保持联合真集，两种写法须得到同一规范形式。
+intent: "交换总定义的小数比较的短路次序保持联合真集，两种写法须得到同一规范形式。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

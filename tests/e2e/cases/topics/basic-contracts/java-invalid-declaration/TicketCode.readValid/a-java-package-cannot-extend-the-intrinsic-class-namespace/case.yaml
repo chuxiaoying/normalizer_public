@@ -1,4 +1,4 @@
-# 测试意图：内建类型的限定名不能被工程当作包名继续扩展，否则源码类型会侵入内建类型的成员命名空间。
+intent: "内建类型的限定名不能被工程当作包名继续扩展，否则源码类型会侵入内建类型的成员命名空间。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

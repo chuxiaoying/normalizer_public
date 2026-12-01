@@ -1,4 +1,4 @@
-# 测试意图：对宽输入做文本类型判断只产生布尔判定，入口参数仍保留原类型和值。
+intent: "对宽输入做文本类型判断只产生布尔判定，入口参数仍保留原类型和值。"
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

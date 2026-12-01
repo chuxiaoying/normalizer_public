@@ -1,4 +1,4 @@
-# 测试意图：运行时下标只能在有声明顺序的查询结果中定位行。来源缺少排序时，动态位置读取应被拒绝。
+intent: "运行时下标只能在有声明顺序的查询结果中定位行。来源缺少排序时，动态位置读取应被拒绝。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 reject:
   kind: PREPROCESS_REQUIRED

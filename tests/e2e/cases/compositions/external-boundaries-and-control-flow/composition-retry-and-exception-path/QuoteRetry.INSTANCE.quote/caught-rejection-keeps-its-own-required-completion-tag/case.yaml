@@ -1,4 +1,4 @@
-# 测试意图：异常处理须保留重新抛出当前异常的条件与异常类型；可恢复异常仅在指定条件下继续传播，其余可恢复路径返回备用值，终止性异常直接传播。
+intent: "异常处理须保留重新抛出当前异常的条件与异常类型；可恢复异常仅在指定条件下继续传播，其余可恢复路径返回备用值，终止性异常直接传播。"
 entry: src/QuoteRetry.java#QuoteRetry.INSTANCE.quote
 expected:
   schema: normalizer.pers/1

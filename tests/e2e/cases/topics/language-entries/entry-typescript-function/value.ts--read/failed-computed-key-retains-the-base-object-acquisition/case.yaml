@@ -1,4 +1,4 @@
-# 测试意图：计算属性键之前须先取得对象，键求值抛错时仍保留构造该对象时已经发生的时钟读取及其路径条件。
+intent: "计算属性键之前须先取得对象，键求值抛错时仍保留构造该对象时已经发生的时钟读取及其路径条件。"
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1

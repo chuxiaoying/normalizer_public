@@ -1,4 +1,4 @@
-# 测试意图：条件两臂均返回闭包时，可选调用须保留各自的减法方向，两臂都有返回值使后备不可达。
+intent: "条件两臂均返回闭包时，可选调用须保留各自的减法方向，两臂都有返回值使后备不可达。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

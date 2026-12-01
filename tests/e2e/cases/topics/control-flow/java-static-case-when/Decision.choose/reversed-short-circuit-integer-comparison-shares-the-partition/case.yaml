@@ -1,4 +1,4 @@
-# 测试意图：带非空短路保护的整数比较改从互补一侧判断后，空值、高段与低段的结果均应保持。
+intent: "带非空短路保护的整数比较改从互补一侧判断后，空值、高段与低段的结果均应保持。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

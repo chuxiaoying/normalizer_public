@@ -1,4 +1,4 @@
-# 测试意图：实参按顺序求值。较早实参失败时保留此前写入，跳过后续实参的更新以及依赖调用结果的最终写入。
+intent: "实参按顺序求值。较早实参失败时保留此前写入，跳过后续实参的更新以及依赖调用结果的最终写入。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

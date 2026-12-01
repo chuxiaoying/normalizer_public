@@ -1,4 +1,4 @@
-# 测试意图：提交路径已排除第一条资格规则时，两条规则的合取必为假，端口档位可定为二十二；提交守卫及除零异常仍须保留。
+intent: "提交路径已排除第一条资格规则时，两条规则的合取必为假，端口档位可定为二十二；提交守卫及除零异常仍须保留。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

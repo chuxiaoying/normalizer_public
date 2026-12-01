@@ -1,4 +1,4 @@
-# 测试意图：直接使用整型入口参数作为累加初值时，应将其作为独立加项保留，空矩阵返回原参数。
+intent: "直接使用整型入口参数作为累加初值时，应将其作为独立加项保留，空矩阵返回原参数。"
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

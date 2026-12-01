@@ -1,4 +1,4 @@
-# 测试意图：入口状态快照与小数增量同属数值域；写回值应保留原计数加八分之一的依赖关系。
+intent: "入口状态快照与小数增量同属数值域；写回值应保留原计数加八分之一的依赖关系。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

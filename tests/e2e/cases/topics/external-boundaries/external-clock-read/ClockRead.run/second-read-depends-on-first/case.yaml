@@ -1,4 +1,4 @@
-# 测试意图：第二次采样的可达性取决于首个样本。首次已达期限时直接返回假，只有尚未到期才用新样本再次判断。
+intent: "第二次采样的可达性取决于首个样本。首次已达期限时直接返回假，只有尚未到期才用新样本再次判断。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：平台业务值类型的限定名受保护，工程源码在对应包中声明同名类时须报告遮蔽冲突。
+intent: "平台业务值类型的限定名受保护，工程源码在对应包中声明同名类时须报告遮蔽冲突。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

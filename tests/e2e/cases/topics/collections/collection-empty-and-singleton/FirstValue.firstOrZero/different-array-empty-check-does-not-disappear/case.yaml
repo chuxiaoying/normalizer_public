@@ -1,4 +1,4 @@
-# 测试意图：一个数组为空不能证明另一个数组满足长度上界，短路选择必须保留两次观察各自的输入来源。
+intent: "一个数组为空不能证明另一个数组满足长度上界，短路选择必须保留两次观察各自的输入来源。"
 entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1

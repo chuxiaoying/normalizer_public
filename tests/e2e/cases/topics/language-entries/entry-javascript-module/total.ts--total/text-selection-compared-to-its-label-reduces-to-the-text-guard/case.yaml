@@ -1,4 +1,4 @@
-# 测试意图：两个互异常量标签由条件唯一决定时，判断结果等于其中一个标签可化简为选中该标签的条件。
+intent: "两个互异常量标签由条件唯一决定时，判断结果等于其中一个标签可化简为选中该标签的条件。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

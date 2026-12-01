@@ -1,4 +1,4 @@
-# 测试意图：入口定位符有前导制表符时，不能擅自修剪路径并绑定到另一个有效入口，应报告入口定位错误。
+intent: "入口定位符有前导制表符时，不能擅自修剪路径并绑定到另一个有效入口，应报告入口定位错误。"
 entry: "\tsrc/HelloWorld.java#HelloWorld.addOne"
 reject:
   fragments:

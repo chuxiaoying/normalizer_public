@@ -1,4 +1,4 @@
-# 测试意图：向量长度非负，与负整数的相等比较恒假。
+intent: "向量长度非负，与负整数的相等比较恒假。"
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：由同一成功回执选出的档位与自身相减可化为零；获取回执失败时仍执行捕获分支并返回七。
+intent: "由同一成功回执选出的档位与自身相减可化为零；获取回执失败时仍执行捕获分支并返回七。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

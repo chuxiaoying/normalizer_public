@@ -1,4 +1,4 @@
-# 测试意图：局部指令的接收目标须为合法标识符，以数字开头的名称应在解析时拒绝。
+intent: "局部指令的接收目标须为合法标识符，以数字开头的名称应在解析时拒绝。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

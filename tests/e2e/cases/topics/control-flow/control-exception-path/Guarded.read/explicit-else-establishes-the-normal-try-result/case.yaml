@@ -1,4 +1,4 @@
-# 测试意图：不抛异常的 else 路径须将局部赋值带到正常返回；抛出路径则使用匹配处理器的结果。
+intent: "不抛异常的 else 路径须将局部赋值带到正常返回；抛出路径则使用匹配处理器的结果。"
 entry: src/Guarded.java#Guarded.read
 expected:
   schema: normalizer.pers/1

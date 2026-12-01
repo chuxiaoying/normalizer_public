@@ -1,4 +1,4 @@
-# 测试意图：即使局部数组的目标位置已知越界，普通赋值仍先求右值，右值抛错时唯一可观察的失败来自右值。
+intent: "即使局部数组的目标位置已知越界，普通赋值仍先求右值，右值抛错时唯一可观察的失败来自右值。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

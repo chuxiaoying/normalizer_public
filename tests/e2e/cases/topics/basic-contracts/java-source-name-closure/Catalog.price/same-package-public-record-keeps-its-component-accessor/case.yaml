@@ -1,4 +1,4 @@
-# 测试意图：跨文件使用同包 record 的隐式组件访问器时，应能把其返回值追溯到构造时传入的对应组件值。
+intent: "跨文件使用同包 record 的隐式组件访问器时，应能把其返回值追溯到构造时传入的对应组件值。"
 entry: src/items/Catalog.java#items.Catalog.price
 expected:
   schema: normalizer.pers/1

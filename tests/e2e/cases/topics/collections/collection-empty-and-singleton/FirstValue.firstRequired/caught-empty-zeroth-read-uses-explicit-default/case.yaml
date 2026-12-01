@@ -1,4 +1,4 @@
-# 测试意图：入口显式捕获空数组的首项越界时，应采用处理器给出的默认值，非空路径仍返回实际首项。
+intent: "入口显式捕获空数组的首项越界时，应采用处理器给出的默认值，非空路径仍返回实际首项。"
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

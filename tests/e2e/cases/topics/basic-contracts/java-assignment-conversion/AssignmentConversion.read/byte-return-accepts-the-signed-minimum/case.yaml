@@ -1,4 +1,4 @@
-# 测试意图：byte 的返回上下文允许常量窄化到有符号下界，精确保留 −128。
+intent: "byte 的返回上下文允许常量窄化到有符号下界，精确保留 −128。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

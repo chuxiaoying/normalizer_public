@@ -1,4 +1,4 @@
-# 测试意图：同一输入上的两个互斥模式可以交换检查顺序，规范化后的文本返回公式及两类异常的触发条件均应相同。
+intent: "同一输入上的两个互斥模式可以交换检查顺序，规范化后的文本返回公式及两类异常的触发条件均应相同。"
 entry: src/Order.ts#handleOrder
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：记录的键存在性取决于是否定义了该键；显式存储 undefined 的字段仍可与省略的可选字段区分。
+intent: "记录的键存在性取决于是否定义了该键；显式存储 undefined 的字段仍可与省略的可选字段区分。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

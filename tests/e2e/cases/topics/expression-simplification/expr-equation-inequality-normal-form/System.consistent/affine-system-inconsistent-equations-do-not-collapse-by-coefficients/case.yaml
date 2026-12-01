@@ -1,4 +1,4 @@
-# 测试意图：比例系数向量对应的常量若未同比缩放，联合解集为空。
+intent: "比例系数向量对应的常量若未同比缩放，联合解集为空。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

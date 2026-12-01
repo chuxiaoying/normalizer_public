@@ -1,4 +1,4 @@
-# 测试意图：不可达的可空标签拼接可消去；关闭路由的异常与正常返回中使用的基准文本均须保留。
+intent: "不可达的可空标签拼接可消去；关闭路由的异常与正常返回中使用的基准文本均须保留。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

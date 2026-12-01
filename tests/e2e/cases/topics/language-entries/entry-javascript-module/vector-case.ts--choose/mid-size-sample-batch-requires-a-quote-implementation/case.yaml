@@ -1,4 +1,4 @@
-# 测试意图：长度严格介于二和七的批次确实可达，该路径调用的报价方法须有可分析实现。
+intent: "长度严格介于二和七的批次确实可达，该路径调用的报价方法须有可分析实现。"
 entry: src/vector-case.ts#choose
 reject:
   kind: ABORT

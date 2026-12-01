@@ -1,4 +1,4 @@
-# 测试意图：条件选择不同前缀时，每条分支都须将自己的前缀与同一动态文本按序拼接。
+intent: "条件选择不同前缀时，每条分支都须将自己的前缀与同一动态文本按序拼接。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

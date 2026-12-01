@@ -1,4 +1,4 @@
-# 测试意图：另一数组的长度经上界检查后可用作投影求和的前缀长度，需求超过实际投影长度时走提前返回。
+intent: "另一数组的长度经上界检查后可用作投影求和的前缀长度，需求超过实际投影长度时走提前返回。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

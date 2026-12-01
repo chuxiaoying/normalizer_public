@@ -1,4 +1,4 @@
-# 测试意图：即使刷新后的最终报价状态相同，交换金额与启用标志的赋值顺序仍会改变可观察的写入序列。
+intent: "即使刷新后的最终报价状态相同，交换金额与启用标志的赋值顺序仍会改变可观察的写入序列。"
 entry: src/QuotePanel.ts#refreshQuote
 expected:
   schema: normalizer.pers/1

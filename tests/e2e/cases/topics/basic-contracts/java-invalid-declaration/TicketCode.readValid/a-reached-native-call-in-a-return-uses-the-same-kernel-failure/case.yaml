@@ -1,4 +1,4 @@
-# 测试意图：返回值依赖实际执行到的 native 调用时，内核应报告缺失源码的目标并中止。
+intent: "返回值依赖实际执行到的 native 调用时，内核应报告缺失源码的目标并中止。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

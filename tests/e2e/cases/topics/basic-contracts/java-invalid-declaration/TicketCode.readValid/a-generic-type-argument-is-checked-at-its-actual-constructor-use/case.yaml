@@ -1,4 +1,4 @@
-# 测试意图：工程类的泛型实参须落实到构造器形参检查，即使构造结果未被读取，也应拒绝向字符串形参传入整数。
+intent: "工程类的泛型实参须落实到构造器形参检查，即使构造结果未被读取，也应拒绝向字符串形参传入整数。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

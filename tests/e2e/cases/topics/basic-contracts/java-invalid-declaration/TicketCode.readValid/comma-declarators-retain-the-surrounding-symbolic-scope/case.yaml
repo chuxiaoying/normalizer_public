@@ -1,4 +1,4 @@
-# 测试意图：同一声明内的局部绑定在后续语句中仍可读写，经中间变量传递并抵消的常量偏移应还原为原始入口参数。
+intent: "同一声明内的局部绑定在后续语句中仍可读写，经中间变量传递并抵消的常量偏移应还原为原始入口参数。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

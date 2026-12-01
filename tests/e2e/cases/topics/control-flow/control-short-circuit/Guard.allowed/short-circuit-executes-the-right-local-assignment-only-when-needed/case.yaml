@@ -1,4 +1,4 @@
-# 测试意图：短路右项给局部赋值时，仅在左项需要右值的路径更新，后续读取须合并更新和跳过两种结果。
+intent: "短路右项给局部赋值时，仅在左项需要右值的路径更新，后续读取须合并更新和跳过两种结果。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

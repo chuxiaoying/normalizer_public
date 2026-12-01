@@ -1,4 +1,4 @@
-# 测试意图：工厂调用的实参若抛错，求值在取得回调前终止，可选调用与空值后备均不可达。
+intent: "工厂调用的实参若抛错，求值在取得回调前终止，可选调用与空值后备均不可达。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

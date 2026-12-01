@@ -1,4 +1,4 @@
-# 测试意图：独立采样允许取得相同数值；比较结果应保留为两个样本的相等判断，不能预定真假。
+intent: "独立采样允许取得相同数值；比较结果应保留为两个样本的相等判断，不能预定真假。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

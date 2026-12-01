@@ -1,4 +1,4 @@
-# 测试意图：已有路径条件证明闭包存在时，只在调用路径记录实参的时钟读取，闭包用捕获的数值与该读数相加。
+intent: "已有路径条件证明闭包存在时，只在调用路径记录实参的时钟读取，闭包用捕获的数值与该读数相加。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：先替换再恢复同一位置可使最终总和等于入口总和，但两次实际写入仍须依次保留，空数组则在首次读取时越界。
+intent: "先替换再恢复同一位置可使最终总和等于入口总和，但两次实际写入仍须依次保留，空数组则在首次读取时越界。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

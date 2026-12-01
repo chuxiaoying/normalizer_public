@@ -1,4 +1,4 @@
-# 测试意图：表达式分支抛出时只贡献带条件的异常，正常返回仅由能交付值的分支形成。
+intent: "表达式分支抛出时只贡献带条件的异常，正常返回仅由能交付值的分支形成。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

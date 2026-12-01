@@ -1,4 +1,4 @@
-# 测试意图：MA-01 加法单位元的反例：非零常量构成有效偏移，化简后必须同时保留符号输入和偏移量。
+intent: "MA-01 加法单位元的反例：非零常量构成有效偏移，化简后必须同时保留符号输入和偏移量。"
 entry: src/Constant.java#Constant.normalize
 expected:
   schema: normalizer.pers/1

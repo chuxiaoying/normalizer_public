@@ -1,4 +1,4 @@
-# 测试意图：写入成功后显式抛出的异常即使被捕获也不回滚写入，随后通过别名求和须观察新值。
+intent: "写入成功后显式抛出的异常即使被捕获也不回滚写入，随后通过别名求和须观察新值。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：十六进制 int 的全一位型须先解释为负一，再参与业务加法。
+intent: "十六进制 int 的全一位型须先解释为负一，再参与业务加法。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

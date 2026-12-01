@@ -1,4 +1,4 @@
-# 测试意图：对象类型的异常载荷超出本例可表示的字段合同，应拒绝该异常声明。
+intent: "对象类型的异常载荷超出本例可表示的字段合同，应拒绝该异常声明。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

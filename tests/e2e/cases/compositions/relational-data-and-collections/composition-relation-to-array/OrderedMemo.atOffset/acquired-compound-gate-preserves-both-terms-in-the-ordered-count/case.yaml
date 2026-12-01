@@ -1,4 +1,4 @@
-# 测试意图：物化数组的长度由完整的行筛选条件决定。暂停状态与账户算术关系必须同时满足，任一条件失败均得到零行。
+intent: "物化数组的长度由完整的行筛选条件决定。暂停状态与账户算术关系必须同时满足，任一条件失败均得到零行。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

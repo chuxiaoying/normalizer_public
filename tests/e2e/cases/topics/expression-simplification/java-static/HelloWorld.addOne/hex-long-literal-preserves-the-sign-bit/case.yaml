@@ -1,4 +1,4 @@
-# 测试意图：带 long 后缀的十六进制位型按 64 位解释符号，随后的精确减法可越过 long 下界。
+intent: "带 long 后缀的十六进制位型按 64 位解释符号，随后的精确减法可越过 long 下界。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

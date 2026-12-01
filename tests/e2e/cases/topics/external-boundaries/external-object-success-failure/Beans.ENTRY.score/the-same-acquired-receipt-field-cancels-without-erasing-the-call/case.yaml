@@ -1,4 +1,4 @@
-# 测试意图：成功回执的字段绑定到局部变量后仍是同一值，自减可化零；局部复用不会消除外部查询及其异常。
+intent: "成功回执的字段绑定到局部变量后仍是同一值，自减可化零；局部复用不会消除外部查询及其异常。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

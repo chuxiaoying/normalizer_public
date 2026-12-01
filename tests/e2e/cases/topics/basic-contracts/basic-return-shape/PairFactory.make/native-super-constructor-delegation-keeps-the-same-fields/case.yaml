@@ -1,4 +1,4 @@
-# 测试意图：父类构造委托与子类初始化共同决定返回对象的字段，沿委托取得的值应与直接构造等价。
+intent: "父类构造委托与子类初始化共同决定返回对象的字段，沿委托取得的值应与直接构造等价。"
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

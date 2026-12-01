@@ -1,4 +1,4 @@
-# 测试意图：数值域包含零与一之间的分数，两侧闭区间的并集仍有缺口，不能折叠为恒真。
+intent: "数值域包含零与一之间的分数，两侧闭区间的并集仍有缺口，不能折叠为恒真。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：总布尔谓词与真相等时可直接保留谓词本身，整数阈值的真集保持一致。
+intent: "总布尔谓词与真相等时可直接保留谓词本身，整数阈值的真集保持一致。"
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

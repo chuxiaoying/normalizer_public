@@ -1,4 +1,4 @@
-# 测试意图：正常路径以调整数组的总和替换其首项，捕获越界的路径则返回另一输入数组的总和，不能跨路径合并两种来源。
+intent: "正常路径以调整数组的总和替换其首项，捕获越界的路径则返回另一输入数组的总和，不能跨路径合并两种来源。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

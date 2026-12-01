@@ -1,4 +1,4 @@
-# 测试意图：泛型构造器可以先按空值选择再初始化字段，所发布的标签应保留选择结果，备用字段仍保留自己的初值。
+intent: "泛型构造器可以先按空值选择再初始化字段，所发布的标签应保留选择结果，备用字段仍保留自己的初值。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

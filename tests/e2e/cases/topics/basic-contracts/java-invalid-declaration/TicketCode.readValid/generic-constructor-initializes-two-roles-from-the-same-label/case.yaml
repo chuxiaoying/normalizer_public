@@ -1,4 +1,4 @@
-# 测试意图：同一构造实参可初始化多个用途不同的字段，条件返回须保留这两个字段共同的值来源与独立的备用值。
+intent: "同一构造实参可初始化多个用途不同的字段，条件返回须保留这两个字段共同的值来源与独立的备用值。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

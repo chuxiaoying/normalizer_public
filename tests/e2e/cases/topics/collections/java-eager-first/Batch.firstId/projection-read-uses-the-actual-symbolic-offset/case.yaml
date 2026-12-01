@@ -1,4 +1,4 @@
-# 测试意图：直接用入口偏移读取投影时，合法范围保留对应位置，负偏移或达到序列长度均触发越界。
+intent: "直接用入口偏移读取投影时，合法范围保留对应位置，负偏移或达到序列长度均触发越界。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

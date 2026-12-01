@@ -1,4 +1,4 @@
-# 测试意图：记录字段中的本地同名 String 类须按实际声明保留其名义类型，返回整份外部回执时也不能将该字段降为文本。
+intent: "记录字段中的本地同名 String 类须按实际声明保留其名义类型，返回整份外部回执时也不能将该字段降为文本。"
 entry: src/ProfileService.java#Beans.ENTRY.load
 expected:
   schema: normalizer.pers/1

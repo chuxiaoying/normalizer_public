@@ -1,4 +1,4 @@
-# 测试意图：文本与另一独立可空文本合流时，返回类型允许空值，选择条件仍决定结果来自哪个输入。
+intent: "文本与另一独立可空文本合流时，返回类型允许空值，选择条件仍决定结果来自哪个输入。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

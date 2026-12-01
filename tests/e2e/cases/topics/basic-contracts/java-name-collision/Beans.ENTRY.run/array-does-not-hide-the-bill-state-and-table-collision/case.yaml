@@ -1,4 +1,4 @@
-# 测试意图：工程同时观察同名状态与表时，数组处理不会解除 E 中的业务身份冲突，应按具体入口拒绝输出。
+intent: "工程同时观察同名状态与表时，数组处理不会解除 E 中的业务身份冲突，应按具体入口拒绝输出。"
 entry: src/BillEntry.java#Beans.ENTRY.run
 reject:
   fragments:

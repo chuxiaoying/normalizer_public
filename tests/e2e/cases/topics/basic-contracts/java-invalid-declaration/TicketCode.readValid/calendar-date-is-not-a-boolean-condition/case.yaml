@@ -1,4 +1,4 @@
-# 测试意图：日期业务值不能用作 Java 布尔条件，类型诊断应指出条件实际为日期。
+intent: "日期业务值不能用作 Java 布尔条件，类型诊断应指出条件实际为日期。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

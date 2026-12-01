@@ -1,4 +1,4 @@
-# 测试意图：通过局部别名聚合记录数组须保留记录结构，让筛选标志与求和数量取自同一条记录。
+intent: "通过局部别名聚合记录数组须保留记录结构，让筛选标志与求和数量取自同一条记录。"
 entry: src/Dispatch.java#Dispatch.readyUnits
 expected:
   schema: normalizer.pers/1

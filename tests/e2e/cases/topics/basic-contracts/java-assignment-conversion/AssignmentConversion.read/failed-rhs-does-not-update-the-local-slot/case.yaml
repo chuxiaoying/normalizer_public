@@ -1,4 +1,4 @@
-# 测试意图：普通赋值的右侧调用抛出异常时不会完成写入，捕获分支仍能读到赋值前的值。
+intent: "普通赋值的右侧调用抛出异常时不会完成写入，捕获分支仍能读到赋值前的值。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

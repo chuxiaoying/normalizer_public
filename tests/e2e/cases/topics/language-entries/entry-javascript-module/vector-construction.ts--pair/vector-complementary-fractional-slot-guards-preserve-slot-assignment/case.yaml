@@ -1,4 +1,4 @@
-# 测试意图：同一精确小数阈值两侧的互补比较可共享一次选择，恰等于阈值时须保留对应分支的槽位组合。
+intent: "同一精确小数阈值两侧的互补比较可共享一次选择，恰等于阈值时须保留对应分支的槽位组合。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

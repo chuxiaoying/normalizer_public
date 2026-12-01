@@ -1,4 +1,4 @@
-# 测试意图：模式变量在语法上可供后续返回使用，但已知输入为 null 时只有守卫抛错路径可达。
+intent: "模式变量在语法上可供后续返回使用，但已知输入为 null 时只有守卫抛错路径可达。"
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

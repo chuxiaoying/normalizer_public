@@ -1,4 +1,4 @@
-# 测试意图：已证明不可达的回调不要求解析其无源码通知目标，入口只保留注册审计。
+intent: "已证明不可达的回调不要求解析其无源码通知目标，入口只保留注册审计。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

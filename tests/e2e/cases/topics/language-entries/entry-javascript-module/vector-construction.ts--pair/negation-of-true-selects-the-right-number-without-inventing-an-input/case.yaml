@@ -1,4 +1,4 @@
-# 测试意图：槽内条件对常量真取反时可直接保留假分支的输入，公共元素位置保持不变。
+intent: "槽内条件对常量真取反时可直接保留假分支的输入，公共元素位置保持不变。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

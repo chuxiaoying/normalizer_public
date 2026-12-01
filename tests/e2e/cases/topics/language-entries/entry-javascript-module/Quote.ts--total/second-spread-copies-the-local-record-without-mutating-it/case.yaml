@@ -1,4 +1,4 @@
-# 测试意图：二次展开本地副本时保留已覆盖的金额；对新副本费用的更新不应改写首个副本的费用。
+intent: "二次展开本地副本时保留已覆盖的金额；对新副本费用的更新不应改写首个副本的费用。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

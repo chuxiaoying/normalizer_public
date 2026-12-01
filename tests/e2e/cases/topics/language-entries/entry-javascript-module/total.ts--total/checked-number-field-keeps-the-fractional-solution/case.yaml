@@ -1,4 +1,4 @@
-# 测试意图：记录字段声明为 number 时保留小数解。字段的两倍等于三在值为 1.5 时成立，不能按整数域将比较折叠为假。
+intent: "记录字段声明为 number 时保留小数解。字段的两倍等于三在值为 1.5 时成立，不能按整数域将比较折叠为假。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

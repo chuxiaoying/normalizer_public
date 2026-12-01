@@ -1,4 +1,4 @@
-# 测试意图：首个正数的金额可以超过数组长度。以该金额限定后续求和范围，无法证明逐项读取安全，应拒绝投影。
+intent: "首个正数的金额可以超过数组长度。以该金额限定后续求和范围，无法证明逐项读取安全，应拒绝投影。"
 entry: src/Settlement.java#Settlement.total
 reject:
   kind: PREPROCESS_REQUIRED

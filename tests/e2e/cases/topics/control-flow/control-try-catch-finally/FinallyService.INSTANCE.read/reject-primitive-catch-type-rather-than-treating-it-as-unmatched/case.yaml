@@ -1,4 +1,4 @@
-# 测试意图：原生数值类型不能作为 catch 参数，解析器应要求异常类名。
+intent: "原生数值类型不能作为 catch 参数，解析器应要求异常类名。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:
   fragments:

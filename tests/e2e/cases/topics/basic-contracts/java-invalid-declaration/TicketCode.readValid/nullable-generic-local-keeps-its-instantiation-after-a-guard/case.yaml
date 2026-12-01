@@ -1,4 +1,4 @@
-# 测试意图：可空泛型引用经空值检查后，非空路径仍须保留其具体类型实参，以便按文本类型读取字段并参与结果拼接。
+intent: "可空泛型引用经空值检查后，非空路径仍须保留其具体类型实参，以便按文本类型读取字段并参与结果拼接。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

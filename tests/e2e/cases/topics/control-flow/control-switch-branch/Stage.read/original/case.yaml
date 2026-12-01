@@ -1,4 +1,4 @@
-# 测试意图：标签唯一性按源码转义解码后的文本判断，普通字符与同值 Unicode 转义构成重复标签并应拒绝。
+intent: "标签唯一性按源码转义解码后的文本判断，普通字符与同值 Unicode 转义构成重复标签并应拒绝。"
 entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1

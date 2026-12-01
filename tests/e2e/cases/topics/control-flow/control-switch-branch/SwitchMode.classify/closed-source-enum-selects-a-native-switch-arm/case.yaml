@@ -1,4 +1,4 @@
-# 测试意图：源码内闭合枚举的各成员可直接选择对应分支，返回关系应保留决定枚举成员的入口条件。
+intent: "源码内闭合枚举的各成员可直接选择对应分支，返回关系应保留决定枚举成员的入口条件。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

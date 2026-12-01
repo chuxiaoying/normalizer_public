@@ -1,4 +1,4 @@
-# 测试意图：finally 无条件 return 时覆盖 try 正常返回和 catch 恢复返回，此前实际发生的调用与写入仍保留。
+intent: "finally 无条件 return 时覆盖 try 正常返回和 catch 恢复返回，此前实际发生的调用与写入仍保留。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

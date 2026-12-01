@@ -1,4 +1,4 @@
-# 测试意图：同一文本已限定为两个候选标签之一时，排除第三个互异标签的条件可消去。
+intent: "同一文本已限定为两个候选标签之一时，排除第三个互异标签的条件可消去。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

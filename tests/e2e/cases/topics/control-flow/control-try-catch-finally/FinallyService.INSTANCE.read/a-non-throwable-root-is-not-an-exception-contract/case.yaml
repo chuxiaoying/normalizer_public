@@ -1,4 +1,4 @@
-# 测试意图：源码异常继承链若终止于普通类，则不满足可抛出类型合同，应指出异常基类错误。
+intent: "源码异常继承链若终止于普通类，则不满足可抛出类型合同，应指出异常基类错误。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：互不重叠的两个分支可以复用局部名称，各自的返回应取自本分支绑定。
+intent: "互不重叠的两个分支可以复用局部名称，各自的返回应取自本分支绑定。"
 entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
 expected:
   schema: normalizer.pers/1

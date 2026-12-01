@@ -1,4 +1,4 @@
-# 测试意图：整数线性项无法取得不可整除的常量值，相等约束的解集为空。
+intent: "整数线性项无法取得不可整除的常量值，相等约束的解集为空。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：构造器负责实例初始化，不能声明为 static；解析应将非法修饰符定位到构造声明。
+intent: "构造器负责实例初始化，不能声明为 static；解析应将非法修饰符定位到构造声明。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

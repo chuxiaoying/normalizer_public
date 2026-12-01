@@ -1,4 +1,4 @@
-# 测试意图：Unicode 转义产生的回车参与词法分行，但其后非法词元的诊断应映射回原文件中的物理位置。
+intent: "Unicode 转义产生的回车参与词法分行，但其后非法词元的诊断应映射回原文件中的物理位置。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

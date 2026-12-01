@@ -1,4 +1,4 @@
-# 测试意图：回执类型合法扩展的可选诊断字段若未被观察，不应改变成功条件或尾部追踪码计数。
+intent: "回执类型合法扩展的可选诊断字段若未被观察，不应改变成功条件或尾部追踪码计数。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

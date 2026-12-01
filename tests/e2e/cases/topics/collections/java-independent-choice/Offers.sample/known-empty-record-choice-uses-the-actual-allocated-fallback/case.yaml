@@ -1,4 +1,4 @@
-# 测试意图：已知空集时应采用实际构造的备用记录，所读费用须保留对其构造实参的依赖。
+intent: "已知空集时应采用实际构造的备用记录，所读费用须保留对其构造实参的依赖。"
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

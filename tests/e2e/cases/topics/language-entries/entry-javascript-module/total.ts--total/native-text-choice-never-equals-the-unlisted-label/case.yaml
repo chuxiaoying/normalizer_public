@@ -1,4 +1,4 @@
-# 测试意图：若所有候选文本均已确定，与候选集之外的文本比较可以折叠为假，无需保留原选择条件。
+intent: "若所有候选文本均已确定，与候选集之外的文本比较可以折叠为假，无需保留原选择条件。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

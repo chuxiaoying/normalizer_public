@@ -1,4 +1,4 @@
-# 测试意图：评分成功与超时恢复汇合后只发布一次；发布的参数由评分调用的完成状态决定，入口返回发布回执。
+intent: "评分成功与超时恢复汇合后只发布一次；发布的参数由评分调用的完成状态决定，入口返回发布回执。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

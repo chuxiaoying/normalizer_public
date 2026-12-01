@@ -1,4 +1,4 @@
-# 测试意图：一个输入的判空无法证明另一个输入非空白；进入后续分支时仍须对实际操作数应用默认规则。
+intent: "一个输入的判空无法证明另一个输入非空白；进入后续分支时仍须对实际操作数应用默认规则。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

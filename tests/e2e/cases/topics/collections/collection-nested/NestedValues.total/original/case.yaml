@@ -1,4 +1,4 @@
-# 测试意图：二维序列应先按当前组求和，再汇总各组结果，空内层的贡献与空外层的总和都为零。
+intent: "二维序列应先按当前组求和，再汇总各组结果，空内层的贡献与空外层的总和都为零。"
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1

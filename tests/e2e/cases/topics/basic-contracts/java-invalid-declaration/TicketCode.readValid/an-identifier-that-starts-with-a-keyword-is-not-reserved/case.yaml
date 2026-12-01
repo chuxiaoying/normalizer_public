@@ -1,4 +1,4 @@
-# 测试意图：保留字只在完整词元匹配时限制方法命名，以 return 开头的更长方法名可合法声明。
+intent: "保留字只在完整词元匹配时限制方法命名，以 return 开头的更长方法名可合法声明。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

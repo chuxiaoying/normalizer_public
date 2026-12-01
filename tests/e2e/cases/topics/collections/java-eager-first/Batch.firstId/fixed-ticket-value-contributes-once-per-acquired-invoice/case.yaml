@@ -1,4 +1,4 @@
-# 测试意图：取得第二项所需的最小长度满足后，该票号按每张发票贡献一次，行数组过短或发票为空时结果为零。
+intent: "取得第二项所需的最小长度满足后，该票号按每张发票贡献一次，行数组过短或发票为空时结果为零。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

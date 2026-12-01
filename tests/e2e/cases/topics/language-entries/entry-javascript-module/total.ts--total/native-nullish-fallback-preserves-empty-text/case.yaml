@@ -1,4 +1,4 @@
-# 测试意图：空值合并只对缺失值使用后备文本；已存在的空字符串应原样返回。
+intent: "空值合并只对缺失值使用后备文本；已存在的空字符串应原样返回。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：宽类型入口先校验文本，再按配送模式选择前缀；正常返回只覆盖两种已知模式，值类型错误优先于未知模式错误。
+intent: "宽类型入口先校验文本，再按配送模式选择前缀；正常返回只覆盖两种已知模式，值类型错误优先于未知模式错误。"
 entry: src/Order.ts#handleOrder
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：识别文本块结束边界时须区分转义引号与结束定界符，并按字符值解释八进制转义。
+intent: "识别文本块结束边界时须区分转义引号与结束定界符，并按字符值解释八进制转义。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

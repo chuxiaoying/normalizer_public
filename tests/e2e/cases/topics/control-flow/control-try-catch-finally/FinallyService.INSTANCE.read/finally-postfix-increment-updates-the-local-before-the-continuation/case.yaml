@@ -1,4 +1,4 @@
-# 测试意图：finally 中的后缀递增即使其表达式值未使用，也须把更新后的局部值传到继续路径。
+intent: "finally 中的后缀递增即使其表达式值未使用，也须把更新后的局部值传到继续路径。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

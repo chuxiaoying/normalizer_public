@@ -1,4 +1,4 @@
-# 测试意图：增强 for 的元素变量不能与仍可见的方法形参同名，工程检查须定位到包含该循环的方法。
+intent: "增强 for 的元素变量不能与仍可见的方法形参同名，工程检查须定位到包含该循环的方法。"
 entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
 reject:
   fragments:

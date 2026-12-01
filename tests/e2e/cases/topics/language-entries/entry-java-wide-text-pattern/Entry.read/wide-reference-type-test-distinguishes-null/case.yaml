@@ -1,4 +1,4 @@
-# 测试意图：对宽引用判断是否为 Object 可化为非空条件；空引用不能匹配该类型。
+intent: "对宽引用判断是否为 Object 可化为非空条件；空引用不能匹配该类型。"
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

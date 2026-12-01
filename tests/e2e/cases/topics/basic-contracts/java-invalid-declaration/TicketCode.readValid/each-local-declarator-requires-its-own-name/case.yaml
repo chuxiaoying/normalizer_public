@@ -1,4 +1,4 @@
-# 测试意图：同一局部声明可以共享类型，但每个声明项都必须有自己的变量名，后项不能只提供初值。
+intent: "同一局部声明可以共享类型，但每个声明项都必须有自己的变量名，后项不能只提供初值。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

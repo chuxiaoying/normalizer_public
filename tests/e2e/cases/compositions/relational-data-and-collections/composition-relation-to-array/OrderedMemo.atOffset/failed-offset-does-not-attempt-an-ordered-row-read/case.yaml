@@ -1,4 +1,4 @@
-# 测试意图：下标求值异常会中止本次取行。仅在下标正常取得的路径上，行数不足才触发数组越界异常。
+intent: "下标求值异常会中止本次取行。仅在下标正常取得的路径上，行数不足才触发数组越界异常。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：同包接口调用应沿源码中实际绑定的实现分派，保留该实现对入口数值的变换。
+intent: "同包接口调用应沿源码中实际绑定的实现分派，保留该实现对入口数值的变换。"
 entry: src/demo/Entry.java#demo.Entry.run
 expected:
   schema: normalizer.pers/1

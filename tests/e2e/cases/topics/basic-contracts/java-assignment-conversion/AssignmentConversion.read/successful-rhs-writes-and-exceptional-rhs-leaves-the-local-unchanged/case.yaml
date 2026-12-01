@@ -1,4 +1,4 @@
-# 测试意图：赋值是否生效取决于右侧调用是否正常返回，正常路径产生新值，捕获异常的路径保留旧值。
+intent: "赋值是否生效取决于右侧调用是否正常返回，正常路径产生新值，捕获异常的路径保留旧值。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

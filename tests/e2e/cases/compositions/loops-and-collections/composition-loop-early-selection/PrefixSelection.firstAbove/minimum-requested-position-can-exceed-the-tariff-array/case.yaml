@@ -1,4 +1,4 @@
-# 测试意图：遍历位置合法，不能保证按外部参数抬高后的位置仍合法。对这种无法证明安全的费率下标应拒绝投影。
+intent: "遍历位置合法，不能保证按外部参数抬高后的位置仍合法。对这种无法证明安全的费率下标应拒绝投影。"
 entry: src/PrefixSelection.java#PrefixSelection.firstAbove
 reject:
   kind: PREPROCESS_REQUIRED

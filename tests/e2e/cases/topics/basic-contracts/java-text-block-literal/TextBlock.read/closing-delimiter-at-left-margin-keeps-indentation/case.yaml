@@ -1,4 +1,4 @@
-# 测试意图：结束定界符位于行首时，共同缩进为零，内容行的全部前导空格都属于字符串值。
+intent: "结束定界符位于行首时，共同缩进为零，内容行的全部前导空格都属于字符串值。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：finally 中的返回覆盖 try 中待返回的值，结果字段应分别绑定 finally 中实际发生的两次选择。
+intent: "finally 中的返回覆盖 try 中待返回的值，结果字段应分别绑定 finally 中实际发生的两次选择。"
 entry: src/Offers.java#Offers.sample
 expected:
   schema: normalizer.pers/1

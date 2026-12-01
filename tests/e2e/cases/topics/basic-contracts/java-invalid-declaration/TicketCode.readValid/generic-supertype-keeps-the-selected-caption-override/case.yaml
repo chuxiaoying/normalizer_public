@@ -1,4 +1,4 @@
-# 测试意图：通过泛型父类引用调用方法时应按实际实例分派，子类重写可通过 super 复用父类结果，条件选择须保留两种行为。
+intent: "通过泛型父类引用调用方法时应按实际实例分派，子类重写可通过 super 复用父类结果，条件选择须保留两种行为。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

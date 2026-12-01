@@ -1,4 +1,4 @@
-# 测试意图：循环是否继续取决于下一次外部查询时，没有已证的有限调用次数，应在轮询循环处拒绝。
+intent: "循环是否继续取决于下一次外部查询时，没有已证的有限调用次数，应在轮询循环处拒绝。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

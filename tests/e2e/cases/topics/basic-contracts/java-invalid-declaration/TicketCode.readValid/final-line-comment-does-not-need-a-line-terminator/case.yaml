@@ -1,4 +1,4 @@
-# 测试意图：单行注释可由文件结束符终止，即使文件末尾没有换行，已有入口仍应正常解析。
+intent: "单行注释可由文件结束符终止，即使文件末尾没有换行，已有入口仍应正常解析。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

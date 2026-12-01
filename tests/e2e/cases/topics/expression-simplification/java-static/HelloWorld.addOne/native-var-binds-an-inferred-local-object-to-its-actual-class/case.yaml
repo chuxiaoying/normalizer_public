@@ -1,4 +1,4 @@
-# 测试意图：从构造表达式推断局部接收者时，字段读取应绑定到实际构造的类，并保留传入构造器的值。
+intent: "从构造表达式推断局部接收者时，字段读取应绑定到实际构造的类，并保留传入构造器的值。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：外部操作的身份须保留合法 Java 方法标识符中的美元符号，使回执对应实际声明的端口方法。
+intent: "外部操作的身份须保留合法 Java 方法标识符中的美元符号，使回执对应实际声明的端口方法。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：丢弃短路表达式的结果不改变原有求值顺序；可证明不会执行的操作数不应因缺少方法源码而导致拒绝。
+intent: "丢弃短路表达式的结果不改变原有求值顺序；可证明不会执行的操作数不应因缺少方法源码而导致拒绝。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：数值以 Object 返回时，装箱保留输入数值对结果的贡献，无需构造额外业务输入。
+intent: "数值以 Object 返回时，装箱保留输入数值对结果的贡献，无需构造额外业务输入。"
 entry: src/WideBox.java#WideBox.run
 expected:
   schema: normalizer.pers/1

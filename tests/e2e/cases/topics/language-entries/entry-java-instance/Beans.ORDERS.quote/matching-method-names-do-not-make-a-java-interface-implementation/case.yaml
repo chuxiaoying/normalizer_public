@@ -1,4 +1,4 @@
-# 测试意图：构造器依赖按 Java 声明的接口关系匹配；仅有同名同签名方法不能证明实参实现了定价接口，应拒绝该装配。
+intent: "构造器依赖按 Java 声明的接口关系匹配；仅有同名同签名方法不能证明实参实现了定价接口，应拒绝该装配。"
 entry: src/Beans.java#Beans.ORDERS.quote
 reject:
   kind: PREPROCESS_REQUIRED

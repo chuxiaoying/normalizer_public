@@ -1,4 +1,4 @@
-# 测试意图：正序遍历投影的全部位置并逐项相加，可化为对源字段求和，每个原始位置仍贡献一次。
+intent: "正序遍历投影的全部位置并逐项相加，可化为对源字段求和，每个原始位置仍贡献一次。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

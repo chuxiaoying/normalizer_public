@@ -1,4 +1,4 @@
-# 测试意图：多个元素都可能抛错时，后项异常仅在前项正常完成时可达；两条异常路径各自保留类型与载荷，合起来没有正常返回。
+intent: "多个元素都可能抛错时，后项异常仅在前项正常完成时可达；两条异常路径各自保留类型与载荷，合起来没有正常返回。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

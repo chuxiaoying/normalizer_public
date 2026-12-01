@@ -1,4 +1,4 @@
-# 测试意图：将排序靠后的文本标签写在前面不改变互斥标签的匹配结果或规范顺序。
+intent: "将排序靠后的文本标签写在前面不改变互斥标签的匹配结果或规范顺序。"
 entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1

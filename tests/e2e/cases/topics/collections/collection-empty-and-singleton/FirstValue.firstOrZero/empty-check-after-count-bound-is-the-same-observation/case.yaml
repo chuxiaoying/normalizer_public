@@ -1,4 +1,4 @@
-# 测试意图：长度上界判断在前、空集判断在后时，仍可按同一数组的范围包含关系消去冗余的空集判断。
+intent: "长度上界判断在前、空集判断在后时，仍可按同一数组的范围包含关系消去冗余的空集判断。"
 entry: src/Bounds.java#Bounds.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：空指针处理器若仅包围投影后的索引读取，就捕获不到先前投影的失败；合法完成投影后才可进入越界处理器。
+intent: "空指针处理器若仅包围投影后的索引读取，就捕获不到先前投影的失败；合法完成投影后才可进入越界处理器。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

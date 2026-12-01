@@ -1,4 +1,4 @@
-# 测试意图：交付工程在 Maven 主清单中直接声明包依赖时，即使入口不使用该包也须按包坐标拒绝。
+intent: "交付工程在 Maven 主清单中直接声明包依赖时，即使入口不使用该包也须按包坐标拒绝。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

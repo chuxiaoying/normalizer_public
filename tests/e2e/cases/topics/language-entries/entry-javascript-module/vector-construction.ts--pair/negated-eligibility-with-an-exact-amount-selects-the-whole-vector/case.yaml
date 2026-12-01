@@ -1,4 +1,4 @@
-# 测试意图：含布尔取反与严格数值阈值的资格条件可按补集表示，改用补集时必须对调整支向量，包括阈值等号的归属。
+intent: "含布尔取反与严格数值阈值的资格条件可按补集表示，改用补集时必须对调整支向量，包括阈值等号的归属。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

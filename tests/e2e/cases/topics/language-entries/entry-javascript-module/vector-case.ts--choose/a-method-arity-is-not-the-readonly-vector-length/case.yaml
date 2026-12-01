@@ -1,4 +1,4 @@
-# 测试意图：方法对象的 length 描述形参数量，接收者已变为方法时，不满足只读向量长度操作的准入条件。
+intent: "方法对象的 length 描述形参数量，接收者已变为方法时，不满足只读向量长度操作的准入条件。"
 entry: src/vector-case.ts#choose
 reject:
   fragments:

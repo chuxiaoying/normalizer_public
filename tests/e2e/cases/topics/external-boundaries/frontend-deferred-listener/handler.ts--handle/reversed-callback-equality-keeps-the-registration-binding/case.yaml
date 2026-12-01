@@ -1,4 +1,4 @@
-# 测试意图：闭包身份判等与操作数次序无关；槽已保存该回调时，反向书写的相等判断仍应执行登记审计。
+intent: "闭包身份判等与操作数次序无关；槽已保存该回调时，反向书写的相等判断仍应执行登记审计。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

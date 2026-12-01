@@ -1,4 +1,4 @@
-# 测试意图：纯布尔 CASE 的真臂重用守卫、假臂取假时，整个条件式定形为守卫自身。
+intent: "纯布尔 CASE 的真臂重用守卫、假臂取假时，整个条件式定形为守卫自身。"
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

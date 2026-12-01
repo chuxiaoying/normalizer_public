@@ -1,4 +1,4 @@
-# 测试意图：通过嵌套字段对共享对象做文本复合赋值时，另一别名也应读到更新后的文本，且后缀保留原有选择条件。
+intent: "通过嵌套字段对共享对象做文本复合赋值时，另一别名也应读到更新后的文本，且后缀保留原有选择条件。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

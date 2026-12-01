@@ -1,4 +1,4 @@
-# 测试意图：带负号的十进制科学记数与整数乘法共享精确数值语义，可折叠为精确整数。
+intent: "带负号的十进制科学记数与整数乘法共享精确数值语义，可折叠为精确整数。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

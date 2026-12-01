@@ -1,4 +1,4 @@
-# 测试意图：局部映射载体只允许由规定的映射操作使用，即使普通 Java 自赋值不改变内容，也不符合载体约束。
+intent: "局部映射载体只允许由规定的映射操作使用，即使普通 Java 自赋值不改变内容，也不符合载体约束。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

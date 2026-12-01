@@ -1,4 +1,4 @@
-# 测试意图：查询行别名只在其所属查询中有效，后续投影不能借用前一查询的别名读取字段。
+intent: "查询行别名只在其所属查询中有效，后续投影不能借用前一查询的别名读取字段。"
 entry: src/RowArithmetic.java#RowArithmetic.sum
 reject:
   kind: PREPROCESS_REQUIRED

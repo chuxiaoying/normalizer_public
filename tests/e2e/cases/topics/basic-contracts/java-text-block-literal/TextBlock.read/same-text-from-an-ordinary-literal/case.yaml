@@ -1,4 +1,4 @@
-# 测试意图：普通字符串与文本块只要表示相同字符序列，就应得到相同的规范字面量。
+intent: "普通字符串与文本块只要表示相同字符序列，就应得到相同的规范字面量。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

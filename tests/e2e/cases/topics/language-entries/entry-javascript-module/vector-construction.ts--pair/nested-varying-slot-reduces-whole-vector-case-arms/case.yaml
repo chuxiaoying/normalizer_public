@@ -1,4 +1,4 @@
-# 测试意图：嵌套选择位于外层真分支时，内层成立须同时满足两层条件，公共元素可提到条件之外。
+intent: "嵌套选择位于外层真分支时，内层成立须同时满足两层条件，公共元素可提到条件之外。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：条件表达式的两臂分别更新同一局部，汇合后应按守卫保留所选臂的增减结果。
+intent: "条件表达式的两臂分别更新同一局部，汇合后应按守卫保留所选臂的增减结果。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

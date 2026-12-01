@@ -1,4 +1,4 @@
-# 测试意图：父清单引用自身不能构成可核实的继承链，即使没有显式包依赖也须拒绝。
+intent: "父清单引用自身不能构成可核实的继承链，即使没有显式包依赖也须拒绝。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

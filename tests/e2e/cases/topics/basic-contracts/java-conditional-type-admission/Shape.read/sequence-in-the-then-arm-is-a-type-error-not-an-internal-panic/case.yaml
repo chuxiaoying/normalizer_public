@@ -1,4 +1,4 @@
-# 测试意图：数组落在真臂时与假臂的数值不相容，应给出真臂序列、假臂数值的源码类型诊断。
+intent: "数组落在真臂时与假臂的数值不相容，应给出真臂序列、假臂数值的源码类型诊断。"
 entry: src/Shape.java#Shape.read
 reject:
   fragments:

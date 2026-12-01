@@ -1,4 +1,4 @@
-# 测试意图：无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally。
+intent: "无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：固定锚点索引可先折叠并由长度条件保护，再按该位置的值统计整个数组内的全部匹配项。
+intent: "固定锚点索引可先折叠并由长度条件保护，再按该位置的值统计整个数组内的全部匹配项。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

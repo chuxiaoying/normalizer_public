@@ -1,4 +1,4 @@
-# 测试意图：无法识别类型的类成员不能被当作空类体略过，即使已有合法入口也应报告该成员的解析错误。
+intent: "无法识别类型的类成员不能被当作空类体略过，即使已有合法入口也应报告该成员的解析错误。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

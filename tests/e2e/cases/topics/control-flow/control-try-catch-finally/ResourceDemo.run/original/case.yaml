@@ -1,4 +1,4 @@
-# 测试意图：可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。
+intent: "可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 expected:
   schema: normalizer.pers/1

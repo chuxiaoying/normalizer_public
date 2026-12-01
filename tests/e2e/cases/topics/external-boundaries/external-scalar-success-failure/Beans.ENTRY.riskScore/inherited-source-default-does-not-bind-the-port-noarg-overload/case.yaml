@@ -1,4 +1,4 @@
-# 测试意图：带参数的调用命中继承的源码默认实现时，应展开该实现；端口上的无参重载与同名静态方法均不能替代实际目标。
+intent: "带参数的调用命中继承的源码默认实现时，应展开该实现；端口上的无参重载与同名静态方法均不能替代实际目标。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

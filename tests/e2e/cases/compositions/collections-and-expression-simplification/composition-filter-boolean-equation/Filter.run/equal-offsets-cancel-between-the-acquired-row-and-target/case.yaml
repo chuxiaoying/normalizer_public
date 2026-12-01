@@ -1,4 +1,4 @@
-# 测试意图：筛选等式两侧相同的精确偏移可抵消，留下当前行与目标值的直接比较，开关条件继续生效。
+intent: "筛选等式两侧相同的精确偏移可抵消，留下当前行与目标值的直接比较，开关条件继续生效。"
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

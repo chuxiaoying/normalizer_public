@@ -1,4 +1,4 @@
-# 测试意图：条件恒真且两臂类型合法时，应消去条件选择，保留被选中形参的值。
+intent: "条件恒真且两臂类型合法时，应消去条件选择，保留被选中形参的值。"
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

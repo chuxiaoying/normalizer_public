@@ -1,4 +1,4 @@
-# 测试意图：将数值元组展开为位置实参时，形参绑定遵循元素顺序，返回首形参应追溯至首元素。
+intent: "将数值元组展开为位置实参时，形参绑定遵循元素顺序，返回首形参应追溯至首元素。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

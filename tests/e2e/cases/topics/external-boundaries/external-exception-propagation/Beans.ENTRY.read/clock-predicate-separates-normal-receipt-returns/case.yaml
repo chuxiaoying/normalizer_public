@@ -1,4 +1,4 @@
-# 测试意图：先取得的时钟样本只决定调用成功后返回回执还是零。无论样本取何值，外部读取都会执行，其失败均可传播。
+intent: "先取得的时钟样本只决定调用成功后返回回执还是零。无论样本取何值，外部读取都会执行，其失败均可传播。"
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：MA-02 等式换边保持偏移的符号。负偏移约束与正偏移原例有不同解集。
+intent: "MA-02 等式换边保持偏移的符号。负偏移约束与正偏移原例有不同解集。"
 entry: src/Equation.java#Equation.matches
 expected:
   schema: normalizer.pers/1

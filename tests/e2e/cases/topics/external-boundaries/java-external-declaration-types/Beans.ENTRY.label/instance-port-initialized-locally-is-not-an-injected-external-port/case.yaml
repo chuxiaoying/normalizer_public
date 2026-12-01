@@ -1,4 +1,4 @@
-# 测试意图：在实例字段上自行初始化客户端不满足注入端口的装配条件，应在建立调用身份前拒绝。
+intent: "在实例字段上自行初始化客户端不满足注入端口的装配条件，应在建立调用身份前拒绝。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

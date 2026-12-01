@@ -1,4 +1,4 @@
-# 测试意图：保存回调并不会执行它。派发条件恒假时，注册审计是唯一可观察的外部调用。
+intent: "保存回调并不会执行它。派发条件恒假时，注册审计是唯一可观察的外部调用。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

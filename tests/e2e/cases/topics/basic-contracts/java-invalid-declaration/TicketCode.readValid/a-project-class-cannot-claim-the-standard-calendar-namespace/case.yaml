@@ -1,4 +1,4 @@
-# 测试意图：工程嵌套类型的所属路径若与 java.time.LocalDate 完全重合，应拒绝其占用标准日期类型的名称。
+intent: "工程嵌套类型的所属路径若与 java.time.LocalDate 完全重合，应拒绝其占用标准日期类型的名称。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

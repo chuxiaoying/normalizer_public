@@ -1,4 +1,4 @@
-# 测试意图：方法声明中的 throws 子句必须给出异常类型，即使方法未被调用也不能略过残缺子句。
+intent: "方法声明中的 throws 子句必须给出异常类型，即使方法未被调用也不能略过残缺子句。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

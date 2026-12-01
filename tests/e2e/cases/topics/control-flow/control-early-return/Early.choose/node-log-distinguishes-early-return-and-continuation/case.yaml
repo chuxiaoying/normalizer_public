@@ -1,4 +1,4 @@
-# 测试意图：节点日志应区分早返回守卫与继续路径的互补守卫；经局部变量转交返回值或开启日志，均应保持原例的完整结果。
+intent: "节点日志应区分早返回守卫与继续路径的互补守卫；经局部变量转交返回值或开启日志，均应保持原例的完整结果。"
 entry: src/Early.java#Early.choose
 expected:
   schema: normalizer.pers/1

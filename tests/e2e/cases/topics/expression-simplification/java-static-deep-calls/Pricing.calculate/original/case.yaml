@@ -1,4 +1,4 @@
-# 测试意图：闭合的纯方法调用应组合为同一返回关系；先加基数再截顶时，上限作用于包含基数的完整金额。
+intent: "闭合的纯方法调用应组合为同一返回关系；先加基数再截顶时，上限作用于包含基数的完整金额。"
 entry: src/Pricing.java#Pricing.calculate
 expected:
   schema: normalizer.pers/1

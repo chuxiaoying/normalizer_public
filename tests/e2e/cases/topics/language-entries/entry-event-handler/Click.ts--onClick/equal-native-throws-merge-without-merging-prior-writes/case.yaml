@@ -1,4 +1,4 @@
-# 测试意图：相同抛出值可合并其异常条件；异常之前已经完成的写入仍须按各自的到达条件和顺序记录。
+intent: "相同抛出值可合并其异常条件；异常之前已经完成的写入仍须按各自的到达条件和顺序记录。"
 entry: src/Click.ts#onClick
 expected:
   schema: normalizer.pers/1

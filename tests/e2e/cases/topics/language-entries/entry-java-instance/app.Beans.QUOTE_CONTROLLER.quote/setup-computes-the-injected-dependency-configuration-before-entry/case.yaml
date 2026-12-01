@@ -1,4 +1,4 @@
-# 测试意图：启动逻辑可先计算配置再注入依赖，入口报价应沿依赖取得已算出的固定配置。
+intent: "启动逻辑可先计算配置再注入依赖，入口报价应沿依赖取得已算出的固定配置。"
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 expected:
   schema: normalizer.pers/1

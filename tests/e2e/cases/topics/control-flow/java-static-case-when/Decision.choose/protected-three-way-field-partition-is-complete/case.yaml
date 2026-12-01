@@ -1,4 +1,4 @@
-# 测试意图：在非空整数域内分别判断大于和小于同一端点后，默认结果只对应相等端点。
+intent: "在非空整数域内分别判断大于和小于同一端点后，默认结果只对应相等端点。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

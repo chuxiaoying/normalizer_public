@@ -1,4 +1,4 @@
-# 测试意图：文本判等若匹配条件选择的假分支，通知条件应还原为派发布尔值的否定，登记不受影响。
+intent: "文本判等若匹配条件选择的假分支，通知条件应还原为派发布尔值的否定，登记不受影响。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：文本映射的后备值须与查键结果类型相容，缺键时不能把整数形参当作后备文本。
+intent: "文本映射的后备值须与查键结果类型相容，缺键时不能把整数形参当作后备文本。"
 entry: src/Caption.java#Caption.select
 reject:
   fragments:

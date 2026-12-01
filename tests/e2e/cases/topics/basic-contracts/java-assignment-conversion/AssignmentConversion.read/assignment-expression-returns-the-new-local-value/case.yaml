@@ -1,4 +1,4 @@
-# 测试意图：普通赋值表达式产生刚写入的值，后续读取同一局部变量也应观察到新值。
+intent: "普通赋值表达式产生刚写入的值，后续读取同一局部变量也应观察到新值。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

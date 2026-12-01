@@ -1,4 +1,4 @@
-# 测试意图：文本块中的非法转义属于源码词法错误，应报告文本块字面量诊断。
+intent: "文本块中的非法转义属于源码词法错误，应报告文本块字面量诊断。"
 entry: src/TextBlock.java#TextBlock.read
 reject:
   kind: PREPROCESS_REQUIRED

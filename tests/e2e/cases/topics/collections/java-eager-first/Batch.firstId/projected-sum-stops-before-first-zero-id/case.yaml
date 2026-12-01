@@ -1,4 +1,4 @@
-# 测试意图：首个零值的有序位置决定前缀的开区间终点；找不到零时采用全长，因而后续非零值是否参与取决于其位置。
+intent: "首个零值的有序位置决定前缀的开区间终点；找不到零时采用全长，因而后续非零值是否参与取决于其位置。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

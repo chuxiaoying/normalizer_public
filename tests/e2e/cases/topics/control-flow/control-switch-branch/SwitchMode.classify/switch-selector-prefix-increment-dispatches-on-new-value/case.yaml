@@ -1,4 +1,4 @@
-# 测试意图：前缀递增在分派前写回，标签匹配和所选分支中的局部读取均使用递增后的值。
+intent: "前缀递增在分派前写回，标签匹配和所选分支中的局部读取均使用递增后的值。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：构造器声明必须提供方法体，仅以分号结尾应报告缺少构造器体，即使入口位于另一类型。
+intent: "构造器声明必须提供方法体，仅以分号结尾应报告缺少构造器体，即使入口位于另一类型。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

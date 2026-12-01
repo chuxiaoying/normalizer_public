@@ -1,4 +1,4 @@
-# 测试意图：标量原生类型转换允许一元负号开始其操作数，转换结果应保留该负值。
+intent: "标量原生类型转换允许一元负号开始其操作数，转换结果应保留该负值。"
 entry: src/SignedGrouping.java#SignedGrouping.read
 expected:
   schema: normalizer.pers/1

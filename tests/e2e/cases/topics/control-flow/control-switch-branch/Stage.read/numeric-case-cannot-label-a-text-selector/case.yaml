@@ -1,4 +1,4 @@
-# 测试意图：文本选择值与数值标签不相容，源码类型检查应在分派前指出标签类型不匹配。
+intent: "文本选择值与数值标签不相容，源码类型检查应在分派前指出标签类型不匹配。"
 entry: src/Stage.java#Stage.read
 reject:
   fragments:

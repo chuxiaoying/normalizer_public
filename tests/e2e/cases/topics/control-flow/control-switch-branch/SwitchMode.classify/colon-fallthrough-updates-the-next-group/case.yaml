@@ -1,4 +1,4 @@
-# 测试意图：冒号组未显式退出时应携带已更新的局部状态进入下一组，与直接命中下一组区分。
+intent: "冒号组未显式退出时应携带已更新的局部状态进入下一组，与直接命中下一组区分。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

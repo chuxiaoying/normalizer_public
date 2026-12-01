@@ -1,4 +1,4 @@
-# 测试意图：byte 的复合赋值通过源码检查后，归一化应保留精确业务数值，即使结果超过 byte 上限也不回绕。
+intent: "byte 的复合赋值通过源码检查后，归一化应保留精确业务数值，即使结果超过 byte 上限也不回绕。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

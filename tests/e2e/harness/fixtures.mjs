@@ -53,6 +53,10 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
   const keys = ['entry', reject ? 'reject' : 'expected'];
+  if (Object.hasOwn(fixture, 'intent')) {
+    assert.ok(typeof fixture.intent === 'string' && fixture.intent.trim(), file + ': intent must be a nonempty string');
+    keys.push('intent');
+  }
   if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(language === 'java' && !scene && Boolean(reject) === (profile === 'diagnostic-debug'),
       file + ': diagnostic-debug requires a Java rejection; other profiles require a successful Java source case');

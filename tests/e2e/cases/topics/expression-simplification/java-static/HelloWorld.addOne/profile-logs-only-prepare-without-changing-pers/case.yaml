@@ -1,4 +1,4 @@
-# 测试意图：开启入口准备阶段的性能日志应能观察准备事件，同时保持纯入口完整 PERS 的字节一致性。
+intent: "开启入口准备阶段的性能日志应能观察准备事件，同时保持纯入口完整 PERS 的字节一致性。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

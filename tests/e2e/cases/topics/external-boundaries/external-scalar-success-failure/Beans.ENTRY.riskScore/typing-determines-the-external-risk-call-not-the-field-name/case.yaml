@@ -1,4 +1,4 @@
-# 测试意图：外部边界由字段类型、声明和装配共同确定；字段即使名为 sql，评分操作仍按实际端口调用建模。
+intent: "外部边界由字段类型、声明和装配共同确定；字段即使名为 sql，评分操作仍按实际端口调用建模。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1

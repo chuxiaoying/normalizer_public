@@ -1,4 +1,4 @@
-# 测试意图：把已取得的首项装入新数组再读回，不改变其来源，空值分支仍由原输入数组的长度决定。
+intent: "把已取得的首项装入新数组再读回，不改变其来源，空值分支仍由原输入数组的长度决定。"
 entry: src/FirstValue.java#FirstValue.firstOrZero
 expected:
   schema: normalizer.pers/1

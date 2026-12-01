@@ -1,4 +1,4 @@
-# 测试意图：启动赋值有先后约束；在入口接收者声明之前写其字段时，不能将该写入追溯绑定到后来声明的对象。
+intent: "启动赋值有先后约束；在入口接收者声明之前写其字段时，不能将该写入追溯绑定到后来声明的对象。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 reject:
   fragments:

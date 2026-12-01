@@ -1,4 +1,4 @@
-# 测试意图：通过 super 为接收者字段赋值时，若入口装配无法唯一确定被初始化的字段，应报告接收者初始化歧义。
+intent: "通过 super 为接收者字段赋值时，若入口装配无法唯一确定被初始化的字段，应报告接收者初始化歧义。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

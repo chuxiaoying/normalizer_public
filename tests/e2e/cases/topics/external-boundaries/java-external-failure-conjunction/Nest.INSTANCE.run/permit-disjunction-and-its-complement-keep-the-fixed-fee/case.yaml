@@ -1,4 +1,4 @@
-# 测试意图：就绪或获准与二者皆否互补，覆盖所有计费路径，因此费用恒定；仍保留许可查询及仅在计时模式下发生的后续时钟采样。
+intent: "就绪或获准与二者皆否互补，覆盖所有计费路径，因此费用恒定；仍保留许可查询及仅在计时模式下发生的后续时钟采样。"
 entry: src/Nest.java#Nest.INSTANCE.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：对负整数作有符号右移时，常量折叠须保留符号扩展的结果，并保留选择该值的入口条件。
+intent: "对负整数作有符号右移时，常量折叠须保留符号扩展的结果，并保留选择该值的入口条件。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

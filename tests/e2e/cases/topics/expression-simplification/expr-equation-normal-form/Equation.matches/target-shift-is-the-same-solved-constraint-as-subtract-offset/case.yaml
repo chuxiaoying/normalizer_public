@@ -1,4 +1,4 @@
-# 测试意图：MA-02 等式两侧的常量偏移可精确相减；移项后的约束须与直接写出净偏移的等式定形一致。
+intent: "MA-02 等式两侧的常量偏移可精确相减；移项后的约束须与直接写出净偏移的等式定形一致。"
 entry: src/Equation.java#Equation.matches
 expected:
   schema: normalizer.pers/1

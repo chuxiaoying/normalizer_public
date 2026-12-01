@@ -1,4 +1,4 @@
-# 测试意图：实例方法需要实例接收者，在静态上下文中仅用类型名限定该调用应被拒绝。
+intent: "实例方法需要实例接收者，在静态上下文中仅用类型名限定该调用应被拒绝。"
 entry: src/StaticContext.java#StaticContext.run
 reject:
   fragments:

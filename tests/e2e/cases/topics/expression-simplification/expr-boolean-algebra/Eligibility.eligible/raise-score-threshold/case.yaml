@@ -1,4 +1,4 @@
-# 测试意图：消去互补偏好开关后仍须保留实际分数阈值；提高阈值会改变资格真集。
+intent: "消去互补偏好开关后仍须保留实际分数阈值；提高阈值会改变资格真集。"
 entry: src/Eligibility.java#Eligibility.eligible
 expected:
   schema: normalizer.pers/1

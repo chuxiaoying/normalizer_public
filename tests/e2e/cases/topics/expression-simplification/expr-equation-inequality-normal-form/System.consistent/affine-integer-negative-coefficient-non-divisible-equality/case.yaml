@@ -1,4 +1,4 @@
-# 测试意图：负系数同样受整数整除性约束，求得分数解时相等判断恒假。
+intent: "负系数同样受整数整除性约束，求得分数解时相等判断恒假。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

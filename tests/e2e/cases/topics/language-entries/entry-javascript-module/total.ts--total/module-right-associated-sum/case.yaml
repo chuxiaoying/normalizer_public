@@ -1,4 +1,4 @@
-# 测试意图：数值加法右结合且常数在前时，仍应与同项左结合的写法得到相同的规范和式。
+intent: "数值加法右结合且常数在前时，仍应与同项左结合的写法得到相同的规范和式。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

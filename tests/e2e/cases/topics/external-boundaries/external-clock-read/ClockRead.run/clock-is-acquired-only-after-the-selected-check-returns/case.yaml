@@ -1,4 +1,4 @@
-# 测试意图：加法左侧选中的检查正常返回后才能对右侧时钟采样；该检查抛错时，其余候选检查与采样均不可达。
+intent: "加法左侧选中的检查正常返回后才能对右侧时钟采样；该检查抛错时，其余候选检查与采样均不可达。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：闭包按定义处绑定通知端口；登记函数的同名形参只表示待保存的回调，不能替换闭包捕获的宿主。
+intent: "闭包按定义处绑定通知端口；登记函数的同名形参只表示待保存的回调，不能替换闭包捕获的宿主。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

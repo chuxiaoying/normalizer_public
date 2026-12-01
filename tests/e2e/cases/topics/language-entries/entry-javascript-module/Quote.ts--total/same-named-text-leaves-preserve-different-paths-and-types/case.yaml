@@ -1,4 +1,4 @@
-# 测试意图：不同嵌套记录中的同名备注字段要分别保留路径和可空性；历史备注为空才读取当前备注作为后备。
+intent: "不同嵌套记录中的同名备注字段要分别保留路径和可空性；历史备注为空才读取当前备注作为后备。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

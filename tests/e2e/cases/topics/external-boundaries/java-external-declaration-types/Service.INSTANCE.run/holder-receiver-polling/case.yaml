@@ -1,4 +1,4 @@
-# 测试意图：经持有对象访问客户端也可能形成外部轮询；无法证明迭代次数时应拒绝将其展开为有限调用序列。
+intent: "经持有对象访问客户端也可能形成外部轮询；无法证明迭代次数时应拒绝将其展开为有限调用序列。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

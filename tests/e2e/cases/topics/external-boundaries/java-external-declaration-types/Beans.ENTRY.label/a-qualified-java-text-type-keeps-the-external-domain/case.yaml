@@ -1,4 +1,4 @@
-# 测试意图：以全限定名声明的 Java 文本字段仍属于文本域；投影该字段时应保留外部查询回执的来源。
+intent: "以全限定名声明的 Java 文本字段仍属于文本域；投影该字段时应保留外部查询回执的来源。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1

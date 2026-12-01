@@ -1,4 +1,4 @@
-# 测试意图：可选链读取所选记录时，记录存在就返回其金额，缺失才使用零作为后备。
+intent: "可选链读取所选记录时，记录存在就返回其金额，缺失才使用零作为后备。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

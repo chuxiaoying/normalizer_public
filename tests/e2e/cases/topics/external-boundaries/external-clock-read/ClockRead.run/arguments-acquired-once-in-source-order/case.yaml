@@ -1,4 +1,4 @@
-# 测试意图：多个实参中的时钟读取须按源顺序各求值一次；形参引用保留各自样本，使差值的方向可观察。
+intent: "多个实参中的时钟读取须按源顺序各求值一次；形参引用保留各自样本，使差值的方向可观察。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：原生数组相等比较观察对象身份，两个入口形参可能指向同一数组，规范结果应保留引用比较。
+intent: "原生数组相等比较观察对象身份，两个入口形参可能指向同一数组，规范结果应保留引用比较。"
 entry: src/DistinctArrays.java#DistinctArrays.run
 expected:
   schema: normalizer.pers/1

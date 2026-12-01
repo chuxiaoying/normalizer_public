@@ -1,4 +1,4 @@
-# 测试意图：符号索引处于合法区间时读取对应入口元素，负索引及达到或超过长度的索引都应触发越界。
+intent: "符号索引处于合法区间时读取对应入口元素，负索引及达到或超过长度的索引都应触发越界。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

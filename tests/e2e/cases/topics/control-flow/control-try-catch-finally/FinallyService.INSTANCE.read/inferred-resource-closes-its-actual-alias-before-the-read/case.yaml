@@ -1,4 +1,4 @@
-# 测试意图：通过类型推断取得的资源别名应关闭实际实例，离开资源块后经别名读取须看见其更新。
+intent: "通过类型推断取得的资源别名应关闭实际实例，离开资源块后经别名读取须看见其更新。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

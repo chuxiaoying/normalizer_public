@@ -1,4 +1,4 @@
-# 测试意图：装配类与服务类同包但属于不同顶层类型时，服务的私有方法不能直接发布为该装配类的入口。
+intent: "装配类与服务类同包但属于不同顶层类型时，服务的私有方法不能直接发布为该装配类的入口。"
 entry: src/steps/Beans.java#steps.Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: PREPROCESS_REQUIRED

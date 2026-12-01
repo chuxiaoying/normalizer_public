@@ -1,4 +1,4 @@
-# 测试意图：合法的类、字段和方法修饰符可同时出现在工程源码中，未参与入口计算的声明不改变整数输入的直接返回。
+intent: "合法的类、字段和方法修饰符可同时出现在工程源码中，未参与入口计算的声明不改变整数输入的直接返回。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

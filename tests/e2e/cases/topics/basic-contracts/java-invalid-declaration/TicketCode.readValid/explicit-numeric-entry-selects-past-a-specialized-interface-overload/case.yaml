@@ -1,4 +1,4 @@
-# 测试意图：入口显式指定 int 签名时，应排除泛型接口参数的同名重载，保留数值入参与接口默认方法计算出的布尔结果。
+intent: "入口显式指定 int 签名时，应排除泛型接口参数的同名重载，保留数值入参与接口默认方法计算出的布尔结果。"
 entry: 'src/TicketCode.java#TicketCode.readValid(int)'
 expected:
   schema: normalizer.pers/1

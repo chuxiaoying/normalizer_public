@@ -1,4 +1,4 @@
-# 测试意图：由已读取时钟决定的期限额度与周末费用独立，应保留一次时钟读取和两个各自选择的槽位。
+intent: "由已读取时钟决定的期限额度与周末费用独立，应保留一次时钟读取和两个各自选择的槽位。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

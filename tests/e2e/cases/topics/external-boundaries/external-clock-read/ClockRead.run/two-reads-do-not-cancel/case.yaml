@@ -1,4 +1,4 @@
-# 测试意图：两次独立采样的差值须保留两个操作数及其顺序，即使来自同一时钟也不能按同一值相减化零。
+intent: "两次独立采样的差值须保留两个操作数及其顺序，即使来自同一时钟也不能按同一值相减化零。"
 entry: src/ClockRead.java#ClockRead.run
 expected:
   schema: normalizer.pers/1

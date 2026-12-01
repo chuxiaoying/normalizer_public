@@ -1,4 +1,4 @@
-# 测试意图：局部别名保留入口数组的来源，通过别名读取长度只产生原数组的基数观察。
+intent: "局部别名保留入口数组的来源，通过别名读取长度只产生原数组的基数观察。"
 entry: src/FirstValue.java#FirstValue.firstRequired
 expected:
   schema: normalizer.pers/1

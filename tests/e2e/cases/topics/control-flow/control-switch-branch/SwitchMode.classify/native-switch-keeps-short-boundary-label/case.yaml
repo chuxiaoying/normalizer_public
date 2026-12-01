@@ -1,4 +1,4 @@
-# 测试意图：short 选择值位于正上界时，边界整数标签应精确命中。
+intent: "short 选择值位于正上界时，边界整数标签应精确命中。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

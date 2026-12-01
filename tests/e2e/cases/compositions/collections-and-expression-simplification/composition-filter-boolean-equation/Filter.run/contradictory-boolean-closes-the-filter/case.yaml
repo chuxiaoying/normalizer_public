@@ -1,4 +1,4 @@
-# 测试意图：同一布尔开关同时要求为真和为假时，筛选谓词恒假，计数可直接化为零而与输入行无关。
+intent: "同一布尔开关同时要求为真和为假时，筛选谓词恒假，计数可直接化为零而与输入行无关。"
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

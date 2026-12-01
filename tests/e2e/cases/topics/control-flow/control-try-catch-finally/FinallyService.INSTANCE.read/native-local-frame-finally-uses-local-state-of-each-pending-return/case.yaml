@@ -1,4 +1,4 @@
-# 测试意图：两个不同的待返回值均可被 finally 覆盖，最终表达式读取的是各条返回路径的局部状态。
+intent: "两个不同的待返回值均可被 finally 覆盖，最终表达式读取的是各条返回路径的局部状态。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

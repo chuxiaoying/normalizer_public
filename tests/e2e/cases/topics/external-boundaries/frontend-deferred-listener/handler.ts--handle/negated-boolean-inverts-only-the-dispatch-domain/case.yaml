@@ -1,4 +1,4 @@
-# 测试意图：对派发布尔值取反只改变通知的发生条件，先前的登记仍无条件执行。
+intent: "对派发布尔值取反只改变通知的发生条件，先前的登记仍无条件执行。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

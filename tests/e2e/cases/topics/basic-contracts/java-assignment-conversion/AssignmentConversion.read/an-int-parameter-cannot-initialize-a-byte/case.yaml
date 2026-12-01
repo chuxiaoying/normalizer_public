@@ -1,4 +1,4 @@
-# 测试意图：声明 byte 局部变量时，int 形参不能按范围内的整数字面量处理，应拒绝隐式窄化。
+intent: "声明 byte 局部变量时，int 形参不能按范围内的整数字面量处理，应拒绝隐式窄化。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

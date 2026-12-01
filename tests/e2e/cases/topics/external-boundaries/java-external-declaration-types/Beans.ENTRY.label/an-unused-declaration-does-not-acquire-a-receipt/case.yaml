@@ -1,4 +1,4 @@
-# 测试意图：声明一个返回记录的端口不会触发查询；只返回本地常量的入口无需外部调用或回执。
+intent: "声明一个返回记录的端口不会触发查询；只返回本地常量的入口无需外部调用或回执。"
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1

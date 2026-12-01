@@ -1,4 +1,4 @@
-# 测试意图：byte 选择值处于最小有符号边界时，匹配的负整数标签应可达。
+intent: "byte 选择值处于最小有符号边界时，匹配的负整数标签应可达。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

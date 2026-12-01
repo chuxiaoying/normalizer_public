@@ -1,4 +1,4 @@
-# 测试意图：该嵌套求和操作只接纳两维，三层聚合即使逐层引用正确也应在解析阶段报告维数超限。
+intent: "该嵌套求和操作只接纳两维，三层聚合即使逐层引用正确也应在解析阶段报告维数超限。"
 entry: src/StockAudit.java#StockAudit.count
 reject:
   kind: PREPROCESS_REQUIRED

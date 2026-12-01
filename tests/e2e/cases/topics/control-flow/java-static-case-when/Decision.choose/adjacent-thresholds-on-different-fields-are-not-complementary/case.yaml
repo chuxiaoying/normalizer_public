@@ -1,4 +1,4 @@
-# 测试意图：相邻整数阈值只有约束同一字段时才能互补；两个独立字段各自不命中时，默认结果仍可达。
+intent: "相邻整数阈值只有约束同一字段时才能互补；两个独立字段各自不命中时，默认结果仍可达。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

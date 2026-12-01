@@ -1,4 +1,4 @@
-# 测试意图：可空文本插值仅在选中且输入非空时显示输入文本，其余路径显示字面文本 null，公共前缀保留。
+intent: "可空文本插值仅在选中且输入非空时显示输入文本，其余路径显示字面文本 null，公共前缀保留。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

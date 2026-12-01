@@ -1,4 +1,4 @@
-# 测试意图：同包调用可访问 protected 静态方法；链接成功后应展开其源码计算。
+intent: "同包调用可访问 protected 静态方法；链接成功后应展开其源码计算。"
 entry: src/demo/Entry.java#demo.Entry.run
 expected:
   schema: normalizer.pers/1

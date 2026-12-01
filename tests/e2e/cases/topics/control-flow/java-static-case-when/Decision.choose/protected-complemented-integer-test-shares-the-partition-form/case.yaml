@@ -1,4 +1,4 @@
-# 测试意图：非空域内改用原阈值的整数补集并交换返回值，应与原二分得到同一规范结果。
+intent: "非空域内改用原阈值的整数补集并交换返回值，应与原二分得到同一规范结果。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

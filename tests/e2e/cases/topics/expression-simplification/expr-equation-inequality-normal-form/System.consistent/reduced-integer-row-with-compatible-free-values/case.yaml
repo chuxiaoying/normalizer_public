@@ -1,4 +1,4 @@
-# 测试意图：消元后存在相容的自由整数时须保留联合约束，不能误判矛盾或擅定唯一解。不同仿射证明额度下应交付同一完整结果。
+intent: "消元后存在相容的自由整数时须保留联合约束，不能误判矛盾或擅定唯一解。不同仿射证明额度下应交付同一完整结果。"
 entry: src/System.java#System.consistent
 profile: math-affine-budget
 expected:

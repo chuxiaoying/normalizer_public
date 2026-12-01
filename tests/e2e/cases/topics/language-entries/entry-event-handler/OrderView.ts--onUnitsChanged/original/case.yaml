@@ -1,4 +1,4 @@
-# 测试意图：数量变更事件用入口传入的数量更新草稿，再标记就绪；数量来自本次事件参数。
+intent: "数量变更事件用入口传入的数量更新草稿，再标记就绪；数量来自本次事件参数。"
 entry: src/OrderView.ts#onUnitsChanged
 expected:
   schema: normalizer.pers/1

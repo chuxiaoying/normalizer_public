@@ -1,4 +1,4 @@
-# 测试意图：Java 八进制转义的合法上界应解码为对应的非空白字符；裁剪及默认选择须保留该字符。
+intent: "Java 八进制转义的合法上界应解码为对应的非空白字符；裁剪及默认选择须保留该字符。"
 entry: src/LabelService.java#Beans.ENTRY.normalizeLabel
 expected:
   schema: normalizer.pers/1

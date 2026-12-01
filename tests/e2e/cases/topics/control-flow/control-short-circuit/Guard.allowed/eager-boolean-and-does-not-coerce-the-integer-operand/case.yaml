@@ -1,4 +1,4 @@
-# 测试意图：布尔与要求类型相容的操作数，整数右值不能隐式充当布尔条件。
+intent: "布尔与要求类型相容的操作数，整数右值不能隐式充当布尔条件。"
 entry: src/Guard.java#Guard.allowed
 reject:
   fragments:

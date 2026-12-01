@@ -1,4 +1,4 @@
-# 测试意图：对非空数组的重置和求和位于互斥路径，重置路径的写入不能改变另一条路径按入口数组求和的结果。
+intent: "对非空数组的重置和求和位于互斥路径，重置路径的写入不能改变另一条路径按入口数组求和的结果。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

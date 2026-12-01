@@ -1,4 +1,4 @@
-# 测试意图：源码显式抛出的 Error 应保留其异常类型与发生条件，异常前的状态写入也只属于该路径。
+intent: "源码显式抛出的 Error 应保留其异常类型与发生条件，异常前的状态写入也只属于该路径。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

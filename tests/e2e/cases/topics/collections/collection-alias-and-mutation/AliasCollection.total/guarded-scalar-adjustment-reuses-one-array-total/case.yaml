@@ -1,4 +1,4 @@
-# 测试意图：两条路径使用同一数组总和时可提取共同项，仅由开关选择是否加上标量替换产生的净差额。
+intent: "两条路径使用同一数组总和时可提取共同项，仅由开关选择是否加上标量替换产生的净差额。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

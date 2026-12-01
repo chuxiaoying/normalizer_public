@@ -1,4 +1,4 @@
-# 测试意图：有默认值的首项读取须以数组是否为空区分路径，空数组返回零，非空数组返回其有序首项。
+intent: "有默认值的首项读取须以数组是否为空区分路径，空数组返回零，非空数组返回其有序首项。"
 entry: src/FirstValue.java#FirstValue.firstOrZero
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：自增需要已经确定赋值的局部；仅声明而未初始化的选择值应在分派前拒绝。
+intent: "自增需要已经确定赋值的局部；仅声明而未初始化的选择值应在分派前拒绝。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: PREPROCESS_REQUIRED

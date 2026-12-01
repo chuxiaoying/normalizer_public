@@ -1,4 +1,4 @@
-# 测试意图：空后缀可从拼接中消去，但拼接对可空输入的文本转换仍须保留：null 应显示为字符串 null。
+intent: "空后缀可从拼接中消去，但拼接对可空输入的文本转换仍须保留：null 应显示为字符串 null。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

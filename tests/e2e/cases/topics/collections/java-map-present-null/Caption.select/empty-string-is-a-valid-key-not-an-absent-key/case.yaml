@@ -1,4 +1,4 @@
-# 测试意图：空字符串可作为合法键，向该键显式写入 null 后再读取应保留 null，只有未写入时才返回后备值。
+intent: "空字符串可作为合法键，向该键显式写入 null 后再读取应保留 null，只有未写入时才返回后备值。"
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1

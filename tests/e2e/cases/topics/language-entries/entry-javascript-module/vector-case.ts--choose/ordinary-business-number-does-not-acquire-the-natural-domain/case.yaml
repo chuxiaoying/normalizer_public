@@ -1,4 +1,4 @@
-# 测试意图：普通业务数值允许为负，其正值判断须保留原阈值，不能套用向量的空与非空划分。
+intent: "普通业务数值允许为负，其正值判断须保留原阈值，不能套用向量的空与非空划分。"
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

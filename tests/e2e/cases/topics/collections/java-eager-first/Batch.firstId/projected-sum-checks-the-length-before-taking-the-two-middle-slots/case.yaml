@@ -1,4 +1,4 @@
-# 测试意图：已验证至少有三项时，可安全读取半开区间中的第二、第三项求和，较短输入沿提前返回路径取零。
+intent: "已验证至少有三项时，可安全读取半开区间中的第二、第三项求和，较短输入沿提前返回路径取零。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

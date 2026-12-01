@@ -1,4 +1,4 @@
-# 测试意图：catch 形参也受外层方法形参的作用域约束，即使方法未被调用也应定位同名声明错误。
+intent: "catch 形参也受外层方法形参的作用域约束，即使方法未被调用也应定位同名声明错误。"
 entry: src/LexicalScope.java#LexicalScope.INSTANCE.read
 reject:
   fragments:

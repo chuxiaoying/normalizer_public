@@ -1,4 +1,4 @@
-# 测试意图：先检查上界再检查负数，与反序检查限定同一合法区间；两侧越界都返回缺省文本。
+intent: "先检查上界再检查负数，与反序检查限定同一合法区间；两侧越界都返回缺省文本。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：yield 前的空语句不改变求值状态，分支应交付与直接 yield 相同的值。
+intent: "yield 前的空语句不改变求值状态，分支应交付与直接 yield 相同的值。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

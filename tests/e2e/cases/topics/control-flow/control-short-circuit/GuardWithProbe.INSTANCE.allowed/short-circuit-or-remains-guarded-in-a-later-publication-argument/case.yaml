@@ -1,4 +1,4 @@
-# 测试意图：短路析取送入无条件发布调用时，左侧已为真的路径传真，另一条路径才使用实际取得的端口回执。
+intent: "短路析取送入无条件发布调用时，左侧已为真的路径传真，另一条路径才使用实际取得的端口回执。"
 entry: src/GuardWithProbe.java#GuardWithProbe.INSTANCE.allowed
 expected:
   schema: normalizer.pers/1

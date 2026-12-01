@@ -1,4 +1,4 @@
-# 测试意图：字符字面量按码元的整数值检查常量窄化，超过 byte 上限时须在初始化处报告越界。
+intent: "字符字面量按码元的整数值检查常量窄化，超过 byte 上限时须在初始化处报告越界。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：多个槽位共用同一条件时，整向量选择只保留条件两端实际可达的元素组合。
+intent: "多个槽位共用同一条件时，整向量选择只保留条件两端实际可达的元素组合。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

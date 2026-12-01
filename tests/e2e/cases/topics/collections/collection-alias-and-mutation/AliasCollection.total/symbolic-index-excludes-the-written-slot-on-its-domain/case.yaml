@@ -1,4 +1,4 @@
-# 测试意图：提前返回已排除读取索引等于写入位置的路径，剩余路径的写入不改变所读元素，但写入和读取各自仍可能越界。
+intent: "提前返回已排除读取索引等于写入位置的路径，剩余路径的写入不改变所读元素，但写入和读取各自仍可能越界。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

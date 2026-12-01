@@ -1,4 +1,4 @@
-# 测试意图：可达标签调用缺少定义的方法时，应终止分析并报告目标与入口位置，默认分支可执行不足以交付完整结果。
+intent: "可达标签调用缺少定义的方法时，应终止分析并报告目标与入口位置，默认分支可执行不足以交付完整结果。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   kind: ABORT

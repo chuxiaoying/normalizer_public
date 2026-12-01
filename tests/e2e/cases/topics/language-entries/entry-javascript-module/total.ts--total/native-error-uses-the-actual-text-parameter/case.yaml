@@ -1,4 +1,4 @@
-# 测试意图：以入口文本构造异常时，载荷应引用实际参数；异常只在指定代码值上发生，其他路径返回代码。
+intent: "以入口文本构造异常时，载荷应引用实际参数；异常只在指定代码值上发生，其他路径返回代码。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

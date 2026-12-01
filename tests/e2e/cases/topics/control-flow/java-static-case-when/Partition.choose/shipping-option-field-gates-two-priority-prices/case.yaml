@@ -1,4 +1,4 @@
-# 测试意图：字段开关关闭时直接取常规定价；开启时优先条件决定价格，两个条件均不成立的输入应保留带载荷的异常。
+intent: "字段开关关闭时直接取常规定价；开启时优先条件决定价格，两个条件均不成立的输入应保留带载荷的异常。"
 entry: src/Shipping.java#Shipping.quote
 expected:
   schema: normalizer.pers/1

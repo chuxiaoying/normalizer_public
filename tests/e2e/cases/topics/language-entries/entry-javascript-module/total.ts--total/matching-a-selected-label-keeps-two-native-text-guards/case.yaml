@@ -1,4 +1,4 @@
-# 测试意图：匹配已选标签时，可将文本判等还原为产生该标签的路径条件；紧急模式与开放阶段缺一不可。
+intent: "匹配已选标签时，可将文本判等还原为产生该标签的路径条件；紧急模式与开放阶段缺一不可。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

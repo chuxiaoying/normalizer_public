@@ -1,4 +1,4 @@
-# 测试意图：对借用数组执行普通赋值时，右值必抛错就不会进入下标检查；只要尝试写入，无论长度如何都应报告右值异常。
+intent: "对借用数组执行普通赋值时，右值必抛错就不会进入下标检查；只要尝试写入，无论长度如何都应报告右值异常。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

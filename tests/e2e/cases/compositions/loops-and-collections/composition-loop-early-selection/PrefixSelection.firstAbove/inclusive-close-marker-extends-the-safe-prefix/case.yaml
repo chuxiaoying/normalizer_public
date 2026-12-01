@@ -1,4 +1,4 @@
-# 测试意图：包含关闭标记的前缀可以安全求和。命中时末端取标记位置加一，未命中时取原长度，两种情况下半开区间都落在同一数组内。
+intent: "包含关闭标记的前缀可以安全求和。命中时末端取标记位置加一，未命中时取原长度，两种情况下半开区间都落在同一数组内。"
 entry: src/Settlement.java#Settlement.totalThroughClosingCredit
 expected:
   schema: normalizer.pers/1

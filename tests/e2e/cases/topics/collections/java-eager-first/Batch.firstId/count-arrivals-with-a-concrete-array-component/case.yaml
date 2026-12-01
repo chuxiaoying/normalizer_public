@@ -1,4 +1,4 @@
-# 测试意图：元素类即使实现某个接口，读取具体类数组的长度仍应保留实际元素类型，无需调用接口方法。
+intent: "元素类即使实现某个接口，读取具体类数组的长度仍应保留实际元素类型，无需调用接口方法。"
 entry: src/Batch.java#Batch.countArrivals
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：直接选定静态字段持有的定价服务时，入口身份应保留该服务的静态根，即使经控制器调用也可得到相同的报价。
+intent: "直接选定静态字段持有的定价服务时，入口身份应保留该服务的静态根，即使经控制器调用也可得到相同的报价。"
 entry: src/Beans.java#Beans.PRICE.quote
 expected:
   schema: normalizer.pers/1

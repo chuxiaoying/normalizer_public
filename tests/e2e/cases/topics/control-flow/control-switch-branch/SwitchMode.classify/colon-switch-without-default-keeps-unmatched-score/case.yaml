@@ -1,4 +1,4 @@
-# 测试意图：无默认标签的 switch 语句允许无匹配时直接继续，局部状态须保留进入分派前的值。
+intent: "无默认标签的 switch 语句允许无匹配时直接继续，局部状态须保留进入分派前的值。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

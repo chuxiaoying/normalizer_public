@@ -1,4 +1,4 @@
-# 测试意图：声明初始化必须独立满足目标类型，后续合法的累加不能使 long 字面量成为合法的 int 初值。
+intent: "声明初始化必须独立满足目标类型，后续合法的累加不能使 long 字面量成为合法的 int 初值。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 reject:
   fragments:

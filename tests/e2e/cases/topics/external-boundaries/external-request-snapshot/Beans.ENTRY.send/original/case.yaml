@@ -1,4 +1,4 @@
-# 测试意图：每次提交冻结当时读取的字段值。通过别名修改数量只影响修改后的提交及入口返回值，首次提交仍保留原数量。
+intent: "每次提交冻结当时读取的字段值。通过别名修改数量只影响修改后的提交及入口返回值，首次提交仍保留原数量。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1

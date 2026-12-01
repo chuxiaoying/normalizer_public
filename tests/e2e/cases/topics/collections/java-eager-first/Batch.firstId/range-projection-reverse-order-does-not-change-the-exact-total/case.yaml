@@ -1,4 +1,4 @@
-# 测试意图：逆序索引完整且不重复地覆盖所有元素时，精确求和可消去排列，直接按源行字段聚合。
+intent: "逆序索引完整且不重复地覆盖所有元素时，精确求和可消去排列，直接按源行字段聚合。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

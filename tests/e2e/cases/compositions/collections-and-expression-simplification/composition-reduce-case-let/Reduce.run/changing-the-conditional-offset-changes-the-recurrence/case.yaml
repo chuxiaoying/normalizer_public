@@ -1,4 +1,4 @@
-# 测试意图：交换开关两臂的步长会改变哪些行获得偏移，共享的 LET 定义须反映该变化，初始值仍在聚合外相加。
+intent: "交换开关两臂的步长会改变哪些行获得偏移，共享的 LET 定义须反映该变化，初始值仍在聚合外相加。"
 entry: src/Reduce.java#Reduce.run
 expected:
   schema: normalizer.pers/1

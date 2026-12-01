@@ -1,4 +1,4 @@
-# 测试意图：有组件记录可以通过匹配组件签名的规范构造器建立入口接收者；无需额外声明无参构造器。
+intent: "有组件记录可以通过匹配组件签名的规范构造器建立入口接收者；无需额外声明无参构造器。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：固定字符串键与点号混用仍可解析同一嵌套路径；金额必须来自两层条件实际选中的记录。
+intent: "固定字符串键与点号混用仍可解析同一嵌套路径；金额必须来自两层条件实际选中的记录。"
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

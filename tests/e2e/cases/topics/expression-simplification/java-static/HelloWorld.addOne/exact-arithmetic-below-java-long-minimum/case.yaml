@@ -1,4 +1,4 @@
-# 测试意图：十进制 long 最小值可以取得，在业务数域继续减一应保留低于源类型下界的精确结果。
+intent: "十进制 long 最小值可以取得，在业务数域继续减一应保留低于源类型下界的精确结果。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

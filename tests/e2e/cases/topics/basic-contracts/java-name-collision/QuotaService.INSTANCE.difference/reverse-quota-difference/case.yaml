@@ -1,4 +1,4 @@
-# 测试意图：对调形参字段与状态字段在减法中的位置应改变返回关系，不能因名称相同而抵消。
+intent: "对调形参字段与状态字段在减法中的位置应改变返回关系，不能因名称相同而抵消。"
 entry: src/QuotaService.java#QuotaService.INSTANCE.difference
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：装配类和服务类若同属一个顶层类型，其嵌套类间允许私有访问，可将该私有定价方法解析为入口。
+intent: "装配类和服务类若同属一个顶层类型，其嵌套类间允许私有访问，可将该私有定价方法解析为入口。"
 entry: src/steps/Suite.java#steps.Suite.Beans.ENTRY.quote
 expected:
   schema: normalizer.pers/1

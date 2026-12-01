@@ -1,4 +1,4 @@
-# 测试意图：实例入口可通过 this 调用本类私有辅助方法；显式接收者不改变访问权限或加一规则。
+intent: "实例入口可通过 this 调用本类私有辅助方法；显式接收者不改变访问权限或加一规则。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

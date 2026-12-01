@@ -1,4 +1,4 @@
-# 测试意图：同包关系不能授予跨类的私有成员访问权；调用另一类的 private 静态方法应在源码链接阶段拒绝。
+intent: "同包关系不能授予跨类的私有成员访问权；调用另一类的 private 静态方法应在源码链接阶段拒绝。"
 entry: src/demo/Entry.java#demo.Entry.run
 reject:
   fragments:

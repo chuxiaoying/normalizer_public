@@ -1,4 +1,4 @@
-# 测试意图：规范排序只调整互斥标签的展示顺序；交换标签所对应的业务结果必须改变最终映射。
+intent: "规范排序只调整互斥标签的展示顺序；交换标签所对应的业务结果必须改变最终映射。"
 entry: src/Stage.java#Stage.read
 expected:
   schema: normalizer.pers/1

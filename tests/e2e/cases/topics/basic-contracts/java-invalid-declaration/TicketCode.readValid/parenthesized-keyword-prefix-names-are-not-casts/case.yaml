@@ -1,4 +1,4 @@
-# 测试意图：括号内以 int 为前缀的完整变量名仍是值引用，不能因字母、下划线或美元符号接在关键字后而误判为类型转换。
+intent: "括号内以 int 为前缀的完整变量名仍是值引用，不能因字母、下划线或美元符号接在关键字后而误判为类型转换。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

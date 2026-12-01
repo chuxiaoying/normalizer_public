@@ -1,4 +1,4 @@
-# 测试意图：接口的私有实例方法即使在本接口内可见，静态方法调用它仍需要实例接收者，缺失时应报告未绑定调用。
+intent: "接口的私有实例方法即使在本接口内可见，静态方法调用它仍需要实例接收者，缺失时应报告未绑定调用。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

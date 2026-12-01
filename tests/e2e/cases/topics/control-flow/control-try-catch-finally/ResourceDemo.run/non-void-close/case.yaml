@@ -1,4 +1,4 @@
-# 测试意图：资源清理方法须返回 void，有返回值的同名方法不能履行自动关闭合同。
+intent: "资源清理方法须返回 void，有返回值的同名方法不能履行自动关闭合同。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：跨包调用需要成员本身可访问；即使已找到所属类型，也不能展开包内可见的方法。
+intent: "跨包调用需要成员本身可访问；即使已找到所属类型，也不能展开包内可见的方法。"
 entry: src/example/use/Entry.java#example.use.Entry.run
 reject:
   fragments:

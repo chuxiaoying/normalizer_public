@@ -1,4 +1,4 @@
-# 测试意图：闭区间含两个相邻整数差时，内层等式仍可选中上端点，最终守卫应精确保留该端点。
+intent: "闭区间含两个相邻整数差时，内层等式仍可选中上端点，最终守卫应精确保留该端点。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：通过别名顺序写入不同位置时，捕获后一次越界只保留此前成功的写入，后续聚合须反映实际完成的那部分修改。
+intent: "通过别名顺序写入不同位置时，捕获后一次越界只保留此前成功的写入，后续聚合须反映实际完成的那部分修改。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

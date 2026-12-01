@@ -1,4 +1,4 @@
-# 测试意图：可空向量在未经收窄时直接读取长度，须报告接收者可能为空的静态类型错误。
+intent: "可空向量在未经收窄时直接读取长度，须报告接收者可能为空的静态类型错误。"
 entry: src/vector-case.ts#choose
 reject:
   fragments:

@@ -1,4 +1,4 @@
-# 测试意图：仅在 ELSE 臂重复使用的含 CASE 聚合应在该臂绑定 LET，早返回路径保留独立的常量结果。
+intent: "仅在 ELSE 臂重复使用的含 CASE 聚合应在该臂绑定 LET，早返回路径保留独立的常量结果。"
 entry: src/CaseReuse.java#CaseReuse.square
 expected:
   schema: normalizer.pers/1

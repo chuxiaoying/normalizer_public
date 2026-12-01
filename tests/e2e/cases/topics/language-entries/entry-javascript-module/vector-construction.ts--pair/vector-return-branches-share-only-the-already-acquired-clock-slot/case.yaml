@@ -1,4 +1,4 @@
-# 测试意图：分支返回的向量可共享先取得的时钟读数，第二次读取仅属于再次采样的分支，其余路径复用首个读数。
+intent: "分支返回的向量可共享先取得的时钟读数，第二次读取仅属于再次采样的分支，其余路径复用首个读数。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：可选回执槽显式为 undefined 时，后续追踪码仍属于 rest，但缺失回执不能触发成功计数。
+intent: "可选回执槽显式为 undefined 时，后续追踪码仍属于 rest，但缺失回执不能触发成功计数。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

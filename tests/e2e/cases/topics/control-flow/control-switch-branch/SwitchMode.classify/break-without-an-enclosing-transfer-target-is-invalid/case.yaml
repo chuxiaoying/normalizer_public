@@ -1,4 +1,4 @@
-# 测试意图：break 须有可解析的外层转移目标，缺少目标时不能按正常继续处理。
+intent: "break 须有可解析的外层转移目标，缺少目标时不能按正常继续处理。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   fragments:

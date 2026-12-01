@@ -1,4 +1,4 @@
-# 测试意图：成功构建的投影数组必有非空引用，即使输入为空；若某行的成员为空，异常仍先于引用判空发生。
+intent: "成功构建的投影数组必有非空引用，即使输入为空；若某行的成员为空，异常仍先于引用判空发生。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

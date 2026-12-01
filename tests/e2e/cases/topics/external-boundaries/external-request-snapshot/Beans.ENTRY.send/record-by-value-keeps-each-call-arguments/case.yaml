@@ -1,4 +1,4 @@
-# 测试意图：不可变记录按值传入端口时，每次调用独立保存完整记录；重新绑定局部变量不会改变先前调用的字段快照。
+intent: "不可变记录按值传入端口时，每次调用独立保存完整记录；重新绑定局部变量不会改变先前调用的字段快照。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 expected:
   schema: normalizer.pers/1

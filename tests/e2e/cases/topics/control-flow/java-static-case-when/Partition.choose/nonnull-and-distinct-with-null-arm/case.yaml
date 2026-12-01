@@ -1,4 +1,4 @@
-# 测试意图：非空与引用不等须同时成立才能选中首项，空引用和其余同一引用各保留独立结果。
+intent: "非空与引用不等须同时成立才能选中首项，空引用和其余同一引用各保留独立结果。"
 entry: src/Partition.java#Beans.ENTRY.choose
 expected:
   schema: normalizer.pers/1

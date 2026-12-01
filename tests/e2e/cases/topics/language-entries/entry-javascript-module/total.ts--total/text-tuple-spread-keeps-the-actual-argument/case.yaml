@@ -1,4 +1,4 @@
-# 测试意图：文本元组展开为本地调用的实参时，形参保留元素的实际文本值，使后续相等判断可折叠。
+intent: "文本元组展开为本地调用的实参时，形参保留元素的实际文本值，使后续相等判断可折叠。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

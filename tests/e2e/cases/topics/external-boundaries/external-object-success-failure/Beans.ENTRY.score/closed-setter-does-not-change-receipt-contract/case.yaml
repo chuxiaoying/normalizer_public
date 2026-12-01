@@ -1,4 +1,4 @@
-# 测试意图：回执类型声明了可写访问器，未调用它时不会产生写入；读取两个对象的分数仍各自引用原回执。
+intent: "回执类型声明了可写访问器，未调用它时不会产生写入；读取两个对象的分数仍各自引用原回执。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

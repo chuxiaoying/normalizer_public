@@ -1,4 +1,4 @@
-# 测试意图：switch 中提前 break 若跳过首次写入，键仍缺失并采用后备值；执行写入的路径才返回显式 null。
+intent: "switch 中提前 break 若跳过首次写入，键仍缺失并采用后备值；执行写入的路径才返回显式 null。"
 entry: src/Caption.java#Caption.select
 expected:
   schema: normalizer.pers/1

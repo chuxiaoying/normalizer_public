@@ -1,4 +1,4 @@
-# 测试意图：单独读取已声明的标量参数不会产生额外效果；读取结果未使用时，入口仍返回原参数。
+intent: "单独读取已声明的标量参数不会产生额外效果；读取结果未使用时，入口仍返回原参数。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

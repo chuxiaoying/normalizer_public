@@ -1,4 +1,4 @@
-# 测试意图：finally 中无条件清理写入覆盖正常与异常输入；条件恢复只消除其成立域内的待传播异常。
+intent: "finally 中无条件清理写入覆盖正常与异常输入；条件恢复只消除其成立域内的待传播异常。"
 entry: src/FinallyService.java#Beans.INSTANCE.read
 expected:
   schema: normalizer.pers/1

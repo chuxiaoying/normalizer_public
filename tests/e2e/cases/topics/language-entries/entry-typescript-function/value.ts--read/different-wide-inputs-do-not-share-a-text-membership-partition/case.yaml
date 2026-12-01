@@ -1,4 +1,4 @@
-# 测试意图：不同未知输入上的字面量匹配可能同时成立，应保留先匹配分支的优先级，两个匹配均失败时才抛错。
+intent: "不同未知输入上的字面量匹配可能同时成立，应保留先匹配分支的优先级，两个匹配均失败时才抛错。"
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1

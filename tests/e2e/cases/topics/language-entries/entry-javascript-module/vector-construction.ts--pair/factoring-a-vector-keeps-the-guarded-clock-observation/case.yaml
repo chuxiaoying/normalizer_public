@@ -1,4 +1,4 @@
-# 测试意图：将等长向量的选择移入差异槽时，判断条件中时钟读取的短路约束仍须保留。
+intent: "将等长向量的选择移入差异槽时，判断条件中时钟读取的短路约束仍须保留。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

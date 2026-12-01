@@ -1,4 +1,4 @@
-# 测试意图：整数常量按位取反可在分支内折叠为精确的有符号值，入口的符号条件仍须保留。
+intent: "整数常量按位取反可在分支内折叠为精确的有符号值，入口的符号条件仍须保留。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

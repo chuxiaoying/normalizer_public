@@ -1,4 +1,4 @@
-# 测试意图：单类型导入与本文件的顶层声明同名却指向不同类型时，应在链接阶段报告冲突，即使入口未使用该名称。
+intent: "单类型导入与本文件的顶层声明同名却指向不同类型时，应在链接阶段报告冲突，即使入口未使用该名称。"
 entry: src/Catalog.java#Catalog.price
 reject:
   kind: PREPROCESS_REQUIRED

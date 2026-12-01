@@ -1,4 +1,4 @@
-# 测试意图：通过别名连续覆盖同一位置时，两次成功写入均可观察，遍历求和只使用最后写入的值。
+intent: "通过别名连续覆盖同一位置时，两次成功写入均可观察，遍历求和只使用最后写入的值。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1

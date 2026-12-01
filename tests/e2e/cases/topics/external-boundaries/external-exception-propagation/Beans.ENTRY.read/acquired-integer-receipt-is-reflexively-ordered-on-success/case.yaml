@@ -1,4 +1,4 @@
-# 测试意图：成功取得的整数回执与自身比较满足自反性，正常结果可化为真；若调用失败，入口仍传播该次调用的异常。
+intent: "成功取得的整数回执与自身比较满足自反性，正常结果可化为真；若调用失败，入口仍传播该次调用的异常。"
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

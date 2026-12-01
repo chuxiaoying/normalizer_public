@@ -1,4 +1,4 @@
-# 测试意图：端口异常类额外实现接口后超出本例支持的异常类型形态，应拒绝建立其失败合同。
+intent: "端口异常类额外实现接口后超出本例支持的异常类型形态，应拒绝建立其失败合同。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

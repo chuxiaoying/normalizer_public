@@ -1,4 +1,4 @@
-# 测试意图：容量不足与容量足够构成互补条件，后者附带的优先标志可直接并入析取，容量阈值仍按另一数组长度的整数商计算。
+intent: "容量不足与容量足够构成互补条件，后者附带的优先标志可直接并入析取，容量阈值仍按另一数组长度的整数商计算。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

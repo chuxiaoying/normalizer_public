@@ -1,4 +1,4 @@
-# 测试意图：条件两臂分别为 int 和 long 时可推断共同的数值类型，规范结果保留符号输入与回退常量各自的路径。
+intent: "条件两臂分别为 int 和 long 时可推断共同的数值类型，规范结果保留符号输入与回退常量各自的路径。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

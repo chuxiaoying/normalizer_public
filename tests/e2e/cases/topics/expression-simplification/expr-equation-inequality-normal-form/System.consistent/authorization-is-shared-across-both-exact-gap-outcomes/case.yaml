@@ -1,4 +1,4 @@
-# 测试意图：固定整数差及其补集穷尽所有取值，独立授权条件在两种路径下都须保留。不同仿射证明额度下应交付同一完整结果。
+intent: "固定整数差及其补集穷尽所有取值，独立授权条件在两种路径下都须保留。不同仿射证明额度下应交付同一完整结果。"
 entry: src/System.java#System.consistent
 profile: math-affine-budget
 expected:

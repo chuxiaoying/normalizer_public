@@ -1,4 +1,4 @@
-# 测试意图：从零到投影长度的半开区间恰好覆盖每个位置一次，计数可直接取输入行数。
+intent: "从零到投影长度的半开区间恰好覆盖每个位置一次，计数可直接取输入行数。"
 entry: src/Batch.java#Batch.firstId
 expected:
   schema: normalizer.pers/1

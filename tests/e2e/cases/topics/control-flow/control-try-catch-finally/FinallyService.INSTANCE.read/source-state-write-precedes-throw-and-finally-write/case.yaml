@@ -1,4 +1,4 @@
-# 测试意图：源码在抛出前完成的状态写入先于 finally 的写入，转入异常路径不能撤销前次更新。
+intent: "源码在抛出前完成的状态写入先于 finally 的写入，转入异常路径不能撤销前次更新。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

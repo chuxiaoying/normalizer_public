@@ -1,4 +1,4 @@
-# 测试意图：接口类型本身不决定增量规则；启动时构造的具体实现提供加二行为，入口应保留这项实现差异。
+intent: "接口类型本身不决定增量规则；启动时构造的具体实现提供加二行为，入口应保留这项实现差异。"
 entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
 expected:
   schema: normalizer.pers/1

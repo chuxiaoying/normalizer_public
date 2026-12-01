@@ -1,4 +1,4 @@
-# 测试意图：文本块先裁剪附带空白，再解释显式空格和续行转义，使行末空格可表达、相邻物理行可连接。
+intent: "文本块先裁剪附带空白，再解释显式空格和续行转义，使行末空格可表达、相邻物理行可连接。"
 entry: src/TextBlock.java#TextBlock.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：finally 抛出平台内置异常时应保留其公开类型标识，先前完成的状态写入仍须交付。
+intent: "finally 抛出平台内置异常时应保留其公开类型标识，先前完成的状态写入仍须交付。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：数组引用相等具有对称性，交换源码操作数后应生成同一规范身份比较。
+intent: "数组引用相等具有对称性，交换源码操作数后应生成同一规范身份比较。"
 entry: src/DistinctArrays.java#DistinctArrays.run
 expected:
   schema: normalizer.pers/1

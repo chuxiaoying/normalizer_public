@@ -1,4 +1,4 @@
-# 测试意图：十进制数位之间允许连续分隔符，分隔符数量不影响业务常量值。
+intent: "十进制数位之间允许连续分隔符，分隔符数量不影响业务常量值。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1

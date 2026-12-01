@@ -1,4 +1,4 @@
-# 测试意图：判空析取已在空路径提前返回，后续对同一引用的字段读取应只在非空路径求值。
+intent: "判空析取已在空路径提前返回，后续对同一引用的字段读取应只在非空路径求值。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

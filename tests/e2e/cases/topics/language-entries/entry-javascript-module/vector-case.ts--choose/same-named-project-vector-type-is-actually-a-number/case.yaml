@@ -1,4 +1,4 @@
-# 测试意图：项目内同名泛型别名若解析为数值，入口参数与返回值均应保留标量类型。
+intent: "项目内同名泛型别名若解析为数值，入口参数与返回值均应保留标量类型。"
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

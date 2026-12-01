@@ -1,4 +1,4 @@
-# 测试意图：泛型类可以继承接口默认方法，该方法对实例字段值的文本加工须保留构造时的条件选择。
+intent: "泛型类可以继承接口默认方法，该方法对实例字段值的文本加工须保留构造时的条件选择。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

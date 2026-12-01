@@ -1,4 +1,4 @@
-# 测试意图：数组类型不能自动投影为某个元素参与常量匹配，源码校验须拒绝直接使用数组选择值。
+intent: "数组类型不能自动投影为某个元素参与常量匹配，源码校验须拒绝直接使用数组选择值。"
 entry: src/SwitchMode.java#SwitchMode.classify
 reject:
   fragments:

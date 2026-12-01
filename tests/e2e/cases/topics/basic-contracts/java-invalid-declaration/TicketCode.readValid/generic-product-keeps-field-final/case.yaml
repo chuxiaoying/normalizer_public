@@ -1,4 +1,4 @@
-# 测试意图：泛型实例化后仍须遵守字段的 final 约束，构造完成后对字段重新赋值应在源码类型检查时拒绝。
+intent: "泛型实例化后仍须遵守字段的 final 约束，构造完成后对字段重新赋值应在源码类型检查时拒绝。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: PREPROCESS_REQUIRED

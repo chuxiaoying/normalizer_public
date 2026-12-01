@@ -1,4 +1,4 @@
-# 测试意图：整数差的偶数倍不能等于奇数，两个输入均未知时也可证明无解。
+intent: "整数差的偶数倍不能等于奇数，两个输入均未知时也可证明无解。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

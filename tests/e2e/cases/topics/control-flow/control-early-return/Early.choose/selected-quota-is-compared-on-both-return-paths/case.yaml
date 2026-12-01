@@ -1,4 +1,4 @@
-# 测试意图：比较的操作数由条件选取时，相等与不等两条返回路径的节点日志都须保留完整 CASE 操作数；开启日志应保持完整 PERS。
+intent: "比较的操作数由条件选取时，相等与不等两条返回路径的节点日志都须保留完整 CASE 操作数；开启日志应保持完整 PERS。"
 entry: src/Quota.java#Quota.assess
 profile: kernel-node-path
 nodePaths:

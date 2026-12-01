@@ -1,4 +1,4 @@
-# 测试意图：工程自有的 LocalDate 和 BigDecimal 须按实际声明构造并调用各自的方法，返回表达式应保留两套业务计算的贡献。
+intent: "工程自有的 LocalDate 和 BigDecimal 须按实际声明构造并调用各自的方法，返回表达式应保留两套业务计算的贡献。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

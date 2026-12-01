@@ -1,4 +1,4 @@
-# 测试意图：不同类型可以各自声明同名静态方法，限定调用只采用指定类型中方法的结果。
+intent: "不同类型可以各自声明同名静态方法，限定调用只采用指定类型中方法的结果。"
 entry: src/Catalog.java#Catalog.price
 expected:
   schema: normalizer.pers/1

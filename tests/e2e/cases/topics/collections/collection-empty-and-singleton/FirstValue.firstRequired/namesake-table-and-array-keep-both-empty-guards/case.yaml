@@ -1,4 +1,4 @@
-# 测试意图：物理表与数值数组即使同名也有独立的空集条件，任一来源为空均应触发异常。
+intent: "物理表与数值数组即使同名也有独立的空集条件，任一来源为空均应触发异常。"
 entry: src/Namesake.java#Namesake.run
 expected:
   schema: normalizer.pers/1

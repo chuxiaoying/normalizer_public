@@ -1,4 +1,4 @@
-# 测试意图：缺失结束定界符属于文本块词法错误，应在源码解析阶段给出相应诊断。
+intent: "缺失结束定界符属于文本块词法错误，应在源码解析阶段给出相应诊断。"
 entry: src/TextBlock.java#TextBlock.read
 reject:
   kind: PREPROCESS_REQUIRED

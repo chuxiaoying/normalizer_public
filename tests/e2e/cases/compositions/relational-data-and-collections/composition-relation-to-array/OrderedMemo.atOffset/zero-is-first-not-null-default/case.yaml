@@ -1,4 +1,4 @@
-# 测试意图：零下标可归一化为有序首项；首行备注为空是正常结果，空数组取首项仍须抛出越界异常。
+intent: "零下标可归一化为有序首项；首行备注为空是正常结果，空数组取首项仍须抛出越界异常。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

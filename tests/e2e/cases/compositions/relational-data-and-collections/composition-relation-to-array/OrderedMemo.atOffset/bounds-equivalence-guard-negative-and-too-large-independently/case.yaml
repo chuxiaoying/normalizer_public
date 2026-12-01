@@ -1,4 +1,4 @@
-# 测试意图：分别提前返回的负下标与超长下标检查共同覆盖全部越界路径；余下路径可以安全读取。
+intent: "分别提前返回的负下标与超长下标检查共同覆盖全部越界路径；余下路径可以安全读取。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

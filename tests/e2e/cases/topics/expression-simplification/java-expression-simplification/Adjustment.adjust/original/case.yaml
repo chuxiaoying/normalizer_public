@@ -1,4 +1,4 @@
-# 测试意图：和差联立求得唯一整数解后，互补偏好开关可消去，命中解时返回式中的同值加减也应抵消。
+intent: "和差联立求得唯一整数解后，互补偏好开关可消去，命中解时返回式中的同值加减也应抵消。"
 entry: src/Adjustment.java#Adjustment.adjust
 expected:
   schema: normalizer.pers/1

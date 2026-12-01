@@ -1,4 +1,4 @@
-# 测试意图：去重计数须追溯投影的物理列来源。局部字段名相同但改读审计备注时，表依赖和计数对象都应随之改变。
+intent: "去重计数须追溯投影的物理列来源。局部字段名相同但改读审计备注时，表依赖和计数对象都应随之改变。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

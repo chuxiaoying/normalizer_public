@@ -1,4 +1,4 @@
-# 测试意图：同一成功回执的只读整数字段与自身相减可化为零；产生回执的调用及其失败路径仍须保留。
+intent: "同一成功回执的只读整数字段与自身相减可化为零；产生回执的调用及其失败路径仍须保留。"
 entry: src/ProfileService.java#Beans.ENTRY.score
 expected:
   schema: normalizer.pers/1

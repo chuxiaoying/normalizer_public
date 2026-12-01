@@ -1,4 +1,4 @@
-# 测试意图：同一声明内的多个局部变量按源码顺序初始化，后项可读取前项已算出的值并继续折叠常量。
+intent: "同一声明内的多个局部变量按源码顺序初始化，后项可读取前项已算出的值并继续折叠常量。"
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

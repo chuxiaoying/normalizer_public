@@ -1,4 +1,4 @@
-# 测试意图：当条件决定闭包是否存在时，仅缺席路径取后备值，存在路径保留捕获值与调用实参的运算。
+intent: "当条件决定闭包是否存在时，仅缺席路径取后备值，存在路径保留捕获值与调用实参的运算。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

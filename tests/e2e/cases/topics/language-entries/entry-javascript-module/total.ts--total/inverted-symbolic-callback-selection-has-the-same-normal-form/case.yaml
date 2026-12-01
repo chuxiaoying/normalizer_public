@@ -1,4 +1,4 @@
-# 测试意图：取反守卫并交换闭包与空值分支后，可选调用仍在启用时用捕获的种子减去实参，禁用时返回后备值。
+intent: "取反守卫并交换闭包与空值分支后，可选调用仍在启用时用捕获的种子减去实参，禁用时返回后备值。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：将零放在比较左侧并反转不等号仍表达正长度，应得到相同的判空公式。
+intent: "将零放在比较左侧并反转不等号仍表达正长度，应得到相同的判空公式。"
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1

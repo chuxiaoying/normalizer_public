@@ -1,4 +1,4 @@
-# 测试意图：源码异常可通过中间父类继承受检异常根 Exception，合法异常合同应允许匹配处理器恢复。
+intent: "源码异常可通过中间父类继承受检异常根 Exception，合法异常合同应允许匹配处理器恢复。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

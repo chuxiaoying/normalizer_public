@@ -1,4 +1,4 @@
-# 测试意图：行内局部绑定应保留布尔值的物理列来源。通过局部名称计数与直接对该账户的状态列去重应得到同一查询。
+intent: "行内局部绑定应保留布尔值的物理列来源。通过局部名称计数与直接对该账户的状态列去重应得到同一查询。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

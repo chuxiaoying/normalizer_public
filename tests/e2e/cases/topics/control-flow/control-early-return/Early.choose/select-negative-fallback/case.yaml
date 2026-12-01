@@ -1,4 +1,4 @@
-# 测试意图：早返回路径上的值不受后续计算影响；取负只作用于继续执行路径的返回值。
+intent: "早返回路径上的值不受后续计算影响；取负只作用于继续执行路径的返回值。"
 entry: src/Early.java#Early.choose
 expected:
   schema: normalizer.pers/1

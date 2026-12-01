@@ -1,4 +1,4 @@
-# 测试意图：闭区间收缩为单点时，只能合并针对同一数值的上下界；独立的启用条件仍须与单点判断同时成立。
+intent: "闭区间收缩为单点时，只能合并针对同一数值的上下界；独立的启用条件仍须与单点判断同时成立。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

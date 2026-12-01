@@ -1,4 +1,4 @@
-# 测试意图：通过可见辅助方法原样转发 Object 参数，应保留其宽类型和入口值身份。
+intent: "通过可见辅助方法原样转发 Object 参数，应保留其宽类型和入口值身份。"
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

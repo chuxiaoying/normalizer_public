@@ -1,4 +1,4 @@
-# 测试意图：短路合取中的整数阈值从严格正数改为非负时，零端点进入真域，独立开关仍须成立。
+intent: "短路合取中的整数阈值从严格正数改为非负时，零端点进入真域，独立开关仍须成立。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

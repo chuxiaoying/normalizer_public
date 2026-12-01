@@ -1,4 +1,4 @@
-# 测试意图：调用实参从左至右求值，较早实参完成的局部赋值对较晚实参立即可见。
+intent: "调用实参从左至右求值，较早实参完成的局部赋值对较晚实参立即可见。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

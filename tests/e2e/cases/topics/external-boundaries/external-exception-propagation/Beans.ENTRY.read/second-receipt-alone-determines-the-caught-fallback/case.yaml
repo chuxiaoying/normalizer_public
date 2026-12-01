@@ -1,4 +1,4 @@
-# 测试意图：连续外部调用各有独立回执。首个结果用于第二次调用的入参，是否返回零则只由第二次调用是否抛出被捕获的异常决定。
+intent: "连续外部调用各有独立回执。首个结果用于第二次调用的入参，是否返回零则只由第二次调用是否抛出被捕获的异常决定。"
 entry: src/Pass.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：仅将同一辅助方法的形参收窄为 String，switch 的命中与默认结果保持不变，用完整 PERS 对照文本传参和分支完成。
+intent: "仅将同一辅助方法的形参收窄为 String，switch 的命中与默认结果保持不变，用完整 PERS 对照文本传参和分支完成。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：空值检查仅收窄被检查的输入，独立输入仍须满足自身的可空类型约束。
+intent: "空值检查仅收窄被检查的输入，独立输入仍须满足自身的可空类型约束。"
 entry: src/total.ts#total
 reject:
   fragments:

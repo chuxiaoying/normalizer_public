@@ -1,4 +1,4 @@
-# 测试意图：可空对象先按存在性分域，非空对象的相邻整数界穷尽字段取值，原末尾分支不可达。
+intent: "可空对象先按存在性分域，非空对象的相邻整数界穷尽字段取值，原末尾分支不可达。"
 entry: src/Partition.java#Beans.ENTRY.run
 expected:
   schema: normalizer.pers/1

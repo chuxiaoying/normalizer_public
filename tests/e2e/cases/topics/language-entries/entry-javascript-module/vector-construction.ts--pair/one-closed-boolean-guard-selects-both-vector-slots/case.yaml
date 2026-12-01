@@ -1,4 +1,4 @@
-# 测试意图：同一复合布尔条件控制价格及配套数值时，布尔公式化简须保留两项选择的对应关系。
+intent: "同一复合布尔条件控制价格及配套数值时，布尔公式化简须保留两项选择的对应关系。"
 entry: src/vector-construction.ts#pair
 expected:
   schema: normalizer.pers/1

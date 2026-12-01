@@ -1,4 +1,4 @@
-# 测试意图：小数域允许非整数解，不能沿用整数整除性判矛盾，原联合约束须保留。
+intent: "小数域允许非整数解，不能沿用整数整除性判矛盾，原联合约束须保留。"
 entry: src/System.java#System.consistent
 expected:
   schema: normalizer.pers/1

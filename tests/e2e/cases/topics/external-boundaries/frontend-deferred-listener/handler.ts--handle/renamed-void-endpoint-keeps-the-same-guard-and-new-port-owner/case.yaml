@@ -1,4 +1,4 @@
-# 测试意图：同步零参通知方法重命名后，应绑定声明对象上的新方法；登记动作、派发条件和回执顺序均沿用原语义。
+intent: "同步零参通知方法重命名后，应绑定声明对象上的新方法；登记动作、派发条件和回执顺序均沿用原语义。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

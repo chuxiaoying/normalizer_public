@@ -1,4 +1,4 @@
-# 测试意图：第三次发布要求报价与预留都已执行、正常完成且为正；任一前置步骤失败或未达门槛，都不能产生发布效果。
+intent: "第三次发布要求报价与预留都已执行、正常完成且为正；任一前置步骤失败或未达门槛，都不能产生发布效果。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   P:

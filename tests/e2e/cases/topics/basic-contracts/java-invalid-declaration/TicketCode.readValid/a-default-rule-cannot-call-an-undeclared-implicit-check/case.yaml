@@ -1,4 +1,4 @@
-# 测试意图：接口默认方法中的隐式接收者调用必须能绑定到已声明的方法。找不到目标时应在准入阶段指出调用位置和实参数量。
+intent: "接口默认方法中的隐式接收者调用必须能绑定到已声明的方法。找不到目标时应在准入阶段指出调用位置和实参数量。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

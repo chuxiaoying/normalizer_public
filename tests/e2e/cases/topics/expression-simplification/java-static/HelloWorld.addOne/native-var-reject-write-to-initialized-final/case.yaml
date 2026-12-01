@@ -1,4 +1,4 @@
-# 测试意图：类型推断保留 final 局部的不可再赋值约束，再次写入应明确诊断为更新已初始化的 final 变量。
+intent: "类型推断保留 final 局部的不可再赋值约束，再次写入应明确诊断为更新已初始化的 final 变量。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 reject:
   fragments:

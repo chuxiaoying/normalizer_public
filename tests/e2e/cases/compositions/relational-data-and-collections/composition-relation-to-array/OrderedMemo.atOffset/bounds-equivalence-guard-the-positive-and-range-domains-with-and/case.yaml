@@ -1,4 +1,4 @@
-# 测试意图：用合取条件直接限定合法下标时，只有两个界限都满足才读取字段，其余路径返回缺省文本。
+intent: "用合取条件直接限定合法下标时，只有两个界限都满足才读取字段，其余路径返回缺省文本。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

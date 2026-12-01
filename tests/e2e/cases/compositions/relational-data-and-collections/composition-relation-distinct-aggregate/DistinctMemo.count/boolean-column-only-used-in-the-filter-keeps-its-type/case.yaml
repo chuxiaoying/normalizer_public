@@ -1,4 +1,4 @@
-# 测试意图：关系查询须保留仅用于筛选的布尔列及其类型；该列决定哪些行入选，去重计数的对象仍是入选行的积分。
+intent: "关系查询须保留仅用于筛选的布尔列及其类型；该列决定哪些行入选，去重计数的对象仍是入选行的积分。"
 entry: src/DistinctMemo.java#DistinctMemo.count
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-# 测试意图：开关与正整数阈值均已取得且总定义时，短路结果可定形为两个独立条件的合取。
+intent: "开关与正整数阈值均已取得且总定义时，短路结果可定形为两个独立条件的合取。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

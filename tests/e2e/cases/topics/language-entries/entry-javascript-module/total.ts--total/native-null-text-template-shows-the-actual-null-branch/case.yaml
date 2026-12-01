@@ -1,4 +1,4 @@
-# 测试意图：模板包含条件插值时，只有实际选中 null 的路径才输出其文本拼写，周围字面量在两条路径中均保留。
+intent: "模板包含条件插值时，只有实际选中 null 的路径才输出其文本拼写，周围字面量在两条路径中均保留。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

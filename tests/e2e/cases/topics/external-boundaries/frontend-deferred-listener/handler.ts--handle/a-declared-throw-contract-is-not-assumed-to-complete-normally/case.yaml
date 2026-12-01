@@ -1,4 +1,4 @@
-# 测试意图：宿主对象声明的文档注释含 @throws 时，本例仍要求接纳其零参 void 通知方法：登记无条件发生，通知只在派发路径出现。
+intent: "宿主对象声明的文档注释含 @throws 时，本例仍要求接纳其零参 void 通知方法：登记无条件发生，通知只在派发路径出现。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
