@@ -1,3 +1,4 @@
+intent: "正单位除数的整数商等于已取得被除数；常量非零且满足零除数检查，规范形不保留冗余商。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "右侧求值在外层商成立之前抛出异常时，保留实际内层失败；不得构造外层除法正常值。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.guarded
 expected:
   schema: normalizer.pers/1

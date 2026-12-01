@@ -1,3 +1,4 @@
+intent: "已取得整数与常量选择较小值时，闭下半区可用相邻整数表达；相等点必须保持同一个业务值。"
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 profile: math-candidate-exhaustion
 expected:

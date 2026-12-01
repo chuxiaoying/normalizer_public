@@ -1,3 +1,4 @@
+intent: "手动模式内未覆盖的组合会真实抛异常；多个正常尾臂不足以证明整个选择完整，不能用正常默认值覆盖异常洞。"
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1

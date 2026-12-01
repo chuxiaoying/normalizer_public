@@ -1,3 +1,4 @@
+intent: "在精确小数阶梯中采集调试剖析不改变业务输出；每个明示小数等值点和剩余值的分区都仍由源码决定。"
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1

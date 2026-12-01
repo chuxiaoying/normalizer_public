@@ -1,3 +1,4 @@
+intent: "符号整数取余使用被除数减去除数乘整数商的规范形式；除数为零时不产生正常余数。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1

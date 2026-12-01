@@ -1,3 +1,4 @@
+intent: "零被除数的余数只在非零除数域内是确定的零；不得利用零单位元越过原有失败边界。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1

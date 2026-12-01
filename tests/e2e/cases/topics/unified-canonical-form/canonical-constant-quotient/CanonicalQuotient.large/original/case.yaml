@@ -1,3 +1,4 @@
+intent: "最小 long 与负一相除用精确业务整数计算正常商；不因宿主寄存器边界退回最小值。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.large
 expected:
   schema: normalizer.pers/1

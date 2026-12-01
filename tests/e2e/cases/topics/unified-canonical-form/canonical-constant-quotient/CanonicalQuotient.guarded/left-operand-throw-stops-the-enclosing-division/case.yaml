@@ -1,3 +1,4 @@
+intent: "外层除法先取得左操作数；左侧除零时不再求右侧，外层商及其额外异常都不能发生。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.guarded
 expected:
   schema: normalizer.pers/1

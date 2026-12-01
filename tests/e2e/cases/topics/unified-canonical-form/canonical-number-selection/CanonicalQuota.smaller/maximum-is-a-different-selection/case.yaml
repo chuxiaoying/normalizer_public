@@ -1,3 +1,4 @@
+intent: "选择较大值与选择较小值对非相等输入不同；不能为了共用条件方向而交换业务结果。"
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1

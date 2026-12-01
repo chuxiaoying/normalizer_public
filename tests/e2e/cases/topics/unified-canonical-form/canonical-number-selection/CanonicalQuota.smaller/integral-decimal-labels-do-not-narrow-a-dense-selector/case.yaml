@@ -1,3 +1,4 @@
+intent: "稠密输入不因参与比较的两个小数字面量恰为整数而缩窄；分数值仍应进入原有兜底分支。"
 entry: src/CanonicalQuota.java#CanonicalQuota.smaller
 expected:
   schema: normalizer.pers/1
