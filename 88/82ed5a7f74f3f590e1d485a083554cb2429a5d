@@ -1,0 +1,29 @@
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_aba5b5faf3c629 568
+tests/seeds/topics/expression-simplification/java-static-deep-calls.md
+  s_bf25257a817dfa::t_3027ad780d42b3 66-67
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/wide-argument-preserves-its-domain-through-the-same-helper/src/Pricing.java
+  s_bf25257a817dfa::t_7621b027366e04 1-9
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/wide-argument-preserves-its-domain-through-the-same-helper/case.yaml
+  s_bf25257a817dfa::t_7621b027366e04 1-9
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/text-argument-is-forwarded-to-a-wide-helper-without-conversion/case.yaml
+  s_bf25257a817dfa::t_3027ad780d42b3 1-9
+tests/e2e/cases/topics/expression-simplification/java-static-deep-calls/Pricing.calculate/text-argument-is-forwarded-to-a-wide-helper-without-conversion/src/Pricing.java
+  s_bf25257a817dfa::t_3027ad780d42b3 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8882ed5a7f74f3f590e1d485a083554cb2429a5d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
