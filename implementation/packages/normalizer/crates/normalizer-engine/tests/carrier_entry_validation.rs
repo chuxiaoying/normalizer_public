@@ -70,10 +70,29 @@ fn probe_body(
             value: math::builder::lit_int(2),
         }),
     };
+    let method = Function {
+        params: vec![Parameter {
+            name: "this".into(),
+            typ: "ref?".into(),
+        }],
+        returns: "number".into(),
+        origin: Origin {
+            path: "src/Probe.java".into(),
+            excerpt: String::new(),
+        },
+        body: Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(2),
+        }),
+    };
     let project = Project {
         schema: KERNEL_INPUT_SCHEMA.into(),
         entries: vec![entry.clone()],
-        functions: BTreeMap::from([(entry.clone(), function), ("Probe.helper".into(), helper)]),
+        functions: BTreeMap::from([
+            (entry.clone(), function),
+            ("Probe.helper".into(), helper),
+            ("Probe.method".into(), method),
+        ]),
         entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
         heap_fields: BTreeMap::new(),
         exceptions: BTreeMap::new(),
@@ -576,6 +595,55 @@ fn local_object_write_requires_a_declared_layout_field() {
     );
     assert!(error.contains("result=not-produced"), "{error}");
     assert_eq!(run(action("count")).unwrap(), run(integer(2)).unwrap());
+}
+
+#[test]
+fn virtual_dispatch_requires_receiver_mapping_and_executable_body() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let call = |targets| Node::InvokeVirtual {
+        targets,
+        receiver: Box::new(Node::NewObject {
+            nominal: "Box".into(),
+            fields: BTreeMap::new(),
+            initializers: vec![],
+        }),
+        args: vec![],
+        returns: Ty::Integer,
+    };
+
+    for (targets, expected) in [
+        (
+            BTreeMap::new(),
+            "dispatch target missing from checked receiver layout",
+        ),
+        (
+            BTreeMap::from([("Box".into(), "Probe.missing".into())]),
+            "virtual target has no checked executable body",
+        ),
+    ] {
+        let error = run(call(targets)).unwrap_err();
+        assert!(error.contains(expected), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+    }
+    let actual = run(call(BTreeMap::from([(
+        "Box".into(),
+        "Probe.method".into(),
+    )])))
+    .unwrap();
+    let expected = run(Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(2),
+    }))
+    .unwrap();
+    assert_eq!(actual, expected);
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
