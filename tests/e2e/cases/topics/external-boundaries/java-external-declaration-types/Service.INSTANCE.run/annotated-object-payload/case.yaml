@@ -1,3 +1,4 @@
+# 测试意图：带可空注解的对象载荷不属于本例可接纳的异常字段声明，应在异常类型处报告拒绝。
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

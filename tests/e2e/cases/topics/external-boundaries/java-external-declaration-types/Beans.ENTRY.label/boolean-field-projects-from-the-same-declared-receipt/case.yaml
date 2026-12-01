@@ -1,3 +1,4 @@
+# 测试意图：从同一记录回执选取布尔字段时，结果类型须随所选字段变为布尔值，回执来源保持不变。
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1

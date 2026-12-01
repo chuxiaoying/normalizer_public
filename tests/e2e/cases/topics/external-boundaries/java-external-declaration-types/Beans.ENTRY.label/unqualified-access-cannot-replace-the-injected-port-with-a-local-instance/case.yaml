@@ -1,3 +1,4 @@
+# 测试意图：省略 this 的字段赋值同样会替换注入接收者；赋入本地实例后，应拒绝按原端口归一化。
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

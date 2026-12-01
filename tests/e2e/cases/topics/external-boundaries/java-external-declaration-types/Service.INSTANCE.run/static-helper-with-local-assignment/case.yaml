@@ -1,3 +1,4 @@
+# 测试意图：实例入口调用含局部赋值的静态辅助方法时，本例要求报告需预处理；不能以相邻端口调用的回执代替辅助计算。
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

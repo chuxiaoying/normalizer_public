@@ -1,3 +1,4 @@
+# 测试意图：异常载荷声明为 String 时超出本例接受的字段类型范围，应在异常声明处拒绝。
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

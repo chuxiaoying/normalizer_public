@@ -1,3 +1,4 @@
+# 测试意图：带受支持载荷的异常声明可以作为外部失败类型；成功时返回本次回执，异常完成时传播同次调用的 PortError。
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 expected:
   schema: normalizer.pers/1

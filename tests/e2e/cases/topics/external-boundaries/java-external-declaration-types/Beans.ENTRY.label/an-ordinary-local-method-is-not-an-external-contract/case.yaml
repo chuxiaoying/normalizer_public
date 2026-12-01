@@ -1,3 +1,4 @@
+# 测试意图：端口成员的外部签名不能由带本地方法体的普通实现替代；声明与外部合同不符时应拒绝。
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：静态共享字段不满足实例端口注入合同；即使其类型声明了外部方法，也不能据此建立实例调用。
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 reject:
   fragments:

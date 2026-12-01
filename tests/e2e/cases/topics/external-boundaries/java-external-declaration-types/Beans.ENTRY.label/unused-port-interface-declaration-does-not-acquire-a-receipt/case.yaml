@@ -1,3 +1,4 @@
+# 测试意图：未调用的端口签名即使引用接口类型，返回本地常量的路径也不应产生外部回执。
 entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
 expected:
   schema: normalizer.pers/1

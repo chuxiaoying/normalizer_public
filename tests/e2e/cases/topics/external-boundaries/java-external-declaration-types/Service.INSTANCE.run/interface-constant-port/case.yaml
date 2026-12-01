@@ -1,3 +1,4 @@
+# 测试意图：带常量字段的接口及其具体实现未能建立本例要求的入口接收者绑定，应在入口装配处拒绝。
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:
