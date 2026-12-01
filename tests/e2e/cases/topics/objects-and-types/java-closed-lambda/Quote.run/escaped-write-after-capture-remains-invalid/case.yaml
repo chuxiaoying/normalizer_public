@@ -1,4 +1,4 @@
-intent: "接口常量不计入单抽象方法集合；闭包调用可读该常量作为实参，同时保留捕获值原有的业务分支。"
+intent: "本地引用先确定赋值并被捕获后不得重新赋成 null；被捕获的词法变量已经不再有效 final，不能把旧对象复制出来绕过静态拒绝。"
 entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED
