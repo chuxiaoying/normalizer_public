@@ -944,10 +944,13 @@ impl<'a> Engine<'a> {
                 let fields = fields
                     .into_iter()
                     .map(|(field, ty)| {
-                        need(
+                        // Java row layouts and public type registration both
+                        // succeed before this Sequence(Ref) reaches the engine.
+                        // Other frontends use typed record vectors instead.
+                        assert!(
                             matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
-                            "unsupported collection row field type",
-                        )?;
+                            "checked collection row fields have scalar domains"
+                        );
                         let name = format!("{alias}.{field}");
                         let value = if ty == Ty::Integer {
                             b::acquired_integer_row(name)
