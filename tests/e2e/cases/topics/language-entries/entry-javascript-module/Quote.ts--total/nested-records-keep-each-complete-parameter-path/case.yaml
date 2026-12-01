@@ -1,3 +1,4 @@
+# 测试意图：同一入口记录下的当前金额和历史金额须保留各自完整路径，二者的差不能按同名字段相消。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：只读报价记录的两个数值字段来自同一入口参数；可规范排列加数，同时保留各自的字段来源。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

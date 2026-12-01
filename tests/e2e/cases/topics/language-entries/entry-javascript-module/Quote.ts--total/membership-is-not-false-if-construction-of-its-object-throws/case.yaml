@@ -1,3 +1,4 @@
+# 测试意图：属性存在性判断必须先成功构造被检验的对象；构造期间抛错时保留此前的时钟读取与异常完成。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

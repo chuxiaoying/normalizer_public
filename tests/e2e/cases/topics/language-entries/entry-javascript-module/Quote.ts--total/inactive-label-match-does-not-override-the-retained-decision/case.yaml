@@ -1,3 +1,4 @@
+# 测试意图：不可达的标签相等判断不影响已保留的布尔决定，结果应直接引用入口提供的决定值。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：记录展开源求值失败会中止剩余字段的构造；仅先于失败发生的显式字段读取可观察。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

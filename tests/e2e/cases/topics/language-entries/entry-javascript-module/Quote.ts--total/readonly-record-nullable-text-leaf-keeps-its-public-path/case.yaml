@@ -1,3 +1,4 @@
+# 测试意图：可空文本叶字段仍保留完整入口路径；只有该字段缺失或为空时才选择后备标签。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

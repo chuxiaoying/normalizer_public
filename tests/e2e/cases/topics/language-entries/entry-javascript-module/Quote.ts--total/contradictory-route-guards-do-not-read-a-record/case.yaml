@@ -1,3 +1,4 @@
+# 测试意图：相互矛盾的路由条件使记录读取不可达，正常结果可化为固定后备值。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1

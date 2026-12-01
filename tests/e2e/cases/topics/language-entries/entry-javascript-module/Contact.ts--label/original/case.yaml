@@ -1,3 +1,4 @@
+# 测试意图：联系人记录中的选择标志控制是否返回同一记录的标签；未选择时保留显式空值。
 entry: src/Contact.ts#label
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：嵌套只读记录的非空文本字段可以直接从入口路径读取，无需新增环境读取。
 entry: src/Quote.ts#total
 expected:
   schema: normalizer.pers/1
