@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/normalizer-ir/tests/constant_type_admission.rs
+  s_bf25257a817dfa::t_cb081c0a7a5ce5 62-82
+  s_bf25257a817dfa::t_3f4951e552d7a7 83-110
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_39d99fa743e944 513
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a04f95f7bc9fad496710302e4d01bef72ee77036",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
