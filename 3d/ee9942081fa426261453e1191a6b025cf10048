@@ -1,0 +1,57 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationArray.run/original/case.yaml
+  s_85b97adf1e602f::t_e4ba4a2534db57 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/BadRelationTarget.run/original/case.yaml
+  s_85b97adf1e602f::t_9be9773e685a49 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/CalcDemo.INSTANCE.run/call-in-prologue/case.yaml
+  s_85b97adf1e602f::t_57d6e97b672541 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/CalcDemo.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_7604a36cae9b3f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/CalcDemo.INSTANCE.run/out-of-scope-prologue/case.yaml
+  s_85b97adf1e602f::t_1d17db905a403e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/CalcDemo.INSTANCE.run/wrong-arity-this-constructor/case.yaml
+  s_85b97adf1e602f::t_3bcd271b58003e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/original/case.yaml
+  s_85b97adf1e602f::t_be22b1f79a7063 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/FieldDemo.run/primitive-field-access/case.yaml
+  s_85b97adf1e602f::t_763ec6cd9e359e 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/MissingReturn.run/original/case.yaml
+  s_85b97adf1e602f::t_d04cc26b3aabda 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/StaticContext.run/original/case.yaml
+  s_85b97adf1e602f::t_e818c2573e20db 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.Nested.readNested/a-constructor-with-a-missing-parameter-name-is-not-ignored/case.yaml
+  s_85b97adf1e602f::t_b52144ee01e7a8 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.Nested.readNested/illegal-nested-method-reports-the-original-file-line-and-column/case.yaml
+  s_85b97adf1e602f::t_cc62ba81c1dec0 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.Nested.readNested/original/case.yaml
+  s_85b97adf1e602f::t_80b3d450e88efb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.Nested.readNested/same-line-nesting-keeps-the-original-column/case.yaml
+  s_85b97adf1e602f::t_c71510b473b059 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.read/original/case.yaml
+  s_85b97adf1e602f::t_c30eb94b588197 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.read/reserved-name-is-invalid-even-with-a-java-body/case.yaml
+  s_85b97adf1e602f::t_d851bd72292564 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-block-local-does-not-become-an-input-from-the-caller/case.yaml
+  s_85b97adf1e602f::t_cba78b42d88e02 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-calendar-day-is-not-an-integer-addend/case.yaml
+  s_85b97adf1e602f::t_903a500a9e04f6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-constructor-cannot-be-abstract/case.yaml
+  s_85b97adf1e602f::t_ae403964f2f450 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-constructor-cannot-be-default/case.yaml
+  s_85b97adf1e602f::t_fa22b4a2879c4d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3dee9942081fa426261453e1191a6b025cf10048",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
