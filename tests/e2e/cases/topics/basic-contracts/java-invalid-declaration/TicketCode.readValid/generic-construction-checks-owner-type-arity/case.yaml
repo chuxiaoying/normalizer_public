@@ -1,3 +1,4 @@
+# 测试意图：构造泛型对象时，类的显式类型实参数量须匹配其类型形参数量，即使构造器的值实参数量正确也应检查。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

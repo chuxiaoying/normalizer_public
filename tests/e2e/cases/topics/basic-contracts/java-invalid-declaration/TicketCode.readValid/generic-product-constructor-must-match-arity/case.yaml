@@ -1,3 +1,4 @@
+# 测试意图：即使泛型类型实参数量正确，调用构造器时仍须提供声明要求的全部值实参。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: PREPROCESS_REQUIRED

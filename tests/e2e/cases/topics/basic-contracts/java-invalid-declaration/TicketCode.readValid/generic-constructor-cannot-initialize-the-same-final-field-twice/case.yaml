@@ -1,3 +1,4 @@
+# 测试意图：泛型对象的 final 字段在构造期间只能初始化一次，即使第二次写入相同的值也应在准入阶段拒绝。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：面向源码类的 instanceof 检查要求左侧为引用值，对原生整数做该检查应在静态类型阶段被拒绝。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   kind: PREPROCESS_REQUIRED
