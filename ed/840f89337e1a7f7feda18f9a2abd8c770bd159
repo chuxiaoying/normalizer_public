@@ -1,0 +1,33 @@
+tests/seeds/topics/loops-and-termination/java-loop-fold.md
+  s_bf25257a817dfa::t_cd2a0445b94bdc 202-203
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-max-fallback-contributes-no-range-members/case.yaml
+  s_bf25257a817dfa::t_cd2a0445b94bdc 1-7
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-first-max-arm-contributes-no-range-members/src/RangeValue.java
+  s_bf25257a817dfa::t_cd2a0445b94bdc 1-7
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-max-fallback-contributes-no-range-members/src/RangeValue.java
+  s_bf25257a817dfa::t_cd2a0445b94bdc 1-7
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/negative-first-max-arm-contributes-no-range-members/case.yaml
+  s_bf25257a817dfa::t_cd2a0445b94bdc 1-7
+coverage-handoff/phase-2/results.tsv
+  s_bf25257a817dfa::t_b57e9dfccf0a3a 511-512
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/positive-max-fallback-keeps-all-four-range-members/src/RangeValue.java
+  s_bf25257a817dfa::t_ba2c0b3be49681 1-7
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/positive-max-fallback-keeps-all-four-range-members/case.yaml
+  s_bf25257a817dfa::t_ba2c0b3be49681 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ed840f89337e1a7f7feda18f9a2abd8c770bd159",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
