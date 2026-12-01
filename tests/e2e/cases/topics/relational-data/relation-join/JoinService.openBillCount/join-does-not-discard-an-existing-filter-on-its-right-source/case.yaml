@@ -1,3 +1,4 @@
+intent: "展开连接来源必须保留右表在连接前已有的账户下界；后续状态筛选和连接不能覆盖这个此前限定的候选域。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1

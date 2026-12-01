@@ -1,3 +1,4 @@
+intent: "只在账单侧声明状态筛选时，保留实际连接键和右侧筛选，但不从入口账户参数补造左侧条件。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1

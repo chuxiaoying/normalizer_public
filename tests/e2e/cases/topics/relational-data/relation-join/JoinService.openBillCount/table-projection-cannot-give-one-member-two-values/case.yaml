@@ -1,3 +1,4 @@
+intent: "一个投影成员只能有唯一来源表达式；在连接前同名成员定义两次时拒绝，不能选其中一个改变后续连接匹配。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

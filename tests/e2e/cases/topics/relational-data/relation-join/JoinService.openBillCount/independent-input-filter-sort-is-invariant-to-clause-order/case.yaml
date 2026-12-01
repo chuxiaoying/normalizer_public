@@ -1,3 +1,4 @@
+intent: "独立布尔入参条件和两侧局部谓词可在证明等价后按结构定形；源码子句换位不改变连接键、有效域或行对计数。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1

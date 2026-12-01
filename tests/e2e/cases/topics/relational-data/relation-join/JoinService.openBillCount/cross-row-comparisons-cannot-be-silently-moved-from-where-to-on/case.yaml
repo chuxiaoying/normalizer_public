@@ -1,3 +1,4 @@
+intent: "当前连接合同要求每个 WHERE 子句只筛选一侧行；若该处另写跨两侧的比较，应拒绝而非擅自搬进 ON 改写交付结构。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

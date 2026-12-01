@@ -1,3 +1,4 @@
+intent: "右侧来源名称必须先绑定到实际关系；即使已有同型表和可解析的行别名，也不能据此补造未声明来源。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

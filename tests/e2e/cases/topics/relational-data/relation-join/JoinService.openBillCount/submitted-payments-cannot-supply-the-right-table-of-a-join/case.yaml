@@ -1,3 +1,4 @@
+intent: "一侧是已声明发票表，并不赋予另一侧内存支付集合物理表身份；不满足当前两侧表源限制时应拒绝，不能补造支付表。"
 entry: src/InvoiceAudit.java#InvoiceAudit.matchedPayments
 reject:
   kind: PREPROCESS_REQUIRED

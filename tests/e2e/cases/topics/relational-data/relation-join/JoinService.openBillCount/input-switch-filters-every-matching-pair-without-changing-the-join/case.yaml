@@ -1,3 +1,4 @@
+intent: "与行无关的布尔开关约束全部候选行对；为假时没有结果，为真时仍按原连接键和各侧筛选计数，不把开关绑定到某一侧的列。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "交付为两侧连接的 ON 条件必须建立左右真实行之间的关系；只有左行和入口参数的比较至多是单侧筛选，不能冒充连接键。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

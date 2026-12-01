@@ -1,3 +1,4 @@
+intent: "未声明 WHERE 时，全部满足 ON 的行对都参与计数；不能从方法名或常见业务条件推断账户与状态筛选。"
 entry: src/JoinService.java#JoinService.openBillCount
 expected:
   schema: normalizer.pers/1
