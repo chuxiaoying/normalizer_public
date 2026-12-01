@@ -1,3 +1,4 @@
+intent: "第一次调用成功才能取得第二次回执；即使两个已声明的失败类型相同也要保留各自取得域，并且首个失败会阻止后续调用。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1

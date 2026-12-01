@@ -1,3 +1,4 @@
+intent: "三个正常返回臂仍不能覆盖其余自然数路径；剩余的真实完成是异常，不能因结构偏好将它补作正常 ELSE。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

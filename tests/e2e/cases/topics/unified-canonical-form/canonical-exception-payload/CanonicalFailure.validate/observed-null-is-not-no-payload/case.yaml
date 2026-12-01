@@ -1,3 +1,4 @@
+intent: "明确传入空字符串载体的 null 是可观察载荷值；无实参的构造则没有载荷项，两种结构不能合并。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

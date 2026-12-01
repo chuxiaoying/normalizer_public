@@ -1,3 +1,4 @@
+intent: "全限定 Object 字段仍不是远程异常载荷合同；成功取得值后可继续精确加一，这一后继不能泄漏到异常路径。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1

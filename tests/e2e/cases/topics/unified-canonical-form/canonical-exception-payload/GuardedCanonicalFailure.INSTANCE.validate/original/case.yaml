@@ -1,3 +1,4 @@
+intent: "已启用路径取得分类回执后才可判断两个本地异常；未调用路径不得访问其回执或被纳入异常守卫。"
 entry: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
 expected:
   schema: normalizer.pers/1

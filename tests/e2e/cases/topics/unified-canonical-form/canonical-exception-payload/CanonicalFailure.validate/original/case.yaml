@@ -1,3 +1,4 @@
+intent: "同类型而消息各不相同的异常应保留其各自有效域；输出顺序按已取得的类型、载荷和条件定形。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

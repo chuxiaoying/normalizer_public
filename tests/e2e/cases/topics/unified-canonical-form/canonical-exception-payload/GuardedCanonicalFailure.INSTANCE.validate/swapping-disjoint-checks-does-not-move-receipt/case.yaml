@@ -1,3 +1,4 @@
+intent: "取得一次分类回执后的互斥检查可规范排序终态，但不搬动、复制端口调用或扩大其执行域。"
 entry: src/GuardedCanonicalFailure.java#GuardedCanonicalFailure.INSTANCE.validate
 expected:
   schema: normalizer.pers/1

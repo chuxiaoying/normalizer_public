@@ -1,3 +1,4 @@
+intent: "整数字段的存在不能给远端异常定义新的载荷；失败类型仍按该调用的显式合同建立。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1

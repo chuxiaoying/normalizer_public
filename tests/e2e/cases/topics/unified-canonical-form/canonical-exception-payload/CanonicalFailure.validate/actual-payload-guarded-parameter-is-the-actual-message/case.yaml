@@ -1,3 +1,4 @@
+intent: "由入参守卫触发的本地异常公开实际消息参数；它只在抛出域出现，正常返回域不伪造消息。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

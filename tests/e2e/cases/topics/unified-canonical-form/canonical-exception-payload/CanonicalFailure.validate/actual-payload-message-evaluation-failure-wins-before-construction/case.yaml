@@ -1,3 +1,4 @@
+intent: "先完成外层异常构造的参数求值；消息构造自身失败时，该异常直接完成当前路径，不能继续构造并抛出外层异常。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

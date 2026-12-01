@@ -1,3 +1,4 @@
+intent: "任意对象字段不属于外部异常的载荷合同；日期或其他值不得按字段名猜测，只保留实际端口声明的失败类型。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1

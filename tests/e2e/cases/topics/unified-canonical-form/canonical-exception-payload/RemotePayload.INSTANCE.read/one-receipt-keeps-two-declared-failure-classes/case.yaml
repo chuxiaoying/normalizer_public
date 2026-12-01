@@ -1,3 +1,4 @@
+intent: "一个回执承载多种已声明的可替代完成类型；逐个保留类型及取得关系，不因类型排列或类字段推断出额外载荷。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1

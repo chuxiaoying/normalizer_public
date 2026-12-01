@@ -1,3 +1,4 @@
+intent: "远端异常类型中的同名可空文本字段不等于端口显式承诺的载荷；只交付声明的失败完成及对应回执。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1
