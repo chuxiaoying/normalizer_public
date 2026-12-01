@@ -1,3 +1,4 @@
+# 测试意图：前缀后的可空条件操作数应按选中的分支转为文本；即使选中 null，前后两个分隔符也都保留。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

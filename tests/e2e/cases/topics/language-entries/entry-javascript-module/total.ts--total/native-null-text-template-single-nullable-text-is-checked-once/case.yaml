@@ -1,3 +1,4 @@
+# 测试意图：单个可空文本输入的模板转换应复用同一输入：非空时返回其内容，为 null 时返回文本 null。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

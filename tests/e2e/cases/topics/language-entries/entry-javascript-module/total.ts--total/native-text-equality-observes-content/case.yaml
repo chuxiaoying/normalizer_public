@@ -1,3 +1,4 @@
+# 测试意图：原生文本严格判等按内容判断，规范表达式应保留实际文本参数及目标标签。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
