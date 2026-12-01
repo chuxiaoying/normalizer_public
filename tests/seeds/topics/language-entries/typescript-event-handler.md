@@ -66,3 +66,5 @@ R: void
 **数组字段仍来自同一个事件参数。** 同步回调可接收 `ClickEvent = { values: number[] }`，先以 `const values = event.values` 取得数组，再写 `counter.count`。只写常量 `1` 的对照仍须执行字段读取并保留原 P；改为写 `values.length` 时，S 的写入值是 `LENGTH(event.values)`，不新增独立长度入参。两者在 types 中保留数组字段，在 E 中保留原 counter，各发生一次写入并正常返回 void；依据是 SE-01、RA-11 与 PERS-01/02。
 
 **按条件选择已有状态写入。** 点击回调可从两个已声明的状态根中选一个后再写字段。若 `draft.ready` 为真，就增加 `draft.units`；否则只增加 `reserve.units`。最后无条件清除 `draft.ready`。两条互斥写入的守卫读的是清除之前的状态，不能给未选中的字段补一次写回。把选择式拆成两条带守卫的独立写入并保留最后一次清除，结果应与原选择式相同。
+
+**记录型字段保存传入的同一引用。** 对已有状态 `const state = { inner: { units: 0 } }`，回调执行 `state.inner = input` 后，state 根身份不变，inner 字段指向本次传入的 input。按 SE-01、PERS-01/02，S 记录 `target: state.inner`、`value: input`，正常返回 void；不能改成只复制 input.units，也不能当作替换 state 根。输入类型和原状态字段仍分别声明，后续通过 input 修改字段时，别名关系应保留。
