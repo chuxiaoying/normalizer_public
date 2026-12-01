@@ -53,10 +53,22 @@ fn probe_body(
         bound_port_locations: BTreeMap::new(),
     };
     let entry = "Probe.run".to_string();
+    let helper = Function {
+        params: vec![],
+        returns: "number".into(),
+        origin: Origin {
+            path: "src/Probe.java".into(),
+            excerpt: String::new(),
+        },
+        body: Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(2),
+        }),
+    };
     let project = Project {
         schema: KERNEL_INPUT_SCHEMA.into(),
         entries: vec![entry.clone()],
-        functions: BTreeMap::from([(entry.clone(), function)]),
+        functions: BTreeMap::from([(entry.clone(), function), ("Probe.helper".into(), helper)]),
         entry_contexts: BTreeMap::from([(entry.clone(), EngineContext(context))]),
         heap_fields: BTreeMap::new(),
         exceptions: BTreeMap::new(),
@@ -188,6 +200,51 @@ fn rethrow_requires_handler_and_preserves_caught_exception() {
     .unwrap();
     assert_eq!(rethrown, direct);
     assert!(rethrown.contains(class), "{rethrown}");
+}
+
+#[test]
+fn executable_calls_require_a_registered_target() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let expected = run(Node::Const(AdmittedConstant {
+        ty: Ty::Integer,
+        value: math::builder::lit_int(2),
+    }))
+    .unwrap();
+    let forms: Vec<Box<dyn Fn(&str) -> Node>> = vec![
+        Box::new(|target| Node::Invoke {
+            function: target.into(),
+            args: vec![],
+        }),
+        Box::new(|target| Node::InvokeArguments {
+            function: target.into(),
+            arguments: vec![],
+            defaults: vec![],
+        }),
+    ];
+    for form in forms {
+        let error = run(form("Probe.missing")).unwrap_err();
+        assert!(error.contains("unknown executable call target"), "{error}");
+        assert!(error.contains("result=not-produced"), "{error}");
+        assert_eq!(run(form("Probe.helper")).unwrap(), expected);
+    }
+    let object = |target: &str| Node::InvokeObject {
+        function: target.into(),
+        args: vec![],
+    };
+    assert!(run(object("Probe.missing"))
+        .unwrap_err()
+        .contains("unknown executable call target"));
+    assert!(run(object("Probe.helper"))
+        .unwrap_err()
+        .contains("method needs its acquired receiver"));
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
