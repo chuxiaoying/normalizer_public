@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/a-rejection-name-must-bind-to-a-project-exception/case.yaml
+  s_bf25257a817dfa::t_a263869d8cf1db 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/a-shipment-row-is-not-a-sequence-of-quantities/case.yaml
+  s_bf25257a817dfa::t_d10f383d21eea3 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/a-state-write-must-use-a-field-declared-for-this-entry/case.yaml
+  s_bf25257a817dfa::t_166edf35ad814f 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/a-void-formal-cannot-be-published-as-an-event-input/case.yaml
+  s_bf25257a817dfa::t_3f52fd04a854d2 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/accumulate-into-initialized-zero/case.yaml
+  s_bf25257a817dfa::t_a86e2affe27789 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/acquired-vector-slot-does-not-shadow-row-state-root/case.yaml
+  s_bf25257a817dfa::t_67d6e3923397d7 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/add-the-length-of-the-declared-vector-to-the-base/case.yaml
+  s_bf25257a817dfa::t_1b2f8c3b9551d9 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/aggregate-cannot-use-receipt-outside-its-native-try-block/case.yaml
+  s_bf25257a817dfa::t_795396f78ec6ec 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/an-optional-host-field-cannot-be-published-as-a-required-input/case.yaml
+  s_bf25257a817dfa::t_a7ad623b7f7c96 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/async-nullish-state-write-keeps-its-guard/case.yaml
+  s_bf25257a817dfa::t_23e658ad3fcaa6 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/asynchronous-state-write-keeps-the-real-fractional-input-domain/case.yaml
+  s_bf25257a817dfa::t_9e3c20cd443f50 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/awaited-external-contract-requires-a-promise-element/case.yaml
+  s_bf25257a817dfa::t_1644dfcf57f8bc 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/awaited-record-amount-can-satisfy-a-fractional-equation/case.yaml
+  s_bf25257a817dfa::t_a5494a0419bff2 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/awaited-scalar-amount-is-an-exact-business-number/case.yaml
+  s_bf25257a817dfa::t_816e9e801ae646 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/awaiting-the-opening-balance-after-the-closing-balance-reuses-its-receipt/case.yaml
+  s_bf25257a817dfa::t_5ee7f17661a003 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/awaiting-the-same-promise-twice-reuses-one-receipt/case.yaml
+  s_bf25257a817dfa::t_b8e45dce8fe5a8 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b724acc9d2c7e55c97dc26829aa0a9bfc38b81b4",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
