@@ -679,7 +679,11 @@ impl Engine<'_> {
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
-        let array = array.ok_or_else(|| fail("local array identity is not acquired"))?;
+        // A missing concrete array has length zero and returns above after
+        // recording the bounds failure; a live read always has an identity.
+        let Some(array) = array else {
+            unreachable!("a live local array read has a concrete identity");
+        };
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
