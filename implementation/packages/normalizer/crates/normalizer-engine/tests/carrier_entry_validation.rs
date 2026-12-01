@@ -762,6 +762,41 @@ fn abrupt_identity_operands_skip_checks_and_preserve_exception() {
         assert_eq!(run(expression).unwrap(), expected);
     }
 }
+
+#[test]
+fn record_parameter_integer_field_keeps_its_declared_path() {
+    let params = BTreeMap::from([(
+        "offer".into(),
+        PublicParameter {
+            position: 0,
+            ty: "Offer".into(),
+        },
+    )]);
+    let signature = vec![Parameter {
+        name: "offer".into(),
+        typ: "record<price:number>".into(),
+    }];
+    let field = |name: &str| Node::Field {
+        value: Box::new(Node::Var {
+            name: "offer".into(),
+        }),
+        name: name.into(),
+    };
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            params.clone(),
+            signature.clone(),
+            "number",
+            body,
+        )
+    };
+    let result = run(field("price")).unwrap();
+    assert!(result.contains("offer.price"), "{result}");
+    let error = run(field("missing")).unwrap_err();
+    assert!(error.contains("unknown record field"), "{error}");
+    assert!(error.contains("result=not-produced"), "{error}");
+}
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
     for path in [
