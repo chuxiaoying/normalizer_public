@@ -1,0 +1,33 @@
+tests/e2e/cases/compositions/relational-data-and-state/composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/original/case.yaml
+  s_85b97adf1e602f::t_397d412f6e84ef 1
+tests/e2e/cases/compositions/relational-data-and-state/composition-sql-write-and-inmemory-state/CleanupLog.INSTANCE.removeClosed/return-saved-pre-write-state/case.yaml
+  s_85b97adf1e602f::t_f77c1b3979efb8 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/capture-after-second-write/case.yaml
+  s_85b97adf1e602f::t_f6b941660ff012 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/conditional-write-keeps-its-capture-domain/case.yaml
+  s_85b97adf1e602f::t_717e706b235ff7 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/original/case.yaml
+  s_85b97adf1e602f::t_e47b40173b5f83 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/other-local-name-keeps-shared-root/case.yaml
+  s_85b97adf1e602f::t_68801ec40ca70d 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/write-other-member-does-not-leak/case.yaml
+  s_85b97adf1e602f::t_a01d4e15b386da 1
+tests/e2e/cases/compositions/state-and-objects/composition-state-object-projection/Beans.ENTRY.run/zero-trip-field-header-still-writes-entry-state/case.yaml
+  s_85b97adf1e602f::t_1a031a29e5be5e 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "24f523a2ed4e00a97f026aa686f9c66479abf19d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
