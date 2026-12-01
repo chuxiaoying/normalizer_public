@@ -322,9 +322,10 @@ impl Loaded {
             } else {
                 let mut acquired = symbolic(&p.name, &p.ty)?;
                 if nullable {
-                    if let Value::Sequence { null, .. } = &mut acquired {
-                        *null = engine.nullable_source_array_root(&p.name);
-                    }
+                    let Value::Sequence { null, .. } = &mut acquired else {
+                        unreachable!("nullable array binding has an acquired source sequence");
+                    };
+                    *null = engine.nullable_source_array_root(&p.name);
                 }
                 acquired
             };

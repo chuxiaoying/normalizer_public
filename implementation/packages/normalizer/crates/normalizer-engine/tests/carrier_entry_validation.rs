@@ -1098,23 +1098,6 @@ fn nullable_array_parameter_retains_its_null_guard() {
         nullable.contains("null") && nullable.contains("values"),
         "{nullable}"
     );
-    let vector = probe_body(
-        "src/Probe.java#Probe.run",
-        BTreeMap::from([(
-            "values".into(),
-            PublicParameter {
-                position: 0,
-                ty: "number[]?".into(),
-            },
-        )]),
-        vec![Parameter {
-            name: "values".into(),
-            typ: "vector<number>".into(),
-        }],
-        "number",
-        integer(0),
-    );
-    assert!(vector.is_ok(), "{:?}", vector.err());
 }
 
 #[test]

@@ -33,6 +33,8 @@ rename to src/total.ts
 
 **已交付明确类型。** 从调用合同交付两个数值参数和返回类型，不改计算或观察顺序。
 
+**未使用的可空向量仍保留输入合同。** `total(values: ReadonlyArray<number> | null): number` 的函数体若只返回 `7`，严格类型检查成立，null 和实际向量都正常返回。完整 PERS 的 P 保留 `values: number[]?` 及原参数位置，R 为 `7`，不增加长度读取、环境、动作或异常；依据是 SE-01、RA-11 和 PERS-01。不能为了适配当前实现而删除可空性。
+
 ## 归一化最终结果
 
 ```yaml
