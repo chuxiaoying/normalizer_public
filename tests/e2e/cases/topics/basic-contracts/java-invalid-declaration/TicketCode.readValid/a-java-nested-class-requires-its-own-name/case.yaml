@@ -1,3 +1,4 @@
+# 测试意图：具名嵌套类声明必须提供自己的类名，即使没有成员也不能省略该名称。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

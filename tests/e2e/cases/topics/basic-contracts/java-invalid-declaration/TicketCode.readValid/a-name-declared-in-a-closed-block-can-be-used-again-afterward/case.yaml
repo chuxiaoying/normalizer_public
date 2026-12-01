@@ -1,3 +1,4 @@
+# 测试意图：块内局部变量的作用域随块结束而终止，之后允许重新声明同名变量，读取应绑定到新的声明。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

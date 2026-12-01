@@ -1,3 +1,4 @@
+# 测试意图：关系指令标记须完整匹配，带额外后缀的近似标记仍是普通注释，不改变入口语义。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

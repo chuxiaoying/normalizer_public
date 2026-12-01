@@ -1,3 +1,4 @@
+# 测试意图：输入可空性由输入合同声明，把可空性注解放在局部变量上应触发局部注解位置诊断。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

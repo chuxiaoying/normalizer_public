@@ -1,3 +1,4 @@
+# 测试意图：外部端口必须在支持的声明位置引入，局部变量上的 External 注解应触发位置诊断。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

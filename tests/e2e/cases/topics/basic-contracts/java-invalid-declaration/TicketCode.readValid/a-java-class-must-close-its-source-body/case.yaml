@@ -1,3 +1,4 @@
+# 测试意图：外层类体即使包含完整的方法声明也必须闭合，缺失结束括号应在源码解析阶段报告。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

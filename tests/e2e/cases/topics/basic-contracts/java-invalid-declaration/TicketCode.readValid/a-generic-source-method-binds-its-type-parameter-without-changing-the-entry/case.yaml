@@ -1,3 +1,4 @@
+# 测试意图：入口方法可以声明自己的类型参数，未参与入参和结果计算的类型参数不改变入口的数值合同。
 entry: src/TicketCode.java#TicketCode.readValid
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：局部变量声明需要块作用域，不能单独充当无花括号的 if 分支，即使条件恒真也应拒绝。
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:
