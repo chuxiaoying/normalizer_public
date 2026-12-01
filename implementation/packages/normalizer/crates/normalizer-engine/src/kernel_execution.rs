@@ -1057,10 +1057,10 @@ impl<'a> Engine<'a> {
             }
             Node::TrimText { value } => {
                 let text = self.node(value, env, path)?;
-                need(
+                assert!(
                     text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()),
-                    "standard trim requires a nullable text operand",
-                )?;
+                    "source trim operand is text or null",
+                );
                 Ok(Value::Term(
                     Ty::Text,
                     math::domains::text::trim(text.scalar()?),

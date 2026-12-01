@@ -322,7 +322,7 @@ fn widening_accepts_references_and_rejects_scalar_type_erasure() {
 }
 
 #[test]
-fn standard_trim_requires_text_and_preserves_null_and_nonbreaking_space() {
+fn standard_trim_preserves_null_and_nonbreaking_space() {
     let integer = |n| {
         Node::Const(AdmittedConstant {
             ty: Ty::Integer,
@@ -353,12 +353,6 @@ fn standard_trim_requires_text_and_preserves_null_and_nonbreaking_space() {
             },
         )
     };
-    let error = run(integer(7), text(math::builder::lit_str("7"))).unwrap_err();
-    assert!(
-        error.contains("standard trim requires a nullable text operand"),
-        "{error}"
-    );
-    assert!(error.contains("result=not-produced"), "{error}");
     let expected_output = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     for (input, expected) in [
         (math::builder::lit_str("  A  "), math::builder::lit_str("A")),
