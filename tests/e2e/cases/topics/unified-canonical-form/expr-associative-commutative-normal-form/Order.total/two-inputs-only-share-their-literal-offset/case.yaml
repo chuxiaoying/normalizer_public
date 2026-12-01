@@ -1,3 +1,4 @@
+intent: "两个不同输入只共享字面量偏移时，可消去偏移而不能抵消输入；最后仍是两个实际绑定的有序差。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

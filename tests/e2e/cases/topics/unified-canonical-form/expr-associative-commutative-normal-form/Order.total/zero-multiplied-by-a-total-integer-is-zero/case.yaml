@@ -1,3 +1,4 @@
+intent: "纯整数乘积的操作数已经取得并总有定义时，零因子可消去整棵值；规则不能跳过未执行的动作或潜在异常。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

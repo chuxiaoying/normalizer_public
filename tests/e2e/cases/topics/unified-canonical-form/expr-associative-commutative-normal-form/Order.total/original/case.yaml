@@ -1,3 +1,4 @@
+intent: "两个已取得整数的加法满足交换律；规范方向可不同于源码顺序，但入口声明的参数位置不变。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

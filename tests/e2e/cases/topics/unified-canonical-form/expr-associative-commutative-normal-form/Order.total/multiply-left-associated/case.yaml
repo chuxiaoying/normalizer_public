@@ -1,3 +1,4 @@
+intent: "左结合的精确乘积可按稳定结构键展开重排；相同因子的两个出现次数都须保留。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

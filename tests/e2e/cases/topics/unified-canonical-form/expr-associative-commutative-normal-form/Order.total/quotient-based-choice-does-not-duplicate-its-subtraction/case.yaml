@@ -1,3 +1,4 @@
+intent: "用整数余数决定二分后再做减法时，可保留共同的外层扣减；不为无收益的展开把它复制到两臂。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

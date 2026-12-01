@@ -1,3 +1,4 @@
+intent: "相同分区的两棵条件值先分别归一各臂的可交换算术；等形以后整体相减为零，不需枚举交叉分支。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1
