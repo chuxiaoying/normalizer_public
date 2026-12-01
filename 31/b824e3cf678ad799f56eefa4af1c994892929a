@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/language-entries/entry-frontend-refactor/QuotePanel.ts--refreshQuote/original/case.yaml
+  s_85b97adf1e602f::t_54abe15bd38cd0 1
+tests/e2e/cases/topics/language-entries/entry-frontend-refactor/QuotePanel.ts--refreshQuote/props-cannot-be-recovered-from-its-name/case.yaml
+  s_85b97adf1e602f::t_da20d7383f5fd4 1
+tests/e2e/cases/topics/language-entries/entry-frontend-refactor/QuotePanel.ts--refreshQuote/retained-unselected-help-entry-has-no-effect/case.yaml
+  s_85b97adf1e602f::t_0346c677c4c611 1
+tests/e2e/cases/topics/language-entries/entry-frontend-refactor/QuotePanel.ts--refreshQuote/swapped-source-writes-swap-observation-order/case.yaml
+  s_85b97adf1e602f::t_ee696e566f818d 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "31b824e3cf678ad799f56eefa4af1c994892929a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
