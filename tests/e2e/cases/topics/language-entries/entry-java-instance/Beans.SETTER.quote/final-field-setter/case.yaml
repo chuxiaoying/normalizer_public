@@ -1,3 +1,4 @@
+# 测试意图：通过 setter 建立启动依赖要求目标是可写的内部对象字段；final 字段不满足这种装配方式的赋值条件。
 entry: src/FinalSetter.java#Beans.SETTER.quote
 reject:
   fragments:

@@ -1,3 +1,4 @@
+# 测试意图：由同一构造实参初始化的两个依赖字段共享实例身份；通过引用相等检查后，应采用该实例的定价规则。
 entry: src/Beans.java#Beans.ORDERS.quote
 expected:
   schema: normalizer.pers/1
