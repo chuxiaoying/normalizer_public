@@ -1,3 +1,4 @@
+# 测试意图：恒假条件与逐行谓词合取仍为空集，即使投影会给行值加一，聚合结果也应恒为零。
 entry: src/MapValues.java#MapValues.sumPlusOne
 expected:
   schema: normalizer.pers/1

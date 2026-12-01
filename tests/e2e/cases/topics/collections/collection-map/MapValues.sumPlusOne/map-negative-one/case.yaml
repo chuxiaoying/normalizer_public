@@ -1,3 +1,4 @@
+# 测试意图：逐行减去的单位偏移须保留在求和投影内，每个输入项各减一次，空输入的和为零。
 entry: src/MapValues.java#MapValues.sumPlusOne
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：恒假筛选使去重前的集合必为空，因此不同值的个数可直接折叠为零。
 entry: src/DistinctValues.java#DistinctValues.distinctCount
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+# 测试意图：恒真筛选可从规范查询中消去，但去重计数仍须保留。
 entry: src/DistinctValues.java#DistinctValues.distinctCount
 expected:
   schema: normalizer.pers/1

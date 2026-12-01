@@ -1,3 +1,4 @@
+# 测试意图：整数金额的含端点下界可改写成相邻整数上的严格下界，计数须保留阈值本身并限定在目标账户。
 entry: src/PositiveCount.java#PositiveCount.count
 expected:
   schema: normalizer.pers/1

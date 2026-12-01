@@ -1,3 +1,4 @@
+# 测试意图：减法归约的方向必须保留为初值减元素和，空集合时结果仍为原初值。
 entry: src/ReduceValues.java#ReduceValues.sumFrom
 expected:
   schema: normalizer.pers/1
