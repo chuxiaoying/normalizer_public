@@ -1,0 +1,26 @@
+implementation/packages/normalizer/crates/math/tests/canonical_order_deep_product.rs
+  s_ba834f4c8e14dc::t_c8fb6ba7a80293 18
+  s_ba834f4c8e14dc::t_83f69bf20dc2af 31-43
+  s_ba834f4c8e14dc::t_f566008dab265d 44-61
+  s_ba834f4c8e14dc::t_27e806fce49c04 1-17,19-30
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_ba834f4c8e14dc::t_88bc7d236cf6e6 314-316,323-335
+  s_ba834f4c8e14dc::t_22f99807c9e0ba 317-322,336-342
+  s_ba834f4c8e14dc::t_d84f71047951a6 310-313
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "aee3fa082c1f5545a5d56768d5e46a1342776327",
+  "prompts": {},
+  "sessions": {
+    "s_ba834f4c8e14dc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ca1-6f60-7ff2-9b3d-20c060a505d0",
+        "model": "gpt-6.1-terra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
