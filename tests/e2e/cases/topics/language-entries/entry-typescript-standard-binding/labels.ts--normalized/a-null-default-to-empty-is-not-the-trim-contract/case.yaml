@@ -1,3 +1,4 @@
+intent: "裁剪操作保留 null；显式将 null 替换为空串会改变结果，因此须保留这个条件分支。"
 entry: src/labels.ts#normalized
 expected:
   schema: normalizer.pers/1

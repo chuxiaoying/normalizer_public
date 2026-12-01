@@ -1,3 +1,4 @@
+intent: "官方命名空间的本地别名不改变操作身份，文本裁剪与空白回退应归一为同一组标准操作。"
 entry: src/labels.ts#normalized
 expected:
   schema: normalizer.pers/1

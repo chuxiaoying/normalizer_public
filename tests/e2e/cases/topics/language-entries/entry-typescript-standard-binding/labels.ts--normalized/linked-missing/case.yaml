@@ -1,3 +1,4 @@
+intent: "标准操作的实参依赖本地辅助函数时，该模块必须能够解析；入口已导入标准库也不能补足缺失的源码。"
 entry: src/labels.ts#normalized
 reject:
   fragments:
