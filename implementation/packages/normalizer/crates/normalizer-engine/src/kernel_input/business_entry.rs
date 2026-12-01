@@ -309,9 +309,7 @@ impl EntryContext {
             .get(port)
             .ok_or("missing business return type for port")?;
         if !self.matches_adapter_domain(checked, name) {
-            // The host type checker fixes every call to its declared port
-            // contract, so the call type cannot drift from the port type.
-            unreachable!("external business result disagrees with port type");
+            return Err("external business result disagrees with port type".into());
         }
         Ok(name)
     }
@@ -817,10 +815,7 @@ impl EntryContext {
                     render_value(&aggregate, Some(record))?
                 } else if self.returns == "void" {
                     if !returned.is_null() {
-                        // Both source frontends lower a void entry to a null
-                        // literal (Java emit.rs Unit arm, TypeScript voidReturn),
-                        // so a value here would be an adapter invariant break.
-                        unreachable!("non-void return for void entry");
+                        return Err("non-void return for void entry".into());
                     }
                     "void".into()
                 } else {
