@@ -4,13 +4,6 @@ use math::{builder as b, Expr};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, String>;
-fn need(ok: bool, detail: &str) -> Result<()> {
-    if ok {
-        Ok(())
-    } else {
-        Err(detail.into())
-    }
-}
 fn parse_ir_type(text: &str) -> Result<Ty> {
     Ty::parse_wire(text).map_err(String::from)
 }
@@ -117,12 +110,12 @@ impl TryFrom<WireConstant> for AdmittedConstant {
             (Ty::Decimal, value) => {
                 let token: ExactDecimalToken =
                     serde_json::from_value(value).map_err(|_| "invalid exact decimal token")?;
-                need(
-                    !token.digits.is_empty()
-                        && token.digits.bytes().all(|digit| digit.is_ascii_digit())
-                        && token.power.unsigned_abs() <= 1_000_000,
-                    "invalid exact decimal coefficient or power",
-                )?;
+                if token.digits.is_empty()
+                    || !token.digits.bytes().all(|digit| digit.is_ascii_digit())
+                    || token.power.unsigned_abs() > 1_000_000
+                {
+                    return Err("invalid exact decimal coefficient or power".to_owned());
+                }
                 let number =
                     math::domains::decimal::from_radix_digits(&token.digits, 10, token.power)
                         .ok_or("invalid exact decimal coefficient")?;
@@ -606,19 +599,16 @@ impl DeclaredPortType {
     pub fn resolve(&self) -> Result<Ty> {
         match self {
             Self::Adapter(typ) => parse_ir_type(typ),
-            Self::Source(typ) => {
-                // Source records have one level of scalar fields. Retain the
-                // field-name admission formerly enforced by the wire parser.
-                if let Ty::Record(fields) = typ {
-                    need(
-                        fields.iter().all(|(name, field)| {
-                            crate::executable::valid_record_field(name, field)
-                        }),
-                        "invalid/duplicate record field",
-                    )?;
-                }
-                Ok(typ.clone())
+            // Source records have one level of scalar fields. Retain the
+            // field-name admission formerly enforced by the wire parser.
+            Self::Source(Ty::Record(fields))
+                if fields.iter().any(|(name, field)| {
+                    !crate::executable::valid_record_field(name, field)
+                }) =>
+            {
+                Err("invalid/duplicate record field".to_owned())
             }
+            Self::Source(typ) => Ok(typ.clone()),
         }
     }
 }
