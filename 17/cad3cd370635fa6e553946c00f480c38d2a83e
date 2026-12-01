@@ -1,0 +1,67 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unreached-bodyless-native-declaration-does-not-lock/case.yaml
+  s_85b97adf1e602f::t_24a6fba11f68e5 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-helper-cannot-hide-an-unreachable-statement-after-return/case.yaml
+  s_85b97adf1e602f::t_9677027c5c1bb0 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-helper-cannot-name-a-local-after-a-reserved-word/case.yaml
+  s_85b97adf1e602f::t_ebc776b015cf29 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-nested-class-can-start-with-a-keyword/case.yaml
+  s_85b97adf1e602f::t_ef5517fbf99927 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-nested-interface-cannot-have-a-reserved-name/case.yaml
+  s_85b97adf1e602f::t_4544cacf181b74 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-record-cannot-have-a-reserved-name/case.yaml
+  s_85b97adf1e602f::t_99d56eadb66897 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-static-import-does-not-execute-a-library-operation/case.yaml
+  s_85b97adf1e602f::t_f854249f6aa3e6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-top-level-class-cannot-have-a-reserved-name/case.yaml
+  s_85b97adf1e602f::t_4ec2400ad3b5c6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-valid-diamond-does-not-execute-the-unadmitted-host-library/case.yaml
+  s_85b97adf1e602f::t_ebb4a2addf0521 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/an-unused-wildcard-import-does-not-widen-the-closed-runtime-boundary/case.yaml
+  s_85b97adf1e602f::t_434aa75ba9a892 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/application-types-with-standard-simple-names-do-not-become-builtins-without-imports/case.yaml
+  s_85b97adf1e602f::t_dc2d08935ffdcf 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/array-allocation-requires-a-dimension-after-new-type/case.yaml
+  s_85b97adf1e602f::t_d49a9ec8519d0f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/assertion-mode-cannot-silently-change-an-entry-result/case.yaml
+  s_85b97adf1e602f::t_900ea94b94feaa 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/assignment-must-not-absorb-its-missing-terminator/case.yaml
+  s_85b97adf1e602f::t_11be5d659d825b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/broken-postfix-array-parameter-cannot-be-discarded/case.yaml
+  s_85b97adf1e602f::t_1955486de4fd4a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/calendar-date-is-not-a-boolean-condition/case.yaml
+  s_85b97adf1e602f::t_907e8918089dac 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/calendar-date-local-keeps-the-selected-acquired-business-day/case.yaml
+  s_85b97adf1e602f::t_757b13e9db385f 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/closed-object-type-test-does-not-inherit-another-declared-owner/case.yaml
+  s_85b97adf1e602f::t_041fa37f1b3787 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/combining-unequal-exact-offsets-can-leave-an-addition/case.yaml
+  s_85b97adf1e602f::t_13f53d70ea680a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/combining-unequal-exact-offsets-preserves-the-sign/case.yaml
+  s_85b97adf1e602f::t_4c333c1ad389df 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/comma-between-parameters-cannot-be-inferred/case.yaml
+  s_85b97adf1e602f::t_53848e0d41a8fd 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/comma-declarators-execute-concrete-initializers-in-source-order/case.yaml
+  s_85b97adf1e602f::t_9663e67dd795e6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/comma-declarators-retain-the-surrounding-symbolic-scope/case.yaml
+  s_85b97adf1e602f::t_f31be7530471eb 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/comments-between-qualified-import-components-keep-the-explicit-type/case.yaml
+  s_85b97adf1e602f::t_0429a76bded686 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/compile-time-only-qualified-warning-metadata-keeps-the-return/case.yaml
+  s_85b97adf1e602f::t_cdd9de32443c30 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "17cad3cd370635fa6e553946c00f480c38d2a83e",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
