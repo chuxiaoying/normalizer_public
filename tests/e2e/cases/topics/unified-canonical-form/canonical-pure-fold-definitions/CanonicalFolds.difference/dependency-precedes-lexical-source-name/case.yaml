@@ -1,3 +1,4 @@
+intent: "左侧聚合的投影读取先取得的右侧结果；公共来源名的字典序不能打断依赖，也不能把共享局部误作行变量。"
 entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1

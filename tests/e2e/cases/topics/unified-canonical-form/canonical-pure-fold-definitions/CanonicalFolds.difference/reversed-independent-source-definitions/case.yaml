@@ -1,3 +1,4 @@
+intent: "互无依赖且无动作的纯聚合交换源码定义先后，仍表示各自序列上的同一计算；最终减法操作数的业务角色不能交换。"
 entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1

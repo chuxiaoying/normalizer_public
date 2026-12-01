@@ -1,3 +1,4 @@
+intent: "相同序列、相同捕获值和等价行投影应形成同一纯值结构；若重复体没有 CASE，则不为共享输出引入 LET。"
 entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1

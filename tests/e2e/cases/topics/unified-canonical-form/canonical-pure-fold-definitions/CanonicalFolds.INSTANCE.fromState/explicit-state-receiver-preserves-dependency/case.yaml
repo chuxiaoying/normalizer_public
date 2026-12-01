@@ -1,3 +1,4 @@
+intent: "使用显式 this 不改变入口状态子字段的身份；已读取字段可作为纯聚合的闭合输入，依赖仍记在 E。"
 entry: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
 expected:
   schema: normalizer.pers/1

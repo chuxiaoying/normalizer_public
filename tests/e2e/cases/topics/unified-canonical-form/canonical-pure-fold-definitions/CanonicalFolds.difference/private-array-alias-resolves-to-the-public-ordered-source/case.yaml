@@ -1,3 +1,4 @@
+intent: "局部别名与原有序序列引用同一来源；聚合规范形用公开序列，既不新建独立输入也不改变访问顺序。"
 entry: src/CanonicalFolds.java#CanonicalFolds.difference
 expected:
   schema: normalizer.pers/1

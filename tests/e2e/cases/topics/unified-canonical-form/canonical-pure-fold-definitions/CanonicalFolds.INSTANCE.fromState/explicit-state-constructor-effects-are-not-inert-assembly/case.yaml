@@ -1,3 +1,4 @@
+intent: "入口状态装配只能接收可证明无可观察构造行为的对象；构造器实际抛异常时不能忽略并把字段伪装成已取得状态。"
 entry: src/CanonicalFolds.java#CanonicalFolds.INSTANCE.fromState
 reject:
   fragments:
