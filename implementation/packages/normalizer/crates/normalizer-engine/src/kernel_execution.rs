@@ -521,20 +521,20 @@ impl<'a> Engine<'a> {
         Ok(reference)
     }
 
-    pub(super) fn closed_callback_id(&self, value: Value) -> Result<Option<i64>> {
+    pub(super) fn checked_callback(&self, value: Value) -> Result<(Expr, Option<i64>)> {
         need(
             value.ty() == Ty::Ref,
             "callback requires an acquired reference",
         )?;
         let reference = value.scalar()?;
         if reference.is_null() {
-            return Ok(None);
+            return Ok((reference, None));
         }
         let id = reference
             .as_heap_ref()
             .filter(|id| self.closure_captures.contains_key(id))
             .ok_or_else(|| fail("callback must use a closed acquired closure"))?;
-        Ok(Some(id))
+        Ok((reference, Some(id)))
     }
 
     fn execute_call_frame(
@@ -771,7 +771,7 @@ impl<'a> Engine<'a> {
                 (None, None) => Ok(Value::Term(returns.clone(), b::lit_null())),
             };
         }
-        let Some(id) = self.closed_callback_id(Value::Term(Ty::Ref, reference))? else {
+        let Some(id) = self.checked_callback(Value::Term(Ty::Ref, reference))?.1 else {
             return self.node(fallback, env, path);
         };
         let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
@@ -2215,8 +2215,8 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let left = self.closed_callback_id(left)?;
-                let right = self.closed_callback_id(right)?;
+                let left = self.checked_callback(left)?.1;
+                let right = self.checked_callback(right)?.1;
                 Ok(Value::Term(Ty::Bool, b::lit_bool(left == right)))
             }
             Node::InvokeClosure {
@@ -2227,7 +2227,7 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(callee, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let Some(id) = self.closed_callback_id(value)? else {
+                let Some(id) = self.checked_callback(value)?.1 else {
                     need(
                         self.project.type_only_exception(missing),
                         "missing closure exception must be declared",

@@ -1467,14 +1467,14 @@ impl Engine<'_> {
                     let cell = self.action_value(cell, env)?;
                     let cell = self.checked_lexical_cell(cell)?;
                     let value = self.action_value(value, env)?;
-                    self.closed_callback_id(value.clone())?;
+                    let (value, _) = self.checked_callback(value)?;
                     let path = self.normalize_execution_value(b::and(
                         self.action_path.clone(),
                         self.realtime_completion.continuing_guard(),
                     ));
                     if path.as_bool() != Some(false) {
                         self.realtime_store
-                            .store_guarded(path, cell, "$value", value.scalar()?);
+                            .store_guarded(path, cell, "$value", value);
                     }
                 }
                 Action::Discard { value } => {
