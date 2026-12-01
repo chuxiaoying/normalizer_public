@@ -2,7 +2,7 @@ use normalizer_engine::kernel_input::business_entry::EntryContext as EngineConte
 use normalizer_engine::kernel_input::{
     AdmittedConstant, Function, Loaded, Node, Origin, Parameter, Project, Ty, KERNEL_INPUT_SCHEMA,
 };
-use normalizer_ir::carrier::{Action, EntryContext, PublicParameter};
+use normalizer_ir::carrier::{Action, CallPart, EntryContext, PublicParameter};
 use std::collections::{BTreeMap, BTreeSet};
 
 fn probe(
@@ -278,6 +278,41 @@ fn array_length_requires_an_acquired_array() {
         values: vec![integer(4), integer(5)],
     };
     assert_eq!(run(length(array)).unwrap(), run(integer(2)).unwrap());
+}
+
+#[test]
+fn spread_argument_requires_an_acquired_numeric_tuple() {
+    let run = |body| {
+        probe_body(
+            "src/Probe.java#Probe.run",
+            BTreeMap::new(),
+            vec![],
+            "number",
+            body,
+        )
+    };
+    let call = |value| Node::InvokeArguments {
+        function: "Probe.helper".into(),
+        arguments: vec![CallPart::Spread { value }],
+        defaults: vec![],
+    };
+    let integer = |n| {
+        Node::Const(AdmittedConstant {
+            ty: Ty::Integer,
+            value: math::builder::lit_int(n),
+        })
+    };
+
+    let error = run(call(integer(1))).unwrap_err();
+    assert!(
+        error.contains("spread requires an acquired numeric tuple"),
+        "{error}"
+    );
+    assert!(error.contains("result=not-produced"), "{error}");
+    assert_eq!(
+        run(call(Node::NumberVector { items: vec![] })).unwrap(),
+        run(integer(2)).unwrap()
+    );
 }
 #[test]
 fn invalid_carrier_entry_bindings_return_diagnostics() {
