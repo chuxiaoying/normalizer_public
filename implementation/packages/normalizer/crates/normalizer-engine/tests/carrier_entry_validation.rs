@@ -555,29 +555,6 @@ fn discarded_invocation_requires_a_void_executable_call() {
 }
 
 #[test]
-fn unresolved_variable_fails_instead_of_producing_a_result() {
-    let error = probe_body(
-        "src/Probe.java#Probe.run",
-        BTreeMap::new(),
-        vec![],
-        "number",
-        Node::Var {
-            name: "missing".into(),
-        },
-    )
-    .unwrap_err();
-    assert!(error.contains("unknown variable missing"), "{error}");
-    assert!(error.contains("result=not-produced"), "{error}");
-    assert!(probe(
-        "src/Probe.java#Probe.run",
-        BTreeMap::new(),
-        vec![],
-        "number"
-    )
-    .is_ok());
-}
-
-#[test]
 fn local_assignment_preserves_the_existing_slot_type() {
     let integer = |n| {
         Node::Const(AdmittedConstant {

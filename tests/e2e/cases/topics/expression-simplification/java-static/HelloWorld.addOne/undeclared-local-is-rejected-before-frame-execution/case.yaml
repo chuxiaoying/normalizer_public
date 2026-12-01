@@ -1,0 +1,8 @@
+entry: src/HelloWorld.java#HelloWorld.addOne
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/HelloWorld.java
+  fragments:
+    - '[NORM-SOURCE-NAME]'
+    - location=HelloWorld.addOne
+    - undeclared value missing

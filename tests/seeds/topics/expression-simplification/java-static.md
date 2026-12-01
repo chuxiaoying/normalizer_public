@@ -40,6 +40,8 @@ R: value + 1
 
 本例只观察参数 `value` 和返回值 `value + 1`。
 
+将返回式改为 `missing + value`，但不声明 missing 时，源码没有这个值的绑定。应在源码名称准入处指出 `HelloWorld.addOne` 的未声明值，不执行入口、不产出 PERS，也不能把 missing 补成参数或环境来源。原来只读取已声明 value 的完整 PERS 作为成功对照。
+
 **PERS 验收要点**
 
 - 用无固定大小上限的业务 `number` 统一数值计算，让业务规则摆脱宿主语言的位宽与回绕。

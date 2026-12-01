@@ -2248,10 +2248,9 @@ impl<'a> Engine<'a> {
                 )?;
                 self.execute_call_frame(name, function, captures, path)
             }
-            Node::Var { name } => env
-                .get(name)
-                .cloned()
-                .ok_or_else(|| fail(format!("unknown variable {name}"))),
+            Node::Var { name } => Ok(env.get(name).cloned().unwrap_or_else(|| {
+                unreachable!("a source variable has an acquired frame slot: {name}")
+            })),
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
             Node::If {
                 cond,

@@ -1,0 +1,9 @@
+entry: src/total.ts#total
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/total.ts
+  fragments:
+    - '[NORM-TS-TYPECHECK]'
+    - src/total.ts:2:12
+    - tool_code=TS2304
+    - "Cannot find name 'missing'"
