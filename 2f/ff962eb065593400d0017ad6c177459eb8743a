@@ -1,0 +1,45 @@
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/same-text-from-an-ordinary-literal/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/single-carriage-return-is-a-physical-newline/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/closing-delimiter-at-left-margin-keeps-indentation/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/closing-margin-keeps-intended-leading-spaces/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/interior-blank-line-does-not-reduce-common-indent/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/surrogates-and-nonbreaking-space-are-not-stripped/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/inline-closing-delimiter-has-no-final-line-break/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/opening-delimiter-needs-a-newline/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/unterminated-text-block-has-a-lexical-diagnostic/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/crlf-normalizes-before-escaped-carriage-return/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/embedded-quote-and-braces-are-not-source-structure/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/invalid-escape-is-rejected/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/original/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+tests/e2e/cases/topics/basic-contracts/java-text-block-literal/TextBlock.read/escaped-quotes-and-octal-do-not-close-the-block/case.yaml
+  s_85b97adf1e602f::t_8166326eda9b6a 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2fff962eb065593400d0017ad6c177459eb8743a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
