@@ -1,3 +1,4 @@
+# 测试意图：入口签名保留未使用的 Java Object 形参，其位置和 unknown 值域仍属于 P；独立的常量返回不引入对该参数的取值约束。
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1
