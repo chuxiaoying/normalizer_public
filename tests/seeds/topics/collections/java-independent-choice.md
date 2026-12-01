@@ -84,6 +84,8 @@ R: |-
 
 访问器可先把字段存入局部变量再返回，也可对已取得的整数价格加零。两种写法都不改变被选记录的字段或引入观察；各自的完整 PERS 与直接返回字段的原例一致。
 
+**嵌套字段仍来自同一次选择。** 若 `record Offer(Amount amount)` 的 Amount 已交付且声明 `int units`，候选、备用项及其 amount 均非空，执行 `selected.amount().units` 读取选中报价的数量。按 SE-01、RA-09 和 PERS-01，完整类型分别声明 Offer.amount 与 Amount.units，R 为 `CHOOSE(offers DEFAULT backup AS member0 YIELD member0.amount.units)`；不把 amount 当作一个数、不增加选择，也不改用备用项的字段。本例仍只观察内容，不比较 Java 引用身份。
+
 **较早选中的记录字段可作为后来整数任选的缺省。** 第一次从 offers 取得一个 Offer，空时取 backup。把该次已取得的 `price` 作为第二次从 values 任选的缺省；只在 values 为空时用它。两个选择仍各有身份，并用外层 `member0.price` 把实际值交给内层，不重新选择一条报价。
 
 ### 所选报价是原生数组求和的起点
