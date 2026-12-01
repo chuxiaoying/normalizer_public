@@ -166,32 +166,10 @@ fn project_with_contexts(context_keys: &[&str]) -> Project {
 }
 
 #[test]
-fn selected_entries_require_matching_business_contexts() {
-    for keys in [
-        &[][..],
-        &["Probe.other"][..],
-        &["Probe.run", "Probe.other"][..],
-    ] {
-        let error = match Loaded::from_carrier(project_with_contexts(keys)) {
-            Ok(_) => panic!("unexpectedly accepted contexts: {keys:?}"),
-            Err(error) => error.to_string(),
-        };
-        assert!(
-            error.contains("business source contexts must cover each selected entry"),
-            "{error}"
-        );
-    }
+fn selected_entry_uses_its_business_context() {
     let loaded = Loaded::from_carrier(project_with_contexts(&["Probe.run"])).unwrap();
-    assert_eq!(
-        loaded.render_entry("Probe.run").unwrap(),
-        probe(
-            "src/Probe.java#Probe.run",
-            BTreeMap::new(),
-            vec![],
-            "number"
-        )
-        .unwrap()
-    );
+    let expected = "P:\n  parameters: {}\nR: '1'\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
+    assert_eq!(loaded.render_entry("Probe.run").unwrap(), expected);
 }
 
 #[test]

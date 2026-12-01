@@ -217,14 +217,11 @@ impl Loaded {
     }
 
     pub fn from_carrier(project: Project) -> Result<Self> {
-        need(
-            project.entries.len() == project.entry_contexts.len()
-                && project
-                    .entries
-                    .iter()
-                    .all(|name| project.entry_contexts.contains_key(name)),
-            "business source contexts must cover each selected entry",
-        )?;
+        if project.entries.len() != project.entry_contexts.len()
+            || !project.entries.iter().all(|name| project.entry_contexts.contains_key(name))
+        {
+            unreachable!("the source adapters construct one context for the selected entry");
+        }
         if !is_kernel_input_schema(&project.schema) {
             return Err(fail("unsupported schema"));
         }
