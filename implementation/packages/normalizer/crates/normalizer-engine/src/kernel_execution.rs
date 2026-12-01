@@ -2387,10 +2387,10 @@ impl<'a> Engine<'a> {
                     Node::Le { .. } => BinOpKind::Le,
                     _ => BinOpKind::Eq,
                 };
-                need(
+                assert!(
                     op == BinOpKind::Eq || l.ty() == Ty::Integer,
-                    "ordered comparison requires numbers",
-                )?;
+                    "source ordered comparisons use exact integers",
+                );
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
                 }
