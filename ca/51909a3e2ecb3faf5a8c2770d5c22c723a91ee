@@ -1,0 +1,45 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/a-concrete-startup-helper-can-be-passed-to-an-interface-setter/case.yaml
+  s_85b97adf1e602f::t_049b0e9e679a5b 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/a-java-entry-needs-its-declaring-class-or-static-receiver/case.yaml
+  s_85b97adf1e602f::t_7af0aa4551c48c 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/add-surcharge/case.yaml
+  s_85b97adf1e602f::t_fdedc64be54481 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-native-pricing-method-needs-a-visible-body-or-port/case.yaml
+  s_85b97adf1e602f::t_0f1558653f07b3 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/an-assembled-price-service-can-name-its-static-quote-through-the-field/case.yaml
+  s_85b97adf1e602f::t_15eb4540e6837a 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/assembled-entry-keeps-the-immutable-service-units-from-its-constructor/case.yaml
+  s_85b97adf1e602f::t_74691f6eb9856d 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/assembled-service-keeps-its-binding-through-a-local-alias/case.yaml
+  s_85b97adf1e602f::t_ff4096c7b74aef 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/assembled-service-keeps-the-clock-observation-in-the-live-entry/case.yaml
+  s_85b97adf1e602f::t_2fddb77ab10eb2 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/assembly-class-cannot-invoke-a-private-foreign-constructor/case.yaml
+  s_85b97adf1e602f::t_76ed5c936cd503 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/assembly-follows-the-visible-assignment-and-source-body-not-the-names/case.yaml
+  s_85b97adf1e602f::t_f870c7bdc60718 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/auxiliary-receiver-can-inherit-a-closed-source-method/case.yaml
+  s_85b97adf1e602f::t_9f27a03c9a9a42 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/auxiliary-receiver-can-use-visible-constructor-configuration/case.yaml
+  s_85b97adf1e602f::t_3e2f50362968ce 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/auxiliary-receiver-may-have-closed-static-validation/case.yaml
+  s_85b97adf1e602f::t_f9ea23fcacc39f 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/boolean-literal-does-not-fill-an-integer-constructor-parameter/case.yaml
+  s_85b97adf1e602f::t_ecfb9f4c8203dd 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ca51909a3e2ecb3faf5a8c2770d5c22c723a91ee",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
