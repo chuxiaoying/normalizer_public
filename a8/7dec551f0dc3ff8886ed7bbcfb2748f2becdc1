@@ -1,0 +1,65 @@
+tests/e2e/cases/topics/collections/collection-filter/PositiveCount.count/a-numeric-not-equal-filter-keeps-both-sides-of-zero/case.yaml
+  s_85b97adf1e602f::t_69de1f946a65aa 1
+tests/e2e/cases/topics/collections/collection-filter/PositiveCount.count/original/case.yaml
+  s_85b97adf1e602f::t_9dfe5c2896259b 1
+tests/e2e/cases/topics/collections/collection-filter/PositiveCount.count/raise-positive-threshold/case.yaml
+  s_85b97adf1e602f::t_587863d71980b3 1
+tests/e2e/cases/topics/collections/collection-find-first/First.first/guarded-projected-first-keeps-order-and-no-row-default/case.yaml
+  s_85b97adf1e602f::t_609288206f0e07 1
+tests/e2e/cases/topics/collections/collection-find-first/First.first/known-empty-first-row-does-not-read-a-field/case.yaml
+  s_85b97adf1e602f::t_fe177d8888e3e1 1
+tests/e2e/cases/topics/collections/collection-find-first/First.first/nullable-first-row-cannot-project-the-amount-field/case.yaml
+  s_85b97adf1e602f::t_e18f3b5f9ba5d1 1
+tests/e2e/cases/topics/collections/collection-find-first/First.first/original/case.yaml
+  s_85b97adf1e602f::t_b7795a44c389bd 1
+tests/e2e/cases/topics/collections/collection-find-first/First.first/raise-positive-threshold/case.yaml
+  s_85b97adf1e602f::t_9e693e39af17ba 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/later-filter-cannot-repopulate-empty-relation/case.yaml
+  s_85b97adf1e602f::t_aa4280a0ddf990 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/map-negative-one/case.yaml
+  s_85b97adf1e602f::t_620551b8e56479 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/map-times-two/case.yaml
+  s_85b97adf1e602f::t_e7814364b11944 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/original/case.yaml
+  s_85b97adf1e602f::t_455aaf5772596f 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/projected-offset-is-read-from-an-independent-local-array/case.yaml
+  s_85b97adf1e602f::t_24bb85d5608189 1
+tests/e2e/cases/topics/collections/collection-map/MapValues.sumPlusOne/sum-with-constant-false-filter-is-zero/case.yaml
+  s_85b97adf1e602f::t_b557dd34f20d08 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/all-values-filtered-out-by-constant/case.yaml
+  s_85b97adf1e602f::t_5aac02d48ca7d3 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/distinct-nonnegative-values/case.yaml
+  s_85b97adf1e602f::t_b9455e18c7ef1e 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/every-value-accepted-by-constant/case.yaml
+  s_85b97adf1e602f::t_146268b4665eee 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/integer-is-not-a-boolean-filter/case.yaml
+  s_85b97adf1e602f::t_dc242fee7bed96 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/original/case.yaml
+  s_85b97adf1e602f::t_bf3106bb36f8a8 1
+tests/e2e/cases/topics/collections/collection-order-and-duplicates/DistinctValues.distinctCount/preserve-all-values/case.yaml
+  s_85b97adf1e602f::t_049d01f8318c84 1
+tests/e2e/cases/topics/collections/collection-reduce/ReduceValues.sumFrom/initial-plus-one/case.yaml
+  s_85b97adf1e602f::t_29b0d2e40ac09f 1
+tests/e2e/cases/topics/collections/collection-reduce/ReduceValues.sumFrom/original/case.yaml
+  s_85b97adf1e602f::t_36986668ec10a9 1
+tests/e2e/cases/topics/collections/collection-reduce/ReduceValues.sumFrom/reduce-subtract/case.yaml
+  s_85b97adf1e602f::t_615b306a7e0b9c 1
+tests/e2e/cases/topics/collections/collection-reduce/ReduceValues.sumFrom/sum-row-filter-must-precede-terminal-yield/case.yaml
+  s_85b97adf1e602f::t_6c5d2d77d98de2 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a87dec551f0dc3ff8886ed7bbcfb2748f2becdc1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
