@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/java-entry-signature-must-be-complete/case.yaml
+  s_85b97adf1e602f::t_60584adbaf3b97 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/later-startup-dependency-binding-replaces-an-earlier-default/case.yaml
+  s_85b97adf1e602f::t_5a49228b719235 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/local-receiver-is-not-a-cross-package-class-qualifier/case.yaml
+  s_85b97adf1e602f::t_3340982835d445 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/local-receiver-wins-over-a-same-named-package-type/case.yaml
+  s_85b97adf1e602f::t_ab73b2a63d2d19 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/nonempty-record-canonical-constructor-resolves-selected-receiver/case.yaml
+  s_85b97adf1e602f::t_8c12cb7c3ceb74 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/nullable-declaration-does-not-hide-proven-constructor-binding/case.yaml
+  s_85b97adf1e602f::t_a08934510bb6a6 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/nullable-setter-field-keeps-the-proven-nonnull-helper/case.yaml
+  s_85b97adf1e602f::t_8e10b3bb113093 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/ordinary-setters-assemble-two-distinct-stateless-quote-dependencies/case.yaml
+  s_85b97adf1e602f::t_b3974188a57335 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/original/case.yaml
+  s_85b97adf1e602f::t_cbb355c55cbb8d 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/qualified-java-entry-selects-the-static-field-over-a-same-named-type/case.yaml
+  s_85b97adf1e602f::t_8e12eee9722544 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/qualified-static-helper-returns-the-exact-text-it-wrapped/case.yaml
+  s_85b97adf1e602f::t_43d4c06867f2f7 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/receiver-class-may-have-a-closed-static-initializer/case.yaml
+  s_85b97adf1e602f::t_682a0d32baa0f2 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/rewiring-the-price-service-through-its-startup-setter-needs-a-state-contract/case.yaml
+  s_85b97adf1e602f::t_fb5978e11b53fc 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-package-interface-preserves-the-declared-implementation/case.yaml
+  s_85b97adf1e602f::t_b4c005b874aa4c 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-package-package-private-static-member-is-visible/case.yaml
+  s_85b97adf1e602f::t_41a5c399eb3a44 1
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/same-package-private-static-member-is-rejected/case.yaml
+  s_85b97adf1e602f::t_44a92e88c46030 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2edf73b74a9083e40c8c30cf6ca199c2b2c9f202",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
