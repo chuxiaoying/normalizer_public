@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-record-field-stays-in-one-vector-slot/case.yaml
+  s_bf25257a817dfa::t_71fe0d13610f7d 1-3,5-17
+  s_bf25257a817dfa::t_f035b321f6748d 4
+tests/seeds/topics/language-entries/javascript-module.md
+  s_bf25257a817dfa::t_71fe0d13610f7d 324-325
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-decimal-receipt-stays-in-one-vector-slot/src/vector-construction.ts
+  s_bf25257a817dfa::t_71fe0d13610f7d 1-9
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-decimal-receipt-stays-in-one-vector-slot/case.yaml
+  s_bf25257a817dfa::t_f035b321f6748d 4
+  s_bf25257a817dfa::t_71fe0d13610f7d 1-3,5-14
+coverage-handoff/phase-1/results.tsv
+  s_bf25257a817dfa::t_45ec137ccde256 573-574
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-construction.ts--pair/acquired-record-field-stays-in-one-vector-slot/src/vector-construction.ts
+  s_bf25257a817dfa::t_71fe0d13610f7d 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f5d0708d74b9940b690bf13a28fae5f7361975b2",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
