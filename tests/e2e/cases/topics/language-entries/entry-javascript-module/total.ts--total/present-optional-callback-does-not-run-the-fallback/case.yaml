@@ -1,3 +1,4 @@
+# 测试意图：已取得的回调返回非空文本时，空值回退短路，后备表达式中的无源码调用不影响正常结果。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

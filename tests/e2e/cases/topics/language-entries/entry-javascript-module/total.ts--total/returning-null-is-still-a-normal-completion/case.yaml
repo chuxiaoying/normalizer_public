@@ -1,3 +1,4 @@
+# 测试意图：可空文本入口显式返回 null 属于正常完成，结果公式须保留这个空值。
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1
