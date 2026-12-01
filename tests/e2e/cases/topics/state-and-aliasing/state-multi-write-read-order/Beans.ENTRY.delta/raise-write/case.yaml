@@ -1,3 +1,4 @@
+intent: "写入值的额外常量也属于实际状态更新；从更新值减去写前快照可化为输入加该偏移，并保留 S 的完整新值。"
 entry: src/Ledger.java#Beans.ENTRY.delta
 expected:
   schema: normalizer.pers/1

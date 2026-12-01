@@ -1,3 +1,4 @@
+intent: "含内嵌美元字符的合法字段名应保留整个状态标识；不能按该字符截断名称或将字段从 E 错归为调用回执。"
 entry: src/DollarState.java#DollarState.INSTANCE.run
 expected:
   schema: normalizer.pers/1

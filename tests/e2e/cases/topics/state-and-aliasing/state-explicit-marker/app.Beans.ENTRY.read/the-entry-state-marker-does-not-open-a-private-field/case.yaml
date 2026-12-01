@@ -1,3 +1,4 @@
+intent: "EntryState 描述业务状态身份，并不授予 Java 私有访问权限；另一包的装配直接写入私有字段仍应拒绝。"
 entry: src/app/Beans.java#app.Beans.ENTRY.read
 reject:
   kind: PREPROCESS_REQUIRED

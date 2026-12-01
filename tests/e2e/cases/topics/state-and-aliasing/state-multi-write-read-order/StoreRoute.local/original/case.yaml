@@ -1,3 +1,4 @@
+intent: "局部分配的字段按嵌套守卫写入或保持零；分支保留业务差异，而对该本地对象的更改不出现在外部动作中。"
 entry: src/StoreRoute.java#StoreRoute.local
 expected:
   schema: normalizer.pers/1

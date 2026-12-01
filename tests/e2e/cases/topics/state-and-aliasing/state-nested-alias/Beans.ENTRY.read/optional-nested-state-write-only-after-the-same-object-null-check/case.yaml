@@ -1,3 +1,4 @@
+intent: "可空嵌套状态只能在同一取得引用通过空检查以后复合写；空分支返回后备值，非空分支读取上次写入的结果。"
 entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

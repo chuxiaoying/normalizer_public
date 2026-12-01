@@ -1,3 +1,4 @@
+intent: "没有中间字段更新时，两次嵌套读取来自同一值；其差可化为空间无关的零并实际写入报告字段，正常返回仍保留嵌套原值。"
 entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

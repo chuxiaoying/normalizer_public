@@ -1,3 +1,4 @@
+intent: "已声明的 byte 数组状态以既有有序序列取得；读取它的长度不需要把元素当成普通整数数组重新分配，也不执行写入。"
 entry: src/ByteState.java#ByteState.INSTANCE.length
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "通过入口对象的局部别名读取成员再加常量，仍引用原状态字段路径；别名不形成额外的环境快照。"
 entry: src/Alias.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

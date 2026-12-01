@@ -1,3 +1,4 @@
+intent: "别名和原变量共享本地对象；命中提前返回臂时可读取别名刚写的值并加一，但不造成对外状态写入。"
 entry: src/StoreRoute.java#StoreRoute.local
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,4 @@
+intent: "在局部对象上反向书写等价比较不改变实际写路径；无写入者保留新对象默认值，局部修改不发布为 S。"
 entry: src/StoreRoute.java#StoreRoute.local
 expected:
   schema: normalizer.pers/1
