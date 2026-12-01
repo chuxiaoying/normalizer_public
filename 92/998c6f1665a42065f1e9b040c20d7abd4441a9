@@ -1,0 +1,25 @@
+coverage-handoff/phase-6/results.tsv
+  s_978bbd3373df4c::t_4ecf790b3038ba 367
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/counting-bills-before-applying-the-matched-quota-keeps-both-sources/case.yaml
+  s_978bbd3373df4c::t_d26870406f7f00 1-8
+tests/e2e/cases/topics/basic-contracts/java-name-collision/Beans.ENTRY.run/counting-bills-before-applying-the-matched-quota-keeps-both-sources/src/BillEntry.java
+  s_978bbd3373df4c::t_9af0ce9dffee8a 1-30
+tests/seeds/topics/basic-contracts/java-name-collision.md
+  s_978bbd3373df4c::t_664adab89a173f 94-95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "92998c6f1665a42065f1e9b040c20d7abd4441a9",
+  "prompts": {},
+  "sessions": {
+    "s_978bbd3373df4c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a23095-1e89-7ef1-91c4-058fdd1ff495",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
