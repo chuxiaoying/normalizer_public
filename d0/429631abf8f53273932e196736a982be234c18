@@ -1,0 +1,57 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/a-quoted-line-needs-a-concrete-constructor-before-local-inference/case.yaml
+  s_85b97adf1e602f::t_c6f4cf44fbd05e 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-local-is-assigned-before-addition/case.yaml
+  s_85b97adf1e602f::t_cd272117ecfc1f 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/chapter-seven-simple-java-entry/case.yaml
+  s_85b97adf1e602f::t_7911c406c291c6 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/entry-locator-with-leading-tab-is-not-a-source-path/case.yaml
+  s_85b97adf1e602f::t_55eb13426a50fa 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/entry-source-file-is-not-a-project-root/case.yaml
+  s_85b97adf1e602f::t_2d83b6f8f2230f 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/increment-by-two/case.yaml
+  s_85b97adf1e602f::t_fef792b7caa137 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-lexical-nested-type-shadows-a-top-level-type/case.yaml
+  s_85b97adf1e602f::t_214524bbd6446a 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-local-receiver-is-not-rebound-to-a-homonymous-nested-type/case.yaml
+  s_85b97adf1e602f::t_04ea8e62835efd 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-nested-static-target-retains-its-qualified-owner/case.yaml
+  s_85b97adf1e602f::t_f7d168348a25e7 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-nested-type-binds-an-unqualified-constructor/case.yaml
+  s_85b97adf1e602f::t_84819bb546eba5 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/native-sibling-nested-type-resolves-in-its-enclosing-class/case.yaml
+  s_85b97adf1e602f::t_deb57ca43ba229 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/original/case.yaml
+  s_85b97adf1e602f::t_a942865e454bfb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/parentheses-do-not-make-the-positive-int-boundary-a-direct-minus-operand/case.yaml
+  s_85b97adf1e602f::t_cc1b0f1c0a63bb 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/profile-logs-only-prepare-without-changing-pers/case.yaml
+  s_85b97adf1e602f::t_0e4909f59e100c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/reject-declared-maven-dependency/case.yaml
+  s_85b97adf1e602f::t_5a6c296d098182 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/supplementary-character-is-not-one-java-char/case.yaml
+  s_85b97adf1e602f::t_058aeaeb58d71c 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/unbounded-increment-is-strictly-greater/case.yaml
+  s_85b97adf1e602f::t_d1789f5116e68b 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/unreadable-manifest-directory-cannot-certify-zero-dependencies/case.yaml
+  s_85b97adf1e602f::t_1d9712d56d7f19 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/unused-port-contract-does-not-contribute-to-a-pure-entry/case.yaml
+  s_85b97adf1e602f::t_ea51c36a49f687 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/var-conditional-narrows-the-representable-int-constant-to-char/case.yaml
+  s_85b97adf1e602f::t_9fc9409c4169e5 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d0429631abf8f53273932e196736a982be234c18",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
