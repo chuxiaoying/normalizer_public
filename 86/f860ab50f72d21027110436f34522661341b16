@@ -1,0 +1,43 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/native-narrowing-error-keeps-text-concatenation/case.yaml
+  s_85b97adf1e602f::t_cc6e91e335c132 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/native-narrowing-error-uses-actual-text-parameter/case.yaml
+  s_85b97adf1e602f::t_e9ad9c644eabae 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/nontext-values-use-the-displayed-default/case.yaml
+  s_85b97adf1e602f::t_9d9529f3a67606 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/observing-value-truthiness-is-not-native-tag-testing/case.yaml
+  s_85b97adf1e602f::t_2b92b825d3e915 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/original-failure-payload-is-not-discarded/case.yaml
+  s_85b97adf1e602f::t_b19c4234c5b027 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/original/case.yaml
+  s_85b97adf1e602f::t_65a7661d144dd4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/positive-branch-and-swapped-typeof-operands/case.yaml
+  s_85b97adf1e602f::t_10304c4a169905 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/right-text-failure-retains-the-earlier-comparison-acquisition/case.yaml
+  s_85b97adf1e602f::t_f5ac2d395f10bb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/standard-string-of-a-checked-text-keeps-the-same-value/case.yaml
+  s_85b97adf1e602f::t_72ae1eddb98fe5 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/unproved-direct-return-is-a-type-error/case.yaml
+  s_85b97adf1e602f::t_7c8fc56ac5380e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/unused-first-record-field-fails-before-the-later-initializer/case.yaml
+  s_85b97adf1e602f::t_e07c7ad418ee08 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/wide-input-is-returned-without-narrowing/case.yaml
+  s_85b97adf1e602f::t_555a37e24eff49 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/wide-input-is-thrown-without-wrapping/case.yaml
+  s_85b97adf1e602f::t_d4ed26d635e820 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "86f860ab50f72d21027110436f34522661341b16",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
