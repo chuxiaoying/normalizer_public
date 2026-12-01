@@ -1,3 +1,4 @@
+intent: "关系投影重命名可空文本字段后，仍可按原回执字段做去重计数；融合投影不能计入 null 或丢失回执身份。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

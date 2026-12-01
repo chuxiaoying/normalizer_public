@@ -1,3 +1,4 @@
+intent: "外部回执的共享命名记录布局按声明保留引用；即使字段被层层复用，也不展开成指数级结构或删除已经发生的读取。"
 entry: src/Event.ts#onLoad
 expected:
   schema: normalizer.pers/1

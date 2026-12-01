@@ -1,3 +1,4 @@
+intent: "未调用的端口声明及其空记录返回形状，不是本次页面事件的有效观察；仅发布真实发生的状态写入，不放大 PERS 合同。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

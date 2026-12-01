@@ -1,3 +1,4 @@
+intent: "备用调用仅在主端口出现声明的失败时发起；其状态写入还要等备用回执成功，不能只凭主端口失败就使用备用结果。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

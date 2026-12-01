@@ -1,3 +1,4 @@
+intent: "仅凭事件入参里的两个向量，不能写出要求有类型物理表合同的投影并集；不把业务输入字段冒充数据库绑定。"
 entry: src/Invoices.ts#onLoad
 reject:
   kind: PREPROCESS_REQUIRED

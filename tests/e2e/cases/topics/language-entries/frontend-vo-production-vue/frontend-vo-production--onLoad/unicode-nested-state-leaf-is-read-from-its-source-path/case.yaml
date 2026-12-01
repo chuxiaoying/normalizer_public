@@ -1,3 +1,4 @@
+intent: "读取嵌套页面状态应保留含中文字段名的完整路径；取的是当前实例的已有值，不用对象字面量初值代替。"
 entry: src/Entry.ts#onLoad
 expected:
   schema: normalizer.pers/1

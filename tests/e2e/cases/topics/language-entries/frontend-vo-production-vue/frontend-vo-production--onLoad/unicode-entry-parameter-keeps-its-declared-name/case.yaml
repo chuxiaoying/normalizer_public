@@ -1,3 +1,4 @@
+intent: "合法的 TypeScript 中文入口形参应按声明名称和位置进入业务参数合同；写入公式继续引用原名，不引入替代符号。"
 entry: src/Entry.ts#onLoad
 expected:
   schema: normalizer.pers/1

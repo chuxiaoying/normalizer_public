@@ -1,3 +1,4 @@
+intent: "发起但未等待的外部请求仍按源码进入动作序列；后续状态写入不受虚构的完成等待条件限制。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

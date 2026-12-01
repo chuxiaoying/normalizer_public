@@ -1,3 +1,4 @@
+intent: "同一局部变量上的第二条普通赋值指令覆盖前一次和，而不是与之累加；限额计算使用新投影，先前已发生的端口动作仍保留。"
 entry: src/ArrearsPage.ts#onLoad
 expected:
   schema: normalizer.pers/1

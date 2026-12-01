@@ -1,3 +1,4 @@
+intent: "直接对事件形参里的记录向量筛选、投影并去重计数；来源仍是业务入参，不产生取得向量的外部调用或回执。"
 entry: src/Shipments.ts#onLoad
 expected:
   schema: normalizer.pers/1

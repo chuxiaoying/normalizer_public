@@ -1,3 +1,4 @@
+intent: "空值赋值仅在现有状态为 null 时写入已取得的可空字段；端口调用先于条件写入，不得挪到状态为空的分支。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

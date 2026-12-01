@@ -1,3 +1,4 @@
+intent: "精确加法可合并来自两项的常量偏移，但同一端口先后发生的两次读取不是同一个数；写入式保留两个回执与原发起顺序。"
 entry: src/Amounts.ts#onLoad
 expected:
   schema: normalizer.pers/1

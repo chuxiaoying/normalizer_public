@@ -1,3 +1,4 @@
+intent: "每条本地扩展指令必须对应已声明的操作；第一条查询合法并不能为第二条未知操作背书，应定位后者并拒绝部分结果。"
 entry: src/ArrearsPage.ts#onLoad
 reject:
   fragments:
