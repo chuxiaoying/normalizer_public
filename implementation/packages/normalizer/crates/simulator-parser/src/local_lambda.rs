@@ -90,7 +90,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 || method.is_native
                 || method.is_constructor
                 || method.body.is_none()
-                || !method.type_parameters.is_empty()
                 || !method.throws.is_empty()
                 || !scalar(&method.return_type)
                 || !method.params.iter().all(|(ty, _)| scalar(ty))
