@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_535d8a41b907a4 434-441,452
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_9e8b2d26f5b04d 43,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dfefc9e345cd4eb231cd311a41d856f073981538",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
