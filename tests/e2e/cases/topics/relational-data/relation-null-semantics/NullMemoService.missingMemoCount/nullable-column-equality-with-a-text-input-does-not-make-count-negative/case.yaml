@@ -1,4 +1,4 @@
-intent: "可空列和文本输入的相等谓词可能排除行，但聚合仍是非负计数，故负值备选分支不可达。"
+intent: "可空备注列与请求文本的 SQL 等值比较可能排除未定行，但筛选后计数仍必非负；可以折叠下界守卫，不把 SQL 等值改成空值安全等值。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

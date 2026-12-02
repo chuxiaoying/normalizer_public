@@ -1,4 +1,4 @@
-intent: "有序首项依赖可见的唯一行键；投影未交付声明中所需的键时，不能假装下游仍能引用它排序。"
+intent: "投影必须先交付声明记录的完整字段；这里漏掉排序所需的 id，不能凭底表存在唯一主键替缺失的记录字段补值，因此拒绝。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   kind: PREPROCESS_REQUIRED

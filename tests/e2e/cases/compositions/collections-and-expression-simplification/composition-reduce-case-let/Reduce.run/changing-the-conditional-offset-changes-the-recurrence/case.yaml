@@ -1,4 +1,4 @@
-intent: "交换开关两臂的步长会改变哪些行获得偏移，共享的 LET 定义须反映该变化，初始值仍在聚合外相加。"
+intent: "开关改为为假时才给每行加步长，不能沿用原种子的两臂；聚合仍被使用两次，故由 LET 共享，而初始值只在聚合外加入一次。"
 entry: src/Reduce.java#Reduce.run
 expected:
   schema: normalizer.pers/1

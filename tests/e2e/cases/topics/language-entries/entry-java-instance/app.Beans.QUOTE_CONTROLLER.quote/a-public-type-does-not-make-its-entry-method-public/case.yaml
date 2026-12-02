@@ -1,4 +1,4 @@
-intent: "跨包发布入口要求目标方法本身公开；所属类公开并不足以授权调用包内方法。"
+intent: "跨包发布的接收者类即使公开，私有实例方法也不能被另一包的装配类选为入口。"
 entry: src/app/Beans.java#app.Beans.QUOTE_CONTROLLER.quote
 reject:
   kind: PREPROCESS_REQUIRED

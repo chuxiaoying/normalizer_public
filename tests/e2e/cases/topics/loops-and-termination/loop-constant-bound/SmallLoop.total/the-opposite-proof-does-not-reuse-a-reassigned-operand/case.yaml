@@ -1,4 +1,4 @@
-intent: "只有比较针对同一已取得且未改写的值才能用对立关系消去；右侧重赋后读取的是零，不是左侧测试的旧操作数。"
+intent: "布尔对立关系只适用于同一取得值。短路右侧先把局部重写为零再比较，不能与左侧读取的旧值相消。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

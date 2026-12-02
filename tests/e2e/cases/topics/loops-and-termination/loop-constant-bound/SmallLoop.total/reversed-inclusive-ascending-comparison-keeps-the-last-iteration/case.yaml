@@ -1,4 +1,4 @@
-intent: "比较交换操作数后，升序包含上端点的语义不变；相等时须执行最后一次体。"
+intent: "把 i <= 3 反写为 3 >= i 仍包含相等端点；应执行索引 3 的最后一次累加，而不是改为半开范围。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

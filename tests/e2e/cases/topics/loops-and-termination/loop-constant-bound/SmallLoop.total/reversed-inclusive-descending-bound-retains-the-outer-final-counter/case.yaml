@@ -1,4 +1,4 @@
-intent: "反向闭条件的下降循环既应累计下端点，也应在循环后观察最终减到界外的外层计数器。"
+intent: "反写的下降闭界必须执行零处的最后一轮，并保留外层 i 在循环后的越界值 -1；返回同时观察累计结果和最终计数器。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

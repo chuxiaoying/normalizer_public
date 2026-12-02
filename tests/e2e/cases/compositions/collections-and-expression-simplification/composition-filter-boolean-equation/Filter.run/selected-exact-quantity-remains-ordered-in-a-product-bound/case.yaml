@@ -1,4 +1,4 @@
-intent: "交换等式两侧并调整合取项顺序，应得到同一规范筛选谓词和计数结果。"
+intent: "精确乘积参与逐行筛选时，阈值移项不得丢掉由开关选择的数量；乘数符号未定，仍保留原乘积和严格不等式，不能改写成除法。"
 entry: src/Filter.java#Filter.run
 expected:
   schema: normalizer.pers/1

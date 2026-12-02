@@ -1,4 +1,4 @@
-intent: "过滤已证明关系空时，读取首行字段的路径不成立，判断首行备注为空的结果固定为假而非把缺席解释为 null 值。"
+intent: "关系过滤已证明为空时，不进入首行字段读取；“首行的备注为 NULL”应为假，但账单表仍需留在环境观察中。"
 entry: src/NullMemoService.java#NullMemoService.firstRowHasNullMemo
 expected:
   schema: normalizer.pers/1

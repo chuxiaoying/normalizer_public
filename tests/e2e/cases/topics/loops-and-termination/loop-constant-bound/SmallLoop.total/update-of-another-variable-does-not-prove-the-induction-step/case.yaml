@@ -1,4 +1,4 @@
-intent: "头部更新另一个局部值，无法证明守卫里的索引向退出方向前进；不以无关副作用作为步进。"
+intent: "只有推进守卫所读取绑定的更新才是有限性证据；更新另一个实参不能替代未变的局部归纳变量。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

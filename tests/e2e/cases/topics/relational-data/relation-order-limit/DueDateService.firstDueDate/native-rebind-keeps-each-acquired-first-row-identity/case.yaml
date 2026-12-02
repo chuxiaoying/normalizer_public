@@ -1,4 +1,4 @@
-intent: "同一关系按两套顺序取得的首行不能合并；条件改绑记录后读金额，应随分支选用相应排序，并保留空路缺省。"
+intent: "在同一已取得的 review 关系上，按主键选首行与按优先级再按主键选首行可能得到不同记录；用分支决定取哪个金额，空关系仍走共同的显式缺省。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 expected:
   schema: normalizer.pers/1

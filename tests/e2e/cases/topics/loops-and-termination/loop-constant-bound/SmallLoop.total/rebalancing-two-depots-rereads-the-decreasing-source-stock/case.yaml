@@ -1,4 +1,4 @@
-intent: "上下界两侧的库存值都会在循环中改变；每次前测必须使用减少后的源库存，不能把其初值冻为上界。"
+intent: "循环比较引用每轮更新后的源库存和目的库存；源库存作上界却不是不变量，不能冻结为初始库存。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

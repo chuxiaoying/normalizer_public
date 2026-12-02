@@ -1,4 +1,4 @@
-intent: "单独读取已声明的标量参数不会产生额外效果；读取结果未使用时，入口仍返回原参数。"
+intent: "对纯局部标量求值后只丢弃表达式结果，不产生外部效果；即使该标量由入口参数计算得到，最终仍返回源码指定的原参数。"
 entry: src/total.ts#total
 expected:
   schema: normalizer.pers/1

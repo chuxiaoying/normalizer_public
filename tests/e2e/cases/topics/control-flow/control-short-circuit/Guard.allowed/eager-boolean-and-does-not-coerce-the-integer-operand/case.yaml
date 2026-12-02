@@ -1,4 +1,4 @@
-intent: "布尔与要求类型相容的操作数，整数右值不能隐式充当布尔条件。"
+intent: "Java 布尔与的两侧都须为布尔值；右侧为整数时，入口须以源类型错误拒绝，不能当作真假，也不产生 PERS。"
 entry: src/Guard.java#Guard.allowed
 reject:
   fragments:

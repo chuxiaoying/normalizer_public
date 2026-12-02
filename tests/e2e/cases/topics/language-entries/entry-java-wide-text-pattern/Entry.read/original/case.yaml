@@ -1,4 +1,4 @@
-intent: "宽参数只有在实际为 String 时才能以原值作为文本返回；其他运行时类型走声明的异常路径。"
+intent: "Java 的 Object 入参只有实际为 String 才沿匹配臂以原值返回；其他运行时类型（含 null）执行源码中的 throw，保留异常类型和消息。"
 entry: src/Entry.java#Entry.read
 expected:
   schema: normalizer.pers/1

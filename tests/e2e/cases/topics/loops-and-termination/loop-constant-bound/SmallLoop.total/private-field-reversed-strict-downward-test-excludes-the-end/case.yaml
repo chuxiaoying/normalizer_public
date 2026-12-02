@@ -1,4 +1,4 @@
-intent: "反向书写的严格降序条件排除下端点；只累计实际经过的正索引，不以闭区间代替。"
+intent: "同一对象的别名递减可作为归纳进度，但反写严格条件 0 < position 排除零；结果只累计从 2 开始的实际两轮。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

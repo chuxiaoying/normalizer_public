@@ -1,4 +1,4 @@
-intent: "精确舍入后的符号阈值可以与已取得下界比较，差值对零可化为直接比较；其结果与空备注 SQL 谓词共同限定计数。"
+intent: "筛选已取得的符号金额时，舍入结果减最小金额后大于零可改写为两者直接比较；保留半偶舍入和严格阈值，不把两个业务输入折成常量或删掉空备注谓词。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

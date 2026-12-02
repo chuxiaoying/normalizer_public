@@ -1,4 +1,4 @@
-intent: "来源已被恒假过滤证明为空，计数精确等于零，应走显式零值早退，不把非负误当成非零。"
+intent: "恒假筛选使取得的关系确定为空，因此计数恰为零并走返回 99 的早退；这个结论不能用到行数仅知非负的关系。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
 expected:
   schema: normalizer.pers/1

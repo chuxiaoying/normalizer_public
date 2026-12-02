@@ -1,4 +1,4 @@
-intent: "对同一私有计数器的反向闭比较仍包括最后的下端点；递减别名更新的是被测试字段本身。"
+intent: "当比较和递减通过别名访问同一已取得对象字段时，反写的下降闭界包含零；应按 2、1、0 三轮累计，而不是把更新当成另一个对象。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

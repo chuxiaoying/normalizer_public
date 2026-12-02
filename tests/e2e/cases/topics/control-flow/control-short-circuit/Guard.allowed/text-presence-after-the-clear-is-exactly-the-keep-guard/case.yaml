@@ -1,4 +1,4 @@
-intent: "条件清空局部文本后，其非空判定可化简为保留文本的路径守卫。"
+intent: "局部字符串只在保留守卫为真时不是 null，因此条件赋空后的 null 判定可化简为守卫；此处不检查文本内容。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1

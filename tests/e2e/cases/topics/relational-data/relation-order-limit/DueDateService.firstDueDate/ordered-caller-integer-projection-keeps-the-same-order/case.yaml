@@ -1,4 +1,4 @@
-intent: "调用者提供的记录数组可按优先级与唯一键选择首项；定形保持给定顺序、整数投影和无行零缺省。"
+intent: "按优先级和唯一键从形参数组选首项，返回该行的整数优先级或空集缺省 0；数组来自调用者，不把这次选择登记成物理表观察。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

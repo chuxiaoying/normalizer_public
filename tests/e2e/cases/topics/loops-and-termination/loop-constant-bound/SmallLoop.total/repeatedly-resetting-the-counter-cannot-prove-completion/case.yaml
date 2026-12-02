@@ -1,4 +1,4 @@
-intent: "当前索引反复被重置就可能无法推进到退出边界；不能以头部递增的形式作为有限性证明。"
+intent: "循环体在 i=1 把计数重置为零，导致头部的 i++ 无法证明退出；应拒绝而不是按固定三轮模拟。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

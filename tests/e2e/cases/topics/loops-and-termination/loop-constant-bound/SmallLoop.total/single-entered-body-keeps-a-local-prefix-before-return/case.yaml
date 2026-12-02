@@ -1,4 +1,4 @@
-intent: "允许进入的单轮路径先写入局部再立即返回；零轮路径仍读取原值，不能合并前缀。"
+intent: "前测为真时，只执行一次局部更新并马上返回新值；前测为假时返回原入参，不能把未执行的前缀用于两条路径。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

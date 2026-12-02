@@ -1,4 +1,4 @@
-intent: "三元前测的两个分支都是假，输入分支不改变零轮结论；循环体的更新不发生，返回原值。"
+intent: "三元前测的两个候选值都为假，布尔输入不能产生进入路径；循环体没执行，返回原来的符号数量。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

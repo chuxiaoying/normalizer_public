@@ -1,4 +1,4 @@
-intent: "负的常量下标对任意查询长度都越界，应将宿主数组异常保留为无条件异常结果。"
+intent: "常量负下标在任何数组长度下都无法选中元素，结果须只保留无条件的数组越界异常，不能当成可空备注返回。"
 entry: src/OrderedMemo.java#OrderedMemo.atOffset
 expected:
   schema: normalizer.pers/1

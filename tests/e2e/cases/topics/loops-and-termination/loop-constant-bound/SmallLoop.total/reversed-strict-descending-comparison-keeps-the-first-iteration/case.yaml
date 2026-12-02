@@ -1,4 +1,4 @@
-intent: "反写的下降严格条件包含真实起点但排除相等端点；不能用默认零起点重建前缀。"
+intent: "严格降序条件 0 < i 从实际起点 2 执行 i=2 和 i=1；零只用于停止，不作为累计项。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

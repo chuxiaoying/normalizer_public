@@ -1,4 +1,4 @@
-intent: "对调用者取得的行另用排序别名，不会遮蔽先前同名物理表；表计数与调用者行首项仍分别来自各自的来源。"
+intent: "先对物理表 r 计数，再从调用者的 rows 数组按序取首项。定形时给数组行另选不冲突的别名，不把数组读成表，也不把物理表观察移到参数中。"
 entry: src/FirstFlag.java#FirstFlag.earliest
 expected:
   schema: normalizer.pers/1

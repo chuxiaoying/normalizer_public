@@ -1,4 +1,4 @@
-intent: "对同一私有计数器的反向闭比较仍包括最后的上端点；别名递增后的出界测试在线性执行中发生。"
+intent: "比较反写为 2 >= position 时，私有字段同步受别名递增，必须执行索引为 2 的最后一轮；出界发生在更新后。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

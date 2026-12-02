@@ -1,4 +1,4 @@
-intent: "方法体首轮必定直接返回时，名义高上界后的迭代不可达；不消耗预算模拟这些虚假路径。"
+intent: "循环的名义上界很高，但首轮无条件返回；只为真正执行的路径分析，不能为必不可达的迭代耗尽预算。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1
