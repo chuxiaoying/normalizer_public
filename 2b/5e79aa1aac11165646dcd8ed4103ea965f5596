@@ -1,0 +1,23 @@
+design/chapters/08-统一定形.md
+  s_85b97adf1e602f::t_3242a35ab83ba6 220,226,252,297,375,379,390,406
+design/chapters/05-关系代数.md
+  s_85b97adf1e602f::t_3242a35ab83ba6 552,585
+design/chapters/07-PERS登场.md
+  s_85b97adf1e602f::t_3242a35ab83ba6 297,301
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2b5e79aa1aac11165646dcd8ed4103ea965f5596",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
