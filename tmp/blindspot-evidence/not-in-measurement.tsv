@@ -1,0 +1,10 @@
+scope	path
+rust-not-mapped	implementation/packages/normalizer/crates/java-frontend/src/stages/mod.rs
+rust-not-mapped	implementation/packages/normalizer/crates/math/src/domains/mod.rs
+rust-not-mapped	implementation/packages/normalizer/crates/math/src/domains/primitive/mod.rs
+rust-not-mapped	implementation/packages/normalizer/crates/math/src/lib.rs
+rust-not-mapped	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/mod.rs
+rust-not-mapped	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_result.rs
+rust-not-mapped	implementation/packages/normalizer/crates/normalizer-engine/src/lib.rs
+rust-not-mapped	implementation/packages/normalizer/crates/normalizer-ir/src/lib.rs
+rust-not-mapped	implementation/packages/normalizer/crates/simulator-parser/src/lib.rs

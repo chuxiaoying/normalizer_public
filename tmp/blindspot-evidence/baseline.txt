@@ -1,0 +1,12 @@
+7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+LLVM (http://llvm.org/):
+  LLVM version 20.1.8-rust-1.90.0-stable
+  Optimized build.
+v24.22.3

@@ -1,0 +1,34 @@
+{
+  "baseline": "7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8",
+  "e2e": {
+    "tests": 4238,
+    "pass": 3713,
+    "fail": 525,
+    "skipped": 0,
+    "cancelled": 0,
+    "todo": 0
+  },
+  "runner_exit": 1,
+  "rust_files": 100,
+  "rust": {
+    "lines_total": 35844,
+    "lines_hit": 35215,
+    "lines_blind": 501,
+    "lines_panic": 128,
+    "branches_total": 10082,
+    "branches_hit": 9636,
+    "branches_blind": 352,
+    "branches_panic": 94
+  },
+  "v8": {
+    "js-function_total": 382,
+    "js-function_hit": 369,
+    "js-block_total": 2216,
+    "js-block_blind": 493,
+    "js-block_hit": 1721,
+    "js-block_hit_from_covering_range": 509,
+    "js-function_blind": 13,
+    "js-block_panic": 2
+  },
+  "v8_files": 22
+}

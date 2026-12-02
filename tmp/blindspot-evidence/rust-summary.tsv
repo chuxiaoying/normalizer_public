@@ -1,0 +1,7 @@
+crate	lines_total	lines_hit	lines_panic	lines_blind	branches_total	branches_hit	branches_panic	branches_blind
+java-frontend	8317	8151	33	133	2774	2646	24	104
+math	9575	9459	15	101	2764	2668	11	85
+normalizer-engine	11890	11606	69	215	2784	2587	55	142
+normalizer-ir	1178	1149	8	21	346	329	2	15
+pipeline	455	431	2	22	104	97	1	6
+simulator-parser	4429	4419	1	9	1310	1309	1	0
