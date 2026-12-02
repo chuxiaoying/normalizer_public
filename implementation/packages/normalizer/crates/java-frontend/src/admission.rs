@@ -1256,7 +1256,7 @@ pub(crate) fn assembled_instance_method<'a>(
 ) -> Option<(String, &'a JavaMethod)> {
     named_method_for_arity(class, member, arity).filter(|(_, method)| {
         !method.is_static()
-            && method.body().is_some()
+            && (method.body().is_some() || method.is_native())
             && instance_member_visible(caller, class, method)
     })
 }

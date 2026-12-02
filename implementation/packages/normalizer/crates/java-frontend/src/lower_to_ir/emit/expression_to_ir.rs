@@ -1267,7 +1267,7 @@ impl Lowering<'_> {
                 let owner = self.owner;
                 let (key, chosen) =
                     crate::admission::named_method_for_arity(owner, method, args.len())?;
-                let args = args
+                let mut args = args
                     .iter()
                     .zip(chosen.params())
                     .map(|(arg, (ty, name))| {
@@ -1278,7 +1278,11 @@ impl Lowering<'_> {
                         )
                     })
                     .collect::<Option<Vec<_>>>()?;
-                if chosen.is_native() && chosen.is_static() {
+                if chosen.is_native() {
+                    if !chosen.is_static() {
+                        let (_, receiver) = self.expression(&J::Ident("this".into()), scope)?;
+                        args.insert(0, receiver);
+                    }
                     let returns = self.local_domain(chosen.return_type())?;
                     return Some((
                         returns,

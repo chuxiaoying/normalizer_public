@@ -80,6 +80,35 @@ fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
 }
 
 #[test]
+fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
+    let lowered = lower_at(
+        "class Entry {
+            static final Entry INSTANCE = new Entry();
+            private native int estimate(int units);
+            int run(int units) {
+                if (false) return this.estimate(units);
+                return units * 2;
+            }
+        }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    )
+    .expect("the call must reach IR for the engine to decide reachability");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected source actions");
+    };
+    let [Action::Branch { condition, yes, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the original guard and following return");
+    };
+    assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(false)));
+    assert!(matches!(yes.as_slice(),
+        [Action::Return { value: Node::UnavailableCall { target, operands, .. } }]
+        if target == "Entry.estimate"
+            && matches!(operands.as_slice(),
+                [Node::EntryReceiverReference { nominal }, Node::Var { name }]
+                if nominal == "Entry" && name == "units")));
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
