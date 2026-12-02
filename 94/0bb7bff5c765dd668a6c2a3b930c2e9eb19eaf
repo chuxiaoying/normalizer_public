@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_3c5bb76f9aef6f 1862-1863
+  s_bf25257a817dfa::t_629304727cc423 1855-1856,1858-1861,1864-1866,1872,1879,1890,1899,1902-1903,1906,1908,1913-1915,1917,1921,1930,1936,1956
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_3c5bb76f9aef6f 1239-1243
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_54d01ecb151463 672-710
+  s_bf25257a817dfa::t_7a26449c7e861d 671
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "940bb7bff5c765dd668a6c2a3b930c2e9eb19eaf",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
