@@ -77,7 +77,8 @@ export function compileTypedTuple(checker, sf, fn) {
     if (!ts.isObjectLiteralExpression(expr)) fail(invalidSlot);
     const fields = Object.create(null);
     for (const prop of expr.properties) {
-      if (!ts.isPropertyAssignment(prop) || !ts.isIdentifier(prop.name) || !uid(prop.name.text)
+      if (!ts.isPropertyAssignment(prop)
+          || !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || !uid(prop.name.text)
           || prop.name.text === '__proto__' || Object.hasOwn(fields, prop.name.text)) fail(invalidSlot);
       const value = unwrap(prop.initializer);
       if (ts.isStringLiteral(value)) fields[prop.name.text] = value.text;

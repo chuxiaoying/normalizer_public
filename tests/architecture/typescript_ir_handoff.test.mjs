@@ -123,7 +123,7 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]];
   function receipt(failed: boolean): Receipt {
     if (failed) return ["offline"];
-    return [undefined, { ok: true }, "sent"];
+    return [undefined, { "ok": true }, "sent"];
   }
   export function run(): number {
     const [error, result, ...trace] = receipt(false);
@@ -142,6 +142,7 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.equal(tuple.yes.kind, 'literal');
   assert.equal(tuple.no.kind, 'literal');
   assert.equal(tuple.no.items.length, 3);
+  assert.deepEqual(Object.entries(tuple.no.items[1].fields), [['ok', true]]);
 });
 
 test('VO production keeps an external call, its wait and the dependent write in order', t => {
