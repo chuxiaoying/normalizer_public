@@ -31,10 +31,11 @@ function closedFormals(formals, role, checker) {
   });
 }
 
-function closedErrorDeclaration(declared, checker, sf) {
+function closedClassDeclaration(declared, checker, sf, {requireError = false} = {}) {
   if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
       || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
   const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
+  if (!heritage.length) return !requireError;
   return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
     && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
       declaration => declaration.getSourceFile().isDeclarationFile);
@@ -42,7 +43,16 @@ function closedErrorDeclaration(declared, checker, sf) {
 
 function rejectionNames(method, checker, sf) {
   const names = [];
-  for (const tag of ts.getJSDocTags(method)) {
+  const tags = [...ts.getJSDocTags(method)];
+  // TypeScript treats a comment on the opening brace's line as trailing trivia.
+  // At the first member it can only qualify that member, never a preceding one.
+  if (method === method.parent.members[0]) {
+    ts.forEachTrailingCommentRange(sf.text, method.pos, (start, end) => {
+      const doc = ts.parseIsolatedJSDocComment(sf.text, start, end - start)?.jsDoc;
+      if (doc?.tags) tags.push(...doc.tags);
+    });
+  }
+  for (const tag of tags) {
     if (tag.tagName.text !== 'N') continue;
     const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
     if (!name || names.includes(name)) fail('external method requires explicit, nonduplicate @N rejects ErrorType tags');
@@ -51,7 +61,7 @@ function rejectionNames(method, checker, sf) {
       names.push(name);
       continue;
     }
-    if (!closedErrorDeclaration(declared, checker, sf)) {
+    if (!closedClassDeclaration(declared, checker, sf, {requireError: true})) {
       fail('unresolved project exception declaration ' + name);
     }
     names.push(name);
@@ -123,7 +133,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (!marks.size) {
       if (ts.isFunctionDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isInterfaceDeclaration(st)
           || isLocalExportList(st) || isOfficialNamespaceImport(st)
-          || closedErrorDeclaration(st, checker, sf)) continue;
+          || closedClassDeclaration(st, checker, sf)) continue;
       if (synchronous && ts.isVariableStatement(st)) {
         fail('synchronous event module data requires a declared source role, such as @N entryState');
       }
