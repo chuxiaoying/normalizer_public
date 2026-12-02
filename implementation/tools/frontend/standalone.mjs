@@ -32,9 +32,8 @@ function declaredParameter(node, checker) {
 }
 
 function resolvedParameter(type, checker) {
-  // Compare the compiler's native array type, not a source identifier
-  // named ReadonlyArray. A tuple or branded primitive is not a vector.
-  if (type && checker.isArrayType(type) && type.target?.symbol?.name === 'ReadonlyArray') {
+  // The checker recognizes the built-in Array and ReadonlyArray declarations.
+  if (type && checker.isArrayType(type)) {
     const [item, ...extra] = checker.getTypeArguments(type);
     if (item?.flags === ts.TypeFlags.Number && !extra.length) return readonlyVector;
   }
