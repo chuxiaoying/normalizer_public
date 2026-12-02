@@ -6,15 +6,16 @@ use std::{
 };
 type Result<T> = std::result::Result<T, String>;
 
+fn canonicalize(path: &Path) -> Result<PathBuf> {
+    path.canonicalize().map_err(|error| fail(error.to_string()))
+}
+
 fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
     need(
         !Path::new(relative).is_absolute(),
         "source must be relative",
     )?;
-    let p = root
-        .join(relative)
-        .canonicalize()
-        .map_err(|e| fail(e.to_string()))?;
+    let p = canonicalize(&root.join(relative))?;
     need(p.starts_with(root), "source escapes project")?;
     Ok(p)
 }
@@ -42,7 +43,7 @@ fn read(path: &Path) -> Result<String> {
     String::from_utf8(bytes).map_err(|e| fail(e.to_string()))
 }
 pub(super) fn read_project(path: &Path) -> Result<Loaded> {
-    let path = path.canonicalize().map_err(|e| fail(e.to_string()))?;
+    let path = canonicalize(path)?;
     let root = path.parent().ok_or_else(|| fail("missing project root"))?;
     let project: Project =
         serde_json::from_str(&read(&path)?).map_err(|error| fail(error.to_string()))?;
