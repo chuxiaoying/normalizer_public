@@ -309,11 +309,11 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
 /// identity); this proof additionally rules out partial or effectful operands.
 /// Multiple varying slots retain the one shared selector.
 pub fn number_vector_choice(guard: &Expr, yes: &Expr, no: &Expr) -> Option<Expr> {
-    let (yes, no) = (yes.as_array_lit()?, no.as_array_lit()?);
-    if !total_guard(guard) || !yes.iter().chain(no).all(total_number) {
+    if !yes.as_array_lit()?.iter().chain(no.as_array_lit()?).all(total_number) {
         return None;
     }
-    factor_one_vector_slot(guard, yes, no, |_| true)
+    let value = b::case_when(vec![(guard.clone(), yes.clone())], no.clone());
+    settled_number_vector_choice(&value, |_| false)
 }
 
 /// The two vector expressions were settled under their respective guards.
@@ -358,10 +358,6 @@ fn factor_one_vector_slot(
         }
     }
     let (index, then_value, else_value) = changed?;
-    // A nested varying slot may increase the CASE count after flattening.
-    if then_value.has_case_when() || else_value.has_case_when() {
-        return None;
-    }
     let mut items = yes.to_vec();
     items[index] = crate::normalize(b::case_when(
         vec![(guard.clone(), then_value.clone())],
