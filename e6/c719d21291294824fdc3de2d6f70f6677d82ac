@@ -1,0 +1,24 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  h_c70aa1407e9daa 693-694,706
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_constants.rs
+  h_c70aa1407e9daa 24-28,44-50
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  h_c70aa1407e9daa 868-899
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  h_c70aa1407e9daa 68,152-155
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  h_c70aa1407e9daa 671,984,1249,1258-1267
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  h_c70aa1407e9daa 59-62,262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e6c719d21291294824fdc3de2d6f70f6677d82ac",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
