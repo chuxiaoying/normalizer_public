@@ -1,0 +1,14 @@
+implementation/tools/frontend/standalone.mjs
+  h_c70aa1407e9daa 564-566,572
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e09a80ae07f6c17667fe815ba5036d83f3e800a5",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
