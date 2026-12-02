@@ -1,0 +1,27 @@
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_85b97adf1e602f::t_c61862a0d340c1 248
+implementation/packages/normalizer/crates/math/src/normalize/relation.rs
+  s_85b97adf1e602f::t_0e6aa6f3295dd5 100-107
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_606de829ef98eb 141,179,182-188,224,243,301,321-328,337,368,373,378,389
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/matching-endpoint-subscripts-do-not-prove-the-interior-slot/case.yaml
+  s_85b97adf1e602f::t_a2e3a8b825aef5 1-6
+tests/e2e/cases/topics/loops-and-termination/java-loop-fold/ArrearsService.INSTANCE.positiveTotal/matching-endpoint-subscripts-do-not-prove-the-interior-slot/src/SlotService.java
+  s_85b97adf1e602f::t_0a6e3efa126e45 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2e11801903500487081a5a82ebdf4b1cd6c7bb58",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
