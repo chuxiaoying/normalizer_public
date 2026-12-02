@@ -49,11 +49,34 @@ for (let index = 0; index < lines.length; index++) {
   let ending = index + 2;
   while (ending < lines.length && lines[ending] !== '  ...') ending++;
   assert.ok(ending < lines.length, 'incomplete TAP diagnostic for ' + fixture.title);
-  const diag = YAML.parse(lines.slice(index + 2, ending).map(x => x.replace(/^  /, '')).join('\n'));
+  const snippet = lines.slice(index + 2, ending).map(x => x.replace(/^  /, ''));
+  const document = YAML.parseDocument(snippet.join('\n'));
+  // Node TAP may truncate an object as "'... 8470 more characters", which is not valid YAML.
+  // Fall back to independently reading top-level scalar metadata, not skipping the case.
+  let diag;
+  if (!document.errors.length) diag = document.toJS();
+  else {
+    diag = {};
+    for (const row of snippet) {
+      const scalar = row.match(/^(error|message|name|code|failureType):\s*(.*)$/);
+      if (!scalar) continue;
+      const key = scalar[1];
+      if (/^[>|][+-]?$/.test(scalar[2])) {
+        const start = snippet.indexOf(row) + 1;
+        const content = [];
+        for (let next = start; next < snippet.length && /^  |^$/.test(snippet[next]); next++) {
+          content.push(snippet[next].replace(/^  /, ''));
+        }
+        diag[key] = content.join('\n');
+      } else {
+        diag[key] = scalar[2].replace(/^['"]|['"]$/g,'');
+      }
+    }
+  }
   index = ending;
-  const error = String(diag.error ?? diag.message ?? diag.name ?? '测试失败');
+  const error = String(diag?.error ?? diag?.message ?? diag?.name ?? '测试失败');
   const summaryKind = error.match(/\[((?:NORM|SOURCE)-[A-Z0-9-]+)\]/)?.[1]
-    ?? (/Expected values to be strictly deep-equal/.test(error) ? 'PERS 断言' : (diag.code ?? diag.failureType ?? '断言失败'));
+    ?? (/Expected values to be strictly deep-equal/.test(error) ? 'PERS 断言' : (diag?.code ?? diag?.failureType ?? '断言失败'));
   const detail = error.replace(/(?:\/tmp\/|\/workspace\/)[^\s()]+/g, '[本次运行路径]').slice(0,1000);
   red.push([ordinal, fixture.file, fixture.title, fixture.language, fixture.intended, summaryKind, detail]);
 }
