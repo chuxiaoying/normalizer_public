@@ -19,7 +19,7 @@ export function singleAnnotatedBinding(statement, message, reject = fail) {
 
 export function stateBinding(decl, name, originPath, checker) {
   const type = checker.getTypeAtLocation(decl.name);
-  const fields = literalShape(decl.initializer, type, checker);
+  const fields = literalShape(decl.initializer, type, checker, originPath);
   if (typeof fields !== 'object') panic.unexpected("coverage blind spot: frontend/module-projection.mjs:22:35");
   return {source: `${originPath}#${name}`, fields};
 }
@@ -32,7 +32,7 @@ function numericInitializer(expression) {
     && numericInitializer(node.left) && numericInitializer(node.right);
 }
 
-function literalShape(node, type, checker) {
+function literalShape(node, type, checker, originPath) {
   if (node && ts.isObjectLiteralExpression(node)) {
     if (type.isUnion() || checker.getIndexInfosOfType(type).length) {
       fail('@entryState requires a closed record type without alternate shapes or index signatures');
@@ -50,9 +50,9 @@ function literalShape(node, type, checker) {
         fail('@entryState requires a plain data record with distinct named properties');
       }
       const field = properties.get(name);
-      if (!field || field.flags & ts.SymbolFlags.Optional) fail('@entryState requires a declared, present state field');
+      if (!field || field.flags & ts.SymbolFlags.Optional) fail(`${originPath}: @entryState requires a declared, present state field for ${name}`);
       fields[name] = literalShape(property.initializer,
-        checker.getTypeOfSymbolAtLocation(field, property.name), checker);
+        checker.getTypeOfSymbolAtLocation(field, property.name), checker, originPath);
     }
     if (properties.size !== Object.keys(fields).length) fail('@entryState record does not match its declared fields');
     return fields;
