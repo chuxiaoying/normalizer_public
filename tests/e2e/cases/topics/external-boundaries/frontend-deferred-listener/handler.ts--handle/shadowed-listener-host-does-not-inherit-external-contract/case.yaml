@@ -1,0 +1,6 @@
+intent: "注册器形参遮蔽同名外部接收者时，方法名相同也不能继承外部边界合同；实际调用没有可执行源码，应拒绝并且不生成 PERS。"
+entry: src/handler.ts#handle
+reject:
+  fragments:
+    - '[NORM-TS-MODULE]'
+    - 'local name shadows declared listener host'

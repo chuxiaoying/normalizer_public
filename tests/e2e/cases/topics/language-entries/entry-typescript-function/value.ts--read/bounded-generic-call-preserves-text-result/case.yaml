@@ -1,0 +1,9 @@
+intent: "已知文本分支的有限本地调用必须按源码求值；显式类型实参不改变运行时文本结果，也不允许把调用当成无源码的原生转换。"
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: text}
+  P:
+    parameters:
+      value: {position: 0, type: unknown}
+  R: '"ready"'

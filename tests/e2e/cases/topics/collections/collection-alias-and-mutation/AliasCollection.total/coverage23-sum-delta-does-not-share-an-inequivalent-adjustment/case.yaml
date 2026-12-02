@@ -1,0 +1,15 @@
+intent: "基础总和与调整首项绑定不同数组，即使只有分支差额不同也不能用相同来源的共享规则；越界保留基础总和，不读取失败的调整值。"
+entry: src/AliasCollection.java#AliasCollection.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/AliasCollection.java#AliasCollection.total, returns: number}
+  P:
+    parameters:
+      values: {position: 0, type: 'number[]'}
+      adjustments: {position: 1, type: 'number[]'}
+      replacement: {position: 2, type: number}
+  R: |-
+    COALESCE(SUM(SELECT value FROM values), 0) + CASE
+      WHEN 0 == LENGTH(adjustments) THEN 0
+      ELSE (replacement + 13) - FIRST(value FROM adjustments)
+    END

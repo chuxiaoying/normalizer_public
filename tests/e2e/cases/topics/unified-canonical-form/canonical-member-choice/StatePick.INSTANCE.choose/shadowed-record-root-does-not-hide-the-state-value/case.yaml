@@ -1,0 +1,22 @@
+intent: "具名状态记录的字段与同名参数的标量是独立来源；任选后备使用状态字段和入参的和，不能合并两种来源。"
+entry: src/StatePick.java#StatePick.INSTANCE.choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StatePick.java#StatePick.INSTANCE.choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+      seed:
+        position: 1
+        type: number
+  E:
+    seed:
+      kind: state
+      source: src/StatePick.java#StatePick.INSTANCE.seed
+      fields:
+        value: number
+  R: CHOOSE(values DEFAULT seed + E.seed.value AS member0 YIELD member0)
