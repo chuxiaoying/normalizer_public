@@ -871,7 +871,7 @@ impl Engine<'_> {
         let mut frame = env.clone();
         self.action_steps(setup, &mut frame, returns)?;
         for iteration in 0..=max_iterations {
-            self.budget()?;
+            self.budget();
             self.action_path = math::normalize(b::and(
                 entry.clone(),
                 self.realtime_completion.continuing_guard(),
@@ -900,11 +900,15 @@ impl Engine<'_> {
                     )
                     .into());
                 }
-                return Err(format!(
-                    "[NORM-ANALYSIS-INCOMPLETE] fixed loop proof did not discharge at {}",
-                    self.selected_entry.id
-                )
-                .into());
+                normalizer_feedback::raise(
+                    normalizer_feedback::PanicKind::Capacity,
+                    format_args!(
+                        "fixed loop proof did not discharge at {}",
+                        self.selected_entry.id
+                    ),
+                    Some(self.selected_entry.id),
+                    None,
+                );
             }
             let mut local = frame.clone();
             self.action_steps(body, &mut local, returns)?;
@@ -942,7 +946,7 @@ impl Engine<'_> {
         let mut exits = Vec::new();
         let mut live = entry.clone();
         for n in 0..=max_iterations {
-            self.budget()?;
+            self.budget();
             // Dispatch enters with a live path; a false induction condition
             // exits below before the loop can reach another iteration.
             if live.as_bool() == Some(false) {
@@ -1058,7 +1062,7 @@ impl Engine<'_> {
             if self.action_path.as_bool() == Some(false) {
                 break;
             }
-            self.budget()?;
+            self.budget();
             match action {
                 Action::LocalIr { query } => {
                     self.execute_query(query, env, &self.action_path.clone())?;

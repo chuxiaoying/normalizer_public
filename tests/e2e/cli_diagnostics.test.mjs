@@ -175,7 +175,7 @@ test('explicit, implicit and resolved TypeScript any stop before execution', t =
   for (const [file, tool] of [['explicit', undefined], ['implicit', 'TS7006'], ['resolved', undefined]]) {
     const result = run([json, 'module', path, '--entry', 'src/' + file + '.ts#run']);
     const diagnostic = failure(result, 'NORM-TS-ANY', 'PREPROCESS_REQUIRED');
-    assert.equal(diagnostic.panic_kind, undefined);
+    assert.equal(diagnostic.panic_kind, 'NOT_SUPPORT');
     assert.equal(diagnostic.stage, 'admission');
     assert.equal(diagnostic.tool_code, tool);
     assert.match(diagnostic.details.join('\n'), new RegExp('Panic: not-support;.*' + file));

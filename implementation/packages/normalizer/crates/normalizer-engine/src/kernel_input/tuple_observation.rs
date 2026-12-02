@@ -25,7 +25,7 @@ impl Engine<'_> {
         env: &Env,
         path: Expr,
     ) -> Result<Value> {
-        self.budget()?;
+        self.budget();
         match plan {
             Plan::NoResult => Err(fail("reachable tuple helper completed without a tuple")),
             Plan::Branch { cond, yes, no } => {

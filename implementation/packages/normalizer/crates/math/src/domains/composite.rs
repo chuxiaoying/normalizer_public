@@ -400,7 +400,7 @@ pub fn lifted_ordered_text_map(entries: &[(Expr, Expr)]) -> Result<Expr, &'stati
             Presence::Decision(index)
         } else {
             if decisions.len() == 7 {
-                return Err("[NORM-ANALYSIS-INCOMPLETE] readonly Map CASE lift exceeds its expansion budget");
+                return Err("readonly Map CASE lift exceeds its expansion budget");
             }
             let index = decisions.len();
             decisions.push(guard);

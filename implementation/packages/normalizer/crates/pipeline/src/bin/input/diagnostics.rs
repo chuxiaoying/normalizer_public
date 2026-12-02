@@ -138,15 +138,12 @@ fn diagnose(raw: &str) -> Diagnostic {
     {
         // Closed Node and Rust producers emit codes from this same catalog.
         // An unregistered private code is an internal protocol violation.
-        let code = frame
-            .panic_kind
-            .map(panic_code)
-            .or(frame.code.as_deref())
-            .unwrap_or_else(|| {
-                normalizer_feedback::unreachable!(
-                    "private diagnostic must include a code or Panic type"
-                )
-            });
+        let code = match (frame.panic_kind, frame.code.as_deref()) {
+            (Some(PanicKind::NotSupport), Some("NORM-TS-ANY")) => "NORM-TS-ANY",
+            (Some(kind), None) => panic_code(kind),
+            (None, Some(code)) => code,
+            _ => normalizer_feedback::unreachable!("invalid code for the private Panic type"),
+        };
         let def = definition(code).unwrap_or_else(|| {
             normalizer_feedback::unreachable!("private diagnostic codes are registered")
         });

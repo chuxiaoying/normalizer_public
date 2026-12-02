@@ -773,8 +773,7 @@ impl EntryContext {
                     acquired_lengths: Some(&result.acquired_lengths),
                     temporals: (!definition_names.is_empty()).then_some(definition_names),
                 };
-                math::try_normalize_with(expression.clone(), &public)
-                    .map_err(|error| format!("[NORM-ANALYSIS-INCOMPLETE] {error}"))?
+                math::normalize_with(expression.clone(), &public)
             } else {
                 expression.clone()
             };

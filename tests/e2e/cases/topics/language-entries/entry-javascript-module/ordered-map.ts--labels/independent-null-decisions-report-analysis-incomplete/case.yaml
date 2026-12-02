@@ -3,4 +3,5 @@ entry: src/ordered-map.ts#labels
 reject:
   fragments:
     - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "panic_kind=CAPACITY"
     - readonly Map CASE lift exceeds its expansion budget

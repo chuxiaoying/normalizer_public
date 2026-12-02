@@ -1,6 +1,6 @@
 // Use the pinned compiler as static evidence, not as the business rulebook.
 import ts from 'typescript';
-import { DiagnosticFailure } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 
 // Diagnostics from the pinned compiler's noImplicitAny/noImplicitThis checks
 // in executable .ts. Missing declarations (TS7016) are a binding issue.
@@ -17,7 +17,7 @@ function at(file, start, label) {
 }
 
 export function rejectAny(message, file, start, label, toolCode) {
-  throw new DiagnosticFailure('NORM-TS-ANY', 'Panic: not-support; ' + message,
+  panic.unsupportedAny('Panic: not-support; ' + message,
     {location: at(file, start, label), toolCode});
 }
 

@@ -226,7 +226,7 @@ impl Engine<'_> {
         array: &LocalIntArray,
         path: &Expr,
     ) -> Result<Vec<Expr>> {
-        self.budget()?;
+        self.budget();
         if let LocalIntArray::Selection { guard, yes, no } = array {
             return match self.condition_under_path(guard.clone(), path).as_bool() {
                 Some(true) => self.snapshot_local_choice(yes, path),
@@ -264,7 +264,7 @@ impl Engine<'_> {
             values.push(b::lit_int(0));
         }
         for slot in positions {
-            self.budget()?;
+            self.budget();
             values.push(self.read_local_array_slot(array, &reference, slot, path));
         }
         Ok(values)
@@ -399,7 +399,7 @@ impl Engine<'_> {
             "array store requires an exact integer",
         )?;
         if let LocalIntArray::Selection { guard, yes, no } = array {
-            self.budget()?;
+            self.budget();
             self.store_owned_integer_array(
                 yes,
                 index.clone(),
@@ -426,7 +426,7 @@ impl Engine<'_> {
         if let Some((arms, fallback)) = index.as_total_case_when() {
             let mut remaining = path;
             for (guard, selected) in arms {
-                self.budget()?;
+                self.budget();
                 let branch =
                     self.normalize_execution_value(b::and(remaining.clone(), guard.clone()));
                 self.store_owned_integer_array(
@@ -466,7 +466,7 @@ impl Engine<'_> {
             // acquired interpreter domain. This never repeats the index,
             // RHS, or any of their effects, and spends the ordinary budget.
             for slot in 0..array.length() {
-                self.budget()?;
+                self.budget();
                 let equal = b::eq(index.clone(), b::lit_int(slot));
                 let guard = self.normalize_execution_value(b::and(live.clone(), equal));
                 if guard.as_bool() != Some(false) {
@@ -689,7 +689,7 @@ impl Engine<'_> {
             let positions = self.source_local_array_positions(array, &reference);
             let mut arms = Vec::new();
             for position in positions {
-                self.budget()?;
+                self.budget();
                 let selected = b::eq(index.clone(), b::lit_int(position));
                 let domain = math::normalize(b::and(live.clone(), selected.clone()));
                 if domain.as_bool() == Some(false) {
@@ -722,7 +722,7 @@ impl Engine<'_> {
         left: &LocalIntArray,
         right: &LocalIntArray,
     ) -> Result<Expr> {
-        self.budget()?;
+        self.budget();
         if left == right {
             return Ok(b::lit_bool(true));
         }
@@ -793,7 +793,7 @@ impl Engine<'_> {
         path: Expr,
         mut observe: impl FnMut(&mut Self, &LocalIntArray, Expr) -> Result<Value>,
     ) -> Result<Value> {
-        self.budget()?;
+        self.budget();
         let mut on = |array, path| -> Result<Option<Value>> {
             // Even without prior throws, the caller path can exclude this identity arm.
             let path = self.normalize_execution_value(self.normal_path(path));
@@ -902,7 +902,7 @@ impl Engine<'_> {
             let adjustment = math::Integer::from(offset) * local.length();
             let mut total = b::add(start, b::lit_integer(adjustment));
             for slot in self.source_local_array_positions(local, &reference) {
-                self.budget()?;
+                self.budget();
                 total = b::add(
                     total,
                     self.read_local_array_slot(local, &reference, slot, &path),

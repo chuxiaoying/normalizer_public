@@ -528,7 +528,7 @@ impl Engine<'_> {
             // partitions therefore recurse at most twice, with each pair
             // subject to the ordinary execution-work budget.
             let mut compare = |value: &Expr| {
-                self.budget()?;
+                self.budget();
                 let (a, z) = if selected_left {
                     (value, other)
                 } else {

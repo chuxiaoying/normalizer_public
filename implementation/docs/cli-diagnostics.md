@@ -59,7 +59,7 @@ TS 扩展指令的确定赋值是个例子：编译器不理解 `@normalizer-ir`
 | 类型 | 条件 | 对外错误码 |
 |---|---|---|
 | `UNREACHABLE` | 内部合同保证不该走到的分支或不该出现的状态 | `NORM-ENGINE-FAILURE` |
-| `NOT_SUPPORT` | 执行走到真实但不受支持的能力边界，例如既无源码也不是合法外部调用 | `NORM-OUT-OF-SOURCE` |
+| `NOT_SUPPORT` | 执行走到无定义调用，或准入解析到设计明确要求中止的 TypeScript `any` | 按阶段保留 `NORM-OUT-OF-SOURCE` 或 `NORM-TS-ANY` |
 | `CAPACITY` | 能力已支持，但超过规定的计算或表示限额，不能产生完整结果 | `NORM-ANALYSIS-INCOMPLETE` |
 
 业务程序的异常、常规准入拒绝和仍能交付唯一结果的优化回退不走这个机制。宿主抛出的未知故障不伪装成已分类的主动 Panic。`UNREACHABLE` 是对内部不变量的声明，不是覆盖率豁免；只有能严格定位并证明不可达的分支才能排除。

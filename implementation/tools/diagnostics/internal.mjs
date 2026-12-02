@@ -10,9 +10,11 @@ export class DiagnosticFailure extends Error {
 }
 
 class PanicFailure extends Error {
-  constructor(panic_kind, message, {location, target} = {}) {
+  constructor(panic_kind, message, {location, target, code, toolCode} = {}) {
     super(message);
     this.panic_kind = panic_kind;
+    this.code = code;
+    this.toolCode = toolCode;
     this.location = location;
     this.target = target;
   }
@@ -27,14 +29,15 @@ function stop(kind, message, context) {
 export const panic = Object.freeze({
   unreachable: (message, context) => stop('UNREACHABLE', message, context),
   capacity: (message, context) => stop('CAPACITY', message, context),
+  unsupportedAny: (message, context) => stop('NOT_SUPPORT', message, {...context, code: 'NORM-TS-ANY'}),
 });
 
 const inputIo = new Set(['ENOENT', 'EACCES', 'ENOTDIR', 'EISDIR', 'ENOSPC', 'EPERM']);
 
 export function reportFailure(error) {
   if (error instanceof PanicFailure) {
-    const {panic_kind, message, location, target} = error;
-    process.stderr.write('@normalizer-diagnostic ' + JSON.stringify({panic_kind, message, location, target}) + '\n');
+    const {panic_kind, message, location, target, code, toolCode: tool_code} = error;
+    process.stderr.write('@normalizer-diagnostic ' + JSON.stringify({panic_kind, message, location, target, code, tool_code}) + '\n');
     return;
   }
   let diagnostic = error;

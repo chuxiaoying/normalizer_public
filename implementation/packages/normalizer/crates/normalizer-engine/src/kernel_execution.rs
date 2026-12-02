@@ -739,7 +739,7 @@ impl<'a> Engine<'a> {
         // node_operand admits the initial live path; recursive calls retain
         // that path or use an arm screened by observe before entering here.
         if let Some(([(guard, present), rest @ ..], default)) = reference.as_total_case_when() {
-            self.budget()?;
+            self.budget();
             // Observe an acquired reference selection. The factory and earlier
             // acquisitions have already run, and the original guard is not
             // re-evaluated. Only the actual arm can acquire call arguments.
@@ -842,7 +842,7 @@ impl<'a> Engine<'a> {
     }
 
     fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
-        self.budget()?;
+        self.budget();
         self.node_visits += 1;
         let path = self.normal_path(path);
         if crate::profile::selected("kernel_execution.node") {
@@ -896,7 +896,8 @@ impl<'a> Engine<'a> {
                     };
                     Ok((entry.key.to_expression(), value))
                 }).collect::<Result<Vec<_>>>()?;
-                let map = math::domains::composite::lifted_ordered_text_map(&acquired)?;
+                let map = math::domains::composite::lifted_ordered_text_map(&acquired)
+                    .unwrap_or_else(|limit| normalizer_feedback::capacity(limit));
                 Ok(Value::Term(Ty::OrderedTextMap, map))
             }
             Node::TextEqual { left, right } => {
@@ -2833,19 +2834,20 @@ impl Engine<'_> {
             math::normalize(b::and(p, b::not(thrown.clone())))
         })
     }
-    pub(super) fn budget(&mut self) -> Result<()> {
+    pub(super) fn budget(&mut self) {
         // A finite source induction can still exceed the work budget. Never
         // publish a partial execution or treat the limit as a business exit.
         const MAX_EXECUTION_STEPS: usize = 1_000_000;
         if self.steps >= MAX_EXECUTION_STEPS {
-            return Err(format!(
-                "[NORM-ANALYSIS-INCOMPLETE] execution step budget exhausted at {}",
-                self.diagnostic_entry()
-            )
-            .into());
+            let entry = self.diagnostic_entry();
+            normalizer_feedback::raise(
+                normalizer_feedback::PanicKind::Capacity,
+                format_args!("execution step budget exhausted at {entry}"),
+                Some(entry),
+                None,
+            );
         }
         self.steps += 1;
-        Ok(())
     }
 
     pub(super) fn execute_ir_body(
@@ -2855,7 +2857,7 @@ impl Engine<'_> {
         args: Vec<Value>,
         path: Expr,
     ) -> Result<Value> {
-        self.budget()?;
+        self.budget();
         self.semantic_calls += 1;
         let signature = &f.signature;
         need(

@@ -16,16 +16,16 @@ fn decimal(expr: &Decimal, env: &Env) -> Result<Expr> {
             value.scalar()
         }
         Decimal::Literal { coefficient, scale } => {
-            let scale = u32::try_from(*scale).map_err(|_| {
-                "[NORM-ANALYSIS-INCOMPLETE] exact decimal literal exceeds the scale representation"
-            })?;
+            let scale = u32::try_from(*scale).unwrap_or_else(|_| {
+                normalizer_feedback::capacity(
+                    "exact decimal literal exceeds the scale representation",
+                )
+            });
             Ok(number::literal(coefficient.clone(), scale))
         }
         Decimal::Product(factors) => {
             if factors.len() > 32 {
-                return Err(
-                    "[NORM-ANALYSIS-INCOMPLETE] decimal product exceeds its factor budget".into(),
-                );
+                normalizer_feedback::capacity("decimal product exceeds its factor budget");
             }
             let mut factors = factors.iter().map(|value| decimal(value, env));
             let initial = factors

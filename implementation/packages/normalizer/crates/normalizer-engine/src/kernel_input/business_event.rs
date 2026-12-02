@@ -597,8 +597,7 @@ pub(super) fn observations(
         temporals: None,
     };
     for (_, _, guard) in &mut exceptions {
-        let stable_guard = math::try_normalize_with(guard.clone(), &public_guards)
-            .map_err(|error| fail(error.to_string()))?;
+        let stable_guard = math::normalize_with(guard.clone(), &public_guards);
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
     // PERS-05 applies equally to typed payloads and to type-only exits.
@@ -704,7 +703,7 @@ pub(super) fn observations(
         } else {
             let observation_identities = ctx.observation_identities();
             super::temporal_graph::validate_reads(&returned, &result.temporal_definitions)?;
-            let normalized = math::try_normalize_with(
+            let normalized = math::normalize_with(
                 returned,
                 &crate::canonical_names::CanonicalNames {
                     heap: &heap_keys,
@@ -714,8 +713,7 @@ pub(super) fn observations(
                     acquired_lengths: Some(&result.acquired_lengths),
                     temporals: Some(temporal_names),
                 },
-            )
-            .map_err(|error| format!("[NORM-ANALYSIS-INCOMPLETE] {error}"))?;
+            );
             super::temporal_graph::validate_reads(&normalized, &result.temporal_definitions)?;
             normalized
         };
