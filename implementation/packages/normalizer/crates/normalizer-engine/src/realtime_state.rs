@@ -1222,20 +1222,13 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
     for (adjusted, original, enabled) in
         [(yes, no, guard.clone()), (no, yes, b::not(guard.clone()))]
     {
-        let Some((
-            Sum,
-            RelationExpr::Base {
-                name,
-                alias,
-                snapshot: None,
-            },
-            Some(row),
-            None,
-        )) = original.as_relation_aggregate()
-        else {
+        let Some((Sum, input, Some(row), None)) = original.as_relation_aggregate() else {
             continue;
         };
-        if alias != "value" || row.as_row_value() != Some("value") {
+        let Some((name, binder)) = input.as_borrowed_sequence() else {
+            continue;
+        };
+        if row.as_row_value() != Some(binder) {
             continue;
         }
         let Some((Add, left, right)) = adjusted.as_binop() else {

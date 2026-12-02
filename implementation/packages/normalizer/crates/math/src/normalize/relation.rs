@@ -89,20 +89,11 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     let (None, length) = range_bounds(value)? else {
         return None;
     };
-    let (
-        Count,
-        RelationExpr::Base {
-            name,
-            alias: binding,
-            snapshot: None,
-        },
-        None,
-        None,
-    ) = length.as_relation_aggregate()?
-    else {
+    let (Count, counted, None, None) = length.as_relation_aggregate()? else {
         return None;
     };
-    if name != source || binding != "value" {
+    let (name, _) = counted.as_borrowed_sequence()?;
+    if name != source {
         return None;
     }
     let position = builder::row_value(alias);

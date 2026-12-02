@@ -136,7 +136,24 @@ pub enum RelationExpr {
     },
 }
 
+const BORROWED_SEQUENCE_BINDER: &str = "value";
+
 impl RelationExpr {
+    /// The base form minted for a borrowed sequence, not a physical snapshot.
+    pub fn borrowed_sequence(name: impl Into<String>) -> Self {
+        Self::base(name, BORROWED_SEQUENCE_BINDER)
+    }
+
+    /// Check the whole base form before reusing a borrowed sequence's rows.
+    pub fn as_borrowed_sequence(&self) -> Option<(&str, &str)> {
+        match self {
+            Self::Base { name, alias, snapshot: None } if alias == BORROWED_SEQUENCE_BINDER => {
+                Some((name, alias))
+            }
+            _ => None,
+        }
+    }
+
     pub fn base<S1: Into<String>, S2: Into<String>>(name: S1, alias: S2) -> Self {
         Self::Base {
             name: name.into(),

@@ -134,7 +134,7 @@ fn index_value(index: Value) -> Result<i64> {
 }
 
 fn initial_array(root: &str) -> RelationExpr {
-    RelationExpr::base(root, "value")
+    RelationExpr::borrowed_sequence(root)
 }
 
 pub(super) fn borrowed_array_length(root: &str) -> Expr {
