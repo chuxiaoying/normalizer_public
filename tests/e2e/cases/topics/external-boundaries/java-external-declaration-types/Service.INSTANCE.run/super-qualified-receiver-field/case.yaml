@@ -1,4 +1,4 @@
-intent: "通过 super 为接收者字段赋值时，若入口装配无法唯一确定被初始化的字段，应报告接收者初始化歧义。"
+intent: "构造器经 super 赋值时必须能证明它写中了声明为端口的真实字段；本例没有提供这样的父类字段绑定，应在入口装配处拒绝，而不是假定实例端口已完成注入。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

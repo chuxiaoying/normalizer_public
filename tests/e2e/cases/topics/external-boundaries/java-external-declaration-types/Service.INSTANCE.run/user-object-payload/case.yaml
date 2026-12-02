@@ -1,4 +1,4 @@
-intent: "对象类型的异常载荷超出本例可表示的字段合同，应拒绝该异常声明。"
+intent: "应用自己定义的 Object 类型不能只凭名字或异常字段名变成端口合同的一部分；此异常声明应被拒绝，不生成未经声明的对象载荷。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:
