@@ -2709,6 +2709,22 @@ impl<'a> Engine<'a> {
 
     fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
         let reference = value.scalar()?;
+        if let Some((alternatives, fallback)) = reference.as_total_case_when() {
+            let ty = value.ty();
+            let mut guards = Vec::with_capacity(alternatives.len());
+            let mut projections = Vec::with_capacity(alternatives.len());
+            for (selected, alternative) in alternatives {
+                let (guard, text) =
+                    self.acquired_text_pattern(Value::Term(ty.clone(), alternative.clone()))?;
+                guards.push((selected.clone(), guard));
+                projections.push((selected.clone(), text.scalar()?));
+            }
+            let (guard, text) = self.acquired_text_pattern(Value::Term(ty, fallback.clone()))?;
+            return Ok((
+                b::case_when(guards, guard),
+                Value::Term(Ty::Text, b::case_when(projections, text.scalar()?)),
+            ));
+        }
         let (guard, text) = if reference.is_null() {
             // No projection is consumed on an unmatched arm.
             (b::lit_bool(false), reference)
