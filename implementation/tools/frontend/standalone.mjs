@@ -1047,16 +1047,26 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
             const captured = expressionFor(local.initializer);
             const name = acquisitionName(), acquired = variable(name);
             steps.push({op: 'let', name, value: captured.node});
+            const excluded = [];
             for (const member of local.name.elements) {
-              if (member.dotDotDotToken || !ts.isIdentifier(member.name)
+              if (!ts.isIdentifier(member.name)
                   || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
                 fail('record destructure requires explicit named fields');
+              const localName = acquisitionName();
+              if (member.dotDotDotToken) {
+                const value = internal('value.data_record', {
+                  parts: [{kind: 'spread', value: acquired, except: excluded}],
+                });
+                steps.push({op: 'let', name: localName, value});
+                scope.set(member.name.text, {name: localName, type: 'data-record'});
+                continue;
+              }
               const checked = bindings.getTypeAtLocation(member.name);
               let type = scalarType(checked);
               if (!type && (bindings.isArrayType(checked) || bindings.isTupleType(checked))) type = 'fixed-tuple';
               if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
               const field = (member.propertyName ?? member.name).text;
-              const localName = acquisitionName();
+              excluded.push(field);
               let value = internal('value.field', {value: acquired, name: field});
               if (member.initializer) {
                 const read = acquisitionName(), fieldValue = variable(read);

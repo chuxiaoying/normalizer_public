@@ -715,7 +715,11 @@ impl Port {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum DataPart {
     Field { name: String, value: Node },
-    Spread { value: Node },
+    Spread {
+        value: Node,
+        #[serde(default)]
+        except: Vec<String>,
+    },
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

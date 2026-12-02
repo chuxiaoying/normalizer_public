@@ -668,6 +668,55 @@ impl<'a> Engine<'a> {
         Ok(id)
     }
 
+    fn data_spread_choices(
+        &self,
+        source: Value,
+        active: Expr,
+    ) -> Result<Vec<(Expr, BTreeMap<String, AdmittedConstant>)>> {
+        let fields = match source.ty() {
+            Ty::Tuple(_) | Ty::Vector(_) => Self::fixed_tuple_fields(source)?
+                .into_iter()
+                .enumerate()
+                .map(|(index, field)| (index.to_string(), field))
+                .collect(),
+            Ty::Record(members) => members
+                .into_keys()
+                .map(|name| {
+                    let value = self.read_checked_field(source.clone(), &name)?;
+                    let field = AdmittedConstant {
+                        ty: value.ty(),
+                        value: value.scalar()?,
+                    };
+                    Ok((name, field))
+                })
+                .collect::<Result<_>>()?,
+            Ty::Ref => {
+                return self
+                    .local_object_choices(source, active)?
+                    .into_iter()
+                    .map(|(guard, reference)| {
+                        let id = self.data_record_id(&Value::Term(Ty::Ref, reference))?;
+                        let fields = self
+                            .local_object_layouts
+                            .get(&id)
+                            .expect_invariant("an allocated data record retains its private layout");
+                        Ok((guard, fields.clone()))
+                    })
+                    .collect();
+            }
+            _ => return Err(fail("spread requires a checked data record")),
+        };
+        Ok(vec![(active, fields)])
+    }
+
+    fn allocate_data_record(&mut self, fields: BTreeMap<String, AdmittedConstant>) -> Expr {
+        let id = self.heap.new_path_object().id();
+        self.local_object_layouts.insert(id, fields);
+        self.data_record_ids.insert(id);
+        self.register_executable_allocation(id, "<structural-data-record>");
+        b::heap_ref(id)
+    }
+
     fn read_data_field(&mut self, record: Value, name: &str, path: Expr) -> Result<Value> {
         let choices = self.local_object_choices(record, path.clone())?;
         let mut values = Vec::new();
@@ -696,6 +745,21 @@ impl<'a> Engine<'a> {
 
     fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
         if let Value::Term(Ty::Record(fields), expr) = &acquired {
+            if let Some((arms, fallback)) = expr.as_total_case_when() {
+                let project = |record: &Expr| {
+                    self.read_checked_field(Value::Term(acquired.ty(), record.clone()), name)?
+                        .scalar()
+                };
+                let arms = arms
+                    .iter()
+                    .map(|(guard, record)| Ok((guard.clone(), project(record)?)))
+                    .collect::<Result<_>>()?;
+                let ty = fields
+                    .get(name)
+                    .ok_or_else(|| fail("unknown record field"))?
+                    .clone();
+                return Ok(Value::Term(ty, b::case_when(arms, project(fallback)?)));
+            }
             if let Some(input) = math::domains::composite::input_name(expr) {
                 let domain = self
                     .entry_context
@@ -1378,7 +1442,7 @@ impl<'a> Engine<'a> {
             }
             Node::DataRecord { parts } => {
                 use normalizer_ir::carrier::DataPart;
-                let mut fields = BTreeMap::new();
+                let mut layouts = vec![(b::lit_bool(true), BTreeMap::new())];
                 let mut active = path;
                 for part in parts {
                     match part {
@@ -1387,56 +1451,54 @@ impl<'a> Engine<'a> {
                                 return Ok(Value::Term(Ty::Ref, b::lit_null()));
                             };
                             active = path;
-                            fields.insert(
-                                name.clone(),
-                                AdmittedConstant {
-                                    ty: value.ty(),
-                                    value: value.scalar()?,
-                                },
-                            );
+                            let field = AdmittedConstant {
+                                ty: value.ty(),
+                                value: value.scalar()?,
+                            };
+                            for (_, fields) in &mut layouts {
+                                fields.insert(name.clone(), field.clone());
+                            }
                         }
-                        DataPart::Spread { value } => {
-                            let Some((source, path)) = self.node_operand(value, env, active)?
-                            else {
+                        DataPart::Spread { value, except } => {
+                            let Some((source, path)) = self.node_operand(value, env, active)? else {
                                 return Ok(Value::Term(Ty::Ref, b::lit_null()));
                             };
                             active = path;
-                            match source.ty() {
-                                Ty::Tuple(_) | Ty::Vector(_) => {
-                                    fields.extend(
-                                        Self::fixed_tuple_fields(source)?
-                                            .into_iter()
-                                            .enumerate()
-                                            .map(|(index, field)| (index.to_string(), field)),
-                                    );
-                                }
-                                Ty::Record(members) => {
-                                    for name in members.keys() {
-                                        let value =
-                                            self.read_checked_field(source.clone(), name)?;
-                                        fields.insert(
-                                            name.clone(),
-                                            AdmittedConstant {
-                                                ty: value.ty(),
-                                                value: value.scalar()?,
-                                            },
-                                        );
+                            let choices = self.data_spread_choices(source, active.clone())?;
+                            let mut combined = Vec::new();
+                            for (guard, fields) in layouts {
+                                for (selected, copy) in &choices {
+                                    self.budget();
+                                    let on_path =
+                                        math::normalize(b::and(guard.clone(), selected.clone()));
+                                    if on_path.as_bool() == Some(false) {
+                                        continue;
                                     }
+                                    let mut fields = fields.clone();
+                                    fields.extend(
+                                        copy.iter()
+                                            .filter(|(name, _)| !except.contains(name))
+                                            .map(|(name, field)| (name.clone(), field.clone())),
+                                    );
+                                    combined.push((on_path, fields));
                                 }
-                                Ty::Ref => {
-                                    let id = self.data_record_id(&source)?;
-                                    fields.extend(self.local_object_layouts.get(&id).expect_invariant("an allocated data record retains its private layout").clone());
-                                }
-                                _ => return Err(fail("spread requires a checked data record")),
                             }
+                            layouts = combined;
                         }
                     }
                 }
-                let id = self.heap.new_path_object().id();
-                self.local_object_layouts.insert(id, fields);
-                self.data_record_ids.insert(id);
-                self.register_executable_allocation(id, "<structural-data-record>");
-                Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+                let mut references = layouts
+                    .into_iter()
+                    .filter_map(|(guard, fields)| {
+                        let guard = self.condition_under_path(guard, &active);
+                        (guard.as_bool() != Some(false))
+                            .then(|| (guard, self.allocate_data_record(fields)))
+                    })
+                    .collect::<Vec<_>>();
+                let selected = references
+                    .pop()
+                    .map(|(_, fallback)| b::case_when(references, fallback));
+                Ok(Value::Term(Ty::Ref, selected.unwrap_or_else(b::lit_null)))
             }
             Node::FieldAt { value, key } | Node::DeleteDataField { value, key } => {
                 let Some((record, key, path)) = self.node_pair(value, key, env, path)? else {
