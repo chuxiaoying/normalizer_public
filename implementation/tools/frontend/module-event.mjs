@@ -3,7 +3,7 @@
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -120,7 +120,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   for (const st of sf.statements) {
     const marks = normalizerMarkers(st, fail);
-    if (ts.isTypeAliasDeclaration(st) && ts.isTypeLiteralNode(st.type)) {
+    if (ts.isTypeAliasDeclaration(st) && ts.isTypeLiteralNode(st.type) && !unreferencedName(st.name, sf)) {
       const fields = Object.create(null);
       for (const field of st.type.members) {
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
