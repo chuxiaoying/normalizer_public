@@ -1,0 +1,22 @@
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_db3593f46373a9 735-736
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_da763a3f2cdb50 1530
+  s_bf25257a817dfa::t_db3593f46373a9 1531-1532
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8e08138bef89f2a1443eedcda2e40f669b418dd4",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
