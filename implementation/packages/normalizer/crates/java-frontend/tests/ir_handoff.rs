@@ -1193,6 +1193,50 @@ fn lambda_class_qualifier_and_same_named_local_keep_separate_call_bindings() {
 }
 
 #[test]
+fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_arm() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Rate {
+             final int base;
+             Rate(int base) { this.base = base; }
+             int quote(int value) { return base + value; }
+         }
+         class Entry {
+             static int run(boolean primary, int input) {
+                 if (primary) {
+                     Rate rate = new Rate(2);
+                     Reader reader = rate::quote;
+                     return reader.get(input);
+                 }
+                 { Rate rate = new Rate(8); return rate.quote(input); }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected source lexical blocks");
+    };
+    let [Action::Branch { yes, no, .. }, Action::Scope { body: fallback }] = steps.as_slice() else {
+        panic!("expected the original branch and following block");
+    };
+    assert!(no.is_empty());
+    let [Action::Let { name: receiver, value: Node::Construct { .. } },
+        Action::Let { name: snapshot, value: Node::Var { name: source } },
+        Action::Branch { yes: on_null, .. },
+        Action::Return { value: Node::Invoke { args, .. } }] = yes.as_slice()
+    else {
+        panic!("expected allocation, snapshot, null check, then invocation");
+    };
+    assert_eq!(receiver, "rate");
+    assert_eq!(source, receiver);
+    assert!(matches!(on_null.as_slice(), [Action::Throw { .. }]));
+    assert!(matches!(args.as_slice(), [Node::Var { name: argument }, Node::Var { name: captured }]
+        if argument == "input" && captured == snapshot));
+    assert!(matches!(fallback.as_slice(),
+        [Action::Let { name, value: Node::Construct { .. } }, Action::Return { .. }]
+        if name == receiver));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

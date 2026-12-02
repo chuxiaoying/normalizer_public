@@ -230,15 +230,50 @@ fn lower(
         },
         &mut |_| {},
     );
-    let mut known = parameters
-        .iter()
-        .map(|(ty, name)| (name.clone(), ty.clone()))
-        .collect::<BTreeMap<_, _>>();
-    let mut local_names = parameters
-        .iter()
-        .map(|(_, name)| name.clone())
-        .collect::<Names>();
-    let mut callables = Callables::new();
+    let mut scope = ClosureScope {
+        known: parameters
+            .iter()
+            .map(|(ty, name)| (name.clone(), ty.clone()))
+            .collect(),
+        local_names: parameters.iter().map(|(_, name)| name.clone()).collect(),
+        callables: Callables::new(),
+    };
+    let mut linker = ClosureLinker {
+        interfaces,
+        source_members,
+        static_members,
+        caller_package,
+        class_binding,
+        helpers,
+        declarations: &declarations,
+        writes: &writes,
+    };
+    link_block(&mut linker, body, &mut scope)
+}
+
+#[derive(Clone)]
+struct ClosureScope {
+    known: BTreeMap<String, JavaType>,
+    local_names: Names,
+    callables: Callables,
+}
+
+struct ClosureLinker<'a, F> {
+    interfaces: &'a BTreeMap<String, JavaMethod>,
+    source_members: &'a SourceMembers,
+    static_members: &'a SourceMembers,
+    caller_package: &'a str,
+    class_binding: F,
+    helpers: &'a mut Vec<JavaMethod>,
+    declarations: &'a BTreeMap<String, usize>,
+    writes: &'a Names,
+}
+
+fn link_block(
+    linker: &mut ClosureLinker<'_, impl Fn(&str) -> bool>,
+    body: &mut Vec<JavaStatement>,
+    scope: &mut ClosureScope,
+) -> Result<(), String> {
     let mut lowered = Vec::with_capacity(body.len());
     for mut stmt in std::mem::take(body) {
         if let JavaStatement::VarDecl {
@@ -248,28 +283,24 @@ fn lower(
             ..
         } = &stmt
         {
-            if declarations.get(name) != Some(&1) || writes.contains(name) {
+            if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
-            if declarations.get(receiver) != Some(&1) {
-                return Err(error(
-                    "method reference receiver needs a unique lexical binding",
-                ));
-            }
-            let sam = interfaces.get(target).ok_or_else(|| {
+            let sam = linker.interfaces.get(target).ok_or_else(|| {
                 error("local method reference target must be a source-declared scalar SAM")
             })?;
-            let Some(receiver_type @ JavaType::Class(owner)) = known.get(receiver) else {
+            let Some(receiver_type @ JavaType::Class(owner)) = scope.known.get(receiver) else {
                 return Err(error(
                     "method reference needs an initialized source-class receiver",
                 ));
             };
-            let member_signature = source_members
+            let member_signature = linker
+                .source_members
                 .get(&(owner.clone(), member.clone(), sam.params.len()))
                 .ok_or_else(|| {
                     error("method reference needs a unique closed instance declaration")
                 })?;
-            if member_signature.package != caller_package
+            if member_signature.package != linker.caller_package
                 || !scalar_assignable(&member_signature.returns, &sam.return_type)
                 || !member_signature
                     .parameters
@@ -284,7 +315,7 @@ fn lower(
 
             // Bound references acquire a receiver once on this path. Unlike
             // a lambda dereference, null fails even when the SAM never runs.
-            let snapshot = format!("<bound:{}>", helpers.len());
+            let snapshot = format!("<bound:{}>", linker.helpers.len());
             lowered.push(JavaStatement::VarDecl {
                 java_type: receiver_type.clone(),
                 name: snapshot.clone(),
@@ -304,14 +335,14 @@ fn lower(
                 })],
                 else_block: None,
             });
-            let helper = format!("<lambda:{}>", helpers.len());
+            let helper = format!("<lambda:{}>", linker.helpers.len());
             let mut parameters = sam.params.clone();
             let args = parameters
                 .iter()
                 .map(|(_, name)| JavaExpr::Ident(name.clone()))
                 .collect();
             parameters.push((receiver_type.clone(), snapshot.clone()));
-            helpers.push(make_helper(
+            linker.helpers.push(make_helper(
                 sam,
                 &helper,
                 parameters,
@@ -321,8 +352,8 @@ fn lower(
                     args,
                 },
             ));
-            local_names.insert(name.clone());
-            callables.insert(
+            scope.local_names.insert(name.clone());
+            scope.callables.insert(
                 name.clone(),
                 Callable {
                     member: sam.name.clone(),
@@ -343,11 +374,11 @@ fn lower(
             _ => None,
         };
         if let Some((ty, name, lambda_params, value)) = lambda {
-            if declarations.get(name) != Some(&1) || writes.contains(name) {
+            if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
             let sam = match ty {
-                JavaType::Class(owner) => interfaces.get(owner),
+                JavaType::Class(owner) => linker.interfaces.get(owner),
                 _ => None,
             }
             .ok_or_else(|| error("local closure target must be a source-declared scalar SAM"))?;
@@ -355,15 +386,19 @@ fn lower(
             if formals.len() != lambda_params.len()
                 || lambda_params.len() != sam.params.len()
                 || formals.contains(name)
-                || !formals.is_disjoint(&local_names)
+                || !formals.is_disjoint(&scope.local_names)
             {
                 return Err(error(
                     "lambda parameters must match the interface arity and lexical bindings",
                 ));
             }
-            let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
-                class_binding(owner) || owner == name || local_names.contains(owner) || formals.contains(owner)
-            });
+            let qualified =
+                qualified_static_call(value, linker.static_members, linker.caller_package, |owner| {
+                    (linker.class_binding)(owner)
+                        || owner == name
+                        || scope.local_names.contains(owner)
+                        || formals.contains(owner)
+                });
             let mut free = Names::new();
             body_reads(value, &mut free, qualified.is_some())?;
             let reference = if let Some(member) = qualified {
@@ -374,10 +409,10 @@ fn lower(
             } else {
                 reference_body(
                     value,
-                    &known,
+                    &scope.known,
                     &sam.return_type,
-                    source_members,
-                    caller_package,
+                    linker.source_members,
+                    linker.caller_package,
                 )?
             };
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
@@ -388,10 +423,11 @@ fn lower(
                 .map(|((ty, _), name)| (ty.clone(), name.clone()))
                 .collect::<Vec<_>>();
             for capture in &captured {
-                if writes.contains(capture) || declarations.get(capture) != Some(&1) {
+                if linker.writes.contains(capture) || linker.declarations.get(capture) != Some(&1) {
                     return Err(error("captured local is not effectively final"));
                 }
-                let ty = known
+                let ty = scope
+                    .known
                     .get(capture)
                     .filter(|ty| capturable_value(ty) || reference == Some(capture.as_str()))
                     .ok_or_else(|| {
@@ -400,10 +436,10 @@ fn lower(
                 helper_params.push((ty.clone(), capture.clone()));
             }
             // Angle brackets and colon cannot appear in a source identifier.
-            let helper = format!("<lambda:{}>", helpers.len());
-            helpers.push(make_helper(sam, &helper, helper_params, value.clone()));
-            local_names.insert(name.clone());
-            callables.insert(
+            let helper = format!("<lambda:{}>", linker.helpers.len());
+            linker.helpers.push(make_helper(sam, &helper, helper_params, value.clone()));
+            scope.local_names.insert(name.clone());
+            scope.callables.insert(
                 name.clone(),
                 Callable {
                     member: sam.name.clone(),
@@ -414,11 +450,24 @@ fn lower(
             );
             continue;
         }
-        walk(
-            std::slice::from_mut(&mut stmt),
-            &mut |expr| rewrite(expr, &callables),
-            &mut |_| {},
-        )?;
+        match &mut stmt {
+            JavaStatement::If {
+                cond,
+                then_block,
+                else_block,
+            } => {
+                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables))?;
+                for arm in std::iter::once(then_block).chain(else_block.iter_mut()) {
+                    link_block(linker, arm, &mut scope.clone())?;
+                }
+            }
+            JavaStatement::Block(block) => link_block(linker, block, &mut scope.clone())?,
+            _ => walk(
+                std::slice::from_mut(&mut stmt),
+                &mut |expr| rewrite(expr, &scope.callables),
+                &mut |_| {},
+            )?,
+        }
         if let JavaStatement::VarDecl {
             java_type,
             name,
@@ -426,9 +475,9 @@ fn lower(
             ..
         } = &stmt
         {
-            local_names.insert(name.clone());
+            scope.local_names.insert(name.clone());
             if initializer.is_some() {
-                known.insert(name.clone(), java_type.clone());
+                scope.known.insert(name.clone(), java_type.clone());
             }
         }
         lowered.push(stmt);
