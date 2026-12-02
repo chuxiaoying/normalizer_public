@@ -978,7 +978,10 @@ impl EffectSequence {
     /// Simplify the new effects at a control-flow join. Previously observed
     /// events remain an immutable prefix shared by other live paths.
     pub(super) fn merge_writes_since(&mut self, start: usize) {
-        if !self.events[start..]
+        if !self
+            .events
+            .get(start..)
+            .expect_invariant("effect join starts at a recorded ledger boundary")
             .iter()
             .any(|event| matches!(event.operation, EffectOperation::StateWrite { .. }))
         {
@@ -989,18 +992,29 @@ impl EffectSequence {
         for mut event in suffix {
             if let EffectOperation::StateWrite { target, .. } = &event.operation {
                 if let Some(&previous) = previous_writes.get(target) {
-                    let prior = &self.events[previous];
+                    let prior = self
+                        .events
+                        .get(previous)
+                        .expect_invariant("a write index identifies an existing effect");
                     // Moving this write earlier is valid only when every
                     // intervening event is absent on this write's path.
                     if prior.arguments() == event.arguments()
-                        && self.events[previous..].iter().all(|other| {
-                            math::normalize(b::and(other.guard.clone(), event.guard.clone()))
-                                .as_bool()
-                                == Some(false)
-                        })
+                        && self
+                            .events
+                            .get(previous..)
+                            .expect_invariant("a write index starts an existing effect suffix")
+                            .iter()
+                            .all(|other| {
+                                math::normalize(b::and(other.guard.clone(), event.guard.clone()))
+                                    .as_bool()
+                                    == Some(false)
+                            })
                     {
-                        self.events[previous].guard =
-                            math::normalize(b::or(prior.guard.clone(), event.guard));
+                        let guard = math::normalize(b::or(prior.guard.clone(), event.guard));
+                        self.events
+                            .get_mut(previous)
+                            .expect_invariant("a write index identifies an existing effect")
+                            .guard = guard;
                         continue;
                     }
                 }

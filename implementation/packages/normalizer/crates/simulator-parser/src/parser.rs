@@ -1027,11 +1027,10 @@ fn parse_class_body(
 
         if let Some(first) = first_ident.clone() {
             p.skip_ws();
-            let constructor_simple_name = class
-                .simple_name
-                .rsplit('.')
-                .next()
-                .expect_invariant("str::rsplit always yields a first segment");
+            let constructor_simple_name = match class.simple_name.rsplit_once('.') {
+                Some((_, nested)) => nested,
+                None => class.simple_name.as_str(),
+            };
             let compact = class.is_record && p.peek() == Some(b'{');
             if (p.peek() == Some(b'(') || compact) && first == constructor_simple_name {
                 if class.is_interface() {

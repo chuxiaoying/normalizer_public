@@ -112,11 +112,10 @@ impl JavaProgram {
             .classes
             .iter()
             .map(|class| {
-                let top = class
-                    .simple_name
-                    .split('.')
-                    .next()
-                    .expect_invariant("str::split always yields a first segment");
+                let top = match class.simple_name.split_once('.') {
+                    Some((top, _)) => top,
+                    None => class.simple_name.as_str(),
+                };
                 let nest = if class.package.is_empty() {
                     top.to_owned()
                 } else {
@@ -538,10 +537,10 @@ impl Names<'_> {
             }
         }
         if let Some(raw) = path(value) {
-            let first = raw
-                .split('.')
-                .next()
-                .expect_invariant("str::split always yields a first segment");
+            let first = match raw.split_once('.') {
+                Some((first, _)) => first,
+                None => raw.as_str(),
+            };
             if !locals.contains(first) && !types.contains(first) && first != "this" {
                 if let Some(bound) = self.declared_name(&raw) {
                     self.require_member_access(&bound, call);

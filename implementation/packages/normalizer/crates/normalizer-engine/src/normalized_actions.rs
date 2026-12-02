@@ -233,7 +233,10 @@ impl Engine<'_> {
         args: &[Node],
         env: &mut Env,
     ) -> Result<Vec<Expr>> {
-        let p = &self.checked_ports[port];
+        let p = self
+            .checked_ports
+            .get(port)
+            .expect_invariant("an invocation retains its checked port contract");
         need(
             args.len() == p.declaration.parameters.len(),
             "invalid call site/arity",
@@ -395,8 +398,12 @@ impl Engine<'_> {
         // A regional exit carries its slots to the owning region even
         // though it cannot execute the next statement in this branch.
         for (name, slot) in &mut *env {
-            let yes = &yes_frame[name];
-            let no = &no_frame[name];
+            let yes = yes_frame
+                .get(name)
+                .expect_invariant("a branch frame retains the shared lexical binding");
+            let no = no_frame
+                .get(name)
+                .expect_invariant("a branch frame retains the shared lexical binding");
             let value = match (yes_keeps_locals, no_keeps_locals) {
                 (true, true) if yes != no => {
                     self.choose(condition.clone(), yes.clone(), no.clone())?
@@ -432,7 +439,9 @@ impl Engine<'_> {
                 "pattern export is not valid on every continuing path",
             )?;
             if positive(guard, matched) {
-                let bound = &frame[name];
+                let bound = frame
+                    .get(name)
+                    .expect_invariant("a settled frame retains the shared lexical binding");
                 need(
                     env.insert(name.into(), bound.clone()).is_none(),
                     "pattern export cannot shadow an existing slot",
@@ -675,7 +684,9 @@ impl Engine<'_> {
     // remain out of scope for the handler, cleanup and subsequent code.
     fn merge_frame_slots(&mut self, outer: &mut Env, inner: &Env, guard: &Expr) -> Result<()> {
         for (name, slot) in outer {
-            let value = &inner[name];
+            let value = inner
+                .get(name)
+                .expect_invariant("a lexical scope retains its outer binding");
             if slot != value {
                 *slot = if guard.as_bool() == Some(true) {
                     value.clone()
@@ -913,12 +924,18 @@ impl Engine<'_> {
             let mut local = frame.clone();
             self.action_steps(body, &mut local, returns)?;
             for (name, binding) in &mut frame {
-                *binding = local[name].clone();
+                *binding = local
+                    .get(name)
+                    .expect_invariant("a loop frame retains its outer binding")
+                    .clone();
             }
             self.action_steps(update, &mut frame, returns)?;
         }
         for (name, binding) in env {
-            *binding = frame[name].clone();
+            *binding = frame
+                .get(name)
+                .expect_invariant("a loop frame retains its outer binding")
+                .clone();
         }
         self.action_path = entry;
         Ok(())
@@ -981,7 +998,10 @@ impl Engine<'_> {
             let mut iteration = frame.clone();
             self.action_steps(body, &mut iteration, returns)?;
             for (name, slot) in &mut frame {
-                *slot = iteration[name].clone();
+                *slot = iteration
+                    .get(name)
+                    .expect_invariant("an induction frame retains its outer binding")
+                    .clone();
             }
             let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
                 .alternatives();
@@ -1013,13 +1033,19 @@ impl Engine<'_> {
             "certified induction did not reach a finished frame",
         )?;
         for (name, slot) in env {
-            if exits.iter().all(|(_, e)| e[name] == *slot) {
+            if exits.iter().all(|(_, e)| {
+                e.get(name)
+                    .expect_invariant("an induction exit retains its outer binding")
+                    == slot
+            }) {
                 continue;
             }
             let mut alternatives = exits
                 .iter()
                 .map(|(guard, e)| {
-                    let value = &e[name];
+                    let value = e
+                        .get(name)
+                        .expect_invariant("an induction exit retains its outer binding");
                     need(
                         value.ty() == Ty::Integer,
                         "certified induction only mutates numeric frame slots",
@@ -1306,14 +1332,16 @@ impl Engine<'_> {
                             )?;
                         }
                         let id = reference.as_heap_ref().unwrap_invariant();
-                        let layout =
-                            self.local_object_layouts[&id]
-                                .get(field)
-                                .unwrap_or_else(|| {
-                                    normalizer_feedback::unreachable!(
-                                        "object writes use their declared layout field"
-                                    )
-                                });
+                        let layout = self
+                            .local_object_layouts
+                            .get(&id)
+                            .expect_invariant("an acquired field receiver retains its layout")
+                            .get(field)
+                            .unwrap_or_else(|| {
+                                normalizer_feedback::unreachable!(
+                                    "object writes use their declared layout field"
+                                )
+                            });
                         need(
                             runtime_type == layout.ty,
                             "field write type disagrees with its layout",
@@ -1374,7 +1402,10 @@ impl Engine<'_> {
                     let mut local = env.clone();
                     self.action_steps(body, &mut local, returns)?;
                     for (name, binding) in &mut *env {
-                        *binding = local[name].clone();
+                        *binding = local
+                            .get(name)
+                            .expect_invariant("a loop frame retains its outer binding")
+                            .clone();
                     }
                 }
                 Action::PostTestLoop { body, condition } => {
@@ -1384,7 +1415,10 @@ impl Engine<'_> {
                         let mut iteration = frame.clone();
                         engine.action_steps(body, &mut iteration, returns)?;
                         for (name, slot) in frame.iter_mut() {
-                            *slot = iteration[name].clone();
+                            *slot = iteration
+                                .get(name)
+                                .expect_invariant("an induction frame retains its outer binding")
+                                .clone();
                         }
                         engine.realtime_completion = std::mem::replace(
                             &mut engine.realtime_completion,
@@ -1511,7 +1545,11 @@ impl Engine<'_> {
                 }
                 Action::StartDetached { port, site, args } => {
                     let args = self.invocation_arguments(port, args, env)?;
-                    let checked = self.checked_ports[port].clone();
+                    let checked = self
+                        .checked_ports
+                        .get(port)
+                        .expect_invariant("an invocation retains its checked port contract")
+                        .clone();
                     if checked.declaration.effect != "async-barrier"
                         || checked.completion.returns != Ty::Unit
                         || checked.completion.throwing()

@@ -565,7 +565,10 @@ impl<'a> Engine<'a> {
                         "projected union requires a declared scalar field: {source}.{field}"
                     )));
                 };
-                let columns = &self.source_relations.tables[name];
+                let columns =
+                    self.source_relations.tables.get(name).expect_invariant(
+                        "the checked projected union retains its table declaration",
+                    );
                 let (column, ty) = expression
                     .as_row_value()
                     .and_then(|path| path.split_once('.'))

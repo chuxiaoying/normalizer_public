@@ -2,6 +2,7 @@
 //! containing method and its control flow; the operation binds one completion.
 use super::{fail, need, Engine, Env, Result, Ty, Value};
 use math::{builder as b, domains::completion, Expr, Lit};
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::local::{ScalarOperand, SqlOperation, SqlWrite};
 use serde_json::json;
 use std::collections::{btree_map::Entry, BTreeMap};
@@ -167,7 +168,11 @@ impl SqlEffect {
                     .iter()
                     .enumerate()
                     .map(|(index, (column, _))| {
-                        let kind = match table[column].as_str() {
+                        let kind = match table
+                            .get(column)
+                            .expect_invariant("a checked SQL predicate retains its declared column")
+                            .as_str()
+                        {
                             "number" => "number",
                             "text" => "text",
                             "text?" => "text?",
@@ -185,7 +190,12 @@ impl SqlEffect {
                             column,
                             kind,
                         );
-                        let value = args[offset + index].clone();
+                        let value = args
+                            .get(offset + index)
+                            .expect_invariant(
+                                "a checked SQL predicate retains its acquired operand",
+                            )
+                            .clone();
                         let expression = if math::canonical_order_ordered_comparison(
                             math::BinOpKind::Eq,
                             &slot,
@@ -251,8 +261,12 @@ fn render_statement(
                 let clause = predicate_order
                     .iter()
                     .map(|&index| {
-                        let (column, _) = &predicates[index];
-                        let value = &conditions[index];
+                        let (column, _) = predicates.get(index).expect_invariant(
+                            "a canonical SQL predicate index names an existing predicate",
+                        );
+                        let value = conditions.get(index).expect_invariant(
+                            "a canonical SQL predicate index retains its rendered operand",
+                        );
                         format!("{table}.{column} = {value}")
                     })
                     .collect::<Vec<_>>()

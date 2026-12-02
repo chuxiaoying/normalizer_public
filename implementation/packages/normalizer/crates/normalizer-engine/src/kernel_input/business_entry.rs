@@ -402,12 +402,21 @@ impl EntryContext {
             .map(|&id| {
                 let identity = if let Some((binding, path)) = result.source_identity_states.get(&id)
                 {
-                    let mut fields = vec![result.source_state_bindings[binding].clone()];
+                    let mut fields = vec![result
+                        .source_state_bindings
+                        .get(binding)
+                        .expect_invariant("an observed state identity retains its source binding")
+                        .clone()];
                     fields.extend(path.iter().cloned());
                     math::HeapBindingIdentity::EntrySnapshot(fields)
                 } else {
                     math::HeapBindingIdentity::Parameter(
-                        result.source_identity_parameters[&id]
+                        result
+                            .source_identity_parameters
+                            .get(&id)
+                            .expect_invariant(
+                                "an observed parameter identity retains its declaration",
+                            )
                             .split('.')
                             .map(str::to_owned)
                             .collect(),

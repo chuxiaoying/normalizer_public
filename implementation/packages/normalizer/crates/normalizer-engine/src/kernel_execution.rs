@@ -370,8 +370,12 @@ impl<'a> Engine<'a> {
         let no = when_false(self, &mut no_frame, no_path.clone())?;
         // Rejoin updates of caller slots, but not an arm's local slots.
         for (name, slot) in &mut *env {
-            let when_true = &yes_frame[name];
-            let when_false = &no_frame[name];
+            let when_true = yes_frame
+                .get(name)
+                .expect_invariant("a branch frame retains the shared lexical binding");
+            let when_false = no_frame
+                .get(name)
+                .expect_invariant("a branch frame retains the shared lexical binding");
             if when_true != when_false {
                 *slot = self.choose(condition.clone(), when_true.clone(), when_false.clone())?;
             } else if slot != when_true {
@@ -649,10 +653,15 @@ impl<'a> Engine<'a> {
         let mut values = Vec::new();
         for (guard, reference) in choices {
             let id = self.data_record_id(&Value::Term(Ty::Ref, reference))?;
-            let value = self.local_object_layouts[&id].get(name).map_or_else(
-                || Value::Term(Ty::Unit, b::lit_null()),
-                |field| Value::Term(field.ty.clone(), field.value.clone()),
-            );
+            let value = self
+                .local_object_layouts
+                .get(&id)
+                .expect_invariant("an allocated data record retains its private layout")
+                .get(name)
+                .map_or_else(
+                    || Value::Term(Ty::Unit, b::lit_null()),
+                    |field| Value::Term(field.ty.clone(), field.value.clone()),
+                );
             values.push((guard, value));
         }
         let Some((_, mut value)) = values.pop() else {
@@ -698,7 +707,10 @@ impl<'a> Engine<'a> {
                 };
                 if let Some(sort) = sort {
                     return Ok(Value::Term(
-                        fields[name].clone(),
+                        fields
+                            .get(name)
+                            .expect_invariant("an admitted record type provides the declared field")
+                            .clone(),
                         b::param(&format!("{input}.{name}"), sort),
                     ));
                 }
@@ -791,7 +803,11 @@ impl<'a> Engine<'a> {
             name,
             function,
             mut captures,
-        } = self.closure_captures[&id].clone();
+        } = self
+            .closure_captures
+            .get(&id)
+            .expect_invariant("a checked callback retains its registered closure")
+            .clone();
         captures.extend(actuals);
         need(
             function.signature.returns == *returns,
@@ -1278,7 +1294,7 @@ impl<'a> Engine<'a> {
                                 }
                                 Ty::Ref => {
                                     let id = self.data_record_id(&source)?;
-                                    fields.extend(self.local_object_layouts[&id].clone());
+                                    fields.extend(self.local_object_layouts.get(&id).expect_invariant("an allocated data record retains its private layout").clone());
                                 }
                                 _ => return Err(fail("spread requires a checked data record")),
                             }
@@ -1321,7 +1337,12 @@ impl<'a> Engine<'a> {
                 let id = self.data_record_id(&record)?;
                 Ok(Value::Term(
                     Ty::Bool,
-                    b::lit_bool(self.local_object_layouts[&id].contains_key(&key)),
+                    b::lit_bool(
+                        self.local_object_layouts
+                            .get(&id)
+                            .expect_invariant("an allocated data record retains its private layout")
+                            .contains_key(&key),
+                    ),
                 ))
             }
             Node::Field { value, name } => {
@@ -2297,7 +2318,11 @@ impl<'a> Engine<'a> {
                     name,
                     function,
                     captures,
-                } = self.closure_captures[&id].clone();
+                } = self
+                    .closure_captures
+                    .get(&id)
+                    .expect_invariant("a checked callback retains its registered closure")
+                    .clone();
                 need(
                     function.signature.returns == *returns,
                     "callback result disagrees with its call site",

@@ -6,6 +6,7 @@ use super::{
     realtime_state::{EffectOperation, EffectReceipt, TerminalOutcome},
     *,
 };
+use normalizer_feedback::Invariant as _;
 use serde_json::json;
 
 // Guards use the same PERS grammar and precedence as every value.
@@ -27,7 +28,10 @@ fn bind_receipt<'a>(
     ctx.bind_business_event(
         binding_id,
         position,
-        identities[&binding_id].clone(),
+        identities
+            .get(&binding_id)
+            .expect_invariant("an issued receipt retains its acquired identity")
+            .clone(),
         guard.clone(),
     );
     Ok((receipt.response(), binding_id, format!("$e_{position}")))
@@ -333,7 +337,10 @@ pub(super) fn observations(
                 ctx.bind_acquisition(
                     *binding_id,
                     label.clone(),
-                    event_identities[binding_id].clone(),
+                    event_identities
+                        .get(binding_id)
+                        .expect_invariant("an issued receipt retains its acquired identity")
+                        .clone(),
                     event.guard.clone(),
                 );
                 acquisitions.insert(label, item);

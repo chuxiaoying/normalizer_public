@@ -205,7 +205,10 @@ impl FormatCtx {
     fn relation_slot(&mut self, slot: usize) -> String {
         use scoped_relation::Slot;
         let slots = self.relation_scope.slots.clone();
-        match &slots[slot] {
+        match slots
+            .get(slot)
+            .expect_invariant("a relation scope retains its selected slot")
+        {
             Slot::Choice { .. } => self
                 .relation_scope
                 .members
@@ -321,7 +324,11 @@ impl FormatCtx {
         };
         if enter {
             for slot in self.eligible_choices(expression, active, bound) {
-                let Slot::Choice { shape, .. } = &self.relation_scope.slots[slot];
+                let Slot::Choice { shape, .. } = self
+                    .relation_scope
+                    .slots
+                    .get(slot)
+                    .expect_invariant("a relation scope retains its selected slot");
                 let compare = crate::canonical_names::ScopedValueKeys {
                     base: base(),
                     slots: &prepared.lexical,
@@ -394,7 +401,9 @@ impl FormatCtx {
         let slots = self.relation_scope.slots.clone();
         let mut bindings = Vec::new();
         for slot in needed {
-            let scoped_relation::Slot::Choice { members, empty, .. } = &slots[slot];
+            let scoped_relation::Slot::Choice { members, empty, .. } = slots
+                .get(slot)
+                .expect_invariant("a relation scope retains its selected slot");
             {
                 let empty = self.relation_operand(empty);
                 let members = self.uncaptured_name("P", members);

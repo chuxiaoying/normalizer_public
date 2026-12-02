@@ -1,5 +1,6 @@
 //! Pending task handles and guarded completions for settled business observations.
 use super::*;
+use normalizer_feedback::Invariant as _;
 use realtime_state::Completion;
 
 impl Engine<'_> {
@@ -27,7 +28,11 @@ impl Engine<'_> {
         env: &mut Env,
     ) -> Result<()> {
         let args = self.invocation_arguments(port, args, env)?;
-        let checked = self.checked_ports[port].clone();
+        let checked = self
+            .checked_ports
+            .get(port)
+            .expect_invariant("a pending call retains its checked port contract")
+            .clone();
         let completion = checked.completion.clone();
         let ty = completion.returns.clone();
         let bind = self.fresh_binding();

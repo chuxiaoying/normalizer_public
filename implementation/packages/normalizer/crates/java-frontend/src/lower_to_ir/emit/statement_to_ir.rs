@@ -1,5 +1,21 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
+use normalizer_feedback::{raise, PanicKind};
+
+fn loop_carrier_capacity<T>(value: i128, part: &str, key: &str) -> T
+where
+    T: TryFrom<i128>,
+{
+    match T::try_from(value) {
+        Ok(value) => value,
+        Err(_) => raise(
+            PanicKind::Capacity,
+            format_args!("proved Java loop {part} {value} exceeds the IR carrier capacity"),
+            None,
+            Some(key),
+        ),
+    }
+}
 
 fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
     (0usize..)
@@ -988,7 +1004,9 @@ impl Lowering<'_> {
                             right: Box::new(
                                 Self::constant(
                                     Domain::Integer,
-                                    b::lit_int(i64::try_from(proof.step).ok()?),
+                                    b::lit_int(i64::try_from(proof.step).expect_invariant(
+                                        "the induction proof checked the signed stride",
+                                    )),
                                 )
                                 .1,
                             ),
@@ -997,7 +1015,7 @@ impl Lowering<'_> {
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (
                         Action::BoundedLoop {
-                            max_iterations: usize::try_from(proof.count).ok()?,
+                            max_iterations: loop_carrier_capacity(proof.count, "trip count", key),
                             setup,
                             condition,
                             update,
@@ -1106,7 +1124,9 @@ impl Lowering<'_> {
                             right: Box::new(
                                 Self::constant(
                                     Domain::Integer,
-                                    b::lit_int(i64::try_from(proof.step).ok()?),
+                                    b::lit_int(i64::try_from(proof.step).expect_invariant(
+                                        "the induction proof checked the signed stride",
+                                    )),
                                 )
                                 .1,
                             ),
@@ -1133,7 +1153,7 @@ impl Lowering<'_> {
                     use crate::admission::fixed_for::FixedFor;
                     let header =
                         FixedFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref())?;
-                    let count = usize::try_from(header.count).ok()?;
+                    let count = loop_carrier_capacity(header.count, "trip count", key);
                     let mut lexical = scope.clone();
                     let setup = if header.assigns_outer {
                         if lexical.get(header.counter) != Some(&Domain::Integer) {
@@ -1143,7 +1163,11 @@ impl Lowering<'_> {
                             name: header.counter.into(),
                             value: Self::constant(
                                 Domain::Integer,
-                                b::lit_int(i64::try_from(header.start).ok()?),
+                                b::lit_int(loop_carrier_capacity(
+                                    header.start,
+                                    "initial value",
+                                    key,
+                                )),
                             )
                             .1,
                         }]
@@ -1165,7 +1189,9 @@ impl Lowering<'_> {
                             right: Box::new(
                                 Self::constant(
                                     Domain::Integer,
-                                    b::lit_int(i64::try_from(header.step).ok()?),
+                                    b::lit_int(i64::try_from(header.step).expect_invariant(
+                                        "the induction proof checked the signed stride",
+                                    )),
                                 )
                                 .1,
                             ),
@@ -1306,7 +1332,11 @@ impl Lowering<'_> {
                         }
                         (Action::Unwind { protected, cleanup }, exits || cleanup_exit)
                     } else {
-                        let [handle]: [Action; 1] = protected.try_into().ok()?;
+                        // The parser requires a resource, a catch, or finally.
+                        // Without finally, ResourceScope or Handle wraps the suite above.
+                        let [handle] = protected.try_into().expect_invariant(
+                            "try without finally has one checked resource or catch carrier",
+                        );
                         (handle, exits)
                     }
                 }

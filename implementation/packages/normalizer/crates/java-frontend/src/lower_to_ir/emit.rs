@@ -585,7 +585,11 @@ impl<'a> Lowering<'a> {
             }
             domain => domain,
         };
-        if crate::admission::source_nullable_parameter(owner, method, name, ty).ok()? {
+        let nullable = match crate::admission::source_nullable_parameter(owner, method, name, ty) {
+            Ok(nullable) => nullable,
+            Err(detail) => return self.refuse("NORM-SOURCE-ANNOTATION", detail),
+        };
+        if nullable {
             match domain {
                 Domain::Text => Some(Domain::NullableText),
                 Domain::Object(_) | Domain::Array => Some(domain),

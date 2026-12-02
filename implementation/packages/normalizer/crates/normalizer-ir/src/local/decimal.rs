@@ -50,14 +50,15 @@ pub(super) fn parse(binding: &str, t: &mut Tokens<'_>) -> Result<Option<Assignme
     let mut prefix = Tokens { source: t.source };
     if prefix.take("round") && prefix.take("(") {
         *t = prefix;
-        let mut factors = vec![decimal(t)?];
-        while t.take("*") {
-            factors.push(decimal(t)?);
-        }
-        let value = if factors.len() == 1 {
-            factors.pop().unwrap()
-        } else {
+        let first = decimal(t)?;
+        let value = if t.take("*") {
+            let mut factors = vec![first, decimal(t)?];
+            while t.take("*") {
+                factors.push(decimal(t)?);
+            }
             Decimal::Product(factors)
+        } else {
+            first
         };
         t.expect(",")?;
         let ScalarOperand::Integer(scale) = t.value()? else {

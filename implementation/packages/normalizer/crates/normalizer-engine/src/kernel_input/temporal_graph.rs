@@ -2,6 +2,7 @@
 use super::member_choice::{Candidates, Fallback, Occurrence};
 use super::*;
 use crate::formatting::sql::scoped_relation::{ChoiceOuter, ChoiceShape, Operand, Slot};
+use normalizer_feedback::Invariant as _;
 
 #[derive(PartialEq, Eq)]
 pub(super) enum Definition {
@@ -372,7 +373,10 @@ pub(super) fn publish(
                 if let Some(dep) = integer_definition_id(operand) {
                     // The walk above added this dependency to pending and
                     // proved it is earlier. Ascending publication already owns it.
-                    let slot = published.aliases[&dep];
+                    let slot = *published
+                        .aliases
+                        .get(&dep)
+                        .expect_invariant("a published dependency retains its temporal slot");
                     let Definition::Choice(current) = node;
                     let guard = &current.guard;
                     let prior_guard = match &nodes[dep as usize] {
@@ -417,7 +421,9 @@ pub(super) fn publish(
                         if let Some(dep) = integer_definition_id(part) {
                             let Definition::Choice(prior) = &nodes[dep as usize];
                             if b::path_implies(&current.guard, &prior.guard) {
-                                seen.insert(published.aliases[&dep]);
+                                seen.insert(*published.aliases.get(&dep).expect_invariant(
+                                    "a published dependency retains its temporal slot",
+                                ));
                             } else {
                                 well_bound = false;
                             }
@@ -485,9 +491,19 @@ pub(super) fn publish(
                 let members = match &choice.members {
                     Candidates::Input(name) => match &choice.empty {
                         // Integer input candidates retain their checked entry parameter.
-                        Fallback::Integer(_) => names[name].clone(),
+                        Fallback::Integer(_) => names
+                            .get(name)
+                            .expect_invariant(
+                                "an admitted temporal operand retains its published name",
+                            )
+                            .clone(),
                         // A record sequence keeps the original entry parameter, including through local aliases.
-                        Fallback::RecordParameter { .. } => names[name].clone(),
+                        Fallback::RecordParameter { .. } => names
+                            .get(name)
+                            .expect_invariant(
+                                "an admitted temporal operand retains its published name",
+                            )
+                            .clone(),
                     },
                     Candidates::Literal(values) => format!(
                         "[{}]",

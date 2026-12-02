@@ -1,5 +1,6 @@
 //! Runtime for already checked synchronous port contracts.
 use super::*;
+use normalizer_feedback::Invariant as _;
 
 impl Engine<'_> {
     pub(super) fn observe_sync_port(
@@ -14,7 +15,10 @@ impl Engine<'_> {
         // ledger, before registering this new occurrence.
         let values = self.normalize_acquired_port_arguments(values, &guard);
         let bind = self.fresh_binding();
-        let checked = &self.checked_ports[id];
+        let checked = self
+            .checked_ports
+            .get(id)
+            .expect_invariant("an acquired port retains its checked contract");
         let spec = &checked.completion;
         let receipt = realtime_state::EffectReceipt::tagged(bind);
         let response = receipt.response().clone();

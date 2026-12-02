@@ -954,11 +954,11 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
         // shadow one of its names. Reject rather than guess lexical rebinding.
         let identity = class.full_name();
         let shadow_name = if class.package().is_empty() {
-            class
-                .simple_name()
-                .rsplit('.')
-                .next()
-                .expect_invariant("str::rsplit always yields a first segment")
+            let source_name = class.simple_name();
+            match source_name.rsplit_once('.') {
+                Some((_, nested)) => nested,
+                None => source_name,
+            }
         } else {
             &identity
         };

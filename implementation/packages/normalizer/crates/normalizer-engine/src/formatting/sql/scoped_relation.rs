@@ -1,5 +1,6 @@
 //! Internal graph projection for the lexical CHOOSE form of RA-09.
 use math::Expr;
+use normalizer_feedback::Invariant as _;
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},
     rc::Rc,
@@ -78,7 +79,10 @@ pub(super) struct Scope {
 
 pub(super) fn add_dependencies(slots: &[Slot], slot: usize, needed: &mut BTreeSet<usize>) {
     if needed.insert(slot) {
-        match &slots[slot] {
+        match slots
+            .get(slot)
+            .expect_invariant("a relation scope retains its selected slot")
+        {
             Slot::Choice {
                 empty: Operand::Prior(dep),
                 ..

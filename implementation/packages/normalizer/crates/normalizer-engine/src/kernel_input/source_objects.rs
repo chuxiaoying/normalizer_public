@@ -421,9 +421,15 @@ impl Engine<'_> {
                 "checked source receiver is not an acquired heap object"
             );
         };
-        if matches!(self.source_objects.objects[&id].1, Origin::Allocation) {
+        let (source_owner, source_origin) = self
+            .source_objects
+            .objects
+            .get(&id)
+            .expect_invariant("an acquired field receiver retains its source identity");
+        if matches!(source_origin, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
         }
+        let source_owner = source_owner.clone();
         self.acquire_declared_child(id, field)?;
         let initial = self.read_source_field_on_path(reference, field, path)?;
         let path = self.normal_path(path.clone());
@@ -440,7 +446,7 @@ impl Engine<'_> {
                     .objects
                     .get(other)
                     .is_some_and(|(owner, origin)| {
-                        owner == &self.source_objects.objects[&id].0
+                        owner == &source_owner
                             && matches!(origin, Origin::State { .. } | Origin::Parameter { .. })
                     })
             })
@@ -479,7 +485,10 @@ impl Engine<'_> {
                 "source field read requires its checked heap reference"
             );
         };
-        let initial = self.local_object_layouts[&id]
+        let initial = self
+            .local_object_layouts
+            .get(&id)
+            .expect_invariant("an acquired field receiver retains its layout")
             .get(name)
             .ok_or_else(|| fail("unknown executable field"))?;
         let value = if self.source_objects.allocation_owner(reference).is_some() {
