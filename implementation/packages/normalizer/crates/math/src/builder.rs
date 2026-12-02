@@ -51,6 +51,30 @@ static PATH_IMPLIES_CACHE_MISSES: AtomicU64 = AtomicU64::new(0);
 // rather than treating an unproved coverage claim as true.
 const MAX_TRUTH_TABLE_INPUT_SIZE: usize = 32_768;
 
+#[derive(Clone, Copy)]
+enum ProofDecline {
+    RunBudget,
+    InputSize,
+}
+
+impl ProofDecline {
+    fn reason(self) -> &'static str {
+        match self {
+            Self::RunBudget => "run_proof_budget",
+            Self::InputSize => "input_size_budget",
+        }
+    }
+}
+
+impl std::fmt::Display for ProofDecline {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::RunBudget => write!(out, "reason={}", self.reason()),
+            Self::InputSize => write!(out, "size_budget={MAX_TRUTH_TABLE_INPUT_SIZE}"),
+        }
+    }
+}
+
 thread_local! {
     static CONDITIONS_COVER_CACHE: RefCell<HashMap<Vec<Expr>, bool>> = RefCell::new(HashMap::new());
     static CONDITIONS_COVER_DISJUNCTION_CACHE: RefCell<HashMap<Vec<Expr>, Expr>> = RefCell::new(HashMap::new());
@@ -383,34 +407,19 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
             reason,
         );
     };
-    let decline = |cache_miss: bool| {
-        let reason = if cache_miss {
-            "run_proof_budget"
-        } else {
-            "input_size_budget"
-        };
+    let decline = |skip: ProofDecline| {
         crate::profile::count(
             &CONDITIONS_COVER_BUDGET_SKIPS,
             "math.proof.conditions_cover_all.budget_skip",
-            |_| {
-                if cache_miss {
-                    format!("conds={} reason={}", relevant.len(), reason)
-                } else {
-                    format!(
-                        "conds={} size_budget={}",
-                        relevant.len(),
-                        MAX_TRUTH_TABLE_INPUT_SIZE
-                    )
-                }
-            },
+            |_| format!("conds={} {skip}", relevant.len()),
         );
-        profile_result(false, Some(reason));
+        profile_result(false, Some(skip.reason()));
         false
     };
 
     // Decline before building a second copy when the input is too large.
     if proof_input_size > MAX_TRUTH_TABLE_INPUT_SIZE {
-        return decline(false);
+        return decline(ProofDecline::InputSize);
     }
 
     if let Some(cached) = conditions_cover_cache_get(&relevant) {
@@ -428,7 +437,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
         |_| format!("conds={}", relevant.len()),
     );
     if !crate::normalize::consume_proof_budget(proof_input_size, proof_input_size) {
-        return decline(true);
+        return decline(ProofDecline::RunBudget);
     }
 
     let publish_coverage = |reason: &str| {
@@ -915,7 +924,7 @@ pub fn path_implies(active: &Expr, expr: &Expr) -> bool {
     }
     let finish = |result: bool, skip_reason: Option<&str>| {
         // A depleted run cannot supply a durable proof result.
-        if skip_reason != Some("run_proof_budget") {
+        if skip_reason != Some(ProofDecline::RunBudget.reason()) {
             path_proof_cache_insert(&PATH_IMPLIES_CACHE, active, expr, result);
         }
         crate::profile::rule_event(
@@ -943,28 +952,17 @@ pub fn path_implies(active: &Expr, expr: &Expr) -> bool {
     let run_budget_skipped =
         !crate::normalize::consume_proof_budget(proof_input_size, proof_input_size);
     if run_budget_skipped || proof_input_size > MAX_TRUTH_TABLE_INPUT_SIZE {
-        let reason = if run_budget_skipped {
-            "run_proof_budget"
+        let skip = if run_budget_skipped {
+            ProofDecline::RunBudget
         } else {
-            "input_size_budget"
+            ProofDecline::InputSize
         };
         crate::profile::count(
             &PATH_IMPLIES_BUDGET_SKIPS,
             "math.proof.path_implies.budget_skip",
-            |_| {
-                let context = if run_budget_skipped {
-                    "reason=run_proof_budget".to_owned()
-                } else {
-                    format!("size_budget={MAX_TRUTH_TABLE_INPUT_SIZE}")
-                };
-                format!(
-                    "active_size={} expr_size={} {context}",
-                    active.size(),
-                    expr.size()
-                )
-            },
+            |_| format!("active_size={} expr_size={} {skip}", active.size(), expr.size()),
         );
-        return finish(false, Some(reason));
+        return finish(false, Some(skip.reason()));
     }
     // Only an exact negative table result replaces the downstream proof.
     // The synthetic NOT adds one node to the measured input.
