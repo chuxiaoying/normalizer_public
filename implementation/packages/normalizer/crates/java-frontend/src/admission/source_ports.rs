@@ -85,8 +85,9 @@ pub(crate) fn declarations(
             let declaration = endpoint_declaration(program, field)?;
             let interface = declaration.full_name();
             for method in declaration.methods() {
-                // The constructor, if present, is assembly, not a port member.
-                if !declaration.is_interface() && method.is_constructor() {
+                // Source-bodied helpers and constructors follow ordinary binding.
+                // Only a bodyless declaration can introduce an external operation.
+                if method.body().is_some() {
                     continue;
                 }
                 if !external_member(declaration, method)

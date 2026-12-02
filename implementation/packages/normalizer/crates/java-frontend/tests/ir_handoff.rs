@@ -1116,3 +1116,23 @@ fn declared_platform_port_failures_keep_their_canonical_completion_types() {
     );
     assert_eq!(entry.ports["Entry.reader.fetch"].throws, ["java.lang.IllegalArgumentException"]);
 }
+
+#[test]
+fn a_source_helper_on_a_port_class_remains_a_local_function() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+         class Client {
+             static int fee() { return 2; }
+             native int read(int id);
+         }
+         class Entry {
+             @N.External final Client client;
+             Entry(Client client) { this.client = client; }
+             int run(int id) { return client.read(id) + Client.fee(); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert!(entry.functions.contains_key("Client.fee"));
+    assert_eq!(entry.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
+}
