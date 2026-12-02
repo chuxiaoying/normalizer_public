@@ -24,6 +24,15 @@ export function isNullableTextType(type) {
 export const isLocalExportList = node => ts.isExportDeclaration(node) && !node.moduleSpecifier
   && !node.attributes && node.exportClause && ts.isNamedExports(node.exportClause);
 
+// Only prove absence. Matching by spelling conservatively counts shadows and shorthand uses.
+export function unreferencedName(name, sf) {
+  function mentions(node) {
+    return ts.isIdentifier(node) && node !== name && node.text === name.text
+      || ts.forEachChild(node, mentions);
+  }
+  return !ts.forEachChild(sf, mentions);
+}
+
 export function definedModuleExport(sf, entry, fail) {
   const declarations = new Set();
   const functions = sf.statements.filter(ts.isFunctionDeclaration);

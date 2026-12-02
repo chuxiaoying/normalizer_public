@@ -2,7 +2,7 @@ import { panic } from '../diagnostics/internal.mjs';
 // Prepared module declarations supply the public identity of a component prop
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
-import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';
@@ -96,16 +96,9 @@ const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.S
   ts.SyntaxKind.NoSubstitutionTemplateLiteral, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword,
   ts.SyntaxKind.NullKeyword]);
 
-// A name occurring only at its declaration cannot be observed by this module.
-// Matching by spelling also conservatively retains shadowed or shorthand uses.
 function unusedPrimitive(declaration, sf) {
-  const name = declaration.name;
-  function mentions(node) {
-    return ts.isIdentifier(node) && node !== name && node.text === name.text
-      || ts.forEachChild(node, mentions);
-  }
-  return ts.isIdentifier(name) && primitiveLiterals.has(declaration.initializer?.kind)
-    && !ts.forEachChild(sf, mentions);
+  return ts.isIdentifier(declaration.name) && primitiveLiterals.has(declaration.initializer?.kind)
+    && unreferencedName(declaration.name, sf);
 }
 
 export function readModuleProjection(modulePath, source, entryName) {
