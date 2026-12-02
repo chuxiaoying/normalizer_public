@@ -36,6 +36,23 @@ pub enum LocalIr {
     Decimal(decimal::Assignment),
 }
 
+impl LocalIr {
+    /// The source binding written by this local directive.
+    pub fn destination(&self) -> &str {
+        match self {
+            Self::LocalMapEmpty { binding }
+            | Self::LocalMapPut { binding, .. }
+            | Self::LocalMapGet { binding, .. }
+            | Self::ProjectedUnionCount { binding, .. }
+            | Self::MemberChoice { binding, .. } => binding,
+            Self::SqlWrite(write) => &write.binding,
+            Self::IntegerRange(range) => &range.binding,
+            Self::Relation(query) => &query.binding,
+            Self::Decimal(assignment) => &assignment.binding,
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct SqlWrite {
     pub binding: String,
