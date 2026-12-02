@@ -137,7 +137,7 @@ impl SourceReceiver {
             .filter(|(_, setter)| {
                 !setter.is_static()
                     && crate::admission::instance_member_visible(root, holder, setter)
-                    && setter.throws().is_empty()
+                    && startup_throws_admitted(program, holder, setter)
                     && setter.annotations().is_empty()
             })
             .and_then(|(key, setter)| {
