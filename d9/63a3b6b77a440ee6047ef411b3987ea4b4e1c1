@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs
+  s_bf25257a817dfa::t_f410e2ff827af4 173-182,186,510
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/empty-relation-after-false-or-null-comparison/case.yaml
+  s_bf25257a817dfa::t_3734042b74e0d3 1,3-10
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/false-filter-absorbs-unknown-without-erasing-the-snapshot/case.yaml
+  s_bf25257a817dfa::t_2091fcb34a8386 3
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/false-or-does-not-coerce-a-nullable-comparison/case.yaml
+  s_bf25257a817dfa::t_e68a162157f069 1,3-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d963a3b6b77a440ee6047ef411b3987ea4b4e1c1",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
