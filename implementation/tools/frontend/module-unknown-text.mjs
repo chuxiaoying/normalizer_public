@@ -20,10 +20,11 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       || !unknownValueModule(sf, fn, allowTypeImports) || fn.asteriskToken
       || fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
   const domains = fn.parameters.map(param => checker.getTypeAtLocation(param.name).flags);
-  if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String)))) return;
+  if (domains.some(flags => !(flags & (ts.TypeFlags.Unknown | ts.TypeFlags.String | ts.TypeFlags.Boolean)))) return;
   const params = fn.parameters.map((param, position) => ({
     name: param.name.text, publicName: param.name.text, position,
-    domain: domains[position] & ts.TypeFlags.Unknown ? 'unknown' : 'string',
+    domain: domains[position] & ts.TypeFlags.Boolean ? 'boolean'
+      : domains[position] & ts.TypeFlags.Unknown ? 'unknown' : 'string',
   }));
   const bindings = new Map(fn.parameters.map((param, i) => [checker.getSymbolAtLocation(param.name), params[i]]));
   const bound = node => node && ts.isIdentifier(node) && bindings.get(checker.getSymbolAtLocation(node));
