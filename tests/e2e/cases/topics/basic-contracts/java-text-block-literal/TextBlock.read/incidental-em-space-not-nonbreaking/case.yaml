@@ -1,0 +1,7 @@
+intent: "Java 文本块按语言定义裁去附带缩进与行尾字符；U+2003 属于可去除空白，U+2007 不属于，后者必须保留在结果里。"
+entry: src/TextBlock.java#TextBlock.read
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/TextBlock.java#TextBlock.read, returns: text}
+  P: {parameters: {}}
+  R: '"alpha\nbeta \n"'
