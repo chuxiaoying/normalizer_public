@@ -41,7 +41,7 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
       }
       used.add(name);
       if (ts.isMethodDeclaration(property) && property.body && !property.asteriskToken
-          && !property.modifiers?.length) {
+          && !property.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AsyncKeyword)) {
         methods.set(name, property);
       } else if (ts.isPropertyAssignment(property)) {
         const initializer = unwrapParens(property.initializer);
