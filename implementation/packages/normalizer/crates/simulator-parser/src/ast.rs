@@ -244,6 +244,19 @@ pub struct JavaMethod {
     pub(crate) body: Option<Vec<JavaStatement>>,
 }
 
+pub(crate) fn record_component_stores(
+    params: &[(JavaType, String)],
+) -> impl Iterator<Item = JavaStatement> + '_ {
+    params.iter().map(|(_, name)| JavaStatement::Assign {
+        target: JavaExpr::FieldAccess {
+            target: Box::new(JavaExpr::Ident("this".into())),
+            field: name.clone(),
+        },
+        value: JavaExpr::Ident(name.clone()),
+        is_compound: false,
+    })
+}
+
 impl JavaMethod {
     pub fn type_parameters(&self) -> &[String] {
         &self.type_parameters

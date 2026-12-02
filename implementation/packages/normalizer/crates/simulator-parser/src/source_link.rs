@@ -285,27 +285,61 @@ impl JavaProgram {
                 }
             }
             if class.is_record {
-                let mut constructors = class.methods.iter().filter(|m| m.is_constructor);
-                if let Some(method) = constructors.next() {
-                    if constructors.next().is_some()
-                        || method.is_private
-                        || (class.is_public && !method.is_public)
-                        || !method.throws.is_empty()
-                        || method.params.len() != class.fields.len()
-                        || !method
-                            .params
-                            .iter()
-                            .zip(&class.fields)
-                            .all(|((ty, name), field)| {
-                                name == &field.name
-                                    && scope.same_accessor_type(&field.java_type, ty, &types)
-                            })
-                    {
+                let mut canonical = false;
+                let mut constructor_name = None;
+                for method in class.methods.iter().filter(|m| m.is_constructor) {
+                    constructor_name = Some(method.name.as_str());
+                    let components = method.params.iter().zip(&class.fields);
+                    let canonical_signature = method.params.len() == class.fields.len()
+                        && components.clone().all(|((ty, _), field)| {
+                            scope.same_accessor_type(&field.java_type, ty, &types)
+                        });
+                    let delegates = method.body.iter().flatten()
+                        .any(|step| matches!(step, JavaStatement::ThisConstructor(_)));
+                    if canonical_signature {
+                        if canonical
+                            || method.is_private
+                            || (class.is_public && !method.is_public)
+                            || !method.throws.is_empty()
+                            || delegates
+                            || !components.clone().all(|((_, name), field)| name == &field.name)
+                        {
+                            return Err(format!(
+                                "{}: [JAVA-RECORD-CONSTRUCTOR] {owner} needs one matching canonical constructor without throws",
+                                class.source_file
+                            ));
+                        }
+                        canonical = true;
+                    } else if !delegates {
                         return Err(format!(
-                            "{}: [JAVA-RECORD-CONSTRUCTOR] {owner} needs one matching canonical constructor without throws",
+                            "{}: [JAVA-RECORD-CONSTRUCTOR] noncanonical constructor of {owner} must delegate",
                             class.source_file
                         ));
                     }
+                }
+                if let Some(name) = constructor_name.filter(|_| !canonical) {
+                    // The implicit canonical constructor is callable by an
+                    // explicitly declared overload, on the same record.
+                    let params: Vec<_> = class.fields.iter()
+                        .map(|field| (field.java_type.clone(), field.name.clone()))
+                        .collect();
+                    class.methods.push(JavaMethod {
+                        name: name.to_owned(),
+                        body: Some(record_component_stores(&params).collect()),
+                        params,
+                        type_parameters: Vec::new(),
+                        param_annotations: BTreeMap::new(),
+                        final_params: BTreeSet::new(),
+                        throws: Vec::new(),
+                        return_type: JavaType::Void,
+                        is_static: false,
+                        is_constructor: true,
+                        is_default: false,
+                        is_public: class.is_public,
+                        is_private: false,
+                        is_native: false,
+                        annotations: Vec::new(),
+                    });
                 }
                 for method in class.methods.iter().filter(|m| m.params.is_empty()) {
                     if let Some(field) = class.fields.iter().find(|field| field.name == method.name)

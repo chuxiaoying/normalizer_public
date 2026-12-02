@@ -292,7 +292,7 @@ impl Lowering<'_> {
                 let Domain::Object(layout) = self.local_domain(java_type)? else {
                     return None;
                 };
-                return self.construct(layout, args, scope);
+                return self.construct(layout, expression, args, scope);
             }
             J::Lit(JavaLit::Null) => {
                 self.explicit_null_reference = true;
@@ -1193,7 +1193,7 @@ impl Lowering<'_> {
                 };
                 let selected = self
                     .evidence
-                    .fresh_call_bindings
+                    .call_site_bindings
                     .selected(expression)
                     .map(str::to_owned);
                 return self.local_call_bound(layout, receiver, method, args, scope, selected);

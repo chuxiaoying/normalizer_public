@@ -1122,21 +1122,21 @@ fn validate_protected_try(
 /// A call-site proof stays inside the one parsed program. The transient
 /// reference key is never serialized or used to order declaration identities.
 #[derive(Default)]
-pub(crate) struct FreshCallBindings(BTreeMap<usize, FreshCallBinding>);
+pub(crate) struct CallSiteBindings(BTreeMap<usize, CallSiteBinding>);
 
-struct FreshCallBinding {
+struct CallSiteBinding {
     key: String,
     has_body: bool,
 }
 
-impl FreshCallBindings {
-    fn site(expression: &E) -> usize {
-        std::ptr::from_ref(expression) as usize
+impl CallSiteBindings {
+    fn site<T>(node: &T) -> usize {
+        std::ptr::from_ref(node) as usize
     }
 
-    pub(crate) fn selected(&self, expression: &E) -> Option<&str> {
+    pub(crate) fn selected<T>(&self, node: &T) -> Option<&str> {
         self.0
-            .get(&Self::site(expression))
+            .get(&Self::site(node))
             .map(|binding| binding.key.as_str())
     }
 }
@@ -1147,13 +1147,13 @@ pub(crate) struct ProductConstructorBindings(BTreeMap<usize, JavaType>);
 
 impl ProductConstructorBindings {
     pub(crate) fn selected(&self, expression: &E) -> Option<&JavaType> {
-        self.0.get(&FreshCallBindings::site(expression))
+        self.0.get(&CallSiteBindings::site(expression))
     }
 }
 
 pub(crate) struct SourceEvidence {
     pub(crate) layouts: BTreeMap<String, BTreeMap<String, String>>,
-    pub(crate) fresh_call_bindings: FreshCallBindings,
+    pub(crate) call_site_bindings: CallSiteBindings,
     pub(crate) product_constructor_bindings: ProductConstructorBindings,
     pub(crate) exception_parents: BTreeMap<String, String>,
     pub(crate) exception_bindings: ExceptionBindings,
@@ -1423,6 +1423,7 @@ pub(crate) fn validate_with_receiver(
             if c.methods()[..index].iter().any(|prior| {
                 prior.name() == m.name()
                     && (match (prior.is_constructor(), m.is_constructor()) {
+                        (true, true) if c.is_record() => same_parameters(prior, m),
                         (true, true) => prior.arity() == m.arity(),
                         (false, false) => same_parameters(prior, m),
                         // A constructor and an ordinary method use different call syntax.
@@ -1478,7 +1479,7 @@ pub(crate) fn validate_with_receiver(
     }
     let mut graph = BTreeMap::new();
     let mut exception_bindings = ExceptionBindings::new();
-    let mut fresh_call_bindings = FreshCallBindings::default();
+    let mut call_site_bindings = CallSiteBindings::default();
     let mut product_constructor_bindings = ProductConstructorBindings::default();
     for (id, &(owner, m)) in &methods {
         let mut calls = Vec::new();
@@ -1507,7 +1508,7 @@ pub(crate) fn validate_with_receiver(
                 closed_receiver,
                 receiver,
             )?;
-        fresh_call_bindings.0.extend(method_call_bindings.0);
+        call_site_bindings.0.extend(method_call_bindings.0);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
@@ -1557,7 +1558,7 @@ pub(crate) fn validate_with_receiver(
                     member,
                     site,
                 } => {
-                    if let Some(binding) = fresh_call_bindings.0.get(&site) {
+                    if let Some(binding) = call_site_bindings.0.get(&site) {
                         if binding.has_body {
                             targets.push(binding.key.clone());
                         }
@@ -1637,10 +1638,14 @@ pub(crate) fn validate_with_receiver(
                     targets.push(target.2);
                     continue;
                 }
-                SourceCall::Constructor(owner) => {
+                SourceCall::Constructor { owner, site } => {
                     let class = program
                         .find_class(&owner)
                         .ok_or_else(|| error("NORM-UNBOUND-CALL", &owner))?;
+                    if let Some(binding) = call_site_bindings.0.get(&site) {
+                        targets.push(binding.key.clone());
+                        continue;
+                    }
                     if class.is_record()
                         && !class.methods().iter().any(|method| method.is_constructor())
                     {
@@ -1817,7 +1822,7 @@ pub(crate) fn validate_with_receiver(
     }
     Ok(SourceEvidence {
         layouts,
-        fresh_call_bindings,
+        call_site_bindings,
         product_constructor_bindings,
         exception_parents: exceptions,
         exception_bindings,
@@ -1850,7 +1855,7 @@ enum SourceCall {
     Implicit {
         member: String,
     },
-    Constructor(String),
+    Constructor { owner: String, site: usize },
 }
 
 /// Bind only the declared Java platform exceptions. The argument is
@@ -2181,7 +2186,10 @@ fn statements(
                 for a in args {
                     expr(a, at, calls)?;
                 }
-                calls.push((SourceCall::Constructor(owner.into()), args.len()));
+                calls.push((
+                    SourceCall::Constructor { owner: owner.into(), site: CallSiteBindings::site(stmt) },
+                    args.len(),
+                ));
             }
             S::ExprStmt(e) if source_local_update(e).is_some() => {}
             S::Return(Some(e)) | S::ExprStmt(e) => expr(e, at, calls)?,
@@ -2425,7 +2433,10 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             for arg in args {
                 expr(arg, at, calls)?;
             }
-            calls.push((SourceCall::Constructor(owner.clone()), args.len()));
+            calls.push((
+                SourceCall::Constructor { owner: owner.clone(), site: CallSiteBindings::site(e) },
+                args.len(),
+            ));
         }
         E::New {
             java_type: JavaType::Generic(_, _),
@@ -2493,7 +2504,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                         SourceCall::FreshReceiver {
                             owner: owner.clone(),
                             member: method.clone(),
-                            site: FreshCallBindings::site(e),
+                            site: CallSiteBindings::site(e),
                         }
                     }
                     E::FieldAccess { target, field } => {
@@ -2509,7 +2520,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                             SourceCall::Method {
                                 owner: field.clone(),
                                 member: method.clone(),
-                                site: FreshCallBindings::site(e),
+                                site: CallSiteBindings::site(e),
                             }
                         } else {
                             SourceCall::StaticReceiver {
@@ -2524,7 +2535,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                             .ok_or_else(|| error("NORM-CALL-TARGET", at))?
                             .into(),
                         member: method.clone(),
-                        site: FreshCallBindings::site(e),
+                        site: CallSiteBindings::site(e),
                     },
                 },
                 None => SourceCall::Implicit {

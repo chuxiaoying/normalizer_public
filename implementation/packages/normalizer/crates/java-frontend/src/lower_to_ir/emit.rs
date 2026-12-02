@@ -200,7 +200,7 @@ fn primitive_array_component(source: crate::admission::IntegralSource) -> &'stat
 }
 
 pub(super) struct Evidence<'a> {
-    pub(super) fresh_call_bindings: crate::admission::FreshCallBindings,
+    pub(super) call_site_bindings: crate::admission::CallSiteBindings,
     pub(super) product_constructor_bindings: crate::admission::ProductConstructorBindings,
     pub(super) ports: BTreeMap<String, crate::admission::source_ports::SourcePort>,
     pub(super) exception_bindings: crate::admission::ExceptionBindings,
@@ -1099,9 +1099,22 @@ impl<'a> Lowering<'a> {
             .collect()
     }
 
+    fn constructor_for_site<T>(
+        &self,
+        owner: &'a simulator_parser::JavaClass,
+        site: &T,
+        arity: usize,
+    ) -> Option<(String, &'a simulator_parser::JavaMethod)> {
+        if let Some(key) = self.evidence.call_site_bindings.selected(site) {
+            return Some((key.to_owned(), crate::admission::method_for_key(owner, key)?));
+        }
+        crate::admission::constructor_for_arity(owner, arity)
+    }
+
     fn construct(
         &mut self,
         layout: usize,
+        site: &J,
         source_args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
@@ -1157,7 +1170,7 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
-        let (key, constructor) = crate::admission::constructor_for_arity(owner, source_args.len())?;
+        let (key, constructor) = self.constructor_for_site(owner, site, source_args.len())?;
         let args = source_args
             .iter()
             .zip(constructor.params())

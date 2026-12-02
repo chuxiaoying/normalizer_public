@@ -709,6 +709,58 @@ fn record_constructor_keeps_the_guard_call_and_each_component_store() {
 }
 
 #[test]
+fn record_constructor_delegates_to_the_checked_overload_on_the_same_receiver() {
+    let lowered = lower(
+        "record Rate(int units) {
+            Rate(boolean extra) { this(extra ? 7 : 3); }
+            Rate { units *= 2; }
+        }
+        class Entry {
+            static int run(boolean extra) { return new Rate(extra).units(); }
+        }",
+    );
+    let Node::ObjectField { object, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a component read on the constructed record");
+    };
+    let Node::Construct {
+        initializer, args, ..
+    } = object.as_ref()
+    else {
+        panic!("expected an executable record constructor");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "extra"));
+    let overload = &lowered.functions[initializer];
+    assert_eq!(overload.params[1].typ, "bool");
+    let Node::Action { steps, .. } = &overload.body else {
+        panic!("expected delegation in the overload");
+    };
+    let [Action::Discard {
+        value: Node::InvokeObject { function, args },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected a call to the canonical constructor");
+    };
+    assert_ne!(function, initializer);
+    let [Node::Var { name }, Node::If { cond, then, otherwise }] = args.as_slice() else {
+        panic!("delegation must keep the original receiver and conditional argument");
+    };
+    assert_eq!(name, "this");
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "extra"));
+    for (arm, expected) in [(then, "7"), (otherwise, "3")] {
+        assert!(matches!(arm.as_ref(), Node::Const(value)
+            if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == expected));
+    }
+    let Node::Action { steps, .. } = &lowered.functions[function].body else {
+        panic!("expected the canonical constructor body");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::AssignLocal { name, value: Node::Mul { .. } },
+        Action::StoreObjectField { field, value: Node::Var { name: parameter }, .. },
+        Action::Return { .. },
+    ] if name == "units" && field == "units" && parameter == "units"));
+}
+
+#[test]
 fn native_throw_keeps_its_message_operand_for_the_engine_to_acquire() {
     let lowered = lower(
         "class Entry {

@@ -175,7 +175,7 @@ struct Admission<'a> {
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
-    fresh_calls: std::cell::RefCell<super::FreshCallBindings>,
+    call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
 }
@@ -260,6 +260,67 @@ impl Admission<'_> {
                 }
             }
         }
+        Ok(())
+    }
+
+    fn bind_record_constructor<T>(
+        &self,
+        class: &JavaClass,
+        site: &T,
+        args: &[E],
+        scope: &Scope,
+    ) -> Result<(), String> {
+        let mut candidates = class.methods().iter().enumerate().filter(|(_, candidate)| {
+            candidate.is_constructor() && candidate.arity() == args.len()
+        });
+        let unresolved = || {
+            self.diagnostic(
+                "NORM-OVERLOADED-CALL",
+                &format!("no checked constructor dispatch for {}/{}", class.full_name(), args.len()),
+            )
+        };
+        let first = candidates.next().ok_or_else(unresolved)?;
+        let (index, selected) = if candidates.clone().next().is_none() {
+            first
+        } else {
+            let actuals = args
+                .iter()
+                .map(|arg| {
+                    let actual = self.expression(arg, scope)?;
+                    self.inferred_local_type(arg, actual, scope).ok_or_else(unresolved)
+                })
+                .collect::<Result<Vec<_>, _>>()?;
+            // Admission has rejected duplicate formal signatures. Only
+            // an exact source match can settle an overloaded arity here.
+            std::iter::once(first)
+                .chain(candidates)
+                .find(|(_, candidate)| {
+                    candidate.params().iter().zip(&actuals)
+                        .all(|((formal, _), actual)| formal == actual)
+                })
+                .ok_or_else(unresolved)?
+        };
+        if !super::instance_member_visible(self.class, class, selected) {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!(
+                    "constructor {} is not accessible from {}",
+                    class.full_name(), self.class.full_name()
+                ),
+            ));
+        }
+        for ((expected, _), arg) in selected.params().iter().zip(args) {
+            let actual = self.expression_in_context(arg, scope, Some(expected))?;
+            self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
+            self.compatible(Kind::declared(expected), actual, "constructor argument")?;
+        }
+        self.call_sites.borrow_mut().0.insert(
+            super::CallSiteBindings::site(site),
+            super::CallSiteBinding {
+                key: super::method_key(class, index, selected),
+                has_body: true,
+            },
+        );
         Ok(())
     }
 
@@ -730,6 +791,9 @@ impl Admission<'_> {
                 method,
                 args,
             } => {
+                if let Some(receiver @ E::New { .. }) = target.as_deref() {
+                    self.expression(receiver, scope)?;
+                }
                 if let Some(E::Ident(receiver)) = target.as_deref() {
                     if !scope.contains_key(receiver) {
                         self.check_receiver_use(receiver)?;
@@ -818,7 +882,7 @@ impl Admission<'_> {
                         && !declaration.is_interface()
                     {
                         self.local_receiver_owners.borrow_mut().insert(
-                            super::FreshCallBindings::site(expr),
+                            super::CallSiteBindings::site(expr),
                             declaration.full_name(),
                         );
                     }
@@ -840,14 +904,14 @@ impl Admission<'_> {
                 let callee = if let Some((key, member)) =
                     self.exact_fresh_method(target.as_deref(), method, args, scope)
                 {
-                    let binding = super::FreshCallBinding {
+                    let binding = super::CallSiteBinding {
                         key,
                         has_body: member.body().is_some(),
                     };
-                    self.fresh_calls
+                    self.call_sites
                         .borrow_mut()
                         .0
-                        .insert(super::FreshCallBindings::site(expr), binding);
+                        .insert(super::CallSiteBindings::site(expr), binding);
                     Some(member)
                 } else {
                     self.method(target.as_deref(), method, args.len(), scope)
@@ -913,7 +977,7 @@ impl Admission<'_> {
                 self.product_constructors
                     .borrow_mut()
                     .0
-                    .insert(super::FreshCallBindings::site(expr), inferred);
+                    .insert(super::CallSiteBindings::site(expr), inferred);
                 Kind::Ref
             }
             E::New {
@@ -940,7 +1004,6 @@ impl Admission<'_> {
                 Kind::Ref
             }
             E::New { java_type, args } => {
-                self.check_constructor_visibility(java_type, args.len())?;
                 let record = match java_type {
                     JavaType::Class(name) => self
                         .program
@@ -948,6 +1011,11 @@ impl Admission<'_> {
                         .filter(|class| class.is_record()),
                     _ => raise(Unexpected, format_args!("admitted constructor has a class type"), None, None),
                 };
+                if let Some(class) = record.filter(|class| class.methods().iter().any(JavaMethod::is_constructor)) {
+                    self.bind_record_constructor(class, expr, args, scope)?;
+                    return Ok(Kind::Ref);
+                }
+                self.check_constructor_visibility(java_type, args.len())?;
                 for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
                     if let Some(field) = record.and_then(|class| class.fields().get(index)) {
@@ -1596,13 +1664,19 @@ impl Admission<'_> {
                 }
                 S::ObjectSuperConstructor => {}
                 S::ThisConstructor(args) => {
-                    let (_, constructor) = super::constructor_for_arity(self.class, args.len())
-                        .ok_or_else(|| self.diagnostic("NORM-UNBOUND-CALL", "unresolved same-class constructor"))?;
-                    for ((expected, _), arg) in constructor.params().iter().zip(args) {
+                    for arg in args {
                         if !early_construction_expr(arg, &|name| scope.contains_key(name)) {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE",
                                 "same-class delegation must not observe the receiver before construction"));
                         }
+                    }
+                    if self.class.is_record() {
+                        self.bind_record_constructor(self.class, statement, args, scope)?;
+                        continue;
+                    }
+                    let (_, constructor) = super::constructor_for_arity(self.class, args.len())
+                        .ok_or_else(|| self.diagnostic("NORM-UNBOUND-CALL", "unresolved same-class constructor"))?;
+                    for ((expected, _), arg) in constructor.params().iter().zip(args) {
                         let actual = self.expression_in_context(arg, scope, Some(expected))?;
                         self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
                         self.compatible(Kind::declared(expected), actual, "constructor argument")?;
@@ -1843,6 +1917,9 @@ pub(super) fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bo
             operand,
         } => early_construction_expr(operand, has_local),
         E::Cast { operand, .. } => early_construction_expr(operand, has_local),
+        E::Ternary { cond, then_expr, else_expr } => [cond, then_expr, else_expr]
+            .into_iter()
+            .all(|part| early_construction_expr(part, has_local)),
         _ => false,
     }
 }
@@ -1932,6 +2009,9 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     };
                     assigned = remaining;
                 }
+                // A linked noncanonical overload obtains its final stores
+                // from the checked delegation. The call graph rejects cycles.
+                S::ThisConstructor(_) => assigned.clone_from(fields),
                 S::Throw(E::New { args, .. })
                     if args.iter().all(|value| available(value, class, &bindings)) =>
                 {
@@ -1968,7 +2048,7 @@ pub(super) fn validate(
     assembly: Option<&super::entry_binding::SourceReceiver>,
 ) -> Result<
     (
-        super::FreshCallBindings,
+        super::CallSiteBindings,
         BTreeMap<usize, String>,
         super::ProductConstructorBindings,
     ),
@@ -2002,13 +2082,13 @@ pub(super) fn validate(
         layouts,
         closed_receiver,
         assembly,
-        fresh_calls: Default::default(),
+        call_sites: Default::default(),
         product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
     };
     check.block(body, &mut scope)?;
     Ok((
-        check.fresh_calls.into_inner(),
+        check.call_sites.into_inner(),
         check.local_receiver_owners.into_inner(),
         check.product_constructors.into_inner(),
     ))

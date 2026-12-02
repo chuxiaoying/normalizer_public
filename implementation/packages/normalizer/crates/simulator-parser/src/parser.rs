@@ -1083,14 +1083,7 @@ fn parse_class_body(
                     // parameter slots, in header order, after the compact body.
                     // These are executable stores; the frontend runs none.
                     if compact_can_complete(statements) {
-                        statements.extend(params.iter().map(|(_, name)| JavaStatement::Assign {
-                            target: JavaExpr::FieldAccess {
-                                target: Box::new(JavaExpr::Ident("this".into())),
-                                field: name.clone(),
-                            },
-                            value: JavaExpr::Ident(name.clone()),
-                            is_compound: false,
-                        }));
+                        statements.extend(record_component_stores(&params));
                     }
                 }
                 class.methods.push(JavaMethod {

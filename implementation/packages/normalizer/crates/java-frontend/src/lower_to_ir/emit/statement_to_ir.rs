@@ -799,7 +799,7 @@ impl Lowering<'_> {
                         .as_ref()
                         .expect_invariant("constructor delegation has a receiver layout");
                     let (target, constructor) =
-                        crate::admission::constructor_for_arity(self.owner, args.len())?;
+                        self.constructor_for_site(self.owner, statement, args.len())?;
                     let lowered = args
                         .iter()
                         .zip(constructor.params())
