@@ -63,7 +63,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
       const named = clause?.namedBindings;
       if (!clause || (named && !ts.isNamedImports(named))
           || (!clause.name && (!named || !named.elements.length))) {
-        diagnostic(record, st, '[NORM-IMPORT] linked modules require explicit named or default bindings, not side-effect imports');
+        rejectImport('linked modules require explicit named or default bindings, not side-effect imports', ast, st.getStart(ast), input.name);
       }
       const sourcePath = posix.normalize(posix.join(posix.dirname(input.name), specifier));
       if (sourcePath === '..' || sourcePath.startsWith('../')) diagnostic(record, st, '[NORM-IMPORT] relative import escapes the project root');
