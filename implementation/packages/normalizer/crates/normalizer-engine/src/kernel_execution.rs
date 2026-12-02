@@ -697,6 +697,26 @@ impl<'a> Engine<'a> {
         Ok(id)
     }
 
+    fn read_source_field_choices(
+        &mut self,
+        choices: &[(Expr, Expr)],
+        field: &str,
+        expected: &Ty,
+    ) -> Result<Expr> {
+        let mut terms = Vec::with_capacity(choices.len());
+        for (guard, reference) in choices {
+            let observed = self.read_guarded_source_scalar(reference, field, guard)?;
+            normalizer_feedback::assert_invariant!(
+                observed.ty() == *expected,
+                "object field result disagrees with its layout"
+            );
+            terms.push((guard.clone(), observed.scalar()?));
+        }
+        let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
+        let value = if terms.is_empty() { fallback } else { b::case_when(terms, fallback) };
+        Ok(self.normalize_execution_value(value))
+    }
+
     fn read_data_field(&mut self, record: Value, name: &str, path: Expr) -> Result<Value> {
         let choices = self.local_object_choices(record, path.clone())?;
         let mut values = Vec::new();
@@ -1904,7 +1924,6 @@ impl<'a> Engine<'a> {
                 }
                 let mut snapshot = Vec::with_capacity(values.len());
                 for (index, (value, ty)) in values.into_iter().enumerate() {
-                    let raw = value.scalar()?;
                     if let Some(owner) = record_arguments.get(&index) {
                         let Ty::Record(fields) = ty else {
                             normalizer_feedback::unreachable!(
@@ -1915,28 +1934,30 @@ impl<'a> Engine<'a> {
                             value.ty() == Ty::Ref,
                             "source record snapshot arguments are acquired references"
                         );
-                        let actual = self.source_objects.nominal_owner(&raw);
-                        need(
-                            actual == Some(owner),
-                            "record snapshot requires its acquired nominal object",
-                        )?;
-                        let null = self.source_object_null(&raw);
-                        need(
-                            b::path_implies(&guard, &b::not(null)),
-                            "record snapshot requires a proved non-null object",
-                        )?;
+                        let choices = self.local_object_choices(value, guard.clone())?;
+                        for (active, reference) in &choices {
+                            let null = self.source_object_null(reference);
+                            if reference.is_null() || !b::path_implies(active, &b::not(null)) {
+                                let parameter = &self.project.ports[contract].params[index].name;
+                                return Err(crate::preprocess::required(
+                                    "NORM-EXTERNAL-TYPE",
+                                    endpoint,
+                                    &format!("external parameter {parameter} requires a non-null record"),
+                                    "核实端口形参的非空合同，并在调用处保留实际的空值分支。",
+                                ));
+                            }
+                            need(
+                                self.source_objects.nominal_owner(reference) == Some(owner),
+                                "record snapshot requires its acquired nominal object",
+                            )?;
+                        }
                         let mut acquired_fields = Vec::with_capacity(fields.len());
                         for (field, expected) in &fields {
-                            let actual = self.read_guarded_source_scalar(&raw, field, &guard)?;
-                            (need(
-                                actual.ty() == *expected,
-                                "record snapshot field type disagrees with port contract",
-                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1799:1", None, None));
-                            acquired_fields.push(actual.scalar()?);
+                            acquired_fields.push(self.read_source_field_choices(&choices, field, expected)?);
                         }
                         snapshot.push(b::array_lit(acquired_fields));
                     } else {
-                        snapshot.push(raw);
+                        snapshot.push(value.scalar()?);
                     }
                 }
                 self.observe_sync_port(contract, contract, Some(endpoint.clone()), snapshot, guard)
@@ -2269,25 +2290,9 @@ impl<'a> Engine<'a> {
                     );
                     return Ok(value);
                 }
-                let mut terms = Vec::new();
-                for (guard, reference) in self.executable_object_accesses(value, path)? {
-                    let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
-                    normalizer_feedback::assert_invariant!(
-                        observed.ty() == *returns,
-                        "object field result disagrees with its layout"
-                    );
-                    terms.push((guard, observed.scalar()?));
-                }
-                let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
-                let value = if terms.is_empty() {
-                    fallback
-                } else {
-                    b::case_when(terms, fallback)
-                };
-                Ok(Value::Term(
-                    returns.clone(),
-                    self.normalize_execution_value(value),
-                ))
+                let choices = self.executable_object_accesses(value, path)?;
+                let observed = self.read_source_field_choices(&choices, field, returns)?;
+                Ok(Value::Term(returns.clone(), observed))
             }
             Node::LocalReferenceEqual {
                 left,
