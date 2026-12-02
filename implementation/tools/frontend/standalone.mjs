@@ -534,12 +534,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
     const plainName = !node.questionDotToken && ts.isIdentifier(callee);
-    let args;
+    let args, bound;
     if (plainName) {
+      bound = linked?.helper(callee);
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
       args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
         : {kind: 'value', value: lower(a)});
-      if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
+      if (!bound && declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
           && ts.isArrowFunction(unwrap(declaration.initializer)))
         return {op: 'closure-call', name: callee.text, args};
       if (declaration && ts.isFunctionDeclaration(declaration) && declaration.body
@@ -547,10 +548,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         return {op: 'source-call', declaration, ast: sf, label: file, args};
     }
     if (!linked) return;
-    const bound = plainName && linked.helper(callee);
     if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
-    const {declaration, origin} = bound;
-    return {op: 'source-call', declaration, ast: origin.ast, label: origin.name + '#' + declaration.name?.text,
+    const {declaration, origin, name = declaration.name?.text} = bound;
+    return {op: 'source-call', declaration, ast: origin.ast, label: origin.name + '#' + name,
       kind: 'linked', args};
 
   };
@@ -926,6 +926,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   // Functions remain separate IR frames. Their return and abrupt completion
   // are interpreted by the engine only when a reached call acquires them.
   function lowerHelperBody(declaration, ast, scope, returns) {
+    if (!ts.isBlock(declaration.body)) {
+      return returnValue(declaration.body, scope, {ast, returns, entryScope: false});
+    }
     const [first, ...remaining] = declaration.body.statements;
     const terminal = first && !remaining.length && ts.isReturnStatement(first) &&
       first.expression;

@@ -5,15 +5,20 @@ import { readSourceText } from './source-text.mjs';
 // or invent declaration stubs for a missing import.
 import { dirname, posix } from 'node:path';
 import ts from 'typescript';
-import { isLocalExportList, parseSourceModule } from './source-syntax.mjs';
+import { isLocalExportList, parseSourceModule, unwrapParens } from './source-syntax.mjs';
 import { analysisCompilerOptions, assertTypeScript, checkExplicitAny, checkTypeScriptDirectives, isCompilerLibrary } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { rejectCompilerDiagnostic, rejectImport } from './ts-diagnostics.mjs';
 import {isOfficialModuleImport, isOfficialNamespaceImport, invalidOfficialImport, officialModulePath, officialDeclaration} from './standard-library.mjs';
 
 const relative = specifier => specifier.startsWith('./') || specifier.startsWith('../');
+const immutableArrows = node => ts.isVariableStatement(node)
+  && (node.declarationList.flags & ts.NodeFlags.BlockScoped) === ts.NodeFlags.Const
+  && node.declarationList.declarations.every(decl => ts.isIdentifier(decl.name)
+    && decl.initializer && ts.isArrowFunction(unwrapParens(decl.initializer)));
 const ordinaryDeclaration = node => ts.isImportDeclaration(node) || ts.isFunctionDeclaration(node)
-  || ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node) || isLocalExportList(node);
+  || ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node) || isLocalExportList(node)
+  || immutableArrows(node);
 
 export function hasProjectImports(source, file) {
   const sf = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -133,6 +138,10 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     const origin = declaration && modules.get(declaration.getSourceFile().fileName);
     if (origin && ts.isFunctionDeclaration(declaration) && declaration.parent === origin.ast && declaration.body) {
       return {declaration, origin};
+    }
+    if (origin && ts.isVariableDeclaration(declaration)
+        && declaration.parent.parent.parent === origin.ast && immutableArrows(declaration.parent.parent)) {
+      return {declaration: unwrapParens(declaration.initializer), origin, name: declaration.name.text};
     }
   }
 
