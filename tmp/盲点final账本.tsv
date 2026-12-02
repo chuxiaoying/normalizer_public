@@ -34,7 +34,7 @@ rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admissio
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	263	13	265	72	1:false	0	target	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	272	14	272	37	1:false	0	stride_body_value(left)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	437	38	437	47	1:true	0	step != 1	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	145	1	145			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	145	1	145			0	}	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	161	1	161			0	return false;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	17	12	17	39	1:true	0	class.supertype().is_some()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	19	12	19	51	1:true	0	!class.static_initializers().is_empty()	待处置	尚未修改源码
@@ -59,13 +59,13 @@ rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admissio
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	605	13	605	27	1:false	0	E::Ident(name)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1889	22	1889	49	1:false	0	available(value, &bindings)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1892	28	1892	40	1:false	0	!is_compound	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	590	1	590			0	Err(detail) => normalizer_feedback::unreachable!(	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	590	1	590			0	Err(detail) => normalizer_feedback::unreachable!(	已有合法断点	前序已收统一 unreachable；零行只标记 Err 模式和已分类的中止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1032	1	1032			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	384	1	384			0	&& matches!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	635	1	635			0	&& matches!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	642	1	642			0	&& matches!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	663	1	663			0	) && matches!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	928	1	928			0	if !matches!(	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	384	1	384			0	&& matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	635	1	635			0	&& matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	642	1	642			0	&& matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	663	1	663			0	) && matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	928	1	928			0	if !matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1013	1	1013			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1226	1	1226			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	567	1	567			0	return None;	待处置	尚未修改源码
@@ -115,8 +115,8 @@ rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	911	8	
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	179	1	179			0	fn eq(&self, other: &Self) -> bool {	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	180	1	180			0	self.cmp(other).is_eq()	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	181	1	181			0	}	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	614	1	614			0	}	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	615	1	615			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	614	1	614			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	615	1	615			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	787	1	787			0	Relation(relation) => self.relation(relation),	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	817	1	817			0	"RelationExpr::Empty => (""empty"", vec![], vec![]),"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	1348	1	1348			0	)?;	待处置	尚未修改源码
@@ -124,7 +124,7 @@ rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.r
 rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	595	28	595	69	1:false	0	"primitive_type == ""normalized.completion"""	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	835	24	835	89	1:false	0	crate::domains::relation::order_value_components(value).is_some()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	952	12	952	40	1:true	0	ctx.choice_slots().is_some()	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/case_orientation.rs	324	1	324			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/case_orientation.rs	324	1	324			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	54	57	54	69	1:false	0	right == yes	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	152	16	152	43	1:false	0	"primitive_type == ""integer"""	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	320	16	321	25	1:false	0	crate::canonical_order_compare(&candidate.case_expression(), expression, context)	待处置	尚未修改源码
@@ -142,8 +142,8 @@ rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	273	23	273	75	1:true	0	crate::normalize(b::not(candidate.clone())) == *base	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	35	1	35			0	expansion_limit();	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	34	8	34	50	1:true	0	digits > BigInt::from(MAX_RADIX_EXPANSION)	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	72	1	72			0	"""integer quotient and remainder require a nonzero divisor on the normal path"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	123	1	123			0	"""[NORM-INVARIANT] conflicting contracts for canonical operation {}"","	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	72	1	72			0	"""integer quotient and remainder require a nonzero divisor on the normal path"""	已有合法断点	仅为第 70 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	123	1	123			0	"""[NORM-INVARIANT] conflicting contracts for canonical operation {}"","	已有合法断点	仅为第 118 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	119	9	119	41	1:false	0	entry.return_type == return_type	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	120	16	120	72	1:false	0	entry.semantics.null_behavior == semantics.null_behavior	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	121	16	121	51	1:false	0	entry.semantics.evaluator.is_none()	待处置	尚未修改源码
@@ -151,7 +151,7 @@ rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	14	358	36	1:false	0	&column.table == table	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	40	358	60	1:false	0	column.row_slot == 0	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	32	1	32			0	return false;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	36	1	36			0	"""registered native source type observation must have one operand"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	36	1	36			0	"""registered native source type observation must have one operand"""	已有合法断点	仅为第 34 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	31	16	31	47	1:true	0	crate::func_name(key) != TYPEOF	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/expr.rs	608	1	608			0	| RelationExpr::Project { input, .. }	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs	159	1	159			0	match op {	待处置	尚未修改源码
@@ -179,7 +179,7 @@ rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	748	20	749	29	1:false	0	crate::canonical_order_compare(&candidate, best.as_ref().unwrap_or(expr), ctx)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1462	31	1462	61	1:false	0	left.has_exact_numeric_order()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1482	8	1482	67	1:true	0	crate::domains::completion::single_failure_complement(a, b)	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	88	1	88			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	88	1	88			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	86	16	86	77	1:false	0	crate::canonical_order_compare(&candidate, expr, ctx).is_lt()	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	37	1	37			0	_ => None,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	28	1	28			0	let mut unchanged_when = Vec::new();	待处置	尚未修改源码
@@ -199,11 +199,11 @@ rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	43	1	43			0	return expr.clone();	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	112	1	112			0	Some((no, yes))	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	293	1	293			0	total	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	433	1	433			0	}	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	539	1	539			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	433	1	433			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	539	1	539			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	565	1	565			0	return expr.clone();	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1200	1	1200			0	return false;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1251	1	1251			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1251	1	1251			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1252	1	1252			0	match (op_a, op_b) {	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1253	1	1253			0	(Le, Ge) => bound_a + 1 == bound_b,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1254	1	1254			0	(Ge, Le) => bound_b + 1 == bound_a,	待处置	尚未修改源码
@@ -236,11 +236,11 @@ rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhe
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1249	34	1249	78	1:false	0	!super::integer_ac::total_integer(subject_a)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	84	1	84			0	_ => None,	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	71	24	71	33	1:false	0	text_pair	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	651	1	651			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	651	1	651			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	646	16	646	29	1:false	0	Some(segment)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	350	1	350			0	"None => (""iteration"", None),"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	356	1	356			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	359	1	359			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	359	1	359			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	484	1	484			0	record_outcome(&current, None);	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	485	1	485			0	Err(fixed_point_limit(iteration_limit, &current, |_| None))	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	143	12	143	40	1:false	0	!self.has_deferred_failure()	待处置	尚未修改源码
@@ -252,113 +252,113 @@ rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	211	1	211			0	1 + value.size() + relation_profile_size(input)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/profile.rs	45	1	45			0	return;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/profile.rs	44	9	44	19	1:false	0	Some(path)	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	895	1	895			0	"""business CASE guards are two-valued"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	957	1	957			0	"""indexed array must be declared"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	895	1	895			0	"""business CASE guards are two-valued"""	已有合法断点	仅为第 893 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	957	1	957			0	"""indexed array must be declared"""	已有合法断点	仅为第 955 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	589	24	589	53	1:false	0	ctx.business_inputs.is_some()	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	21	1	21			0	"""business value input must be declared"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	21	1	21			0	"""business value input must be declared"""	已有合法断点	仅为第 19 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	177	1	177			0	available = false;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	178	1	178			0	return false;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	182	1	182			0	available = false;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	183	1	183			0	return false;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	297	1	297			0	return None;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	350	1	350			0	"""failure prefix CASE tests are two-valued"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	356	1	356			0	"""failure prefix tests must have acquired receipts"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	350	1	350			0	"""failure prefix CASE tests are two-valued"""	已有合法断点	仅为第 348 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	356	1	356			0	"""failure prefix tests must have acquired receipts"""	已有合法断点	仅为第 354 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	68	16	68	38	1:false	0	!name.starts_with('$')	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	162	24	162	57	1:false	0	!active.may_observe_sql_unknown()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	164	25	164	41	1:false	0	proof != *active	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	176	20	176	68	1:true	0	!receipts_available(test, Some(&remaining), ctx)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	181	20	181	73	1:true	0	!receipts_available(selected, Some(&arm_domain), ctx)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	296	8	296	63	1:true	0	terms.iter().any(|expr| expr.may_observe_sql_unknown())	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	92	1	92			0	"""source indexed table projection carries its value binding and declared order"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	92	1	92			0	"""source indexed table projection carries its value binding and declared order"""	已有合法断点	仅为第 90 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	98	1	98			0	_ => return None,	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	21	91	37	1:false	0	"alias == ""value"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	41	91	77	1:false	0	r::order_components(input).is_some()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	21	91	37	1:false	0	"alias == ""value"""	已有合法断点	两个零方向已由同一 index projection 的 assert_invariant 终止。正式 producer 固定 value alias 并取得 order；无需再包一层。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	41	91	77	1:false	0	r::order_components(input).is_some()	已有合法断点	两个零方向已由同一 index projection 的 assert_invariant 终止。正式 producer 固定 value alias 并取得 order；无需再包一层。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	178	42	178	84	1:false	0	kind == math::RelationAggregateKind::Count	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	326	16	326	26	1:true	0	correlated	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	145	1	145			0	return specialize_effect_guard(no, domain, depth - 1);	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	195	1	195			0	b::lit_bool(false)	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	214	1	214			0	"""source path projection only consumes total host guards"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	214	1	214			0	"""source path projection only consumes total host guards"""	已有合法断点	仅为第 210 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	455	1	455			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	469	1	469			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	477	1	477			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	521	1	521			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	527	1	527			0	"""source listener cells are allocated before use"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	535	1	535			0	"""callback requires an acquired reference"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	527	1	527			0	"""source listener cells are allocated before use"","	已有合法断点	仅为第 523 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	535	1	535			0	"""callback requires an acquired reference"""	已有合法断点	仅为第 533 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	648	1	648			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	786	1	786			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	959	1	959			0	"""the narrowed value must be acquired text"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	959	1	959			0	"""the narrowed value must be acquired text"""	已有合法断点	仅为第 957 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1031	1	1031			0	| SymVarOrigin::External { primitive_type, .. })	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1072	1	1072			0	"""null test needs an acquired text value"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1084	1	1084			0	"""source trim operand is text or null"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1097	1	1097			0	"""nullish text selection requires a text operand"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1108	1	1108			0	"""nullish text selection requires a text fallback"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1072	1	1072			0	"""null test needs an acquired text value"""	已有合法断点	仅为第 1070 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1084	1	1084			0	"""source trim operand is text or null"","	已有合法断点	仅为第 1082 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1097	1	1097			0	"""nullish text selection requires a text operand"""	已有合法断点	仅为第 1095 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1108	1	1108			0	"""nullish text selection requires a text fallback"""	已有合法断点	仅为第 1106 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1209	1	1209			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1218	1	1218			0	"""unconditional throw must own the entry domain"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1241	1	1241			0	"""readonly Vector literal requires exact business numbers"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1378	1	1378			0	"""exact widening starts with an integer"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1388	1	1388			0	"""negation requires an exact decimal"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1423	1	1423			0	"""source decimal product operands are exact decimals"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1458	1	1458			0	"""affine recurrence requires an acquired integer"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1490	1	1490			0	"""rectangular count requires an acquired integer base"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1501	1	1501			0	"""rectangular count requires an acquired integer bound"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1532	1	1532			0	"""quotient requires an admitted zero-divisor exception"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1579	1	1579			0	"""virtual result type disagrees with declared contract"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1218	1	1218			0	"""unconditional throw must own the entry domain"""	已有合法断点	仅为第 1216 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1241	1	1241			0	"""readonly Vector literal requires exact business numbers"""	已有合法断点	仅为第 1239 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1378	1	1378			0	"""exact widening starts with an integer"""	已有合法断点	仅为第 1376 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1388	1	1388			0	"""negation requires an exact decimal"""	已有合法断点	仅为第 1386 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1423	1	1423			0	"""source decimal product operands are exact decimals"","	已有合法断点	仅为第 1421 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1458	1	1458			0	"""affine recurrence requires an acquired integer"""	已有合法断点	仅为第 1456 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1490	1	1490			0	"""rectangular count requires an acquired integer base"""	已有合法断点	仅为第 1488 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1501	1	1501			0	"""rectangular count requires an acquired integer bound"""	已有合法断点	仅为第 1499 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1532	1	1532			0	"""quotient requires an admitted zero-divisor exception"""	已有合法断点	仅为第 1530 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1579	1	1579			0	"""virtual result type disagrees with declared contract"""	已有合法断点	仅为第 1577 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1674	1	1674			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1731	1	1731			0	"""external call has the wrong arity"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1736	1	1736			0	"""expected a synchronous external call"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1748	1	1748			0	"""external endpoint disagrees with its bound declaration"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1781	1	1781			0	"""source record snapshot arguments are acquired references"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1731	1	1731			0	"""external call has the wrong arity"""	已有合法断点	仅为第 1729 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1736	1	1736			0	"""expected a synchronous external call"""	已有合法断点	仅为第 1734 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1748	1	1748			0	"""external endpoint disagrees with its bound declaration"""	已有合法断点	仅为第 1746 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1781	1	1781			0	"""source record snapshot arguments are acquired references"""	已有合法断点	仅为第 1779 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1799	1	1799			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1830	1	1830			0	"""array length failure must be declared"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1851	1	1851			0	"""array sum needs an acquired numeric initial value"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1929	1	1929			0	"""array bounds failure must be declared"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2031	1	2031			0	"""record constructor repeats a field"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2061	1	2061			0	"""initializer disagrees with its field type"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2109	1	2109			0	"""ordered row index must be an exact integer"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2141	1	2141			0	"""selected row field has the wrong projection type"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2157	1	2157			0	"""entry state field does not match its declared type"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2166	1	2166			0	"""object field result disagrees with its layout"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2218	1	2218			0	"""increment requires an integer local slot"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1830	1	1830			0	"""array length failure must be declared"""	已有合法断点	仅为第 1828 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1851	1	1851			0	"""array sum needs an acquired numeric initial value"""	已有合法断点	仅为第 1849 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1929	1	1929			0	"""array bounds failure must be declared"""	已有合法断点	仅为第 1927 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2031	1	2031			0	"""record constructor repeats a field"""	已有合法断点	仅为第 2029 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2061	1	2061			0	"""initializer disagrees with its field type"""	已有合法断点	仅为第 2059 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2109	1	2109			0	"""ordered row index must be an exact integer"""	已有合法断点	仅为第 2107 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2141	1	2141			0	"""selected row field has the wrong projection type"""	已有合法断点	仅为第 2139 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2157	1	2157			0	"""entry state field does not match its declared type"""	已有合法断点	仅为第 2155 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2166	1	2166			0	"""object field result disagrees with its layout"""	已有合法断点	仅为第 2164 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2218	1	2218			0	"""increment requires an integer local slot"""	已有合法断点	仅为第 2216 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2228	1	2228			0	)?	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2272	1	2272			0	"""closure captures and invocation arity do not match its function"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2282	1	2282			0	"""closure capture type disagrees with its function"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2317	1	2317			0	"""missing closure exception must be declared"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2333	1	2333			0	"""callback result disagrees with its call site"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2395	1	2395			0	"""source eager Boolean operands have Boolean types"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2410	1	2410			0	"""logical left operand must be Boolean"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2424	1	2424			0	"""logical right operand must be Boolean"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2443	1	2443			0	"""negation requires an exact integer"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2478	1	2478			0	"""source ordered comparisons use exact integers"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2489	1	2489			0	"""source ordered comparison only consumes acquired host integers"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2909	1	2909			0	"""recursive executable invocation"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2272	1	2272			0	"""closure captures and invocation arity do not match its function"""	已有合法断点	仅为第 2270 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2282	1	2282			0	"""closure capture type disagrees with its function"""	已有合法断点	仅为第 2280 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2317	1	2317			0	"""missing closure exception must be declared"""	已有合法断点	仅为第 2315 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2333	1	2333			0	"""callback result disagrees with its call site"""	已有合法断点	仅为第 2331 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2395	1	2395			0	"""source eager Boolean operands have Boolean types"","	已有合法断点	仅为第 2393 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2410	1	2410			0	"""logical left operand must be Boolean"""	已有合法断点	仅为第 2408 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2424	1	2424			0	"""logical right operand must be Boolean"""	已有合法断点	仅为第 2422 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2443	1	2443			0	"""negation requires an exact integer"""	已有合法断点	仅为第 2441 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2478	1	2478			0	"""source ordered comparisons use exact integers"","	已有合法断点	仅为第 2476 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2489	1	2489			0	"""source ordered comparison only consumes acquired host integers"""	已有合法断点	仅为第 2487 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2909	1	2909			0	"""recursive executable invocation"""	已有合法断点	仅为第 2907 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	116	55	116	77	1:false	0	!completion.throwing()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	144	12	144	63	1:true	0	b::path_implies(domain, &b::not(condition.clone()))	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	194	19	194	82	1:true	0	b::total_boolean_inputs_imply(remaining, &b::not(test.clone()))	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	928	55	928	66	1:false	0	z.is_null()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	945	72	945	84	1:false	0	!a.is_null()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	945	88	945	100	1:false	0	!z.is_null()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	928	55	928	66	1:false	0	z.is_null()	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	945	72	945	84	1:false	0	!a.is_null()	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	945	88	945	100	1:false	0	!z.is_null()	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	978	32	978	64	1:false	0	intrinsically_present_text(left)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	978	68	978	101	1:false	0	intrinsically_present_text(right)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1083	46	1083	94	1:false	0	text.scalar().is_ok_and(|value| value.is_null())	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1120	47	1120	95	1:false	0	text.scalar().is_ok_and(|value| value.is_null())	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	21	1422	45	1:false	0	left.ty() == Ty::Decimal	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	49	1422	74	1:false	0	right.ty() == Ty::Decimal	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1436	21	1436	46	1:false	0	value.ty() == Ty::Decimal	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1083	46	1083	94	1:false	0	text.scalar().is_ok_and(|value| value.is_null())	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1120	47	1120	95	1:false	0	text.scalar().is_ok_and(|value| value.is_null())	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	21	1422	45	1:false	0	left.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	49	1422	74	1:false	0	right.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1436	21	1436	46	1:false	0	value.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	20	1460	30	1:true	0	*step <= 0	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	34	1460	55	1:true	0	increment % step != 0	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1759	36	1759	57	1:false	0	value.ty() == Ty::Ref	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2361	51	2361	73	1:true	0	no.ty() != Ty::Integer	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	21	2394	42	1:false	0	left.ty() == Ty::Bool	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	46	2394	68	1:false	0	right.ty() == Ty::Bool	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2477	44	2477	65	1:false	0	l.ty() == Ty::Integer	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	21	2394	42	1:false	0	left.ty() == Ty::Bool	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	46	2394	68	1:false	0	right.ty() == Ty::Bool	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2477	44	2477	65	1:false	0	l.ty() == Ty::Integer	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2898	13	2898	53	1:false	0	signature.parameters.len() == args.len()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2947	38	2947	60	1:false	0	value.ty() == Ty::Text	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	218	1	218			0	"""the source adapters emit the canonical kernel-input schema"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	225	1	225			0	"""the source adapters construct one context for the selected entry"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	229	1	229			0	"""the source adapters construct one executable body for the selected entry"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	218	1	218			0	"""the source adapters emit the canonical kernel-input schema"""	已有合法断点	仅为第 216 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	225	1	225			0	"""the source adapters construct one context for the selected entry"""	已有合法断点	仅为第 223 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	229	1	229			0	"""the source adapters construct one executable body for the selected entry"""	已有合法断点	仅为第 227 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	105	20	105	49	1:false	0	path.as_bool() != Some(false)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	13	224	46	1:false	0	project.entry_contexts.len() == 1	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	50	224	92	1:false	0	project.entry_contexts.contains_key(entry)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	13	224	46	1:false	0	project.entry_contexts.len() == 1	已有合法断点	只有一个已选择入口及其上下文；这一行已经是 assert_invariant 的短路子项。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	50	224	92	1:false	0	project.entry_contexts.contains_key(entry)	已有合法断点	只有一个已选择入口及其上下文；这一行已经是 assert_invariant 的短路子项。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	361	24	361	39	1:false	0	path.is_empty()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	361	43	361	70	1:false	0	"primitive_type == ""integer"""	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	399	5	399	18	1:false	0	!s.is_empty()	待处置	尚未修改源码
@@ -369,7 +369,7 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	125	1	125			0	"""business entry needs an unambiguous project-relative source path and invocation"""	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	126	1	126			0	.into(),	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	127	1	127			0	);	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	141	1	141			0	"""the source adapters assign contiguous business parameter positions"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	141	1	141			0	"""the source adapters assign contiguous business parameter positions"""	已有合法断点	仅为第 139 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	172	1	172			0	"return Err(""expected a scalar state field"".into());"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	182	1	182			0	"return Err(""invalid state source"".into());"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	196	1	196			0	Field::Leaf(ty) => {	待处置	尚未修改源码
@@ -428,30 +428,30 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kern
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	826	24	826	43	1:true	0	!returned.is_null()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	849	37	849	60	1:false	0	state.fields.is_empty()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	870	20	870	52	1:true	0	"doc[""E""].get(identity).is_some()"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	29	1	29			0	"""operation receipt bindings are unique"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	55	1	55			0	"""a closed port has multiple exception variants"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	29	1	29			0	"""operation receipt bindings are unique"""	已有合法断点	仅为第 27 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	55	1	55			0	"""a closed port has multiple exception variants"""	已有合法断点	仅为第 53 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	58	1	58			0	return None;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	117	1	117			0	right.as_heap_ref()	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	451	1	451			0	"""a checked port argument preserves its declared record fields"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	451	1	451			0	"""a checked port argument preserves its declared record fields"""	已有合法断点	仅为第 449 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	496	1	496			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	553	1	553			0	|| project	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	554	1	554			0	.ports	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	555	1	555			0	.values()	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	556	1	556			0	.any(|port| port.throws.contains(class)),	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	558	1	558			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	578	1	578			0	"""a classless throw retains its admitted literal or unknown parameter"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	578	1	578			0	"""a classless throw retains its admitted literal or unknown parameter"""	已有合法断点	仅为第 574 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	57	8	57	39	1:true	0	guard.may_observe_sql_unknown()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	116	12	116	26	1:true	0	left.is_null()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	235	68	235	113	1:false	0	"entry.parameter_type(name) == Some(""unknown"")"	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	552	25	552	59	1:false	0	project.type_only_exception(class)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	577	24	577	69	1:false	0	"entry.parameter_type(name) == Some(""unknown"")"	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	577	24	577	69	1:false	0	"entry.parameter_type(name) == Some(""unknown"")"	已有合法断点	complete classless throw 载荷限初始未知入口值或实际字面量；此零方向已被整个 assert_invariant 捕获。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	582	49	582	64	1:false	0	class.is_none()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	676	34	676	55	1:false	0	"ty.as_str() != ""unit"""	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	193	1	193			0	return matches!(	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	476	1	476			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	734	1	734			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	764	1	764			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	973	1	973			0	"""checked collection row fields have scalar domains"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	973	1	973			0	"""checked collection row fields have scalar domains"""	已有合法断点	仅为第 971 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	54	12	60	10	1:false	0	{	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1562	41	1569	18	1:false	0	{	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1593	24	1602	22	1:false	0	{	待处置	尚未修改源码
@@ -461,8 +461,8 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kern
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1618	92	1618	126	1:false	0	record_inputs.contains_key(source)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	71	1	71			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	92	1	92			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	233	1	233			0	"""SQL statement preserves its acquired operand count"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	42	1	42			0	"""source member choice declares an exact integer fallback"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	233	1	233			0	"""SQL statement preserves its acquired operand count"""	已有合法断点	仅为第 231 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	42	1	42			0	"""source member choice declares an exact integer fallback"""	已有合法断点	仅为第 40 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	161	1	161			0	"return Err(fail(""record choice needs its acquired array""));"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	169	1	169			0	)?;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	154	13	159	11	1:false	0	Some(Value::Sequence {	待处置	尚未修改源码
@@ -512,22 +512,22 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	53	1	53			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	188	1	188			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	194	1	194			0	)?	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	439	1	439			0	"""pattern export is not valid on every continuing path"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	447	1	447			0	"""pattern export cannot shadow an existing slot"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	439	1	439			0	"""pattern export is not valid on every continuing path"""	已有合法断点	仅为第 437 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	447	1	447			0	"""pattern export cannot shadow an existing slot"""	已有合法断点	仅为第 445 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	470	1	470			0	continue;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	596	1	596			0	"""resource release must have a void result"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	596	1	596			0	"""resource release must have a void result"""	已有合法断点	仅为第 594 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	627	1	627			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	768	1	768			0	"""catch without payload binding requires declared exception identities"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	978	1	978			0	"""certified induction needs a Boolean condition"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1029	1	1029			0	"""scalar induction cannot add an unmodeled effect"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	768	1	768			0	"""catch without payload binding requires declared exception identities"""	已有合法断点	仅为第 766 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	978	1	978			0	"""certified induction needs a Boolean condition"""	已有合法断点	仅为第 976 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1029	1	1029			0	"""scalar induction cannot add an unmodeled effect"""	已有合法断点	仅为第 1027 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1034	1	1034			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1265	1	1265			0	"""array bounds failure must be declared"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1308	1	1308			0	"""entry receiver write disagrees with its declared state"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1347	1	1347			0	"""field write type disagrees with its layout"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1265	1	1265			0	"""array bounds failure must be declared"""	已有合法断点	仅为第 1263 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1308	1	1308			0	"""entry receiver write disagrees with its declared state"""	已有合法断点	仅为第 1306 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1347	1	1347			0	"""field write type disagrees with its layout"""	已有合法断点	仅为第 1345 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1544	1	1544			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1611	1	1611			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1659	1	1659			0	)?;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1687	1	1687			0	"""native throw requires an acquired literal"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1687	1	1687			0	"""native throw requires an acquired literal"""	已有合法断点	仅为第 1685 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	71	22	71	50	1:true	0	builtin_exception(exception)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	203	26	203	31	1:true	0	taken	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	264	16	264	43	1:true	0	contract.endpoint != target	待处置	尚未修改源码
@@ -547,52 +547,52 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/norm
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1555	28	1555	57	1:true	0	checked.completion.throwing()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1640	69	1640	80	1:false	0	native_text	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1649	36	1649	47	1:false	0	native_text	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	261	1	261			0	"""source completions use host Boolean guards"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	261	1	261			0	"""source completions use host Boolean guards"""	已有合法断点	仅为第 259 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	541	1	541			0	return Self::Continue;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	642	1	642			0	| math::SymVarOrigin::Temporal { primitive_type, .. })	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	690	1	690			0	"""source completion coverage uses host Boolean guards"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1092	1	1092			0	"""source receipt acquisition uses host Boolean guards"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	690	1	690			0	"""source completion coverage uses host Boolean guards"""	已有合法断点	仅为第 688 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1092	1	1092			0	"""source receipt acquisition uses host Boolean guards"""	已有合法断点	仅为第 1090 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1097	1	1097			0	return None;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1274	1	1274			0	"""source integer sequences have a fixed value binding"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1274	1	1274			0	"""source integer sequences have a fixed value binding"""	已有合法断点	仅为第 1272 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	185	13	185	37	1:true	0	expr.as_bool().is_some()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	9	260	41	1:false	0	!first.may_observe_sql_unknown()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	45	260	76	1:false	0	!last.may_observe_sql_unknown()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	9	260	41	1:false	0	!first.may_observe_sql_unknown()	已有合法断点	此处宿主 Boolean guard != SQL UNKNOWN 的否证本来就在 assert_invariant 内。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	45	260	76	1:false	0	!last.may_observe_sql_unknown()	已有合法断点	此处宿主 Boolean guard != SQL UNKNOWN 的否证本来就在 assert_invariant 内。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	318	30	318	37	1:false	0	text(z)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	540	12	540	42	1:true	0	guard.as_bool() == Some(false)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1094	21	1094	52	1:false	0	domain.as_bool() != Some(false)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1096	16	1096	25	1:true	0	!acquired	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1281	16	1281	98	1:false	0	math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	91	1	91			0	"Err(cause) => crate::unreachable!(""{reason}: {cause:?}""),"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	120	1	120			0	"""the TypeScript adapter emits decimal digits within the expansion budget"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	120	1	120			0	"""the TypeScript adapter emits decimal digits within the expansion budget"""	已有合法断点	仅为第 116 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	621	1	621			0	"Err(""invalid/duplicate record field"".to_owned())"	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	99	22	99	40	1:false	0	!digits.is_empty()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	100	24	100	72	1:false	0	digits.bytes().all(|byte| byte.is_ascii_digit())	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	101	53	101	65	1:false	0	"value == ""0"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	117	21	117	45	1:false	0	!token.digits.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	118	28	118	84	1:false	0	token.digits.bytes().all(|digit| digit.is_ascii_digit())	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	119	28	119	67	1:false	0	token.power.unsigned_abs() <= 1_000_000	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	117	21	117	45	1:false	0	!token.digits.is_empty()	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	118	28	118	84	1:false	0	token.digits.bytes().all(|digit| digit.is_ascii_digit())	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	119	28	119	67	1:false	0	token.power.unsigned_abs() <= 1_000_000	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	617	20	619	94	1:true	0	fields	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	53	1	53			0	"""source record fields have a nonempty name"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	53	1	53			0	"""source record fields have a nonempty name"""	已有合法断点	仅为第 51 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	100	1	100			0	"_ => return Err(format!(""unsupported type {s}"")),"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	164	1	164			0	"""source adapters emit balanced structural wire types"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	164	1	164			0	"""source adapters emit balanced structural wire types"""	已有合法断点	仅为第 162 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	40	1	40			0	return Err(io::Error::new(	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	41	1	41			0	io::ErrorKind::InvalidData,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	42	1	42			0	"""project input must be a regular file"","	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	43	1	43			0	));	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	39	8	39	27	1:true	0	!metadata.is_file()	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	139	1	139			0	"return protocol_violation(""malformed private diagnostic frame"");"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	145	1	145			0	"_ => return protocol_violation(""invalid code for the private Panic type""),"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	148	1	148			0	"return protocol_violation(""private diagnostic codes must be registered"");"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	203	1	203			0	fn protocol_violation(reason: &str) -> Diagnostic {	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	204	1	204			0	let kind = PanicKind::Unreachable;	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	205	1	205			0	"let def = definition(panic_code(kind)).expect_invariant(""internal failure is registered"");"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	206	1	206			0	let mut diagnostic = record(def, None, None, None, vec![reason.to_owned()]);	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	207	1	207			0	diagnostic.panic_kind = Some(kind);	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	208	1	208			0	diagnostic	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	209	1	209			0	}	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	139	1	139			0	"return protocol_violation(""malformed private diagnostic frame"");"	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	145	1	145			0	"_ => return protocol_violation(""invalid code for the private Panic type""),"	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	148	1	148			0	"return protocol_violation(""private diagnostic codes must be registered"");"	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	203	1	203			0	fn protocol_violation(reason: &str) -> Diagnostic {	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	204	1	204			0	let kind = PanicKind::Unreachable;	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	205	1	205			0	"let def = definition(panic_code(kind)).expect_invariant(""internal failure is registered"");"	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	206	1	206			0	let mut diagnostic = record(def, None, None, None, vec![reason.to_owned()]);	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	207	1	207			0	diagnostic.panic_kind = Some(kind);	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	208	1	208			0	diagnostic	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	209	1	209			0	}	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
 rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	252	1	252			0	"rendered.push_str(&format!(""implementation_location={location}\n""));"	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	138	13	138	22	1:false	0	Ok(frame)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	147	13	147	22	1:false	0	Some(def)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	138	13	138	22	1:false	0	Ok(frame)	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	147	13	147	22	1:false	0	Some(def)	已有合法断点	只报告已分类的私有反馈协议 UNREACHABLE，不让诊断层二次抛出
 rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	251	12	251	26	1:true	0	Some(location)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	479	1	479			0	expr,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	703	1	703			0	)?;	待处置	尚未修改源码
@@ -600,8 +600,8 @@ rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_pa
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	33	1	33			0	"| ""ArrayIndexOutOfBoundsException"""	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	34	1	34			0	"| ""NegativeArraySizeException"""	待处置	尚未修改源码
 js-block	implementation/tools/cli/invoke-kernel.mjs	13	53	13	57	(267, 720, 'invokeKernel')	0	: ''	待处置	尚未修改源码
-js-block	implementation/tools/cli/typescript.mjs	35	4	35	10	(0, 1835, '')	0	else	待处置	尚未修改源码
-js-function	implementation/tools/diagnostics/internal.mjs	30	16	30	75	(885, 944, 'unreachable')	0	(message, context) => stop('UNREACHABLE', message, context)	待处置	尚未修改源码
+js-block	implementation/tools/cli/typescript.mjs	35	4	35	10	(0, 1835, '')	0	else	已有合法断点	else 体原本就是统一 UNREACHABLE，不叠加第四类
+js-function	implementation/tools/diagnostics/internal.mjs	30	16	30	75	(885, 944, 'unreachable')	0	(message, context) => stop('UNREACHABLE', message, context)	已有合法断点	仅构造既有 UNREACHABLE 诊断反馈，不改原三类
 js-block	implementation/tools/diagnostics/internal.mjs	54	48	54	56	(1221, 2254, 'reportFailure')	0	?? error	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-event.mjs	135	88	137	6	(3001, 33551, 'readModuleEvent')	0	{	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-event.mjs	209	102	211	6	(9567, 15510, 'lowerValue')	0	{	待处置	尚未修改源码
