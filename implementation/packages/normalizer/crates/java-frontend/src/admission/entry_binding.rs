@@ -282,7 +282,8 @@ impl SourceReceiver {
             {
                 if field.name() != self.field {
                     if !field.is_final()
-                        || !field.annotations().is_empty()
+                        || !(field.annotations().is_empty()
+                            || super::official_marker(root, field.annotations(), super::NULLABLE))
                         || !field
                             .initializer()
                             .is_some_and(|arg| assembly_allocation(program, field.java_type(), arg))
