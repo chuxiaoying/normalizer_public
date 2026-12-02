@@ -1,0 +1,3 @@
+intent: "为局部映射补值须指定自己未初始化的声明；第二份初始化不能通过占用其它变量的声明位置覆盖已初始化的同名槽。"
+entry: "src/Caption.java#Caption.select"
+reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}

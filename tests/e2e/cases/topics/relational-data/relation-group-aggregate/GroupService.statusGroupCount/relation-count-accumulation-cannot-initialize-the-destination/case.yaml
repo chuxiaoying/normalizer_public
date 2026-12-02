@@ -1,0 +1,3 @@
+intent: "+= 读取旧的累加值，再将组计数加回；目标没有初值时，不能编造旧值零，也不能把 += 解释成单次初始化。"
+entry: "src/GroupService.java#GroupService.statusGroupCount"
+reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}

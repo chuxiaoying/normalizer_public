@@ -1,0 +1,1 @@
+interface High { default int quote(int n) { return n + 7; } } interface Low { default int quote(int n){ return n + 2; } } interface Mixed extends High, Low { int marker(int x); } class Billing { static int chargeClosed(int amount) { return amount; } }

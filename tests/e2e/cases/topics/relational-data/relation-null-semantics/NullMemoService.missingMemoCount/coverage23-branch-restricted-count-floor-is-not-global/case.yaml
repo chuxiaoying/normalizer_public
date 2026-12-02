@@ -1,0 +1,21 @@
+intent: "计数的非负证据只在实际取得计数的分支成立；未计数分支可保留负初值，不能把关系的下界提升为整个局部变量的全局下界。"
+entry: "src/NullMemoService.java#NullMemoService.missingMemoCount"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NullMemoService.java#NullMemoService.missingMemoCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+      include: {position: 1, type: bool}
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        memo: text?
+  R: CASE WHEN include THEN 703 ELSE 701 END

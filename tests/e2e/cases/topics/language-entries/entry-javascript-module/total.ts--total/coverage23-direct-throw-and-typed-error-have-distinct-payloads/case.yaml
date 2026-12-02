@@ -1,0 +1,16 @@
+intent: "字符串直接抛出与有名错误不是同一完成；原样保留字面量和入口参数载荷，且两者不生成正常返回。"
+entry: "src/total.ts#total"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: number}
+  P:
+    parameters:
+      blocked: {position: 0, type: bool}
+      reason: {position: 1, type: text}
+  throws:
+    - when: blocked
+      payload: '"blocked"'
+    - type: Error
+      when: 'NOT (blocked)'
+      payload: reason
+      payload_type: text

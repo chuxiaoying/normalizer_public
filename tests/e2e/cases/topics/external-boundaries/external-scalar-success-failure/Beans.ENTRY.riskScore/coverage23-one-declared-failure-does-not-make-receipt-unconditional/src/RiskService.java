@@ -1,0 +1,26 @@
+import normalizer.intrinsics.N;
+
+class RiskService {
+    @N.External
+    private final RiskClient riskClient;
+
+    RiskService(RiskClient riskClient) {
+        this.riskClient = riskClient;
+    }
+
+    int riskScore(int accountId) {
+        int score = riskClient.fetchScore(accountId);
+        return riskClient.publish(score);
+    }
+}
+
+class RiskClient {
+    native int fetchScore(int accountId) throws Timeout;
+    native int publish(int score);
+}
+
+class Timeout extends RuntimeException {}
+
+class Beans {
+    static final RiskService ENTRY = new RiskService(new RiskClient());
+}

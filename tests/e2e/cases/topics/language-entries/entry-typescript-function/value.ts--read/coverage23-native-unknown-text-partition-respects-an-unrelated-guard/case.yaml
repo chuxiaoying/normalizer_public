@@ -1,0 +1,17 @@
+intent: "同一 unknown 的两个文本候选只有在正常处理路径才分出不同返回；无关的暂停条件不能被误当成文本命中证据。"
+entry: "src/value.ts#read"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/value.ts#read, returns: number}
+  P:
+    parameters:
+      input: {position: 0, type: unknown}
+      paused: {position: 1, type: bool}
+  R: 'CASE WHEN input == "priority" THEN 13 ELSE 21 END'
+  throws:
+    - type: Error
+      when: paused
+      payload: '"paused"'
+    - type: Error
+      when: 'NOT (paused) AND input != "priority" AND input != "standard"'
+      payload: '"unsupported"'

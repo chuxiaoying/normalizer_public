@@ -1,0 +1,3 @@
+intent: "实际成员是 Object 并不使传入的字符串值失去类型身份；写入后通过实例测试应观察到捕获的文本。"
+entry: "src/PairFactory.java#PairFactory.make"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

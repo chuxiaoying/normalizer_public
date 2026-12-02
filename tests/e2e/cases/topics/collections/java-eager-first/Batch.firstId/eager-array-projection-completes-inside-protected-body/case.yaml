@@ -1,0 +1,3 @@
+intent: "关系投影在受保护域中写出真实局部数组。最后读取第一个槽不能略过对全表行的急切空引用检查；finally 中不相关局部不能改变结果或异常。"
+entry: "src/Batch.java#Batch.firstId"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/Batch.java#Batch.firstId", "returns": "number"}, "P": {"parameters": {"rows": {"position": 0, "type": "Row[]"}}}, "R": "FIRST(r.ticket.id FROM rows AS r)", "types": {"Ticket": {"fields": {"id": "number"}}, "Row": {"fields": {"ticket": "Ticket?"}}}, "throws": [{"type": "java.lang.ArrayIndexOutOfBoundsException", "when": "0 == LENGTH(rows)"}, {"type": "java.lang.NullPointerException", "when": "0 < COALESCE(SUM(SELECT 1 FROM rows AS r WHERE r.ticket IS NULL), 0)"}]}
