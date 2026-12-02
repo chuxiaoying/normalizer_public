@@ -1,0 +1,563 @@
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/NullableWide.run/original/case.yaml
+  s_85b97adf1e602f::t_cd3f2b47c92b2f 1
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/legal-byte-compound-assignment-has-no-business-wrap/case.yaml
+  s_85b97adf1e602f::t_8d5257e1f7676c 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/CalcDemo.INSTANCE.run/call-in-prologue/case.yaml
+  s_85b97adf1e602f::t_97850cce326c94 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-fully-qualified-intrinsic-namespace/case.yaml
+  s_85b97adf1e602f::t_30034234cc9d35 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-standard-calendar-namespace/case.yaml
+  s_85b97adf1e602f::t_754c23d96ca0a9 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/a-project-class-cannot-claim-the-standard-decimal-namespace/case.yaml
+  s_85b97adf1e602f::t_a74edf8952de04 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/declared-string-shadow-cannot-drive-unchecked-diamond-inference/case.yaml
+  s_85b97adf1e602f::t_8bebe1a2e51987 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/diamond-null-without-context-cannot-invent-text/case.yaml
+  s_85b97adf1e602f::t_b077d3cf5b8ab6 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/generic-product-static-initializer-is-not-field-binding/case.yaml
+  s_85b97adf1e602f::t_16bb25b6eb2b6a 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/inherited-product-shape-cannot-erase-the-base-initialization/case.yaml
+  s_85b97adf1e602f::t_20be502992e48b 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/product-assignment-to-another-object-is-not-own-field-initialization/case.yaml
+  s_85b97adf1e602f::t_68f6f08b4a60e3 1
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/raw-inherited-interface-does-not-complete-generic-binding/case.yaml
+  s_85b97adf1e602f::t_23920e346feec2 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/coverage23-nested-sum-outer-filter-boundary/case.yaml
+  s_85b97adf1e602f::t_f74fe7688461d4 1
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-sum-cannot-reuse-the-group-alias/case.yaml
+  s_85b97adf1e602f::t_7af2eb5bd402df 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/closed-map-initialization-needs-a-concrete-carrier/case.yaml
+  s_85b97adf1e602f::t_a60d9925f55d50 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-empty-binds-immediately-before/case.yaml
+  s_85b97adf1e602f::t_e58c61e24be0e6 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-empty-mentions-the-declaration-that-is-actually-pending/case.yaml
+  s_85b97adf1e602f::t_fc7b50371cd75d 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/ordinary-java-assignment-cannot-rewrite-local-map-identity/case.yaml
+  s_85b97adf1e602f::t_d14c17ec5c80cb 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/local-binding-named-undefined-is-not-platform-absence/case.yaml
+  s_85b97adf1e602f::t_3bbddd9be1f8e3 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-bool-pair-equality-is-not-undefined-slot-test/case.yaml
+  s_85b97adf1e602f::t_e24a615c86a8e9 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-default-binding-is-not-an-absent-slot-observation/case.yaml
+  s_85b97adf1e602f::t_6626f3beb88765 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-helper-rejects-admitted-but-unlisted-slot-number/case.yaml
+  s_85b97adf1e602f::t_7983136017580f 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-literal-boolean-argument-is-not-an-unchecked-operation/case.yaml
+  s_85b97adf1e602f::t_0fc2f624889c86 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-optional-numeric-flag-is-not-a-boolean-observation/case.yaml
+  s_85b97adf1e602f::t_5a94fb1d7f2059 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-optional-rest-property-is-not-a-fixed-slot/case.yaml
+  s_85b97adf1e602f::t_009b012524a1a3 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-other-helper-is-not-the-source-of-the-returned-slots/case.yaml
+  s_85b97adf1e602f::t_f633aa44af6ecf 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-record-field-must-not-be-interpreted-from-quoted-layout/case.yaml
+  s_85b97adf1e602f::t_bf32fe69879a96 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-record-numeric-field-is-not-a-boolean-slot/case.yaml
+  s_85b97adf1e602f::t_c22def7958e8e8 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-relational-condition-is-not-a-receipt-test/case.yaml
+  s_85b97adf1e602f::t_79795eacbdeeab 1
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/tuple-unsupported-helper-intermediate-step-is-not-ignored/case.yaml
+  s_85b97adf1e602f::t_388ac5c178aa57 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/machine-bit-mask-is-not-inferred-from-a-business-number/case.yaml
+  s_85b97adf1e602f::t_b983308544cd08 1
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/nested-first-operand-failure-keeps-the-unmodified-slot/case.yaml
+  s_85b97adf1e602f::t_0cfb24ff47e8ea 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/closeable-interface-can-inherit-through-platform-boundary/case.yaml
+  s_85b97adf1e602f::t_7e8a4d5e89d265 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/native-close/case.yaml
+  s_85b97adf1e602f::t_d86d54c6b50aae 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/case.yaml
+  s_85b97adf1e602f::t_4585baf021c334 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/coverage23-boolean-choice-is-not-an-integer-extremum/case.yaml
+  s_85b97adf1e602f::t_65d969fbdd7eea 1
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/coverage23-local-increment-stays-on-the-continuing-arm/case.yaml
+  s_85b97adf1e602f::t_ebb3b263e88938 1
+tests/e2e/cases/topics/expression-simplification/expr-unknown-condition-preservation/Unknown.choose/original/case.yaml
+  s_85b97adf1e602f::t_7527aeed0f343c 1
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/coverage23-nullable-record-port-argument-is-not-proved-present/case.yaml
+  s_85b97adf1e602f::t_f0bde4747b4b45 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-host-conversion-is-not-a-proven-pure-callback-result/case.yaml
+  s_85b97adf1e602f::t_55aa598f146adf 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-real-host-argument-must-not-be-omitted-from-the-contract/case.yaml
+  s_85b97adf1e602f::t_3a28c4122df953 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/direct-text-equality-is-not-a-closed-listener-gate/case.yaml
+  s_85b97adf1e602f::t_ec595b4198a9f4 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/duplicate-registered-method-is-not-a-distinct-port/case.yaml
+  s_85b97adf1e602f::t_998a7831c56bad 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/extra-constant-is-not-a-listener-slot/case.yaml
+  s_85b97adf1e602f::t_372ae98d29a5d3 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/generically-declared-listener-port-has-no-fixed-signature/case.yaml
+  s_85b97adf1e602f::t_b7b6e8c4cf03ef 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-cannot-dispatch-without-a-closed-registration/case.yaml
+  s_85b97adf1e602f::t_944d5ed7135a21 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-default-parameter-is-not-an-unbound-optional-slot/case.yaml
+  s_85b97adf1e602f::t_026b3118284619 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-registration-does-not-use-an-arbitrary-boolean-equality/case.yaml
+  s_85b97adf1e602f::t_80140d3289a6c5 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/method-marker-is-not-an-implicit-listener-completion/case.yaml
+  s_85b97adf1e602f::t_8b6a8b6b8b653e 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/non-method-reference-is-not-a-listener-observation/case.yaml
+  s_85b97adf1e602f::t_281b7014f52d79 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/ordinary-audit-root-is-not-an-entry-state-write-target/case.yaml
+  s_85b97adf1e602f::t_d9a88f32f8255a 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/shadowed-listener-host-does-not-inherit-external-contract/case.yaml
+  s_85b97adf1e602f::t_22625618f35fcb 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/unguarded-listener-call-is-not-an-observed-dispatch-branch/case.yaml
+  s_85b97adf1e602f::t_254b0300565128 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-exception/case.yaml
+  s_85b97adf1e602f::t_16ad55e69863e6 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-object-payload/case.yaml
+  s_85b97adf1e602f::t_09fdf47b925bfc 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-constant-port/case.yaml
+  s_85b97adf1e602f::t_b153dba5f97ef2 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-exception/case.yaml
+  s_85b97adf1e602f::t_4271f5581bcba7 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/plain-string-payload/case.yaml
+  s_85b97adf1e602f::t_f56735405e38b2 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/case.yaml
+  s_85b97adf1e602f::t_79dda4f7d2f525 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-payload/case.yaml
+  s_85b97adf1e602f::t_92d639de2c5741 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/user-object-payload/case.yaml
+  s_85b97adf1e602f::t_7d83e8bbef61bf 1
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/local-async-value-does-not-promise-external-completion/case.yaml
+  s_85b97adf1e602f::t_5b9f64c46a76af 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/a-record-return-is-not-a-scalar-event-helper-outcome/case.yaml
+  s_85b97adf1e602f::t_1850e147b99f93 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/async-helper-does-not-produce-a-synchronous-event-value/case.yaml
+  s_85b97adf1e602f::t_e6e30c67105500 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/behavioral-return-void-expression-is-not-an-empty-return/case.yaml
+  s_85b97adf1e602f::t_6ef4fb788c0935 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/detached-generic-local-call-is-not-an-external-port/case.yaml
+  s_85b97adf1e602f::t_f1f17861efebbe 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/detached-helper-without-await-is-not-a-background-port-start/case.yaml
+  s_85b97adf1e602f::t_e1580234d0b146 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/event-helper-cannot-transfer-a-local-record-as-a-scalar/case.yaml
+  s_85b97adf1e602f::t_3f8b461ec3822e 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-generic-helper-is-not-the-ordinary-closed-call/case.yaml
+  s_85b97adf1e602f::t_da98a8aa857384 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-this-parameter-is-not-an-event-transport-input/case.yaml
+  s_85b97adf1e602f::t_4a14b84f004ab1 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-this-parameter-on-discarded-helper-is-not-an-input/case.yaml
+  s_85b97adf1e602f::t_47a28e51383d7b 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/generic-helper-cannot-use-inference-as-fixed-transport/case.yaml
+  s_85b97adf1e602f::t_6b13924a86d7b4 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/generic-statement-helper-still-needs-a-single-closed-signature/case.yaml
+  s_85b97adf1e602f::t_928704eab7913e 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-destructuring-needs-a-transport-binding/case.yaml
+  s_85b97adf1e602f::t_52bb4038e3f1d1 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-function-reference-is-not-a-business-event-value/case.yaml
+  s_85b97adf1e602f::t_d5451e58ac61c1 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-name-cannot-conflict-with-observation-prefix/case.yaml
+  s_85b97adf1e602f::t_a6a13dc32e61cb 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-record-logical-update-has-no-scalar-write-contract/case.yaml
+  s_85b97adf1e602f::t_5e539cd3186ee1 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/method-call-operand-is-not-a-local-function-declaration/case.yaml
+  s_85b97adf1e602f::t_b96c4557a4ae14 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/numeric-state-nullish-update-needs-a-text-slot/case.yaml
+  s_85b97adf1e602f::t_77f34679708494 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/optional-read-does-not-choose-a-missing-arm/case.yaml
+  s_85b97adf1e602f::t_39e984bd8b61da 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/ordinary-stdlib-trim-is-not-a-world-observation/case.yaml
+  s_85b97adf1e602f::t_adea3da29c1e9e 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/property-statement-call-does-not-become-a-local-helper/case.yaml
+  s_85b97adf1e602f::t_1c8bde00623699 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/record-shorthand-must-be-made-explicit/case.yaml
+  s_85b97adf1e602f::t_3d38c48fe034f7 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/source-generic-statement-call-is-not-an-external-action/case.yaml
+  s_85b97adf1e602f::t_f2d8c663b1dabf 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/text-compound-update-is-not-numeric-increment/case.yaml
+  s_85b97adf1e602f::t_44c13fb2ad57f6 1
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/unlowered-event-loop-is-not-one-assignment/case.yaml
+  s_85b97adf1e602f::t_31a2b2f977ffd0 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/a-text-literal-is-not-the-input-protected-by-the-null-guard/case.yaml
+  s_85b97adf1e602f::t_7da92cce26fa2c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/entry-name-map-shadows-built-in-map-construction/case.yaml
+  s_85b97adf1e602f::t_e05204d9c042ac 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/independent-null-decisions-report-analysis-incomplete/case.yaml
+  s_85b97adf1e602f::t_6bbb3ba3939e09 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/nonliteral-map-array-is-not-assembly/case.yaml
+  s_85b97adf1e602f::t_ddd71f863fdc74 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/symbolic-map-key-does-not-identify-literal-entry/case.yaml
+  s_85b97adf1e602f::t_fd23d2235a6e89 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/symbolic-map-value-is-not-an-unconditional-literal/case.yaml
+  s_85b97adf1e602f::t_74bb10b4b8d20b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/unguarded-spread-is-not-fixed-map-entry/case.yaml
+  s_85b97adf1e602f::t_19cbe51a9cf461 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-defaulted-formal-is-not-a-required-business-input/case.yaml
+  s_85b97adf1e602f::t_e2ad42547627fb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-module-mutable-value-is-not-a-closed-scalar-input/case.yaml
+  s_85b97adf1e602f::t_d4ba518fe2711b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-native-error-subclass-needs-a-closed-throw-contract/case.yaml
+  s_85b97adf1e602f::t_c26bebc72e9ef2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/abstract-class-is-not-an-inert-scalar-declaration/case.yaml
+  s_85b97adf1e602f::t_8af2ff281ca7ca 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/an-import-free-subclass-is-not-inert-metadata/case.yaml
+  s_85b97adf1e602f::t_28266d7a42f6d7 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/anonymous-local-helper-result-is-not-an-admitted-business-value/case.yaml
+  s_85b97adf1e602f::t_80a11df07e367c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/array-with-unclosed-spread-does-not-have-fixed-vector-slots/case.yaml
+  s_85b97adf1e602f::t_51d5985f53bca1 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/async-local-helper-is-not-a-synchronous-value/case.yaml
+  s_85b97adf1e602f::t_58c763293ccdf4 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/borrowed-class-is-not-a-plain-record/case.yaml
+  s_85b97adf1e602f::t_cadc820b1f3551 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/callable-selection-requires-a-boolean-guard/case.yaml
+  s_85b97adf1e602f::t_2507e09949fc84 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/closure-formal-is-not-a-business-record-transport/case.yaml
+  s_85b97adf1e602f::t_f9f1ca01ed92f1 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/destructured-vector-is-not-a-scalar-field/case.yaml
+  s_85b97adf1e602f::t_1fbb3009c70495 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/desugared-nullable-callable-does-not-admit-source-arity-mismatch/case.yaml
+  s_85b97adf1e602f::t_1b72f672d0688e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/explicit-async-needs-a-completion-contract/case.yaml
+  s_85b97adf1e602f::t_9ce8a740791280 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fallthrough-case-needs-an-explicit-scalar-continuation/case.yaml
+  s_85b97adf1e602f::t_3dc60a271bb42d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/inferred-return-needs-a-public-carrier/case.yaml
+  s_85b97adf1e602f::t_31809714148bad 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/joined-interface-declarations-need-one-layout/case.yaml
+  s_85b97adf1e602f::t_6531a5c70525c5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/local-arrow-with-formal-is-not-zero-argument-observation/case.yaml
+  s_85b97adf1e602f::t_8087534dce95d6 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/local-async-arrow-needs-a-synchronous-result/case.yaml
+  s_85b97adf1e602f::t_a3ed527af20d63 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/local-helper-destructuring-needs-named-scalar-formals/case.yaml
+  s_85b97adf1e602f::t_43611dd423a93b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/loops-need-an-explicit-closed-shape/case.yaml
+  s_85b97adf1e602f::t_41e93442005d63 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/multiple-returns-are-not-one-closed-callable-expression/case.yaml
+  s_85b97adf1e602f::t_7d2e020575d044 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/named-callable-cannot-change-owner-via-untracked-alias/case.yaml
+  s_85b97adf1e602f::t_6de8de4f6951c3 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/native-number-truth-is-not-a-business-boolean/case.yaml
+  s_85b97adf1e602f::t_35cd477ee18d27 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/negation-does-not-coerce-an-exact-business-number-to-boolean/case.yaml
+  s_85b97adf1e602f::t_a5b84cb9b69191 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/nonnull-borrowed-record-is-not-an-acquired-nullable-record/case.yaml
+  s_85b97adf1e602f::t_4cafaf6836257f 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/numeric-logical-and-is-not-boolean-conjunction/case.yaml
+  s_85b97adf1e602f::t_38b34d10e646c9 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/numeric-nullish-left-is-not-nullable-text/case.yaml
+  s_85b97adf1e602f::t_20cd57a767c86d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/numeric-template-needs-an-approved-business-text-projection/case.yaml
+  s_85b97adf1e602f::t_c8d6cb29742c46 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/object-shorthand-is-not-an-explicit-projected-field/case.yaml
+  s_85b97adf1e602f::t_75d1aa86e678f5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-access-present-arm-cannot-return-a-null-field/case.yaml
+  s_85b97adf1e602f::t_a84790f7681abe 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-call-present-arm-needs-a-nonnull-result/case.yaml
+  s_85b97adf1e602f::t_80200e839d1696 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/private-computed-access-is-not-a-numeric-key-projection/case.yaml
+  s_85b97adf1e602f::t_5186a9f0b8ff51 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/public-nominal-record-does-not-become-private-heap-reference/case.yaml
+  s_85b97adf1e602f::t_5651f1fc97fef5 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/public-record-in-check-is-not-private-key-observation/case.yaml
+  s_85b97adf1e602f::t_ea1bf4cbc9a35a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/read-path-to-text-length-is-not-vector-length/case.yaml
+  s_85b97adf1e602f::t_7ace93dfd1c175 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/readonly-field-metadata-is-not-an-ordinary-property/case.yaml
+  s_85b97adf1e602f::t_ac5dcb8b0b04d7 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/record-field-must-use-a-business-field-name/case.yaml
+  s_85b97adf1e602f::t_a1abbfa3200a14 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/record-rest-does-not-become-a-scalar-binding/case.yaml
+  s_85b97adf1e602f::t_bfd89f991af0c0 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/record-switch-input-is-not-a-scalar-selector/case.yaml
+  s_85b97adf1e602f::t_1065a44d5145d2 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/returned-generic-arrow-is-not-a-fixed-closure/case.yaml
+  s_85b97adf1e602f::t_5e57a3e09a8e37 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/scalar-equality-does-not-compare-opaque-record-payloads/case.yaml
+  s_85b97adf1e602f::t_7e78f95baf73bb 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/tuple-adapter-does-not-import-the-standard-text-module/case.yaml
+  s_85b97adf1e602f::t_f6b4d0a4dc2d55 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/tuple-input-does-not-coerce-a-symbolic-number-to-boolean/case.yaml
+  s_85b97adf1e602f::t_2cf5e0fdcbe39c 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unequal-business-arms-cannot-share-scalar-domain/case.yaml
+  s_85b97adf1e602f::t_716ea7cc41ca0e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unicode-formal-needs-business-public-name/case.yaml
+  s_85b97adf1e602f::t_2fec489c2b950d 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unsupported-ordinary-call-falls-back-to-source-diagnostic/case.yaml
+  s_85b97adf1e602f::t_da33ac9f6fdc36 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unused-local-var-does-not-open-lexical-carrier/case.yaml
+  s_85b97adf1e602f::t_05f0c34aa1c20e 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unused-uninitialized-scalar-is-not-an-acquired-local/case.yaml
+  s_85b97adf1e602f::t_70dea918b091e8 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/mutable-array-is-not-a-closed-readonly-vector/case.yaml
+  s_85b97adf1e602f::t_8263eec662d06a 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-observation-keeps-the-acquired-array/case.yaml
+  s_85b97adf1e602f::t_d5062ac55644bb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/error-message-built-from-native-string-guard-is-acquired-once/case.yaml
+  s_85b97adf1e602f::t_23dc16e90f972a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/property-error-constructor-does-not-bind-the-native-error/case.yaml
+  s_85b97adf1e602f::t_b19418d94d9bb0 1
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/type-tag-is-not-the-text-returned-by-a-local-method/case.yaml
+  s_85b97adf1e602f::t_41dc6ce0f72a2c 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/closed-object-entry-does-not-ignore-a-local-extension-directive/case.yaml
+  s_85b97adf1e602f::t_1efc7a6e4ebd18 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-assembly-cannot-invent-a-local-startup-binding/case.yaml
+  s_85b97adf1e602f::t_58c35e4d929c6a 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-async-method-is-not-a-synchronous-closed-member/case.yaml
+  s_85b97adf1e602f::t_567e63aae532d4 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-computed-member-is-not-a-plain-field/case.yaml
+  s_85b97adf1e602f::t_a3858edd93911e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-destructuring-needs-a-public-formal/case.yaml
+  s_85b97adf1e602f::t_03465871a1b410 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-generic-method-is-not-a-closed-ordinary-member/case.yaml
+  s_85b97adf1e602f::t_b3f79e67bc6f32 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-getter-is-not-a-static-method-or-field/case.yaml
+  s_85b97adf1e602f::t_9ee3309f7611e1 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-literal-needs-explicit-stable-assembly/case.yaml
+  s_85b97adf1e602f::t_b5dd79e0c64b2e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-other-const-is-not-a-record-assembly/case.yaml
+  s_85b97adf1e602f::t_3cbc55860611af 1
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/vector-field-is-not-a-closed-scalar-startup-initializer/case.yaml
+  s_85b97adf1e602f::t_5bb6462147e5fe 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/generic-import-call-needs-an-explicit-adapter/case.yaml
+  s_85b97adf1e602f::t_5d60d1f9eada83 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/implicit-import-type-is-not-a-registered-graph-edge/case.yaml
+  s_85b97adf1e602f::t_4f4680dd1effd6 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/imported-arrow-is-not-a-linked-function-declaration/case.yaml
+  s_85b97adf1e602f::t_de12ca1dedc470 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-entry-destructuring-does-not-have-an-entry-binding/case.yaml
+  s_85b97adf1e602f::t_bf8b552c2373a1 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-helper-may-not-invent-default-argument-contract/case.yaml
+  s_85b97adf1e602f::t_5578fc8ba7a403 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-helper-object-result-is-not-a-scalar/case.yaml
+  s_85b97adf1e602f::t_e79e8692440bba 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-import-type-cycle-is-not-a-closed-graph/case.yaml
+  s_85b97adf1e602f::t_135b2e7cd6eb5e 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-nominal-parameter-is-not-a-scalar-helper-domain/case.yaml
+  s_85b97adf1e602f::t_8b1dc1aacdf5fb 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-private-helper-cannot-recurse-without-a-bound/case.yaml
+  s_85b97adf1e602f::t_eca5264e62caee 1
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/same-spelled-import-types-do-not-share-one-public-record/case.yaml
+  s_85b97adf1e602f::t_8d96a7a8f3e747 1
+tests/e2e/cases/topics/language-entries/entry-typescript-standard-binding/labels.ts--normalized/official-spread-does-not-imply-an-explicit-argument-list/case.yaml
+  s_85b97adf1e602f::t_03bad2f5b97d14 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/computed-initializer-is-not-an-inert-state-shape/case.yaml
+  s_85b97adf1e602f::t_649b75b7a64760 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/computed-string-property-does-not-imply-static-state-path/case.yaml
+  s_85b97adf1e602f::t_dfda0af64d1bf1 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/destructured-projection-binding-needs-a-field-path-contract/case.yaml
+  s_85b97adf1e602f::t_6b17ae1b681338 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/let-before-property-return-is-not-a-pure-const-binding/case.yaml
+  s_85b97adf1e602f::t_91ffb2be49ac39 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/mixed-projection-branches-are-not-one-scalar/case.yaml
+  s_85b97adf1e602f::t_fc2f3a8be99af9 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/numeric-guard-needs-boolean-preprocessing/case.yaml
+  s_85b97adf1e602f::t_0a0cb41d4c6a0c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/optional-field-declaration-is-not-proved-present/case.yaml
+  s_85b97adf1e602f::t_6fd8aef40a2c43 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/optional-field-omission-does-not-close-the-state-layout/case.yaml
+  s_85b97adf1e602f::t_3f436d89aa827f 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/scalar-alias-is-not-a-state-record-root/case.yaml
+  s_85b97adf1e602f::t_1bde5458e4b3d4 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/scalar-entry-state-is-not-a-record/case.yaml
+  s_85b97adf1e602f::t_2a6b99571aa7f9 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/state-logical-value-is-not-a-boolean-operator/case.yaml
+  s_85b97adf1e602f::t_3be1edcdfbbb12 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/text-member-is-not-a-declared-state-leaf/case.yaml
+  s_85b97adf1e602f::t_8359cc44311e1e 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/top-level-mutable-initializer-cannot-be-silently-skipped/case.yaml
+  s_85b97adf1e602f::t_11aa157775cc59 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/unicode-field-keeps-the-source-state-name/case.yaml
+  s_85b97adf1e602f::t_2aca8fce32b196 1
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/whole-state-record-is-not-a-scalar-property/case.yaml
+  s_85b97adf1e602f::t_5dc214b71720be 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/an-optional-host-field-cannot-be-published-as-a-required-input/case.yaml
+  s_85b97adf1e602f::t_5bcef3bafb885c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/defaulted-interface-generic-is-not-closed/case.yaml
+  s_85b97adf1e602f::t_633e3814c0ce89 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/deferred-task-local-cannot-be-mutable/case.yaml
+  s_85b97adf1e602f::t_9c42150718b755 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/event-input-type-must-be-explicit/case.yaml
+  s_85b97adf1e602f::t_0fcdb45bfe8e04 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/event-record-layout-needs-declared-slot-type/case.yaml
+  s_85b97adf1e602f::t_9cfac1d2ec495f 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/event-record-layout-rejects-optional-field/case.yaml
+  s_85b97adf1e602f::t_b8f7e353d6e20d 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/generic-external-binding-needs-a-closed-source-interface/case.yaml
+  s_85b97adf1e602f::t_8e510b187ceb85 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/inherited-external-contract-needs-explicit-methods/case.yaml
+  s_85b97adf1e602f::t_eeca80214f52a1 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/optional-call-needs-a-closed-external-observation/case.yaml
+  s_85b97adf1e602f::t_9cb345deed4e32 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/overloaded-external-operation-is-not-one-path/case.yaml
+  s_85b97adf1e602f::t_f25f8582a893ee 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/spread-port-arguments-need-a-formal-mapping/case.yaml
+  s_85b97adf1e602f::t_1a5aa6acc975a3 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/submitted-vectors-cannot-declare-a-physical-projected-union/case.yaml
+  s_85b97adf1e602f::t_dc7abad126ecac 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/task-must-be-awaited-before-reading-a-number/case.yaml
+  s_85b97adf1e602f::t_c277f9443a685f 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/unicode-entry-parameter-keeps-its-declared-name/case.yaml
+  s_85b97adf1e602f::t_30e922701f146c 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/unicode-nested-state-leaf-is-read-from-its-source-path/case.yaml
+  s_85b97adf1e602f::t_70d439b7b1325b 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/unicode-record-field-is-not-an-invalid-typed-field/case.yaml
+  s_85b97adf1e602f::t_bf3b49b6ce06fe 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/unicode-state-field-keeps-its-source-path/case.yaml
+  s_85b97adf1e602f::t_5c1518271c27e0 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/untagged-await-does-not-become-external-call/case.yaml
+  s_85b97adf1e602f::t_3fceb4bb387996 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/array-element-increment/case.yaml
+  s_85b97adf1e602f::t_0953733dd84d79 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/closed-value-right-false/case.yaml
+  s_85b97adf1e602f::t_17b01de4f67c5d 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/field-loop-reversed-non-comparison/case.yaml
+  s_85b97adf1e602f::t_2dc90d9f34f99a 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/for-each-sum-non-item-operand/case.yaml
+  s_85b97adf1e602f::t_aad731d9250512 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/for-each-variable-equals-accumulator/case.yaml
+  s_85b97adf1e602f::t_4cd17129697cb6 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/renamed-payload-catch/case.yaml
+  s_85b97adf1e602f::t_b99d550a0ff9a9 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/while-call-condition/case.yaml
+  s_85b97adf1e602f::t_b2b7c9f3c766ad 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/conjunction-guard-in-body/case.yaml
+  s_85b97adf1e602f::t_81d0db53071bc0 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/non-induction-if-in-body/case.yaml
+  s_85b97adf1e602f::t_f1ee851d51bf80 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/self-bounded-counter/case.yaml
+  s_85b97adf1e602f::t_d49c27bac29e5c 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/symbolic-two-unit-step-does-not-imply-termination/case.yaml
+  s_85b97adf1e602f::t_9622976f274476 1
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/finite-nested-work-exhaustion-does-not-publish-a-partial-result/case.yaml
+  s_85b97adf1e602f::t_e3ec4fe904fc4f 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/duplicate-base-point/case.yaml
+  s_85b97adf1e602f::t_0e594253221e3a 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/non-parameter-step/case.yaml
+  s_85b97adf1e602f::t_5267f4d44e9d03 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/case.yaml
+  s_85b97adf1e602f::t_a38fbf04f3f3ed 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  s_85b97adf1e602f::t_7c25e8d1845559 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/reversed-equality/case.yaml
+  s_85b97adf1e602f::t_67529a7b071423 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/step-two-base-cases/case.yaml
+  s_85b97adf1e602f::t_ff7b9e3b5bdf19 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/case.yaml
+  s_85b97adf1e602f::t_85929f3bd5dfd8 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/larger-decreasing-step-with-its-own-base-case/case.yaml
+  s_85b97adf1e602f::t_04e8f615bce029 1
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/decimal-scale-resource-limit-is-not-an-engine-failure/case.yaml
+  s_85b97adf1e602f::t_b4e6378ee8f400 1
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/product-factors-exceed-the-budget/case.yaml
+  s_85b97adf1e602f::t_ec47ace530b173 1
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/rendering-exact-tiny-fraction-reports-resource-limit/case.yaml
+  s_85b97adf1e602f::t_2f4eb38cebe16c 1
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/rounding-a-tiny-fraction-respects-the-expansion-limit/case.yaml
+  s_85b97adf1e602f::t_690a26c8993cf0 1
+tests/e2e/cases/topics/objects-and-types/java-closed-lambda/Quote.run/blank-scalar-guard-acquired-once/case.yaml
+  s_85b97adf1e602f::t_0ef3b2692f64b2 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/coverage23-borrowed-reference-write-needs-an-observation-contract/case.yaml
+  s_85b97adf1e602f::t_989b2e80170bf9 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/fresh-call-uses-the-clock-declared-type-but-still-acquires-the-clock/case.yaml
+  s_85b97adf1e602f::t_51d82ea3830371 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/singleton-owner-static-initializer-must-not-be-silently-skipped/case.yaml
+  s_85b97adf1e602f::t_692163f2ca87a3 1
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-component-field-write/case.yaml
+  s_85b97adf1e602f::t_4ac5ec2b161469 1
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-ternary-call-condition/case.yaml
+  s_85b97adf1e602f::t_96f5342fdf82c8 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/long-array-allocation/case.yaml
+  s_85b97adf1e602f::t_7047e763856e98 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/case.yaml
+  s_85b97adf1e602f::t_aa83fa0d18adcd 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/empty-fields/case.yaml
+  s_85b97adf1e602f::t_e601f8c6a74b06 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/non-assignment-statement/case.yaml
+  s_85b97adf1e602f::t_e2baa9537cbd67 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/static-field-assignment/case.yaml
+  s_85b97adf1e602f::t_5f32cb3af14a77 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/string-matrix-parameter/case.yaml
+  s_85b97adf1e602f::t_770839e9baba94 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/throwing-constructor/case.yaml
+  s_85b97adf1e602f::t_96fec82b475019 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/EmptyIface.MainE.run/original/case.yaml
+  s_85b97adf1e602f::t_c2a6ee4cf8be8f 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/native-implementation/case.yaml
+  s_85b97adf1e602f::t_39fe6de2dcfca7 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/bare-object-field/case.yaml
+  s_85b97adf1e602f::t_a6c4837265de60 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/qualified-object-field/case.yaml
+  s_85b97adf1e602f::t_2fe5553a2fd7ee 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ProductDemo.run/shadowed-string/case.yaml
+  s_85b97adf1e602f::t_1207fcfcb7c75f 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/coverage23-join-with-a-nullable-source-column/case.yaml
+  s_85b97adf1e602f::t_3b6b2d7b3edd73 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/coverage23-ordered-join-source/case.yaml
+  s_85b97adf1e602f::t_cbb824315abe61 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/cross-row-comparisons-cannot-be-silently-moved-from-where-to-on/case.yaml
+  s_85b97adf1e602f::t_fb88043bf90065 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/join-on-needs-both-real-row-sources/case.yaml
+  s_85b97adf1e602f::t_9d31cc08fd8830 1
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/coverage23-branch-restricted-count-floor-is-not-global/case.yaml
+  s_85b97adf1e602f::t_36cb3e79d2f677 1
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-row-local-binding-cannot-shadow-an-acquired-entry-input/case.yaml
+  s_85b97adf1e602f::t_9fb6fc694220cc 1
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/ordered-first-cannot-implicitly-accumulate-the-result/case.yaml
+  s_85b97adf1e602f::t_a31de351138a69 1
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/captured-quotation-is-not-a-physical-union-column/case.yaml
+  s_85b97adf1e602f::t_6bd9c91576aba2 1
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-invoice-rows-cannot-supply-a-physical-union-branch/case.yaml
+  s_85b97adf1e602f::t_790b14f2bbb28f 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/coverage23-array-write-does-not-guess-input-state-alias/case.yaml
+  s_85b97adf1e602f::t_80f43688481b82 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/out-of-bounds-precedes-any-cross-boundary-alias-requirement/case.yaml
+  s_85b97adf1e602f::t_5a0a9c5a6048ff 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/owned-array-write-keeps-both-borrowed-arrays-independent/case.yaml
+  s_85b97adf1e602f::t_eeb1e862c92220 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/update-second-slot/case.yaml
+  s_85b97adf1e602f::t_28d7db0bedd29f 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.incrementIfRequested/one-written-state-value-keeps-a-nested-borrowed-identity-choice/case.yaml
+  s_85b97adf1e602f::t_beb616803873d3 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/nonfinal-receiver-has-no-closed-entry-identity/case.yaml
+  s_85b97adf1e602f::t_b7772bdd5a1066 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/case.yaml
+  s_85b97adf1e602f::t_f19afc184ad7a3 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-nullable-text-state-domain/case.yaml
+  s_85b97adf1e602f::t_38f5b01d322581 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/state-write-preserves-the-cause-of-an-invalid-map-read/case.yaml
+  s_85b97adf1e602f::t_28f25f4bce1086 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.readPair/unrelated-nominal-records-with-the-same-field-retain-distinct-state-owners/case.yaml
+  s_85b97adf1e602f::t_ca18164be3c6b3 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarAnchor.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_bd8f4c0f5a63a3 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/DollarState.INSTANCE.run/original/case.yaml
+  s_85b97adf1e602f::t_8e7400e6d43429 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-binary-case/CanonicalCount.present/nonbinary-result-uses-ordinary-structure-direction/case.yaml
+  s_85b97adf1e602f::t_798d60eb5c7bf7 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/null-array-store-has-no-completed-write/case.yaml
+  s_85b97adf1e602f::t_9c0d8cd5d8da64 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/coverage23-integer-index-beyond-machine-range-is-still-out-of-bounds/case.yaml
+  s_85b97adf1e602f::t_5b178ec3179a32 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/reversing-independent-source-definitions-keeps-the-same-mixed-numbering/case.yaml
+  s_85b97adf1e602f::t_74aeefddb7dcfa 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/StatePick.INSTANCE.choose/shadowed-record-root-does-not-hide-the-state-value/case.yaml
+  s_85b97adf1e602f::t_71ebde38ad01ca 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-pure-fold-definitions/CanonicalFolds.INSTANCE.fromState/explicit-state-constructor-effects-are-not-inert-assembly/case.yaml
+  s_85b97adf1e602f::t_922aa133170e30 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/finite-boolean-table-reports-analysis-incomplete/case.yaml
+  s_85b97adf1e602f::t_23a4d0d43e98ec 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/independent-primary-and-backup-outages-close-four-routes/case.yaml
+  s_85b97adf1e602f::t_f52dd78f35dee3 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/release-classification-with-sixty-four-independent-shard-alarms/case.yaml
+  s_85b97adf1e602f::t_cfc71113e0ff61 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "989964e5b6c81b9659a64ae07f3b03d82e05c4b0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
