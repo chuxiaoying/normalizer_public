@@ -116,7 +116,7 @@ function projectionContract(modulePath, moduleText, name) {
     } },
     functions: { run: {
       params: [], returns,
-      origin: { path: 'Prepared.ts', excerpt: `function ${name}` }, body,
+      origin: { path: 'Prepared.ts', excerpt: projection.excerpt }, body,
     } },
   };
   return project;

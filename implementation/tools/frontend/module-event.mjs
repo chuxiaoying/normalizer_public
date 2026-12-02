@@ -590,6 +590,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   return {
     function: modulePath + '#' + entryName,
+    excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
     types,
     environment,
     parameters,
