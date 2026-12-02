@@ -76,7 +76,7 @@ impl std::fmt::Display for BudgetKind {
 
 /// One terminal state per root. A deferred nested failure has reporting priority
 /// but retains any metered exhaustion for later steps in the same root.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 enum BudgetFailure {
     Exhausted(BudgetKind),
     Deferred {
@@ -87,7 +87,7 @@ enum BudgetFailure {
 
 /// Per-root workload accounting. The defaults preserve the existing iteration
 /// and proof guards while making the aggregate work visible and configurable.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 struct NormalizeBudget {
     pub max_steps: usize,
     pub max_candidate_nodes: usize,
@@ -258,8 +258,23 @@ fn require_candidate_budget(amount: usize, observed_nodes: usize) -> bool {
     admitted
 }
 
-fn budget_snapshot() -> Option<NormalizeBudget> {
-    ACTIVE_BUDGET.with(|budget| budget.borrow().clone())
+fn fixed_point_limit(
+    iterations: usize,
+    current: &Expr,
+    budget_kind: impl FnOnce(&NormalizeBudget) -> Option<BudgetKind>,
+) -> NormalizationLimit {
+    ACTIVE_BUDGET.with(|slot| {
+        let slot = slot.borrow();
+        let budget = slot
+            .as_ref()
+            .unwrap_or_else(|| unreachable!("fixed-point normalization requires an active budget"));
+        NormalizationLimit {
+            iterations,
+            remaining_size: current.size(),
+            budget_kind: budget_kind(budget),
+            peak_intermediate_size: budget.peak_nodes,
+        }
+    })
 }
 
 pub(crate) fn remaining_steps() -> usize {
@@ -419,13 +434,11 @@ fn normalize_with_impl(
     let mut converged = None;
     for iteration in 0..iteration_limit {
         if !consume_budget(BudgetKind::Steps, 1, || current.size()) {
-            let budget = budget_snapshot().expect("active normalization budget missing");
-            return Err(NormalizationLimit {
-                iterations: iteration,
-                remaining_size: current.size(),
-                budget_kind: budget.exhausted_kind(),
-                peak_intermediate_size: budget.peak_nodes,
-            });
+            return Err(fixed_point_limit(
+                iteration,
+                &current,
+                NormalizeBudget::exhausted_kind,
+            ));
         }
         let next = simplify_once_memo(&current, ctx, None, &memo, use_default_simplify_once_cache);
         if next == current {
@@ -451,13 +464,7 @@ fn normalize_with_impl(
     if converged.is_some() {
         return Ok(current);
     }
-    Err(NormalizationLimit {
-        iterations: iteration_limit,
-        remaining_size: current.size(),
-        budget_kind: None,
-        peak_intermediate_size: budget_snapshot()
-            .map_or(current.size(), |budget| budget.peak_nodes),
-    })
+    Err(fixed_point_limit(iteration_limit, &current, |_| None))
 }
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。
