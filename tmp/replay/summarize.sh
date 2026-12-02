@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1
 if [[ $# -ne 2 ]]; then printf 'Usage: bash summarize.sh FROZEN_CHECKOUT OUTPUT_DIR\n' >&2; exit 2; fi
 script=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$1" && pwd)

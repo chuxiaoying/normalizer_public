@@ -1,0 +1,87 @@
+"""Authorize source terminal spans only at current, governed ledger anchors."""
+import bisect
+import csv
+import re
+import subprocess
+from collections import Counter, defaultdict
+from pathlib import Path
+
+TYPES = {'UNREACHABLE', 'NOT_SUPPORT', 'CAPACITY'}
+
+def read_sites(out):
+    for row in (out/'panic-spans.tsv').read_text().splitlines():
+        path, mapping, *tail = row.split('\t')
+        l,c,e,ec,pl,pc,pe,pec = map(int, tail[:8])
+        yield (path, mapping, ((l,c),(e,ec)), ((pl,pc),(pe,pec)), *tail[8:])
+    for row in (out/'js-panic-spans.tsv').read_text().splitlines():
+        path,start,end,call,endcall,kind,name = row.split('\t')
+        yield (path,'js-terminal',(int(start),int(end)),(int(call),int(endcall)),kind,name)
+
+def inventory_present(counts):
+    return sum(counts.values())>0
+
+def authorize(root, out):
+    sites=defaultdict(list)
+    for record in read_sites(out): sites[record[0]].append(record)
+    ledger_counts=Counter()
+    tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0'))
+    def mapping(ref, path, line):
+        if not re.fullmatch(r"[0-9a-fA-F]{7,40}",ref):return None
+        key=(ref,path)
+        if key not in diffs:
+            diffs[key]=None
+            try:
+                subprocess.check_output(['git','cat-file','-e',f'{ref}:{path}'], cwd=root, stderr=subprocess.DEVNULL)
+                content=subprocess.check_output(['git','diff','--no-ext-diff','--no-renames','--unified=0',ref,'HEAD','--',path],cwd=root).decode()
+                diffs[key]=[tuple(int(x) if x else 1 for x in a) for a in re.findall(r'^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@', content,re.M)]
+            except subprocess.CalledProcessError:pass
+        hunks=diffs[key]
+        if hunks is None:return None
+        delta=0
+        for p,n,q,m in hunks:
+            if n==0 and line<=p:break
+            if n and line<p:break
+            if n and p<=line<p+n:return None
+            delta += m-n
+        return line+delta
+    authorizations=set(); audit=[];diffs={};jsstarts={}
+    def js_coord(path, offset):
+        if path not in jsstarts:
+            starts=[0]
+            for l in (root/path).read_text().splitlines(keepends=True):
+                starts.append(starts[-1]+len(l.encode('utf-16-le'))//2)
+            jsstarts[path]=starts
+        a=jsstarts[path];i=bisect.bisect_right(a,offset)-1
+        return i+1,offset-a[i]+1
+    with (out/'final-breakpoints.tsv').open() as f:
+        table=csv.DictReader(f,delimiter='\t')
+        need={'baseline','class','category','path','line','column','disposition'}
+        if not need.issubset(table.fieldnames or []):
+            raise ValueError(f'Unsupported final breakpoint schema: {table.fieldnames}')
+        for d in table:
+            if d['class']!='Panic' or d['category'] not in TYPES:continue
+            path,kind=d['path'],d['category'];line,col=int(d['line']),int(d['column'])
+            ledger_counts[kind]+=1
+            new=mapping(d['baseline'],path,line) if path in tracked else None
+            found=set(); conditional=set()
+            status='not-approved' if d['disposition']!='governed' else 'stale-or-no-exact-terminal'
+            if d['disposition']=='governed' and new is not None:
+                for site in sites[path]:
+                    _,how,_,span,k,name=site
+                    if k!=kind:continue
+                    start,end=tuple(js_coord(path,off) for off in span) if how=='js-terminal' else span
+                    if how=='conditional':
+                        if start[0]==new:conditional.add((span,k,name))
+                    elif start<=(new,col)<end:
+                        found.add((span,k,name))
+                if len(found)==1:
+                    span,k,name=next(iter(found))
+                    authorizations.add((path,span,k,name))
+                    status='mapped'
+                elif len(found)>1:
+                    status='ambiguous'
+                elif len(conditional)==1:
+                    status='conditional-not-exempt'
+            audit.append([kind,path,d['baseline'],line,col,new or '',status])
+    if not inventory_present(ledger_counts):raise ValueError("No categorized Panic rows in final breakpoint ledger")
+    return sites,authorizations,audit,ledger_counts

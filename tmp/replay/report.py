@@ -1,41 +1,56 @@
 import csv,json,shutil,sys
+from collections import Counter
 from pathlib import Path
-p=Path(sys.argv[1]); q=json.loads((p/'summary.json').read_text()); e=q['e2e']; r=q['rust']; j=q['v8']
-assert q['baseline']=='7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8'
-assert e['tests']==4238 and e['tests']==sum(e[k] for k in ['pass','fail','skipped','cancelled','todo']),e
+p=Path(sys.argv[1]);q=json.loads((p/'summary.json').read_text());e=q['e2e'];r=q['rust'];j=q['v8']
+assert q['baseline']==(p/'expected-sha.txt').read_text().strip()
+assert e['tests']==q['expected_cases']>0, (q['expected_cases'],e)
+assert e['tests']==sum(e[k] for k in ['pass','fail','skipped','cancelled','todo']),e
 assert not(e['skipped'] or e['cancelled'] or e['todo']),e
 assert q['runner_exit']==(1 if e['fail'] else 0)
 for a,m in [('lines',r),('branches',r),('js-function',j),('js-block',j)]:
     assert m[a+'_total']==sum(m.get(a+x,0) for x in ['_hit','_panic','_blind']),(a,m)
-assert q['v8_files']>0
-for src,target in [('blindspots.tsv','盲点账本.tsv'),('panic-exclusions.tsv','主动Panic排除.tsv')]:shutil.copyfile(p/src,p/target)
-observed=[e['tests'],e['pass'],e['fail'],r['lines_blind'],r['branches_blind'],j['js-function_blind'],j['js-block_blind']]
-expected=[4238,3713,525,501,352,13,493]
-status=('与上次汇总一致。' if observed==expected else f'与上次汇总不全一致：新 {observed}，旧 {expected}；以此次证据为准，不将新账称为逐项恢复的历史原件。')
+assert q['v8_files']>0 and q['rust_files']>0
+assert j.get('js-block_total_utf16',0)==sum(j.get('js-block_'+s+'_utf16',0) for s in ('hit','panic','blind'))
 keys=['metric','path','start_line','start_col','end_line','end_col','direction_or_function']
-with (p/'盲点账本.tsv').open() as f:
-    rows=list(csv.DictReader(f,delimiter='\t'))
-assert len(rows)==len({tuple(row[k] for k in keys) for row in rows})==sum(observed[3:])
-with (p/'not-in-measurement.tsv').open() as f:
-    unmapped=list(csv.DictReader(f,delimiter='\t'))
-def row(name,kind,data):
-    return '| '+name+' | '+' | '.join(str(data.get(kind+k,0)) for k in ('_total','_hit','_panic','_blind'))+' |'
-tbl='\n'.join(row(label,key,data) for label,key,data in [('Rust 源码行','lines',r),('Rust 分支方向','branches',r),('Node/V8 函数','js-function',j),('Node/V8 块区间','js-block',j)])
-s=f"""# E2E 盲点账本（冻结基线复采）
+def rows(path):
+    with path.open() as f:
+        return list(csv.DictReader(f,delimiter='\t'))
+def key(row):return tuple(row[k] for k in keys)
+main=rows(p/'blindspots.tsv');strict=rows(p/'blindspots-unreachable-only.tsv');exc=rows(p/'panic-exclusions.tsv')
+mainkeys={key(row) for row in main}; strictkeys={key(row) for row in strict}; exckeys={key(row) for row in exc}
+assert len(mainkeys)==len(main) and len(strictkeys)==len(strict) and len(exckeys)==len(exc)
+assert strictkeys==mainkeys|{key(row) for row in exc if row['panic_kind']!='UNREACHABLE'}
+assert not (mainkeys&exckeys)
+for src,target in [('blindspots.tsv','盲点账本.tsv'),('blindspots-unreachable-only.tsv','盲点账本-仅排不可达.tsv'),('panic-exclusions.tsv','主动Panic排除.tsv')]:
+    shutil.copyfile(p/src,p/target)
+metrics=[('Rust 源码行','rust-line','lines',r),('Rust 分支方向','rust-branch','branches',r),
+         ('Node/V8 函数','js-function','js-function',j),('Node/V8 无重叠区间','js-block','js-block',j)]
+assert Counter(x['metric'] for x in main)==Counter({k:m.get(prefix+'_blind',0) for _,k,prefix,m in metrics})
+assert Counter(x['metric'] for x in strict)==Counter({k:m.get(prefix+'_blind',0)+q['strict_extra'].get(k,0) for _,k,prefix,m in metrics})
+tbl=[]
+for label,k,prefix,m in metrics:
+    total,hit,panic,blind=(m.get(prefix+s,0) for s in ['_total','_hit','_panic','_blind'])
+    tbl.append(f'| {label} | {total} | {hit} | {panic} | {blind} | {blind+q["strict_extra"].get(k,0)} |')
+ptbl=[]
+for kind in ('UNREACHABLE','NOT_SUPPORT','CAPACITY'):
+    items=q['panic_exclusions'].get(kind,{})
+    ptbl.append(f'| {kind} | {q["panic_inventory"].get(kind,0)} | '+ ' | '.join(str(items.get(k,0)) for _,k,_,_ in metrics)+' |')
+audit=Counter(row['status'] for row in rows(p/'panic-anchor-audit.tsv'))
+s=f"""# 正式 E2E 盲点账本
 
-基线：`{q['baseline']}`。独立 worktree 按原计量算法重跑正式命令 `implementation/tools/normalizer test business-examples`；未把 Rust 单测、架构测试或第三方依赖算进命中。复采并非从云盘找回已丢失的历史原件。
+实测提交：`{q['baseline']}`。正式种子 harness 选出并运行 {e['tests']} 例：{e['pass']} 通过、{e['fail']} 失败、0 跳过/取消/待办。失败例的实际触达仍计入。
 
-本轮 {e['tests']} 例，{e['pass']} 通过、{e['fail']} 失败，跳过、取消、待办均为零。失败例观测到的触达仍计入。{status}
+| 口径 | 已测总单位 | 已触达 | 精确终止排除 | 正式未触达 | 仅排不可达时未触达 |
+|---|---:|---:|---:|---:|---:|\n{chr(10).join(tbl)}
 
-| 口径 | 原始测得 | 触达 | 排除主动不变量终止 | 未触达 |
-|---|---:|---:|---:|---:|
-{tbl}
+| 终止类型 | 断点账本站点 | 排除 Rust 行 | 排除 Rust 方向 | 排除 V8 函数 | 排除 V8 区间 |
+|---|---:|---:|---:|---:|---:|\n{chr(10).join(ptbl)}
 
-- Rust 行来自 Rust 1.90.0 的 LLVM LCOV 物理映射 `DA`；分支按 JSON 中精确文件起止坐标及真假方向聚合。同一源位置的泛型/展开实例只算一个，任一实例触达即触达。
-- V8 记录正常执行过程中加载的项目工具 JS，不记录第三方或实际用户业务程序。函数和块分别统计；在透明合并覆盖范围前保留逐进程证据。
-- 只有可精确映射到主动不变量终止的 Rust `unreachable!`/`panic!` 或 JS 明示 `invariant:` 的 throw 才排除。受控容量及业务拒绝不按 Panic 豁免。不能把邻接正常路径当作已排除。
-- 未映射 Rust 文件或未加载前端代码另见 `not-in-measurement.tsv`（共 {len(unmapped)} 条），不冒充零命中；Shell 不在 Rust/Node 测量范围内。
-- `盲点账本.tsv` 已逐项校验唯一键；`主动Panic排除.tsv` 给出排除坐标。
+- 正式口径只排账本已治理、源坐标匹配且证据可切下的终止部分。分支方向只排可以由结构证明直达不可达终止的方向；`NOT_SUPPORT` / `CAPACITY` 的周边条件、可触达拒绝路径和预算行为继续要求验收。两种终止口径共用同一次 E2E，保留 `panic-obligations.tsv`。
+- 账本锚点对齐仅接受 Git 上未改写的精确源行及同类别 AST 位置，不猜测近邻。复核：{dict(audit)}；拒配点不排除，见 `panic-anchor-audit.tsv`。
+- V8 新单位是函数内部去重、切分的实际未触达区间，而不是历史原始混合块。各次 V8 精确执行范围取并集，以更深层零块抵销该次父范围；切完再除精确终止，保留混合区间实际未达部分。函数与区间不相加，旧块数与新区间数不是同单位。
+- V8 实测 {j.get('js-block_total_utf16',0)} 个 UTF-16 源码单位；触达 {j.get('js-block_hit_utf16',0)}，精确排除 {j.get('js-block_panic_utf16',0)}，未达 {j.get('js-block_blind_utf16',0)}。另有 {j.get('js-block_lexical_residue',0)} 个纯空白／大括号／空语句残片仅作测量记录、不计盲点（`v8-lexical-residues.tsv`）。原区间和新归一化定位见 `v8-normalization.tsv`。
+- Rust 物理行用 LLVM LCOV DA；逻辑方向按含文件的精确范围和 true/false 合并。第三方、Shell、未映射/未加载代码不冒充命中或零命中，见 `not-in-measurement.tsv`。
 """
 (p/'盲点账本.md').write_text(s)
 print(s)

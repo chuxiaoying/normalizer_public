@@ -1,12 +1,18 @@
-# 冻结基线盲点复采
+# 最终基线 E2E 盲点复采
 
-冻结提交为 `7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8`。以下命令只读取该源码；插桩构建、运行日志和账本均写入调用者选定的输出目录。
+在云端或本机都可执行，输入是待测独立 Git worktree、确定的代码提交、空的结果目录，以及可选的最终断点账本 TSV。先拿到最终代码 SHA 再只跑一次正式 E2E：
 
 ```sh
-git worktree add --detach ./frozen-7547444 7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8
-bash path/to/replay/run.sh ./frozen-7547444 ./coverage-result
+git worktree add --detach ./frozen-normalizer "$SHA"
+bash path/to/replay/run.sh ./frozen-normalizer "$SHA" ./coverage-result [BREAKPOINT_TSV]
 ```
 
-原环境是 Linux、Rust 1.90.0、Node 24.22.3。需使用与 Rust 同工具链配套的 `llvm-cov` 和 `llvm-profdata`；若未加入 PATH，可设置 `LLVM_TOOLS` 为包含二者的目录。Cargo 支持标准 `CARGO_HOME`、`CARGO_BUILD_JOBS`。未安装前端依赖时，正式 CLI 会按仓库锁文件安装。结果目录必须为空；完成后用 `summarize.sh 冻结工作树 结果目录` 重新计算，不必再运行 E2E。
+默认账本是目标代码提交中的 `tmp/断点账本.tsv`。文件可另传，但需提供相同格式的 `baseline,class,category,path,line,column,disposition`（实际以制表符分隔）；列出的基线必须在目标 Git 历史可读。逐点对齐接受工作树与锚点基线间未经 Git diff 改写的源码行；旧坐标不精确、类别不匹配、或未标记 `governed` 的点不排除。复核表标注每个映射结果。条件式 assert/unwrap 调用本身及其正常路径不排，仅当输出能单独证明是不可达终止方向才可排方向。采用 `UNREACHABLE`、`NOT_SUPPORT`、`CAPACITY` 三类分类报告，保留预算和真实拒绝的测试义务。
 
-E2E 返回 1 不一定是采集失败：只要所有预期用例已执行，失败断言的实际触达也计入。汇总校验完整用例数、退出码、覆盖分解和逐点唯一键；未采完整会显式报错。脚本过滤第三方 V8 profile，结构性 Panic 只排除精确映射的位置，详细口径见报告。与旧汇总不同的数值不会强行对齐。
+先用同一 harness 验证 Java syntax coverage 与正式种子目录计数（不跑测试），然后只启动 `implementation/tools/normalizer test business-examples`。正式命令安装锁定的前端依赖；已满足时直接复用。保留完整原始 `e2e.tap`（固定添加 `NODE_OPTIONS=--test-reporter=tap`），标红账本可由同一报告派生。最终校验实测用例数等于 harness 预计数、退出码一致并无跳过/取消/待办；失败真实触达照计。Linux、Rust 1.90.0、Node 24.22.3 为原环境；需要同工具链 LLVM 工具，可用 `LLVM_TOOLS` 指定目录。支持 Cargo 标准环境变量。
+
+V8 使用每次精确 profile 中更深的区间优先，再合并正计数区间；粗根函数报告只能确认函数触达，不能确认所有块触达。按函数扣除嵌套函数、自重叠归一化后，对原本含触达片段的块扣除触达正区间，仅留下未达残余。对断点边界分割零区间，并且只扣精确单一终止语句内。按区间数和 UTF-16 源码单元两种方式对账，不与 Rust 行/方向相加，也不直接比较旧版 V8 原始块总数。
+
+十足精确的三类纯终止排除写 `盲点账本.tsv`；保守口径 `盲点账本-仅排不可达.tsv` 将两类可达终止本身仍计入。两表共用一次运行及同一个分母，把 `panic-exclusions.tsv`、`panic-anchor-audit.tsv`、`panic-obligations.tsv`、`v8-normalization.tsv` 随账保留。输出完整后可用 `summarize.sh FROZEN_CHECKOUT OUTPUT_DIR` 重算，无须再跑正式回归。脚本自检：`python3 selftest.py`。
+
+同一次 TAP 同时生成标红账本，为每个失败的正式用例保留编号、路径、类别和诊断摘要。不把诊断专项或独立运维检查混入正式 E2E 分母。

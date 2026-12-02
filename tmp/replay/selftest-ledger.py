@@ -1,0 +1,64 @@
+"""Assembly smoke test, no compiler or E2E invocation."""
+import csv
+import gzip
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+scripts=Path(__file__).resolve().parent
+with tempfile.TemporaryDirectory() as tmp:
+    base=Path(tmp);root=base/'test-repo';out=base/'test-output'
+    root.mkdir();out.mkdir()
+    def git(*args):
+        return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
+    git('init','-q')
+    git('config','user.name','Fixture')
+    git('config','user.email','fixture@example.invalid')
+    rust='implementation/packages/normalizer/crates/payload/src/verify.rs'
+    js='implementation/tools/frontend/smoke.mjs'
+    source='fn f() {\n    normalizer_feedback::unreachable!("missing");\n    normalizer_feedback::capacity("limit");\n    ordinary();\n}\n'
+    js_source="if (held) panic.capacity('full'); else normal();\n"
+    for path,data in ((rust,source),(js,js_source)):
+        p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(data)
+    git('add','.');git('commit','-qm','source')
+    sha=git('rev-parse','HEAD')
+    # Move the entire file through an insertion to exercise exact hunk remapping.
+    (root/rust).write_text('// note\n'+source)
+    git('commit','-qam','move anchors')
+    (out/'expected-sha.txt').write_text(git('rev-parse','HEAD')+'\n')
+    with (out/'final-breakpoints.tsv').open('w') as f:
+        w=csv.writer(f,delimiter='\t')
+        w.writerow('baseline class category path line column disposition'.split())
+        w.writerows([[sha,'Panic','UNREACHABLE',rust,2,5,'governed'],[sha,'Panic','CAPACITY',rust,3,5,'governed'],
+                     [sha,'Panic','CAPACITY',js,1,11,'governed']])
+    unreach_end=len(source.splitlines()[1]); cap_end=len(source.splitlines()[2])
+    (out/'panic-spans.tsv').write_text(
+        f'{rust}\tterminal\t3\t5\t3\t{unreach_end}\t3\t5\t3\t{unreach_end}\tUNREACHABLE\tunreachable\n'
+        f'{rust}\tterminal\t4\t5\t4\t{cap_end}\t4\t5\t4\t{cap_end}\tCAPACITY\tcapacity\n'
+        f'{rust}\tif-true\t2\t4\t2\t7\t3\t5\t3\t{unreach_end}\tUNREACHABLE\tunreachable\n'
+        f'{rust}\tif-true\t5\t5\t5\t13\t4\t5\t4\t{cap_end}\tCAPACITY\tcapacity\n')
+    a=js_source.index('panic');b=js_source.index(';')+1;c=js_source.index('normal')
+    (out/'js-panic-spans.tsv').write_text(f'{js}\t{a}\t{b}\t{a}\t{b-1}\tCAPACITY\tpanic.capacity\n')
+    (out/'rust.json').write_text(json.dumps({'data':[{'files':[{'filename':str(root/rust),
+        'branches':[[2,4,2,7,0,1],[5,5,5,13,0,1]],
+        'segments':[[l,c1,count,flag,True,False] for l,c1,count,flag in
+                    [(3,5,0,True),(3,unreach_end+1,0,False),(4,5,0,True),(4,cap_end+1,0,False),(5,5,1,True),(5,15,0,False)]]}]}]}))
+    (out/'rust.lcov').write_text(f'SF:{root/rust}\nDA:3,0\nDA:4,0\nDA:5,1\n')
+    with gzip.open(out/'v8-own.ndjson.gz','wt') as f:
+        rr=lambda x,y,n:{'startOffset':x,'endOffset':y,'count':n}
+        f.write(json.dumps({'files':[{'file':js,'functions':[{'functionName':'','isBlockCoverage':True,
+                'ranges':[rr(0,len(js_source),1),rr(a,c+8,0),rr(c,c+8,1)]}]}]})+'\n')
+    (out/'e2e.tap').write_text('# tests 1\n# pass 0\n# fail 1\n# skipped 0\n# cancelled 0\n# todo 0\n')
+    (out/'e2e.exit').write_text('1\n')
+    (out/'expected-cases.json').write_text('{"count":1}\n')
+    python=sys.executable
+    for file,args in [('ledger.py',[root,out]),('report.py',[out])]:
+        subprocess.run([python,scripts/file,*args],check=True,stdout=subprocess.DEVNULL)
+    q=json.loads((out/'summary.json').read_text())
+    assert q['panic_exclusions']=={'UNREACHABLE':{'rust-line':1,'rust-branch':1},'CAPACITY':{'rust-line':1,'js-block':1}},q
+    assert q['strict_extra']=={'rust-line':1,'js-block':1},q
+    assert q['rust']['branches_blind']==1 and q['v8']['js-block_blind']==1,q
+print('ledger assembly self-test passed')
