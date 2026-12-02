@@ -681,6 +681,12 @@ impl Admission<'_> {
                     return Ok(Kind::Number);
                 }
                 if let Some(target_type) = self.declared_type(target, scope) {
+                    if self.root_object_target(&target_type) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("java.lang.Object declares no field {field}"),
+                        ));
+                    }
                     if let Some(declaration) = self.source_class(&target_type) {
                         if declaration.is_record()
                             && declaration.full_name() != self.class.full_name()
@@ -1242,14 +1248,17 @@ impl Admission<'_> {
         scope: &Scope,
         label: &str,
     ) -> Result<(), String> {
-        if matches!(expected, Some(JavaType::Primitive(_)))
-            && self
-                .declared_type(value, scope)
-                .is_some_and(|ty| self.root_object_target(&ty))
+        if expected.is_some_and(|ty| !self.root_object_target(ty))
+            && self.declared_type(value, scope).is_some_and(|ty| self.root_object_target(&ty))
         {
+            let problem = if matches!(expected, Some(JavaType::Primitive(_))) {
+                "cannot implicitly unbox Object to a primitive"
+            } else {
+                "cannot implicitly narrow Object to the declared reference type"
+            };
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",
-                &format!("{label} cannot implicitly unbox Object to a primitive"),
+                &format!("{label} {problem}"),
             ));
         }
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)
