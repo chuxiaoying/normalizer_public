@@ -273,7 +273,7 @@ impl EntryContext {
         Ok((self.qualified("P", name), &parameter.ty))
     }
 
-    fn declared_field_type<'a, 'path>(
+    pub(super) fn declared_field_type<'a, 'path>(
         &'a self,
         mut ty: &'a str,
         path: impl Iterator<Item = &'path str>,
@@ -482,6 +482,28 @@ impl EntryContext {
         }
     }
 
+    fn source_names(&self, result: &ExecutionResult) -> Result<BTreeMap<String, String>> {
+        let mut names = BTreeMap::new();
+        for name in result.entry_signature.parameter_names() {
+            names.insert(name.to_owned(), self.parameter_binding(name)?.0);
+        }
+        self.add_initial_state_names(&mut names);
+        // Fields used only by a choice do not occur in the returned expression.
+        for definition in &result.temporal_definitions {
+            let super::temporal_graph::Definition::Choice(choice) = definition;
+            for value in std::iter::once(&choice.guard).chain(definition.operand()) {
+                value.walk(&mut |part| {
+                    if let Some(SymVarOrigin::Parameter { name, .. }) = part.as_sym_var() {
+                        if let Some(display) = self.source_parameter_path(name) {
+                            names.insert(name.clone(), display);
+                        }
+                    }
+                });
+            }
+        }
+        Ok(names)
+    }
+
     pub(super) fn acquired_state_path(
         &self,
         result: &ExecutionResult,
@@ -505,11 +527,18 @@ impl EntryContext {
         names: &BTreeMap<String, String>,
         acquired_path: impl Fn(u64, &[String]) -> Option<String>,
     ) -> Result<super::temporal_graph::Publication> {
-        let domains = self
+        let mut domains: BTreeMap<_, _> = self
             .parameters
             .iter()
             .map(|(n, p)| (n.clone(), p.ty.clone()))
             .collect();
+        for name in names.keys() {
+            if let Some((owner, field)) = name.rsplit_once('.') {
+                if let Some(ty) = self.source_parameter_field_type(owner, field) {
+                    domains.insert(name.clone(), ty.to_owned());
+                }
+            }
+        }
         use super::realtime_state::{Acquisition, EffectOperation};
         let table_available = |source: &str, snapshot, active: &Expr| {
             result.realtime_effects.events().iter().any(|event| {
@@ -548,25 +577,23 @@ impl EntryContext {
         } else {
             None
         };
+        let names = self.source_names(result)?;
         if events.is_empty() {
             if let Some(returned) = total_return {
                 return self.render_output(
                     BusinessOutput::Pure(returned.clone()),
                     result,
                     certified_composite_return,
+                    names,
                 );
             }
         }
-        let mut names = BTreeMap::new();
-        self.add_initial_state_names(&mut names);
-        for name in result.entry_signature.parameter_names() {
-            names.insert(name.to_owned(), self.parameter_binding(name)?.0);
-        }
-        let observations = super::business_event::observations(project, self, result, names)?;
+        let observations = super::business_event::observations(project, self, result, names.clone())?;
         self.render_output(
             BusinessOutput::Observed(observations),
             result,
             certified_composite_return,
+            names,
         )
     }
 
@@ -575,12 +602,8 @@ impl EntryContext {
         output: BusinessOutput,
         result: &ExecutionResult,
         certified_composite_return: bool,
+        names: BTreeMap<String, String>,
     ) -> Result<String> {
-        let mut names = BTreeMap::new();
-        for name in result.entry_signature.parameter_names() {
-            names.insert(name.to_owned(), self.parameter_binding(name)?.0);
-        }
-        self.add_initial_state_names(&mut names);
         let states = result
             .source_state_bindings
             .iter()

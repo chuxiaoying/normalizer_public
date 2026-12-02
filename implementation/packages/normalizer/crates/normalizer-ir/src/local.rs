@@ -36,6 +36,23 @@ pub enum LocalIr {
     Decimal(decimal::Assignment),
 }
 
+impl LocalIr {
+    /// A map put mutates the existing map. Other directives assign a local.
+    pub fn assigned_local(&self) -> Option<&str> {
+        Some(match self {
+            Self::LocalMapEmpty { binding }
+            | Self::LocalMapGet { binding, .. }
+            | Self::ProjectedUnionCount { binding, .. }
+            | Self::MemberChoice { binding, .. } => binding,
+            Self::SqlWrite(write) => &write.binding,
+            Self::IntegerRange(range) => &range.binding,
+            Self::Relation(query) => &query.binding,
+            Self::Decimal(assignment) => &assignment.binding,
+            Self::LocalMapPut { .. } => return None,
+        })
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct SqlWrite {
     pub binding: String,

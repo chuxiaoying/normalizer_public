@@ -11,7 +11,7 @@ pub(super) enum Definition {
 }
 
 impl Definition {
-    fn operand(&self) -> Option<&Expr> {
+    pub(super) fn operand(&self) -> Option<&Expr> {
         match self {
             Self::Choice(node) => match &node.empty {
                 Fallback::Integer(value) => Some(value),
