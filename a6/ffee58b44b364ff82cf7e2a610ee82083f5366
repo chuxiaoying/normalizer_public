@@ -1,0 +1,16 @@
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/ordinary-java-assignment-cannot-rewrite-local-map-identity/case.yaml
+  h_c70aa1407e9daa 1
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/captured-quotation-is-not-a-physical-union-column/case.yaml
+  h_c70aa1407e9daa 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a6ffee58b44b364ff82cf7e2a610ee82083f5366",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
