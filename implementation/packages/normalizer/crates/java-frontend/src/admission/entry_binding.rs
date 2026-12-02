@@ -584,8 +584,7 @@ impl SourceEntry {
         });
         let (class, receiver_field) = match (method_owner, receiver_root) {
             (Some(class), None) => (class, None),
-            (None, Some((class, field))) => (class, Some(field)),
-            (Some(_), Some(_)) => return Err(fail("ambiguous class or static receiver binding")),
+            (_, Some((class, field))) => (class, Some(field)),
             (None, None) => return Err(fail("undeclared invocation root class or receiver")),
         };
         let root_name = class.full_name();
