@@ -644,7 +644,7 @@ js-block	implementation/tools/frontend/standalone.mjs	737	113	739	8	(36232, 5470
 js-block	implementation/tools/frontend/standalone.mjs	741	80	741	128	(36232, 54704, 'emitOperand')	0	fail('linked helper has wrong arity: ' + label);	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	752	22	752	98	(36232, 54704, 'emitOperand')	0	fail('linked helper result is outside the declared value domain: ' + label);	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	771	27	771	36	(36232, 54704, 'emitOperand')	0	? binding	待处置	尚未修改源码
-js-block	implementation/tools/frontend/standalone.mjs	795	125	797	6	(36232, 54704, 'emitOperand')	0		待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	795	125	797	6	(36232, 54704, 'emitOperand')	0		新增正式用例已触达	非空后备值 nonnullable-coalescing-fallback 正式 CLI 定向红例，V8 精确区间 [46243,46319) 全部已触达；不视为已通过。
 js-block	implementation/tools/frontend/standalone.mjs	881	21	881	92	(36232, 54704, 'emitOperand')	0	fail('entry receiver field is not a proved acquired scalar: ' + field);	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	890	22	890	105	(36232, 54704, 'emitOperand')	0	fail('field does not belong to the checked record path: ' + expr.target.join('.'));	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	896	58	896	89	(36232, 54704, 'emitOperand')	0	|| binding?.type !== 'number[]'	待处置	尚未修改源码

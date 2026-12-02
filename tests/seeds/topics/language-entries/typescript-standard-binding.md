@@ -42,3 +42,5 @@ R: N.defaultIfBlank(N.trim(raw), fallback)
 若入参使用 `type Label = string | null`，严格类型检查已经查到同一个可空文本域。它仍作为 `text?` 传给标准文本操作，不凭别名拼写丢掉 `null`。
 
 **保留 null 的裁剪对照**　`raw == null ? null : N.trim(raw)`（TypeScript 的严格比较写成 `===`）和 `N.trim(raw)` 具有同一个可空结果：只有非 null 文本才会裁剪。显式改用空串作 null 的结果，或裁剪另一个参数，则必须保留条件，不能套用该等式。
+
+**非空后备值的类型对照**　`N.defaultIfBlank("seed", raw ?? null)` 中，若入口形参是 `raw: string`，后备实参仍是非空文本，符合官方签名。P 保留 `raw: text`，主值 `"seed"` 不符合空白回退条件，R 只返回 `"seed"`，无 E、S。

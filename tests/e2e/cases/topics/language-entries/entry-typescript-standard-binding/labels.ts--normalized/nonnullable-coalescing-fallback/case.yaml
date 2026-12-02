@@ -1,0 +1,10 @@
+intent: "严格类型已保证文本实参非空时，空值合并式不会引入可空值域；作为官方文本操作的后备实参应被接受，但固定非空主值使后备文本不出现在 R 中。"
+entry: src/labels.ts#normalized
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/labels.ts#normalized, returns: text}
+  P:
+    parameters:
+      raw: {position: 0, type: text}
+  R: |-
+    "seed"
