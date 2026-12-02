@@ -1774,6 +1774,10 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
+    fn decimal_exponent_limit(&self, start: usize) -> ParseError {
+        self.err_at(start, "exact decimal exponent exceeds source resource limits")
+    }
+
     fn read_decimal_literal(
         &mut self,
         start: usize,
@@ -1815,12 +1819,7 @@ impl<'a> Parser<'a> {
             power = self.source[power_start..self.pos]
                 .replace('_', "")
                 .parse::<i32>()
-                .map_err(|_| {
-                    self.err_at(
-                        start,
-                        "exact decimal exponent exceeds source resource limits",
-                    )
-                })?;
+                .map_err(|_| self.decimal_exponent_limit(start))?;
         } else if hex {
             return Err(self.err("hexadecimal floating literal is missing binary exponent"));
         }
@@ -1837,15 +1836,10 @@ impl<'a> Parser<'a> {
         }
         let fraction = self.source[fraction].replace('_', "");
         let scale = fraction.len() as i32 * if hex { 4 } else { 1 };
-        let Some(power) = power
+        let power = power
             .checked_sub(scale)
             .filter(|p| (-4096..=4096).contains(p))
-        else {
-            return Err(self.err_at(
-                start,
-                "exact decimal exponent exceeds source resource limits",
-            ));
-        };
+            .ok_or_else(|| self.decimal_exponent_limit(start))?;
         let digits = self.source[digits_start..whole_end].replace('_', "") + &fraction;
         Ok(JavaLit::Decimal {
             digits,
