@@ -1,4 +1,4 @@
-intent: "有序首项交付的是一个选择结果而非累加，不能用仅为求和定义的复合赋值隐式增加旧值。"
+intent: "有序首项交付的是一个选择结果而非累加，不能用仅为求和定义的复合赋值隐式增加旧值。 【设计质疑】第五章确实规定 first 只能用 =，但同时明列区间计数 n += count from [lo, hi)。本例可验证首项不能累加，不能据此把 += 的用途限定为求和。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   fragments:

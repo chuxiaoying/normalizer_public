@@ -1,4 +1,4 @@
-intent: "空目标数组使索引先失败；不能因右侧读另一个借入数组就先要求两数组互斥或改变原异常次序。"
+intent: "空目标数组使索引先失败；不能因右侧读另一个借入数组就先要求两数组互斥或改变原异常次序。 【设计质疑】按 SE-01 执行 Java 简单数组赋值时，先求左侧数组与下标，再求右值 input.length，最后在存储时检查越界。本例右值可正常取得，预期的越界异常不能证明越界检查先于右值读取。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "本地别名仍指向入口接收者，不能借此整体替换已声明的记录状态根；保留字段级写入边界并拒绝交付 PERS。"
+intent: "本地别名仍指向入口接收者，不能借此整体替换已声明的记录状态根；保留字段级写入边界并拒绝交付 PERS。 【设计质疑】alias 已绑定 this，alias.quota = input 写的是同一接收者已声明的可写字段。SE-01、PERS-02 要求保留引用身份及实际写入；仅因目标字段在 E 中是记录根而一律拒绝，依据待补。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:
   kind: PREPROCESS_REQUIRED

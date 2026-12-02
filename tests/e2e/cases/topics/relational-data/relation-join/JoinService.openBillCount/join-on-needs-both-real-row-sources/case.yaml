@@ -1,4 +1,4 @@
-intent: "交付为两侧连接的 ON 条件必须建立左右真实行之间的关系；只有左行和入口参数的比较至多是单侧筛选，不能冒充连接键。"
+intent: "交付为两侧连接的 ON 条件必须建立左右真实行之间的关系；只有左行和入口参数的比较至多是单侧筛选，不能冒充连接键。 【设计质疑】RA-10 保留 ON 的谓词及两侧来源。本例 ON 判断左行能否与右行配对，WHERE 又筛选右行；右侧每条命中行都影响计数。要求 ON 本身必须引用两侧列，超出了第五章给出的条件。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   fragments:

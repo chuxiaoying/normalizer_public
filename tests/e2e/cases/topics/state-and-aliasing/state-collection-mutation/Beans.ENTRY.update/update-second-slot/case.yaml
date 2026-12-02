@@ -1,4 +1,4 @@
-intent: "写入状态数组第二槽只在长度至少为二时形成写回执，随后可经别名读回该槽的新值；空数组和仅有一槽时都越界，不产生写入。"
+intent: "写入状态数组第二槽只在长度至少为二时形成写回执，随后可经别名读回该槽的新值；空数组和仅有一槽时都越界，不产生写入。 【设计质疑】按 PERS-01、PERS-02，槽位有效时在 S 记录一次 write，其后沿别名读到已写的值；write 没有完成绑定。这里称为“写回执”会额外要求一次取得。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1
