@@ -1100,3 +1100,19 @@ fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
                 && matches!(right.as_ref(), Node::Var { name } if name == "divisor")
     ));
 }
+
+#[test]
+fn declared_platform_port_failures_keep_their_canonical_completion_types() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.External private final Reader reader;
+             Entry(Reader reader) { this.reader = reader; }
+             int read(int id) { return reader.fetch(id); }
+         }
+         class Reader { native int fetch(int id) throws IllegalArgumentException; }
+         class Beans { static final Entry ENTRY = new Entry(new Reader()); }",
+        "src/Entry.java#Beans.ENTRY.read",
+    );
+    assert_eq!(entry.ports["Entry.reader.fetch"].throws, ["java.lang.IllegalArgumentException"]);
+}

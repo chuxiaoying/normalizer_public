@@ -69,7 +69,7 @@ impl Project {
             let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 need(
-                    ({ normalizer_feedback::expect_condition((builtin_exception(exception)), false, "unobserved condition R421"); self.exceptions.contains_key(exception) })
+                    (builtin_exception(exception) || self.exceptions.contains_key(exception))
                         && exceptions.insert(exception.clone()),
                     "unknown/duplicate port exception",
                 )?;

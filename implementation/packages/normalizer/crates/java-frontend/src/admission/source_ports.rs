@@ -102,9 +102,7 @@ pub(crate) fn declarations(
                     .throws()
                     .iter()
                     .map(|name| {
-                        exceptions
-                            .contains_key(name)
-                            .then(|| name.clone())
+                        exception_name(name, &interface, exceptions)
                             .ok_or_else(|| error("NORM-EXTERNAL-EXCEPTION", name))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
