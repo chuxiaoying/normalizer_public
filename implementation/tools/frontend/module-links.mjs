@@ -24,7 +24,6 @@ export function hasProjectImports(source, file) {
 export function checkedProjectModules(entry, projectSource, fail, {rootReceiver = false} = {}) {
   const modules = new Map();
   const paths = new Map();
-  const visiting = new Set();
   let hasOfficial = false;
   const diagnostic = (record, node, reason) => {
     const start = record.ast.getLineAndCharacterOfPosition(node.getStart(record.ast));
@@ -32,7 +31,6 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
   };
 
   function add(input) {
-    if (visiting.has(input.declared)) fail('cyclic project module dependency: ' + input.name);
     if (modules.has(input.declared)) return;
     if (paths.has(input.path)) fail('ambiguous project module alias: ' + input.name);
     if (modules.size >= 128) panic.capacity('project module graph budget exceeded at ' + input.name, {location: input.name});
@@ -41,9 +39,8 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     const ast = parseSourceModule(input.declared, source, input.name);
     localDirectives(ast, ast).requireConsumed(line =>
       fail(`${input.name}:${line}: linked scalar modules do not admit @normalizer-ir directives`));
-    const record = {...input, ast, dependencies: new Map()};
+    const record = {...input, ast, dependencies: new Map(), runtimeDependencies: new Set()};
     modules.set(input.declared, record);
-    visiting.add(input.declared);
     checkTypeScriptDirectives(ast, input.name);
     checkExplicitAny(ast, input.name);
     for (const st of ast.statements) {
@@ -84,12 +81,24 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
         diagnostic(record, st, '[NORM-IMPORT] relative import must resolve to an executable .ts source');
       }
       record.dependencies.set(specifier, dependency.declared);
+      if (!clause.isTypeOnly) record.runtimeDependencies.add(dependency.declared);
       add(dependency);
     }
-    visiting.delete(input.declared);
   }
 
   add(entry);
+
+  const visiting = new Set();
+  const checked = new Set();
+  function checkRuntimeGraph(record) {
+    if (visiting.has(record.declared)) fail('cyclic project module dependency: ' + record.name);
+    if (checked.has(record.declared)) return;
+    visiting.add(record.declared);
+    for (const dependency of record.runtimeDependencies) checkRuntimeGraph(modules.get(dependency));
+    visiting.delete(record.declared);
+    checked.add(record.declared);
+  }
+  checkRuntimeGraph(modules.get(entry.declared));
   const options = {...analysisCompilerOptions,
     module: ts.ModuleKind.ESNext, allowImportingTsExtensions: true, allowSyntheticDefaultImports: false};
   const host = ts.createCompilerHost(options);
