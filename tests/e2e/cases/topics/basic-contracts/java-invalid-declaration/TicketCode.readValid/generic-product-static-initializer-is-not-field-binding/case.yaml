@@ -1,0 +1,3 @@
+intent: "泛型产品的字段转存证明不描述类静态初始化；不能据字段确定就当初始化无副作用。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-CLASS-SHAPE]", "StaticProduct"]}

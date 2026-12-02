@@ -1,0 +1,3 @@
+intent: "额外常量不能替代由 let 声明的回调槽结构；保持登记与状态准备的实际边界。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}

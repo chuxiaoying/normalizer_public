@@ -1,0 +1,3 @@
+intent: "退出循环体里的 try 仍须执行 finally；其对外层已有局部的写入必须进入后续正常读取，不能只核对 protected。"
+entry: "src/PairFactory.java#PairFactory.make"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/PairFactory.java#PairFactory.make", "returns": "number"}, "P": {"parameters": {}}, "R": "5"}

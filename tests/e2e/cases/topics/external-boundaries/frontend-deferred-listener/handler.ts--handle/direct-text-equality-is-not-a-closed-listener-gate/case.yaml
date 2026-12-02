@@ -1,0 +1,3 @@
+intent: "布尔变量与字面值的直接等值不是本监听器已定义的派发条件形状；不能据邻近文本选择的实现推断它就是固定布尔量。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener dispatch condition must have a declared Boolean"]}

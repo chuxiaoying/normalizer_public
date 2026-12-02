@@ -1,0 +1,12 @@
+intent: "布尔条件选择保留两个布尔候选，禁止把布尔值当作整数来应用最小值或最大值改写。"
+entry: "src/Decision.java#Decision.choose"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Decision.java#Decision.choose, returns: bool}
+  P:
+    parameters: {select: {position: 0, type: bool}, left: {position: 1, type: bool}, right: {position: 2, type: bool}}
+  R: |-
+    CASE
+      WHEN select THEN left
+      ELSE right
+    END

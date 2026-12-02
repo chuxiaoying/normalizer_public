@@ -1,0 +1,3 @@
+intent: "认定为直接字段产品前须考虑父类型构造，不得通过泛型替换忽略父构造抛出；合法输入应被显式执行或请求消解，不应生成无条件正常返回。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-CLASS-SHAPE]", "Package"]}

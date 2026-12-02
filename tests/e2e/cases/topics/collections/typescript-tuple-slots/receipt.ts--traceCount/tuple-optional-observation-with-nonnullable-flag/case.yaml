@@ -1,0 +1,3 @@
+intent: "可选取值语法不改变足够明确的非空记录事实；已绑定的布尔标志和固定槽位置都要保留。"
+entry: "src/receipt.ts#traceCount"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/receipt.ts#traceCount", "returns": "number"}, "P": {"parameters": {"failed": {"position": 0, "type": "bool"}, "detailed": {"position": 1, "type": "bool"}}}, "R": "CASE\n  WHEN detailed == (detailed AND failed) THEN 0\n  ELSE 2\nEND"}

@@ -1,0 +1,11 @@
+intent: "析取两项共享两个纯布尔条件，另一个开关正反穷尽其域；定形可消去该开关，但不能误删另一个公共因子。"
+entry: src/Eligibility.java#Eligibility.eligible
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Eligibility.java#Eligibility.eligible, returns: bool}
+  P:
+    parameters:
+      permit: {position: 0, type: bool}
+      notified: {position: 1, type: bool}
+      funded: {position: 2, type: bool}
+  R: 'funded AND permit'

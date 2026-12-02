@@ -1,0 +1,1 @@
+class TicketCode { static int readValid(int value) { try { throw new IllegalArgumentException(message()); } catch (IllegalArgumentException failure) { return value; } } static String message() { return "selection unavailable"; } }

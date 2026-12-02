@@ -1,0 +1,7 @@
+intent: "按值端口取得可空记录字段之前必须先证明接收者存在；不能把未判空输入擅自视为已分配记录。"
+entry: src/Dispatch.java#Beans.ENTRY.send
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "record snapshot requires a proved non-null object"

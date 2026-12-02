@@ -1,0 +1,3 @@
+intent: "显式目标只能提供泛型类型实参，不能补齐构造值参数；对一个需要单个数据字段的产品零参构造必须失败。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

@@ -1,0 +1,1 @@
+class SwitchMode { static int classify(int level) { try { switch(level) { case 0 -> fail(); default -> harmless(); } } catch (IllegalArgumentException ex) { return 2; } return 3; } static void fail() { throw new IllegalArgumentException(); } static void harmless() {} }

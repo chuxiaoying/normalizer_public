@@ -1,0 +1,3 @@
+intent: "可选表达式虽有 TS 真值规则，数字字段不能借它冒充本协议的布尔成功标志。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "optional tuple condition must be a Boolean flag"]}

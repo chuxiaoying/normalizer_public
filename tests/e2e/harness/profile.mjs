@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { chmodSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertRejection } from './rejection.mjs';
@@ -33,6 +33,50 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 export function assertProfile(mode, input) {
   const { run, file } = input;
   if (assertCliCoverageProfile(mode, input, withoutProfile(process.env))) return;
+  if (mode === 'kernel-control-path') {
+    const { root, args } = input;
+    const [source, target] = args[2].split('#');
+    const badSource = source.replace(/\.java$/, '\t.java');
+    const originalFile = join(args[1], source);
+    const badFile = join(args[1], badSource);
+    renameSync(originalFile, badFile);
+    try {
+      const result = spawnSync(join(root, 'implementation/tools/normalizer'),
+        [args[0], args[1], badSource + '#' + target], {
+          cwd: root, encoding: 'utf8', timeout: 120_000, env: withoutProfile(process.env),
+        });
+      if (result.error) throw result.error;
+      assert.equal(result.signal, null, file + ': CLI terminated by signal');
+      assertRejection(result, file, ['[NORM-PROJECT]',
+        'business entry needs an unambiguous project-relative source path and invocation'], 'PREPROCESS_REQUIRED');
+    } finally {
+      renameSync(badFile, originalFile);
+    }
+    return;
+  }
+  if (mode === 'kernel-stderr-event-budget') {
+    const { root, args } = input;
+    const execute = (category, maxEvents) => {
+      const result = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
+        cwd: root, encoding: 'utf8', timeout: 120_000,
+        env: { ...withoutProfile(process.env), NORMALIZER_DEBUG_CATEGORIES: category,
+          NORMALIZER_DEBUG_MAX_EVENTS: String(maxEvents) },
+      });
+      if (result.error) throw result.error;
+      assert.equal(result.signal, null, file + ': debug CLI terminated by signal');
+      assert.equal(result.status, 0, result.stderr.trim() || file + ': debug CLI failed');
+      assert.equal(result.stdout, run.stdout, file + ': debugging must not change any PERS bytes');
+      return result.stderr.trim().split('\n').filter(Boolean);
+    };
+    assert.doesNotMatch(run.stderr, /\[normalizer:/, file + ': debugging must be opt-in');
+    const first = execute('*', 1);
+    assert.equal(first.length, 1, file + ': wildcard debugging must stop at the event limit');
+    assert.match(first[0], /^\[normalizer:[a-z_.]+#1\] /);
+    const metrics = execute('kernel_execution.metrics', 4);
+    assert.equal(metrics.length, 1, file + ': only execution metrics should reach stderr');
+    assert.match(metrics[0], /^\[normalizer:kernel_execution\.metrics#1\] phase=kernel_execution status=completed .*observable_boundary=true(?: |$)/);
+    return;
+  }
   if (mode === 'math-candidate-fallback') {
     const { root, args } = input;
     const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
@@ -132,6 +176,39 @@ export function assertProfile(mode, input) {
       const fields = /^math\.cache\.evict category=\S+ before=([1-9]\d*) removed=([1-9]\d*) after=(\d+) total=[1-9]\d*$/.exec(event);
       return fields && Number(fields[1]) - Number(fields[2]) === Number(fields[3]);
     }), file + ': expected bounded cache eviction without altering the complete PERS');
+    return;
+  }
+  if (mode === 'math-let-budget') {
+    // The earlier math pass and the final LET search consume the same configured
+    // threshold differently. Try a small bounded set to distinguish them.
+    const trials = [32, 64, 96, 128, 192, 256].map(limit =>
+      spawnSync(join(input.root, 'implementation/tools/normalizer'), input.args, {
+        cwd: input.root, encoding: 'utf8', timeout: 120_000,
+        env: { ...withoutProfile(process.env), NORMALIZER_MATH_MAX_CANDIDATE_NODES: String(limit) },
+      }));
+    for (const run of trials) {
+      if (run.error) throw run.error;
+      assert.equal(run.signal, null, file + ': LET budget control terminated by signal');
+    }
+    const target = trials.find(run => run.stderr.includes('LET candidate budget exhausted'));
+    assert.ok(target, file + ': expected rejection from LET search, not from an earlier candidate limit');
+    assertRejection(target, file, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE',
+      'panic_kind=CAPACITY', 'LET candidate budget exhausted', 'no canonical result was produced']);
+    return;
+  }
+  if (mode === 'math-profile-sink') {
+    profileRun(input, log => ({ NORMALIZER_MATH_PROFILE: 'true', NORMALIZER_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0' }));
+    for (const flag of ['0', 'true']) {
+      const configured = spawnSync(join(input.root, 'implementation/tools/normalizer'), input.args, {
+        cwd: input.root, encoding: 'utf8', timeout: 120_000,
+        env: { ...withoutProfile(process.env), NORMALIZER_MATH_PROFILE: flag,
+          NORMALIZER_PROFILE_LOG: input.args[1], NORMALIZER_MATH_PROFILE_SLOW_MS: '0' },
+      });
+      if (configured.error) throw configured.error;
+      assert.equal(configured.signal, null, file + ': CLI terminated by signal');
+      assert.equal(configured.status, 0, configured.stderr.trim() || file + ': profile sink must not reject source');
+      assert.equal(configured.stdout, run.stdout, file + ': logging controls must preserve complete PERS');
+    }
     return;
   }
   if (mode === 'math-relation') {

@@ -1,0 +1,3 @@
+intent: "内建异常的消息来自真实发生的源码求值；闭合文本 helper 是正常求值而不是默认空消息，外围根据异常类型匹配。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/TicketCode.java#TicketCode.readValid", "returns": "number"}, "P": {"parameters": {"value": {"position": 0, "type": "number"}}}, "R": "value"}

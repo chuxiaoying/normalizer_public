@@ -1,0 +1,3 @@
+intent: "尾部长度可以作为数值返回，但关系比较并非该元组闭合槽的成功判定，不能擅自构造。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported tuple helper Boolean expression"]}

@@ -1,0 +1,3 @@
+intent: "同名工程 String 类型不能当成平台文本；推断泛型实际参数要按声明绑定，避免把本地业务对象冒充文本。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

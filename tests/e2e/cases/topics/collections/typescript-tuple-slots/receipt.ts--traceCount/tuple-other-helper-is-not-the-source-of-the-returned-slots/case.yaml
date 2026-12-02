@@ -1,0 +1,3 @@
+intent: "一个额外助手不一定给元组装配提供来源；窄的元组适配器不能把它当作实际调用绑定，缺少闭合交付时明确诊断。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "expected a closed typed tuple entry"]}

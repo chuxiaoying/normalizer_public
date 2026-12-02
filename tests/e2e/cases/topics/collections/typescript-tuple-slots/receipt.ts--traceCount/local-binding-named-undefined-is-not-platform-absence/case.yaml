@@ -1,0 +1,3 @@
+intent: "形参即使书写为 undefined 仍是实际绑定值；不可把它当作未提供的错误槽。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}

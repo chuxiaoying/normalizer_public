@@ -1,0 +1,7 @@
+intent: "可空辅助函数在实际路径返回 null 时，不能不加证明地把它发布为声明非空的文本结果。"
+entry: "src/Greeting.java#Greeting.label"
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "non-null text result needs a proved present value"
