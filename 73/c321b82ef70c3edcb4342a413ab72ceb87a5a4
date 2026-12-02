@@ -1,0 +1,16 @@
+implementation/tools/frontend/module-projection.mjs
+  h_c70aa1407e9daa 5,100-101
+implementation/tools/frontend/source-syntax.mjs
+  h_c70aa1407e9daa 27-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "73c321b82ef70c3edcb4342a413ab72ceb87a5a4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
