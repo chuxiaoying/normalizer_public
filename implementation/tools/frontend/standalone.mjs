@@ -422,7 +422,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (type === 'bool') return internal('if', {cond: node, then: slot('true'), else: slot('false')});
     return undefined;
   };
-  let deferredAwait = false;
   const lowerCall = (node, lower) => {
     if (ts.isTemplateExpression(node)) return {op: 'text-template', head: node.head.text,
       spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
@@ -520,7 +519,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           ts.isVariableDeclaration(decl) && ts.isSourceFile(decl.parent.parent.parent)
           && libraryDeclaration(decl));
         if (type && ['number', 'bool', 'text', 'text?'].includes(type)) {
-          if (awaited) deferredAwait = true;
           const source = node.getSourceFile();
           const label = linked ? linked.sourceLabel(source) : file;
           if (label === undefined) panic.unreachable('linked call source is absent from the checked project graph');
@@ -1037,8 +1035,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     ? {op: 'action', returns: wire(returns),
       steps: [...startup, ...(steps ?? [{op: 'return', value: returnValue(first.expression, names, entryTarget)}])]}
     : returnValue(first.expression, names, entryTarget);
-  if (asynchronous && !deferredAwait)
-    fail('async entry requires a defined completion contract: ' + entry);
   if (linked) {
     // Bound the number of serialized operations across all function bodies.
     const outstanding = [body, ...helperBodies.values()];
