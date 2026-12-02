@@ -19,6 +19,39 @@ impl Arithmetic {
     }
 }
 
+/// Above the lower boundary, each completed period adds one increment.
+/// Each explicit first-period price replaces the result of one default step.
+fn periodic_price(
+    distance: Expr,
+    base: &Expr,
+    step: i128,
+    increment: i128,
+    points: &[(i128, i128)],
+) -> Expr {
+    use math::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
+
+    let divisor = b::lit_integer(step);
+    let rounds = on_nonzero_path(
+        math::normalize(b::add(distance.clone(), b::lit_integer(step - 1))),
+        divisor.clone(),
+    );
+    let charge = b::mul(rounds, b::lit_integer(increment));
+    if points.is_empty() {
+        return b::add(charge, base.clone());
+    }
+    let remainder = remainder_on_nonzero_path(distance, divisor);
+    let adjustments = points
+        .iter()
+        .map(|&(offset, value)| {
+            (
+                b::eq(remainder.clone(), b::lit_integer(offset % step)),
+                b::sub(b::lit_integer(value), b::lit_integer(increment)),
+            )
+        })
+        .collect();
+    b::add(charge, b::case_when(adjustments, base.clone()))
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct SelectedEntry<'a> {
     pub(super) id: &'a str,
@@ -1526,6 +1559,7 @@ impl<'a> Engine<'a> {
                 base,
                 step,
                 increment,
+                positive_bases,
             } => {
                 // The source proof binds the already acquired formal;
                 // argument failures are handled before entering this frame.
@@ -1534,23 +1568,50 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer"
                 );
-                { normalizer_feedback::expect_condition((*step <= 0), false, "unobserved condition R272"); normalizer_feedback::expect_condition((increment % step != 0), false, "unobserved condition R274");  }
-                let slope = increment / step;
+                normalizer_feedback::assert_invariant!(
+                    *step > 0,
+                    "recurrence step must be positive"
+                );
                 let input = value.scalar()?;
-                let boundary = b::lit_integer(*boundary);
-                let base = b::lit_integer(*base);
-                let affine = math::normalize(b::add(
-                    base.clone(),
-                    b::mul(
-                        b::sub(input.clone(), boundary.clone()),
-                        b::lit_integer(slope),
-                    ),
-                ));
-                let positive = self.condition_under_path(b::gt(input, boundary), &path);
-                Ok(Value::Term(
-                    Ty::Integer,
-                    self.normalize_execution_value(b::case_when(vec![(positive, affine)], base)),
-                ))
+                let closed = |input: &Expr| {
+                    let distance =
+                        math::normalize(b::sub(input.clone(), b::lit_integer(*boundary)));
+                    let lower = b::lit_integer(*base);
+                    let above = match positive_bases {
+                        None => {
+                            normalizer_feedback::assert_invariant!(
+                                increment % step == 0,
+                                "a uniform recurrence requires an integral slope"
+                            );
+                            b::add(
+                                lower.clone(),
+                                b::mul(distance, b::lit_integer(increment / step)),
+                            )
+                        }
+                        Some(points) => periodic_price(distance, &lower, *step, *increment, points),
+                    };
+                    let positive = self.condition_under_path(
+                        b::gt(input.clone(), b::lit_integer(*boundary)),
+                        &path,
+                    );
+                    self.normalize_execution_value(b::case_when(vec![(positive, above)], lower))
+                };
+                // Cost each known integer on the guard that originally selected it.
+                // The caller has already evaluated the argument, including its effects.
+                let result = match input.as_total_case_when() {
+                    Some((arms, fallback))
+                        if fallback.as_lit().is_some()
+                            && arms.iter().all(|(_, arm)| arm.as_lit().is_some()) =>
+                    {
+                        let prices = arms
+                            .iter()
+                            .map(|(guard, arm)| (guard.clone(), closed(arm)))
+                            .collect();
+                        self.normalize_execution_value(b::case_when(prices, closed(fallback)))
+                    }
+                    _ => closed(&input),
+                };
+                Ok(Value::Term(Ty::Integer, result))
             }
             Node::RectangularCount {
                 initial,

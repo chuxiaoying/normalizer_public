@@ -1046,7 +1046,25 @@ fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
     );
     assert!(matches!(
         &entry.functions[&entry.entry].body,
-        Node::AffineRecurrence { value, boundary: 0, base: 7, step: 3, increment: 6 }
+        Node::AffineRecurrence { value, boundary: 0, base: 7, step: 3, increment: 6, positive_bases: None }
             if matches!(value.as_ref(), Node::Var { name } if name == "units")
+    ));
+}
+
+#[test]
+fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
+    let entry = lower(
+        "class Entry {
+            static int run(int units) {
+                if (units <= 0) return 2;
+                if (units == 1) return 7;
+                return run(units - 2) + 3;
+            }
+        }",
+    );
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::AffineRecurrence { value, boundary: 0, base: 2, step: 2, increment: 3, positive_bases: Some(points) }
+            if matches!(value.as_ref(), Node::Var { name } if name == "units") && points == &[(1, 7)]
     ));
 }

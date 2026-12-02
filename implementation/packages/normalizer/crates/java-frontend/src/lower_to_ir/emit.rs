@@ -682,6 +682,7 @@ impl<'a> Lowering<'a> {
                 base: proof.base,
                 step: proof.step,
                 increment: proof.increment,
+                positive_bases: proof.positive_bases,
             }
         } else {
             match method.body()? {

@@ -384,6 +384,10 @@ pub enum Node {
         base: i128,
         step: i128,
         increment: i128,
+        /// Missing for a certified integral slope. Otherwise these first-period
+        /// offsets override the value reached by stepping to the lower base.
+        #[serde(skip_deserializing)]
+        positive_bases: Option<Vec<(i128, i128)>>,
     },
     RectangularCount {
         initial: Box<Node>,
