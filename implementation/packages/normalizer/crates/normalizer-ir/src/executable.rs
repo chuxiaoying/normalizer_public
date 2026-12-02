@@ -57,14 +57,12 @@ pub fn source_identifier(name: &str) -> bool {
     IDENTIFIER.is_match(name)
 }
 
-fn identifier(name: &str) -> bool {
+pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
     normalizer_feedback::assert_invariant!(
         !name.is_empty(),
         "source record fields have a nonempty name"
     );
-    name.bytes().enumerate().all(|(i, byte)| {
-        byte == b'_' || byte.is_ascii_alphabetic() || (i > 0 && byte.is_ascii_digit())
-    })
+    source_identifier(name) && typ.state_value()
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -145,10 +143,6 @@ impl ValueType {
     pub fn port_value(&self) -> bool {
         self.value_allowed(ValueBoundary::ImmutablePort)
     }
-}
-
-pub fn valid_record_field(name: &str, typ: &ValueType) -> bool {
-    identifier(name) && typ.state_value()
 }
 
 // Structural types are declarations, never external classes or executable code.
