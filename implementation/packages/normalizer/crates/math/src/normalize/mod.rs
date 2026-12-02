@@ -265,25 +265,6 @@ fn require_candidate_budget(amount: usize, observed_nodes: usize) -> bool {
     admitted
 }
 
-fn fixed_point_limit(
-    iterations: usize,
-    current: &Expr,
-    budget_kind: impl FnOnce(&NormalizeBudget) -> Option<BudgetKind>,
-) -> NormalizationLimit {
-    ACTIVE_BUDGET.with(|slot| {
-        let slot = slot.borrow();
-        let budget = slot
-            .as_ref()
-            .unwrap_or_else(|| unreachable!("fixed-point normalization requires an active budget"));
-        NormalizationLimit {
-            iterations,
-            remaining_size: current.size(),
-            budget_kind: budget_kind(budget),
-            peak_intermediate_size: budget.peak_nodes,
-        }
-    })
-}
-
 pub(crate) fn remaining_steps() -> usize {
     ACTIVE_BUDGET.with(|budget| {
         budget
@@ -455,23 +436,35 @@ fn normalize_with_impl(
     // earlier iterations are not rebuilt/re-simplified again in later iterations.
     let memo = RefCell::new(HashMap::new());
     let mut current = expr;
-    for iteration in 0..iteration_limit {
+    let mut iterations = 0;
+    let budget_kind = loop {
+        if iterations == iteration_limit {
+            record_outcome(&current, None);
+            break None;
+        }
         if !consume_budget(BudgetKind::Steps, 1, || current.size()) {
-            return Err(fixed_point_limit(
-                iteration,
-                &current,
-                NormalizeBudget::exhausted_kind,
-            ));
+            break Some(BudgetKind::Steps);
         }
         let next = simplify_once_memo(&current, ctx, None, &memo, use_default_simplify_once_cache);
+        iterations += 1;
         if next == current {
-            record_outcome(&current, Some(iteration + 1));
+            record_outcome(&current, Some(iterations));
             return Ok(current);
         }
         current = next;
-    }
-    record_outcome(&current, None);
-    Err(fixed_point_limit(iteration_limit, &current, |_| None))
+    };
+    ACTIVE_BUDGET.with(|slot| {
+        let slot = slot.borrow();
+        let budget = slot
+            .as_ref()
+            .unwrap_or_else(|| unreachable!("fixed-point normalization requires an active budget"));
+        Err(NormalizationLimit {
+            iterations,
+            remaining_size: current.size(),
+            budget_kind,
+            peak_intermediate_size: budget.peak_nodes,
+        })
+    })
 }
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。
