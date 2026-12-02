@@ -285,7 +285,8 @@ function compile(source, file, entry, physicalPath, linked) {
 
 function inertSourceClass(node) {
   return ts.isClassDeclaration(node) && node.name && !node.heritageClauses?.length
-    && !node.modifiers?.length && node.members.every(member =>
+    && !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AbstractKeyword)
+    && node.members.every(member =>
       ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
       && !member.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ReadonlyKeyword)
       && (!member.initializer || ts.isLiteralExpression(member.initializer)));
