@@ -1,0 +1,39 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_a8ced7fdab0f2e 2379
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_956097097e4f81 441-454,1155-1164
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_42ec999b7d1dca 368-390
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-conditional-array-read-keeps-the-long-component-even-with-a-null-arm/case.yaml
+  s_85b97adf1e602f::t_d798e0452c4927 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-conditional-array-read-keeps-the-long-component-even-with-a-null-arm/src/CanonicalArray.java
+  s_85b97adf1e602f::t_69009655297eaf 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/selecting-different-primitive-array-types-does-not-produce-an-indexable-array/case.yaml
+  s_85b97adf1e602f::t_8d5d67a5952422 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/selecting-different-primitive-array-types-does-not-produce-an-indexable-array/src/CanonicalArray.java
+  s_85b97adf1e602f::t_0631c35708c73e 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e84ce9f95a8d9430770407a8e47ab30120edc8b3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
