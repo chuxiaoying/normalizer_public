@@ -1019,6 +1019,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           }
           if (ts.isIdentifier(local.name) && local.initializer && ts.isArrowFunction(unwrap(local.initializer))) {
             const arrow = unwrap(local.initializer);
+            if (arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
+                && unreferencedName(local.name, ast)) continue;
             const {returned, node} = lowerClosedArrow(arrow, scope, ast, entryScope);
             const name = acquisitionName();
             steps.push({op: 'let', name, value: node});
