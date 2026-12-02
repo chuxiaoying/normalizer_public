@@ -26,7 +26,7 @@ pub fn class_observation<'a>(
         _ => return None,
     };
     let [receipt, class] = args else {
-        return None;
+        normalizer_feedback::unreachable!("registered completion observations have exactly two operands");
     };
     let crate::Lit::Str(class) = class.as_lit()? else {
         return None;
@@ -180,7 +180,7 @@ pub fn multi_failure_return<'a>(name: &str, args: &'a [Expr]) -> Option<(&'a Exp
         return None;
     }
     let [receipt, classes] = args else {
-        return None;
+        normalizer_feedback::unreachable!("registered completion observations have exactly two operands");
     };
     let classes = classes
         .as_array_lit()?

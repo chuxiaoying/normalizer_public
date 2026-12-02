@@ -771,20 +771,17 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     format!("{}({})", name, args_str.join(", "))
 }
 
-// Count/Exists use the same exact bare-array observation in both
-// single guards and the folded union of failure guards.
-fn array_cardinality_name(expr: &Expr, expected: RelationAggregateKind) -> Option<&str> {
+// Single guards and folded failure guards recognize the same bare-array Exists.
+fn array_exists_name(expr: &Expr) -> Option<&str> {
     use math::domains::relation::RelationExpr::Base;
-    use RelationAggregateKind::{Count, Exists};
-    match (expected, expr.as_relation_aggregate()?) {
-        (Count, (Count, Base { name, .. }, None, None)) => Some(name),
-        (Exists, (Exists, Base { name, .. }, _, None)) => Some(name),
+    match expr.as_relation_aggregate()? {
+        (RelationAggregateKind::Exists, Base { name, .. }, _, None) => Some(name),
         _ => None,
     }
 }
 
 fn try_format_not_exists_as_count_zero(expr: &Expr, ctx: &FormatCtx) -> Option<String> {
-    let name = array_cardinality_name(expr, RelationAggregateKind::Exists)?;
+    let name = array_exists_name(expr)?;
     (ctx.scalar_arrays.contains(name) || ctx.record_arrays.contains(name))
         .then(|| format!("0 == LENGTH({})", array_name(name, ctx)))
 }
@@ -807,7 +804,7 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
             return (left == right).then_some(left);
         }
         if let Some((UnaryOpKind::Not, exists)) = expr.as_unary_op() {
-            return array_cardinality_name(exists, RelationAggregateKind::Exists);
+            return array_exists_name(exists);
         }
         None
     }
