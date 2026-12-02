@@ -1527,6 +1527,9 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
                 let key = data_key(&key)?;
+                if matches!(record.ty(), Ty::Record(fields) if fields.contains_key(&key)) {
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                }
                 let id = self.data_record_id(&record)?;
                 Ok(Value::Term(
                     Ty::Bool,

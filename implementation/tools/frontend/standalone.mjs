@@ -732,7 +732,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'has-field' || expr.op === 'delete-field') {
       const record = lowerChild(expr.record);
-      if (record.type !== 'data-record') fail('key observations require a private data record');
+      const declaredPresence = expr.op === 'has-field' && boundRecords.has(record.type);
+      if (record.type !== 'data-record' && !declaredPresence) fail('key observations require a private data record');
       return {type: 'bool', node: internal(expr.op === 'has-field' ? 'value.has_data_field' : 'value.delete_data_field', {
         value: record.node, key: expr.op === 'has-field' ? lowerChild(expr.key).node : slot(expr.key),
       })};
