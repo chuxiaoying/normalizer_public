@@ -5,7 +5,6 @@ use normalizer_feedback::Invariant as _;
 use normalizer_ir::exception_catalog::builtin_exception;
 pub(crate) use normalizer_ir::exception_catalog::{
     builtin_exception_name, builtin_exception_names, native_text_exception_type, subtype,
-    RUNTIME_EXCEPTION,
 };
 pub(crate) mod affine_recursion;
 pub(crate) mod entry_binding;
@@ -662,6 +661,7 @@ pub(crate) fn closed_resource_binding<'a>(
 pub(crate) fn source_layouts(
     program: &JavaProgram,
     receiver: Option<&entry_binding::SourceReceiver>,
+    exceptions: &BTreeMap<String, String>,
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
@@ -670,9 +670,7 @@ pub(crate) fn source_layouts(
         {
             return Err(error("NORM-STATIC-INITIALIZER", &class.full_name()));
         }
-        if admitted_exception_fields(program, class).is_some()
-            || generic_product::prove(class).is_some()
-        {
+        if generic_product::prove(class).is_some() {
             continue;
         }
         if class.fields().is_empty() {
@@ -686,6 +684,7 @@ pub(crate) fn source_layouts(
         }
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
+        let exception = exceptions.contains_key(&class.full_name());
         for field in class.fields() {
             if !declared_field_names.insert(field.name()) {
                 return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
@@ -720,7 +719,7 @@ pub(crate) fn source_layouts(
                     accepts_field_initializer(field.java_type(), value)
                 }
             });
-            if field.is_static()
+            if field.is_static() && (!exception || field.has_initializer())
                 || field.is_final()
                     && !class.is_record()
                     && !wired
@@ -729,7 +728,12 @@ pub(crate) fn source_layouts(
                 || !initializer_ok
                 || !annotation_ok
             {
-                return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
+                let code = if exception {
+                    "NORM-EXCEPTION-DECLARATION"
+                } else {
+                    "NORM-FIELD-DECLARATION"
+                };
+                return Err(error(code, &class.full_name()));
             }
             let ty = match field.java_type() {
                 t if integral(t) => "number",
@@ -748,7 +752,11 @@ pub(crate) fn source_layouts(
             // Every field name was checked before any of the admission paths above.
             fields.insert(field.name().into(), ty.into());
         }
-        layouts.insert(class.full_name(), fields);
+        // A declared failure class identifies a completion. Its source fields
+        // alone do not declare a DTO or an external payload.
+        if !exception {
+            layouts.insert(class.full_name(), fields);
+        }
     }
     Ok(layouts)
 }
@@ -912,47 +920,6 @@ pub(crate) fn exception_name(
     let lexical = format!("{owner}.{name}");
     parents.contains_key(&lexical).then_some(lexical)
 }
-/// An admitted declaration shape, not evidence that a port returns an external payload.
-fn admitted_exception_fields(
-    program: &JavaProgram,
-    class: &simulator_parser::JavaClass,
-) -> Option<&'static str> {
-    if !matches!(
-        class.supertype(),
-        Some("RuntimeException" | RUNTIME_EXCEPTION)
-    ) {
-        return None;
-    }
-    let [field] = class.fields() else {
-        return None;
-    };
-    let field = Some(field).filter(|field| {
-        field.name() == "payload"
-            && !field.is_static()
-            && !field.is_final()
-            && !field.has_initializer()
-    })?;
-    match field.java_type() {
-        JavaType::Class(name)
-            if matches!(name.as_str(), "String" | "java.lang.String")
-                && official_marker(class, field.annotations(), NULLABLE) =>
-        {
-            Some("text?")
-        }
-        ty if integral(ty) && field.annotations().is_empty() => Some("number"),
-        JavaType::Class(name)
-            if field.annotations().is_empty()
-                && (name == "java.lang.Object"
-                    || name == "Object" && program.find_class(name).is_none()) =>
-        // A broad value field is not a declared external payload
-        // contract. Preserve the exception class; never invent data.
-        {
-            Some("unit")
-        }
-        _ => None,
-    }
-}
-
 pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String, String>, String> {
     let mut parents = BTreeMap::new();
     for class in program.classes() {
@@ -972,8 +939,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
-            if (!class.fields().is_empty() && admitted_exception_fields(program, class).is_none())
-                || !class.methods().is_empty()
+            if !class.methods().is_empty()
                 || !class.annotations().is_empty()
                 || !class.interfaces().is_empty()
             {
@@ -1324,7 +1290,7 @@ pub(crate) fn validate_with_receiver(
         }
     }
     let exceptions = source_exceptions(program)?;
-    let layouts = source_layouts(program, receiver)?;
+    let layouts = source_layouts(program, receiver, &exceptions)?;
     let ports = source_ports::declarations(program, &exceptions)?;
     if let Some(instance) = instance {
         external_polling::validate_entry(instance, locator, &ports)?;
