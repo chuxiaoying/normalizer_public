@@ -66,6 +66,11 @@ function compileProjection(projection) {
     }
     if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
       const lhs = compile(expr.left), rhs = compile(expr.right);
+      if (expr.operator === '||' && lhs.type === 'number' && rhs.type === 'number') {
+        const zero = compile({op: 'literal', type: 'number', value: '0'});
+        const empty = {op: 'exact_decimal_binary', operator: 'Eq', left: lhs.body, right: zero.body};
+        return {type: 'number', body: {op: 'if', cond: empty, then: rhs.body, else: lhs.body}};
+      }
       if (lhs.type !== 'bool' || rhs.type !== 'bool') {
         throw new Error('SCENARIO_MODULE_INPUT: projection logical operation requires both operands to be Boolean');
       }
