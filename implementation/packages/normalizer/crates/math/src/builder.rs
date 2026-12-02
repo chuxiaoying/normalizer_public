@@ -821,7 +821,9 @@ fn evaluate_boolean_facts(
 /// root inputs. Decline rather than model partial reads or independent atoms.
 pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
     let size = active.size().saturating_add(expr.size());
-    if size > 48 { raise(Unexpected, "coverage blind spot: math/src/builder.rs:823:8", None, None) }
+    if size > 48 {
+        return false;
+    }
     let mut inputs = Vec::new();
     let mut closed = true;
     for formula in [active, expr] {
@@ -830,35 +832,17 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
                 return false;
             }
             if node.as_bool().is_some() {
-                raise(Unexpected, "coverage blind spot: math/src/builder.rs:833:16", None, None)
+                return false;
             }
-            if (match node.as_sym_var() {
+            if match node.as_sym_var() {
                 Some(crate::SymVarOrigin::Parameter {
                     name,
                     primitive_type,
-                }) => {
-                    if if primitive_type == "boolean" {
-                        normalizer_feedback::expect_condition(
-                            (!name.starts_with('$')),
-                            true,
-                            "unobserved condition R141",
-                        );
-                        true
-                    } else {
-                        false
-                    } {
-                        normalizer_feedback::expect_condition(
-                            (!name.contains(['.', '[', ']'])),
-                            true,
-                            "unobserved condition R143",
-                        );
-                        true
-                    } else {
-                        false
-                    }
-                }
+                }) => primitive_type == "boolean"
+                    && !name.starts_with('$')
+                    && !name.contains(['.', '[', ']']),
                 _ => false,
-            }) {
+            } {
                 if !inputs.contains(node) {
                     inputs.push(node.clone());
                 }
@@ -876,17 +860,7 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
         });
     }
     let assignments = 1usize << inputs.len();
-    if {
-        let condition = !closed;
-        if !condition {
-            normalizer_feedback::expect_condition(
-                (!crate::normalize::consume_proof_budget(size * assignments, size)),
-                false,
-                "unobserved condition R145",
-            );
-        }
-        condition
-    } {
+    if !closed || !crate::normalize::consume_proof_budget(size * assignments, size) {
         return false;
     }
     let mut facts = HashMap::new();

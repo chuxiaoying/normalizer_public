@@ -391,6 +391,17 @@ impl Engine<'_> {
             return Ok(());
         }
         let condition = self.normalize_execution_value(value.scalar()?);
+        // Check the already acquired predicate on this frame's continuing
+        // paths, before any of the guarded source statements can execute.
+        let condition = if condition.as_bool().is_some() {
+            condition
+        } else if b::total_boolean_inputs_imply(&path, &condition) {
+            b::lit_bool(true)
+        } else if b::total_boolean_inputs_imply(&path, &b::not(condition.clone())) {
+            b::lit_bool(false)
+        } else {
+            condition
+        };
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         if condition.as_bool().is_some() {
             self.branch_collapses += 1;
