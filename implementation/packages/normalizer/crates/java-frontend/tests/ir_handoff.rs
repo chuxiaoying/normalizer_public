@@ -1068,3 +1068,35 @@ fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
             if matches!(value.as_ref(), Node::Var { name } if name == "units") && points == &[(1, 7)]
     ));
 }
+
+#[test]
+fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
+    let entry = lower(
+        "class Counter { int position; final int weight = 4; }
+         class Entry {
+             static int run(int divisor) {
+                 Counter cursor = new Counter();
+                 int total = 0;
+                 for (cursor.position = 0; cursor.position < 3; cursor.position++) {
+                     total += cursor.weight / divisor;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected a source loop");
+    };
+    let body = steps.iter().find_map(|action| match action {
+        Action::BoundedLoop { body, .. } => Some(body),
+        _ => None,
+    }).expect("the field header supplies a finite bound");
+    let [Action::AssignLocal { value: Node::Add { right, .. }, .. }] = body.as_slice() else {
+        panic!("expected one accumulator update: {body:?}");
+    };
+    assert!(matches!(right.as_ref(),
+        Node::IntegerQuotient { left, right, remainder: false, .. }
+            if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "weight")
+                && matches!(right.as_ref(), Node::Var { name } if name == "divisor")
+    ));
+}

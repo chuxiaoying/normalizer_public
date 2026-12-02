@@ -532,30 +532,24 @@ impl<'a> FixedFieldFor<'a> {
         })?;
         let inclusive = comparison_includes_bound(op, step)?;
         let receivers = [start_root, test_root, step_root];
-        fn integer_scalar(expr: &E, receivers: [&str; 3], member: &str) -> bool {
-            if literal(expr).is_some() {
-                return true;
-            }
+        // Binding and scalar types are checked independently. A plain field
+        // read can refer to a different object without changing the induction
+        // slot. Division can exit abruptly and remains in the executed body.
+        fn read_only_operand(expr: &E) -> bool {
             match expr {
-                E::Ident(name) => !receivers.contains(&name.as_str()),
-                E::FieldAccess { .. } => field(expr)
-                    .is_some_and(|(root, access)| receivers.contains(&root) && access == member),
-                E::BinOp {
-                    op: B::Add | B::Sub | B::Mul,
-                    left,
-                    right,
-                } => {
-                    integer_scalar(left, receivers, member)
-                        && integer_scalar(right, receivers, member)
+                E::Ident(_) => true,
+                E::FieldAccess { target, .. } => matches!(target.as_ref(), E::Ident(_)),
+                E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
+                    read_only_operand(left) && read_only_operand(right)
                 }
-                _ => false,
+                _ => literal(expr).is_some(),
             }
         }
         // No call, receiver assignment, field write, or nested loop can
         // mutate this counter behind the verified header update.
         if !body.iter().all(|stmt| matches!(stmt,
             S::Assign { target: E::Ident(name), value, .. }
-                if !receivers.contains(&name.as_str()) && integer_scalar(value, receivers, member)
+                if !receivers.contains(&name.as_str()) && read_only_operand(value)
         )) { return None; }
         let start = literal(value)?;
         let count = literal_iterations(start, end, step, inclusive);
