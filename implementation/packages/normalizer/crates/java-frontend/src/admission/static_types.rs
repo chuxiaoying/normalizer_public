@@ -528,10 +528,7 @@ impl Admission<'_> {
                 let right = infer(else_expr)?;
                 if left == right {
                     Some(left)
-                } else if matches!((&left, &right),
-                    (JavaType::Primitive(a), JavaType::Primitive(b))
-                      if (a == "int" && b == "long") || (a == "long" && b == "int"))
-                {
+                } else if self.integer_width(expr, scope) == Some(IntegerWidth::Long) {
                     Some(primitive("long"))
                 } else {
                     None
