@@ -27,10 +27,6 @@ const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'numb
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
   : domain === 'number' ? 'decimal'
   : domain === 'string' ? 'text?' : domain === 'unknown' ? 'ts_unknown_input' : parameter(domain);
-function declaredParameter(node, checker) {
-  return resolvedParameter(node && checker?.getTypeAtLocation(node), checker);
-}
-
 function resolvedParameter(type, checker) {
   // The checker recognizes the built-in Array and ReadonlyArray declarations.
   if (type && checker.isArrayType(type)) {
@@ -534,9 +530,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
     const plainName = !node.questionDotToken && ts.isIdentifier(callee);
+    let args;
     if (plainName) {
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
-      const args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
+      args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
         : {kind: 'value', value: lower(a)});
       if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer
           && ts.isArrowFunction(unwrap(declaration.initializer)))
@@ -548,7 +545,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (!linked) return;
     const bound = plainName && linked.helper(callee);
     if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
-    return {op: 'linked-call', ...bound, args: node.arguments.map(lower)};
+    const {declaration, origin} = bound;
+    return {op: 'source-call', declaration, ast: origin.ast, label: origin.name + '#' + declaration.name?.text,
+      kind: 'linked', args};
 
   };
   // Keep each admitted receiver initializer, including unused fields, in
@@ -676,9 +675,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       })};
     }
     if (expr.op === 'source-call') {
-      const {declaration, ast, label} = expr;
+      const {declaration, ast, label, kind = 'local'} = expr;
       if (active.has(declaration)) fail('local helper needs a closed finite call graph');
-      consumeHelperCall('local', label);
+      consumeHelperCall(kind, label, kind === 'linked' && active.size >= 128);
       if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
         fail('local helper needs a synchronous completion contract');
       const args = argumentsFor(expr.args);
@@ -724,40 +723,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         location: expr.location, target: expr.target, returns: wire(expr.type),
         operands: operands.map(value => value.node),
       })};
-    }
-    if (expr.op === 'linked-call') {
-      const {declaration, origin} = expr;
-      const label = origin.name + '#' + declaration.name?.text;
-      if (active.has(declaration)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:735:36");
-      consumeHelperCall('linked', label, active.size >= 128);
-      if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:737:113"); }
-      const formals = namedParameters(declaration.parameters);
-      if (formals.error || declaration.parameters.length !== expr.args.length) panic.unexpected("coverage blind spot: frontend/standalone.mjs:741:80");
-      const actuals = expr.args.map(lowerChild);
-      const scope = new Map();
-      const formalBindings = declaration.parameters.map((param, index) => {
-        const type = parameter(declaredParameter(param.type, bindings));
-        if (!type || actuals[index].type !== type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:746:52");
-        const name = 'arg_' + index;
-        scope.set(param.name.text, {name, type});
-        return {name, type: wire(type)};
-      });
-      const returned = parameter(declaredParameter(declaration.type, bindings));
-      if (!returned) panic.unexpected("coverage blind spot: frontend/standalone.mjs:752:22");
-      let key = helpers.get(declaration);
-      if (key === undefined) {
-        key = 'helper_' + helpers.size;
-        helpers.set(declaration, key);
-        active.add(declaration);
-        try {
-          const body = lowerHelperBody(declaration, origin.ast, scope, returned);
-          const sourceFile = key + '.ts';
-          helperSources.set(sourceFile, origin.ast.text);
-          helperBodies.set(key, {params: formalBindings, returns: wire(returned),
-            origin: {path: sourceFile, excerpt: declaration.getText(origin.ast)}, body});
-        } finally { active.delete(declaration); }
-      }
-      return {type: returned, node: internal('invoke', {function: key, args: actuals.map(actual => actual.node)})};
     }
     if (expr.op === 'var') {
       const binding = lexical.get(expr.name);
