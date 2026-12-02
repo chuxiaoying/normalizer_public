@@ -369,26 +369,7 @@ impl Loaded {
         if matches!(&signature.returns, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal))
         {
             terminal.normalize_settled_number_vector(|slot| {
-                (match slot.as_sym_var() {
-                    Some(SymVarOrigin::External {
-                        path,
-                        primitive_type,
-                        ..
-                    }) => {
-                        normalizer_feedback::expect_condition(
-                            (path.is_empty()),
-                            true,
-                            "unobserved condition R296",
-                        );
-                        normalizer_feedback::expect_condition(
-                            (primitive_type == "integer"),
-                            true,
-                            "unobserved condition R298",
-                        );
-                        true
-                    }
-                    _ => false,
-                }) && e.acquired_integer_receipt(slot, &b::lit_bool(true))
+                e.acquired_number_receipt(slot, &b::lit_bool(true))
             });
         }
         e.emit_profile_metrics("completed");

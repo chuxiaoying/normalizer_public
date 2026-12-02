@@ -38,10 +38,11 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     externalResults[port.id] = port.returns;
     for (const type of port.throws) exceptions[type] = 'unit';
   }
+  const returns = kernelType(event.returns);
   return {
     schema: 'normalizer.kernel-input/1', entries: [entry], exceptions, ports,
     entry_contexts: {[entry]: {
-      function: event.function, returns: 'void', parameters: event.parameters,
+      function: event.function, returns: event.returns, parameters: event.parameters,
       types: event.types, environment: event.environment, dense_state_numbers: true,
       external_results: externalResults,
     }},
@@ -49,8 +50,8 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
       params: Object.entries(event.parameters)
         .sort(([, a], [, b]) => a.position - b.position)
         .map(([name, p]) => ({name, type: kernelType(p.type)})),
-      returns: 'unit',
+      returns,
       origin: {path: 'Prepared.ts', excerpt: event.excerpt},
-      body: {op: event.synchronous ? 'action' : 'settled', returns: 'unit', steps: event.steps}}},
+      body: {op: event.synchronous ? 'action' : 'settled', returns, steps: event.steps}}},
   };
 }

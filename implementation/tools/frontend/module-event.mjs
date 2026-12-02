@@ -20,7 +20,8 @@ function hostType(node, checker) {
   const completion = checker.getAwaitedType(declared);
   if (completion && completion !== declared)
     fail(`await requires a bound external task to supply the completion value of ${node.getText()}`);
-  if (ts.isArrayTypeNode(node)) return hostType(node.elementType, checker) + '[]';
+  const written = ts.isTypeOperatorNode(node) && node.operator === ts.SyntaxKind.ReadonlyKeyword ? node.type : node;
+  if (ts.isArrayTypeNode(written)) return hostType(written.elementType, checker) + '[]';
   const type = node.getText();
   if (!/^[A-Za-z_$][\w$]*$/.test(type)) fail(`unsupported module type ${type}`);
   return parameterAliases.get(type) ?? type;
@@ -117,7 +118,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return type.typeArguments[0];
   }
-  if (!synchronous) promiseValue(fn.type, ts.SyntaxKind.VoidKeyword);
+  const result = synchronous ? 'void'
+    : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
   for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker).entries()) {
     parameters[p.name] = {position, type: p.type};
     inputs.set(p.name, p.declaration);
@@ -215,6 +217,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       return {op: 'const', type: 'text?', value: textWireValue(n.text)};
     }
     if (n.kind === ts.SyntaxKind.NullKeyword) return {op: 'const', type: 'text?', value: null};
+    if (result === 'number[]' && ts.isArrayLiteralExpression(n)
+        && n.elements.every(item => checker.getTypeAtLocation(item).flags & ts.TypeFlags.NumberLike)) {
+      return {op: 'value.number_vector', items: n.elements.map(item => lowerValue(item, scope))};
+    }
     if (ts.isPrefixUnaryExpression(n) && n.operator === ts.SyntaxKind.ExclamationToken
         && checker.getTypeAtLocation(n.operand).flags & ts.TypeFlags.BooleanLike) {
       return {op: 'not', value: lowerValue(n.operand, scope)};
@@ -335,7 +341,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return {op: 'invoke', function: key, args};
   }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
-      statements = block.statements, returns = 'void') {
+      statements = block.statements, returns = result) {
     const scope = new Map(enclosing);
     const steps = [];
     const locals = new Map();
@@ -482,10 +488,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         } else steps.push({ op: 'write_state', target, value });
         continue;
       }
-      if (synchronous && ts.isReturnStatement(st)) {
+      if ((synchronous || returns !== 'void') && ts.isReturnStatement(st)) {
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
           fail('return does not match the checked helper signature');
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
+        continue;
+      }
+      if (!synchronous && returns !== 'void' && ts.isIfStatement(st)
+          && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
+        function arm(statement) {
+          if (!statement) return [];
+          const body = ts.isBlock(statement) ? statement.statements : [statement];
+          return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns);
+        }
+        steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
+          yes: arm(st.thenStatement), no: arm(st.elseStatement)});
         continue;
       }
       const throwsLiteral = statement => ts.isThrowStatement(statement) && ts.isStringLiteral(unwrapParens(statement.expression));
@@ -576,14 +593,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   // The typed entry signature binds each P input once. Local relation
   // directives can use those lexical names without rebinding the inputs.
-  const steps = sequence(fn.body, undefined);
+  const steps = sequence(fn.body);
   directives.requireConsumed();
   // TypeScript does not execute relation comments. Only definite reads of
   // their same bound declaration after a recognized assignment in its
   // actual lexical scope may bypass this one TS diagnostic. All other
   // failures, including those on unreachable source branches, still reject.
   assertTypeScript(sf, checker, errors.filter(d => d.code !== 2454 || d.file !== sf || !typedIRReads.has(d.start)), fail);
-  steps.push(voidReturn());
+  if (result === 'void') steps.push(voidReturn());
   let environment = states;
   if (synchronous) {
     environment = Object.create(null);
@@ -609,6 +626,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     types,
     environment,
     parameters,
+    returns: result,
     helpers,
     synchronous,
     ports: [...ports.values()].map(({declaration: _d, method: _m, ...port}) => port),

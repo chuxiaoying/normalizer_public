@@ -43,6 +43,10 @@ impl PortSpec {
         self.tagged_value(response)
             .expect_invariant("certified closed response type")
     }
+    pub(super) fn is_normal_value(&self, value: &Expr, response: &Expr) -> bool {
+        value == &self.normal_value(response)
+            || self.tagged_value(response).as_ref().is_ok_and(|v| v == value)
+    }
     pub fn throw_variants(&self, response: &Expr) -> Vec<(String, Expr)> {
         self.exceptions
             .iter()

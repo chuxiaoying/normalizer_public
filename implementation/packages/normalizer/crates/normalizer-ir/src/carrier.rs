@@ -1021,6 +1021,7 @@ pub fn assert_closed_expression(node: &Node) {
             assert_closed_expression(left);
             assert_closed_expression(right);
         }
+        Node::NumberVector { items } => items.iter().for_each(assert_closed_expression),
         Node::If {
             cond,
             then,
@@ -1125,6 +1126,11 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             Action::Guarded { condition, body } => {
                 assert_closed_expression(condition);
                 validate_settled_scope(body)?;
+            }
+            Action::Branch { condition, yes, no } => {
+                assert_closed_expression(condition);
+                validate_settled_scope(yes)?;
+                validate_settled_scope(no)?;
             }
             Action::Catch { body, handler, .. } => {
                 validate_settled_scope(body)?;

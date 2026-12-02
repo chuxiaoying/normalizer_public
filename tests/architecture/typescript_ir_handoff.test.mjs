@@ -82,6 +82,45 @@ test('an independent scalar return retains the unknown parameter slot', t => {
   });
 });
 
+test('standalone async vector carries both acquired replies through the return arms', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `type Reply = { count: number };
+    interface Reports {
+      read(): Promise<Reply>;
+      total(): Promise<number>;
+    }
+    /** @N external */
+    declare const reports: Reports;
+    export async function run(flag: boolean): Promise<readonly number[]> {
+      const reply = await reports.read();
+      const total = await reports.total();
+      if (flag) { return [reply.count, total, 1]; }
+      else { return [reply.count, total, 2]; }
+    }`);
+  const handoff = lowerModule(root, file + '#run');
+  const body = bodyOf(handoff);
+  assert.equal(body.op, 'settled');
+  assert.equal(body.returns, 'vector<decimal>');
+  assert.deepEqual(body.steps.map(step => step.op),
+    ['task_invoke', 'task_wait', 'task_invoke', 'task_wait', 'branch']);
+  const [read, waitReply, total, waitTotal, branch] = body.steps;
+  assert.equal(handoff.project.ports[read.port].endpoint, file + '#reports.read');
+  assert.equal(handoff.project.ports[total.port].endpoint, file + '#reports.total');
+  assert.deepEqual(waitReply.task, {op: 'var', name: read.name});
+  assert.deepEqual(waitTotal.task, {op: 'var', name: total.name});
+  assert.deepEqual(branch.condition, {op: 'var', name: 'flag'});
+  for (const [arm, literal] of [[branch.yes, '1'], [branch.no, '2']]) {
+    const [completion] = arm;
+    assert.equal(completion.op, 'return');
+    assert.equal(completion.value.op, 'value.number_vector');
+    assert.deepEqual(completion.value.items, [
+      {op: 'value.field', value: {op: 'var', name: waitReply.name}, name: 'count'},
+      {op: 'var', name: waitTotal.name},
+      {op: 'widen_integer', value: {op: 'const', type: 'number', value: literal}},
+    ]);
+  }
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {

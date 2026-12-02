@@ -8,6 +8,7 @@ import { closedReceiver } from './module-receiver.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
 import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
+import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener } from './module-listener.mjs';
 import { checkedTypeScript, failTypedModule, isCompilerLibrary, typedModuleAst } from './typed-module.mjs';
@@ -286,6 +287,11 @@ function compile(source, file, entry, physicalPath, linked) {
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
   if (formals.error) fail(file + ': ' + formals.error);
+  if (fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
+      && sf.statements.some(statement => normalizerMarkers(statement, fail).has('external'))) {
+    const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf});
+    return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
+  }
   const isListener = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
   const isStateEvent = isListener && fn.body.statements.some(st => ts.isExpressionStatement(st)
     && ts.isBinaryExpression(st.expression)

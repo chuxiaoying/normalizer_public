@@ -2834,13 +2834,13 @@ impl<'a> Engine<'a> {
     ) -> Result<Value> {
         // Operand evaluation is already recorded in S. An identical
         // numeric receipt can cancel only on a path that acquired it.
-        if op == Arithmetic::Sub && left == right && self.acquired_integer_receipt(&left, path) {
+        if op == Arithmetic::Sub && left == right && self.acquired_number_receipt(&left, path) {
             return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
-            if (left == zero && self.acquired_integer_receipt(&right, path))
-                || (right == zero && self.acquired_integer_receipt(&left, path))
+            if (left == zero && self.acquired_number_receipt(&right, path))
+                || (right == zero && self.acquired_number_receipt(&left, path))
             {
                 // The product no longer needs the value. Its already
                 // recorded call and unsuccessful completions still matter.
@@ -3033,7 +3033,7 @@ impl Engine<'_> {
             condition
         }
     }
-    pub(super) fn acquired_integer_receipt(&self, value: &Expr, path: &Expr) -> bool {
+    pub(super) fn acquired_number_receipt(&self, value: &Expr, path: &Expr) -> bool {
         enum Observation<'a> {
             Scalar(u64),
             CompletedScalar(&'a Expr),
@@ -3041,7 +3041,7 @@ impl Engine<'_> {
             ProjectedField(&'a Expr, &'a str),
         }
 
-        // The caller already established exact integer operand types.
+        // The caller already established exact numeric operand types.
         let observation = if let Some(SymVarOrigin::External {
             binding_id, path, ..
         }) = value.as_sym_var()
@@ -3055,7 +3055,7 @@ impl Engine<'_> {
             math::domains::completion::output_name(&math::func_name(key)) == "completion.value"
         }) {
             Observation::CompletedScalar(value)
-        } else if let Some((record, field, math::Primitive::Number)) =
+        } else if let Some((record, field, math::Primitive::Number | math::Primitive::Composite)) =
             math::domains::composite::field_projection(value)
         {
             Observation::ProjectedField(record, field)
@@ -3081,18 +3081,20 @@ impl Engine<'_> {
             else {
                 return false;
             };
-            // A bare integer is only minted for a nonthrowing source port.
-            // For fields, prove the declared integer and the exact response
+            // A bare numeric value is only minted for a nonthrowing source port.
+            // For fields, prove a numeric declaration and the exact response
             // before attributing that observation to this occurrence.
             let field = match observation {
                 Observation::Scalar(binding) => {
-                    return receipt.binding_id() == binding && b::path_implies(&path, &event.guard)
+                    return receipt.binding_id() == binding
+                        && matches!(spec.returns, Ty::Integer | Ty::Decimal)
+                        && b::path_implies(&path, &event.guard)
                 }
                 Observation::CompletedScalar(value) => {
                     let response = receipt.response();
                     let acquired = b::and(event.guard.clone(), spec.normal_condition(response));
-                    return spec.returns == Ty::Integer
-                        && value == &spec.normal_value(response)
+                    return matches!(spec.returns, Ty::Integer | Ty::Decimal)
+                        && spec.is_normal_value(value, response)
                         && b::path_implies(&path, &acquired);
                 }
                 Observation::Field(binding, field) if receipt.binding_id() == binding => field,
@@ -3102,7 +3104,7 @@ impl Engine<'_> {
             let Ty::Record(fields) = &spec.returns else {
                 return false;
             };
-            if fields.get(field) != Some(&Ty::Integer) {
+            if !matches!(fields.get(field), Some(Ty::Integer | Ty::Decimal)) {
                 return false;
             }
             let response = receipt.response();
@@ -3111,9 +3113,7 @@ impl Engine<'_> {
                 // its bare completion root. Throwing ports project from
                 // completion.value instead; external state has another ID.
                 Observation::Field(..) => b::path_implies(&path, &event.guard),
-                Observation::ProjectedField(record, _)
-                    if record == &spec.normal_value(response) =>
-                {
+                Observation::ProjectedField(record, _) if spec.is_normal_value(record, response) => {
                     let acquired = b::and(event.guard.clone(), spec.normal_condition(response));
                     b::path_implies(&path, &acquired)
                 }

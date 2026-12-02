@@ -178,11 +178,7 @@ impl<'a> Engine<'a> {
                     return None;
                 }
                 let response = receipt.response();
-                let is_value = *value == completion.normal_value(response)
-                    || completion
-                        .tagged_value(response)
-                        .as_ref()
-                        .is_ok_and(|v| v == value);
+                let is_value = completion.is_normal_value(value, response);
                 if !is_value {
                     return None;
                 }
