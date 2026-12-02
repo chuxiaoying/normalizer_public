@@ -593,44 +593,57 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
 }
 
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
-    let mut all = class
+    let mut constructors = class
         .methods()
         .iter()
         .filter(|method| method.is_constructor());
-    let Some(constructor) = all.next() else {
+    let Some(first) = constructors.next() else {
         return false;
     };
-    if all.next().is_some() {
-        return false;
-    }
-    // A single simple constructor must definitely initialize this field.
-    // The static checker also rejects later writes to the final field.
-    constructor.body().is_some_and(|body| {
-        let mut count = 0;
-        for stmt in body {
-            let S::Assign { target, value, is_compound: false } = stmt else {
+    // Each normally completing constructor must initialize the field once.
+    // Delegation transfers that obligation to a constructor of this class.
+    // The checked call graph rejects cycles before the IR is executed.
+    std::iter::once(first)
+        .chain(constructors)
+        .all(|constructor| {
+            let Some(body) = constructor.body() else {
                 return false;
             };
-            let assigned = match target {
-                E::FieldAccess { target, field }
-                    if matches!(target.as_ref(), E::Ident(name) if name == "this") => field,
-                E::Ident(name) if !constructor.params().iter().any(|(_, parameter)| parameter == name) =>
-                    name,
-                _ => return false,
-            };
-            // This is definite assignment only. The type checker proves
-            // conversion and the engine evaluates the unchanged expression.
-            if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned)
-                || !static_types::early_construction_expr(value, &|name| {
-                    constructor.params().iter().any(|(_, parameter)| parameter == name)
-                })
-            {
-                return false;
+            let parameter = |name: &str| constructor.params().iter().any(|(_, binding)| binding == name);
+            let mut count = 0;
+            for stmt in body {
+                if matches!(stmt, S::ThisConstructor(_)) {
+                    count += 1;
+                    continue;
+                }
+                let S::Assign { target, value, is_compound: false } = stmt else {
+                    return false;
+                };
+                if !static_types::early_construction_expr(value, &parameter) {
+                    return false;
+                }
+                let assigned = match target {
+                    E::FieldAccess { target, field }
+                        if matches!(target.as_ref(), E::Ident(name) if name == "this") => field,
+                    E::FieldAccess { target, .. }
+                        if matches!(target.as_ref(), E::Ident(name) if parameter(name)) =>
+                    {
+                        // A parameter's storage is checked by ordinary
+                        // admission and does not initialize this field.
+                        continue;
+                    }
+                    E::Ident(name) if !parameter(name) => name,
+                    _ => return false,
+                };
+                // The type checker proves conversion, and the engine
+                // evaluates the original initializer.
+                if !class.fields().iter().any(|f| !f.is_static() && f.name() == assigned) {
+                    return false;
+                }
+                count += usize::from(assigned == field.name());
             }
-            count += usize::from(assigned == field.name());
-        }
-        count == 1
-    })
+            count == 1
+        })
 }
 
 pub(crate) fn closed_resource_binding<'a>(
@@ -1435,9 +1448,7 @@ pub(crate) fn validate_with_receiver(
             if c.methods()[..index].iter().any(|prior| {
                 prior.name() == m.name()
                     && (match (prior.is_constructor(), m.is_constructor()) {
-                        (true, true) if c.is_record() => same_parameters(prior, m),
-                        (true, true) => prior.arity() == m.arity(),
-                        (false, false) => same_parameters(prior, m),
+                        (true, true) | (false, false) => same_parameters(prior, m),
                         // A constructor and an ordinary method use different call syntax.
                         _ => false,
                     })

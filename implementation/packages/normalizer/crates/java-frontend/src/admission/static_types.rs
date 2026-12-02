@@ -264,7 +264,7 @@ impl Admission<'_> {
         Ok(())
     }
 
-    fn bind_record_constructor<T>(
+    fn bind_constructor<T>(
         &self,
         class: &JavaClass,
         site: &T,
@@ -1032,8 +1032,13 @@ impl Admission<'_> {
                         .filter(|class| class.is_record()),
                     _ => raise(Unexpected, format_args!("admitted constructor has a class type"), None, None),
                 };
-                if let Some(class) = record.filter(|class| class.methods().iter().any(JavaMethod::is_constructor)) {
-                    self.bind_record_constructor(class, expr, args, scope)?;
+                let source = self.source_class(java_type);
+                if let Some(class) = source.filter(|class| {
+                    let constructors = class.methods().iter().filter(|method| method.is_constructor());
+                    class.is_record() && constructors.clone().next().is_some()
+                        || constructors.filter(|method| method.arity() == args.len()).nth(1).is_some()
+                }) {
+                    self.bind_constructor(class, expr, args, scope)?;
                     return Ok(Kind::Ref);
                 }
                 self.check_constructor_visibility(java_type, args.len())?;
@@ -1685,23 +1690,21 @@ impl Admission<'_> {
                 }
                 S::ObjectSuperConstructor => {}
                 S::ThisConstructor(args) => {
+                    let safe = |arg: &E| early_construction_expr(arg, &|name| scope.contains_key(name));
                     for arg in args {
-                        if !early_construction_expr(arg, &|name| scope.contains_key(name)) {
+                        let static_helper = match arg {
+                            E::MethodCall { target: None, method, args } => {
+                                super::named_method_for_arity(self.class, method, args.len())
+                                    .is_some_and(|(_, callee)| callee.is_static() && args.iter().all(safe))
+                            }
+                            _ => false,
+                        };
+                        if !safe(arg) && !static_helper {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE",
                                 "same-class delegation must not observe the receiver before construction"));
                         }
                     }
-                    if self.class.is_record() {
-                        self.bind_record_constructor(self.class, statement, args, scope)?;
-                        continue;
-                    }
-                    let (_, constructor) = super::constructor_for_arity(self.class, args.len())
-                        .ok_or_else(|| self.diagnostic("NORM-UNBOUND-CALL", "unresolved same-class constructor"))?;
-                    for ((expected, _), arg) in constructor.params().iter().zip(args) {
-                        let actual = self.expression_in_context(arg, scope, Some(expected))?;
-                        self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
-                        self.compatible(Kind::declared(expected), actual, "constructor argument")?;
-                    }
+                    self.bind_constructor(self.class, statement, args, scope)?;
                 }
                 S::Assign { target, value, is_compound } => {
                     self.assignment(target, value, *is_compound, scope)?;

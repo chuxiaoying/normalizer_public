@@ -160,6 +160,38 @@ fn closed_overloads_keep_the_selected_source_method_and_original_argument() {
 }
 
 #[test]
+fn constructor_delegation_keeps_a_static_helper_as_an_ordered_operand() {
+    let lowered = lower(
+        "class Fee {
+            int units;
+            Fee(boolean priority) { this(weight(priority)); }
+            Fee(int units) { this.units = units; }
+            private static int weight(boolean priority) { return priority ? 7 : 2; }
+         }
+         class Entry {
+            static int run(boolean priority) { return new Fee(priority).units; }
+         }",
+    );
+    let Node::ObjectField { object, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the field read after construction");
+    };
+    let Node::Construct { initializer, args, .. } = object.as_ref() else {
+        panic!("expected the selected constructor invocation");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "priority"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected constructor actions");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::Discard { value: Node::InvokeObject { function, args } },
+        Action::Return { .. },
+    ] if function != initializer && matches!(args.as_slice(), [
+         Node::Var { name }, Node::Invoke { function, args },
+    ] if name == "this" && function == "Fee.weight"
+        && matches!(args.as_slice(), [Node::Var { name }] if name == "priority"))));
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
