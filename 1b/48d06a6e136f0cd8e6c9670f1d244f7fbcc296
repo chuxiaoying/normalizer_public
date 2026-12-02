@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_85b97adf1e602f::t_6c0fb9486294aa 79-81
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_39a011e5950e20 142-169
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-writable-field-prevents-an-immutable-request-snapshot/case.yaml
+  s_85b97adf1e602f::t_b6654d0b9b7292 1-6
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-writable-field-prevents-an-immutable-request-snapshot/src/Dispatch.java
+  s_85b97adf1e602f::t_704a934238b2c0 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1b48d06a6e136f0cd8e6c9670f1d244f7fbcc296",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
