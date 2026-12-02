@@ -706,6 +706,9 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(target) = target.as_deref() {
+                    if let Some(component) = self.generic_component_type(target, method, args.len(), scope) {
+                        return Some(component);
+                    }
                     if let Some(JavaType::Class(owner)) = self.declared_type(target, scope) {
                         if let Some((_, ty)) = self.program.find_class(&owner).and_then(|class| {
                             super::source_record_accessor(class, method, args.len())
@@ -722,6 +725,11 @@ impl Admission<'_> {
             }
             _ => None,
         }
+    }
+
+    fn generic_component_type(&self, receiver: &E, member: &str, arity: usize, scope: &Scope) -> Option<JavaType> {
+        let ty = self.declared_type(receiver, scope)?;
+        super::generic_product::instantiated(self.program, &ty)?.component_type(member, arity)
     }
 
     fn inferred_local_type(&self, expr: &E, actual: Kind, scope: &Scope) -> Option<JavaType> {
@@ -1038,6 +1046,16 @@ impl Admission<'_> {
                             }
                             return Ok(Kind::Text);
                         }
+                    }
+                }
+                if let Some(receiver) = target.as_deref() {
+                    if self.generic_component_type(receiver, method, args.len(), scope).is_some() {
+                        self.expression(receiver, scope)?;
+                        self.call_sites.borrow_mut().computed_receivers.insert(
+                            super::CallSiteBindings::site(expr),
+                            super::ComputedReceiver::Component,
+                        );
+                        return Ok(declared());
                     }
                 }
                 let computed = target.as_deref().and_then(|receiver| {

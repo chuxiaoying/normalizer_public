@@ -407,6 +407,34 @@ fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
 }
 
 #[test]
+fn generated_generic_record_accessor_reads_the_constructed_component() {
+    let lowered = lower(
+        "record Caption<T>(T text) {
+            Caption(T text) { this.text = text; }
+         }
+         class Entry {
+            static boolean run(String requested) {
+                Caption<String> caption = new Caption<String>(requested);
+                return caption.text() == null;
+            }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local record construction before the component read");
+    };
+    let [Action::Let { name, value: Node::ConstructRecord { arguments, field_arguments, .. } },
+         Action::Return { value: Node::TextNullTest { value, .. } }] = steps.as_slice()
+    else {
+        panic!("expected acquisition of the source constructor argument and component");
+    };
+    assert_eq!(name, "caption");
+    assert!(matches!(arguments.as_slice(), [Node::Var { name }] if name == "requested"));
+    assert_eq!(field_arguments, &[("text".to_owned(), 0)]);
+    assert!(matches!(value.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "text" && matches!(object.as_ref(), Node::Var { name } if name == "caption")));
+}
+
+#[test]
 fn post_test_loop_keeps_its_guard_and_continue_transfer() {
     let lowered = lower(
         "class Entry {

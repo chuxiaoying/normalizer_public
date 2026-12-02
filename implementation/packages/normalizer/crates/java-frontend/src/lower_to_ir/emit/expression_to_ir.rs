@@ -106,6 +106,14 @@ impl Lowering<'_> {
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
                     }
+                    (ComputedReceiver::Component, Domain::GenericTextProduct(_)) => Some((
+                        Domain::NullableText,
+                        Node::ObjectField {
+                            object: Box::new(receiver),
+                            field: method.clone(),
+                            returns: Ty::Text,
+                        },
+                    )),
                     (ComputedReceiver::Interface, Domain::Interface(_)) => {
                         self.virtual_call(domain, receiver, method, args, scope)
                     }

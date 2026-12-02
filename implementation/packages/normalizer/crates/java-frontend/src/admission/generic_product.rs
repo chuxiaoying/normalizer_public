@@ -175,6 +175,13 @@ impl<'program> InstantiatedProduct<'program, '_> {
         self.proof.argument_type_parameter.len()
     }
 
+    pub(super) fn component_type(&self, member: &str, arity: usize) -> Option<JavaType> {
+        if !super::implicit_record_accessor(self.proof.class, member, arity) {
+            return None;
+        }
+        self.field_type(member)
+    }
+
     pub(crate) fn field_type(&self, field: &str) -> Option<JavaType> {
         let (_, index) = self
             .proof
