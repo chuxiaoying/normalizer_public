@@ -273,7 +273,7 @@ impl EntryContext {
         Ok((self.qualified("P", name), &parameter.ty))
     }
 
-    fn declared_field_type<'a, 'path>(
+    pub(super) fn declared_field_type<'a, 'path>(
         &'a self,
         mut ty: &'a str,
         path: impl Iterator<Item = &'path str>,

@@ -436,8 +436,8 @@ pub(super) fn observations(
                 }
                 if event.guard.as_bool() == Some(true) && !spec.throwing() {
                     total_port_receipts.insert(binding_id);
-                    if !result.temporal_definitions.is_empty() && spec.returns == Ty::Integer {
-                        temporal_receipts.insert(binding_id, output.clone());
+                    if !result.temporal_definitions.is_empty() {
+                        temporal_receipts.insert(binding_id, (output.clone(), name));
                     }
                 }
                 if spec.returns != Ty::Unit {
@@ -542,11 +542,14 @@ pub(super) fn observations(
         // unrelated guarded action cannot make an acquired fallback partial.
         entry.publish_temporals(result, returned.as_ref(), &names, |id, path| {
             entry.acquired_state_path(result, id, path).or_else(|| {
-                if path.is_empty() {
-                    temporal_receipts.get(&id).cloned()
-                } else {
-                    None
-                }
+                let (receipt, ty) = temporal_receipts.get(&id)?;
+                let leaf = entry.declared_field_type(ty, path.iter().map(String::as_str))?;
+                matches!(leaf, "number" | "bool" | "text" | "text?").then(|| {
+                    std::iter::once(receipt.as_str())
+                        .chain(path.iter().map(String::as_str))
+                        .collect::<Vec<_>>()
+                        .join(".")
+                })
             })
         })?
     };
