@@ -343,6 +343,7 @@ fn lower_graph<'a>(
                 if !matches!(
                     domain,
                     Domain::Integer
+                        | Domain::NativeDecimal
                         | Domain::Bool
                         | Domain::Text
                         | Domain::NullableText
@@ -473,6 +474,7 @@ fn lower_graph<'a>(
                     receiver_field = receiver.field
                 ),
                 lowering.public_domain(*domain)?,
+                *domain == Domain::NativeDecimal,
             );
         }
     }

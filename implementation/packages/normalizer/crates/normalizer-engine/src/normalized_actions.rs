@@ -354,7 +354,7 @@ impl Engine<'_> {
             }
         }
         let domain = context.state_field(root, fields)?;
-        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers);
+        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_number(root));
         if guard.as_bool() == Some(false) {
             return Ok(Value::Term(ty, b::lit_null()));
         }
@@ -1254,7 +1254,7 @@ impl Engine<'_> {
                             "请在当前入口声明真实的状态字段和类型。",
                         )
                     })?;
-                    let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers);
+                    let (expected, _) = adapter_state_domain(domain, context.dense_state_number(root));
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
@@ -1325,7 +1325,7 @@ impl Engine<'_> {
                             let context = self.entry_context;
                             let (expected, _) = adapter_state_domain(
                                 context.state_field(field, &[])?,
-                                context.dense_state_numbers,
+                                context.dense_state_number(field),
                             );
                             normalizer_feedback::assert_invariant!(
                                 runtime_type == expected,

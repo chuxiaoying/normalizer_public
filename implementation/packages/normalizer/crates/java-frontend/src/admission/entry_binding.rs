@@ -498,11 +498,11 @@ fn assembly_argument<'a>(
             Some(Literal)
         }
         (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Int(_)))
-            if matches!(name.as_str(), "int" | "long") =>
+            if matches!(name.as_str(), "int" | "long" | "float" | "double") =>
         {
             Some(Literal)
         }
-        (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Long(_))) if name == "long" => {
+        (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Long(_))) if matches!(name.as_str(), "long" | "float" | "double") => {
             Some(Literal)
         }
         (JavaType::Class(name), JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))

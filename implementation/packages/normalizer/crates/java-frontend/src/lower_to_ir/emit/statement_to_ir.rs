@@ -825,7 +825,7 @@ impl Lowering<'_> {
                     let expected = self.state_domains[&field];
                     if !matches!(
                         expected,
-                        Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
                     ) {
                         return None;
                     }

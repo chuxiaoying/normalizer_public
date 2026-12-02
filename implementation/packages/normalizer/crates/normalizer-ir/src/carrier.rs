@@ -1245,6 +1245,9 @@ pub enum StateKind {
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct State {
+    // The executable numeric domain is independent of the published PERS type.
+    #[serde(skip)]
+    pub exact_decimal: bool,
     pub kind: StateKind,
     pub source: String,
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
@@ -1321,16 +1324,14 @@ impl EntryContext {
     pub fn declare_external_result(&mut self, contract: String, ty: String) {
         self.external_results.insert(contract, ty);
     }
-    pub fn declare_state(&mut self, name: String, source: String, ty: String) {
-        self.environment.insert(
-            name,
-            State {
-                kind: StateKind::State,
-                source,
-                ty: Some(ty),
-                fields: BTreeMap::new(),
-            },
-        );
+    pub fn declare_state(&mut self, name: String, source: String, ty: String, exact_decimal: bool) {
+        self.environment.insert(name, State {
+            kind: StateKind::State,
+            source,
+            ty: Some(ty),
+            fields: BTreeMap::new(),
+            exact_decimal,
+        });
     }
 }
 

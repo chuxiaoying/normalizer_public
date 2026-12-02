@@ -93,6 +93,10 @@ impl EntryContext {
             .flatten()
     }
 
+    pub(super) fn dense_state_number(&self, root: &str) -> bool {
+        self.dense_state_numbers || self.environment[root].exact_decimal
+    }
+
     pub(super) fn nominal_fields(&self, nominal: &str) -> Option<&BTreeMap<String, String>> {
         self.types.get(nominal).map(|shapes| &shapes.fields)
     }

@@ -32,6 +32,30 @@ fn lower_at(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn integer_and_decimal_state_keep_their_own_execution_domains() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+        class Entry {
+            @N.EntryState int count;
+            @N.EntryState double value;
+            Entry(double start) { this.value = start; }
+            double read() { return value; }
+        }
+        class Beans { static final Entry ENTRY = new Entry(7L); }",
+        "src/Entry.java#Beans.ENTRY.read",
+    );
+    let state = &entry.context.environment;
+    assert_eq!(state["count"].ty.as_deref(), Some("number"));
+    assert_eq!(state["value"].ty.as_deref(), Some("number"));
+    assert!(!state["count"].exact_decimal);
+    assert!(state["value"].exact_decimal);
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::ReadState { path } if path == &["value"]
+    ));
+}
+
+#[test]
 fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_guard() {
     let source = "import normalizer.intrinsics.N;
         class Entry {
