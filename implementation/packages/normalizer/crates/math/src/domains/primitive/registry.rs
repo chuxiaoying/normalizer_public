@@ -138,13 +138,8 @@ pub(crate) fn register_func(
 ) -> FuncKey {
     let key_hint = (name.to_string(), param_types.clone());
     let reg = registry();
-    // Recheck under the writer so concurrent first registrations share a key.
-    {
-        let current = reg.read().unwrap_invariant();
-        if let Some(key) = current.existing_key(&key_hint, return_type, &semantics) {
-            return key;
-        }
-    }
+    // Lookup and insertion share one lock. Each formal CLI request owns
+    // its own process; there is no distinct concurrent-first-registration path.
     let mut writer = reg.write().unwrap_invariant();
     if let Some(key) = writer.existing_key(&key_hint, return_type, &semantics) {
         return key;

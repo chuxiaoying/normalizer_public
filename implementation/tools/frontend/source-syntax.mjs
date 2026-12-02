@@ -80,7 +80,7 @@ export function exactIntegerLiteral(node, sf) {
     value = BigInt(text);
   } else {
     const parts = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(text);
-    if (!parts) return undefined;
+    if (!parts) panic.unreachable('the checked TypeScript AST has a nonnumeric numeric literal');
     const [, whole, fraction = '', exponent = '0'] = parts;
     const digits = (whole + fraction).replace(/^0+/, '');
     if (!digits) return '0';
@@ -111,7 +111,7 @@ export function exactDecimalToken(node, sf) {
   if (!ts.isNumericLiteral(node)) return undefined;
   const token = node.getText(sf).replaceAll('_', '');
   const parts = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(token);
-  if (!parts) return undefined;
+  if (!parts) panic.unreachable('integer literal lowering must handle nondecimal numeric literals first');
   const [, whole, fraction = '', exponent = '0'] = parts;
   const power = BigInt(exponent) - BigInt(fraction.length);
   if (power < -1_000_000n || power > 1_000_000n)

@@ -1,6 +1,7 @@
 // Lower an observed module entry in source order. An await binds the
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
+import { panic } from '../diagnostics/internal.mjs';
 import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
@@ -529,7 +530,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             }
             if (!asynchronous && !detached && helper.type?.kind === ts.SyntaxKind.VoidKeyword) {
               const lowered = localHelperCall(call, scope, true);
-              if (!lowered) fail('local void helper has no closed executable signature');
+              if (!lowered) panic.unreachable('a certified local void helper must lower to an invocation');
               steps.push({op: 'invoke_discard', call: lowered});
               continue;
             }
