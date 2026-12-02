@@ -1,4 +1,4 @@
-intent: "计数的非负证据只在实际取得计数的分支成立；未计数分支可保留负初值，不能把关系的下界提升为整个局部变量的全局下界。 【设计质疑】定形、求值或观察的预期缺少依据（复核断言）。RA-08、PERS-01 要求保留真正发生的表读取。include 决定是否取得 bill 快照，即使返回值可化为两个常量，expected.E 也只有无条件表声明；须说明此条件读取的发生域记录在哪里。"
+intent: "只有执行计数的分支才取得账单快照并得到非负计数。跳过读取时保留原负初值，两个分支分别决定返回值。"
 entry: "src/NullMemoService.java#NullMemoService.missingMemoCount"
 expected:
   schema: normalizer.pers/1
@@ -18,4 +18,5 @@ expected:
       columns:
         account_id: number
         memo: text?
+    $a_0: {kind: acquisition, source: bill, when: include}
   R: CASE WHEN include THEN 703 ELSE 701 END

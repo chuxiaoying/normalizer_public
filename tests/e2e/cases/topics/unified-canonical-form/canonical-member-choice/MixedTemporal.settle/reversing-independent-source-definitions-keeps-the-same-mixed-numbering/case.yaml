@@ -1,4 +1,4 @@
-intent: "两个独立定义交换源码顺序时，纯聚合不依赖成员，定形可稳定编号；仍保持各自唯一的来源和算术角色。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。按 RA-09，此例只有 CHOOSE 绑定成员 member0。按 PERS-06，单次使用的 SUM 直接写在 R 的 YIELD 表达式里。“两个独立定义……定形可稳定编号”应说清编号属于成员；交换两句声明所保持的是同一成员绑定和同一聚合来源，聚合本身没有编号。"
+intent: "任选和求和共用同一输入序列。交换两个独立定义的位置后，任选保留一个成员绑定，求和保留原来源并在使用处内联。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

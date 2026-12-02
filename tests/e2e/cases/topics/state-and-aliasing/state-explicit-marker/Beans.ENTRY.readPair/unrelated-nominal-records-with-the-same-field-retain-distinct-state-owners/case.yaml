@@ -1,4 +1,4 @@
-intent: "不同名义类型的两个状态根虽各有同名字段，也不会互相别名；写一个对象的 units 不改变从另一个根读取的原快照。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。本例 Quota 与 Reserve 是无继承关系的具体类，装配时也分别 new 了对象；该证据足以区分两个根。MA-07 不支持将结论推广到任何不同声明类型，例如父类引用和子类引用仍可指向同一实例。"
+intent: "分别装配的两个状态对象各自持有 units 字段。对其中一个对象的写入不会改变另一个对象的字段值。"
 entry: src/Counter.java#Beans.ENTRY.readPair
 expected:
   schema: normalizer.pers/1

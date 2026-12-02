@@ -1,4 +1,4 @@
-intent: "只有启用时，两个入参是否指向同一对象才影响选值；禁用时直接选默认值。汇合后源码只写一次状态，因此条件应体现在写入值中，而不是拆成几条写回执。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。PERS-02 需要按源码次数记录一条 S.write，并在 value 内保留条件。一次写入和多条条件写入的差别在动作数；本例没有定义回执的调用。"
+intent: "分支汇合后只写一次状态。写入值保留启用条件，只有启用时才按两个入参的引用身份选值。"
 entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
 expected:
   schema: normalizer.pers/1

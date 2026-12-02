@@ -1,4 +1,4 @@
-intent: "可空的宽类型形参可直接作为原值返回，保留其未知值域及可空性。 【设计质疑】静态准入或 PERS 公开合同不一致（先裁定公开合同）。CF-06 要求完整预期可以通过正式 PERS 验收。P.parameters.value.type 写为 unknown?，当前 normalizer.pers/1 的 value-type 只登记 unknown 这一宽类型写法。SE-03 允许保留宽值，需裁定如何表达其空域；不能把未通过 schema 的文本作为唯一合法交付。"
+intent: "开放类型形参按原值返回，包括源码允许传入的 null。入口参数与返回值均保留 unknown 值域。"
 entry: src/NullableWide.java#NullableWide.run
 expected:
   schema: normalizer.pers/1
@@ -9,5 +9,5 @@ expected:
     parameters:
       value:
         position: 0
-        type: unknown?
+        type: unknown
   R: value

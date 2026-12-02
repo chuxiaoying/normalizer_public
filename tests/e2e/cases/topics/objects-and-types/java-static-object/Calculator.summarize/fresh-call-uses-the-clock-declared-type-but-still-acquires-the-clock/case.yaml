@@ -1,4 +1,4 @@
-intent: "时钟操作的已声明 long 类型决定绑定 long 重载；类型绑定不能提前取得或折叠时钟，调用仍保留唯一实际回执。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。PERS-01 将这里唯一的时钟样本放入 E，本例 expected 也只有 $a_0。long 重载是有源码的本地方法，既不产生端口回执，也不增加采样次数。"
+intent: "时钟操作的声明类型决定 long 重载，实际求值只取得一次时钟样本，重载的本地计算复用该值。"
 entry: src/Calculator.java#Calculator.summarize
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "读取向量长度保留原取得向量的来源；不额外引入用于长度的 P。 【设计质疑】定形、求值或观察的预期缺少依据（复核断言）。RA-11、CF-08 以 LENGTH(values) 表达已取得序列的基数；本例的 values 是 readonly number[]，expected.R 却要求 values.length。同库另有名为 length 的真实记录字段，那些成员访问应保留。"
+intent: "只读向量的基数以 LENGTH 表达，操作数仍是入口取得的向量。"
 entry: src/vector-case.ts#choose
 expected:
   schema: normalizer.pers/1
@@ -10,4 +10,4 @@ expected:
       values:
         position: 0
         type: number[]
-  R: values.length
+  R: LENGTH(values)
