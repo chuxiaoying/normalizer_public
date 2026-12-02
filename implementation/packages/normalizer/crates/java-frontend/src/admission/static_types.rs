@@ -1776,7 +1776,9 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-ENTRY-STATE",
                         "cannot prove plain receiver fields are unused by local semantic directives")),
                 S::LocalIr(directive) => {
-                    self.check_writable(&E::Ident(directive.destination().to_owned()), scope)?;
+                    if let Some(name) = directive.assigned_local() {
+                        self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                    }
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {
                     self.condition(self.expression(cond, scope)?, "loop condition")?;

@@ -37,11 +37,10 @@ pub enum LocalIr {
 }
 
 impl LocalIr {
-    /// The source binding written by this local directive.
-    pub fn destination(&self) -> &str {
-        match self {
+    /// A map put mutates the existing map. Other directives assign a local.
+    pub fn assigned_local(&self) -> Option<&str> {
+        Some(match self {
             Self::LocalMapEmpty { binding }
-            | Self::LocalMapPut { binding, .. }
             | Self::LocalMapGet { binding, .. }
             | Self::ProjectedUnionCount { binding, .. }
             | Self::MemberChoice { binding, .. } => binding,
@@ -49,7 +48,8 @@ impl LocalIr {
             Self::IntegerRange(range) => &range.binding,
             Self::Relation(query) => &query.binding,
             Self::Decimal(assignment) => &assignment.binding,
-        }
+            Self::LocalMapPut { .. } => return None,
+        })
     }
 }
 
