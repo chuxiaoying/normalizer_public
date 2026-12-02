@@ -9,6 +9,11 @@ const validate = ajv.compile(YAML.parse(readFileSync(schemaFile, 'utf8')));
 
 const scalar = new Set(['number', 'money', 'date', 'bool', 'text', 'void', 'map<text,text>']);
 
+const identifier = String.raw`[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*`;
+const qualified = identifier + '(?:\\.' + identifier + ')*';
+const booleanGuard = new RegExp('^(?:(NOT)\\s*\\(\\s*)?(' + qualified + ')(?:\\s*\\))?$', 'u');
+const subject = '(?:(LENGTH)\\((' + qualified + ')\\)|(' + qualified + '))';
+
 // Runtime publication proves exhaustiveness using its typed terminal
 // alternatives, before serialization. The YAML-level checker can also
 // independently certify terminal coverage for simple published guards; it
@@ -39,7 +44,7 @@ function hasGuaranteedThrows(document) {
     return (covered & feasible) === feasible;
   }
   for (const condition of conditions) {
-    const boolean = /^(?:(NOT)\s*\(\s*)?((?:[PE]\.)?[\w$]+(?:\.[\w$]+)*)(?:\s*\))?$/.exec(condition);
+    const boolean = booleanGuard.exec(condition);
     if (boolean && totalType(boolean[2]) === 'bool'
         && Boolean(boolean[1]) === condition.endsWith(')')) {
       const key = boolean[2];
@@ -52,12 +57,11 @@ function hasGuaranteedThrows(document) {
     // Relative to a single constant boundary, a non-null business number
     // lies in exactly one of less/equal/greater. Do not use this for native
     // machine floats, nullables, or receipt fields with a protected domain.
-    const subject = String.raw`(?:(LENGTH)\(((?:[PE]\.)?[\w$]+)\)|((?:[PE]\.)?[\w$]+(?:\.[\w$]+)*))`;
     const literalToken = String.raw`(-?(?:0|[1-9]\d*)(?:\.\d+)?)`;
     const opToken = '(<=|>=|==|!=|<|>)';
-    const toRight = new RegExp(`^${subject}\\s*${opToken}\\s*${literalToken}$`).exec(condition);
+    const toRight = new RegExp(`^${subject}\\s*${opToken}\\s*${literalToken}$`, 'u').exec(condition);
     const toLeft = toRight ? null
-      : new RegExp(`^${literalToken}\\s*${opToken}\\s*${subject}$`).exec(condition);
+      : new RegExp(`^${literalToken}\\s*${opToken}\\s*${subject}$`, 'u').exec(condition);
     if (!toRight && !toLeft) continue;
     const reverse = {'<': '>', '>': '<', '<=': '>=', '>=': '<=', '==': '==', '!=': '!='};
     const [length, lengthRoot, numberRoot, operator, boundary] = toRight
@@ -108,16 +112,33 @@ export function assertPers(document, label) {
     else if (source.kind !== 'acquisition') fields(source.fields ?? source.columns, 'E.' + name);
   }
   const receipts = new Map();
+  const receiptBindings = new Set((document.S ?? []).map(op => (op.call ?? op).result).filter(Boolean));
   const acquisitions = Object.entries(document.E ?? {}).filter(([, source]) => source.kind === 'acquisition')
     .sort(([left], [right]) => Number(left.slice(3)) - Number(right.slice(3)));
-  acquisitions.forEach(([name], ordinal) => assert.equal(name, '$a_' + ordinal, label + ': noncontiguous acquisition identities'));
+  let ordinal = 0;
+  for (const [name] of acquisitions) {
+    while (document.E['$a_' + ordinal] && document.E['$a_' + ordinal].kind !== 'acquisition') ordinal++;
+    assert.equal(name, '$a_' + ordinal++, label + ': noncontiguous acquisition identities');
+  }
   const acquisitionByName = new Map(acquisitions);
   const checkReferences = (expression, location, availableAcquisitions = acquisitionByName,
       earlierThanS = null, latestClockPrefix = null) => {
     if (typeof expression !== 'string') return;
     // PERS double-quoted text uses escapes; SQL text uses doubled single quotes.
-    const tokens = /"(?:[^"\\]|\\[\s\S])*"|'(?:[^']|'')*'|\$[ea]_\d+\b/g;
-    for (const [token] of expression.matchAll(tokens)) {
+    const tokens = /"(?:[^"\\]|\\[\s\S])*"|'(?:[^']|'')*'|(?<![.$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D])(?:([PE])\.)?(\$[ea]_\d+)(?![$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D])/gu;
+    for (const [, qualifier, token] of expression.matchAll(tokens)) {
+      if (!token) continue;
+      const parameter = Object.hasOwn(document.P.parameters, token);
+      const environment = document.E?.[token];
+      if (qualifier === 'P') {
+        assert.ok(parameter, label + ': unknown parameter P.' + token + ' at ' + location);
+        continue;
+      }
+      if (qualifier === 'E') {
+        assert.ok(environment, label + ': unknown source E.' + token + ' at ' + location);
+        if (environment.kind !== 'acquisition') continue;
+      } else if ((parameter || environment?.kind === 'state' || environment?.kind === 'table')
+          && !acquisitionByName.has(token) && !receiptBindings.has(token)) continue;
       if (token.startsWith('$e_')) {
         assert.ok(receipts.has(token), label + ': unbound receipt ' + token + ' at ' + location);
         if (latestClockPrefix !== null) {
@@ -163,7 +184,7 @@ export function assertPers(document, label) {
     checkReferences(source.when, 'E.' + name + '.when', previousAcquisitions, null, source.afterS ?? null);
     if (source.source) assert.equal(document.E[source.source]?.kind, 'table', label + ': wrong acquired table ' + source.source);
     for (const dependency of source.after ?? []) {
-      checkReferences(dependency.result, 'E.' + name + '.after.result', previousAcquisitions);
+      assert.ok(receipts.has(dependency.result), label + ': unbound receipt ' + dependency.result + ' after table acquisition ' + name);
       checkReferences(dependency.when, 'E.' + name + '.after.when', previousAcquisitions);
     }
     previousAcquisitions.add(name);

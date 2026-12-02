@@ -1,6 +1,13 @@
-intent: "合法 TypeScript 标识符并不自动满足 PERS 公开业务参数名合同；未交付合法公开名称时不得自动改名。 【设计质疑】静态准入或 PERS 公开合同不一致（先裁定公开合同）。当前 schema 的 identifier 确实只接收 ASCII，但同库前端事件用例要求把中文形参原样写入 P。PERS-01 对两种入口均要求保留声明身份；需统一公开命名合同，再裁定例中的拒绝。"
+intent: "入口参数保留源码声明的中文名、位置和数值类型；直接返回该参数时，结果引用同一个输入。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - unsupported business parameter name 金额
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      金额:
+        position: 0
+        type: number
+  R: 金额

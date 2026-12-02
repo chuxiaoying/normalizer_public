@@ -1,3 +1,3 @@
-intent: "Unicode 合法标识符是原声明字段，而不是字符串重命名；投影不能将真实状态叶换成 ASCII 别名。 【设计质疑】静态准入或 PERS 公开合同不一致（先裁定公开合同）。CF-06 要求完整预期可以通过正式 PERS 验收。E.arrears.fields 的键为“金额”，完整预期在 propertyNames 校验失败。保留真实状态来源有 PERS-01 依据，需统一公开名合同后再判断应改 schema 还是断言。"
+intent: "Unicode 合法标识符是原声明字段，而不是字符串重命名；投影不能将真实状态叶换成 ASCII 别名。"
 entry: "src/ArrearsPage.ts#amount"
 expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/ArrearsPage.ts#amount", "returns": "number"}, "P": {"parameters": {}}, "E": {"arrears": {"kind": "state", "source": "src/ArrearsPage.ts#arrears", "fields": {"金额": "number"}}}, "R": "arrears.金额"}

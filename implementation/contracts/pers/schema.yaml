@@ -89,7 +89,10 @@ properties:
 $defs:
   identifier:
     type: string
-    pattern: '^[A-Za-z_][A-Za-z0-9_]*$'
+    pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*$'
+  qualified-name:
+    type: string
+    pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*$'
   source-identity:
     type: string
     minLength: 1
@@ -105,13 +108,12 @@ $defs:
     pattern: '^(number|money|date|instant|bool|text|bytes)(\[\])+\??$'
   named-type-reference:
     type: string
-    pattern: '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*(\[\])*\??$'
+    pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*)*(\[\])*\??$'
     not:
       pattern: '^(void|number|money|date|instant|bool|text|bytes|unknown)(\[\])*\??$'
   type-name:
     allOf:
-      - type: string
-        pattern: '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$'
+      - $ref: '#/$defs/qualified-name'
       - $ref: '#/$defs/named-type-reference'
   value-type:
     oneOf:
@@ -242,24 +244,26 @@ $defs:
             when: { $ref: '#/$defs/expression' }
   e-sources:
     type: object
+    propertyNames:
+      $ref: '#/$defs/identifier'
     patternProperties:
-      '^[A-Za-z_][A-Za-z0-9_]*$':
-        $ref: '#/$defs/e-source'
       '^\$a_(0|[1-9][0-9]*)$':
         oneOf:
+          - $ref: '#/$defs/e-source'
           - $ref: '#/$defs/clock-acquisition'
           - $ref: '#/$defs/table-acquisition'
-    additionalProperties: false
+    additionalProperties:
+      $ref: '#/$defs/e-source'
   target:
     type: string
     description: 状态或可观察写回路径；目前数组下标用非负整数字面量。
-    pattern: '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*|\[(0|[1-9][0-9]*)\])*$'
+    pattern: '^[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*(\.[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u200C\u200D]*|\[(0|[1-9][0-9]*)\])*$'
   result-binding:
     type: string
     pattern: '^\$e_(0|[1-9][0-9]*)$'
   exception-type:
     type: string
-    pattern: '^[A-Za-z_][A-Za-z0-9_.]*$'
+    $ref: '#/$defs/qualified-name'
   write:
     type: object
     additionalProperties: false

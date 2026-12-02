@@ -1,6 +1,17 @@
-intent: "入口记录的业务字段必须具有单一可核实的名义布局；不合约声明不能因未读取其值而伪造成已取得的 P。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。当前机器字段名合同不接收 $units，可能足以解释拒绝。源码的 Box 只有一个明确的数字字段，意图却归因为布局不能核实。应把命名与类型布局分开陈述。"
+intent: "具名记录形参保留声明中的字段名和类型，即使返回常量不读取它，入口合同仍能区分 Box 的 $units 字段。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector for data
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      data:
+        position: 0
+        type: Box
+  types:
+    Box:
+      fields:
+        $units: number
+  R: "7"
