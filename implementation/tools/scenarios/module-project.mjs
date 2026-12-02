@@ -1,4 +1,4 @@
-import { expectValue, panic } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, expectValue, panic } from '../diagnostics/internal.mjs';
 import { readSourceText } from '../frontend/source-text.mjs';
 // Compile a synchronous component projection to the shared symbolic kernel.
 // Each binding denotes a read of a plain field during this render observation.
@@ -83,7 +83,9 @@ function compileProjection(projection) {
       if (cond && yes.type && yes.type === no.type) {
         return { type: yes.type, body: { op: 'if', cond, then: yes.body, else: no.body } };
       }
-      throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a supported guard and branches of the same supported scalar type');
+      throw new DiagnosticFailure('NORM-SCENARIO-INPUT',
+        `projection selection needs a supported guard and branches of the same supported scalar type in ${projection.excerpt}`,
+        {location: projection.function});
     }
     return unsupported(expectValue(expr.text, 'unexpected missing projection text'));
   }
