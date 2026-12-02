@@ -23,11 +23,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
         // Identity cancellation is not a cross product. Check the whole
         // acquired value, including every guard and a real fallback: two
         // identical partial CASEs still have an unobserved domain.
-        if ({ let condition = *op == BinOpKind::Sub; if condition { normalizer_feedback::expect_condition((left.size() <= 2048), true, "unobserved condition R182"); } condition })
-            && left.depth() <= 48
-            && left == right
-            && acquired_integer(left)
-        {
+        if *op == BinOpKind::Sub && left == right && acquired_integer(left) {
             return Some(b::lit_int(0));
         }
         if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) {
