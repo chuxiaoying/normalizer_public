@@ -1,0 +1,57 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/early-no-acquisition-does-not-inherit-rethrow-or-close-failure/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-closes-before-finally-even-without-a-catch/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resources-use-the-close-inherited-from-a-source-interface/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/a-throwing-resource-close-is-not-assumed-to-complete-normally/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/native-try-with-resources-closes-before-finally-on-both-paths/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-body-local-is-used-before-close-and-finally/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-exception/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/inferred-resource-closes-its-actual-alias-before-the-read/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/null-resource-runs-the-body-without-a-close/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-binary-case/CanonicalCount.present/nonbinary-result-uses-ordinary-structure-direction/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/loop-continue-closes-its-source-resource-before-the-post-test/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-constructor-array-acquisition-guards-body-and-close/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/implicit-close-alone-contributes-to-the-reported-state-change/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/native-close/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/resource-and-finally-complete-before-the-continuing-read/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/existing-resource-reference-closes-before-its-units-are-read/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/reversing-independent-source-definitions-keeps-the-same-mixed-numbering/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/qualified-native-resource-closes-using-its-two-bound-final-fields/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/FinallyService.INSTANCE.read/always-failed-resource-acquisition-never-closes-but-still-runs-finally/case.yaml
+  s_85b97adf1e602f::t_ccdaa87835f69c 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "517c543134a21b0864c2d19610fa86f7243cb3ea",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
