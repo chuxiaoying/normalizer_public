@@ -91,13 +91,21 @@ impl GroupedColumns {
     }
 }
 
+/// A base relation binds either positions in an acquired sequence or rows
+/// from one physical table read. An initial table read has no event handle.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum BaseOrigin {
+    Sequence,
+    Table(Option<u64>),
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum RelationExpr {
     Empty,
     Base {
         name: String,
         alias: String,
-        snapshot: Option<u64>,
+        origin: BaseOrigin,
     },
     /// A finite ordered relation backed by an immutable vector expression.
     ///
@@ -147,7 +155,7 @@ impl RelationExpr {
     /// Check the whole base form before reusing a borrowed sequence's rows.
     pub fn as_borrowed_sequence(&self) -> Option<(&str, &str)> {
         match self {
-            Self::Base { name, alias, snapshot: None } if alias == BORROWED_SEQUENCE_BINDER => {
+            Self::Base { name, alias, origin: BaseOrigin::Sequence } if alias == BORROWED_SEQUENCE_BINDER => {
                 Some((name, alias))
             }
             _ => None,
@@ -158,7 +166,7 @@ impl RelationExpr {
         Self::Base {
             name: name.into(),
             alias: alias.into(),
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         }
     }
 
@@ -209,7 +217,7 @@ impl RelationExpr {
     pub fn visit_acquisitions(&self, visit: &mut impl FnMut(u64)) {
         match self {
             Self::Base {
-                snapshot: Some(id), ..
+                origin: BaseOrigin::Table(Some(id)), ..
             } => visit(*id),
             Self::Select { input, .. } | Self::Project { input, .. } | Self::Distinct(input) => {
                 input.visit_acquisitions(visit)

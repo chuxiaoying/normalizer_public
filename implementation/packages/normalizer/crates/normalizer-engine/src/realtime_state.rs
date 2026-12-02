@@ -1204,7 +1204,7 @@ fn canonicalize_realtime_case(expression: Expr) -> Expr {
 // the same input total. Reuse that acquired pure sum; do not move the
 // possibly out-of-bounds slot observation outside the success arm.
 fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
-    use math::domains::relation::RelationExpr;
+    use math::domains::relation::{BaseOrigin, RelationExpr};
     use math::{
         BinOpKind::{Add, Sub},
         RelationAggregateKind::{FirstValue, NthValue, Sum},
@@ -1241,7 +1241,7 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
                 RelationExpr::Base {
                     name: source,
                     alias,
-                    snapshot: None,
+                    origin: BaseOrigin::Sequence,
                 },
                 _,
                 _,

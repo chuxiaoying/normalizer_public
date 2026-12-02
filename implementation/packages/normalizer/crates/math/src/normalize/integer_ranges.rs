@@ -149,7 +149,7 @@ fn guard_with_evidence(
         let closed_length = match s.as_relation_aggregate() {
             Some((
                 crate::RelationAggregateKind::Count,
-                crate::domains::relation::RelationExpr::Base { snapshot: None, .. },
+                crate::domains::relation::RelationExpr::Base { origin: crate::domains::relation::BaseOrigin::Sequence, .. },
                 None,
                 None,
             )) => true,

@@ -139,7 +139,7 @@ fn is_sequence_length(value: &Expr) -> bool {
         value.as_relation_aggregate(),
         Some((
             math::RelationAggregateKind::Count,
-            RelationExpr::Base { .. },
+            RelationExpr::Base { origin: math::domains::relation::BaseOrigin::Sequence, .. },
             None,
             None
         ))

@@ -1,7 +1,7 @@
 //! Source-level entry identity and bindings for the business PERS document.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{ExecutionResult, Loaded, Result};
-use math::{Expr, SymVarOrigin};
+use math::{domains::relation::BaseOrigin, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::carrier::{EntryContext as Data, Field, Record};
 use serde_json::json;
@@ -698,7 +698,7 @@ impl EntryContext {
                                 } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40", None, None) }
                             }
                         }
-                        if let (Some((source, group)), Some((Sum, inner, _, _))) = (
+                        if let (Some((source, group, BaseOrigin::Sequence)), Some((Sum, inner, _, _))) = (
                             relation_base(relation),
                             select.and_then(Expr::as_relation_aggregate),
                         ) {
@@ -724,7 +724,7 @@ impl EntryContext {
                         crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
                         source => source,
                     };
-                    if let Some((name, alias)) = super::business_relation::relation_base(binding) {
+                    if let Some((name, alias, BaseOrigin::Sequence)) = super::business_relation::relation_base(binding) {
                         if let Some(fields) = record_inputs.get(name) {
                             record_rows
                                 .entry(alias.into())

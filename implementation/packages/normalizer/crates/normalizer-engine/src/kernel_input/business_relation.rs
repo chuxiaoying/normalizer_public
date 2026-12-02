@@ -3,7 +3,7 @@
 //! into the shared relation algebra, preserving the original table source.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use math::domains::relation::TableSource;
+use math::domains::relation::{BaseOrigin, TableSource};
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::local::relation::{
     Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
@@ -147,7 +147,7 @@ fn closed_count_table<'a>(
         predicates.push(predicate);
         base = input;
     }
-    let RelationExpr::Base { name, alias, .. } = base else {
+    let RelationExpr::Base { name, alias, origin: BaseOrigin::Table(_) } = base else {
         return None;
     };
     let columns = tables.get(name).filter(|_| name == alias)?;
@@ -398,7 +398,7 @@ impl<'a> Engine<'a> {
         let input = RelationExpr::Base {
             name: table.name.clone(),
             alias: table.name.clone(),
-            snapshot: table.snapshot,
+            origin: BaseOrigin::Table(table.snapshot),
         };
         Ok(Rows {
             input,
@@ -597,18 +597,13 @@ impl<'a> Engine<'a> {
                     filters.push(predicate.clone());
                     input = inner;
                 }
-                let RelationExpr::Base {
-                    name,
-                    alias,
-                    snapshot,
-                } = input
-                else {
+                let RelationExpr::Base { name, alias, origin } = input else {
                     normalizer_feedback::unreachable!("projected union needs bound table rows")
                 };
-                need(
-                    rows.ordering.is_empty() && self.source_relations.tables.contains_key(name),
-                    "projected union requires an unordered read-only table",
-                )?;
+                let BaseOrigin::Table(snapshot) = origin else {
+                    return Err(fail("projected union requires an unordered read-only table"));
+                };
+                need(rows.ordering.is_empty(), "projected union requires an unordered read-only table")?;
                 let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
                     return Err(fail(format!(
                         "projected union requires a declared scalar field: {source}.{field}"
@@ -866,10 +861,13 @@ impl<'a> Engine<'a> {
                     let RelationExpr::Base {
                         name,
                         alias: bound,
-                        snapshot,
+                        origin,
                     } = input
                     else {
                         return Err(fail("join count requires a bound table source"));
+                    };
+                    let BaseOrigin::Table(snapshot) = origin else {
+                        return Err(fail("join count requires a declared table"));
                     };
                     need(
                         rows.ordering.is_empty(),
@@ -1199,12 +1197,15 @@ impl<'a> Engine<'a> {
                 let RelationExpr::Base {
                     name,
                     alias,
-                    snapshot,
+                    origin,
                 } = &rows.input
                 else {
                     return Err(fail(
                         "group count currently requires an unfiltered table declaration",
                     ));
+                };
+                let BaseOrigin::Table(snapshot) = origin else {
+                    return Err(fail("group count requires a declared table"));
                 };
                 let columns = self
                     .source_relations
@@ -1376,10 +1377,10 @@ impl<'a> Engine<'a> {
         let first_key = keys
             .next()
             .ok_or_else(|| fail("indexed table array requires declared order"))?;
-        let (name, alias) =
+        let (name, _, origin) =
             relation_base(&rows.input).ok_or_else(|| fail("expected acquired table rows"))?;
         need(
-            name == alias && self.source_relations.tables.contains_key(name),
+            matches!(origin, BaseOrigin::Table(_)) && self.source_relations.tables.contains_key(name),
             "indexed table array requires an acquired physical table",
         )?;
         let constant = index
@@ -1499,20 +1500,20 @@ pub(super) fn is_scalar_array_relation(
             RelationExpr::Base {
                 name,
                 alias,
-                snapshot: None,
+                origin: BaseOrigin::Sequence,
             } => return alias == "value" && arrays.contains(name),
             _ => return false,
         }
     }
 }
 
-pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str)> {
+pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str, BaseOrigin)> {
     let (mut input, _) = r::order_components(relation).unwrap_or((relation, &[]));
     while let RelationExpr::Select { input: child, .. } = input {
         input = child;
     }
-    if let RelationExpr::Base { name, alias, .. } = input {
-        Some((name, alias))
+    if let RelationExpr::Base { name, alias, origin } = input {
+        Some((name, alias, *origin))
     } else {
         None
     }
@@ -1572,17 +1573,11 @@ pub(super) fn is_table_expression(
         });
     }
     let table_source = |relation: &RelationExpr| {
-        relation_base(relation).is_some_and(|(name, alias)| {
-            (name == alias && tables.contains_key(name))
-                || ({ let condition = alias == "value"; if condition { normalizer_feedback::expect_condition((if {
-                    if !arrays.contains(name) {
-                        normalizer_feedback::unreachable!(
-                            "the value row alias belongs to a declared scalar array"
-                        );
-                    }
-                    true
-                } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41", None, None) }), true, "unobserved condition R370"); } condition })
-                || record_inputs.contains_key(name)
+        relation_base(relation).is_some_and(|(name, alias, origin)| match origin {
+            BaseOrigin::Table(_) => tables.contains_key(name),
+            BaseOrigin::Sequence => {
+                (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name)
+            }
         })
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
@@ -1594,7 +1589,8 @@ pub(super) fn is_table_expression(
                     // Group and join construction resolve every physical table and key.
                     || (value == Some(&b::lit_int(1))
                         && matches!(relation, RelationExpr::Grouped(_) | RelationExpr::Join { .. }))
-                    || relation_base(relation).is_some_and(|(name, _)| nested_arrays.contains(name))
+                    || matches!(relation_base(relation), Some((name, _, BaseOrigin::Sequence))
+                        if nested_arrays.contains(name))
                     || correlated_array_relation(relation).is_some_and(|pair| {
                         correlated
                             .iter()
@@ -1623,7 +1619,7 @@ pub(super) fn is_table_expression(
                         })
                     || is_scalar_array_relation(relation, arrays)
                     // A bare count observes the outer positions regardless of element type.
-                    || matches!(relation, RelationExpr::Base { name, .. }
+                    || matches!(relation, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. }
                         if record_inputs.contains_key(name) || nested_arrays.contains(name))
             }
             NthValue => {

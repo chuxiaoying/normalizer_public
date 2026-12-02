@@ -2,6 +2,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::member_choice::{Candidates, Fallback, Occurrence};
 use super::*;
+use math::domains::relation::BaseOrigin;
 use crate::formatting::sql::scoped_relation::{ChoiceOuter, ChoiceShape, Operand, Slot};
 use normalizer_feedback::Invariant as _;
 
@@ -84,7 +85,7 @@ fn aggregate_row<'a>(
         RelationExpr::Base {
             name,
             alias,
-            snapshot: Some(snapshot),
+            origin: BaseOrigin::Table(Some(snapshot)),
         } if acquired_table(name, *snapshot) => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
@@ -92,12 +93,12 @@ fn aggregate_row<'a>(
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         } if alias == "value" && sources.arrays.contains(name) => Some(RowSlot::Scalar(alias)),
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         } if sources
             .parameters
             .get(name)
@@ -116,7 +117,7 @@ fn aggregate_row<'a>(
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Table(None),
         } if alias == name => Some(RowSlot::Table {
             alias,
             columns: sources.tables.get(name)?,
@@ -154,7 +155,7 @@ fn closed_computed_value(
         if let Some((kind, relation, select, fallback)) = part.as_relation_aggregate() {
             use math::RelationAggregateKind::{Count, FirstValue, NthValue, Sum};
             if kind == Count
-                && matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
+                && matches!(relation, RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence }
                     if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains(name)))
                 && select.is_none()
             {
@@ -163,7 +164,7 @@ fn closed_computed_value(
             // A positional operand keeps its index in the enclosing scope.
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
-                let RelationExpr::Base { name, alias, snapshot: None } = relation else {
+                let RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence } = relation else {
                     raise(Unexpected, "positional operand outside its observed array source", None, None);
                 };
                 normalizer_feedback::expect_condition(sources.arrays.contains(name), true, "unobserved condition R398");

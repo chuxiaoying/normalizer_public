@@ -783,9 +783,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
 
 // Single guards and folded failure guards recognize the same bare-array Exists.
 fn array_exists_name(expr: &Expr) -> Option<&str> {
-    use math::domains::relation::RelationExpr::Base;
+    use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     match expr.as_relation_aggregate()? {
-        (RelationAggregateKind::Exists, Base { name, .. }, _, None) => Some(name),
+        (RelationAggregateKind::Exists, Base { name, origin: BaseOrigin::Sequence, .. }, _, None) => Some(name),
         _ => None,
     }
 }
@@ -829,9 +829,9 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {
-    use math::domains::relation::RelationExpr::Base;
+    use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     use RelationAggregateKind::{Count, Exists, NthValue};
-    let (kind, Base { name, .. }, select, default) = expr.as_relation_aggregate()? else {
+    let (kind, Base { name, origin: BaseOrigin::Sequence, .. }, select, default) = expr.as_relation_aggregate()? else {
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
@@ -955,7 +955,9 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
         && branches.iter().any(|(_, value)| {
             let Some((
                 RelationAggregateKind::NthValue,
-                math::domains::relation::RelationExpr::Base { name, .. },
+                math::domains::relation::RelationExpr::Base {
+                    name, origin: math::domains::relation::BaseOrigin::Sequence, ..
+                },
                 _,
                 _,
             )) = value.as_relation_aggregate()

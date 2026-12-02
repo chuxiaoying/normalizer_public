@@ -75,6 +75,7 @@ fn presence_test(clauses: &str, empty: bool) -> String {
 }
 
 fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Option<String> {
+    use math::domains::relation::BaseOrigin;
     let (kind, mut relation, mut value, default) = expr.as_relation_aggregate()?;
     let mut nth = None;
     if kind == math::RelationAggregateKind::NthValue {
@@ -200,7 +201,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         input = inner;
     }
     let scalar_array = match input {
-        RelationExpr::Base { name, .. } if ctx.scalar_arrays.contains(name) => Some(name),
+        RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.scalar_arrays.contains(name) => Some(name),
         _ => None,
     };
     // Never convert the math layer's ordered first/null observation back
@@ -222,8 +223,8 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         ));
     }
     let record_array =
-        matches!(input, RelationExpr::Base { name, .. } if ctx.record_arrays.contains(name));
-    let nested = matches!(input, RelationExpr::Base {name, ..} if ctx.nested_arrays.contains(name));
+        matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));
+    let nested = matches!(input, RelationExpr::Base {name, origin: BaseOrigin::Sequence, ..} if ctx.nested_arrays.contains(name));
     let correlated =
         matches!(input, RelationExpr::Vector {value, ..} if value.as_row_value().is_some());
     let finite_indices = r::positional::integer_domain(input).map(|domain| domain.alias);
@@ -231,12 +232,12 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         } if record_array || nested => format!("{name} AS {alias}"),
         RelationExpr::Base { name, .. } if scalar_array.is_some() => {
             super::array_name(name, ctx).to_owned()
         }
-        RelationExpr::Base { name, snapshot, .. } => table_reference(name, *snapshot, ctx)?,
+        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
         RelationExpr::Vector { value, alias } => {
             format!("{} AS {alias}", crate::format_expr_with_ctx(value, ctx))
         }
