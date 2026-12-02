@@ -1,4 +1,4 @@
-intent: "带常量字段的接口及其具体实现未能建立本例要求的入口接收者绑定，应在入口装配处拒绝。"
+intent: "带常量字段的接口及其具体实现未能建立本例要求的入口接收者绑定，应在入口装配处拒绝。 【设计质疑】AI-03 按构造及字段赋值定位接收者。源码明确把 new ClientImpl() 传给构造器并写入 client；接口常量 MAX 未参与装配。若外部标记与有源码实现冲突，应单独论证，现有资料不能证明接收者未绑定。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
   fragments:

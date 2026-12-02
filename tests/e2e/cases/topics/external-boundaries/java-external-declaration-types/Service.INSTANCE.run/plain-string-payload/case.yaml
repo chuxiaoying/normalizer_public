@@ -1,4 +1,4 @@
-intent: "在端口异常声明中只增加一个名为 payload 的 String 字段，不能形成可用的失败合同；该声明应在异常类型处被拒绝，不把字段自动当作消息。"
+intent: "在端口异常声明中只增加一个名为 payload 的 String 字段，不能形成可用的失败合同；该声明应在异常类型处被拒绝，不把字段自动当作消息。 【设计质疑】AI-09 由显式 throws 声明失败类型，AI-08 要求被观察的载荷有真实来源。String 字段名不足以证明它是异常消息，也不足以单独否定 PortError 这个显式失败类型；若疑点是非空字段未初始化，应按该独立条件说明。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

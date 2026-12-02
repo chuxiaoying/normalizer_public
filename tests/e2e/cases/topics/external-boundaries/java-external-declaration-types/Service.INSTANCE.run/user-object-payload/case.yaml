@@ -1,4 +1,4 @@
-intent: "应用自己定义的 Object 类型不能只凭名字或异常字段名变成端口合同的一部分；此异常声明应被拒绝，不生成未经声明的对象载荷。"
+intent: "应用自己定义的 Object 类型不能只凭名字或异常字段名变成端口合同的一部分；此异常声明应被拒绝，不生成未经声明的对象载荷。 【设计质疑】AI-09 由显式 throws 声明失败类型，AI-08 要求被观察的载荷有真实来源。本地 Object 是已交付的具名类，入口未读取 payload。拒绝把它当平台对象有依据，进一步否定整个异常声明则需要说明具体的类型或初始化冲突。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:
