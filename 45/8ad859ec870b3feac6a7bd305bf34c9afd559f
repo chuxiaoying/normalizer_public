@@ -1,0 +1,25 @@
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/equivalent-registration-signatures-preserve-the-same-declared-failure/case.yaml
+  s_bf25257a817dfa::t_5bb51188d24405 1-28
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/equivalent-registration-signatures-preserve-the-same-declared-failure/src/handler.ts
+  s_bf25257a817dfa::t_306395f1b0b509 1-20
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/identical-registration-signatures-disagree-on-the-possible-failure/case.yaml
+  s_bf25257a817dfa::t_ccfded9edc4b0d 1-6
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/identical-registration-signatures-disagree-on-the-possible-failure/src/handler.ts
+  s_bf25257a817dfa::t_58065361383717 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "458ad859ec870b3feac6a7bd305bf34c9afd559f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
