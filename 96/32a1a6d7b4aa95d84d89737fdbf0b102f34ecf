@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_47d20fa9c8aa31 638,2040-2044
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-reassigned-parameter-remains-the-switch-update-slot/case.yaml
+  s_85b97adf1e602f::t_9661923c7a2102 1-7
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/a-reassigned-parameter-remains-the-switch-update-slot/src/SwitchMode.java
+  s_85b97adf1e602f::t_9661923c7a2102 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9632a1a6d7b4aa95d84d89737fdbf0b102f34ecf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
