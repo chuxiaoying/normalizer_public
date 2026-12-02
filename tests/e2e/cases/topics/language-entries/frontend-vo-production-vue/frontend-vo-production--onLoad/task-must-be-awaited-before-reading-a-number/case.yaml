@@ -1,0 +1,6 @@
+intent: 等待前持有的是任务而非业务数值；不能把任务变量的存在转换成一个数值结果。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - task binding must be consumed by await

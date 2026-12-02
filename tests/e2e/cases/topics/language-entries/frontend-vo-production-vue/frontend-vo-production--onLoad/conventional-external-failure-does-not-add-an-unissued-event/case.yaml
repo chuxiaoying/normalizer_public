@@ -1,0 +1,10 @@
+intent: 已认可的通用外部失败名只作用于实际发起的外部调用；未调用时不发布回执或异常。
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

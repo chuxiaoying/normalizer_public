@@ -1,0 +1,3 @@
+intent: "short 槽的已有初值和最终更新均合法时，按闭合循环真实执行每次写入；最终退出时最后更新后的槽值可直接返回。"
+entry: "src/SmallLoop.java#SmallLoop.total"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/SmallLoop.java#SmallLoop.total", "returns": "number"}, "P": {"parameters": {}}, "R": "11"}

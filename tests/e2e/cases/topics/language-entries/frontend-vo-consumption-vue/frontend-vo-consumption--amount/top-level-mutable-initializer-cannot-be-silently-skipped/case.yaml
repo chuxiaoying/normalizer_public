@@ -1,0 +1,3 @@
+intent: "所选投影未使用某值不等于模块初始化没有发生；未标记的可执行模块初始化不可直接跳过。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "component projection cannot skip executable module initialization"]}

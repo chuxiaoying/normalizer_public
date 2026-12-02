@@ -1,0 +1,6 @@
+intent: 两个同路径外部声明具有不同输入合同，不能按源码顺序挑一个或合并其可观察动作。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - ambiguous external method service.read

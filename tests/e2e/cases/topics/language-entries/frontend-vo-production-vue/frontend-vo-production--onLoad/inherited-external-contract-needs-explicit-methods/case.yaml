@@ -1,0 +1,6 @@
+intent: 外部接口必须直接交付可观察的方法合同；不能从父类型隐式带入未核实的边界。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - '@N external receiver requires one source interface'

@@ -1,0 +1,1 @@
+class SmallLoop { static int total() { int i = 0; try { for (i = 1; i < 4; i++) { if (i == 2) throw new IllegalArgumentException(); } } catch (IllegalArgumentException failure) { return i; } return -1; }  }

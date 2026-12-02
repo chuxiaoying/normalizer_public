@@ -1,0 +1,3 @@
+intent: "重复标记同一状态声明不能生成两次取得，也不能忽略重复的契约描述。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "duplicate @N marker: entryState"]}

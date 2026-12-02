@@ -1,0 +1,6 @@
+intent: 外部动作必须明示实际调用形态；可选语法不能凭同名成员推断观察已经发生。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - awaited call has no bound @N external receiver

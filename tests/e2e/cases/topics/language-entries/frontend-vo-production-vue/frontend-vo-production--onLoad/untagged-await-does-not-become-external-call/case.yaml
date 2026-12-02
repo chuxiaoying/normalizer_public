@@ -1,0 +1,6 @@
+intent: 外部结果必须绑定到实际声明的端口动作；本地异步函数不是正式 @N external 边界。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - awaited call has no bound @N external receiver

@@ -1,0 +1,6 @@
+intent: 事件数据的可观察记录槽需是声明的必填字段；未取得的可选成员不能被解释为已经返回的业务数。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - record types require distinct named typed fields

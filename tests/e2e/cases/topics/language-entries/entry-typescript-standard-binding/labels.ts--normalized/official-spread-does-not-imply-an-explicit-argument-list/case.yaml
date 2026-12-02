@@ -1,0 +1,3 @@
+intent: "展开元组会引入实参求值与形状合同；正式文本操作当前只接受显式实参，不应因静态元组恰同长度而猜测展开行为。"
+entry: "src/labels.ts#normalized"
+reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported official @normalizer/stdlib member call"]}

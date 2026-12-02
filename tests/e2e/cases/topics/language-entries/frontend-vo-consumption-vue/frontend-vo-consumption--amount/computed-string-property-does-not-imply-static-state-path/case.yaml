@@ -1,0 +1,3 @@
+intent: "计算出的键若没有被所选投影适配器降低成已验证的静态字段路径，应报告该表达式需要预处理，而非任意选择记录成员。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "unsupported projection expression"]}

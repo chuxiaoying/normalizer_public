@@ -1,0 +1,6 @@
+intent: 端口接收者的交付须明确可核实的闭合接口；泛型引用不能被默默按同名类型擦除。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - '@N external requires a declared receiver with a closed interface'

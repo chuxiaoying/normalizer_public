@@ -1,0 +1,6 @@
+intent: 尚未等待的外部任务要保留同一回执身份；可写局部槽不满足延后等待的身份约束。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - deferred external task needs an immutable nonthrowing binding

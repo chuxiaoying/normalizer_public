@@ -1,0 +1,3 @@
+intent: "入口状态标记不是任意值域声明；标量局部没有组件状态记录的可定位结构。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a plain data record"]}

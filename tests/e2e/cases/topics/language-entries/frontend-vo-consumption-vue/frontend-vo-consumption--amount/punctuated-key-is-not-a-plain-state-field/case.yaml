@@ -1,0 +1,3 @@
+intent: "含标点的 TS 字符串键不能静默改成另一个 PERS 路径；未交付明确的路径表示合同就应拒绝。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a plain data record with distinct named properties"]}

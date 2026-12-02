@@ -1,0 +1,3 @@
+intent: "状态初值要求只表达已知字段类型和布局；计算式不是受支持的惰性形状证据，不能被静默略过。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "state field requires a plain initializer"]}

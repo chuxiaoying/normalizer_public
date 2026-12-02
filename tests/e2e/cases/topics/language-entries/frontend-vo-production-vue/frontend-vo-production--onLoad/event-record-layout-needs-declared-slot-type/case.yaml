@@ -1,0 +1,6 @@
+intent: 事件记录必须交付每个成员的强类型；省略字段类型不能在源码准入后补成未知业务域。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - record fields require explicit types

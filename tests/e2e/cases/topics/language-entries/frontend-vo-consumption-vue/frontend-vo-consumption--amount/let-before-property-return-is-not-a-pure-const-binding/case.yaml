@@ -1,0 +1,3 @@
+intent: "属性投影中的临时绑定若不是已证明的只读绑定，不能仅因为本例只读一次而自动按 const 合同处理。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "only const bindings may precede a component projection return"]}

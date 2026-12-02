@@ -1,0 +1,6 @@
+intent: 端口每项实参必须明确绑定；展开虽然有 TypeScript 元组类型，也不能代替这个适配器要求的直接操作形态。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - awaited call has no bound @N external receiver

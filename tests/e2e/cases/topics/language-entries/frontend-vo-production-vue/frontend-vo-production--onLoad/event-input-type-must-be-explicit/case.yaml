@@ -1,0 +1,6 @@
+intent: 正式事件入口必须提供每个可观察输入的强类型；无类型形参不能归入已知业务域。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - entry and external bindings require explicit types

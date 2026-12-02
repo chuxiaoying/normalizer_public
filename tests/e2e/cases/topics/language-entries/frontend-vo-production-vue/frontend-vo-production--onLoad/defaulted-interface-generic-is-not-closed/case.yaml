@@ -1,0 +1,6 @@
+intent: 即使 TypeScript 已为端口泛型补默认值，正式端口合同仍须交付单一非泛型接口。
+entry: src/View.ts#onLoad
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - '@N external receiver requires one source interface'
