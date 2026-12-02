@@ -2927,9 +2927,16 @@ impl Engine<'_> {
     }
 
     pub(super) fn normal_path(&self, path: Expr) -> Expr {
-        self.realtime_throws.iter().fold(path, |p, thrown| {
-            math::normalize(b::and(p, b::not(thrown.clone())))
-        })
+        let Some(thrown) = self.realtime_throws.iter().cloned().reduce(b::or) else {
+            return path;
+        };
+        let thrown = math::normalize(thrown);
+        let normal = math::normalize(b::not(thrown.clone()));
+        // If this path contains every normal completion, its intersection is the normal domain.
+        if normal.size() < path.size() && b::conditions_cover_all(&[thrown, path.clone()]) {
+            return normal;
+        }
+        math::normalize(b::and(path, normal))
     }
     pub(super) fn budget(&mut self) {
         // A finite source induction can still exceed the work budget. Never

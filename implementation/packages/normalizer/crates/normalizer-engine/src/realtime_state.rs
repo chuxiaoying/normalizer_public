@@ -630,7 +630,7 @@ fn coverage<'a>(guards: impl Iterator<Item = &'a Expr>) -> Expr {
     math::normalize(guards.cloned().fold(b::lit_bool(false), b::or))
 }
 
-fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
+fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) -> bool {
     use math::BinOpKind::{And, Or};
 
     // A short-circuit Boolean CASE is an acquired predicate's truth
@@ -680,10 +680,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
         value.clone()
     }
 
-    let guards = guards.collect::<Vec<_>>();
-    if coverage(guards.iter().copied()).as_bool() == Some(true) {
+    if coverage(guards.clone()).as_bool() == Some(true) {
         return true;
     }
+    if b::conditions_cover_all(&guards.clone().cloned().collect::<Vec<_>>()) {
+        return true;
+    }
+    let guards = guards.collect::<Vec<_>>();
     if !guards.iter().any(|guard| guard.has_case_when()) {
         return false;
     }
