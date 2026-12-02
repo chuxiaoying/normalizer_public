@@ -1,0 +1,53 @@
+tests/e2e/cases/topics/basic-contracts/basic-nullable-input/NullableWide.run/original/case.yaml
+  s_85b97adf1e602f::t_0327b63fcd117f 1,12
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/legal-byte-compound-assignment-has-no-business-wrap/case.yaml
+  s_85b97adf1e602f::t_80a8c657db758d 1,10
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/closeable-interface-can-inherit-through-platform-boundary/case.yaml
+  s_85b97adf1e602f::t_edeabe2dd4df60 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/vector-observation-keeps-the-acquired-array/case.yaml
+  s_85b97adf1e602f::t_b799c00572e2e5 1,13
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/larger-decreasing-step-with-its-own-base-case/case.yaml
+  s_85b97adf1e602f::t_1169ff3832a6c4 1
+tests/e2e/cases/topics/objects-and-types/java-closed-lambda/Quote.run/blank-scalar-guard-acquired-once/case.yaml
+  s_85b97adf1e602f::t_c6dd28baa111e1 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/fresh-call-uses-the-clock-declared-type-but-still-acquires-the-clock/case.yaml
+  s_85b97adf1e602f::t_5926e89de629a5 1
+tests/e2e/cases/topics/relational-data/relation-null-semantics/NullMemoService.missingMemoCount/coverage23-branch-restricted-count-floor-is-not-global/case.yaml
+  s_85b97adf1e602f::t_7e1891fb4c67de 1,21
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/out-of-bounds-precedes-any-cross-boundary-alias-requirement/case.yaml
+  s_85b97adf1e602f::t_ac0d8b877224bb 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/owned-array-write-keeps-both-borrowed-arrays-independent/case.yaml
+  s_85b97adf1e602f::t_aed86ba9d3576b 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/update-second-slot/case.yaml
+  s_85b97adf1e602f::t_b59b5ebf461856 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.incrementIfRequested/one-written-state-value-keeps-a-nested-borrowed-identity-choice/case.yaml
+  s_85b97adf1e602f::t_3a5d60c2eb816a 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-nullable-text-state-domain/case.yaml
+  s_85b97adf1e602f::t_3c35a35c8f14eb 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.readPair/unrelated-nominal-records-with-the-same-field-retain-distinct-state-owners/case.yaml
+  s_85b97adf1e602f::t_22765fa0ad54c6 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/null-array-store-has-no-completed-write/case.yaml
+  s_85b97adf1e602f::t_daa52864ff05b5 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.guarded/coverage23-integer-index-beyond-machine-range-is-still-out-of-bounds/case.yaml
+  s_85b97adf1e602f::t_08d36d7b1ff200 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/MixedTemporal.settle/reversing-independent-source-definitions-keeps-the-same-mixed-numbering/case.yaml
+  s_85b97adf1e602f::t_d71bd080c11e69 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-member-choice/StatePick.INSTANCE.choose/shadowed-record-root-does-not-hide-the-state-value/case.yaml
+  s_85b97adf1e602f::t_ec6571132bed2b 1,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "33bc55191aee59f28e00c3c07f5f44550c8dda9a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
