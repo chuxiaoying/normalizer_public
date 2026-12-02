@@ -550,6 +550,9 @@ impl Admission<'_> {
 
     fn instanceof_type(&self, value: &E, target: &JavaType, scope: &Scope) -> Result<Kind, String> {
         let kind = self.expression(value, scope)?;
+        if kind == Kind::Sequence && self.root_object_target(target) {
+            return Ok(Kind::Bool);
+        }
         if super::platform_string_type(self.program, target) {
             if kind == Kind::Null
                 || self.declared_type(value, scope).is_some_and(|source| {

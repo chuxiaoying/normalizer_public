@@ -382,10 +382,16 @@ impl Lowering<'_> {
                 {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
-                    if let Domain::Text | Domain::WideValue | Domain::NullReference | Domain::Object(_) = domain {
-                        (Bool, Node::ReferencePresent { value })
-                    } else {
-                        raise(Unexpected, "unobserved path R72", None, None)
+                    match domain {
+                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray | Domain::RecordArray(_) => (
+                            Bool,
+                            Node::ArrayNullTest { array: value, present: true },
+                        ),
+                        Domain::Text | Domain::WideValue | Domain::NullReference | Domain::Object(_) => (
+                            Bool,
+                            Node::ReferencePresent { value },
+                        ),
+                        _ => raise(Unexpected, "unobserved path R72", None, None),
                     }
                 } else if matches!(
                     domain,
