@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_80cdf7f23a4ed7 55-63
+  s_bf25257a817dfa::t_7ab1eb531440a4 229,242,265,331-335,341,408-416
+  s_bf25257a817dfa::t_8c1522a669631d 417-422
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "070a945b854c327a0b26125622482514e4579d3e",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
