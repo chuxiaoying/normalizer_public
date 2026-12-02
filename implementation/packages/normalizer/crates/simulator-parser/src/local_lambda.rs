@@ -341,7 +341,6 @@ fn lower(
             let reference = reference_body(
                 value,
                 &known,
-                &helper_formals(sam, lambda_params),
                 &sam.return_type,
                 source_members,
                 caller_package,
@@ -538,21 +537,12 @@ fn simple_initial_assignment<'a>(stmt: &'a JavaStatement, name: &str) -> Option<
     (target == name && !mentions(value, name)).then_some(value)
 }
 
-fn helper_formals(sam: &JavaMethod, parameters: &[String]) -> BTreeMap<String, JavaType> {
-    sam.params
-        .iter()
-        .zip(parameters)
-        .map(|((ty, _), name)| (name.clone(), ty.clone()))
-        .collect()
-}
-
 /// A source reference is admitted only as the receiver of a closed, visible
 /// instance call. The helper keeps the original receiver identity and closure
 /// invocation path; this is not a new public function or an external port.
 fn reference_body<'a>(
     value: &'a JavaExpr,
     known: &BTreeMap<String, JavaType>,
-    formals: &BTreeMap<String, JavaType>,
     result: &JavaType,
     members: &SourceMembers,
     caller_package: &str,
@@ -578,12 +568,9 @@ fn reference_body<'a>(
             "lambda receiver call needs a unique closed instance declaration",
         ));
     };
-    if member.package != caller_package
-        || !scalar_assignable(&member.returns, result)
-        || !member.parameters.iter().zip(args).all(
-            |(ty, arg)| matches!(arg, JavaExpr::Ident(formal) if formals.get(formal) == Some(ty)),
-        )
-    {
+    // The generated helper keeps the original argument expressions and types.
+    // Its ordinary instance call checks argument conversions after source linking.
+    if member.package != caller_package || !scalar_assignable(&member.returns, result) {
         return Err(error(
             "lambda receiver call needs a visible exact scalar signature",
         ));

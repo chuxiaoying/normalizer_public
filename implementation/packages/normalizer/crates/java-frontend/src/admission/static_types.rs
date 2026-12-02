@@ -854,7 +854,7 @@ impl Admission<'_> {
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
                         let expected = Kind::declared(expected_type);
-                        if callee.is_local_lambda_helper() {
+                        if callee.is_local_lambda_helper() || self.method.is_local_lambda_helper() {
                             let label = format!("argument {} of local lambda", i + 1);
                             self.check_assignment_narrowing(
                                 Some(expected_type),
