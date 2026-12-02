@@ -59,6 +59,19 @@ test('a tail after two completed native text arms still reaches the engine as so
   assert.equal(steps[1].value.value, 'unreachable');
 });
 
+test('a loose typeof comparison keeps the guard before a redundant text assertion', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(value: unknown): string {
+    if (typeof value != "string") throw new TypeError("expected text");
+    return value as string;
+  }`);
+  const { steps } = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(steps[0].condition.op, 'wide_text_test');
+  assert.deepEqual(steps[0].yes, []);
+  assert.equal(steps[0].no[0].op, 'throw');
+  assert.deepEqual(steps[1].value, { op: 'wide_text_projection', value: { op: 'var', name: 'value' } });
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {

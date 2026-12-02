@@ -41,11 +41,13 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (type.isStringLiteral()) return {kind: 'literal', value: textWireValue(type.value)};
       if (input && type.flags & ts.TypeFlags.StringLike) return {kind: 'binding', name: input.name};
     }
+    if (ts.isAssertionExpression(node) && node.type.kind === ts.SyntaxKind.StringKeyword)
+      return value(node.expression, depth + 1);
     if (ts.isCallExpression(node) && !node.questionDotToken
         && !node.typeArguments?.length && node.arguments.length === 1) {
       const callee = unwrapParens(node.expression);
       // Builtin String preserves an already proved native text value.
-      // An assertion or an unproved input is never accepted in value().
+      // Its operand still has to pass the same checked text read.
       if (ts.isIdentifier(callee) && callee.text === 'String' && nativeCoreIdentifier(callee, checker))
         return value(node.arguments[0], depth + 1);
     }
@@ -58,18 +60,19 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     expr = unwrapParens(expr);
     if (!ts.isBinaryExpression(expr)) return;
     const operator = expr.operatorToken.kind;
-    if (operator !== ts.SyntaxKind.EqualsEqualsEqualsToken
-        && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken) return;
     let expression = unwrapParens(expr.left), token = unwrapParens(expr.right);
     if (literal(expression)) [expression, token] = [token, expression];
     if (!literal(token)) return;
     const tag = ts.isTypeOfExpression(expression);
+    const loose = operator === ts.SyntaxKind.EqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken;
+    if (operator !== ts.SyntaxKind.EqualsEqualsEqualsToken
+        && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken && !(tag && loose)) return;
     const input = bound(tag ? unwrapParens(expression.expression) : expression);
     if (!input || input.domain !== 'unknown' || (tag && token.text !== 'string')) return;
     return {
       condition: tag ? {kind: 'type', name: input.name}
         : {kind: 'equal', name: input.name, literal: textWireValue(token.text)},
-      negate: operator === ts.SyntaxKind.ExclamationEqualsEqualsToken,
+      negate: operator === ts.SyntaxKind.ExclamationEqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken,
     };
   };
   const variable = name => ({op: 'var', name});
