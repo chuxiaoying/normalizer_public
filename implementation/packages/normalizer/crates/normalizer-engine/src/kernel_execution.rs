@@ -2766,15 +2766,20 @@ impl<'a> Engine<'a> {
         right: Expr,
         path: &Expr,
     ) -> Result<Value> {
-        // Operand evaluation is already recorded in S. An identical
-        // numeric receipt can cancel only on a path that acquired it.
-        if op == Arithmetic::Sub && left == right && self.acquired_integer_receipt(&left, path) {
+        // Both operand reads completed on this path. A typed scalar from
+        // the entry snapshot keeps its full field path in the expression.
+        // Runtime observations must also belong to a reached occurrence.
+        let acquired = |value: &Expr| {
+            matches!(value.as_sym_var(), Some(SymVarOrigin::External { binding_id, .. })
+                if self.source_objects.state_bindings.contains_key(binding_id))
+                || self.acquired_integer_receipt(value, path)
+        };
+        if op == Arithmetic::Sub && left == right && acquired(&left) {
             return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
-            if (left == zero && self.acquired_integer_receipt(&right, path))
-                || (right == zero && self.acquired_integer_receipt(&left, path))
+            if (left == zero && acquired(&right)) || (right == zero && acquired(&left))
             {
                 // The product no longer needs the value. Its already
                 // recorded call and unsuccessful completions still matter.
