@@ -25,7 +25,7 @@ function hostType(node, checker) {
 function closedFormals(formals, role, checker) {
   return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map(p => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
-      fail(`${role} requires named required parameters`);
+      fail(`${role} requires named required parameters, found ${p.getText()}`);
     }
     return {name: p.name.text, type: hostType(p.type, checker), declaration: p};
   });
@@ -104,7 +104,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return type.typeArguments[0];
   }
   if (!synchronous) promiseValue(fn.type, ts.SyntaxKind.VoidKeyword);
-  for (const [position, p] of closedFormals(fn.parameters, 'entry', checker).entries()) {
+  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker).entries()) {
     parameters[p.name] = {position, type: p.type};
     inputs.set(p.name, p.declaration);
   }
