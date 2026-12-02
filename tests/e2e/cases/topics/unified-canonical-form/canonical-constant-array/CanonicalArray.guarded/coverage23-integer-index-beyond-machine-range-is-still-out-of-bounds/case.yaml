@@ -1,0 +1,8 @@
+intent: "精确数值模型不应让本地数组越界被机器整数回绕吞掉；异常被捕获时保留本地恢复结果。"
+entry: "src/CanonicalArray.java#CanonicalArray.guarded"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/CanonicalArray.java#CanonicalArray.guarded, returns: number}
+  P:
+    parameters: {}
+  R: "901"

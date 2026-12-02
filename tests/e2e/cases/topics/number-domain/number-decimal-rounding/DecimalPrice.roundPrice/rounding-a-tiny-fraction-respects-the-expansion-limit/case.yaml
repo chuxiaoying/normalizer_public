@@ -1,0 +1,9 @@
+intent: "函数先构造确切且非零的极小十进制数，再按明确的舍入模式取整；实际展开超容量时须拒绝部分结果，不能提前丢失精确输入。"
+entry: src/DecimalRound.java#DecimalRound.run
+reject:
+  kind: ANALYSIS_INCOMPLETE
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - "panic_kind=CAPACITY"
+    - exact decimal expansion exceeded the digit budget
+    - no canonical result was produced

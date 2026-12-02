@@ -1,0 +1,7 @@
+intent: "借用对象的引用字段写入必须具有对外观察协议；仅支持调用内对象的写入时，不能丢掉这次外部引用修改还照常返回。"
+entry: "src/Calculator.java#Calculator.summarize"
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "reference field writes require an invocation-local receiver"

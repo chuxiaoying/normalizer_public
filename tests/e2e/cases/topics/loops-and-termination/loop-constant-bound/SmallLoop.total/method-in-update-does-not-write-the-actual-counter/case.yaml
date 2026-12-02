@@ -1,0 +1,3 @@
+intent: "更新表达式调用一个接收基本值的本地方法，方法不改变调用方计数槽；不能以参数同名证明退出。"
+entry: "src/SmallLoop.java#SmallLoop.total"
+reject: {"fragments": ["[NORM-LOOP]"]}

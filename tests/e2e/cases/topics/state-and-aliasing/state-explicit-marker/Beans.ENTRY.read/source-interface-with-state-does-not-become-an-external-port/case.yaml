@@ -1,0 +1,3 @@
+intent: "标记外部字段后，接口若自身拥有实际带初始化的成员，也不能直接当成仅声明合同的缺体端口。"
+entry: "src/Beans.java#Beans.ENTRY.read"
+reject: {"fragments": ["[NORM-CLASS-SHAPE]"]}

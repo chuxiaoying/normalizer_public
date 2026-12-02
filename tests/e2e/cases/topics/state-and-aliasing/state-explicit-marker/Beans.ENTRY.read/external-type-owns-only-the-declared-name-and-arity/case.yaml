@@ -1,0 +1,3 @@
+intent: "端口合同必须匹配已声明的方法名与参数数量；一个确实存在的同名不同参数方法不能代替请求的签名。"
+entry: "src/Beans.java#Beans.ENTRY.read"
+reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}

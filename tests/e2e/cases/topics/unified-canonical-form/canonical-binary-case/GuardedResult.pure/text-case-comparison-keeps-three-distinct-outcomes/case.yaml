@@ -1,0 +1,10 @@
+intent: "封闭分支分别交付三个源码常量；只有未加急且批准时选中 ready，纯文本比较可用布尔条件表达，不应合并不同文本值。"
+entry: src/GuardedResult.java#GuardedResult.pure
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: bool}
+  P:
+    parameters:
+      rush: {position: 0, type: bool}
+      approved: {position: 1, type: bool}
+  R: 'approved AND NOT (rush)'

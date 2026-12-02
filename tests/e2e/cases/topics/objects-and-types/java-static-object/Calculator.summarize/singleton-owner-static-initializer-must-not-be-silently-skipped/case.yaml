@@ -1,0 +1,3 @@
+intent: "静态单例字段所在类的初始化在读该字段前完成；静态初始化主动抛出时不允许直接按已建成实例执行。"
+entry: "src/Calculator.java#Calculator.summarize"
+reject: {"fragments": ["[NORM-CLASS-SHAPE]"]}

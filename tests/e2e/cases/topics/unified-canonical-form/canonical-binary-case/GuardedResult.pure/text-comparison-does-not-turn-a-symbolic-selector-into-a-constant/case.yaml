@@ -1,0 +1,10 @@
+intent: "有符号文本引用不是封闭常量；条件选择为假时返回假，为真时保留对入口文本与标签比较的真实依赖。"
+entry: src/GuardedResult.java#GuardedResult.pure
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/GuardedResult.java#GuardedResult.pure, returns: bool}
+  P:
+    parameters:
+      urgent: {position: 0, type: bool}
+      label: {position: 1, type: text}
+  R: 'urgent AND label == "ready"'

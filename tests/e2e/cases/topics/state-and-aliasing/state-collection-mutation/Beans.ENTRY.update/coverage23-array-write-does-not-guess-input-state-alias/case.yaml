@@ -1,0 +1,7 @@
+intent: "入口数组与同一入口状态数组有可能互为别名，不能假定它们独立后发布只有单边可见的写入。"
+entry: src/StateList.java#Beans.ENTRY.update
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "borrowed array write cannot establish aliases across entry state and array inputs"

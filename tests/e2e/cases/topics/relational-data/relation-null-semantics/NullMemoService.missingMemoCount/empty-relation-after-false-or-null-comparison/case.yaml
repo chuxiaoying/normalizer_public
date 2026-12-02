@@ -1,0 +1,12 @@
+intent: "SQL 可空列的相等与不等并非总为真，但外层恒假依然将关系变为空；空集计数为零，实际取得的物理表保留。"
+entry: src/NullMemoService.java#NullMemoService.missingMemoCount
+profile: math-relation
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/NullMemoService.java#NullMemoService.missingMemoCount, returns: number}
+  P:
+    parameters:
+      label: {position: 0, type: text}
+  E:
+    bill: {kind: table, source: bill, columns: {memo: 'text?'}}
+  R: '0'
