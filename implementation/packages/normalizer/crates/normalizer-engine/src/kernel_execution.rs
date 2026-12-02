@@ -738,18 +738,6 @@ impl<'a> Engine<'a> {
             if let Some(length) = math::domains::composite::literal_vector_length(&input) {
                 return Ok(Value::Term(Ty::Integer, length));
             }
-            let binding = math::domains::composite::input_name(&input)
-                .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
-            need(
-                matches!(acquired.ty(), Ty::Vector(item) if matches!(*item, Ty::Integer | Ty::Decimal))
-                    && self
-                        .selected_entry
-                        .signature
-                        .parameters
-                        .iter()
-                        .any(|param| param.name == binding && param.ty == acquired.ty()),
-                "length requires a declared non-null readonly numeric Vector",
-            )?;
             Ok(Value::Term(
                 Ty::Integer,
                 math::domains::composite::certified_vector_length(input),
