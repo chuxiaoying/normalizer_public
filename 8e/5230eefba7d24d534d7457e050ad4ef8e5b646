@@ -1,0 +1,21 @@
+implementation/tools/frontend/module-links.mjs
+  s_bf25257a817dfa::t_e74c728683917c 1,77
+implementation/tools/frontend/project-source.mjs
+  s_bf25257a817dfa::t_3f8d883fc2b206 1,20-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8e5230eefba7d24d534d7457e050ad4ef8e5b646",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
