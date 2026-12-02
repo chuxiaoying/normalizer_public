@@ -2,7 +2,7 @@
 name = "math"
 version = "0.2.0"
 edition = "2021"
-description = "Pure algebraic expression engine with normalize + extensible Func registry. Language-agnostic."
+description = "Pure algebraic expression engine with a closed, language-agnostic set of built-in operations."
 
 [dependencies]
 normalizer-feedback = { path = "../normalizer-feedback" }

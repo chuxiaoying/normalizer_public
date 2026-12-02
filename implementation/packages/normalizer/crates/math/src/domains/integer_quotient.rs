@@ -2,7 +2,7 @@
 use crate::domains::primitive::registry::{FuncKey, FuncSemantics};
 use crate::{builder as b, BinOpKind, Expr, Lit, Primitive};
 use num_bigint::Sign;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 
 pub const OUTPUT_NAME: &str = "QUOTIENT";
 
@@ -13,7 +13,7 @@ fn key() -> FuncKey {
             "integer_quotient",
             vec![Primitive::Number, Primitive::Number],
             Some(Primitive::Number),
-            FuncSemantics::pure_function().with_evaluator(Arc::new(|args| {
+            FuncSemantics::pure_function().with_evaluator(|args| {
                 let [dividend, divisor] = args else {
                     normalizer_feedback::unreachable!(
                         "registered integer quotient always has two operands"
@@ -23,7 +23,7 @@ fn key() -> FuncKey {
                 assert_nonzero(divisor.sign() == Sign::NoSign);
                 let quotient = dividend / divisor;
                 b::lit_integer(quotient).as_lit().cloned()
-            })),
+            }),
         )
     })
 }

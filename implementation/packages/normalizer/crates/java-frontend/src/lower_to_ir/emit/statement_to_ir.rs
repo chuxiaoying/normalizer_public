@@ -771,9 +771,7 @@ impl Lowering<'_> {
                     (Action::Discard { value }, false)
                 }
                 S::ThisConstructor(args) if self.receiver_layout.is_some() => {
-                    let (_, constructor) =
-                        crate::admission::constructor_for_arity(self.owner, args.len())?;
-                    let (target, _) =
+                    let (target, constructor) =
                         crate::admission::constructor_for_arity(self.owner, args.len())?;
                     let lowered = args
                         .iter()
@@ -822,14 +820,19 @@ impl Lowering<'_> {
                     if index > 0
                         && crate::admission::fixed_for::fixed_while_count(
                             &statements[index - 1],
-                            statement,
+                            cond,
+                            body,
+                            matches!(statement, S::DoWhile { .. }),
                         )
                         .is_some() =>
                 {
                     let max_iterations = crate::admission::fixed_for::fixed_while_count(
                         &statements[index - 1],
-                        statement,
-                    )?;
+                        cond,
+                        body,
+                        matches!(statement, S::DoWhile { .. }),
+                    )
+                    .expect_invariant("fixed while proof recomputation follows the same inputs");
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
                         return None;
                     };
@@ -932,6 +935,7 @@ impl Lowering<'_> {
                             && fall_through
                                 .as_ref()
                                 .is_some_and(|flow| flow.continues[index]);
+                        completion.push(exits && !Self::leaves_current_switch(&body));
                         groups.push(DispatchGroup {
                             labels,
                             text_labels,
@@ -939,8 +943,6 @@ impl Lowering<'_> {
                             falls_through,
                             body,
                         });
-                        completion
-                            .push(exits && !Self::leaves_current_switch(&groups.last()?.body));
                     }
                     let mut next_exits = false;
                     let mut all_exit = has_default;
@@ -972,32 +974,36 @@ impl Lowering<'_> {
                         cond.as_ref(),
                         update.as_ref(),
                         body,
-                    )?;
-                    let reference = |name: &str| Some(Node::Var { name: name.into() });
+                    )
+                    .expect_invariant("fixed field loop proof was selected by the arm guard");
+                    let reference = |name: &str| Node::Var { name: name.into() };
                     // FixedFieldFor proves a closed integer initializer and
                     // an ordered comparison. Lower operands and preserve refusals.
                     let initial = self.expression(proof.initial_value, scope)?.1;
-                    let condition = self.expression(cond.as_ref()?, scope)?.1;
+                    let condition_source = cond
+                        .as_ref()
+                        .expect_invariant("the fixed field loop proof checked the comparison");
+                    let condition = self.expression(condition_source, scope)?.1;
                     let setup = vec![
                         Action::RequirePrivateAlias {
                             references: proof
                                 .receivers
                                 .into_iter()
                                 .map(reference)
-                                .collect::<Option<Vec<_>>>()?,
+                                .collect(),
                         },
                         Action::StoreObjectField {
-                            object: reference(proof.receivers[0])?,
+                            object: reference(proof.receivers[0]),
                             field: proof.field.into(),
                             value: initial,
                         },
                     ];
                     let update = vec![Action::StoreObjectField {
-                        object: reference(proof.receivers[2])?,
+                        object: reference(proof.receivers[2]),
                         field: proof.field.into(),
                         value: Node::Add {
                             left: Box::new(Node::ObjectField {
-                                object: Box::new(reference(proof.receivers[2])?),
+                                object: Box::new(reference(proof.receivers[2])),
                                 field: proof.field.into(),
                                 returns: Ty::Integer,
                             }),
@@ -1029,7 +1035,8 @@ impl Lowering<'_> {
                         .is_some() =>
                 {
                     let proof =
-                        crate::admission::fixed_for::RectangularCounter::from_for(statement)?;
+                        crate::admission::fixed_for::RectangularCounter::from_for(statement)
+                            .expect_invariant("rectangular loop proof was selected by the arm guard");
                     if scope.get(proof.target) != Some(&Domain::Integer) {
                         return None;
                     }
@@ -1103,7 +1110,8 @@ impl Lowering<'_> {
                         cond.as_ref(),
                         update.as_ref(),
                         body,
-                    )?;
+                    )
+                    .expect_invariant("bounded control loop proof was selected by the arm guard");
                     let mut lexical = scope.clone();
                     let setup = self
                         .statements(
@@ -1114,7 +1122,10 @@ impl Lowering<'_> {
                         )?
                         .0;
                     // The proved ordered comparison lowers to a Boolean or refuses.
-                    let condition = self.expression(cond.as_ref()?, &lexical)?.1;
+                    let condition_source = cond
+                        .as_ref()
+                        .expect_invariant("the proved loop has a comparison");
+                    let condition = self.expression(condition_source, &lexical)?.1;
                     let update = vec![Action::AssignLocal {
                         name: proof.counter.into(),
                         value: Node::Add {
@@ -1172,14 +1183,20 @@ impl Lowering<'_> {
                             .1,
                         }]
                     } else {
-                        let init = match init.as_deref()? {
+                        let proved_init = init
+                            .as_deref()
+                            .expect_invariant("the fixed loop proof checked the initializer");
+                        let init = match proved_init {
                             S::Block(init) => init.as_slice(),
                             declaration => std::slice::from_ref(declaration),
                         };
                         self.statements(init, &mut lexical, returns, key)?.0
                     };
                     // The proved ordered comparison lowers to a Boolean or refuses.
-                    let condition = self.expression(cond.as_ref()?, &lexical)?.1;
+                    let condition_source = cond
+                        .as_ref()
+                        .expect_invariant("the proved loop has a comparison");
+                    let condition = self.expression(condition_source, &lexical)?.1;
                     let update = vec![Action::AssignLocal {
                         name: header.counter.into(),
                         value: Node::Add {
@@ -1377,7 +1394,9 @@ impl Lowering<'_> {
                     then_block,
                     else_block,
                 } if cond.direct_type_pattern().is_some() => {
-                    let pattern = cond.direct_type_pattern()?;
+                    let pattern = cond
+                        .direct_type_pattern()
+                        .expect_invariant("the direct type pattern was selected by the arm guard");
                     // Admission already refuses a direct pattern whose target
                     // is not a platform string; only the scope collision below
                     // needs a local rejection.

@@ -1511,7 +1511,6 @@ impl<'a> Lowering<'a> {
     }
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
-        let numeric_array = |d| matches!(d, Domain::Array | Domain::NonIntArray(_));
         // The static type check already proved array assignability, so no
         // element-type mismatch can reach an assignment here.
         Self::assignment(self.program, acquired, expected)

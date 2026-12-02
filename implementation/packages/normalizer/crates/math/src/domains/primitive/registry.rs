@@ -4,7 +4,7 @@
 use crate::expr::Lit;
 use normalizer_feedback::Invariant as _;
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock, RwLock};
+use std::sync::{OnceLock, RwLock};
 
 /// Func 身份凭证。字段私有，无 public 构造函数。
 ///
@@ -13,18 +13,18 @@ use std::sync::{Arc, OnceLock, RwLock};
 pub struct FuncKey(u32);
 
 #[derive(Clone, Default)]
-pub struct FuncSemantics {
+pub(crate) struct FuncSemantics {
     /// If an argument at a declared trigger position is null, the
     /// registered value operation can return this known result.
     pub null_behavior: Option<NullBehavior>,
 
     /// Optional exact evaluator for literal operands. Returning None keeps
     /// the call for the other normalization rules.
-    pub evaluator: Option<Arc<dyn Fn(&[Lit]) -> Option<Lit> + Send + Sync>>,
+    pub evaluator: Option<fn(&[Lit]) -> Option<Lit>>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct NullBehavior {
+pub(crate) struct NullBehavior {
     /// 哪些参数位置触发（通常是 [0]，即第一个参数）
     pub trigger_positions: Vec<usize>,
     /// 触发时的结果（常量）
@@ -34,12 +34,12 @@ pub struct NullBehavior {
 impl FuncSemantics {
     /// Registered math calls are value operations. Environmental reads and
     /// actions are acquired by execution and never registered as evaluators.
-    pub fn pure_function() -> Self {
+    pub(crate) fn pure_function() -> Self {
         Self::default()
     }
 
     /// 组合已有语义 + null_behavior（链式构造，保留原有语义）
-    pub fn with_null_behavior(
+    pub(crate) fn with_null_behavior(
         mut self,
         trigger_positions: Vec<usize>,
         result: crate::expr::Lit,
@@ -52,12 +52,7 @@ impl FuncSemantics {
     }
 
     /// 组合已有语义 + evaluator（链式构造）
-    pub fn with_evaluator(
-        mut self,
-        evaluator: std::sync::Arc<
-            dyn Fn(&[crate::expr::Lit]) -> Option<crate::expr::Lit> + Send + Sync,
-        >,
-    ) -> Self {
+    pub(crate) fn with_evaluator(mut self, evaluator: fn(&[Lit]) -> Option<Lit>) -> Self {
         self.evaluator = Some(evaluator);
         self
     }
@@ -89,6 +84,12 @@ impl FuncRegistry {
         }
     }
 
+    fn entry(&self, key: FuncKey) -> &FuncEntry {
+        self.entries
+            .get(key.0 as usize)
+            .expect_invariant("primitive operation key must address its registering entry")
+    }
+
     fn existing_key(
         &self,
         signature: &(String, Vec<crate::primitive_enum::Primitive>),
@@ -96,7 +97,7 @@ impl FuncRegistry {
         semantics: &FuncSemantics,
     ) -> Option<FuncKey> {
         let &key = self.name_arity_index.get(signature)?;
-        verify_repeated_contract(&self.entries[key.0 as usize], return_type, semantics);
+        verify_repeated_contract(self.entry(key), return_type, semantics);
         Some(key)
     }
 }
@@ -111,15 +112,14 @@ fn verify_repeated_contract(
     return_type: Option<crate::Primitive>,
     semantics: &FuncSemantics,
 ) {
-    let same_evaluator = match (&entry.semantics.evaluator, &semantics.evaluator) {
-        (None, None) => true,
-        (Some(registered), Some(supplied)) => Arc::ptr_eq(registered, supplied),
-        _ => false,
-    };
+    // Evaluator-bearing builtins each register exactly once through their own
+    // OnceLock. An evaluator on either side of a repeated signature means
+    // two declarations collided, not a supported dynamic registration.
     normalizer_feedback::assert_invariant!(
         entry.return_type == return_type
             && entry.semantics.null_behavior == semantics.null_behavior
-            && same_evaluator,
+            && entry.semantics.evaluator.is_none()
+            && semantics.evaluator.is_none(),
         "[NORM-INVARIANT] conflicting contracts for canonical operation {}",
         entry.name
     );
@@ -130,7 +130,7 @@ fn verify_repeated_contract(
 /// A repeated name and typed signature must reuse exactly the same contract.
 /// Evaluator-bearing registrations should be shared by their declaring
 /// operation, not created afresh by unrelated callers.
-pub fn register_func(
+pub(crate) fn register_func(
     name: &str,
     param_types: Vec<crate::primitive_enum::Primitive>,
     return_type: Option<crate::primitive_enum::Primitive>,
@@ -165,28 +165,26 @@ pub fn register_func(
 /// 查询 FuncKey 对应的函数名（用于 Display）。
 pub fn func_name(key: FuncKey) -> String {
     let r = registry().read().unwrap_invariant();
-    r.entries[key.0 as usize].name.clone()
+    r.entry(key).name.clone()
 }
 
 /// 查询 FuncKey 对应的返回类型（None = Pending / Void）。
-pub fn func_return_type(key: FuncKey) -> Option<crate::primitive_enum::Primitive> {
+pub(crate) fn func_return_type(key: FuncKey) -> Option<crate::primitive_enum::Primitive> {
     let r = registry().read().unwrap_invariant();
-    r.entries[key.0 as usize].return_type
+    r.entry(key).return_type
 }
 
 /// 查询 FuncKey 对应的 semantics。
-///
-/// 对外暴露：math::constant_fold 需要 pub 访问；外部测试也可读取（读不可改）。
-pub fn func_semantics(key: FuncKey) -> FuncSemantics {
+pub(crate) fn func_semantics(key: FuncKey) -> FuncSemantics {
     let r = registry().read().unwrap_invariant();
-    r.entries[key.0 as usize].semantics.clone()
+    r.entry(key).semantics.clone()
 }
 
 pub(crate) fn func_signature(
     key: FuncKey,
 ) -> (String, Vec<crate::Primitive>, Option<crate::Primitive>) {
     let registry = registry().read().unwrap_invariant();
-    let entry = &registry.entries[key.0 as usize];
+    let entry = registry.entry(key);
     (
         entry.name.clone(),
         entry.param_types.clone(),

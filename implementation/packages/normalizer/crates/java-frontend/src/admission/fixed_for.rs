@@ -278,12 +278,12 @@ fn stride_body_value(value: &E) -> bool {
 /// declaration prove a finite count only when every continuing body ends
 /// with the same closed update. The caller emits the original condition
 /// and body; the proof does not compute any business value.
-pub(crate) fn fixed_while_count(initial: &S, loop_stmt: &S) -> Option<usize> {
-    let (cond, body, post) = match loop_stmt {
-        S::While { cond, body } => (cond, body, false),
-        S::DoWhile { cond, body } => (cond, body, true),
-        _ => return None,
-    };
+pub(crate) fn fixed_while_count(
+    initial: &S,
+    cond: &E,
+    body: &[S],
+    post: bool,
+) -> Option<usize> {
     let (counter, ty, initial) = declares_counter(initial)?;
     counter_type(ty, initial)?;
     let (update, prefix) = body.split_last()?;

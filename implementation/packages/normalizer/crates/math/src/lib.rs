@@ -5,9 +5,9 @@
 //! math laws within the binding and path evidence provided by the caller.
 //! A null literal or an identity token does not execute host behavior.
 //!
-//! Use `builder` for expression construction, the primitive registry for
-//! checked function identities, and `normalize` or `try_normalize_with` for
-//! computation. Supply `SortContext` when the value refers to acquired or
+//! Use `builder` and the built-in domains for expression construction, and
+//! `normalize` or `try_normalize_with` for computation. Supply `SortContext`
+//! when the value refers to acquired or
 //! scoped bindings rather than interpreting those bindings from output names.
 
 pub mod builder;
@@ -27,12 +27,11 @@ pub use canonical_order::{
     canonical_order_ordered_comparison, let_arithmetic_needs_swap, let_eager_children,
     named_parameter_key, wrap_choices, CanonicalKey, ChoiceOperands, ValuePlan,
 };
-pub use domains::primitive::registry::{
-    func_name, func_semantics, register_func, FuncKey, FuncSemantics,
-};
+pub use domains::primitive::registry::{func_name, FuncKey};
+pub(crate) use domains::primitive::registry::{register_func, FuncSemantics};
 pub use expr::{BinOpKind, Expr, Lit, RelationAggregateKind, UnaryOpKind};
 pub use normalize::{
-    canonicalize_bound_integer_ops, normalize, normalize_with, try_normalize_with, BudgetKind,
+    canonicalize_bound_integer_ops, normalize, normalize_with, try_normalize_with,
     NormalizationLimit,
 };
 pub use primitive_enum::Primitive;

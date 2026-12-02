@@ -1,1 +1,1 @@
-pub mod registry;
+pub(crate) mod registry;

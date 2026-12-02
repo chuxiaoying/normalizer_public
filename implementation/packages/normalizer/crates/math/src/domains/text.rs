@@ -117,7 +117,7 @@ pub fn trim(value: Expr) -> Expr {
             Some(Primitive::String),
             FuncSemantics::pure_function()
                 .with_null_behavior(vec![0], Lit::Null)
-                .with_evaluator(std::sync::Arc::new(|args| {
+                .with_evaluator(|args| {
                     let [text] = args else {
                         normalizer_feedback::unreachable!(
                             "registered text trim always has one operand"
@@ -131,7 +131,7 @@ pub fn trim(value: Expr) -> Expr {
                             .zip(last)
                             .map_or_else(Vec::new, |(first, last)| units[first..=last].to_vec()),
                     ))
-                })),
+                }),
         )
     });
     crate::normalize(b::call(key, vec![value]))

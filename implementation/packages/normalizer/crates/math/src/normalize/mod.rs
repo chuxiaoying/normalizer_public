@@ -58,12 +58,12 @@ static NORMALIZE_MEMO_MISSES: AtomicU64 = AtomicU64::new(0);
 static NORMALIZE_SIMPLIFY_ONCE_CACHE_HITS: AtomicU64 = AtomicU64::new(0);
 static NORMALIZE_SIMPLIFY_ONCE_CACHE_MISSES: AtomicU64 = AtomicU64::new(0);
 
-/// The bounded work categories shared by normalization and proof helpers.
+/// Exhaustion that must be reported at the root. The optional proof meter
+/// cannot produce this error; skipped proofs do not make a canonical result partial.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum BudgetKind {
+enum BudgetKind {
     Steps,
     CandidateNodes,
-    ProofNodes,
 }
 
 impl BudgetKind {
@@ -71,15 +71,15 @@ impl BudgetKind {
         match self {
             Self::Steps => "steps",
             Self::CandidateNodes => "candidate_nodes",
-            Self::ProofNodes => "proof_nodes",
         }
     }
 }
 
-impl std::fmt::Display for BudgetKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.label())
-    }
+#[derive(Clone, Copy)]
+enum BudgetMeter {
+    Steps,
+    CandidateNodes,
+    ProofNodes,
 }
 
 /// One terminal state per root. A deferred nested failure has reporting priority
@@ -152,16 +152,16 @@ impl NormalizeBudget {
         matches!(self.failure, Some(BudgetFailure::Deferred { .. }))
     }
 
-    fn consume(&mut self, kind: BudgetKind, amount: usize, observed_nodes: usize) -> bool {
+    fn consume(&mut self, kind: BudgetMeter, amount: usize, observed_nodes: usize) -> bool {
         self.peak_nodes = self.peak_nodes.max(observed_nodes);
         let (used, limit) = match kind {
-            BudgetKind::Steps => (&mut self.steps, self.max_steps),
-            BudgetKind::CandidateNodes => (&mut self.candidate_nodes, self.max_candidate_nodes),
-            BudgetKind::ProofNodes => (&mut self.proof_nodes, self.max_proof_nodes),
+            BudgetMeter::Steps => (&mut self.steps, self.max_steps),
+            BudgetMeter::CandidateNodes => (&mut self.candidate_nodes, self.max_candidate_nodes),
+            BudgetMeter::ProofNodes => (&mut self.proof_nodes, self.max_proof_nodes),
         };
         if amount > limit.saturating_sub(*used) {
-            if kind == BudgetKind::Steps {
-                self.exhaust(kind);
+            if matches!(kind, BudgetMeter::Steps) {
+                self.exhaust(BudgetKind::Steps);
             }
             return false;
         }
@@ -229,7 +229,11 @@ impl Drop for BudgetScope {
     }
 }
 
-fn consume_budget(kind: BudgetKind, amount: usize, observed_nodes: impl FnOnce() -> usize) -> bool {
+fn consume_budget(
+    kind: BudgetMeter,
+    amount: usize,
+    observed_nodes: impl FnOnce() -> usize,
+) -> bool {
     ACTIVE_BUDGET.with(|slot| {
         slot.borrow_mut()
             .as_mut()
@@ -238,11 +242,11 @@ fn consume_budget(kind: BudgetKind, amount: usize, observed_nodes: impl FnOnce()
 }
 
 pub(crate) fn consume_proof_budget(amount: usize, input_nodes: usize) -> bool {
-    consume_budget(BudgetKind::ProofNodes, amount, || input_nodes)
+    consume_budget(BudgetMeter::ProofNodes, amount, || input_nodes)
 }
 
 pub(crate) fn consume_candidate_budget(amount: usize, output_nodes: usize) -> bool {
-    consume_budget(BudgetKind::CandidateNodes, amount, || output_nodes)
+    consume_budget(BudgetMeter::CandidateNodes, amount, || output_nodes)
 }
 
 fn stop_candidate_search(observed_nodes: usize) {
@@ -335,7 +339,7 @@ where
 pub struct NormalizationLimit {
     pub iterations: usize,
     pub remaining_size: usize,
-    pub budget_kind: Option<BudgetKind>,
+    budget_kind: Option<BudgetKind>,
     pub peak_intermediate_size: usize,
 }
 
@@ -463,7 +467,7 @@ fn normalize_with_impl(
     let memo = RefCell::new(HashMap::new());
     let mut current = expr;
     for iteration in 0..iteration_limit {
-        if !consume_budget(BudgetKind::Steps, 1, || current.size()) {
+        if !consume_budget(BudgetMeter::Steps, 1, || current.size()) {
             return Err(fixed_point_limit(
                 iteration,
                 &current,

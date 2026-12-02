@@ -1,7 +1,7 @@
 //! Load the closed UTF-8 Java source tree for the formal source entry.
 
 use crate::error::PipelineError;
-use simulator_parser::{parse, JavaProgram, ParseOptions};
+use simulator_parser::{parse, JavaProgram};
 use std::{
     collections::BTreeMap,
     fs,
@@ -43,7 +43,6 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
     paths.sort();
     let mut program = JavaProgram::new();
     let mut sources = BTreeMap::new();
-    let options = ParseOptions::default();
     for path in paths {
         let file = path.to_str().ok_or_else(|| {
             PipelineError::Resolve(format!(
@@ -74,7 +73,7 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
                 "[SOURCE-DECODE-FAILED] failed to decode {file} as UTF-8"
             ))
         })?;
-        let parsed = parse(content, file, &options).map_err(|error| {
+        let parsed = parse(content, file).map_err(|error| {
             PipelineError::Resolve(crate::preprocess::required(
                 "SOURCE-PARSE-FAILED",
                 file,

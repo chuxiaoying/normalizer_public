@@ -7,12 +7,6 @@
 use crate::ast::*;
 use crate::java_unicode::{self, Surrogates};
 use normalizer_feedback::Invariant as _;
-/// 解析选项。
-///
-/// Parser 只负责 Java 语言语法；代码生成必须由引擎外的预处理完成。
-#[derive(Debug, Default)]
-pub struct ParseOptions {}
-
 /// 解析错误。
 #[derive(Debug, Clone)]
 pub enum ParseError {
@@ -42,11 +36,7 @@ impl std::fmt::Display for ParseError {
 impl std::error::Error for ParseError {}
 
 /// 解析一个 Java 源码文件，返回包含类定义的 JavaProgram。
-pub fn parse(
-    source: &str,
-    file_hint: &str,
-    _opts: &ParseOptions,
-) -> Result<JavaProgram, ParseError> {
+pub fn parse(source: &str, file_hint: &str) -> Result<JavaProgram, ParseError> {
     let translated = java_unicode::translate(source)
         .map_err(|(offset, msg)| Parser::new(source, file_hint).err_at(offset, msg))?;
     let input = translated.as_ref().map_or(source, |t| t.text.as_str());

@@ -1,4 +1,4 @@
-pub mod primitive;
+pub(crate) mod primitive;
 pub mod relation;
 
 pub mod composite;

@@ -90,8 +90,11 @@ pub(crate) fn rebuild_with_children_simplified(
             }
         }
 
-        // CASE arms are simplified by the caller in their effective domains.
-        ExprKind::CaseWhen { .. } => expr.clone(),
+        // Both callers handle CASE arms in their effective domains before
+        // invoking the generic same-domain child rebuild.
+        ExprKind::CaseWhen { .. } => {
+            normalizer_feedback::unreachable!("CASE must be rebuilt in its effective arm domains")
+        }
 
         ExprKind::ArrayLit(items) => {
             let rebuilt: Vec<_> = items.iter().map(recurse).collect();
