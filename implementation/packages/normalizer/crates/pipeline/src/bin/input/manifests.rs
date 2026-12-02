@@ -139,13 +139,13 @@ pub fn check(directory: &Path) -> Result<(), String> {
     let root = directory.canonicalize().map_err(|e| e.to_string())?;
     let mut directories = vec![root.clone()];
     while let Some(dir) = directories.pop() {
-        let mut paths = fs::read_dir(dir)
+        let mut paths = fs::read_dir(&dir)
             .and_then(|entries| {
                 entries
                     .map(|entry| entry.map(|e| e.path()))
                     .collect::<Result<Vec<_>, _>>()
             })
-            .map_err(|e| e.to_string())?;
+            .map_err(|e| format!("[NORM-INPUT-MANIFEST] {}: {e}", dir.display()))?;
         paths.sort();
         for path in paths {
             let name = path.file_name().and_then(|n| n.to_str());
