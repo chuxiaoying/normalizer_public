@@ -1,4 +1,4 @@
-import { expectCondition, panic } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, expectCondition, panic } from '../diagnostics/internal.mjs';
 // JavaScript/TypeScript syntax front-end. It lowers a deliberately explicit
 // event subset to the language-neutral IR; it does not execute code or infer
 // framework/template semantics.
@@ -133,7 +133,9 @@ export function nativeTextErrorConstructor(expression, checker) {
   const thrown = unwrapParens(expression);
   if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)) return;
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
-  if (thrown.arguments?.length !== 1) return;
+  if (thrown.arguments?.length !== 1)
+    throw new DiagnosticFailure('NORM-TS-MODULE',
+      'native error needs its checked platform constructor and a text argument (exactly one argument)');
   const name = thrown.expression.text;
   if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
 }
