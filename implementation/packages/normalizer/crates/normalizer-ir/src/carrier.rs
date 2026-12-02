@@ -345,6 +345,10 @@ pub enum Node {
     NumberVector {
         items: Vec<Node>,
     },
+    #[serde(rename = "value.fixed_tuple")]
+    FixedTuple {
+        items: Vec<Node>,
+    },
     #[serde(rename = "value.ordered_text_map")]
     OrderedTextMap {
         entries: Vec<OrderedMapEntry>,

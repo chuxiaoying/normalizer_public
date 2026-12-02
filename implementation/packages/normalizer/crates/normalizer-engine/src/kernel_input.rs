@@ -509,6 +509,7 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         Ty::Ref
         | Ty::Unit
         | Ty::Task(_)
+        | Ty::Tuple(_)
         | Ty::OrderedTextMap
         | Ty::LocalTextMap
         | Ty::LocalRelation => return Err(fail("this value type has no input symbol contract")),

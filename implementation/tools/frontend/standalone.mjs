@@ -961,8 +961,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');
       const items = expr.items.map(lowerChild);
-      if (items.some(item => item.type !== 'number')) fail('readonly Vector literal requires a closed list of numbers');
-      return {type: 'number[]', node: internal('value.number_vector', {items: items.map(item => item.node)})};
+      const values = items.map(item => item.node);
+      if (items.every(item => item.type === 'number'))
+        return {type: 'number[]', node: internal('value.number_vector', {items: values})};
+      return {type: 'fixed-tuple', node: internal('value.fixed_tuple', {items: values})};
     }
     if (expr.op === 'select') {
       const test = lowerChild(expr.condition);
@@ -1049,7 +1051,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
               if (member.dotDotDotToken || !ts.isIdentifier(member.name)
                   || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
                 fail('record destructure requires explicit named fields');
-              const type = scalarAt(member.name);
+              const checked = bindings.getTypeAtLocation(member.name);
+              let type = scalarType(checked);
+              if (!type && (bindings.isArrayType(checked) || bindings.isTupleType(checked))) type = 'fixed-tuple';
               if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
               const field = (member.propertyName ?? member.name).text;
               const localName = acquisitionName();

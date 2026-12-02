@@ -79,6 +79,7 @@ pub enum ValueType {
     Seq(Box<ValueType>),
     Record(BTreeMap<String, ValueType>),
     Vector(Box<ValueType>),
+    Tuple(Vec<ValueType>),
     OrderedTextMap,
     LocalTextMap,
     LocalRelation,
@@ -131,6 +132,7 @@ impl ValueType {
             | Self::CalendarDate
             | Self::LocalTextMap
             | Self::LocalRelation
+            | Self::Tuple(_)
             | Self::Seq(_) => false,
         }
     }

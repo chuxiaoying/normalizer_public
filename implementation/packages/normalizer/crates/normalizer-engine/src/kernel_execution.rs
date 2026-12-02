@@ -827,6 +827,27 @@ impl<'a> Engine<'a> {
         self.execute_call_frame(name, function, captures, path)
     }
 
+    fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
+        let array = value.scalar()?;
+        let items = array
+            .as_array_lit()
+            .ok_or_else(|| fail("spread needs exact tuple slots"))?;
+        let types = match value.ty() {
+            Ty::Tuple(types) => types,
+            Ty::Vector(item) if matches!(*item, Ty::Integer | Ty::Decimal) => vec![*item; items.len()],
+            _ => return Err(fail("spread requires an acquired tuple")),
+        };
+        normalizer_feedback::assert_invariant!(
+            types.len() == items.len(),
+            "tuple slots have acquired types"
+        );
+        Ok(types
+            .into_iter()
+            .zip(items.iter().cloned())
+            .map(|(ty, value)| AdmittedConstant { ty, value })
+            .collect())
+    }
+
     fn call_arguments(
         &mut self,
         parts: &[normalizer_ir::carrier::CallPart],
@@ -845,21 +866,10 @@ impl<'a> Engine<'a> {
             };
             path = live;
             if spread {
-                let Ty::Vector(item) = value.ty() else {
-                    return Err(fail("spread requires an acquired numeric tuple"));
-                };
-                if !matches!(*item, Ty::Integer | Ty::Decimal) {
-                    normalizer_feedback::unreachable!("source vector spread has numeric elements");
-                }
-                let array = value.scalar()?;
-                let items = array
-                    .as_array_lit()
-                    .ok_or_else(|| fail("spread needs exact tuple slots"))?;
                 values.extend(
-                    items
-                        .iter()
-                        .cloned()
-                        .map(|value| Value::Term((*item).clone(), value)),
+                    Self::fixed_tuple_fields(value)?
+                        .into_iter()
+                        .map(|item| Value::Term(item.ty, item.value)),
                 );
             } else {
                 values.push(value);
@@ -1328,7 +1338,9 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Unit, b::lit_null()))
             }
 
-            Node::NumberVector { items } => {
+            Node::NumberVector { items } | Node::FixedTuple { items } => {
+                let numeric = matches!(n, Node::NumberVector { .. });
+                let mut types = Vec::new();
                 let mut values = Vec::with_capacity(items.len());
                 let mut active = path;
                 for item in items {
@@ -1338,14 +1350,22 @@ impl<'a> Engine<'a> {
                             b::lit_null(),
                         ));
                     };
-                    normalizer_feedback::assert_invariant!(
-                        value.ty() == Ty::Decimal,
-                        "readonly Vector literal requires exact business numbers"
-                    );
+                    if numeric {
+                        normalizer_feedback::assert_invariant!(
+                            value.ty() == Ty::Decimal,
+                            "readonly Vector literal requires exact business numbers"
+                        );
+                    } else {
+                        types.push(value.ty());
+                    }
                     active = continuing;
                     values.push(value.scalar()?);
                 }
-                values::number_vector(values)
+                if numeric {
+                    values::number_vector(values)
+                } else {
+                    Ok(Value::Term(Ty::Tuple(types), b::array_lit(values)))
+                }
             }
             Node::Undefined => Ok(Value::Term(Ty::Unit, b::lit_null())),
             Node::IsUndefined { value } => {
@@ -1382,6 +1402,14 @@ impl<'a> Engine<'a> {
                             };
                             active = path;
                             match source.ty() {
+                                Ty::Tuple(_) | Ty::Vector(_) => {
+                                    fields.extend(
+                                        Self::fixed_tuple_fields(source)?
+                                            .into_iter()
+                                            .enumerate()
+                                            .map(|(index, field)| (index.to_string(), field)),
+                                    );
+                                }
                                 Ty::Record(members) => {
                                     for name in members.keys() {
                                         let value =
