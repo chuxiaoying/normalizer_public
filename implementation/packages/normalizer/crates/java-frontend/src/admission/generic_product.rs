@@ -12,11 +12,9 @@ pub(crate) struct Product<'a> {
 
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let parameters = class.type_parameters();
-    if parameters.is_empty()
-        || class.is_interface()
-        || (if (class.supertype().is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:17:12") } else { false })
-        || !class.interfaces().is_empty()
-        || (if (!class.static_initializers().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:19:12") } else { false })
+    if ({ let condition = ({ let condition = parameters.is_empty()
+        || class.is_interface(); if !condition { normalizer_feedback::expect_condition((class.supertype().is_some()), false, "unobserved condition R45"); } condition })
+        || !class.interfaces().is_empty(); if !condition { normalizer_feedback::expect_condition((!class.static_initializers().is_empty()), false, "unobserved condition R47"); } condition })
         || !class.annotations().is_empty()
     {
         return None;
@@ -61,10 +59,9 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         else {
             return None;
         };
-        if (if (!matches!(target.as_ref(), E::Ident(receiver) if (if (receiver == "this") { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:61") }))) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:12") } else { false })
-            || field_from_argument
+        if { normalizer_feedback::expect_condition((!matches!(target.as_ref(), E::Ident(receiver) if { normalizer_feedback::expect_condition((receiver == "this"), true, "unobserved condition R51"); true })), false, "unobserved condition R49"); field_from_argument
                 .iter()
-                .any(|(prior, _)| *prior == field.as_str())
+                .any(|(prior, _)| *prior == field.as_str()) }
         {
             return None;
         }

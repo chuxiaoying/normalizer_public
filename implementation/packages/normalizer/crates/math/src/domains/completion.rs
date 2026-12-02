@@ -26,7 +26,7 @@ pub fn class_observation<'a>(
         _ => return None,
     };
     let [receipt, class] = args else {
-        normalizer_feedback::unreachable!("registered completion observations have exactly two operands");
+        normalizer_feedback::unexpected("unobserved path R158")
     };
     let crate::Lit::Str(class) = class.as_lit()? else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:31:9") };
     Some((operation, receipt, class))
@@ -41,7 +41,17 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
         ..
     } = receipt.as_sym_var()?
     else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:40:9") };
-    if operation != "completion.is_throw" || (if (primitive_type != "normalized.completion") { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:48:46") } else { false }) {
+    if {
+        let condition = operation != "completion.is_throw";
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (primitive_type != "normalized.completion"),
+                false,
+                "unobserved condition R159",
+            );
+        }
+        condition
+    } {
         return None;
     }
     Some((receipt, *binding_id, class))
@@ -176,7 +186,7 @@ pub fn multi_failure_return<'a>(name: &str, args: &'a [Expr]) -> Option<(&'a Exp
         return None;
     }
     let [receipt, classes] = args else {
-        normalizer_feedback::unreachable!("registered completion observations have exactly two operands");
+        normalizer_feedback::unexpected("unobserved path R161")
     };
     let classes = classes
         .as_array_lit()?

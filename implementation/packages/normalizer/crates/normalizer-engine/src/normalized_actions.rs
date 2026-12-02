@@ -68,7 +68,7 @@ impl Project {
             let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 need(
-                    ((if (builtin_exception(exception)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:71:22") } else { false }) || self.exceptions.contains_key(exception))
+                    ({ normalizer_feedback::expect_condition((builtin_exception(exception)), false, "unobserved condition R421"); self.exceptions.contains_key(exception) })
                         && exceptions.insert(exception.clone()),
                     "unknown/duplicate port exception",
                 )?;
@@ -260,13 +260,57 @@ impl Engine<'_> {
             normalizer_feedback::unreachable!("bound synchronous call must name a checked port")
         });
         let contract = &checked.declaration;
-        if !identifier(site)
-            || (if (contract.endpoint != target) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:264:16") } else { false })
-            || (if (contract.effect != "sync") { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:265:16") } else { false })
-            || (if (!contract.parameters.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:266:16") } else { false })
-            || (if (checked.completion.returns != Ty::Unit) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:267:16") } else { false })
-            || (if (checked.completion.throwing()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:268:16") } else { false })
-        {
+        if {
+            let condition = {
+                let condition = {
+                    let condition = {
+                        let condition = {
+                            let condition = !identifier(site);
+                            if !condition {
+                                normalizer_feedback::expect_condition(
+                                    (contract.endpoint != target),
+                                    false,
+                                    "unobserved condition R423",
+                                );
+                            }
+                            condition
+                        };
+                        if !condition {
+                            normalizer_feedback::expect_condition(
+                                (contract.effect != "sync"),
+                                false,
+                                "unobserved condition R425",
+                            );
+                        }
+                        condition
+                    };
+                    if !condition {
+                        normalizer_feedback::expect_condition(
+                            (!contract.parameters.is_empty()),
+                            false,
+                            "unobserved condition R427",
+                        );
+                    }
+                    condition
+                };
+                if !condition {
+                    normalizer_feedback::expect_condition(
+                        (checked.completion.returns != Ty::Unit),
+                        false,
+                        "unobserved condition R429",
+                    );
+                }
+                condition
+            };
+            if !condition {
+                normalizer_feedback::expect_condition(
+                    (checked.completion.throwing()),
+                    false,
+                    "unobserved condition R431",
+                );
+            }
+            condition
+        } {
             normalizer_feedback::unreachable!(
                 "bound synchronous call must preserve its declared void port"
             );
@@ -518,11 +562,7 @@ impl Engine<'_> {
         let mut guards = Vec::with_capacity(groups.len());
         for group in groups {
             if group.fallback {
-                if (if (fallback) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:20") } else { false }) || (if (!group.labels.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:32") } else { false }) || (if (!group.text_labels.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:60") } else { false }) {
-                    normalizer_feedback::unreachable!(
-                        "the sole default group carries no case labels"
-                    );
-                }
+                { normalizer_feedback::expect_condition((fallback), false, "unobserved condition R433"); normalizer_feedback::expect_condition((!group.labels.is_empty()), false, "unobserved condition R435"); normalizer_feedback::expect_condition((!group.text_labels.is_empty()), false, "unobserved condition R437");  }
                 fallback = true;
             }
             let mut guard = b::lit_bool(false);
@@ -862,7 +902,17 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
-        if max_iterations == 0 && setup.is_empty() && (if (update.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:867:55") }) {
+        if {
+            let condition = max_iterations == 0 && setup.is_empty();
+            if condition {
+                normalizer_feedback::expect_condition(
+                    (update.is_empty()),
+                    true,
+                    "unobserved condition R439",
+                );
+            }
+            condition
+        } {
             if let Some((false, breaks)) = Self::pre_test_paths(body) {
                 // Acquire the source condition once. Only a bound break
                 // is consumed here; returns and throws keep their owner.
@@ -1004,7 +1054,7 @@ impl Engine<'_> {
             let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
                 .alternatives();
             match outcome.as_slice() {
-                [only] if (if (only.guard.as_bool() == Some(true)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1009:27") }) => match only.outcome {
+                [only] => { normalizer_feedback::expect_condition((only.guard.as_bool() == Some(true)), true, "unobserved condition R441"); match only.outcome {
                     CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
                         exits.push((live, frame.clone()));
                         break;
@@ -1014,7 +1064,7 @@ impl Engine<'_> {
                     _ => normalizer_feedback::unreachable!(
                         "source scalar induction permits only loop transfers"
                     ),
-                },
+                } },
                 _ => normalizer_feedback::unreachable!(
                     "source scalar induction has one definite body outcome"
                 ),
@@ -1548,14 +1598,7 @@ impl Engine<'_> {
                         .get(port)
                         .expect_invariant("an invocation retains its checked port contract")
                         .clone();
-                    if (if (checked.declaration.effect != "async-barrier") { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1553:24") } else { false })
-                        || (if (checked.completion.returns != Ty::Unit) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1554:28") } else { false })
-                        || (if (checked.completion.throwing()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1555:28") } else { false })
-                    {
-                        normalizer_feedback::unreachable!(
-                            "detached calls require a bound nonthrowing void async port"
-                        );
-                    }
+                    { normalizer_feedback::expect_condition((checked.declaration.effect != "async-barrier"), false, "unobserved condition R443"); normalizer_feedback::expect_condition((checked.completion.returns != Ty::Unit), false, "unobserved condition R445"); normalizer_feedback::expect_condition((checked.completion.throwing()), false, "unobserved condition R447");  }
                     let guard = self.normal_path(self.action_path.clone());
                     let args = self.normalize_acquired_port_arguments(args, &guard);
                     let binding = self.fresh_binding();
@@ -1635,21 +1678,11 @@ impl Engine<'_> {
                             .get(class)
                             .is_some_and(|ty| ty == "text")
                         && payload.is_some();
-                    if !(self.project.type_only_exception(class) || (if (native_text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1640:69") })) {
-                        normalizer_feedback::unreachable!(
-                            "a source throw carries its bound exception class"
-                        );
-                    }
+                    { { let condition = self.project.type_only_exception(class); if !condition { normalizer_feedback::expect_condition((native_text), true, "unobserved condition R449"); } }  }
                     let payload = match payload {
                         None => None,
                         Some(payload) => {
-                            if !(crate::exception_catalog::native_text_exception_type(class)
-                                || (if (native_text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1649:36") }))
-                            {
-                                normalizer_feedback::unreachable!(
-                                    "a source throw payload has a bound text constructor"
-                                );
-                            }
+                            { { let condition = crate::exception_catalog::native_text_exception_type(class); if !condition { normalizer_feedback::expect_condition((native_text), true, "unobserved condition R451"); } }  }
                             let observed = self.action_value(payload, env)?;
                             (need(
                                 observed.ty() == Ty::Text,

@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { expectCondition, panic } from '../diagnostics/internal.mjs';
 // JavaScript/TypeScript syntax front-end. It lowers a deliberately explicit
 // event subset to the language-neutral IR; it does not execute code or infer
 // framework/template semantics.
@@ -79,7 +79,7 @@ export function exactIntegerLiteral(node, sf) {
     value = BigInt(text);
   } else {
     const parts = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(text);
-    if (!parts) panic.unreachable('the checked TypeScript AST has a nonnumeric numeric literal');
+    if (!parts) panic.unexpected('the checked TypeScript AST has a nonnumeric numeric literal');
     const [, whole, fraction = '', exponent = '0'] = parts;
     const digits = (whole + fraction).replace(/^0+/, '');
     if (!digits) return '0';
@@ -110,13 +110,13 @@ export function exactDecimalToken(node, sf) {
   if (!ts.isNumericLiteral(node)) return undefined;
   const token = node.getText(sf).replaceAll('_', '');
   const parts = /^(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(token);
-  if (!parts) panic.unreachable('integer literal lowering must handle nondecimal numeric literals first');
+  if (!parts) panic.unexpected('integer literal lowering must handle nondecimal numeric literals first');
   const [, whole, fraction = '', exponent = '0'] = parts;
   const power = BigInt(exponent) - BigInt(fraction.length);
   if (power < -1_000_000n || power > 1_000_000n)
     panic.capacity('exact decimal literal expansion budget exceeded');
   const digits = (whole + fraction).replace(/^0+/, '');
-  if (!digits) panic.unreachable('integer literal lowering must handle a zero coefficient first');
+  if (!digits) panic.unexpected('integer literal lowering must handle a zero coefficient first');
   return {digits, power: Number(power), negative};
 }
 
@@ -129,10 +129,11 @@ export function nativeCoreIdentifier(node, checker) {
 }
 
 export function nativeTextErrorConstructor(expression, checker) {
-  if (!expression) panic.unreachable('a checked throw statement must contain an expression');
+  if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
-  if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)
-      || (thrown.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/source-syntax.mjs:135:30")) || thrown.arguments?.length !== 1) return;
+  if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)) return;
+  expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
+  if (thrown.arguments?.length !== 1) return;
   const name = thrown.expression.text;
   if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
 }

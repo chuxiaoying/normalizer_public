@@ -22,8 +22,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
         // Identity cancellation is not a cross product. Check the whole
         // acquired value, including every guard and a real fallback: two
         // identical partial CASEs still have an unobserved domain.
-        if *op == BinOpKind::Sub
-            && (if (left.size() <= 2048) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:26:16") })
+        if ({ let condition = *op == BinOpKind::Sub; if condition { normalizer_feedback::expect_condition((left.size() <= 2048), true, "unobserved condition R182"); } condition })
             && left.depth() <= 48
             && left == right
             && acquired_integer(left)
@@ -74,7 +73,7 @@ fn reduce_same_partition(
     if guard != right_guard
         || [left, right]
             .into_iter()
-            .any(|expr| (if (expr.size() > 2048) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:77:25") } else { false }) || expr.depth() > 48)
+            .any(|expr| { normalizer_feedback::expect_condition((expr.size() > 2048), false, "unobserved condition R184"); expr.depth() > 48 })
         || !acquired_guard(guard)
         || [left_yes, left_no, right_yes, right_no]
             .into_iter()
@@ -280,7 +279,7 @@ fn acquired_guard(value: &Expr) -> bool {
         primitive_type,
     }) = value.as_sym_var()
     {
-        return (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:289:16") }) && acquired_parameter(name);
+        return { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R186"); acquired_parameter(name) };
     }
     if let Some((UnaryOpKind::Not, operand)) = value.as_unary_op() {
         return acquired_guard(operand);
@@ -289,9 +288,9 @@ fn acquired_guard(value: &Expr) -> bool {
         Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
             acquired_guard(left) && acquired_guard(right)
         }
-        Some((op, left, right)) if (if (op.swapped_comparison().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:298:36") }) => {
+        Some((op, left, right)) => { normalizer_feedback::expect_condition((op.swapped_comparison().is_some()), true, "unobserved condition R188"); {
             acquired_integer(left) && acquired_integer(right)
-        }
+        } },
         _ => false,
     }
 }

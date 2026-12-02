@@ -381,13 +381,10 @@ impl Lowering<'_> {
                 {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target)
-                    && matches!(
-                        domain,
-                        Domain::Text
+                    && match domain { Domain::Text
                             | Domain::WideValue
                             | Domain::NullReference
-                            | Domain::Object(_)
-                    )
+                            | Domain::Object(_) => true, _ => normalizer_feedback::unexpected("unobserved path R72") }
                 {
                     (Bool, Node::ReferencePresent { value })
                 } else if matches!(
@@ -486,9 +483,9 @@ impl Lowering<'_> {
                         B::Le => O::Le,
                         B::Gt => O::Gt,
                         B::Ge => O::Ge,
-                        _ => normalizer_feedback::unreachable!(
+                        _ => normalizer_feedback::unexpected(format_args!(
                             "admitted decimal operator has an IR lowering"
-                        ),
+                        )),
                     };
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
@@ -632,20 +629,14 @@ impl Lowering<'_> {
                     (B::Eq | B::Ne, a, z)
                         if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
                             || matches!(z, Domain::WideValue | Domain::KnownWideReference))
-                            && matches!(
-                                a,
-                                Domain::WideValue
+                            && match a { Domain::WideValue
                                     | Domain::KnownWideReference
                                     | Domain::Object(_)
-                                    | Domain::NullReference
-                            )
-                            && matches!(
-                                z,
-                                Domain::WideValue
+                                    | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R75") }
+                            && match z { Domain::WideValue
                                     | Domain::KnownWideReference
                                     | Domain::Object(_)
-                                    | Domain::NullReference
-                            ) =>
+                                    | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R76") } =>
                     {
                         (
                             Bool,
@@ -657,10 +648,7 @@ impl Lowering<'_> {
                         )
                     }
                     (B::Eq | B::Ne, a, z)
-                        if matches!(
-                            a,
-                            Domain::Object(_) | Domain::Interface(_) | Domain::NullReference
-                        ) && matches!(
+                        if match a { Domain::Object(_) | Domain::Interface(_) | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R77") } && matches!(
                             z,
                             Domain::Object(_) | Domain::Interface(_) | Domain::NullReference
                         ) && (a == z
@@ -925,10 +913,7 @@ impl Lowering<'_> {
                     self.declared_row_owner(&declared.returns)
                         .map(Domain::ProjectedRecord)
                 })?;
-                if !matches!(
-                    returns,
-                    Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_)
-                ) {
+                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => normalizer_feedback::unexpected("unobserved path R78") } {
                     normalizer_feedback::unreachable!(
                         "external return family was checked before expression lowering"
                     );

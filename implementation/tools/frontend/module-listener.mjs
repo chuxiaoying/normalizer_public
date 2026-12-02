@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { expectCondition, panic } from '../diagnostics/internal.mjs';
 // Closed lowering for a local listener slot and typed synchronous calls.
 // A registration writes the lexical callback; dispatch evaluates its body.
 import ts from 'typescript';
@@ -189,9 +189,10 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       written = value('number', number);
     } else if (field === 'bool' && (is(rhs, ts.SyntaxKind.TrueKeyword) || is(rhs, ts.SyntaxKind.FalseKeyword))) {
       written = value('bool', is(rhs, ts.SyntaxKind.TrueKeyword));
-    } else if (field === 'bool' && ts.isIdentifier(rhs) && fn.parameters.includes(declarationOf(rhs))) {
+    } else {
+      expectCondition(field === 'bool' && ts.isIdentifier(rhs) && fn.parameters.includes(declarationOf(rhs)), 'unexpected listener assignment');
       written = {op: 'var', name: rhs.text};
-    } else panic.unexpected("coverage blind spot: frontend/module-listener.mjs:193:6");
+    }
     retainStateField(environment, root.text, path, state.source, field);
     sink.push({op: 'write_state', target: [root.text, ...path], value: written});
   }

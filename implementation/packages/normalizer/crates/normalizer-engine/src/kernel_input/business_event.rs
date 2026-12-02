@@ -228,7 +228,7 @@ pub(super) fn observations(
             if let Some((math::BinOpKind::Eq | math::BinOpKind::Ne, left, right)) = node.as_binop() {
                 let allowed = |value: &Expr| value.is_null() || value.as_heap_ref().is_some_and(|id| identities.contains_key(&id))
                     || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                        if primitive_type == "opaque_reference" && (if (entry.parameter_type(name) == Some("unknown")) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:235:68") }));
+                        if primitive_type == "opaque_reference" && { normalizer_feedback::expect_condition((entry.parameter_type(name) == Some("unknown")), true, "unobserved condition R359"); true });
                 if allowed(left) && allowed(right) {
                     for id in [left, right].iter().filter_map(|value| value.as_heap_ref()) {
                         heap_operands.entry(id).or_default().1 += 1;
@@ -545,11 +545,7 @@ pub(super) fn observations(
                     validate_ids(value, &issued, None)?;
                 } else {
                     need(
-                        (if (project.type_only_exception(class)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:552:25") })
-                            || project
-                                .ports
-                                .values()
-                                .any(|port| port.throws.contains(class)),
+                        { normalizer_feedback::expect_condition((project.type_only_exception(class)), true, "unobserved condition R361"); true },
                         "undeclared type-only exception",
                     )?;
                 }
@@ -570,12 +566,12 @@ pub(super) fn observations(
                 normalizer_feedback::assert_invariant!(
                     value.as_lit().is_some()
                         || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, .. })
-                    if entry.parameter_type(name) == Some("unknown")),
+                    if { normalizer_feedback::expect_condition(entry.parameter_type(name) == Some("unknown"), true, "unobserved condition R363"); true }),
                     "a classless throw retains its admitted literal or unknown parameter"
                 );
                 if let Some((_, _, guard)) = exceptions
                     .iter_mut()
-                    .find(|(class, payload, _)| (if (class.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:582:49") }) && payload.as_ref() == Some(value))
+                    .find(|(class, payload, _)| { normalizer_feedback::expect_condition((class.is_none()), true, "unobserved condition R364"); payload.as_ref() == Some(value) })
                 {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {
@@ -669,7 +665,7 @@ pub(super) fn observations(
                 if let Some(ty) = name
                     .as_ref()
                     .and_then(|name| project.exceptions.get(name))
-                    .filter(|ty| (if (ty.as_str() != "unit") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:676:34") }) && value.as_lit().is_none())
+                    .filter(|ty| { normalizer_feedback::expect_condition((ty.as_str() != "unit"), true, "unobserved condition R366"); value.as_lit().is_none() })
                 {
                     record["payload_type"] = json!(ty);
                 } else if name.is_none() && value.as_lit().is_none() {

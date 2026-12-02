@@ -113,7 +113,7 @@ impl math::SortContext for ExecutionOrder<'_> {
     fn is_total_receipt_value(&self, binding: u64) -> bool {
         self.effects.events().iter().any(|event| event.guard.as_bool() == Some(true)
             && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
-                if receipt.binding_id() == binding && (if (!completion.throwing()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:116:55") })))
+                if receipt.binding_id() == binding && { normalizer_feedback::expect_condition((!completion.throwing()), true, "unobserved condition R257"); true }))
     }
 }
 
@@ -921,7 +921,7 @@ impl<'a> Engine<'a> {
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
                     (left.ty() == Ty::Text || a.is_null())
-                        && (right.ty() == Ty::Text || z.is_null()),
+                        && (right.ty() == Ty::Text || { normalizer_feedback::expect_condition(z.is_null(), true, "unobserved condition R259"); true }),
                     "source text comparison operands are text or null",
                 );
                 let equal = match (a.is_null(), z.is_null()) {
@@ -938,7 +938,7 @@ impl<'a> Engine<'a> {
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    left.ty() == Ty::Text && right.ty() == Ty::Text && !a.is_null() && !z.is_null(),
+                    left.ty() == Ty::Text && right.ty() == Ty::Text && { normalizer_feedback::expect_condition(!a.is_null(), true, "unobserved condition R260"); true } && { normalizer_feedback::expect_condition(!z.is_null(), true, "unobserved condition R261"); true },
                     "native text concatenation requires two non-null text values"
                 );
                 Ok(Value::Term(
@@ -971,7 +971,7 @@ impl<'a> Engine<'a> {
                     matches!(
                         value.as_binop(),
                         Some((BinOpKind::Add, left, right))
-                            if (if (intrinsically_present_text(left)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:978:32") }) && (if (intrinsically_present_text(right)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:978:68") })
+                            if { normalizer_feedback::expect_condition((intrinsically_present_text(left)), true, "unobserved condition R262"); true } && { normalizer_feedback::expect_condition((intrinsically_present_text(right)), true, "unobserved condition R264"); true }
                     )
                 }
                 fn present(value: &Expr, path: Expr) -> bool {
@@ -1021,7 +1021,7 @@ impl<'a> Engine<'a> {
                     }
                     // Non-null text symbols are already acquired text, even
                     // when they occur inside a lazy nullable text choice.
-                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) if primitive_type == "text" => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1"), Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
+                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "text", true, "unobserved condition R266"); normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1") }, Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
                         return Some(value.clone());
                     }
                     let (arms, fallback) = value.as_total_case_when()?;
@@ -1071,7 +1071,7 @@ impl<'a> Engine<'a> {
             Node::TrimText { value } => {
                 let text = self.node(value, env, path)?;
                 normalizer_feedback::assert_invariant!(
-                    text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()),
+                    text.ty() == Ty::Text || { normalizer_feedback::expect_condition(text.scalar().is_ok_and(|value| value.is_null()), true, "unobserved condition R267"); true },
                     "source trim operand is text or null",
                 );
                 Ok(Value::Term(
@@ -1108,7 +1108,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    (text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()))
+                    (text.ty() == Ty::Text || { normalizer_feedback::expect_condition(text.scalar().is_ok_and(|value| value.is_null()), true, "unobserved condition R268"); true })
                         && fallback.ty() == Ty::Text,
                     "standard defaultIfBlank requires text operands"
                 );
@@ -1410,7 +1410,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    { normalizer_feedback::expect_condition(left.ty() == Ty::Decimal, true, "unobserved condition R269"); true } && { normalizer_feedback::expect_condition(right.ty() == Ty::Decimal, true, "unobserved condition R270"); true },
                     "source decimal product operands are exact decimals",
                 );
                 let value = math::domains::decimal::multiply(left.scalar()?, right.scalar()?);
@@ -1424,7 +1424,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    value.ty() == Ty::Decimal && scale.ty() == Ty::Integer,
+                    { normalizer_feedback::expect_condition(value.ty() == Ty::Decimal, true, "unobserved condition R271"); true } && scale.ty() == Ty::Integer,
                     "round requires an exact decimal and integer scale"
                 );
                 let value =
@@ -1448,9 +1448,7 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer"
                 );
-                if (if (*step <= 0) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1460:20") } else { false }) || (if (increment % step != 0) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1460:34") } else { false }) {
-                    normalizer_feedback::unreachable!("affine proof certifies the step and slope");
-                }
+                { normalizer_feedback::expect_condition((*step <= 0), false, "unobserved condition R272"); normalizer_feedback::expect_condition((increment % step != 0), false, "unobserved condition R274");  }
                 let slope = increment / step;
                 let input = value.scalar()?;
                 let boundary = b::lit_integer(*boundary);
@@ -1746,8 +1744,7 @@ impl<'a> Engine<'a> {
                     };
                     need(
                         value.ty() == typ
-                            || matches!(typ, Ty::Record(_))
-                                && (if (value.ty() == Ty::Ref) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1759:36") })
+                            || ({ let condition = matches!(typ, Ty::Record(_)); if condition { normalizer_feedback::expect_condition((value.ty() == Ty::Ref), true, "unobserved condition R276"); } condition })
                                 && record_arguments.contains_key(&index),
                         "external argument disagrees with its bound domain",
                     )?;
@@ -2349,7 +2346,7 @@ impl<'a> Engine<'a> {
                         return None;
                     };
                     let (yes, no) = (env.get(then)?, env.get(otherwise)?);
-                    if yes.ty() != Ty::Integer || (if (no.ty() != Ty::Integer) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2361:51") } else { false }) {
+                    if { let condition = yes.ty() != Ty::Integer; if !condition { normalizer_feedback::expect_condition((no.ty() != Ty::Integer), false, "unobserved condition R278"); } condition } {
                         return None;
                     }
                     let domain = self.node_live_path(path.clone());
@@ -2382,7 +2379,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    left.ty() == Ty::Bool && right.ty() == Ty::Bool,
+                    { normalizer_feedback::expect_condition(left.ty() == Ty::Bool, true, "unobserved condition R280"); true } && { normalizer_feedback::expect_condition(right.ty() == Ty::Bool, true, "unobserved condition R281"); true },
                     "source eager Boolean operands have Boolean types",
                 );
                 let (left, right) = (left.scalar()?, right.scalar()?);
@@ -2465,7 +2462,7 @@ impl<'a> Engine<'a> {
                     _ => BinOpKind::Eq,
                 };
                 normalizer_feedback::assert_invariant!(
-                    op == BinOpKind::Eq || l.ty() == Ty::Integer,
+                    op == BinOpKind::Eq || { normalizer_feedback::expect_condition(l.ty() == Ty::Integer, true, "unobserved condition R282"); true },
                     "source ordered comparisons use exact integers",
                 );
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
@@ -2886,12 +2883,11 @@ impl Engine<'_> {
         self.semantic_calls += 1;
         let signature = &f.signature;
         need(
-            (if (signature.parameters.len() == args.len()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2898:13") })
-                && signature
+            { normalizer_feedback::expect_condition((signature.parameters.len() == args.len()), true, "unobserved condition R287"); signature
                     .parameters
                     .iter()
                     .zip(&args)
-                    .all(|(parameter, value)| parameter.ty == value.ty()),
+                    .all(|(parameter, value)| parameter.ty == value.ty()) },
             "executable argument type mismatch",
         )?;
         let frame = format!("semantic:{name}");
@@ -2935,7 +2931,7 @@ impl Engine<'_> {
 fn data_key(value: &Value) -> Result<String> {
     let scalar = value.scalar()?;
     match scalar.as_lit() {
-        Some(math::Lit::Str(key)) if (if (value.ty() == Ty::Text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2947:38") }) => Ok(key.clone()),
+        Some(math::Lit::Str(key)) => { normalizer_feedback::expect_condition((value.ty() == Ty::Text), true, "unobserved condition R289"); Ok(key.clone()) },
         _ => Err(fail("data property key must be an acquired text literal")),
     }
 }

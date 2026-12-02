@@ -380,13 +380,30 @@ fn inert_singleton_target<'a>(
     owner: &JavaClass,
     field: &JavaField,
 ) -> Option<&'a JavaClass> {
-    if !field.is_static()
+    if {
+        let condition = {
+            let condition = !field.is_static()
         || !field.is_final()
         || !field.annotations().is_empty()
-        || owner.is_interface()
-        || (if (owner.supertype().is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:392:12") } else { false })
-        || (if (!owner.static_initializers().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:393:12") } else { false })
-    {
+        || owner.is_interface();
+            if !condition {
+                normalizer_feedback::expect_condition(
+                    (owner.supertype().is_some()),
+                    false,
+                    "unobserved condition R27",
+                );
+            }
+            condition
+        };
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (!owner.static_initializers().is_empty()),
+                false,
+                "unobserved condition R29",
+            );
+        }
+        condition
+    } {
         return None;
     }
     let JavaType::Class(target) = field.java_type() else {
@@ -511,7 +528,7 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
                 && class
                     .fields()
                     .iter()
-                    .all(|f| (if (!f.is_static()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:519:30") }) && !f.has_initializer())
+                    .all(|f| { normalizer_feedback::expect_condition((!f.is_static()), true, "unobserved condition R31"); !f.has_initializer() })
         })
 }
 
@@ -536,11 +553,10 @@ impl SourceEntry {
             .split_once('#')
             .ok_or_else(|| fail("expected project-relative Java path#static invocation"))?;
         // Insist on the canonical path spelling rather than silently cleaning it.
-        if file
+        if ({ let condition = file
             .split('/')
             .any(|part| part.is_empty() || matches!(part, "." | ".."))
-            || file.contains('\\')
-            || (if (has_platform_path_prefix(file)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:548:16") } else { false })
+            || file.contains('\\'); if !condition { normalizer_feedback::expect_condition((has_platform_path_prefix(file)), false, "unobserved condition R33"); } condition })
             || Path::new(file).extension().and_then(|ext| ext.to_str()) != Some("java")
         {
             return Err(fail("expected a project-relative .java file"));

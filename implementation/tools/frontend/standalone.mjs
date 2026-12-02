@@ -1,7 +1,7 @@
 import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
-import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
+import { expectCondition, DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
@@ -72,7 +72,9 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   if (symbol?.declarations?.length !== 1) return;
   const [declaration] = symbol.declarations;
   if (declaration.getSourceFile().isDeclarationFile) panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
-  const members = ts.isInterfaceDeclaration(declaration) && !(declaration.heritageClauses == null ? undefined : panic.unexpected("coverage blind spot: frontend/standalone.mjs:75:89"))
+  const isInterface = ts.isInterfaceDeclaration(declaration);
+  if (isInterface) expectCondition(declaration.heritageClauses == null, 'unexpected interface heritage');
+  const members = isInterface
     ? declaration.members
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
       ? declaration.type.members : undefined;
@@ -131,7 +133,7 @@ function libraryDeclaration(declaration) {
 // without supplying its implementation. Preserve its receiver as an opaque
 // input, not as an external port or a source body.
 function callableInput(parameter, checker) {
-  if (!checker) panic.unreachable('a checked standalone callable input requires its TypeScript checker');
+  if (!checker) panic.unexpected('a checked standalone callable input requires its TypeScript checker');
   const type = checker.getTypeAtLocation(parameter.name);
   if (!(type.flags & ts.TypeFlags.Object)) return false;
   const members = checker.getPropertiesOfType(type);
@@ -393,7 +395,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
   }
   function scalarType(type) {
-    if (!type) panic.unreachable('a checked TypeScript type query must return a type');
+    if (!type) panic.unexpected('a checked TypeScript type query must return a type');
     if (type.flags & ts.TypeFlags.NumberLike) return 'number';
     if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
     if (type.flags & ts.TypeFlags.StringLike) return 'text';
@@ -531,7 +533,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
-    const plainName = !node.questionDotToken && !(node.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/standalone.mjs:538:54")) && ts.isIdentifier(callee);
+    if (!node.questionDotToken) expectCondition(node.typeArguments == null, 'unexpected helper type arguments');
+    const plainName = !node.questionDotToken && ts.isIdentifier(callee);
     if (plainName) {
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
       const args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
@@ -697,8 +700,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           let lowered;
           try { lowered = emitOperand(lowerExpression(param.initializer, ast, lowerCall), scope); }
           finally { active.delete(declaration); }
-          if (lowered.type !== type && panic.unexpected("coverage blind spot: frontend/standalone.mjs:704:37"))
-            panic.unexpected("coverage blind spot: frontend/standalone.mjs:705:13");
+          expectCondition(lowered.type === type, 'unexpected lowered type');
           defaults.push([i, lowered.node]);
         }
         formals.push({name, type: wire(type)});
@@ -762,7 +764,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'var') {
       const binding = lexical.get(expr.name);
       if (!binding) fail('unbound scalar value ' + expr.name);
-      return binding.node ? panic.unexpected("coverage blind spot: frontend/standalone.mjs:771:27") : {type: binding.type, node: internal('var', {name: binding.name})};
+      expectCondition(!binding.node, 'unexpected bound vector node');
+      return {type: binding.type, node: internal('var', {name: binding.name})};
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
@@ -887,10 +890,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         }
         return {type: recordFieldDomain(declared), node: value};
       }
-      if (expr.target.length !== 2 || field !== 'length' || panic.unexpected("coverage blind spot: frontend/standalone.mjs:896:58")) {
-        fail('length requires a direct declared non-null readonly Vector');
-      }
-      panic.unexpected("coverage blind spot: frontend/standalone.mjs:898:8");
+      expectCondition(expr.target.length !== 2 || field !== 'length', 'unexpected direct vector length');
+      fail('length requires a direct declared non-null readonly Vector');
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');
@@ -1039,9 +1040,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
           if (!text && selector.type !== label.type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1046:54");
           const arms = {left: acquired, right: label.node};
+          if (selector.type !== 'number') expectCondition(text, 'unexpected switch equality type');
           const condition = selector.type === 'number'
             ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
-            : internal(text ? 'value.text_equal' : panic.unexpected("coverage blind spot: frontend/standalone.mjs:1050:50"), arms);
+            : internal('value.text_equal', arms);
           chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
         }
         steps.push(...chain);

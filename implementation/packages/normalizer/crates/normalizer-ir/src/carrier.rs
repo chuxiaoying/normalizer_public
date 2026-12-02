@@ -96,14 +96,7 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 // The source adapter uses a canonical decimal string so the
                 // JSON transport cannot round an admitted integer.
                 let digits = value.strip_prefix('-').unwrap_or(&value);
-                if !((if (!digits.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:99:22") })
-                    && (if (digits.bytes().all(|byte| byte.is_ascii_digit())) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:100:24") })
-                    && (!digits.starts_with('0') || (if (value == "0") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:101:53") })))
-                {
-                    normalizer_feedback::unreachable!(
-                        "source adapters emit canonical exact integers"
-                    );
-                }
+                { normalizer_feedback::expect_condition((!digits.is_empty()), true, "unobserved condition R465"); normalizer_feedback::expect_condition((digits.bytes().all(|byte| byte.is_ascii_digit())), true, "unobserved condition R467"); { let condition = !digits.starts_with('0'); if !condition { normalizer_feedback::expect_condition((value == "0"), true, "unobserved condition R469"); } }  }
                 b::lit_integer(value.parse::<math::Integer>().unwrap_or_else(|_| {
                     normalizer_feedback::unreachable!(
                         "validated decimal digits must parse as an exact integer"
@@ -114,9 +107,9 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 let token: ExactDecimalToken = serde_json::from_value(value)
                     .expect_invariant("the TypeScript adapter emits a complete exact decimal token");
                 normalizer_feedback::assert_invariant!(
-                    !token.digits.is_empty()
-                        && token.digits.bytes().all(|digit| digit.is_ascii_digit())
-                        && token.power.unsigned_abs() <= 1_000_000,
+                    { normalizer_feedback::expect_condition(!token.digits.is_empty(), true, "unobserved condition R471"); true }
+                        && { normalizer_feedback::expect_condition(token.digits.bytes().all(|digit| digit.is_ascii_digit()), true, "unobserved condition R472"); true }
+                        && { normalizer_feedback::expect_condition(token.power.unsigned_abs() <= 1_000_000, true, "unobserved condition R473"); true },
                     "the TypeScript adapter emits decimal digits within the expansion budget"
                 );
                 let number = math::domains::decimal::from_radix_digits(

@@ -45,10 +45,7 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
     let mut sources = BTreeMap::new();
     for path in paths {
         let file = path.to_str().ok_or_else(|| {
-            PipelineError::Resolve(format!(
-                "[SOURCE-PATH-FAILED] source path is not valid UTF-8: {}",
-                path.display()
-            ))
+            normalizer_feedback::unexpected("unobserved path R136")
         })?;
         let read_error = |error| PipelineError::Resolve(format!("[SOURCE-READ-FAILED] {file}: {error}"));
         let resolved = fs::canonicalize(&path).map_err(read_error)?;

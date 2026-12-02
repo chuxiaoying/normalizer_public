@@ -159,14 +159,12 @@ fn simplify_reflexive_equality(expr: &Expr) -> Option<Expr> {
     match op {
         BinOpKind::Eq => Some(crate::builder::lit_bool(true)),
         BinOpKind::Ne => Some(crate::builder::lit_bool(false)),
-        BinOpKind::Le | BinOpKind::Ge | BinOpKind::Lt | BinOpKind::Gt
-            if (if (left.has_exact_numeric_order()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/arithmetic.rs:163:16") }) =>
-        {
+        BinOpKind::Le | BinOpKind::Ge | BinOpKind::Lt | BinOpKind::Gt => { normalizer_feedback::expect_condition((left.has_exact_numeric_order()), true, "unobserved condition R180"); {
             Some(crate::builder::lit_bool(matches!(
                 op,
                 BinOpKind::Le | BinOpKind::Ge
             )))
-        }
+        } },
         _ => None,
     }
 }

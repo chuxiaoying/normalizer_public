@@ -51,7 +51,19 @@ pub fn equal_input_extremum_binding(
     let (BinOpKind::Eq, left, right) = parent.as_binop()? else {
         return None;
     };
-    if !((left == yes && right == no) || (left == no && (if (right == yes) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:54:57") }))) {
+    if !((left == yes && right == no)
+        || ({
+            let condition = left == no;
+            if condition {
+                normalizer_feedback::expect_condition(
+                    (right == yes),
+                    true,
+                    "unobserved condition R152",
+                );
+            }
+            condition
+        }))
+    {
         return None;
     }
     Some(
@@ -149,11 +161,10 @@ fn has_total_number_selection_evidence(value: &Expr, context: &dyn SortContext) 
         primitive_type,
     }) = value.as_sym_var()
     {
-        return (if (primitive_type == "integer") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:152:16") })
-            && (context.temporal_is_total(*binding_id)
+        return { normalizer_feedback::expect_condition((primitive_type == "integer"), true, "unobserved condition R154"); (context.temporal_is_total(*binding_id)
                 || context
                     .choice_slots()
-                    .is_some_and(|slots| slots.contains_key(binding_id)));
+                    .is_some_and(|slots| slots.contains_key(binding_id))) };
     }
     if let Some(SymVarOrigin::External {
         binding_id,

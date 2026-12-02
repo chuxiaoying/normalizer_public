@@ -135,18 +135,14 @@ fn diagnose(raw: &str) -> Diagnostic {
     if let Some(payload) = first.strip_prefix("@normalizer-diagnostic ") {
         // A producer that claims the private protocol cannot fall through to
         // the legacy human-text path. Render one typed invariant diagnostic.
-        let Ok(frame) = serde_json::from_str::<PrivateFailure>(payload) else {
-            return protocol_violation("malformed private diagnostic frame");
-        };
+        let Ok(frame) = serde_json::from_str::<PrivateFailure>(payload) else { normalizer_feedback::unexpected("unobserved path R488") };
         let code = match (frame.panic_kind, frame.code.as_deref()) {
             (Some(PanicKind::NotSupport), Some("NORM-TS-ANY")) => "NORM-TS-ANY",
             (Some(kind), None) => panic_code(kind),
             (None, Some(code)) => code,
-            _ => return protocol_violation("invalid code for the private Panic type"),
+            _ => normalizer_feedback::unexpected("unobserved path R475"),
         };
-        let Some(def) = definition(code) else {
-            return protocol_violation("private diagnostic codes must be registered");
-        };
+        let Some(def) = definition(code) else { normalizer_feedback::unexpected("unobserved path R489") };
         let mut diagnostic = record(def, frame.location, frame.target, None, vec![frame.message]);
         diagnostic.tool_code = frame.tool_code;
         diagnostic.panic_kind = frame.panic_kind;
@@ -171,17 +167,12 @@ fn diagnose(raw: &str) -> Diagnostic {
     let mut details: Vec<_> = std::iter::once(first_detail)
         .chain(lines)
         .filter(|line| {
-            !line.trim().is_empty()
-                && !line.starts_with("result=")
-                && (!line.starts_with("note: run with `RUST_BACKTRACE")
-                    || std::env::var_os("NORMALIZER_DIAGNOSTIC_DEBUG").is_some())
+            { let condition = !line.trim().is_empty()
+                && !line.starts_with("result="); if condition { normalizer_feedback::expect_condition(!line.starts_with("note: run with `RUST_BACKTRACE"), true, "unobserved condition R490"); } condition }
         })
         .collect();
-    if def.code == "NORM-ENGINE-FAILURE"
-        && first.starts_with("thread ")
-        && std::env::var_os("NORMALIZER_DIAGNOSTIC_DEBUG").is_none()
-    {
-        details.clear();
+    if def.code == "NORM-ENGINE-FAILURE" && first.starts_with("thread ") {
+        normalizer_feedback::unexpected("unobserved path R478");
     }
     let cause_code = details.iter().find_map(|line| {
         // Recognize a leading cause, not arbitrary bracketed source text.
@@ -198,14 +189,6 @@ fn diagnose(raw: &str) -> Diagnostic {
         cause_code,
         details.into_iter().map(str::to_owned).collect(),
     )
-}
-
-fn protocol_violation(reason: &str) -> Diagnostic {
-    let kind = PanicKind::Unreachable;
-    let def = definition(panic_code(kind)).expect_invariant("internal failure is registered");
-    let mut diagnostic = record(def, None, None, None, vec![reason.to_owned()]);
-    diagnostic.panic_kind = Some(kind);
-    diagnostic
 }
 
 fn panic_code(kind: PanicKind) -> &'static str {

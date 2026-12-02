@@ -198,10 +198,9 @@ fn factor_common_and_conjuncts_under_or(disjuncts: &[Expr]) -> Option<Expr> {
 
     let mut common: Vec<Expr> = Vec::new();
     for candidate in &all_conjs[0] {
-        if all_conjs[1..]
+        if { let condition = all_conjs[1..]
             .iter()
-            .all(|conjs| conjs.iter().any(|expr| expr == candidate))
-            && (if (!common.iter().any(|expr| expr == candidate)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:208:16") })
+            .all(|conjs| conjs.iter().any(|expr| expr == candidate)); if condition { normalizer_feedback::expect_condition((!common.iter().any(|expr| expr == candidate)), true, "unobserved condition R192"); } condition }
         {
             common.push(candidate.clone());
         }
@@ -1452,8 +1451,7 @@ fn inverse_acquired_comparison<'a>(
     let (op, left, right) = expression.as_binop()?;
     let left_acquired = ctx.is_total_integer_relation_observation(left);
     let right_acquired = ctx.is_total_integer_relation_observation(right);
-    if !(left_acquired || right_acquired)
-        || !(left_acquired || (if (left.has_exact_numeric_order()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:1462:31") }))
+    if ({ let condition = !(left_acquired || right_acquired); if !condition { { let condition = left_acquired; if !condition { normalizer_feedback::expect_condition((left.has_exact_numeric_order()), true, "unobserved condition R194"); } } } condition })
         || !(right_acquired || right.has_exact_numeric_order())
     {
         return None;

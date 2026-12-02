@@ -51,13 +51,13 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
             value.as_lit(),
             Some(math::Lit::Int(_) | math::Lit::BigInt(_))
         ) || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-        if (if {
+        if { normalizer_feedback::expect_condition((if { normalizer_feedback::expect_condition({
             // Integer parameter symbols come from a validated entry
             // parameter or one of its declared scalar fields.
             normalizer_feedback::assert_eq_invariant!(primitive_type, "integer", "integer sum needs integer inputs");
             normalizer_feedback::assert_invariant!(integer_input(name), "integer input must be declared");
             true
-        } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:54:12") }));
+        }, true, "unobserved condition R369"); true } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:54:12") }), true, "unobserved condition R368"); true });
         if admitted && value != &b::lit_int(0) {
             out.push(value.clone());
         }
@@ -190,14 +190,7 @@ impl<'a> Engine<'a> {
         };
         fn closed(expr: &Expr, table: &str, columns: &TableColumns, entry: &Engine<'_>) -> bool {
             if let Some(literal) = expr.as_lit() {
-                return matches!(
-                    literal,
-                    math::Lit::Int(_)
-                        | math::Lit::BigInt(_)
-                        | math::Lit::Bool(_)
-                        | math::Lit::Str(_)
-                        | math::Lit::Null
-                );
+                return match literal { math::Lit::Int(_) | math::Lit::Bool(_) | math::Lit::Str(_) | math::Lit::Null => true, math::Lit::BigInt(_) | math::Lit::StrUnits(_) => normalizer_feedback::unexpected("unobserved path R530") };
             }
             if let Some(row) = expr.as_row_value() {
                 return row
@@ -1559,14 +1552,14 @@ pub(super) fn is_table_expression(
     let table_source = |relation: &RelationExpr| {
         relation_base(relation).is_some_and(|(name, alias)| {
             (name == alias && tables.contains_key(name))
-                || (alias == "value" && (if {
+                || ({ let condition = alias == "value"; if condition { normalizer_feedback::expect_condition((if {
                     if !arrays.contains(name) {
                         normalizer_feedback::unreachable!(
                             "the value row alias belongs to a declared scalar array"
                         );
                     }
                     true
-                } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41") }))
+                } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41") }), true, "unobserved condition R370"); } condition })
                 || record_inputs.contains_key(name)
         })
     };
@@ -1589,8 +1582,7 @@ pub(super) fn is_table_expression(
             FirstValue => table_source(relation),
             Exists => table_source(relation),
             Count => {
-                (value.is_some()
-                    && (if {
+                ({ let condition = value.is_some(); if condition { normalizer_feedback::expect_condition((if {
                         let source = match relation {
                             RelationExpr::Distinct(input) => input,
                             other => other,
@@ -1599,7 +1591,7 @@ pub(super) fn is_table_expression(
                             normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
-                    } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24") }))
+                    } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24") }), true, "unobserved condition R371"); } condition })
                     || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
                             let mut domains = branches.iter().map(|branch| {
                                 tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)
@@ -1609,13 +1601,13 @@ pub(super) fn is_table_expression(
                         })
                     || is_scalar_array_relation(relation, arrays)
                     // Java array length counts the positions of an acquired record input.
-                    || matches!(relation, RelationExpr::Base { name, .. } if (if (record_inputs.contains_key(name)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1612:78") }))
+                    || matches!(relation, RelationExpr::Base { name, .. } if { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true })
             }
             NthValue => {
                 matches!(relation, RelationExpr::Project { input, alias, .. }
-                    if (if (alias == "value") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1616:24") }) && (if (table_source(input)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1616:44") }))
+                    if { normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R374"); true } && { normalizer_feedback::expect_condition((table_source(input)), true, "unobserved condition R376"); true })
                     || is_scalar_array_relation(relation, arrays)
-                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if (if (record_inputs.contains_key(source)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1618:92") }))
+                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if { normalizer_feedback::expect_condition((record_inputs.contains_key(source)), true, "unobserved condition R378"); true })
             }
         };
     }

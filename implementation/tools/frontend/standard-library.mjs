@@ -1,6 +1,6 @@
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
-import { panic } from '../diagnostics/internal.mjs';
+import { expectCondition } from '../diagnostics/internal.mjs';
 
 const specifier = '@normalizer/stdlib';
 export const officialModulePath = '/__normalizer_builtin__/stdlib.d.ts';
@@ -41,7 +41,7 @@ export function standardCalls(checker, fail) {
       return;
     }
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
-    if ((node.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/standard-library.mjs:44:27"))) panic.unreachable('the checked official namespace has no generic members');
+    expectCondition(node.typeArguments == null, 'unexpected type arguments on official namespace call');
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
         || node.arguments.some(ts.isSpreadElement)) {

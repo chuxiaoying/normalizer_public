@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { expectCondition, panic } from '../diagnostics/internal.mjs';
 // The typed standalone syntactic and type-checking gate shared by .ts shapes.
 import ts from 'typescript';
 import {basename, dirname} from 'node:path';
@@ -55,9 +55,10 @@ export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {all
     if (hasOfficial && name === officialModulePath) return officialDeclaration();
     if (isCompilerLibrary(name, library)) return readBuiltin(name, ...args);
   };
-  if (hasOfficial) host.resolveModuleNames = names => names.map(name => name === '@normalizer/stdlib'
-    ? {resolvedFileName: officialModulePath, extension: ts.Extension.Dts, isExternalLibraryImport: true}
-    : panic.unexpected("coverage blind spot: frontend/typed-module.mjs:59:5"));
+  if (hasOfficial) host.resolveModuleNames = names => names.map(name => {
+    expectCondition(name === '@normalizer/stdlib', 'unexpected module in official resolver');
+    return {resolvedFileName: officialModulePath, extension: ts.Extension.Dts, isExternalLibraryImport: true};
+  });
   const checked = ts.createProgram(hasOfficial ? [physicalPath, officialModulePath] : [physicalPath], options, host);
   const errors = [...checked.getSyntacticDiagnostics(), ...checked.getSemanticDiagnostics()];
   return { checker: checked.getTypeChecker(), errors };

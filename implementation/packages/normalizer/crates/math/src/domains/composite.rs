@@ -217,7 +217,7 @@ fn total_guard(expr: &Expr) -> bool {
         primitive_type,
     }) = expr.as_sym_var()
     {
-        return (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:222:16") }) && direct_parameter(name);
+        return { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R162"); direct_parameter(name) };
     }
     if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
         return total_guard(operand);
@@ -226,9 +226,9 @@ fn total_guard(expr: &Expr) -> bool {
         Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
             total_guard(left) && total_guard(right)
         }
-        Some((op, left, right)) if (if (op.swapped_comparison().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:231:36") }) => {
+        Some((op, left, right)) => { normalizer_feedback::expect_condition((op.swapped_comparison().is_some()), true, "unobserved condition R164"); {
             total_number(left) && total_number(right)
-        }
+        } },
         _ => false,
     }
 }

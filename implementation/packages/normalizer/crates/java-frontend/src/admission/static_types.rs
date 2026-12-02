@@ -576,11 +576,9 @@ impl Admission<'_> {
                 self.program.find_class(&source),
                 self.program.find_class(target),
             ) {
-                if !source.is_interface()
+                if { let condition = { let condition = !source.is_interface()
                     && !target.is_interface()
-                    && source.full_name() != target.full_name()
-                    && (if (source.supertype().is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:584:24") })
-                    && (if (target.supertype().is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:585:24") })
+                    && source.full_name() != target.full_name(); if condition { normalizer_feedback::expect_condition((source.supertype().is_none()), true, "unobserved condition R62"); } condition }; if condition { normalizer_feedback::expect_condition((target.supertype().is_none()), true, "unobserved condition R64"); } condition }
                 {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
@@ -936,7 +934,7 @@ impl Admission<'_> {
                         .program
                         .find_class(name)
                         .filter(|class| class.is_record()),
-                    _ => normalizer_feedback::unreachable!("admitted constructor has a class type"),
+                    _ => normalizer_feedback::unexpected(format_args!("admitted constructor has a class type")),
                 };
                 for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
@@ -1144,9 +1142,9 @@ impl Admission<'_> {
                 declared()
             }
             E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
-                normalizer_feedback::unreachable!(
+                normalizer_feedback::unexpected(format_args!(
                     "source linking eliminates temporary local callable expressions"
-                )
+                ))
             }
         })
     }
@@ -1810,9 +1808,9 @@ E::Cast { .. } => normalizer_feedback::unexpected("coverage blind spot: java-fro
             ..
         } => used(cond) || used(then_expr) || used(else_expr),
         E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
-            normalizer_feedback::unreachable!(
+            normalizer_feedback::unexpected(format_args!(
                 "source linking eliminates temporary local callable expressions"
-            )
+            ))
         }
         E::Lit(_) => false,
     }
@@ -1876,15 +1874,14 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     target,
                     value,
                     is_compound,
-                } if (if (available(value, &bindings)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1889:22") }) => match target {
+                } => { normalizer_feedback::expect_condition((available(value, &bindings)), true, "unobserved condition R66"); match target {
                     E::Ident(name) if bindings.contains(name) => {}
                     E::FieldAccess { target, field }
-                        if (if (!is_compound) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1892:28") })
-                            && matches!(target.as_ref(), E::Ident(name) if name == "this")
+                        if ({ normalizer_feedback::expect_condition((!is_compound), true, "unobserved condition R68"); matches!(target.as_ref(), E::Ident(name) if name == "this") })
                             && fields.contains(field)
                             && assigned.insert(field.clone()) => {}
                     _ => return Err(()),
-                },
+                } },
                 S::If {
                     cond,
                     then_block,

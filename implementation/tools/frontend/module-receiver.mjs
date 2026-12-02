@@ -14,8 +14,7 @@ function objectLiteral(declaration) {
 }
 
 export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
-  localDirectives(sf, sf).requireConsumed(line =>
-    { panic.unexpected("coverage blind spot: frontend/module-receiver.mjs:16:43"); });
+  localDirectives(sf, sf).requireConsumed(panic.unexpected.bind(null, 'unexpected local directive on a closed receiver'));
   const names = entry.split('.');
   if (names.length !== 2) fail('object entry needs one exported receiver and one method: ' + entry);
   const [receiver, member] = names;

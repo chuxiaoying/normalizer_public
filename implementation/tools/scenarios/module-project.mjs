@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { expectValue, panic } from '../diagnostics/internal.mjs';
 import { readSourceText } from '../frontend/source-text.mjs';
 // Compile a synchronous component projection to the shared symbolic kernel.
 // Each binding denotes a read of a plain field during this render observation.
@@ -76,7 +76,7 @@ function compileProjection(projection) {
       }
       throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a supported guard and branches of the same supported scalar type');
     }
-    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expr.text ?? panic.unexpected("coverage blind spot: scenarios/module-project.mjs:79:92")}`);
+    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expectValue(expr.text, 'unexpected missing projection text')}`);
   }
 
   const steps = [];

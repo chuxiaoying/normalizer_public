@@ -60,6 +60,14 @@ pub fn unexpected(reason: impl fmt::Display) -> ! {
     raise(PanicKind::Unexpected, reason, None, None)
 }
 
+/// Stop at the caller when a measured single-outcome condition changes direction.
+#[track_caller]
+pub fn expect_condition(value: bool, expected: bool, reason: &'static str) {
+    if value != expected {
+        unexpected(reason);
+    }
+}
+
 #[macro_export]
 macro_rules! unreachable {
     () => { $crate::unreachable!("entered an unreachable path") };

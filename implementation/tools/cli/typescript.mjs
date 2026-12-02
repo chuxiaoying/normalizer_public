@@ -1,5 +1,5 @@
 // CLI orchestration: dispatcher, transport, and one authoritative diagnostic channel.
-import { panic, reportFailure } from '../diagnostics/internal.mjs';
+import { expectCondition, panic, reportFailure } from '../diagnostics/internal.mjs';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -26,14 +26,13 @@ try {
     const [root, flag, entry] = args;
     if (flag !== '--entry' || !entry || args.length !== 3) panic.unreachable('invalid module invocation');
     process.exitCode = execute(kernel, lowerModule(root, entry));
-  } else if (mode === 'scenario') {
+  } else {
+    expectCondition(mode === 'scenario', 'invalid TypeScript CLI mode');
     const [scene, root, flag, locator] = args;
     if (flag !== '--entry' || !locator || args.length !== 4) panic.unreachable('invalid scenario invocation');
     const fail = message => { throw new Error('SCENARIO_MODULE_INPUT: ' + message); };
     const {file, name} = entryLocator(locator, fail);
     process.exitCode = execute(kernel, lowerScenario({scene, root, file, name}));
-  } else {
-    panic.unreachable('invalid TypeScript CLI mode');
   }
 } catch (error) {
   reportFailure(error);

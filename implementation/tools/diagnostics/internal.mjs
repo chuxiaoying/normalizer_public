@@ -27,11 +27,20 @@ function stop(kind, message, context) {
 // Rust and Node hand the same evidence to the sole public renderer.
 // Neither producer chooses the public diagnostic code.
 export const panic = Object.freeze({
-  unreachable: (message, context) => stop('UNREACHABLE', message, context),
+  unreachable: stop.bind(null, 'UNREACHABLE'),
   capacity: (message, context) => stop('CAPACITY', message, context),
-  unexpected: (message, context) => stop('UNEXPECTED', message, context),
+  unexpected: stop.bind(null, 'UNEXPECTED'),
   unsupportedAny: (message, context) => stop('NOT_SUPPORT', message, {...context, code: 'NORM-TS-ANY'}),
 });
+
+export function expectCondition(condition, reason) {
+  if (!condition) { panic.unexpected(reason); }
+}
+
+export function expectValue(value, reason) {
+  if (value == null) { panic.unexpected(reason); }
+  return value;
+}
 
 const inputIo = new Set(['ENOENT', 'EACCES', 'ENOTDIR', 'EISDIR', 'ENOSPC', 'EPERM']);
 

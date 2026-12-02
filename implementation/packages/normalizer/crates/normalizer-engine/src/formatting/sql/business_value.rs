@@ -65,8 +65,7 @@ pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
         None,
     )) = value.as_relation_aggregate()
     {
-        return (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:68:16") })
-            && ctx.scalar_arrays.contains(name)
+        return ({ normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R227"); ctx.scalar_arrays.contains(name) })
             && total_value(select, ctx, Some(alias));
     }
     false
@@ -158,10 +157,9 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
     let proves = |requirement: &Expr| {
         domain.is_some_and(|active| {
             b::path_implies(active, requirement)
-                || (active.has_case_when()
-                    && (if (!active.may_observe_sql_unknown()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:162:24") })
+                || (({ let condition = active.has_case_when(); if condition { normalizer_feedback::expect_condition((!active.may_observe_sql_unknown()), true, "unobserved condition R229"); } condition })
                     && proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
-                        (if (proof != *active) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:164:25") }) && b::path_implies(&math::normalize(proof), requirement)
+                        { normalizer_feedback::expect_condition((proof != *active), true, "unobserved condition R231"); b::path_implies(&math::normalize(proof), requirement) }
                     }))
         })
     };

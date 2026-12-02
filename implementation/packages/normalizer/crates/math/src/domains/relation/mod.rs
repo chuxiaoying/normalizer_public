@@ -355,13 +355,13 @@ pub fn rebind_join_predicate(
     Some(match value.kind() {
         ExprKind::RowValue {
             sql: Some(column), ..
-        } if (if (&column.table == table) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/relation/mod.rs:358:14") }) && (if (column.row_slot == 0) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/relation/mod.rs:358:40") }) => builder::sql_column(
+        } => { normalizer_feedback::expect_condition((&column.table == table), true, "unobserved condition R174"); normalizer_feedback::expect_condition((column.row_slot == 0), true, "unobserved condition R176"); builder::sql_column(
             alias,
             table.clone(),
             row_slot,
             &column.column,
             column.scalar_type,
-        ),
+        ) },
         ExprKind::Lit(_) | ExprKind::SymVar { .. } => value.clone(),
         ExprKind::BinOp { op, left, right } => builder::binop_public(
             *op,

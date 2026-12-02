@@ -103,14 +103,12 @@ fn aggregate_row<'a>(
         {
             Some(RowSlot::NestedArray(alias))
         }
-        RelationExpr::Vector { value, alias }
-            if (if (value
+        RelationExpr::Vector { value, alias } => { normalizer_feedback::expect_condition((value
                 .as_row_value()
                 .and_then(|row| rows.iter().rev().find(|slot| slot.binds(row)))
-                .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_)))) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:107:16") }) =>
-        {
+                .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_)))), true, "unobserved condition R394"); {
             Some(RowSlot::Scalar(alias))
-        }
+        } },
         // An initial unconditional table read has no event handle. The
         // table/column declarations describe that entry snapshot directly.
         RelationExpr::Base {
@@ -164,7 +162,7 @@ fn closed_computed_value(
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
                 closed = matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
-                    if (if (sources.arrays.contains(name)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:167:24") }) && (if (alias == "value") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:167:57") }))
+                    if { normalizer_feedback::expect_condition((sources.arrays.contains(name)), true, "unobserved condition R398"); true } && { normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R402"); true })
                     && select.is_some_and(|index| {
                         closed_computed_value(index, rows, sources, acquired, acquired_table)
                     });
@@ -173,11 +171,10 @@ fn closed_computed_value(
             let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
             match relation {
                 RelationExpr::Grouped(group) => {
-                    closed = (if (counts_rows) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:176:30") })
-                        && acquired_columns(group.table(), sources.tables, acquired_table)
+                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R405"); acquired_columns(group.table(), sources.tables, acquired_table)
                             .is_some_and(|columns| {
                                 group.columns().all(|name| columns.contains_key(name))
-                            });
+                            }) };
                     return false;
                 }
                 RelationExpr::Join {
@@ -195,16 +192,13 @@ fn closed_computed_value(
                         };
                         scoped.push(RowSlot::Table { alias, columns });
                     }
-                    closed = (if (counts_rows) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:198:30") })
-                        && std::iter::once(on).chain(filters).all(|value| {
+                    closed = { normalizer_feedback::expect_condition((counts_rows), true, "unobserved condition R407"); std::iter::once(on).chain(filters).all(|value| {
                             closed_computed_value(value, &scoped, sources, acquired, acquired_table)
-                        });
+                        }) };
                     return false;
                 }
                 RelationExpr::ProjectedUnion(branches) => {
-                    closed = (if (kind == Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:205:30") })
-                        && (if (select.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:206:28") })
-                        && branches.iter().all(|branch| {
+                    closed = { normalizer_feedback::expect_condition((kind == Count), true, "unobserved condition R409"); normalizer_feedback::expect_condition((select.is_none()), true, "unobserved condition R411"); branches.iter().all(|branch| {
                             let Some(columns) =
                                 acquired_columns(&branch.table, sources.tables, acquired_table)
                             else {
@@ -225,13 +219,13 @@ fn closed_computed_value(
                                     acquired_table,
                                 )
                             })
-                        });
+                        }) };
                     return false;
                 }
                 _ => {}
             }
             let source_relation = match relation {
-                RelationExpr::Distinct(input) if (if (kind == Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:236:50") }) => input,
+                RelationExpr::Distinct(input) => { normalizer_feedback::expect_condition((kind == Count), true, "unobserved condition R413"); input },
                 other => other,
             };
             let (source_relation, ordering) =
@@ -282,14 +276,7 @@ fn closed_computed_value(
         } else {
             acquired(part)
                 || part.as_lit().is_some_and(|lit| {
-                    lit.as_integer().is_some()
-                        || matches!(
-                            lit,
-                            math::Lit::Bool(_)
-                                | math::Lit::Str(_)
-                                | math::Lit::StrUnits(_)
-                                | math::Lit::Null
-                        )
+                    match lit { math::Lit::StrUnits(_) => normalizer_feedback::unexpected("unobserved path R532"), _ => true }
                 })
                 || part.as_binop().is_some()
                 || matches!(
@@ -574,7 +561,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
             proved &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                 || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
                     if matches!(primitive_type.as_str(), "integer" | "boolean")
-                        && (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:583:28") }) && !name.contains(['.', '[', ']']));
+                        && { normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R415"); true } && !name.contains(['.', '[', ']']));
         });
         proved
     }
@@ -582,9 +569,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
         return None;
     }
     let complement = math::normalize(b::not(condition.clone()));
-    if (if (!b::path_implies(condition, &left.guard)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:591:8") } else { false })
-        || !b::path_implies(&left.guard, condition)
-        || (if (!b::path_implies(&complement, &right.guard)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:593:12") } else { false })
+    if ({ let condition = { normalizer_feedback::expect_condition((!b::path_implies(condition, &left.guard)), false, "unobserved condition R417"); !b::path_implies(&left.guard, condition) }; if !condition { normalizer_feedback::expect_condition((!b::path_implies(&complement, &right.guard)), false, "unobserved condition R419"); } condition })
         || !b::path_implies(&right.guard, &complement)
     {
         return None;

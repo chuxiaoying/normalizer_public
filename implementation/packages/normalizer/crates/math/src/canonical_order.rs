@@ -831,8 +831,7 @@ impl Keys<'_> {
                 vec![],
             ),
             RelationExpr::Vector { value, alias } => {
-                if alias == "ordered"
-                    && (if (crate::domains::relation::order_value_components(value).is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:835:24") })
+                if { let condition = alias == "ordered"; if condition { normalizer_feedback::expect_condition((crate::domains::relation::order_value_components(value).is_some()), true, "unobserved condition R148"); } condition }
                 {
                     // The constructor wraps ORDER BY only to carry it in
                     // RelationExpr. This adapter is not another operation.
@@ -945,12 +944,20 @@ pub fn canonical_order_key(expr: &Expr, ctx: &dyn SortContext) -> Rc<CanonicalKe
         context: ctx,
         memo: HashMap::new(),
     };
-    if expr.has_heap_ref()
+    if {
+        let condition = expr.has_heap_ref()
         || ctx.temporal_aliases().is_some()
         || ctx.observation_identities().is_some()
-        || ctx.has_case_arm_keys()
-        || (if (ctx.choice_slots().is_some()) { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:952:12") } else { false })
-    {
+        || ctx.has_case_arm_keys();
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (ctx.choice_slots().is_some()),
+                false,
+                "unobserved condition R150",
+            );
+        }
+        condition
+    } {
         return keys.expr(expr);
     }
     if let Some(key) = CACHE.with(|cache| cache.borrow().get(expr).cloned()) {

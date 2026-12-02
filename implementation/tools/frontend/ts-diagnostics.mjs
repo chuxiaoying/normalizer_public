@@ -1,6 +1,6 @@
 // Use the pinned compiler as static evidence, not as the business rulebook.
 import ts from 'typescript';
-import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
+import { expectValue, DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 
 // Diagnostics from the pinned compiler's noImplicitAny/noImplicitThis checks
 // in executable .ts. Missing declarations (TS7016) are a binding issue.
@@ -22,7 +22,7 @@ export function rejectAny(message, file, start, label, toolCode) {
 }
 
 export function rejectDirective(message, file, start, label) {
-  const location = at(file, start, label) ?? panic.unexpected("coverage blind spot: frontend/ts-diagnostics.mjs:25:43");
+  const location = expectValue(at(file, start, label), 'unexpected missing directive location');
   throw new DiagnosticFailure('NORM-TS-CHECK-DIRECTIVE', message, {location});
 }
 

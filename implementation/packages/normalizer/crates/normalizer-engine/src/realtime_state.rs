@@ -182,10 +182,9 @@ impl TerminalAlternatives {
         // nullable field or a receipt used inside the remaining predicate.
         fn total_input_predicate(expr: &Expr) -> bool {
             use math::BinOpKind::{And, Eq, Ne, Or};
-            (if (expr.as_bool().is_some()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:185:13") } else { false })
-                || matches!(expr.as_sym_var(),
+            ({ normalizer_feedback::expect_condition((expr.as_bool().is_some()), false, "unobserved condition R454"); matches!(expr.as_sym_var(),
                     Some(math::SymVarOrigin::Parameter { name, primitive_type })
-                    if primitive_type == "boolean" && !name.contains('.'))
+                    if primitive_type == "boolean" && !name.contains('.')) })
                 || matches!(expr.as_unary_op(), Some((math::UnaryOpKind::Not, value))
                     if total_input_predicate(value))
                 || expr.as_binop().is_some_and(|(op, left, right)| {
@@ -257,7 +256,7 @@ fn normal_boolean_parameter_partition(
         return None;
     }
     normalizer_feedback::assert_invariant!(
-        !first.may_observe_sql_unknown() && !last.may_observe_sql_unknown(),
+        { normalizer_feedback::expect_condition(!first.may_observe_sql_unknown(), true, "unobserved condition R456"); true } && { normalizer_feedback::expect_condition(!last.may_observe_sql_unknown(), true, "unobserved condition R457"); true },
         "source completions use host Boolean guards"
     );
     let mut inputs = std::collections::BTreeMap::new();
@@ -315,7 +314,7 @@ fn native_text_partition(first: &(Expr, Expr), last: &(Expr, Expr)) -> Option<Ex
             let unknown = math::domains::source_type_guard::is_native_unknown_parameter;
             let text = |expr: &Expr| expr.as_lit().is_some_and(math::Lit::is_text);
             // Guard normalization places the acquired parameter before the literal.
-            if unknown(a) && (if (text(z)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:318:30") }) {
+            if { let condition = unknown(a); if condition { normalizer_feedback::expect_condition((text(z)), true, "unobserved condition R458"); } condition } {
                 result.push((a.clone(), z.clone(), term.clone()));
             }
         });
@@ -634,7 +633,7 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
             || value.as_binop().is_some_and(|(op, _, _)| {
                 matches!(op, And | Or) || op.swapped_comparison().is_some()
             })
-            || match value.as_sym_var() { Some(math::SymVarOrigin::Temporal { primitive_type, .. }) if primitive_type == "boolean" => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:642:1"), Some(math::SymVarOrigin::Parameter { primitive_type, .. } | math::SymVarOrigin::External { primitive_type, .. }) => primitive_type == "boolean", _ => false }
+            || match value.as_sym_var() { Some(math::SymVarOrigin::Temporal { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "boolean", true, "unobserved condition R460"); normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:642:1") }, Some(math::SymVarOrigin::Parameter { primitive_type, .. } | math::SymVarOrigin::External { primitive_type, .. }) => primitive_type == "boolean", _ => false }
     }
     fn proof_guard(value: &Expr, budget: &mut usize) -> Expr {
         if *budget == 0 || !value.has_case_when() {
@@ -1085,7 +1084,7 @@ impl EffectSequence {
                         !domain.may_observe_sql_unknown(),
                         "source receipt acquisition uses host Boolean guards"
                     );
-                    (if (domain.as_bool() != Some(false)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1094:21") }) && b::path_implies(domain, &event.guard)
+                    { normalizer_feedback::expect_condition((domain.as_bool() != Some(false)), true, "unobserved condition R461"); b::path_implies(domain, &event.guard) }
                 });
             if !acquired { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1096:16") }
             let (_, mut classes) = Self::event_failure_contract(event)?;
@@ -1270,10 +1269,9 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
                 b::lit_int(0),
             );
             let candidate = math::normalize(b::add(original.clone(), delta));
-            if (if (math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1281:16") })
-                && best
+            if { normalizer_feedback::expect_condition((math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()), true, "unobserved condition R463"); best
                     .as_ref()
-                    .is_none_or(|old| math::canonical_order_compare(&candidate, old, ctx).is_lt())
+                    .is_none_or(|old| math::canonical_order_compare(&candidate, old, ctx).is_lt()) }
             {
                 best = Some(candidate);
             }

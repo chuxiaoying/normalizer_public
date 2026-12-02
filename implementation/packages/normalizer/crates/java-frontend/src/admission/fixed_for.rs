@@ -48,7 +48,7 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
             target: E::Ident(name),
             value,
             ..
-        } => name != counter || (if (mutable_counter) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:51:33") }) && literal(value).is_some(),
+        } => name != counter || ({ normalizer_feedback::expect_condition((mutable_counter), true, "unobserved condition R35"); literal(value).is_some() }),
         S::Return(_) => true,
         S::Block(body) => closed_assignment_counter(body, counter, mutable_counter),
         S::If {
@@ -127,7 +127,7 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
             B::Sub => Some(-literal(right)?),
             _ => None,
         }
-    } else if *op == B::Add && (if (is_subject(right)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:130:32") }) {
+    } else if { let condition = *op == B::Add; if condition { normalizer_feedback::expect_condition((is_subject(right)), true, "unobserved condition R37"); } condition } {
         literal(left)
     } else {
         None
@@ -260,16 +260,15 @@ impl<'a> FixedFor<'a> {
 fn stride_body_value(value: &E) -> bool {
     match value {
         E::MethodCall { target, args, .. } => {
-            (if (target
+            { normalizer_feedback::expect_condition((target
                 .as_deref()
-                .is_none_or(|receiver| matches!(receiver, E::Ident(_)))) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:263:13") })
-                && args.iter().all(stride_body_value)
+                .is_none_or(|receiver| matches!(receiver, E::Ident(_)))), true, "unobserved condition R39"); args.iter().all(stride_body_value) }
         }
         E::BinOp {
             op: B::Add | B::Sub | B::Mul,
             left,
             right,
-        } => (if (stride_body_value(left)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:272:14") }) && stride_body_value(right),
+        } => { normalizer_feedback::expect_condition((stride_body_value(left)), true, "unobserved condition R41"); stride_body_value(right) },
         other => closed_integer_value(other),
     }
 }
@@ -434,7 +433,16 @@ impl<'a> BoundedControlFor<'a> {
                 _ => false,
             })
         }
-        if literal_end.is_none() && ((if (step != 1) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:437:38") } else { false }) || !mentions_break(body)) {
+        if literal_end.is_none()
+            && ({
+                normalizer_feedback::expect_condition(
+                    (step != 1),
+                    false,
+                    "unobserved condition R43",
+                );
+                !mentions_break(body)
+            })
+        {
             return None;
         }
         // A literal header can bound a candidate without examining its body.

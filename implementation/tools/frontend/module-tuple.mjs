@@ -1,7 +1,7 @@
 // Shared module front end for a typed, nonescaping tuple and its observations.
 // The emitted plan keeps source branches and literal slots; the kernel executes it.
 import ts from 'typescript';
-import { panic } from '../diagnostics/internal.mjs';
+import { expectCondition, expectValue, panic } from '../diagnostics/internal.mjs';
 import { exactIntegerLiteral, unwrapParens as unwrap } from './source-syntax.mjs';
 import {failTypedModule, typedParameterNames, typedIdentifier} from './typed-module.mjs';
 
@@ -39,7 +39,8 @@ export function compileTypedTuple(checker, sf, fn) {
   }
   const params = typedParameterNames(fn);
   const inputScope = new Map(params.map(name => [name, variable(name)]));
-  const helperParams = direct ? panic.unexpected("coverage blind spot: frontend/module-tuple.mjs:42:31") : typedParameterNames(helper);
+  expectCondition(!direct, 'unexpected direct tuple helper');
+  const helperParams = typedParameterNames(helper);
   const builtinBoolean = expr => ts.isCallExpression(expr) && !expr.questionDotToken
     && ts.isIdentifier(expr.expression) && expr.expression.text === 'Boolean'
     && expr.arguments.length === 1
@@ -160,7 +161,7 @@ export function compileTypedTuple(checker, sf, fn) {
           && (receiver.types ?? [receiver]).every(part => part.flags & ts.TypeFlags.StringLike)) {
         return observe('slot_truth', {index: item.index});
       }
-      const alternatives = type.types ?? panic.unexpected("coverage blind spot: frontend/module-tuple.mjs:163:39");
+      const alternatives = expectValue(type.types, 'unexpected missing tuple alternatives');
       const boolean = flags => Boolean(flags & ts.TypeFlags.BooleanLike);
       if (!alternatives.some(alt => boolean(alt.flags))
           || !alternatives.every(alt => boolean(alt.flags) || alt.flags & ts.TypeFlags.Undefined)) {
@@ -181,8 +182,8 @@ export function compileTypedTuple(checker, sf, fn) {
     }
   }
   const body = numeric(ret.expression);
-  const tuple = direct ? panic.unexpected("coverage blind spot: frontend/module-tuple.mjs:184:24") : plan([...helper.body.statements]);
-  if (!tuple) panic.unreachable('a checked tuple plan must return a plan object');
+  const tuple = plan([...helper.body.statements]);
+  if (!tuple) panic.unexpected('a checked tuple plan must return a plan object');
   const observation = n('value.observe_tuple', {tuple, observations: [...observed.values()], body});
   return {params, excerpt: fn.getText(sf), result: argumentsSetup.length ? n('action', {
     returns: 'number', steps: [...argumentsSetup, {op: 'return', value: observation}],

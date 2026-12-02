@@ -831,8 +831,8 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
             if node.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16") }
             if matches!(node.as_sym_var(),
                 Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-                if primitive_type == "boolean" && (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:838:51") })
-                    && (if (!name.contains(['.', '[', ']'])) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:839:24") }))
+                if primitive_type == "boolean" && { normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R141"); true }
+                    && { normalizer_feedback::expect_condition((!name.contains(['.', '[', ']'])), true, "unobserved condition R143"); true })
             {
                 if !inputs.contains(node) {
                     inputs.push(node.clone());
@@ -851,7 +851,17 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
         });
     }
     let assignments = 1usize << inputs.len();
-    if !closed || (if (!crate::normalize::consume_proof_budget(size * assignments, size)) { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:858:19") } else { false }) {
+    if {
+        let condition = !closed;
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (!crate::normalize::consume_proof_budget(size * assignments, size)),
+                false,
+                "unobserved condition R145",
+            );
+        }
+        condition
+    } {
         return false;
     }
     let mut facts = HashMap::new();

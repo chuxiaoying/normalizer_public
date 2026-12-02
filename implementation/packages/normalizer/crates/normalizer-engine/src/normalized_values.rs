@@ -11,7 +11,7 @@ pub(super) fn primitive_value(ty: &Ty) -> Result<Primitive> {
         Ty::Decimal => Primitive::Composite,
         Ty::Text => Primitive::String,
         Ty::Vector(_) | Ty::Record(_) | Ty::OrderedTextMap => Primitive::Composite,
-        _ => normalizer_feedback::unreachable!("closed structural observation has a supported field type"),
+        _ => normalizer_feedback::unexpected(format_args!("closed structural observation has a supported field type")),
     })
 }
 

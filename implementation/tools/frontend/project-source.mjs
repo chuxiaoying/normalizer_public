@@ -11,7 +11,7 @@ export function projectSources(root) {
     const declared = resolve(scope, file);
     const name = relative(scope, declared);
     if (!name || isAbsolute(file) || outside(name)) {
-      panic.unreachable(`source resolver received a path not validated as project-relative: ${file}`);
+      panic.unexpected(`source resolver received a path not validated as project-relative: ${file}`);
     }
     const path = realpathSync(declared);
     if (outside(relative(scope, path))) {

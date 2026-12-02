@@ -247,7 +247,17 @@ pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: u
 }
 
 pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -> bool {
-    if method.is_static() || (if (method.body().is_none()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:250:30") } else { false }) {
+    if {
+        let condition = method.is_static();
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (method.body().is_none()),
+                false,
+                "unobserved condition R4",
+            );
+        }
+        condition
+    } {
         return false;
     }
     if method.is_constructor() {
@@ -380,8 +390,7 @@ fn effective_interface_members<'a>(
         }
         for parent in interface.interfaces() {
             let declaration = program.find_class(parent)?;
-            if (if (!interface.interface_arguments(parent).is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:383:16") } else { false })
-                || !declaration.type_parameters().is_empty()
+            if { normalizer_feedback::expect_condition((!interface.interface_arguments(parent).is_empty()), false, "unobserved condition R6"); !declaration.type_parameters().is_empty() }
             {
                 return None;
             }
@@ -430,8 +439,7 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
     let mut matches = members
         .iter()
         .filter(|(_, _, other)| method.name() == other.name() && same_parameters(method, other));
-    (if (matches.next().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:433:5") })
-        && matches.next().is_some()
+    ({ normalizer_feedback::expect_condition((matches.next().is_some()), true, "unobserved condition R8"); matches.next().is_some() })
         && members.iter().any(|(_, _, other)| {
             other.is_default() && method.name() == other.name() && same_parameters(method, other)
         })
@@ -463,9 +471,14 @@ pub(crate) fn interface_member<'a>(
         .copied()
         .filter(|(_, _, m)| m.name() == member && m.arity() == arity);
     let selected = methods.next()?;
-    if (if (conflicting_default(&members, selected.2)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:466:8") } else { false })
-        || methods.any(|(_, _, m)| !same_parameters(selected.2, m))
-    {
+    if {
+        normalizer_feedback::expect_condition(
+            (conflicting_default(&members, selected.2)),
+            false,
+            "unobserved condition R10",
+        );
+        methods.any(|(_, _, m)| !same_parameters(selected.2, m))
+    } {
         return None;
     }
     Some(selected)
@@ -1045,10 +1058,9 @@ fn closed_terminal_block(body: &[S]) -> bool {
                 catches,
                 ..
             } => {
-                (if (closed_terminal_block(body)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1052:17") })
-                    && catches
+                { normalizer_feedback::expect_condition((closed_terminal_block(body)), true, "unobserved condition R12"); catches
                         .iter()
-                        .all(|handler| closed_terminal_block(handler.body()))
+                        .all(|handler| closed_terminal_block(handler.body())) }
             }
             _ => false,
         }
@@ -1263,7 +1275,7 @@ pub(crate) fn source_member_visible(
     private: bool,
 ) -> bool {
     if caller.package() != class.package() {
-        return (if (class.is_public_top_level()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1270:16") }) && public && !private;
+        return ({ normalizer_feedback::expect_condition((class.is_public_top_level()), true, "unobserved condition R14"); public }) && !private;
     }
     !private || caller.simple_name().split('.').next() == class.simple_name().split('.').next()
 }
@@ -1398,7 +1410,7 @@ pub(crate) fn validate_with_receiver(
                 && generic_product::prove(c).is_none())
             || (c.is_interface()
                 && !plain_source_interface(c)
-                && (!is_port_interface(&name) || (if (!c.fields().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1405:50") } else { false })))
+                && ({ let condition = !is_port_interface(&name); if !condition { normalizer_feedback::expect_condition((!c.fields().is_empty()), false, "unobserved condition R16"); } condition }))
             || !c.annotations().is_empty()
         {
             return Err(error("NORM-CLASS-SHAPE", &name));
@@ -1456,8 +1468,12 @@ pub(crate) fn validate_with_receiver(
             }
         }
     }
-    if !methods.contains_key(entry) {
-        normalizer_feedback::unreachable!("resolved source entry has an admitted method key");
+    {
+        normalizer_feedback::expect_condition(
+            !methods.contains_key(entry),
+            false,
+            "unobserved condition R18",
+        );
     }
     let mut graph = BTreeMap::new();
     let mut exception_bindings = ExceptionBindings::new();
@@ -1868,7 +1884,7 @@ pub(crate) fn native_throw_source<'a>(
 /// does not require the engine to attempt a reference downcast.
 pub(crate) fn native_throw_text_null(program: &JavaProgram, value: &E) -> bool {
     matches!(value, E::Cast { target_type, operand }
-        if (if (platform_string_type(program, target_type)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1875:12") }) && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
+        if { normalizer_feedback::expect_condition((platform_string_type(program, target_type)), true, "unobserved condition R19"); true } && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
 }
 
 /// Per-method exception classes for catches and terminal finally throws.
@@ -1886,8 +1902,7 @@ impl CatchAdmission<'_> {
             .expect_invariant("source method has a declaring class")
             .0;
         let name = exception_name(raw, owner, self.parents).ok_or_else(|| {
-            let problem = if self.program.find_class(raw).is_some()
-                || (if (self.program.find_class(&format!("{owner}.{raw}")).is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1894:20") } else { false })
+            let problem = if { let condition = self.program.find_class(raw).is_some(); if !condition { normalizer_feedback::expect_condition((self.program.find_class(&format!("{owner}.{raw}")).is_some()), false, "unobserved condition R21"); } condition }
             {
                 format!("catch class {raw} is not a Throwable")
             } else {
@@ -2215,7 +2230,7 @@ fn statements(
 /// original RHS so dependency checking and IR lowering never replay it.
 pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        normalizer_feedback::unreachable!("parsed compound array assignment has a binary RHS");
+        normalizer_feedback::unexpected("unobserved path R23")
     };
     (matches!(left.as_ref(), E::ArrayAccess { .. })
         && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod))
@@ -2224,7 +2239,7 @@ pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
 
 pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        normalizer_feedback::unreachable!("parsed compound field assignment has a binary RHS");
+        normalizer_feedback::unexpected("unobserved path R24")
     };
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }
@@ -2298,7 +2313,7 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
 }
 
 fn inline_int_array_initializer(e: &E) -> bool {
-    matches!(e, E::ArrayInitializer { element_type, .. } if (if (java_int(element_type)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:2305:61") }))
+    matches!(e, E::ArrayInitializer { element_type, .. } if { normalizer_feedback::expect_condition((java_int(element_type)), true, "unobserved condition R25"); true })
 }
 
 // This zero-iteration proof slice covers source local expressions. Call-

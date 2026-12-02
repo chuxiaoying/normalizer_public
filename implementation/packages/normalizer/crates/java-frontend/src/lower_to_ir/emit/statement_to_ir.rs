@@ -104,7 +104,7 @@ impl Lowering<'_> {
                         LocalIr::IntegerRange(range) if !range.accumulate => {
                             (&range.binding, Domain::Integer)
                         }
-                        LocalIr::Relation(query) if (if (!query.accumulate) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:107:53") }) => {
+                        LocalIr::Relation(query) => { normalizer_feedback::expect_condition((!query.accumulate), true, "unobserved condition R103"); {
                             use normalizer_ir::local::relation::{Operation, RowOperation};
                             let output = match query.operation {
                                 Operation::OnRows(RowOperation::Project(_))
@@ -136,7 +136,7 @@ impl Lowering<'_> {
                                 _ => Domain::Integer,
                             };
                             (&query.binding, output)
-                        }
+                        } },
                         LocalIr::ProjectedUnionCount { binding, .. } => (binding, Domain::Integer),
                         LocalIr::MemberChoice { binding, .. } => (
                             binding,
@@ -161,17 +161,13 @@ impl Lowering<'_> {
                     if !matches || destination != name {
                         return None;
                     }
-                    if scope.insert(name.clone(), result_type).is_some() {
-                        normalizer_feedback::unreachable!(
-                            "admitted declaration has a fresh lexical name"
-                        );
-                    }
+                    { normalizer_feedback::expect_condition(scope.insert(name.clone(), result_type).is_some(), false, "unobserved condition R105");  }
                     continue;
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
                     if scope.get(binding) != Some(&Domain::LocalTextMap)
                         || !matches!(
-                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if (if (name==binding) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:174:124") }))
+                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if { normalizer_feedback::expect_condition((name==binding), true, "unobserved condition R106"); true })
                     {
                         return None;
                     }
@@ -290,7 +286,7 @@ impl Lowering<'_> {
                     if scope.get(&statement.binding) != Some(&Domain::Integer)
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                             Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
-                        || !((if ((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str()))) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:293:30") } else { false }) || self.evidence.exception_parents.contains_key(&statement.exception))
+                        || !({ normalizer_feedback::expect_condition(((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str()))), false, "unobserved condition R108"); self.evidence.exception_parents.contains_key(&statement.exception) })
                         || statement.operands().any(|(_,value)| {
                             matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
                         }) {
@@ -572,11 +568,7 @@ impl Lowering<'_> {
                             (expected, self.bound_assignment((actual, value), expected)?)
                         }
                     };
-                    if scope.insert(name.clone(), expected).is_some() {
-                        normalizer_feedback::unreachable!(
-                            "admitted declaration has a fresh lexical name"
-                        )
-                    }
+                    { normalizer_feedback::expect_condition(scope.insert(name.clone(), expected).is_some(), false, "unobserved condition R110");  }
                     (
                         Action::Let {
                             name: name.clone(),
@@ -602,11 +594,7 @@ impl Lowering<'_> {
                     }
                     if let J::ArrayAccess { target, index } = target {
                         let (Domain::Array, array) = self.expression(target, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:606:29") };
-                        let (Domain::Integer, index) = self.expression(index, scope)? else {
-                            normalizer_feedback::unreachable!(
-                                "admitted array subscript lowers to integer"
-                            )
-                        };
+                        let (Domain::Integer, index) = self.expression(index, scope)? else { normalizer_feedback::unexpected("unobserved path R111") };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
@@ -719,10 +707,9 @@ impl Lowering<'_> {
                         }
                         // Non-integer compound write families keep their
                         // pre-existing admitted stable receiver contract.
-                        if *is_compound
+                        if { let condition = *is_compound
                             && !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
-                                || (if (self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some())) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:734:36") }))
-                            && (if (self.entry_field(target, scope).is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:735:32") })
+                                || { normalizer_feedback::expect_condition((self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some())), true, "unobserved condition R112"); true }); if condition { normalizer_feedback::expect_condition((self.entry_field(target, scope).is_none()), true, "unobserved condition R114"); } condition }
                         {
                             return None;
                         }
@@ -806,11 +793,7 @@ impl Lowering<'_> {
                     (Action::Scope { body: Vec::new() }, false)
                 }
                 S::Return(None) => {
-                    if returns != Domain::Unit {
-                        normalizer_feedback::unreachable!(
-                            "admitted bare return has the unit domain"
-                        );
-                    }
+                    { normalizer_feedback::expect_condition(returns != Domain::Unit, false, "unobserved condition R116");  }
                     (unit_return(), true)
                 }
                 S::Return(Some(expression)) => {
@@ -848,11 +831,7 @@ impl Lowering<'_> {
                         matches!(statement, S::DoWhile { .. }),
                     )
                     .expect_invariant("fixed while proof recomputation follows the same inputs");
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        normalizer_feedback::unreachable!(
-                            "admitted statement condition lowers to boolean"
-                        )
-                    };
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { normalizer_feedback::unexpected("unobserved path R117") };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     let setup = if matches!(statement, S::DoWhile { .. }) {
                         vec![Action::Scope { body: body.clone() }]
@@ -870,12 +849,8 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::While { cond, body } if (if (crate::admission::local_pre_test_operand(cond)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:883:44") }) => {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        normalizer_feedback::unreachable!(
-                            "admitted statement condition lowers to boolean"
-                        )
-                    };
+                S::While { cond, body } => { normalizer_feedback::expect_condition((crate::admission::local_pre_test_operand(cond)), true, "unobserved condition R118"); {
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { normalizer_feedback::unexpected("unobserved path R120") };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Start with the zero-iteration candidate, preserving the
                     // source body so nothing is folded away in this adapter.
@@ -889,13 +864,9 @@ impl Lowering<'_> {
                         },
                         false,
                     )
-                }
+                } },
                 S::DoWhile { cond, body } => {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        normalizer_feedback::unreachable!(
-                            "admitted statement condition lowers to boolean"
-                        )
-                    };
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { normalizer_feedback::unexpected("unobserved path R121") };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::PostTestLoop { body, condition }, false)
                 }
@@ -941,9 +912,9 @@ impl Lowering<'_> {
                                     Domain::Text | Domain::NullableText,
                                     J::Lit(JavaLit::StrUnits(s)),
                                 ) => text_labels.push(b::text_units(s.clone()).admit(Ty::Text)),
-                                _ => normalizer_feedback::unreachable!(
+                                _ => normalizer_feedback::unexpected(format_args!(
                                     "admitted switch label matches the selector domain"
-                                ),
+                                )),
                             }
                         }
                         // A top-level separator exits this dispatch, not the
@@ -1092,11 +1063,7 @@ impl Lowering<'_> {
                     iterable,
                     body,
                 } => {
-                    if !crate::admission::integral(var_type) {
-                        normalizer_feedback::unreachable!(
-                            "admitted enhanced for loop has an integral variable"
-                        );
-                    }
+                    { normalizer_feedback::expect_condition(!crate::admission::integral(var_type), false, "unobserved condition R122");  }
                     let (total, offset) = crate::admission::array_sum(var_name, body)
                         .expect_invariant("admitted enhanced for loop has a proved array sum");
                     if scope.get(total) != Some(&Domain::Integer) {
@@ -1192,11 +1159,7 @@ impl Lowering<'_> {
                     let count = loop_carrier_capacity(header.count, "trip count", key);
                     let mut lexical = scope.clone();
                     let setup = if header.assigns_outer {
-                        if lexical.get(header.counter) != Some(&Domain::Integer) {
-                            normalizer_feedback::unreachable!(
-                                "admitted assigned loop counter is an initialized integer local"
-                            )
-                        }
+                        { normalizer_feedback::expect_condition(lexical.get(header.counter) != Some(&Domain::Integer), false, "unobserved condition R123");  }
                         vec![Action::AssignLocal {
                             name: header.counter.into(),
                             value: Self::constant(
@@ -1428,11 +1391,7 @@ impl Lowering<'_> {
                             "admission refuses a non-text direct pattern"
                         )
                     }
-                    if scope.contains_key(pattern.name) {
-                        normalizer_feedback::unreachable!(
-                            "admitted continuation pattern has a fresh lexical name"
-                        )
-                    }
+                    { normalizer_feedback::expect_condition(scope.contains_key(pattern.name), false, "unobserved condition R124");  }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
                     if !matches!(
                         domain,
@@ -1511,11 +1470,7 @@ impl Lowering<'_> {
                     then_block,
                     else_block,
                 } => {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        normalizer_feedback::unreachable!(
-                            "admitted statement condition lowers to boolean"
-                        )
-                    };
+                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { normalizer_feedback::unexpected("unobserved path R125") };
                     let (yes, yes_exit) =
                         self.statements(then_block, &mut scope.clone(), returns, key)?;
                     let (no, no_exit) = self.statements(
@@ -1583,7 +1538,7 @@ impl Lowering<'_> {
                 update,
                 body,
                 ..
-            } if (if (setup.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1602:18") }) && (if (update.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1602:38") }) => Self::has_unmodelled_try_assignment(body),
+            } => { normalizer_feedback::expect_condition((setup.is_empty()), true, "unobserved condition R126"); normalizer_feedback::expect_condition((update.is_empty()), true, "unobserved condition R128"); Self::has_unmodelled_try_assignment(body) },
             // Nested handlers validate their own actions before handoff.
             Action::Handle { .. } | Action::Unwind { .. } => false,
             _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
@@ -1630,7 +1585,7 @@ impl Lowering<'_> {
                 update,
                 body,
                 ..
-            } => assigns(setup) || (if (assigns(update)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1654:36") } else { false }) || assigns(body),
+            } => ({ let condition = assigns(setup); if !condition { normalizer_feedback::expect_condition((assigns(update)), false, "unobserved condition R130"); } condition }) || assigns(body),
             Action::ResourceScope { setup, body, .. } => {
                 if assigns(setup) {
                     normalizer_feedback::unreachable!(
@@ -1639,7 +1594,7 @@ impl Lowering<'_> {
                 }
                 assigns(body)
             }
-            Action::Unwind { protected, cleanup } => (if (assigns(protected)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1663:54") } else { false }) || assigns(cleanup),
+            Action::Unwind { protected, cleanup } => { normalizer_feedback::expect_condition((assigns(protected)), false, "unobserved condition R132"); assigns(cleanup) },
             Action::Handle { body, handlers } => {
                 assigns(body) || handlers.iter().any(|handler| assigns(&handler.body))
             }

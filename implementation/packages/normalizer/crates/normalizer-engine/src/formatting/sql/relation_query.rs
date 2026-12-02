@@ -88,7 +88,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 alias,
             } => {
                 normalizer_feedback::assert_invariant!(
-                    alias == "value" && r::order_components(input).is_some(),
+                    { normalizer_feedback::expect_condition(alias == "value", true, "unobserved condition R233"); true } && { normalizer_feedback::expect_condition(r::order_components(input).is_some(), true, "unobserved condition R234"); true },
                     "source indexed table projection carries its value binding and declared order"
                 );
                 relation = input;
@@ -175,10 +175,10 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     }
     let (mut input, keys) = r::order_components(relation).unwrap_or((relation, &[]));
     let distinct = match input {
-        RelationExpr::Distinct(inner) if (if (kind == math::RelationAggregateKind::Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:178:42") }) => {
+        RelationExpr::Distinct(inner) => { normalizer_feedback::expect_condition((kind == math::RelationAggregateKind::Count), true, "unobserved condition R235"); {
             input = inner;
             true
-        }
+        } },
         _ => false,
     };
     let mut predicates = Vec::new();
@@ -320,10 +320,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         // trigger this fallback. Use the same FIRST observation as a
         // zero index; do not render a second SELECT/LIMIT convention.
         let fallback = fmt(default?, ctx);
-        if scalar_array.is_some()
+        if ({ let condition = scalar_array.is_some()
             || record_array
-            || nested
-            || (if (correlated) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:326:16") } else { false })
+            || nested; if !condition { normalizer_feedback::expect_condition((correlated), false, "unobserved condition R237"); } condition })
             || finite_indices.is_some()
         {
             return Some(format!(

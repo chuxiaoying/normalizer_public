@@ -185,9 +185,8 @@ fn factor_acquired_null_partition(
             && ((lhs.as_heap_ref().is_some()
                 && rhs.is_null()
                 && super::boolean_casewhen::total_value_with_context(lhs, ctx))
-                || (rhs.as_heap_ref().is_some()
-                    && lhs.is_null()
-                    && (if (super::boolean_casewhen::total_value_with_context(rhs, ctx)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:209:24") })))
+                || ({ let condition = rhs.as_heap_ref().is_some()
+                    && lhs.is_null(); if condition { normalizer_feedback::expect_condition((super::boolean_casewhen::total_value_with_context(rhs, ctx)), true, "unobserved condition R197"); } condition }))
         {
             return Some(b::binop_public(Eq, lhs.clone(), rhs.clone()));
         }
@@ -270,12 +269,12 @@ fn factor_acquired_null_partition(
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
         b::case_when(earlier.to_vec(), last.1.clone())
-    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:292:19") } else if b::conditions_cover_all(
+    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:292:19") } else if { let condition = b::conditions_cover_all(
         &on_present
             .iter()
             .map(|(g, _)| g.clone())
             .collect::<Vec<_>>(),
-    ) || (if (super::integer_ranges::exhaustive_acquired_suffix(&on_present)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:299:10") } else { false })
+    ); if !condition { normalizer_feedback::expect_condition((super::integer_ranges::exhaustive_acquired_suffix(&on_present)), false, "unobserved condition R199"); } condition }
     {
         b::case_when(earlier.to_vec(), last.1.clone())
     } else {
@@ -528,17 +527,32 @@ fn simplify_impl(
     }
 
     // 4. 如果 flatten / dedup / canonicalize / 过滤 / 截断 / 剥守卫 导致变化，返回新 CaseWhen
-    if flatten_changed
+    if {
+        let condition = {
+            let condition = flatten_changed
         || guard_changed
         || or_changed
         || domain_simplified_changed
         || same_value_merged_changed
-        || same_value_grouped_changed
-        || (if (covered_changed) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:558:12") } else { false })
-        // The earlier stages report any changes; this comparison certifies the
-        // last filter/truncate step against its actual input.
-        || (if (filtered.len() != covered_stripped.len()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:561:12") } else { false })
-    {
+        || same_value_grouped_changed;
+            if !condition {
+                normalizer_feedback::expect_condition(
+                    (covered_changed),
+                    false,
+                    "unobserved condition R201",
+                );
+            }
+            condition
+        };
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (filtered.len() != covered_stripped.len()),
+                false,
+                "unobserved condition R203",
+            );
+        }
+        condition
+    } {
         if filtered.is_empty() { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:563:12") }
         return Expr::new(ExprKind::CaseWhen { branches: filtered });
     }
@@ -583,7 +597,7 @@ fn canonical_disjoint_literal_arms(
             "integer" => Label::Integer(literal.as_integer()?),
             _ => return None,
         };
-        if selector.is_some_and(|previous| previous != subject) || (if (!labels.insert(label)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:610:68") } else { false }) {
+        if { let condition = selector.is_some_and(|previous| previous != subject); if !condition { normalizer_feedback::expect_condition((!labels.insert(label)), false, "unobserved condition R205"); } condition } {
             return None;
         }
         selector = Some(subject);
@@ -760,7 +774,7 @@ fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Ex
     };
     let selector = outer.as_not().unwrap_or(outer);
     if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:787:12") }) && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+        if { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R207"); true } && !name.starts_with('$') && !name.contains(['.', '[', ']']))
         || skipped.as_case_when().is_some()
     {
         return None;
@@ -794,7 +808,7 @@ fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) ->
     }
     let selector = last.0.as_not()?;
     if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:821:12") }) && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+        if { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R209"); true } && !name.starts_with('$') && !name.contains(['.', '[', ']']))
     {
         return None;
     }
@@ -956,7 +970,17 @@ fn group_same_value_effective_domains(branches: &[(Expr, Expr)]) -> (Vec<(Expr, 
     let raw_conds: Vec<Expr> = branches.iter().map(|(cond, _)| cond.clone()).collect();
     let raw_covered = crate::builder::conditions_cover_all(&raw_conds);
     let effective_covered = crate::builder::conditions_cover_all(&effective_domains);
-    if raw_covered || (if (effective_covered) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:983:23") } else { false }) {
+    if {
+        let condition = raw_covered;
+        if !condition {
+            normalizer_feedback::expect_condition(
+                (effective_covered),
+                false,
+                "unobserved condition R211",
+            );
+        }
+        condition
+    } {
         let values: HashSet<_> = branches.iter().map(|(_, value)| value).collect();
         if values.len() == 2 {
             return (branches.to_vec(), false);
@@ -1158,9 +1182,8 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
             operand,
         } => operand == expected_inner || boolean_case_complement(operand, expected_inner),
         _ => {
-            cond.is_comparison_complement(expected_inner)
-                || super::integer_ranges::adjacent_acquired_integer_bounds(cond, expected_inner)
-                || (if (adjacent_integer_complement(cond, expected_inner)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1187:20") } else { false })
+            ({ let condition = cond.is_comparison_complement(expected_inner)
+                || super::integer_ranges::adjacent_acquired_integer_bounds(cond, expected_inner); if !condition { normalizer_feedback::expect_condition((adjacent_integer_complement(cond, expected_inner)), false, "unobserved condition R213"); } condition })
                 || boolean_case_complement(cond, expected_inner)
         }
     }
@@ -1172,8 +1195,17 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
 /// inverted Boolean results, so structural NOT matching alone misses
 /// the first-match domain proof.
 fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
-    if (if (cond.may_observe_sql_unknown()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1199:8") } else { false }) || (if (expected.may_observe_sql_unknown()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1199:42") } else { false }) {
-        normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1200:1");
+    {
+        normalizer_feedback::expect_condition(
+            (cond.may_observe_sql_unknown()),
+            false,
+            "unobserved condition R215",
+        );
+        normalizer_feedback::expect_condition(
+            (expected.may_observe_sql_unknown()),
+            false,
+            "unobserved condition R217",
+        );
     }
     let Some((cond_arms, cond_fallback)) = cond.as_total_case_when() else {
         return false;
@@ -1184,7 +1216,7 @@ fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
     cond_arms.len() == expected_arms.len()
         && cond_arms.iter().zip(expected_arms).all(
             |((cond_guard, cond_value), (expected_guard, expected_value))| {
-                (if (cond_guard == expected_guard) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1211:17") }) && boolean_value_complement(cond_value, expected_value)
+                { normalizer_feedback::expect_condition((cond_guard == expected_guard), true, "unobserved condition R219"); boolean_value_complement(cond_value, expected_value) }
             },
         )
         && boolean_value_complement(cond_fallback, expected_fallback)
@@ -1222,8 +1254,20 @@ fn adjacent_integer_complement(a: &Expr, b: &Expr) -> bool {
     let Some((op_b, subject_b, bound_b)) = closed_bound(b) else {
         return false;
     };
-    if subject_a != subject_b || (if (!super::integer_ac::total_integer(subject_a)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1249:34") }) {
+    {
+        {
+            let condition = subject_a != subject_b;
+            if !condition {
+                normalizer_feedback::expect_condition(
+                    (!super::integer_ac::total_integer(subject_a)),
+                    true,
+                    "unobserved condition R221",
+                );
+            }
+        }
+        {
         return false;
+        }
     }
     normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1252:1")
 }

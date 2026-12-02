@@ -102,7 +102,7 @@ impl Value {
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
         match self {
             Self::IntegerFloor { lower, domain, .. }
-                if (if (path.as_bool() != Some(false)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:105:20") }) && b::path_implies(path, domain) =>
+                if { normalizer_feedback::expect_condition((path.as_bool() != Some(false)), true, "unobserved condition R291"); b::path_implies(path, domain) } =>
             {
                 Some(lower.clone())
             }
@@ -221,7 +221,7 @@ impl Loaded {
             normalizer_feedback::unreachable!("the source adapters select exactly one entry");
         };
         normalizer_feedback::assert_invariant!(
-            project.entry_contexts.len() == 1 && project.entry_contexts.contains_key(entry),
+            { normalizer_feedback::expect_condition(project.entry_contexts.len() == 1, true, "unobserved condition R294"); true } && { normalizer_feedback::expect_condition(project.entry_contexts.contains_key(entry), true, "unobserved condition R295"); true },
             "the source adapters construct one context for the selected entry"
         );
         normalizer_feedback::assert_invariant!(
@@ -358,7 +358,7 @@ impl Loaded {
         {
             terminal.normalize_settled_number_vector(|slot| {
                 matches!(slot.as_sym_var(), Some(SymVarOrigin::External { path, primitive_type, .. })
-                    if (if (path.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:361:24") }) && (if (primitive_type == "integer") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:361:43") }))
+                    if { normalizer_feedback::expect_condition((path.is_empty()), true, "unobserved condition R296"); true } && { normalizer_feedback::expect_condition((primitive_type == "integer"), true, "unobserved condition R298"); true })
                     && e.acquired_integer_receipt(slot, &b::lit_bool(true))
             });
         }
@@ -396,10 +396,12 @@ mod tuple_observation;
 use kernel_result::ExecutionResult;
 
 pub fn identifier(s: &str) -> bool {
-    (if (!s.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:399:5") })
-        && s.bytes()
+    {
+        normalizer_feedback::expect_condition((!s.is_empty()), true, "unobserved condition R300");
+        s.bytes()
             .enumerate()
             .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
+    }
 }
 // Source-language lexical bindings admit '$'; wire keys and state paths use
 // the narrower identifier grammar independently of local/formal names.
@@ -411,12 +413,14 @@ pub fn binding_identifier(s: &str) -> bool {
         .or_else(|| s.strip_prefix("<pattern:"))
         .and_then(|s| s.strip_suffix('>'))
     {
-        return (if (!id.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:414:16") }) && id.bytes().all(|b| b.is_ascii_digit());
+        return { normalizer_feedback::expect_condition((!id.is_empty()), true, "unobserved condition R302"); id.bytes().all(|b| b.is_ascii_digit()) };
     }
-    (if (!s.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:416:5") })
-        && s.bytes().enumerate().all(|(i, c)| {
+    {
+        normalizer_feedback::expect_condition((!s.is_empty()), true, "unobserved condition R304");
+        s.bytes().enumerate().all(|(i, c)| {
             matches!(c, b'_' | b'$') || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit())
         })
+    }
 }
 fn source_state_symbol(name: &str) -> String {
     format!("$initial_state.{name}")
@@ -436,7 +440,7 @@ fn temporal_definition_id(expr: &Expr) -> Option<u64> {
 
 fn is_record_choice(expr: &Expr) -> bool {
     matches!(expr.as_sym_var(), Some(SymVarOrigin::Temporal { primitive_type, .. })
-        if (if (primitive_type == b::RECORD_TEMPORAL_TAG) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:439:12") }))
+        if { normalizer_feedback::expect_condition((primitive_type == b::RECORD_TEMPORAL_TAG), true, "unobserved condition R306"); true })
 }
 
 fn record_choice_projection(expr: &Expr) -> Option<&Expr> {

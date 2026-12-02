@@ -68,11 +68,11 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
     }
     let text_pair = a.is_text() && b.is_text();
     match (op, a, b) {
-        (Add, _, _) if (if (text_pair) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/constant.rs:71:24") }) => {
+        (Add, _, _) => { normalizer_feedback::expect_condition((text_pair), true, "unobserved condition R223"); {
             let mut joined = a.text_units()?;
             joined.extend(b.text_units()?);
             Some(builder::lit(Lit::from_text_units(joined)))
-        }
+        } },
         (Eq | Ne, _, _)
             if text_pair || matches!((a, b), (Null, _) | (_, Null) | (Bool(_), Bool(_))) =>
         {

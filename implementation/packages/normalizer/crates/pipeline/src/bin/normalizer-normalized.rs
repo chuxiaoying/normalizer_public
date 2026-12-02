@@ -60,12 +60,7 @@ fn run() -> Result<(), String> {
     Ok(())
 }
 fn main() {
-    let default_hook = std::panic::take_hook();
-    std::panic::set_hook(Box::new(move |panic| {
-        if !panic.payload().is::<PanicFeedback>() {
-            default_hook(panic);
-        }
-    }));
+    std::panic::set_hook(Box::new(|_| {}));
     match std::panic::catch_unwind(run) {
         Ok(Ok(())) => (),
         Ok(Err(error)) => {
@@ -76,7 +71,7 @@ fn main() {
             if let Some(feedback) = payload.downcast_ref::<PanicFeedback>() {
                 diagnostics::emit_panic(feedback);
             } else {
-                eprintln!("[NORM-ENGINE-FAILURE] no successful result produced");
+                diagnostics::emit_panic(&PanicFeedback { kind: normalizer_feedback::PanicKind::Unexpected, reason: "untyped kernel panic".into(), location: None, target: None, implementation_location: std::panic::Location::caller() });
             }
             std::process::exit(1);
         }
