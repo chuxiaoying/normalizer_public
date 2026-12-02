@@ -289,7 +289,11 @@ impl SourceReceiver {
                 };
                 let field = match target {
                     JavaExpr::FieldAccess { target, field }
-                        if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this") => field,
+                        if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this")
+                            || super::same_receiver_cast(class, target) =>
+                    {
+                        field
+                    }
                     JavaExpr::Ident(field)
                         if !slots.contains_key(field.as_str())
                             && !params.iter().any(|(_, name)| name == field) =>

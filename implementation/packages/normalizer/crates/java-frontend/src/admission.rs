@@ -275,6 +275,11 @@ pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -
     direct_source_setter_field(class, method).is_some()
 }
 
+fn same_receiver_cast(owner: &JavaClass, expression: &E) -> bool {
+    matches!(expression, E::Cast { target_type: JavaType::Class(class), operand }
+        if class == &owner.full_name() && matches!(operand.as_ref(), E::Ident(name) if name == "this"))
+}
+
 /// Certify the field written by a preselected instance method's setter body.
 fn direct_source_setter_field<'a>(class: &JavaClass, method: &'a JavaMethod) -> Option<&'a str> {
     let [(input_type, input)] = method.params() else {
@@ -1560,14 +1565,15 @@ pub(crate) fn validate_with_receiver(
             graph.insert(id.clone(), Vec::new());
             continue;
         };
+        let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
+        let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
         let mut catches = CatchAdmission {
             program,
             parents: &exceptions,
+            assembled_constructor: (closed_receiver && m.is_constructor()).then_some(owner),
             resolved: exception_bindings.entry(id.clone()).or_default(),
         };
         statements(body, id, &mut calls, &mut catches)?;
-        let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
-        let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
         let (method_call_bindings, local_receiver_owners, product_bindings) =
             static_types::validate(
                 program,
@@ -2009,6 +2015,7 @@ pub(crate) type ExceptionBindings = BTreeMap<String, BTreeMap<String, String>>;
 struct CatchAdmission<'a> {
     program: &'a JavaProgram,
     parents: &'a BTreeMap<String, String>,
+    assembled_constructor: Option<&'a JavaClass>,
     resolved: &'a mut BTreeMap<String, String>,
 }
 impl CatchAdmission<'_> {
@@ -2245,7 +2252,9 @@ fn statements(
                 value,
                 is_compound,
             } => {
-                expr(target, at, calls)?;
+                if !catch_admission.assembled_constructor.is_some_and(|owner| same_receiver_cast(owner, target)) {
+                    expr(target, at, calls)?;
+                }
                 let value = if *is_compound {
                     field_compound_rhs(value)
                         .ok_or_else(|| error("NORM-STATEMENT", at))?
