@@ -1,0 +1,770 @@
+baseline	group	path	line	column	disposition	reason
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	301	10	历史操作：不计	历史整理项，非现行主动中止。 历史判据：类接收者与接口接收者原来各自先查形参再查顶层局部，改成共同声明查询；顺序、匹配范围和缺少绑定时的结果不变。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	554	10	历史操作：不计	历史整理项，非现行主动中止。 历史判据：接口接收者统一复用类接收者的局部声明查询；具体类型仍须通过 specialized_interface。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	968	18	历史操作：不计	历史整理项，非现行主动中止。 历史判据：字符串按点反向拆分始终有首段；去掉重新取整个短名的死路径，保留异常类别和遮蔽拒绝。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	988	67	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：非包限定名没有来源包，空所有者进入源码异常名解析；限定名保留所属声明上下文。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1002	18	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：源文件异常父链和已批准的内置异常层次互补；解析不成功仍拒绝，不推断外部类型。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1332	60	历史操作：不计	历史整理项，非现行主动中止。 历史判据：唯一可达交接调用总传源码定位符；改必传定位符，删除内部入口键作为外部轮询拒绝定位的备用值。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1708	82	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：接口方法中的隐式接收者 this 无普通局部声明，必须由当前已绑定的接口接收；仍须独立验证方法成员。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1927	41	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：源码方法定位若没有限定所有者，则按空包解析；异常声明仍需通过类型绑定或拒绝。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	173	54	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：仅通过零参隐式构造证明后使用空形参；实际构造器仍检查规定签名和实参。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	518	14	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：缺 # 的输入没有调用段，用原定位串报告合法性错误，不生成入口。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	671	48	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：静态入口没有接收字段，只用根类名；实例入口加已证明接收字段。保持 PERS-04。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs	19	36	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：前置轮询扫描按已存在语句检查，无方法体并不被当成有效可执行代码；后续验收仍必须处理实现缺口。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	377	47	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：没有源码 else 时没有可执行的假侧语句，条件内控制转移只检查有声明的块。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	431	65	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：缺少 else 合同表示不可能从该块产生 break；不能假定逻辑守卫或循环结果。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	444	14	历史操作：不计	历史整理项，非现行主动中止。 历史判据：未知文字端点仍用规定前缀上界，但已知文字端点不再先尝试主机宽度转换；非负 i128 先统一取上界。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	452	14	历史操作：不计	历史整理项，非现行主动中止。 历史判据：主机整数域终点推导的次数先在 i128 和预算合取，再做保证可表示的转换；实际容量拒绝仍保留。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	223	52	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：先取词法局部，实例方法中没有局部时才按源码取自身字段；静态方法不借字段兜底。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	431	22	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：有构造绑定证据时用已选泛型类型，否则使用源码显式类型；不将未解析泛型变成任意类型。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	495	22	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：有精确 fresh 调用证据时优先，普通已绑定调用退到独立方法查找，仍检查可见性和唯一性；不任取多重候选。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	644	18	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：缺少静态证明时保留 Kind::Unresolved 供有上下文的消费者判断，不将缺证据伪造为某个基础类型。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1116	47	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：Object 上下文中非同类数值/布尔条件可交付引用域；实际臂值由执行引擎求得，不替换为缺省结果。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1132	47	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：非 Object 上下文中先执行真实类型冲突拒绝，无可声明的数值联合保留未解析，不悄悄选一个候选类型。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1907	47	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：未写 else 的语句没有假侧执行体，仍保留分支守卫与真实真臂；不得删掉条件求值。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	242	59	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：降解 Option 丢失节点详情时仍须拒绝并报告 NORM-PROJECT；没有可证明的统一精细错误码，不吞掉缺口或伪造 PERS。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	875	14	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：调用实际参数无法按形参域交付时保留显式失败原因；不是猜测或替参数补值。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1311	22	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：一般静态域和可解析的源码记录数组是不同正规类型分支；都没有绑定才拒绝，非替换运行值。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1373	72	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：普通域与已声明源码行对象分别交付；记录来源有证明后才取得对象域，不引入动态绑定。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	264	22	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：实例化证据可能是具体化后的泛型类型；无替换证据时由原声明独立通过 local_domain 和 instantiated，不臆造类型。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	872	61	合法分支：移出断点	已有的真实不变量由现行 UNREACHABLE 行单独登记，不重复挂同一处 Option 包装。 历史判据：这处不是正常 fallback，46b4d04 已发统一 UNREACHABLE；入口准入解析自身静态整体的类归属，不补虚拟类。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	920	81	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：允许端口返回已准入的基础域或投影记录，返回域再走闭合白名单检查；顺序保持实际声明。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1049	18	合法分支：移出断点	已有的真实不变量由现行 UNREACHABLE 行单独登记，不重复挂同一处 Option 包装。 历史判据：不是返回任选实现的 fallback，46b4d04 已对准入阶段保证的 qualified super 绑定发统一 UNREACHABLE。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	78	30	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：普通本地域或独立证明的投影行域分别交付，未把不同域合成通用值；保持显式扩展语义。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	733	26	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：不满足目标状态类型时给出 NORM-PROJECT，且不忽略写入或代入默认值。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	892	52	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：显式 switch default 没有标签列表，不是生成虚假的标签；缺省位置仍由源语法确定。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1388	58	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：缺少显式 else 表示该路径无本地语句；前端仍保留守卫和后续执行。
+46b4d04	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1446	47	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：没有 else 的假路按空语句列表交付，不在前端推断是否会实际执行。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	422	5	合法分支：移出断点	正常分支：输入规模超过单次证明上限；放弃可选守卫覆盖证明，保留需要证明才能删的臂（MA-04/05、CF-03）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	440	5	合法分支：移出断点	正常分支：全轮证明节点预算不足；不把未证明当假，也不缓存预算失败（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	465	13	合法分支：移出断点	正常分支：结构定律不能直接证明条件全集；改用同一受限 OR 归一化证明，不改真集。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	583	9	合法分支：移出断点	正常分支：没有缓存子集时从首个真实守卫折叠 OR，不取虚假默认。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	609	13	合法分支：移出断点	正常分支：最长前缀缓存命中重用已归一化 OR，再追加剩余守卫；按同一等价式继续。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	620	9	已删除／合并：旧坐标不计	缓存单缺项探查省去缺最后一项：与刚检查且已未命中的最长前缀完全相同，整个探查共享一个不可变缓存借用。保留非前缀缺项及完全未命中路径。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	967	5	合法分支：移出断点	正常分支：局部大小或全轮预算不足不做蕴含证明；表达式保持，不把不证明当法律（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/builder.rs	1014	9	合法分支：移出断点	正常分支：快速蕴含规则无结论才归一化作同一逻辑证明；未知不等于假。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/canonical_order.rs	159	29	合法分支：移出断点	正常分支：按精确十进制位对齐；短系数右侧补零参与唯一数值顺序，不转换浮点（统一定形：比较键算法）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/canonical_order.rs	163	25	合法分支：移出断点	正常分支：对齐后的每位一致就是同一精确数；等值不是未知节点或缺失身份的兜底（统一定形：比较键算法）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/canonical_order.rs	262	9	合法分支：移出断点	正常分支：非事件身份仍用稳定内部绑定身份比较，不能把显示编号/源码别名替代绑定（统一定形：比较键算法）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/canonical_order.rs	762	21	合法分支：移出断点	正常分支：有独立已定形作用域时计该作用域的 ELSE 值，其他臂用当前作用域计同一顺序键。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/case_orientation.rs	215	9	合法分支：移出断点	正常分支：去掉条件外单层 NOT 定位同一完成标签，非 NOT 则检查自身；不是猜标签。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/case_orientation.rs	218	9	合法分支：移出断点	正常分支：缺失父守卫表示根的无条件真域；已存在的路径守卫仍带入排序（MA-04）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/case_orientation.rs	303	5	合法分支：移出断点	正常分支：一层 NOT/普通条件从同一完成分区识别失败，不逆转已观察事件。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	101	9	合法分支：移出断点	正常分支：先左后右寻找完全相同的已取得精确因子，保留相反因子次序；非引用推测（MA-05、业务至上数值域）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	163	9	合法分支：移出断点	正常分支：完整 CASE 的所有首命中臂检查后，在剩余域证明 ELSE 非负，不能忽略路径约束（MA-04）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/domains/text.rs	59	5	合法分支：移出断点	正常分支：空、空串或标准空白时选用户提供的 fallback，否则保留原文本（AI-02 defaultIfBlank）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/domains/text.rs	102	13	合法分支：移出断点	正常分支：只有已登记 defaultIfBlank 同 subject/同备选值，才归并冗余空值保护（AI-02）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs	74	21	合法分支：移出断点	正常分支：主规则无结果才组合来自同一稳定行选择的文字，不合并异源或非精确操作。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs	202	5	合法分支：移出断点	正常分支：已分配引用无充分相等证据时仍可检查取得的接收者身份；未知不能直接折叠成布尔（统一定形：比较键算法）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	12	9	已删除／合并：旧坐标不计	非二元节点没有候选，和其他未命中情形共同由外层唯一出口返回原值。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	34	9	已删除／合并：旧坐标不计	两个 CASE 无安全对应候选时不做笛卡尔积；复用共同的原式保留出口。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	50	9	已删除／合并：旧坐标不计	整数 CASE 没有较小且保真的候选时沿共同出口保留原式，算子允许列表和优先级不变。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	235	17	合法分支：移出断点	正常分支：已证比较上下界才离散端点化，未证保留已约简比较；不套用稠密域。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	55	9	合法分支：移出断点	正常分支：AND 证明不成立或不适用时保留原二元条件，不把无候选当假。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	58	9	合法分支：移出断点	正常分支：OR 证明不成立或不适用时保留原条件真集。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	72	13	合法分支：移出断点	正常分支：专用反转候选无结果才尝试普通 NOT 定律，不能逆转首命中时序。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	73	13	合法分支：移出断点	正常分支：两种 NOT 改写均无候选时保留原式。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	734	13	合法分支：移出断点	正常分支：对角配对没找到才用另一种因子证明，二者适用形态不同。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	748	17	合法分支：移出断点	正常分支：尚无较小候选时与原式比较；有候选后以已选最优为基准（CF-03）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1041	17	合法分支：移出断点	正常分支：当前节点无安全替换则保留此前规范子项，不跳过剩余节点。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1410	21	合法分支：移出断点	正常分支：第一条 OR 改写无候选时，再尝试二序比较吸收；范围谓词合同保留。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1411	21	合法分支：移出断点	正常分支：非整数稠密边界用另一条已证合并定律；要求精确且不观察 SQL UNKNOWN。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs	42	13	合法分支：移出断点	正常分支：查询值非直接关系存在谓词时，只有经证明是计数存在形态的其他表达式可转等价关系。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs	48	9	合法分支：移出断点	正常分支：关系谓词没得到候选时，再走普通布尔蕴含；不破坏关系作用域。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	67	9	合法分支：移出断点	正常分支：无 ELSE 的 CASE 不是已知全域，禁止布尔公式替代（MA-04）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	73	9	合法分支：移出断点	正常分支：不能证明守卫及值是合适布尔域时保持 CASE，不将缺失或 SQL UNKNOWN 当布尔假。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	80	9	合法分支：移出断点	正常分支：仅字面布尔默认臂可用真假集补集缩减；其他 ELSE 仍按当前首命中域计算。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	218	9	合法分支：移出断点	正常分支：允许部分 CASE 的候选检查，但显式区别缺失 ELSE，不补值。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	265	5	合法分支：移出断点	正常分支：移位宽度超界触发 stop_candidate_search，在根产生 CAPACITY；内部 checked_shl 的溢出必得 None，而非使用截断真值表。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	19	9	合法分支：移出断点	正常分支：普通 Expr 不经过此 CASE 归约，保留原始表达。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	43	9	合法分支：移出断点	正常分支：该快速入口未得到可证等价候选就保留原式。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	214	13	合法分支：移出断点	正常分支：只有已取得的安全守卫才在两个子项中搜索同一可证空值测试。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	404	9	合法分支：移出断点	正常分支：非获得式空值划分无候选时尝试首空值测试；两类入口证据不同。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	426	25	合法分支：移出断点	正常分支：嵌套守卫无可用剥离证明就保留原守卫，保护内部的惰性求值域。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	447	13	合法分支：移出断点	正常分支：同一完整 CASE 的另一候选无更低成本，保留区间代表（CF-03）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	565	13	合法分支：移出断点	正常分支：无法建立切割合同则留原分支结构，不猜默认。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	785	5	合法分支：移出断点	正常分支：去单层反相只是识别同一个已取得测试；原条件本身仍可作选择器。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	896	13	合法分支：移出断点	正常分支：某个路径守卫无安全改写就保留原守卫；记载原先各臂失败事实。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	910	13	合法分支：移出断点	正常分支：前面没有 WHEN 时它们的 OR 是假，可证明当前不可能项，但不提前执行当前 THEN（MA-04）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	23	5	合法分支：移出断点	正常分支：常量子规则没有适用结果时，把原表达式交下一归约阶段；拒绝域不伪造值。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	53	9	合法分支：移出断点	正常分支：trim 与默认空白是独立的已登记运算，在字面参数下分别证明（AI-02）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	80	9	合法分支：移出断点	正常分支：无显式小数系数的项有算术单位系数，不给未知值设默认。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	107	9	合法分支：移出断点	正常分支：候选不符合精确小数运算保持原式，不借用整数边界。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	110	9	合法分支：移出断点	正常分支：明确非稠密数值不执行稠密结合改写（业务至上数值合同）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	121	9	合法分支：移出断点	正常分支：未证明小数可安全交换/合并时保留原式（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	147	9	合法分支：移出断点	正常分支：本轮规则只接受二元加、减、乘；其它表达仍由相应规则处理，不在此伪造候选（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	176	9	合法分支：移出断点	正常分支：减法缺少合法抵消、偏移或同源证据时只保留原次序，不执行加乘的结合式（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	212	13	合法分支：移出断点	正常分支：非完整精确整数表达式不能重排为总表达式；原顺序保留可能失败的观察。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	237	13	合法分支：移出断点	正常分支：左右偏移位置互换仍须分别核对是已取得精确整数加法；两种减法位置不对称。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	290	21	合法分支：移出断点	正常分支：左侧非整数字面时只尝试右侧；两个符号因子不会强拆出假常数。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	298	13	合法分支：移出断点	正常分支：裸项系数为数学单位元 1，保留其精确输入而非给未知输入赋值。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	346	13	合法分支：移出断点	正常分支：加法右侧非字面才检测左侧；不交换减法（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	148	25	合法分支：移出断点	正常分支：常量差值方向的同源表达式可用独立证据取等价偏移，不跨作用域引入等式。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	326	9	合法分支：移出断点	正常分支：没有变量系数时，使用精确常数符号确定同解方程代表。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	380	17	合法分支：移出断点	正常分支：无合法规范谓词打印形式时保留原合取，不抹未知条件。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	406	9	合法分支：移出断点	正常分支：消元不能产生候选时仍可移除已证明重复的方程类；两者保持同解空间。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	424	17	合法分支：移出断点	正常分支：矩阵在方程不含该变量时系数确为 0；不是替未知值选 0。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	226	5	合法分支：移出断点	正常分支：无有限端点的是全域区间；排序取固定键零、区间自身仍无端点，不把零写进守卫（MA-06）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	702	13	合法分支：移出断点	正常分支：没有有界守卫时维持 CASE，交给其他定理，不改首命中结果。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	33	5	合法分支：移出断点	正常分支：完成标签的受限因式分解不可用时保留已归一化表达式，不创造标签。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	208	9	合法分支：移出断点	正常分支：未配置资源预算时采用规定默认；无效值走独立拒绝而不是回落默认。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	391	17	合法分支：移出断点	正常分支：专用值重写无匹配时保留原值并沿父节点继续归约（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	547	9	合法分支：移出断点	正常分支：字面量、符号和堆引用是归约原子，返回同一个叶节点，不吞容量或构造默认；真实预算传播另录（MA-05）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	614	17	合法分支：移出断点	正常分支：无法把分支谓词带入当前上下文时，只保留已证明的父前提，不能引入假事实。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	698	5	合法分支：移出断点	正常分支：严格整数端点改写不适用时传递原守卫，继续可用的其他证明。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	700	5	合法分支：移出断点	正常分支：仅在满足精确整数与一次组合时隔离仿射主体；否则原守卫继续。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	701	5	合法分支：移出断点	正常分支：不能证明偏移合并则留在原域；不从稠密或带舍入合同数值借用整数规则。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	703	5	合法分支：移出断点	正常分支：不能用整数真集改写时保留守卫；未知不当恒假（MA-06）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	179	9	合法分支：移出断点	正常分支：计数零比较专用改写不适用才检查聚合的确证空载体。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	180	9	合法分支：移出断点	正常分支：聚合不是已证空时，可以在数值投影证实恒零的特例继续。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	181	9	合法分支：移出断点	正常分支：标量恒零不成立可尝试完整投影的 SUM 保真归约，要求同一输入。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	182	9	合法分支：移出断点	正常分支：SUM 改写无候选，再处理固定位置零与 FIRST 的已证对应。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	183	9	合法分支：移出断点	正常分支：没有合法关系改写，保留原结构和观察合同（关系代数）。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	20	17	合法分支：移出断点	正常分支：未开旧 profiling 开关时，不默认向通用诊断日志写入；不改变 PERS。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	22	17	合法分支：移出断点	正常分支：显式数学日志路径优先；只在开启兼容开关时复用通用日志路径。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	40	9	合法分支：移出断点	正常分支：慢事件默认 10ms 仅影响遥测采集，不参与资源/业务结论。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	47	5	合法分支：移出断点	正常分支：遥测写入不是计算语义；troubleshooting 单独列日志开关及验证，失败仅无采样，不掩盖任何 PERS 或诊断的失败。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	72	13	合法分支：移出断点	正常分支：没有跳过原因时日志输出 null，不改变候选。
+46b4d04	math	implementation/packages/normalizer/crates/math/src/profile.rs	82	13	合法分支：移出断点	正常分支：缓存默认条目大小 65536 只影响等价复算，不是必需搜索上限。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	174	9	已删除／合并：旧坐标不计	str::split 恒有首项；split_once 直接区分有点/无点名字，保留空字符串分段语义。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	389	13	已删除／合并：旧坐标不计	统一由 FormatCtx::active_relation_domain 取显式活动域或真域；域未设置的语义仍在。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	599	13	已删除／合并：旧坐标不计	发布路径先用 source_identity_names 验证绑定，禁将 Debug 内部对象号冒充合法 PERS；撤掉正式输出的降级，独立 Rust 调试格式不变。PERS-04、CF-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	605	21	合法分支：移出断点	先查可证明的 NOT EXISTS→COUNT=0，再按同一关系的空检测，无法归约保持 NOT；RA-08、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	626	13	已删除／合并：旧坐标不计	同 FormatCtx::active_relation_domain，不再各自缺省。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	630	13	合法分支：移出断点	已有作用域计划时复用绑定顺序，未构建计划时直接读相同观测映射；PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	690	13	合法分支：移出断点	位置数组与通用关系形态由对应所有者渲染；都不识别则统一不变量终止，不凭字符串编造输出。CF-01、CF-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	741	13	合法分支：移出断点	空值/空白文本的标准库明示替代值，不是防御分支；BF-05。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	784	9	合法分支：移出断点	无显示别名的非业务或显式列地址保留原标签，而不是推测业务身份；PERS-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1001	17	合法分支：移出断点	已公布的输入路径优先采用认证显示名；独立格式器和未改名符号按原名，入口另行验证闭合。PERS-01、PERS-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1010	17	合法分支：移出断点	状态来源或已完成采集有不同合法环境绑定，枚举另一类不是伪造回执。PERS-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1018	13	合法分支：移出断点	业务上下文用 PERS 公共回执编号；无业务上下文的独立 Rust 格式器保留给定内部编号。PERS-04、PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1032	13	合法分支：移出断点	非业务 Rust 格式器可展示原临时 ID；正式发布仅可引用认证词法槽。CF-05、PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	87	9	已删除／合并：旧坐标不计	和关联范围、二元表达式共用活动域获取，保留无显式活动域时的全集。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	170	13	合法分支：移出断点	无调用者守卫时从全集开始按 CASE 首匹配分配，保留不观测不可用回执。MV-01、CF-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	297	5	合法分支：移出断点	无显式域的短路等价候选必须在全集证明安全；有域按该域。CF-01、CF-10。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	310	5	合法分支：移出断点	最后一个依次获得的布尔项构成 CASE 尾部，而不是短路求值以外的新默认值。CF-11。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	336	9	合法分支：移出断点	保护失败前缀在无调用者域时以全集为始，再逐个收缩首匹配域。PERS-07、CF-10。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	175	5	合法分支：移出断点	关系内无排序算子时自然迭代顺序不承诺额外显式排序键；保留同一数据。RA-11。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	309	13	合法分支：移出断点	FIRST 的源码缺省仅在无行时求值；显式存在检查区别选中的 null 行。RA-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	329	17	合法分支：移出断点	非空投影已证明时 FIRST 不会以合法空字段掩盖存在性；COALESCE 准确保留空行缺省。RA-01、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	341	5	合法分支：移出断点	SUM 无行时数值单位元 0，是既定聚合语义而非失败重试。RA-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	228	5	合法分支：移出断点	过滤已知不可达的 CASE 守卫仍保留原尾臂；否则可丢剩余域的值。MV-01、CF-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	467	13	合法分支：移出断点	从原 CASE 接收者按首匹配域递归到尾项，保留实际对象选择。SE-01、MV-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	652	13	合法分支：移出断点	私有数据记录缺席属性需要得到 Unit 占位以表达未定义，包括合法 delete 后读取；存在属性保留取得类型和值。SE-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	785	13	合法分支：移出断点	可选调用的 null 接收者才走显式备用，不先算参数。SE-01、AI-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	982	25	合法分支：移出断点	判断复合结果的存在性时检查 CASE 剩余域真实尾值；未执行分支不参与。MV-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1023	21	合法分支：移出断点	成功把会显示的各个 CASE 值转换为相同文本合同才替换；否则保留原错误路径。SE-03、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1087	25	合法分支：移出断点	只有左值 null 才执行 ?? 右端，空串保留；求值时点受原分支保护。SE-01、BF-05。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1108	21	合法分支：移出断点	标准操作明确规定空文本或空白时改用已提供值，不与 nullish 混同。BF-05。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1586	25	合法分支：移出断点	仅省略实参才求原定义的初始化器；无初始化器仍拒绝，不能猜值。SE-01、AI-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2143	17	合法分支：移出断点	对象访问在 null 路径记录业务 NPE，若无存活路径则内部 null 占位仅供后续执行协议；非空结果的尾项保留原值，不把 NPE 发布为成功。SE-01、PERS-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2351	21	合法分支：移出断点	等值极值仅在定形证明成立时改换代表，原程序两臂求值和异常已经执行。CF-01、CF-10。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2532	25	合法分支：移出断点	整数积只有对侧为非负精确文字且被乘项有下界才传播下界；尝试交换不改变执行顺序。MA-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2644	9	合法分支：移出断点	同一比较的对称合法读法：先左符号右文字，必要时交换算符验证。MA-02、MA-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	432	9	合法分支：移出断点	接收器标签和模式绑定标签都是明示来源，不能删除其一或猜其他格式。AI-03、PERS-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	513	9	合法分支：移出断点	没有整型分支公共提升时仍可接受两臂相同的声明类型；异域不会补假类型。SE-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	348	21	合法分支：移出断点	既支持根参数也支持声明字段路径；后续按类型表解析字段，不猜。PERS-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	361	17	合法分支：移出断点	输出根身份原名，或按真实尾字段修饰；缺尾字段不是缺失业务值。PERS-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	850	13	合法分支：移出断点	观察型结果从观察模型取表，纯执行结果按既有取得表发布；两个真实生产面。PERS-01、RA-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	14	9	合法分支：移出断点	数组失败结构只有可打印等价取值时专门成形；否则从同一个实际守卫通用格式化。CF-01、CF-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	59	13	合法分支：移出断点	删除已证明的必需合取后空合取为真，仍须证明回执确已发出。MA-03、PERS-07。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	69	5	合法分支：移出断点	已证明的封闭正常域可能呈合并补集或逐项相反标签；两种证式均验证发出守卫。PERS-07。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	153	9	合法分支：移出断点	Java 已认证对象发布声明字段；其他正常完成取实际终值，异常保持独立。PERS-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	204	17	合法分支：移出断点	直接关系与聚合中的关系都必须验证已取得快照，不以一种代替另一种。PERS-01、RA-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	281	21	合法分支：移出断点	手续完备才重写封闭回执守卫；不能证明仍保留原守卫，不扩大接收域。PERS-07、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	511	13	合法分支：移出断点	状态路径和空路径的整条回执是两类真实取得数据，非空同名路径不得补回执。PERS-01、PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	702	25	合法分支：移出断点	FIRST 数组仅当候选槽不存在才使用源码替代值；已选槽按其真实内容。RA-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1245	17	合法分支：移出断点	有序标量 FIRST 的替代值来自明确源码指令；和投影同型，空集合可达。RA-01、RA-11。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1492	5	合法分支：移出断点	剥显式 ORDER BY 后识别实际输入，原始未排序关系也可传入目标判断，不伪造排序键。RA-11。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	31	17	合法分支：移出断点	操作数的统一列合同允许使用物理类型本身或已知的 nullable 后缀证据；不得丢失目录所需类型。RA-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	35	13	合法分支：移出断点	空集合替代值可为源码整数或局部已取得值，两者均要已认证。RA-09。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	174	9	合法分支：移出断点	记录任选的空值必须来自源码参数声明，保留类型校验，不创造虚拟记录。RA-09、PERS-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	171	5	合法分支：移出断点	条件写中没命中的槽保留原槽，不能产生实际未执行的写。SE-01、PERS-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	447	17	合法分支：移出断点	索引 CASE 最后一个实值仍在剩余域执行数组读取，保持数组边界异常。SE-01、CF-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	703	13	合法分支：移出断点	候选更新未选中时从同一已取得数组读取原槽；按本地/借用来源兑现。SE-01、PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	862	9	合法分支：移出断点	互斥索引更新没有选中时保持原数组，路径分裂不隐去状态。MV-02、PERS-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	41	13	合法分支：移出断点	不存在键才取调用者替代；存在键但载荷 null 必须反映真实 null。CF-12、SE-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	543	13	合法分支：移出断点	引用相等在 CASE 余域仍比较原尾引用，保留对象身份而非结构猜测。MA-07、CF-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs	290	21	合法分支：移出断点	数组界证明校验每个 CASE 分支含尾项；无证明不能把不安全投影改成成功。MA-06。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs	410	21	合法分支：移出断点	范围表达式保留源等价的 CASE 尾值，并同样校验精确整数。RA-07、CF-04。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	240	21	合法分支：移出断点	候选绑定可能包含显式排序，也可能是本来无该节点的关系；缺省不额外添加顺序键。RA-11。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	270	13	合法分支：移出断点	只有 FIRST 含源码尾值，依赖收集仍记录尾值的真正读取。RA-01、PERS-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	359	13	合法分支：移出断点	空集合用已发布记录参数；不能把普通复合值编成冒充同一记录。RA-09、PERS-08。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	371	13	合法分支：移出断点	空集合可用已取得的整型表达式；证明作用域后捕获，不新增读取。RA-09。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	559	5	合法分支：移出断点	合并两个选择必须同时认证守卫与替代值只读共同入口；不满足保持原结构。MV-02、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	646	13	合法分支：移出断点	数组元素和调用实参都是合法组合形态，均需检查时序读取。SE-01、PERS-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	78	25	合法分支：移出断点	缺席槽、undefined、文本及记录分别按原生 TS 真值，不能用一律真或 null。SE-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	86	25	合法分支：移出断点	可选布尔字段在缺少接收槽/字段时为 false，但错误类型仍拒绝。SE-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	99	21	已删除／合并：旧坐标不计	rest 计数等于 len.saturating_sub(from)，与合法切片长及越界空切片相同，不需默认空切片。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	96	13	合法分支：移出断点	先查来源声明，再对正式内置异常族使用内置层次；显式局部声明阻止错误推测。AI-09。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	537	13	合法分支：移出断点	switch 明示 default 命中仅为未命中其余分支后的余域，不能作为无条件回退。SE-01、MV-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1183	21	合法分支：移出断点	源声明 Map 缺键替代先按原操作求值再读取；存在空值的区分由 Map 合同保留。CF-12、SE-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	21	13	合法分支：移出断点	诊断 ID 未由调用方设置时取时间来源，与正式结果隔离。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	25	21	合法分支：移出断点	系统时间早于 Epoch 时的日志 run_id sentinel，不让可选遥测故障阻断业务。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	43	9	合法分支：移出断点	日志选配文件不可用时保持可见诊断输出通道，不伪造业务值。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	88	9	合法分支：移出断点	没有类别过滤器时默认保留事件；enabled 仍单独控制是否启动诊断。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	106	5	合法分支：移出断点	文件出口未启用或不可打开，此输出只写 stderr，不污染结果；调试文档规定未指定文件时 stderr。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	114	9	合法分支：移出断点	可选日志时间无可靠 Epoch 则计 0，不影响执行时序。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	115	5	合法分支：移出断点	poisoned 锁仍可取得唯一 File 以尽力写遥测；日志与业务计算隔离，不把历史日志失败变成新业务 Panic。BF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	134	17	合法分支：移出断点	无指定同值正常完成时取原最后已完成分支；不可删除余域。MV-01、PERS-03。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	176	9	合法分支：移出断点	布尔分区重写需正面证据；失败保留已定形原表达式，不将证明失败当业务失败。CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1146	9	合法分支：移出断点	无能直接选定的已知写时，以声明初值为底叠加真实可达写入，保持状态在线语义。SE-01、PERS-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1208	5	合法分支：移出断点	数组求和差分只在可严格提取时替换；保留原数学式而非测试强行替代。MA-01、CF-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	97	17	合法分支：移出断点	可选负号不参加 digits 校验：正数保留完整键，正负合法字面量都精确。BF-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1008	13	合法分支：移出断点	封闭性检查必须遍历显式 nullish 右臂，不能因它叫 fallback 而跳过。AI-05、SE-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs	62	13	合法分支：移出断点	源声明及平台内置异常各有真实父链；不能只查源工程，亦不猜任意未绑定异常。AI-09。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local.rs	252	21	合法分支：移出断点	Map 替代词由明确指令提供，须解析和校验；非隐式平台默认。CF-12。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local.rs	339	13	合法分支：移出断点	未知指令可能没有可用名字；只去掉附加关键词，不改变错误驱动的拒绝。SE-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local/decimal.rs	41	5	已删除／合并：旧坐标不计	同一次 fraction 判定确定 scale 和源游标；无小数部分仍 scale=0，点后无数字仍拒绝。BF-02。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local/decimal.rs	74	13	合法分支：移出断点	非 round 同位置可能由其他 local 指令解释；候选解析失败交回入口分派，正式错误不吞。AI-05。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs	421	21	合法分支：移出断点	源码省略首选切片偏移时从下标零开始；明确的空集合 else 仍保留。RA-01。反扫结论：不进入现行断点分母。
+46b4d04	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs	588	17	合法分支：移出断点	FIRST 的默认表达式是源码的明确条款，不能以运行时错误或任意中性值替代。RA-01。反扫结论：不进入现行断点分母。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	75	9	移出：正常工程合同或等价实现	同文件复用最近一次已校验快照，不同来源需要读新快照，仍校验全部声明片段。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	50	44	移出：正常工程合同或等价实现	TS/场景仍产生这种阶段诊断；转成当前公开码，而不是吞掉拒绝。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	53	5	移出：正常工程合同或等价实现	并非所有宿主错误都有方括号错误码，不可编造分类。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	87	10	移出：正常工程合同或等价实现	老诊断的位置可一直到行尾，不误删真实位置。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	134	17	移出：正常工程合同或等价实现	空或只有工具日志的失败仍必须产生明确的通用诊断。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	144	13	移出：正常工程合同或等价实现	三类 Panic 和普通注册错误同用反馈载体；普通错误仍使用显式代码。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	160	5	移出：正常工程合同或等价实现	无可识别 envelope 时保留通用故障路径，不假定产生了 PERS。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	187	9	移出：正常工程合同或等价实现	不开调试时隐藏未知宿主线程诊断，不改变错误码或真假。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	191	20	移出：正常工程合同或等价实现	保留阶段文本是否有 problem 前缀的两种现行输入。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	80	17	移出：正常工程合同或等价实现	畸形依赖也拒绝；? 只表示缺失坐标，不把拒绝变成功。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	81	17	移出：正常工程合同或等价实现	缺 artifactId 时仍拒绝，? 只是诊断占位。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	102	22	移出：正常工程合同或等价实现	显式空 relativePath 不是缺省，必须拒绝远程父工程行为。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	103	14	移出：正常工程合同或等价实现	只有未声明 relativePath 才走 Maven 的规范缺省。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	108	9	移出：正常工程合同或等价实现	Maven 父相对目标为目录时读取其中 pom.xml，仍校验项目根和坐标。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	116	13	移出：正常工程合同或等价实现	Maven 允许 groupId 和 version 从声明父级取得，artifactId 不继承。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs	136	5	移出：正常工程合同或等价实现	路径不正确时保留正式语言入口自己的诊断归因。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	13	5	移出：正常工程合同或等价实现	用户未知或带控制字符的定位串不能被作为已验证的 entry 重新输出。
+46b4d04	pipeline	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	79	28	移出：正常工程合同或等价实现	宿主未知故障不是三个主动 Panic 之一，按通用引擎失败发布，不生成 PERS。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	168	14	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：接口没有记录类型实参的空列表保持未参数化声明形状；消费者仍核验实际专门化。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	269	14	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：无参数注解是空列表，不应伪造可空、外部或其他标记。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	481	46	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：有/无 else 都纳入语法流证明，无 else 当空块而非擅自判定条件，不替代执行。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	206	9	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：变量声明与表达式共享首部；声明未识别时需从原游标交表达式解析，实际语法仍独立验证。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	366	30	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：普通 switch 可无 default，表达式 switch 在前面另行检查穷尽合同，不能用空默认来放行。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	502	13	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：switch 标签前瞻成功与否都恢复游标，后续真正处理 case/default 与选值；不是执行层回退。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	639	13	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：Type identifier 候选必须等固定后缀匹配才提交；失败恢复源位置以保留合法表达式等其他语法。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	801	17	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：仅声明数组类型且读到左花括号时适配数组简写，普通初始化仍交表达式解析。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	831	9	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：标识符后未出现 :: 时不是方法引用；从同一原位置尝试合法普通初始化，而非吞已识别的非法引用。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	845	25	历史操作：不计	历史整理项，非现行主动中止。 历史判据：括号内无参数名时仍当未识别 lambda，移到统一回滚单出口；箭头前、后的拒绝界线不变。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	853	25	历史操作：不计	历史整理项，非现行主动中止。 历史判据：括号内无参数分隔符时由同一 rollback 出口恢复游标，不吞已取得的 lambda AST。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	861	13	历史操作：不计	历史整理项，非现行主动中止。 历史判据：未读到裸参数时由同一 rollback 出口恢复游标，保留合法普通表达式。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	866	13	历史操作：不计	历史整理项，非现行主动中止。 历史判据：读到形似参数但无 -> 时由同一 rollback 出口恢复游标，不将 switch rule 箭头改变为 lambda。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1069	21	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：当前结合层不能消耗较低优先级 instanceof；回放给外层优先级解析，不能删除识别。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1224	9	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：括号未通过 cast 形状时仍能是合法分组表达式或实参，不应一概拒绝。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1268	9	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：非准确最小整数文字量级时保留普通一元负号语法；宿主 MIN 只用于合法直接文字。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1296	17	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：引用/数组转型的操作数不得把分组后的符号 + 或 - 当作转型操作数；交外层解析。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1310	17	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：开括号后没有可读类型不代表语法不合法；仍可能是值分组。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1316	13	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：候选类型后无闭括号时不是 cast，可由分组表达式独立验证。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1335	13	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：引用 cast 要求合法 UnaryExpressionNotPlusMinus 起点；非匹配恢复原游标保留普通分组。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1428	21	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：拒绝未支持的构造器委派前回到准确源位置，未尝试将其降解为普通方法。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1578	59	历史操作：不计	历史整理项，非现行主动中止。 历史判据：已入队的真正反斜线字节消费后至多等于 EOF；共享转义游标检查，不将超出输入的内部错误伪装空片段。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1643	67	历史操作：不计	历史整理项，非现行主动中止。 历史判据：文本块共用普通转义的游标不变量；EOF 的空片段仍让转义验证正常报错。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	52	37	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：没有 Java Unicode 翻译时复用原源码，而非构造不同文本；存在翻译时保留真实 Java 输入和原始定位。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	55	10	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：没有 Unicode 转义时无代理单元映射，空映射与原输入同义；翻译后仍保留精确 UTF-16 代理。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	61	10	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：若扫描记录了更准确的词法错误，用它而非次级语法形状失败；除此保留真实解析结果。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	269	13	合法分支：移出断点	正常语法试探与游标恢复，不是中止。 历史判据：限定名后点号不是完整新名字时不能消费该点号；外层仍须独立验证通配符或后续语法。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	313	17	历史操作：不计	历史整理项，非现行主动中止。 历史判据：同前缀的非关键字只计算 next_pos 尚未修改游标，删除赋回原游标的无效恢复，不改变是否匹配。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	621	35	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：非法类型名的诊断保留声明的外部所有者；顶层没有所有者才只用短名。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	1038	18	历史操作：不计	历史整理项，非现行主动中止。 历史判据：rsplit 总产生首段（哪怕空输入）；删除再次读取整段的死默认，嵌套类构造器仍取末段。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	119	22	历史操作：不计	历史整理项，非现行主动中止。 历史判据：split 总产生首段，不存在再次取整个类名的情况；同 nest 的可见性保持原有词法首段。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	194	38	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：命名包和未命名包的 import 冲突检查正视源码声明位置，无前缀时保留原身份。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	381	14	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：简单名本来没有嵌套名称后缀，保留单独 import 查找；存在后缀时必须绑定实际源码声明。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	420	45	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：存在多个同包不可见成员时保留同一源码扫描顺序中的首个禁用访问；不放行访问。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	440	33	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：跨包访问缺证明时保留首个真实诊断，普通类型访问和方法访问各按其已知绑定展示。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	441	31	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：类型访问没有被调用成员名，诊断只显示已绑定类；方法访问包含正式目标。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	464	37	合法分支：移出断点	普通输入拒绝或诊断优先级，不是主动 Panic。 历史判据：未许可的宿主类型导致拒绝；保留首个定位，不以其他保真适配替代。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	471	13	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：Java 隐式 java.lang 引用只在词法/显式绑定消歧之后考虑；不能跨来源猜空缺。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	541	47	历史操作：不计	历史整理项，非现行主动中止。 历史判据：split 始终产生首段，删除空迭代器默认；仍优先保护局部和泛型参数遮蔽。
+46b4d04	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	560	5	合法分支：移出断点	正常源码语言、绑定或类型证明分支，不是主动中止。 历史判据：未能静态绑定为类接收者时走普通表达式绑定；不把没有证据的接收表达式认作静态类。
+46b4d04	tools-dev	.githooks/pre-push	9	9	合法分支：移出断点	现行工具合同，不是归一化主动中止。删除 Git 引用使用全零本地 OID，没有待检树。
+46b4d04	tools-dev	implementation/tools/architecture/check_boundaries.py	49	22	合法分支：移出断点	现行工具合同，不是归一化主动中止。缺模块由 names 差集单独报告，这里继续检测已知模块违规。
+46b4d04	tools-dev	implementation/tools/architecture/check_boundaries.py	51	30	合法分支：移出断点	现行工具合同，不是归一化主动中止。缺入口包仍报告，而非 KeyError 中断其他架构证据。
+46b4d04	tools-dev	implementation/tools/architecture/check_profile_log.sh	26	36	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。上一条已验证合法 SQL 日志表达，仅保留这一条对 Rust 调试格式的拒绝。
+46b4d04	tools-dev	implementation/tools/architecture/health.py	55	20	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。Rust 源码必须为 UTF-8；损坏不能假装零行。显式 UTF-8 读取并传播解码错误。
+46b4d04	tools-dev	implementation/tools/architecture/health.py	88	13	合法分支：移出断点	现行工具合同，不是归一化主动中止。只有工作区本地已登记节点有外边，图中未知终点不生成假依赖。
+46b4d04	tools-dev	implementation/tools/architecture/health.py	154	9	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。协议扫描不可静默跳过损坏文本；记录明确违反，仍扫描其余文件。
+46b4d04	tools-dev	implementation/tools/architecture/health.py	284	30	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。collect 唯一生产者保证合同字典存在；缺字段应报告形状错误，不当作零违反。
+46b4d04	tools-dev	implementation/tools/architecture/health.py	285	27	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。collect 唯一生产者保证输入协议字典存在；缺字段不能按满分处理。
+46b4d04	tools-dev	implementation/tools/rust-format	69	31	合法分支：移出断点	现行工具合同，不是归一化主动中止。无受检文件时统一报缺少普通文件，绝不读工作区或按检查通过。
+46b4d04	tools-diag	implementation/tools/diagnostics/internal.mjs	42	5	移出：正常工程合同或等价实现	区分 Node I/O 归类：真实源文件读取与临时载体工作区不是同一种处置。
+46b4d04	tools-diag	implementation/tools/diagnostics/internal.mjs	51	26	移出：正常工程合同或等价实现	当前前端仍有文本诊断生产者，也可能抛非 Error；不吞掉原有失败依据。
+46b4d04	tools-front	implementation/tools/frontend/local-directives.mjs	11	55	合法分支：移出断点	只把 TS 查询无注释转成空集合，不改变指令归属和消耗要求。
+46b4d04	tools-front	implementation/tools/frontend/local-directives.mjs	12	54	合法分支：移出断点	只把 TS 查询无注释转成空集合，不改变指令归属和消耗要求。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	21	37	合法分支：移出断点	只识别受支持的类型别名；未知名原样留给后续类型检查。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	36	78	合法分支：移出断点	无继承子句是空类继承集合；仍拒绝伪造异常类和外来绑定。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	62	29	合法分支：移出断点	已有同源码解析结果时复用，否则采用同一纯语法工具解析。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	82	43	合法分支：移出断点	未被入口显式指定同步时，以源码 async 修饰符判断，不抹掉入口约束。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	184	38	合法分支：移出断点	只有有独立传输身份的参数用传输名，普通已绑定本地标识不改名。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	249	38	合法分支：移出断点	源码 ?? 是真实空值选择，必须把两臂传进 IR，不在前端预判（SE-01）。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	250	45	合法分支：移出断点	源码 ?? 是真实空值选择，必须把两臂传进 IR，不在前端预判（SE-01）。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	259	15	合法分支：移出断点	源码布尔短路另一臂是常量；保留源码决定的求值与影响。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	262	31	合法分支：移出断点	源码布尔短路另一臂是常量；保留源码决定的求值与影响。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	462	28	合法分支：移出断点	单类型按一个分支验证，与联合类型逐项检查规则相同。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	547	27	合法分支：移出断点	源码 catch 显式异常处理，正常路径和异常路径不得合并成猜测结果。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	580	25	已删除／合并：旧坐标不计	与场景投影、监听统一建树，仍用真实已绑定字段。
+46b4d04	tools-front	implementation/tools/frontend/module-event.mjs	585	35	已删除／合并：旧坐标不计	与场景投影、监听统一建树，仍用真实已绑定字段。
+46b4d04	tools-front	implementation/tools/frontend/module-links.mjs	70	7	合法分支：移出断点	链接器允许源码中执行型 .js 说明符指向项目 .ts；仍校验真实路径和内容来源。
+46b4d04	tools-front	implementation/tools/frontend/module-links.mjs	76	7	合法分支：移出断点	不存在显示缺失相对链接，其他源路径拒绝保留真实错误消息。
+46b4d04	tools-front	implementation/tools/frontend/module-listener.mjs	162	54	合法分支：移出断点	无合法外部端口时保留未绑定调用 IR 让执行引擎以可达性裁决（AI-05）。
+46b4d04	tools-front	implementation/tools/frontend/module-listener.mjs	194	28	已删除／合并：旧坐标不计	与场景投影、事件统一建树，仍使用经过写入域校验的字段。
+46b4d04	tools-front	implementation/tools/frontend/module-listener.mjs	196	69	已删除／合并：旧坐标不计	与场景投影、事件统一建树，仍使用经过写入域校验的字段。
+46b4d04	tools-front	implementation/tools/frontend/module-projection.mjs	73	38	合法分支：移出断点	无参数 entryState 标记用 true 表示存在；componentProp 带参数已单独校验。
+46b4d04	tools-front	implementation/tools/frontend/module-tuple.mjs	62	35	合法分支：移出断点	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。
+46b4d04	tools-front	implementation/tools/frontend/module-tuple.mjs	98	33	合法分支：移出断点	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。
+46b4d04	tools-front	implementation/tools/frontend/module-tuple.mjs	107	30	合法分支：移出断点	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。
+46b4d04	tools-front	implementation/tools/frontend/module-tuple.mjs	159	30	合法分支：移出断点	checker 联合域检查涵盖单一类型；不擅自加输入标签。
+46b4d04	tools-front	implementation/tools/frontend/module-tuple.mjs	162	39	合法分支：移出断点	checker 联合域检查涵盖单一类型；不擅自加输入标签。
+46b4d04	tools-front	implementation/tools/frontend/module-unknown-text.mjs	107	67	合法分支：移出断点	只有路径守卫证成的绑定才能窄化；其他分支保留原始输入身份（SE-03）。
+46b4d04	tools-front	implementation/tools/frontend/source-syntax.mjs	32	38	合法分支：移出断点	AST 不带修饰符等同空修饰符列表，保持导出判断。
+46b4d04	tools-front	implementation/tools/frontend/source-syntax.mjs	42	45	合法分支：移出断点	保留原声明名和导出别名两个角色，不将别名当原声明。
+46b4d04	tools-front	implementation/tools/frontend/source-text.mjs	12	5	合法分支：移出断点	UTF-8 解码唯一边界；预期格式错误分类，其他错误继续传播，不替换坏码点。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	25	44	合法分支：移出断点	先检查标准标量，再按受支持的只读向量、Map 和其他容器域检查，未知类型仍拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	71	35	合法分支：移出断点	checker 没给别名符号时只用 checker 的真实声明符号，不猜构造方式。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	252	7	合法分支：移出断点	可表达的原生类型缩窄转专用 IR，否则使用原标量 lowering，语义执行仍交内核。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	306	36	合法分支：移出断点	已连工程用图 checker，不连工程保留已有模块 checker；两者都是真实静态查型。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	353	35	合法分支：移出断点	官方调用只有能核实官方绑定时才启用，不根据名字推断标准行为。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	471	37	合法分支：移出断点	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	472	36	合法分支：移出断点	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	483	33	合法分支：移出断点	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	521	53	已收口：UNREACHABLE	已链接 AST 仅由已封闭模块图产生，若没有真实来源不允许用入口路径冒充；非链接形态仍使用真入口。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	646	37	合法分支：移出断点	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	649	13	合法分支：移出断点	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	655	85	合法分支：移出断点	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	660	36	合法分支：移出断点	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	765	14	合法分支：移出断点	直接变量返回已取得的绑定及元数据；否则下沉为按名字读取而非前端计算。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	789	99	合法分支：移出断点	显式官方 defaultIfBlank 是业务操作；空字符串与缺席的区别由其合同定义。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	809	35	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	811	30	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	812	67	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	813	29	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	818	36	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	831	30	合法分支：移出断点	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	862	83	合法分支：移出断点	确切数值比较使用正向运算表，非数值域仍在先前校验限定。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	881	34	已删除／合并：旧坐标不计	记录读取和向量长度共享同一已取得节点/变量引用选择，保持各自类型与路径检查。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	893	92	已删除／合并：旧坐标不计	记录读取和向量长度共享同一已取得节点/变量引用选择，保持各自类型与路径检查。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	976	50	合法分支：移出断点	解构显式重命名仍读取原字段；没改名才使用绑定名。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	1063	37	合法分支：移出断点	有语句序列则保留；只对源码表达式形式补 IR return，不能把缺失语句当自由返回。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	1105	60	合法分支：移出断点	记录参数使用声明别名；其他参数继续走类型域映射，不放宽输入。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	1108	58	合法分支：移出断点	没有已翻译 helper 时不发布伪造函数；有则照常发布对应源码块。
+46b4d04	tools-front	implementation/tools/frontend/standalone.mjs	1129	86	合法分支：移出断点	本地干净工程只有入口时无需空 helper 文件；真正 helper 仍附原始来源。
+46b4d04	tools-front	implementation/tools/frontend/standard-library.mjs	36	50	合法分支：移出断点	无 valueDeclaration 时用同一 checker 提供的首声明，并继续校验原始官方绑定。
+46b4d04	tools-front	implementation/tools/frontend/ts-diagnostics.mjs	16	19	合法分支：移出断点	优先使用公开文件标签，其次用 checker 源文件名，保留真实位置。
+46b4d04	tools-front	implementation/tools/frontend/ts-diagnostics.mjs	25	42	已删除／合并：旧坐标不计	先由 at 负责行列和文件名；只在无可展示位置时再保留文件名，不再上下两层重复求文件名。
+46b4d04	tools-front	implementation/tools/frontend/typed-module.mjs	78	32	合法分支：移出断点	不同 TS 禁用严格检查声明的 AST 坐标使用对应节点，不猜测位置。
+46b4d04	tools-front	implementation/tools/frontend/typed-module.mjs	80	43	合法分支：移出断点	路径、类型引用和 lib 引用在正式准入都需要检查，不让低优先级项漏查。
+46b4d04	tools-front	implementation/tools/frontend/typed-module.mjs	136	30	合法分支：移出断点	只有原 checker 可获取的绑定或表达式/类型节点才查域，不凭文本生成类型。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	28	15	合法分支：移出断点	现行工具合同，不是归一化主动中止。未知代码语言仍能按转义纯文本展示；不臆造语法高亮。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	30	76	合法分支：移出断点	现行工具合同，不是归一化主动中止。无代码语言标签时用可读的通用标签。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	71	11	合法分支：移出断点	现行工具合同，不是归一化主动中止。没有内联 token 就没有标题文本，空列表与无文本等价。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	82	64	合法分支：移出断点	现行工具合同，不是归一化主动中止。无法解码的链接不成为本地文件引用。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	85	3	合法分支：移出断点	现行工具合同，不是归一化主动中止。仅片段引用解析到当前文档。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	86	27	合法分支：移出断点	现行工具合同，不是归一化主动中止。目录链接定位到目录入口文档。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	109	3	合法分支：移出断点	现行工具合同，不是归一化主动中止。没有一级标题的文档使用文件名，种子 YAML 显示专属标签。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	115	105	合法分支：移出断点	现行工具合同，不是归一化主动中止。只有被滤掉字符的标题仍分配非空锚点，同名后缀避免冲突。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	139	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。编辑中关联目录有误时设计正文仍可读，种子页显示具体状态；不生成不存在的测试内容。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	141	45	合法分支：移出断点	现行工具合同，不是归一化主动中止。关联目录不可用时不生成任何测试链接，随状态提示显示。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	165	32	合法分支：移出断点	治理：只容许引用文件或目录确实不存在；文件解析的其他 I/O 故障传播到阅览器 HTTP 500/导出失败。属于阅览工具合同，不是分析 Panic。
+46b4d04	tools-reader	implementation/apps/design-reader/content.mjs	182	47	合法分支：移出断点	现行工具合同，不是归一化主动中止。目录未声明显示别名时沿用文档自身标题，现有种子确实包含 Hello World 前缀。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	28	1	合法分支：移出断点	治理：并发清掉记录造成的 ENOENT 可忽略；其他清理错误告知用户，不假装成功，也不掩盖原启动错误。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	34	9	合法分支：移出断点	现行工具合同，不是归一化主动中止。只承认当前用户私有目录中的正确控制记录，畸形记录不用于发送停止请求。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	41	11	合法分支：移出断点	现行工具合同，不是归一化主动中止。无响应体时无流可取消；有流时释放响应。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	42	9	合法分支：移出断点	现行工具合同，不是归一化主动中止。成功或旧控制入口不再有效时清理陈旧记录；不承认未经确认的停止。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	44	9	合法分支：移出断点	治理：已确认连接拒绝才清理陈旧记录；并发记录消失以外的异常告知用户，保持新实例可在安全端口启动。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	54	9	合法分支：移出断点	现行工具合同，不是归一化主动中止。既有目录属于重启正常路径；后续仍核验目录类型、权限和属主。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	74	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。并发关闭请求复用同一关闭任务，避免重复执行 stop。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	78	28	合法分支：移出断点	现行工具合同，不是归一化主动中止。关闭失败反馈内部控制调用方，不伪造成功。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	88	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。控制记录写入失败时关闭监听，移除临时文件，再抛原错误。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	97	1	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。正式路径是带认证 token 的控制监听；删除端口争用时借 lsof、ps 及进程信号关闭旧版的整条旁路。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	128	5	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。移除旧探测成功才重试默认端口的第二分支；当前控制关闭在监听前完成。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	133	13	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。旧版停止后的第二次默认端口重试随兼容路径删除；首次非占用错误仍传播。
+46b4d04	tools-reader	implementation/apps/design-reader/lifecycle.mjs	136	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。默认端口仍被占用时让系统分配可用端口，不停止无法认证的监听服务。
+46b4d04	tools-reader	implementation/apps/design-reader/open.command	7	3	合法分支：移出断点	现行工具合同，不是归一化主动中止。macOS Finder 启动不一定加载 Homebrew 路径，补齐查找目录。
+46b4d04	tools-reader	implementation/apps/design-reader/open.command	15	7	合法分支：移出断点	现行工具合同，不是归一化主动中止。缺少阅览器包时从锁定清单安装，已有依赖不重复操作。
+46b4d04	tools-reader	implementation/apps/design-reader/open.command	18	7	合法分支：移出断点	现行工具合同，不是归一化主动中止。关联用例的 YAML 工具来自正式测试路径，缺包仅按锁定版本安装。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	19	47	合法分支：移出断点	现行工具合同，不是归一化主动中止。首次打开不带文档路径的锚点时从设计首页定位，页内锚点继续用当前页。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	21	43	合法分支：移出断点	现行工具合同，不是归一化主动中止。纯文档路由允许不指定标题。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	25	47	合法分支：移出断点	现行工具合同，不是归一化主动中止。无效百分号编码不会崩溃渲染，仍由正常的未找到页面路径处理。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	44	12	合法分支：移出断点	现行工具合同，不是归一化主动中止。缺少主题导读时仍可从扁平列表访问子文档，不误归其他主题。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	75	52	合法分支：移出断点	现行工具合同，不是归一化主动中止。新增但未指定排序的有效导航组排在已知组后，不丢失记录。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	146	76	合法分支：移出断点	现行工具合同，不是归一化主动中止。已滚到底且路由未指向可见标题时标识最后一节。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	183	27	合法分支：移出断点	现行工具合同，不是归一化主动中止。不可解析路由仍有通用面包屑及返回首页指引。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.js	203	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。没有有效页内目标时页面置顶，不保留上一页滚动位置。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	27	7	合法分支：移出断点	现行工具合同，不是归一化主动中止。离线导出引用实际文件，在线页引用只读服务路径；两种交付是明确用户契约。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	39	51	合法分支：移出断点	现行工具合同，不是归一化主动中止。系统不同使用受支持的默认浏览器入口。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	41	3	合法分支：移出断点	现行工具合同，不是归一化主动中止。浏览器启动失败仍提供可打开地址，阅览服务有效。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	51	15	合法分支：移出断点	现行工具合同，不是归一化主动中止。HEAD 保留响应元数据但不发送正文。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	58	7	已删除／合并：旧坐标不计	历史项，当前源码已经没有独立兜底。旧启动辨认路由的唯一本仓消费者是已移除的旧版回退；正式页面和私有关闭路由保持不变。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	67	7	合法分支：移出断点	现行工具合同，不是归一化主动中止。未登记路由给真实 404，不回退至其他文件。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	70	19	合法分支：移出断点	现行工具合同，不是归一化主动中止。引用丢失与内部读取错误分别报告 404、500。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	77	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。启动失败/已经停止不重新关闭未监听服务。
+46b4d04	tools-reader	implementation/apps/design-reader/reader.mjs	100	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。成功或失败均放行等待启动结果的关闭请求，不留悬挂 Promise。
+46b4d04	tools-reader	implementation/apps/design-reader/test-pages.mjs	27	1	合法分支：移出断点	现行工具合同，不是归一化主动中止。种子仍显示无派生状态。
+46b4d04	tools-reader	implementation/apps/design-reader/test-pages.mjs	36	5	合法分支：移出断点	现行工具合同，不是归一化主动中止。缺少专门设计意图小节时仍在标题后显示真实的种子和测试链接。
+46b4d04	tools-reader	implementation/apps/design-reader/test-pages.mjs	56	55	合法分支：移出断点	现行工具合同，不是归一化主动中止。测试断言未另指定诊断位置则展示真实配置入口，不生成虚构的偏移。
+46b4d04	tools-reader	implementation/apps/design-reader/test-pages.mjs	92	119	合法分支：移出断点	现行工具合同，不是归一化主动中止。设计种子可能尚未有正式用例，不伪造链接。
+46b4d04	tools-scene	implementation/tools/scenarios/module-project.mjs	27	45	合法分支：移出断点	别名需保留已绑定的状态根与路径；普通绑定使用自身根（SC-04）。
+46b4d04	tools-scene	implementation/tools/scenarios/module-project.mjs	42	25	已删除／合并：旧坐标不计	和事件、监听共用同一个已验证状态字段的观察树入口。
+46b4d04	tools-scene	implementation/tools/scenarios/module-project.mjs	44	67	已删除／合并：旧坐标不计	和事件、监听共用同一个已验证状态字段的观察树入口。
+46b4d04	tools-scene	implementation/tools/scenarios/module-project.mjs	82	92	合法分支：移出断点	表达式形状没有文本时用操作符帮助定位正式拒绝。
+46b4d04	tools-shell	implementation/tools/normalizer	57	33	移出：正常工程合同或等价实现	启动阶段 Rust 可能尚不可用；目录不一致只能明确失败，不可伪造已注册诊断。
+46b4d04	tools-shell	implementation/tools/normalizer	70	3	移出：正常工程合同或等价实现	未显式配置 CARGO 时，使用 PATH 环境声明的构建工具。
+46b4d04	tools-shell	implementation/tools/normalizer	72	3	移出：正常工程合同或等价实现	rustup 默认目录存在但未进入 PATH 时，仍须可引导已有合法安装。
+46b4d04	tools-shell	implementation/tools/normalizer	84	9	移出：正常工程合同或等价实现	构建产物缺失或早于源码时必须重新编译，防止提供旧实现。
+46b4d04	tools-shell	implementation/tools/normalizer	102	5	移出：正常工程合同或等价实现	Node 依赖未安装时按锁文件安装，不探猜依赖或改变契约。
+46b4d04	tools-shell	implementation/tools/normalizer	118	9	移出：正常工程合同或等价实现	无命令时输出正式 help，不进入用户代码。
+46b4d04	tools-shell	implementation/tools/normalizer	139	22	移出：正常工程合同或等价实现	未指定 TMPDIR 才采用系统临时工作区；创建失败仍拒绝。
+46b4d04	tools-shell	implementation/tools/normalizer	141	7	移出：正常工程合同或等价实现	临时目录清理失败不覆盖已确定的返回码或诊断。
+46b4d04	tools-shell	implementation/tools/normalizer	143	1	移出：正常工程合同或等价实现	在正式执行前中止无法引导的环境，保留构建失败原因。
+46b4d04	tools-shell	implementation/tools/normalizer	155	17	此前已删除或合并	模块和场景先按各自位置提取同样的项目根，共用一次清单检查；真实拒绝仍在启动 Node 前。
+46b4d04	tools-shell	implementation/tools/normalizer	156	7	此前已删除或合并	模块和场景共用唯一依赖失败处理；各自项目参数和调用模式保持。
+46b4d04	tools-shell	implementation/tools/normalizer	161	17	此前已删除或合并	模块和场景先按各自位置提取同样的项目根，共用一次清单检查；真实拒绝仍在启动 Node 前。
+46b4d04	tools-shell	implementation/tools/normalizer	162	7	此前已删除或合并	模块和场景共用唯一依赖失败处理；各自项目参数和调用模式保持。
+46b4d04	tools-shell	implementation/tools/normalizer	174	3	移出：正常工程合同或等价实现	正式测试还需要锁定的开发依赖，不能与源码运行的依赖口径混用。
+46b4d04	tools-shell	implementation/tools/normalizer	182	35	已收口：UNREACHABLE	分析进程返回成功却没有 PERS 是内部合同违例，Shell 改为发送统一私有 Panic 帧。
+46b4d04	tools-shell	implementation/tools/normalizer	185	44	移出：正常工程合同或等价实现	资源与文件管道可能写失败，独立诊断不能假装已交付。
+46b4d04	tools-shell	implementation/tools/normalizer	192	34	移出：正常工程合同或等价实现	保留宿主信号导致的中断，不归为有正常 PERS 的失败。
+46b4d04	tools-shell	implementation/tools/normalizer	198	38	移出：正常工程合同或等价实现	渲染器自身故障独立于被报告的源程序拒绝，需要启动层兜底。
+46b4d04	tools-transport	implementation/tools/cli/invoke-kernel.mjs	8	13	此前已删除或合并	全仓唯一调用点只交付私有 Project.json；子进程固定无 stdin，保留 stdout/stderr 传输和失败报告。
+46b4d04	tools-transport	implementation/tools/cli/invoke-kernel.mjs	9	9	此前已删除或合并	全仓唯一调用点只交付私有 Project.json；子进程固定无 stdin，保留 stdout/stderr 传输和失败报告。
+46b4d04	tools-transport	implementation/tools/cli/invoke-kernel.mjs	14	10	移出：正常工程合同或等价实现	内核可能无可用信号名称，保留中断并只在已知时加信号。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	22	17	已收口：UNREACHABLE	正常完成域常量商的零除数以前由 checked_div 吞成 None，可能把未定义商留成符号调用；非零合同断裂时现走统一 UNREACHABLE，不影响执行器已经记录的业务除零。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	36	1	已收口：UNREACHABLE	正常完成域收到字面零分母时，先校验域再做零分子或因子约简，防 0/0 被输出为 0；误用走统一 UNREACHABLE。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	65	1	已收口：UNREACHABLE	正常完成域整数余数收到字面零分母以前进入宿主 BigInt % 0；现统一 UNREACHABLE。正式 Java 除零由执行器记录业务异常。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/cache.rs	7	1	已删除／合并：旧坐标不计	原共享插入门禁只按大小，允许已失败轮次把临时式或其证明写入跨轮缓存；所有共享缓存现复用已有的预算失败门禁，上游仍如实报原 CAPACITY，不产生可复用半结果。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/builder.rs	641	5	已删除／合并：旧坐标不计	析取归约失败时会暂返原式供错误向上交付；原缓存直接写暂返原式，现共享门禁拒绝，未完成的析取不会覆盖次轮等价证明。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	489	13	合法分支：移出断点	正常错误传播：仅在活动根已有挂起失败时返回临时式；根由 run_with_budget 提取原失败并转 CAPACITY，且共享门禁封住可跨轮泄漏。这个临时值不是成功回退。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	530	13	合法分支：移出断点	正常错误传播：把子归约第一个失败交给活动根后暂返 key，CLI 最终看到原失败而非部分 PERS，错误轮次不提交共享缓存（SE-02/CF-03）。
+0fd0d85f	math	implementation/packages/normalizer/crates/math/src/expr.rs	78	13	合法分支：移出断点	正常分支：UTF-16 有孤立代理项时保留原码元，未用 U+FFFD 替换或丢弃。精确文本合同与可比较规范键要求无损（业务至上/统一定形）。
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	202	13	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""closed temporal definition"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	213	17	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""choice must be bound in its certified acquisition domain"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	292	35	已收口：CAPACITY	统一 Panic 反馈：.unwrap_or_else(|failure| normalizer_feedback::capacity(failure));
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	603	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""business heap identity must be bound before rendering"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	695	13	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant( ""[NORM-BUSINESS-EXPRESSION] relation has no canonical PERS renderer"","
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	887	5	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( !guard.may_observe_sql_unknown(),
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	903	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""nested CASE domains must be synchronized"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	946	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::assert_invariant!(ctx.scalar_arrays.contains(name), ""indexed array must be declared"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	983	48	已收口：UNREACHABLE	"统一 Panic 反馈：Lit::Str(s) => serde_json::to_string(s).expect_invariant(""string literal serialization""),"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	988	48	已收口：UNREACHABLE	"统一 Panic 反馈：write!(quoted, ""\\u{unit:04X}"").expect_invariant(""write into string"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1024	21	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""PERS invariant: unbound receipt or acquisition"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	12	17	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""business value needs declared inputs"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	13	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::assert_invariant!(inputs.contains_key(name), ""business value input must be declared"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	193	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a completion value keeps its external receipt operand"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	340	13	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( !test.may_observe_sql_unknown(),
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	346	13	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( receipts_available(test, Some(&remaining), ctx),
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	426	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a normal-completion predicate cannot be a numeric negation"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	456	13	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""declared record projection"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	128	9	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""effect guard specialization requires a screened two-valued guard"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	518	9	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( reference
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	540	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source callback references are allocated closures or null"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	675	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""an acquired record parameter field has its checked source domain"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	683	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source record parameter uses decimal numeric fields"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	825	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""source vector spread has numeric elements"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	900	45	已收口：CAPACITY	统一 Panic 反馈：.unwrap_or_else(|limit| normalizer_feedback::capacity(limit));
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	909	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( (left.ty() == Ty::Text || a.is_null())
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1065	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()),
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1117	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( value.ty() == Ty::UnknownInput || scalar.is_null() || value.ty() == Ty::Ref,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1158	26	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source presence test has a reference-like operand"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1170	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""native wide-text comparison has acquired inputs on a live path"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1204	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the native throw carries the checked entry parameter"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1234	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""destructure default tests an acquired field on a live path"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1307	25	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""admitted data record"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1399	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1439	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""affine proof certifies the step and slope"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1545	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source virtual receiver has its nominal target mapping"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1551	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source virtual targets are linked executable bodies"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1588	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source call targets a linked executable body"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1644	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source call targets a linked executable body"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1675	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source instance calls include a receiver"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1703	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""source external call has a checked contract"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1720	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source external call has a bound endpoint"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1753	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source record snapshot has a record contract"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1839	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""an inline matrix row is a lowered integer array allocation"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1846	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a live inline matrix row has a concrete allocation"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1887	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the Java adapter emits length only for an acquired array or row relation"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1999	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""record field indices refer to checked constructor arguments"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2029	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""Java lowers each initializer with its declared field"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2049	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a constructor invocation carries its compiled function key"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2077	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source ordered row indexing has a bound relation"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2188	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""a source increment has a bound local slot"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2218	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source listener reads its bound cell on a continuing path"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2240	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source closure carries its registered function key"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2274	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""a source listener compares its bound cell and callback on a continuing path"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2308	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source variable has an acquired frame slot: {name}"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2363	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( left.ty() == Ty::Bool && right.ty() == Ty::Bool,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2446	17	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( op == BinOpKind::Eq || l.ty() == Ty::Integer,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2501	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""checked widening requires an exact integer value"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2843	13	已收口：CAPACITY	统一 Panic 反馈：normalizer_feedback::raise( normalizer_feedback::PanicKind::Capacity,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	226	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the source adapters construct one context for the selected entry"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	240	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the source adapters construct one executable body for the selected entry"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	301	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""validated entry must have an executable body"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	341	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""nullable array binding has an acquired source sequence"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	372	77	已收口：UNREACHABLE	"统一 Panic 反馈：let root = result.source_state_bindings.get(binding).expect_invariant( ""invariant: observed state identity lost its source binding"","
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	375	69	已收口：UNREACHABLE	"统一 Panic 反馈：let layout = self.state_shape_at(root, path).expect_invariant( ""invariant: observed state identity lost its declared path"","
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	307	37	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""SQL acquisition dependencies name earlier ledger receipts"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	484	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a borrowed array write uses its acquired parameter or state name"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	743	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""normalization preserves the projected array and its field count"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	57	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::assert_eq_invariant!(primitive_type, ""integer"", ""integer sum needs integer inputs"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	58	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::assert_invariant!(integer_input(name), ""integer input must be declared"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	74	9	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""closed sum is present"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	100	5	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_eq_invariant!( owner,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	537	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""projected union needs a declared table row source"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	557	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""projected union needs bound table rows"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	769	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""+= needs an initialized local"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	862	33	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""join column type differs from its physical declaration"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	956	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""collection requires a checked element layout"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	968	25	已收口：UNREACHABLE	统一 Panic 反馈：normalizer_feedback::assert_invariant!( matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1021	44	已收口：UNREACHABLE	"统一 Panic 反馈：Ty::Integer => normalizer_feedback::unreachable!( ""an admitted external record vector has no integer field"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1122	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""+= needs an initialized local"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1442	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""selected field belongs to the checked row layout"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1561	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the value row alias belongs to a declared scalar array"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1596	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""a projected count keeps its admitted row source"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	77	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""unbound SQL operand {name}"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	174	34	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""SQL assignment checked scalar column type"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/port_completion.rs	44	13	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""certified closed response type"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	58	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a live local array observation has a concrete identity"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	108	9	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""local array operand exceeds Java int range"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	707	29	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""an initialized array has a live slot on its in-bounds domain"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	777	51	已收口：UNREACHABLE	"统一 Panic 反馈：entry.field.parse::<i64>().expect_invariant( ""invariant: local array store contains a non-index field"","
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs	20	17	已收口：CAPACITY	"统一 Panic 反馈：normalizer_feedback::capacity( ""exact decimal literal exceeds the scale representation"","
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs	28	17	已收口：CAPACITY	"统一 Panic 反馈：normalizer_feedback::capacity(""decimal product exceeds its factor budget"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	21	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""local map operand must bind acquired text"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	299	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!(""registered child slot has no borrowed owner""),"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	305	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""registered borrowed child must retain its checked nominal layout"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	317	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""registered borrowed child must retain its parent field slot"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	420	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""checked source receiver is not an acquired heap object"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	478	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source field read requires its checked heap reference"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	508	40	已收口：UNREACHABLE	统一 Panic 反馈：let a = left.as_case_when().unwrap_invariant().iter().map(key);
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	509	41	已收口：UNREACHABLE	统一 Panic 反馈：let z = right.as_case_when().unwrap_invariant().iter().map(key);
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	733	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""an executable return layout has its declared nominal fields"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	757	21	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""snapshot has a normal domain"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs	38	36	已收口：UNREACHABLE	"统一 Panic 反馈：.unwrap_or_else(|| normalizer_feedback::unreachable!(""empty range operand""));"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	34	22	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source exception declarations carry a class or native text"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	46	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""source adapters emit supported port effects"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	112	14	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!(""bound scalar state has a checked domain""),"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	183	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""source assignment has an initialized local slot"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	257	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""bound synchronous call must name a checked port"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	267	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""bound synchronous call must preserve its declared void port"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	515	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""the sole default group carries no case labels"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	622	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""Java resource bodies throw classed exceptions"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	629	26	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""a closed resource call resumes normally or propagates its throw"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	903	17	已收口：CAPACITY	统一 Panic 反馈：normalizer_feedback::raise( normalizer_feedback::PanicKind::Capacity,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	953	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""induction iteration must enter on a live path"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	996	26	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source scalar induction permits only loop transfers"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1000	22	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source scalar induction has one definite body outcome"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1032	17	已收口：UNREACHABLE	"统一 Panic 反馈：.expect_invariant(""nonempty induction completion"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1132	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""eager projection has a bound record array"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1160	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""map put uses the initialized local map binding"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1183	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""map get reads the initialized local map binding"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1308	57	已收口：UNREACHABLE	统一 Panic 反馈：let id = reference.as_heap_ref().unwrap_invariant();
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1313	37	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""object writes use their declared layout field"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1502	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source void invocation carries an executable call"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1519	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""detached calls require a bound nonthrowing void async port"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1603	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source throw carries its bound exception class"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1613	33	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source throw payload has a bound text constructor"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1642	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""sync scope admits only literal throw operands"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1659	25	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a source rethrow is inside its catch handler"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	8	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""a task handle retains its registered completion"")"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	57	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""a settled wait reads its checked task binding"");"
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	60	13	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""a pending task handle carries its temporal binding identity"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	35	17	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""direct source record receipts have integer numeric fields"""
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/preprocess.rs	10	5	已收口：NOT_SUPPORT	统一 Panic 反馈：normalizer_feedback::raise( normalizer_feedback::PanicKind::NotSupport,
+85c9551858	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	483	48	已收口：UNREACHABLE	统一 Panic 反馈：alternatives.into_iter().next().unwrap_invariant().outcome,
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	102	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""source adapters emit canonical exact integers"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	107	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""validated decimal digits must parse as an exact integer"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	133	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""parsed wire text must come from the nullable text token"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	141	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!(""source adapters emit text or UTF-16 units"")"
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	144	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source adapters pair constant types with their wire values"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	631	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""source adapters declare immutable port observations"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1010	14	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""the TypeScript adapters emit closed observation expressions"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1076	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""the TypeScript adapter emits admitted synchronous actions"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1101	21	已收口：UNREACHABLE	"统一 Panic 反馈：normalizer_feedback::unreachable!( ""each task invocation receives a fresh transport binding"""
+85c9551858	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1115	18	已收口：UNREACHABLE	"统一 Panic 反馈：_ => normalizer_feedback::unreachable!( ""the TypeScript adapter emits closed settled actions"""
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	208	16	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	324	71	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	397	73	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/scoped_relation.rs	81	16	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	373	30	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	374	31	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	652	30	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	701	25	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	794	18	已收口：UNREACHABLE	checked_callback 已筛选登记闭包；读取真实捕获与参数，不重新求值。缺登记改走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1281	56	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1324	38	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2300	26	已收口：UNREACHABLE	checked_callback 已筛选登记闭包；读取真实捕获与参数，不重新求值。缺登记改走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	405	50	已收口：UNREACHABLE	仅使用已确认发布的来源绑定生成身份；内部绑定丢失终止，不能生成临时业务别名。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	410	32	已收口：UNREACHABLE	仅使用已确认发布的来源绑定生成身份；内部绑定丢失终止，不能生成临时业务别名。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	30	9	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	336	21	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	568	37	已收口：UNREACHABLE	投影并集先检查表存在；后续同一表的查找失败是已验证事实被破坏，不伪造表。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	170	42	已收口：UNREACHABLE	SQL 谓词编号由实际谓词枚举排序产生，操作数/列随该动作一起取得；缺关联表示内部元组未保持对齐。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	188	37	已收口：UNREACHABLE	SQL 谓词编号由实际谓词枚举排序产生，操作数/列随该动作一起取得；缺关联表示内部元组未保持对齐。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	254	44	已收口：UNREACHABLE	SQL 谓词编号由实际谓词枚举排序产生，操作数/列随该动作一起取得；缺关联表示内部元组未保持对齐。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	255	38	已收口：UNREACHABLE	SQL 谓词编号由实际谓词枚举排序产生，操作数/列随该动作一起取得；缺关联表示内部元组未保持对齐。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	424	26	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	443	40	已删除／合并：旧坐标不计	与分流前同一对象登记读取合并；先从同一受检查对象取得所属类型，之后仅比较该类型。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	482	28	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_ports.rs	17	29	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	375	32	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	420	45	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	488	49	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	490	61	已收口：UNREACHABLE	引用来自当前关系/暂态规划，使用既已分配的显示槽与绑定；坏槽是内部不变量，不改成输出占位。统一 expect_invariant。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	236	23	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	398	24	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	399	23	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	435	30	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	678	26	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	916	28	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	921	24	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	984	25	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1016	42	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1022	34	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1310	34	已收口：UNREACHABLE	只读取已经取得的对象/已分配的私有布局。记录未取得的属性仍按原源码行为；破坏堆映射才是统一内部断点。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1377	36	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1387	37	已收口：UNREACHABLE	分支/作用域/循环框架从已有的词法框架克隆，只能更新共享绑定；绑定缺失是内部合同破坏，走统一 UNREACHABLE。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1514	40	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	30	28	已收口：UNREACHABLE	只读取已经绑定或发出的端口/回执，通常经过适配准入及取得记录；缺内部登记走 UNREACHABLE，不伪造端口或回执。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	981	13	已收口：UNREACHABLE	控制流坍缩起点是已记录前缀，写入索引取自产生时的账本长度；越界属于破坏内部账本，不代换实际动作。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	992	34	已收口：UNREACHABLE	控制流坍缩起点是已记录前缀，写入索引取自产生时的账本长度；越界属于破坏内部账本，不代换实际动作。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	996	28	已收口：UNREACHABLE	控制流坍缩起点是已记录前缀，写入索引取自产生时的账本长度；越界属于破坏内部账本，不代换实际动作。
+0fd0d85fc	normalizer-engine	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1002	25	已收口：UNREACHABLE	控制流坍缩起点是已记录前缀，写入索引取自产生时的账本长度；越界属于破坏内部账本，不代换实际动作。
+0fd0d85fc	normalizer-ir	implementation/packages/normalizer/crates/normalizer-ir/src/local/decimal.rs	58	13	已删除／合并：旧坐标不计	round 单因子已经由词法获得；直接取得首因子，只有读到乘号才分配并继续读取因子；相同解析顺序、语法和诊断。
+0fd0d85f	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	961	17	已删除／合并：旧坐标不计	这是标准字符串迭代器总会产生一段的人造兜底。改为显式区分限定名与简单名，两者都是正常源码词法，不产出 Panic。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1207	9	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：call collection checked the qualified super owner
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1898	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source method has a declaring class
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1982	35	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：expr(cond.as_ref().unwrap_invariant(), at, calls)?;
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2163	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：constructor key has an owner
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	454	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：nonnegative trip count is capped to PREFIX_LIMIT
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	100	9	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source parser has checked the numeric token
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	800	25	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：call collection checked the field receiver owner
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1751	54	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：closed induction condition
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1766	29	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：structural admission proved the fixed assignment counter
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	97	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：external record is a typed local projection
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	136	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：external record retains its contract layout
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	221	14	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：only arithmetic operators reach exact_integer_arithmetic
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	640	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：the function guard proved every parameter
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	814	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	816	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	894	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	896	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	925	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	927	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1034	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1036	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1060	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1062	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1178	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source file lives under the project root
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1180	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a source path under the project root is UTF-8
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1414	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：local reads and writes resolve before entry state fields
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	31	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source parsing rejects this in a static body
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	142	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：normalizer_feedback::unreachable!();
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	182	25	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：generic product field was resolved in source admission
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	199	29	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：projected record has only instance fields
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	269	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source admission checked the generic product constructor arity
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	318	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：assignment expression admission requires a lexical slot target
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	398	25	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：instanceof admission requires a nominal Java target
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	427	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source expression admission only lowers the primitive long cast
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	784	26	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：exact decimal intrinsic arity was validated in source admission
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	846	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：normalizer_feedback::unreachable!()
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	859	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：normalizer_feedback::unreachable!()
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	862	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：normalizer_feedback::unreachable!()
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	866	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source admission rejected the shadowed static receiver owner
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	873	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source admission resolved the static receiver owner
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	882	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source admission resolved the static receiver field
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	899	26	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：an admitted assembly dependency has a source object or interface domain
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	928	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：external return family was checked before expression lowering
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	984	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a class-qualified receiver matched by the guard must be an identifier
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	999	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a scoped open-interface identifier lowers with its bound domain
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1050	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：source admission resolved the qualified interface super call
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1089	26	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：record accessor receiver lowers with its selected carrier domain
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1125	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：a scoped projected-record identifier lowers with its bound domain
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1198	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：an object slot or a successful class construction has an object domain
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	12	13	已收口：CAPACITY	已证明的 Java 循环次数或初值超出 IR 载体 representability；按统一反馈停止，不生成截断的 PERS。正式 CLI 覆盖 18446744073709551616 次诊断。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	132	42	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：first-row expected domain is Object by construction
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	817	30	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：_ => normalizer_feedback::unreachable!(),
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1007	73	已收口：UNREACHABLE	update_stride 已验证 i64 非零步幅；生成 IR 的再次转换失败意味着源码证明被破坏。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1127	73	已收口：UNREACHABLE	update_stride 已验证 i64 非零步幅；生成 IR 的再次转换失败意味着源码证明被破坏。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1192	74	已收口：UNREACHABLE	update_stride 已验证 i64 非零步幅；生成 IR 的再次转换失败意味着源码证明被破坏。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1231	29	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：resource setup binds the same concrete class it constructs
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1337	60	已收口：UNREACHABLE	解析器拒绝既无资源、又无 catch、又无 finally 的 try；两种合法路径均已包成一个 ResourceScope 或 Handle。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1385	25	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：admission refuses a non-text direct pattern
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1595	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：Java resource setup is a single local declaration
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs	77	55	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：excerpt: p.endpoint.rsplit('.').next().unwrap_invariant().into(),
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1226	9	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：normalizer_feedback::debug_assert_eq_invariant!(self.peek(), Some(b'-'));
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1577	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：advancing past a matched escape never passes input end
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1611	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：text block scanner validated each retained escape
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1661	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：text block scanner is on a character boundary
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1694	13	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：validated Java literal must contain its closing delimiter
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/java_unicode.rs	119	17	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：nonempty UTF-8 source remainder
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs	470	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：.unwrap_invariant()
+0fd0d85f	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	1034	17	已删除／合并：旧坐标不计	这是标准字符串迭代器总会产生一段的人造兜底。改为显式区分限定名与简单名，两者都是正常源码词法，不产出 Panic。
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	1087	25	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：constructor body was parsed
+0fd0d85f	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	119	21	已删除／合并：旧坐标不计	这是标准字符串迭代器总会产生一段的人造兜底。改为显式区分限定名与简单名，两者都是正常源码词法，不产出 Panic。
+0fd0d85f+java.patch	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	184	21	已收口：UNREACHABLE	已有的内部证明失败，继续在统一反馈显式中止：parsed single-type import is qualified
+0fd0d85f	simulator-parser	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	544	17	已删除／合并：旧坐标不计	这是标准字符串迭代器总会产生一段的人造兜底。改为显式区分限定名与简单名，两者都是正常源码词法，不产出 Panic。
+0fd0d85f+java.patch	java-frontend	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	590	35	合法分支：移出断点	补扫发现之前 .ok() 吞了非法源码注解原因；保留明确 NORM-SOURCE-ANNOTATION，只是输入拒绝，不登记到三分类 Panic。
+0fd0d85fc	tools-front	implementation/tools/frontend/local-directives.mjs	46	9	合法分支：移出断点	读取、追踪、消耗源码显式 @normalizer-ir 指令；未被支持的用户指令位置属于可预期输入拒绝。
+0fd0d85fc	tools-front	implementation/tools/frontend/module-event-project.mjs	16	38	合法分支：移出断点	hostType 只验形状，递归/未登记的用户域直到序列化记录形状才拒绝；不是内部不变量。
+0fd0d85fc	tools-front	implementation/tools/frontend/module-event.mjs	11	3	合法分支：移出断点	事件绑定、源码闭合、预期执行能力形状的用户拒绝；不抹去源码分支。
+0fd0d85fc	tools-front	implementation/tools/frontend/module-links.mjs	38	30	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/module-projection.mjs	10	3	合法分支：移出断点	投影入口静态校验真实状态字段、来源与纯表达式，用拒绝区分不合约源码。
+0fd0d85fc	tools-front	implementation/tools/frontend/module-unknown-text.mjs	32	21	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/project-source.mjs	13	7	合法分支：移出断点	对输入路径与源文件读取的正式准入诊断，不造检查通过。
+0fd0d85fc	tools-front	implementation/tools/frontend/project-source.mjs	17	7	合法分支：移出断点	对输入路径与源文件读取的正式准入诊断，不造检查通过。
+0fd0d85fc	tools-front	implementation/tools/frontend/project-source.mjs	19	35	合法分支：移出断点	对输入路径与源文件读取的正式准入诊断，不造检查通过。
+0fd0d85fc	tools-front	implementation/tools/frontend/source-syntax.mjs	94	31	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/source-syntax.mjs	118	5	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/source-text.mjs	13	62	合法分支：移出断点	无效 UTF-8 有正式诊断；非编码例外原样给上层分类，不能吞掉。
+0fd0d85fc	tools-front	implementation/tools/frontend/source-text.mjs	14	5	合法分支：移出断点	无效 UTF-8 有正式诊断；非编码例外原样给上层分类，不能吞掉。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	58	7	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	239	18	已收口：UNREACHABLE	私有入口只能由已验证场景/工程图建立；缺少对应绑定违反调用者保证，走统一 Panic。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	364	23	合法分支：移出断点	不受支持的用户输入绑定或未闭合初始化；不可将合法源码的失败错报为 UNREACHABLE。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	545	17	合法分支：移出断点	不受支持的用户输入绑定或未闭合初始化；不可将合法源码的失败错报为 UNREACHABLE。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	556	42	合法分支：移出断点	不受支持的用户输入绑定或未闭合初始化；不可将合法源码的失败错报为 UNREACHABLE。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	677	38	已收口：CAPACITY	调用配额与源程序是否递归是不同性质；统一容量反馈，递归仍是普通不闭合源码拒绝，原阈值不变。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	730	9	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	1017	26	合法分支：移出断点	不受支持的用户输入绑定或未闭合初始化；不可将合法源码的失败错报为 UNREACHABLE。
+0fd0d85fc	tools-front	implementation/tools/frontend/standalone.mjs	1075	9	已收口：CAPACITY	明确上限耗尽，中止而不是绕过或截断源码；已由统一 Panic 分类发出失败。
+0fd0d85fc	tools-front	implementation/tools/frontend/ts-diagnostics.mjs	20	3	已收口：NOT_SUPPORT	编译器或类型检查证实 any，属于明确支持边界；统一 NOT_SUPPORT，保留其 TS 工具证据。
+0fd0d85fc	tools-front	implementation/tools/frontend/ts-diagnostics.mjs	26	3	合法分支：移出断点	TS 编译证据上的预计语法、类型和禁用检查指令错误，不冒充内部不变量；明确的 any 能力边界已经走 NOT_SUPPORT。
+0fd0d85fc	tools-front	implementation/tools/frontend/ts-diagnostics.mjs	43	3	合法分支：移出断点	TS 编译证据上的预计语法、类型和禁用检查指令错误，不冒充内部不变量；明确的 any 能力边界已经走 NOT_SUPPORT。
+0fd0d85fc	tools-front	implementation/tools/frontend/typed-module.mjs	9	45	合法分支：移出断点	有意对未准入的 TS 声明和语句形状给出可预期错误。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	25	7	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	33	17	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	36	76	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	54	7	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	65	9	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	77	7	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	79	5	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	98	5	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	128	15	已收口：UNREACHABLE	私有入口只能由已验证场景/工程图建立；缺少对应绑定违反调用者保证，走统一 Panic。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	129	28	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85fc	tools-scene	implementation/tools/scenarios/module-project.mjs	131	35	合法分支：移出断点	封闭投影以下的源字段、可见性、表达式与入口检查，用户可提供不合约输入，非内部不变量。
+0fd0d85f	tools-dev	.githooks/pre-push	14	9	合法分支：移出断点	Git 门禁拒绝无法解析的提交；没有通过信号，属于可达工程拒绝。
+0fd0d85f	tools-dev	.githooks/pre-push	19	9	合法分支：移出断点	待推树未通过格式检查必须阻止推送；非归一化终止。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	10	7	合法分支：移出断点	监听失败按 await 拒绝传播；底层 EADDRINUSE 由调用者换空闲端口，其他是可达工具 I/O 失败。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	49	5	合法分支：移出断点	仅既有目录允许进入类型和权限核验；其他建目录失败可达且如实报告。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	53	5	合法分支：移出断点	当前用户的临时目录可能已有不合约束的文件、属主或权限；这是可达环境拒绝，报错且不启动，不当作内部不变量。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	66	7	合法分支：移出断点	不符合本地控制协议的实际请求应返回 403，不停止其他进程。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	79	5	合法分支：移出断点	控制记录落盘可能失败；调用方关闭临时监听并传播原故障，没有产生半开的阅览器。
+0fd0d85f	tools-reader	implementation/apps/design-reader/lifecycle.mjs	93	5	合法分支：移出断点	仅端口占用能使用另一个端口；其他监听故障传播为工具启动失败。
+0fd0d85f	tools-reader	implementation/apps/design-reader/open.command	11	18	合法分支：移出断点	本机缺 Node/npm 或版本不足是公开启动条件，打印安装指引并退出 1，不属于分析 CAPACITY。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	52	49	合法分支：移出断点	不符合本机 Host 的访问按阅览器合同拒绝。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	53	48	合法分支：移出断点	只读服务不处理其他 HTTP 方法，外部请求可达并明确返回 405。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	61	11	合法分支：移出断点	真实路径必须留在受支持的仓库范围；拒绝链接指向的其他路径是工具边界。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	95	1	合法分支：移出断点	监听失败关闭两端并传播原启动错误；资源清理，不丢失败。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	104	3	合法分支：移出断点	导出目标父目录必须存在且可写；写入失败不宣告成功，是工具交付错误。
+0fd0d85f	tools-reader	implementation/apps/design-reader/reader.mjs	109	3	合法分支：移出断点	调用时传错公开工具参数是普通用法错误；用户可修正。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_boundaries.py	111	5	合法分支：移出断点	架构脚本自测夹具，不是生产分析合同检查；退出不隐藏失败。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_boundaries.py	116	5	合法分支：移出断点	架构脚本自测验证边界检测器能拒绝反向依赖；不纳入生产分析断点。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_boundaries.py	131	1	合法分支：移出断点	发现实际架构违规后退出非零，属于门禁结果，不是分析 Panic。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_profile_log.sh	23	27	合法分支：移出断点	核对调试日志是否产出实际事件，无事件使工程验收失败。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_profile_log.sh	24	51	合法分支：移出断点	核对正式日志事件合同，不允许替代为其他日志。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_profile_log.sh	25	47	合法分支：移出断点	专门工具确保路径格式；验证失败时不冒充通过。
+0fd0d85f	tools-dev	implementation/tools/architecture/check_profile_log.sh	26	41	合法分支：移出断点	明确拒绝旧式调试格式，不是业务不支持。
+0fd0d85f	tools-dev	implementation/tools/architecture/health.py	153	51	合法分支：移出断点	坏编码作为明确架构违规进入报告并影响评分，其余材料仍可审阅；无静默成功。
+0fd0d85f	tools-dev	implementation/tools/docs/check_links.py	40	1	合法分支：移出断点	实际 Markdown 链接缺失时输出定位并退出；工程门禁，不是分析断点。
+0fd0d85f	tools-dev	implementation/tools/rust-format	23	27	合法分支：移出断点	在不具备受检树的调用中明确失败；不当作 Rust 业务不支持。
+0fd0d85f	tools-dev	implementation/tools/rust-format	37	36	合法分支：移出断点	源文件缺失或非预期类型时拒绝检查，不使用替代输入。
+0fd0d85f	tools-dev	implementation/tools/rust-format	71	36	合法分支：移出断点	提交没有需要的普通文件应拒绝，不使用工作树文件替代提交版本。
+0fd0d85f	tools-dev	implementation/tools/rust-format	82	5	合法分支：移出断点	汇合工具文件故障、形状错误、进程失败并退出非零，无继续检查为成功。
