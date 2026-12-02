@@ -3,9 +3,11 @@ use std::{collections::HashMap, hash::Hash};
 
 pub(crate) const DEFAULT_KEY_LIMIT: usize = 100_000;
 
-/// Apply the shared per-entry weight limit without preparing rejected entries.
+/// Apply the shared cache admission gate without preparing rejected entries.
+/// A failed run can carry provisional expressions while reporting its original
+/// error. Those expressions (or proofs based on them) are not reusable results.
 pub(crate) fn with_entry_budget(weight: usize, insert: impl FnOnce()) {
-    if weight <= crate::profile::cache_entry_limit() {
+    if !crate::normalize::active_budget_failed() && weight <= crate::profile::cache_entry_limit() {
         insert();
     }
 }

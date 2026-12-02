@@ -645,32 +645,32 @@ fn default_simplify_once_cache_get(key: &Expr) -> Option<Expr> {
     DEFAULT_SIMPLIFY_ONCE_CACHE.with(|cache| cache.borrow().get(key).cloned())
 }
 
+pub(crate) fn active_budget_failed() -> bool {
+    ACTIVE_BUDGET.with(|budget| {
+        budget
+            .borrow()
+            .as_ref()
+            .is_some_and(|budget| budget.failure.is_some())
+    })
+}
+
 fn admit_cache(
     cache: &'static std::thread::LocalKey<RefCell<HashMap<Expr, Expr>>>,
     kind: &'static str,
     key: Expr,
     output: &Expr,
 ) {
-    if ACTIVE_BUDGET.with(|budget| {
-        budget
-            .borrow()
-            .as_ref()
-            .is_some_and(|budget| budget.failure.is_some())
-    }) {
-        return;
-    }
     let weight = key.size().saturating_add(output.size());
-    if weight > crate::profile::cache_entry_limit() {
-        return;
-    }
-    cache.with(|slot| {
-        crate::cache::insert_bounded(
-            &mut slot.borrow_mut(),
-            key,
-            output.clone(),
-            crate::cache::DEFAULT_KEY_LIMIT,
-            kind,
-        );
+    crate::cache::with_entry_budget(weight, || {
+        cache.with(|slot| {
+            crate::cache::insert_bounded(
+                &mut slot.borrow_mut(),
+                key,
+                output.clone(),
+                crate::cache::DEFAULT_KEY_LIMIT,
+                kind,
+            );
+        });
     });
 }
 

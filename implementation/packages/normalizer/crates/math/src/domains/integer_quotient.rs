@@ -19,7 +19,9 @@ fn key() -> FuncKey {
                         "registered integer quotient always has two operands"
                     );
                 };
-                let quotient = dividend.as_integer()?.checked_div(&divisor.as_integer()?)?;
+                let (dividend, divisor) = (dividend.as_integer()?, divisor.as_integer()?);
+                assert_nonzero(divisor.sign() == Sign::NoSign);
+                let quotient = dividend / divisor;
                 b::lit_integer(quotient).as_lit().cloned()
             })),
         )
@@ -34,6 +36,7 @@ pub fn is_quotient(expr: &Expr) -> bool {
 /// Both operands are already evaluated integers. The language executor
 /// separates division by zero before constructing this value.
 pub fn on_nonzero_path(dividend: Expr, divisor: Expr) -> Expr {
+    assert_nonzero(is_exact_zero(&divisor));
     if is_exact_zero(&dividend) {
         return dividend;
     }
@@ -60,9 +63,20 @@ fn is_exact_zero(expr: &Expr) -> bool {
         .is_some_and(|n| n.sign() == Sign::NoSign)
 }
 
+// A literal zero here disagrees with the normal-completion contract.
+// Java's actual divide-by-zero path is recorded upstream before either
+// constructor; this checks only misuse of the algebra contract.
+fn assert_nonzero(is_zero: bool) {
+    normalizer_feedback::assert_invariant!(
+        !is_zero,
+        "integer quotient and remainder require a nonzero divisor on the normal path"
+    );
+}
+
 // Reuse the defined quotient domain. This is a value identity over
 // already observed operands; it does not execute either operand twice.
 pub fn remainder_on_nonzero_path(dividend: Expr, divisor: Expr) -> Expr {
+    assert_nonzero(is_exact_zero(&divisor));
     if let (Some(a), Some(d)) = (
         dividend.as_lit().and_then(Lit::as_integer),
         divisor.as_lit().and_then(Lit::as_integer),
