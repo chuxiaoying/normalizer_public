@@ -534,6 +534,17 @@ impl Engine<'_> {
         mut right: Expr,
         different: bool,
     ) -> Result<Expr> {
+        // Both local allocations and statically proved assembly sites have
+        // exact allocation identities. This proves nothing about a borrowed
+        // reference's aliasing; the observation rules below still govern it.
+        if let Some(result) = math::normalize::fold_allocated_reference_comparison(
+            &left,
+            &right,
+            different,
+            |value| self.source_objects.dispatch_owner(value).is_some(),
+        ) {
+            return Ok(result);
+        }
         let null_peer = if left.is_null() && self.source_objects.owns(&right) {
             Some(&right)
         } else if right.is_null() && self.source_objects.owns(&left) {
@@ -544,14 +555,6 @@ impl Engine<'_> {
         if let Some(peer) = null_peer {
             let is_null = self.source_object_null(peer);
             return Ok(if different { b::not(is_null) } else { is_null });
-        }
-        // Both dispatch owners here denote actual source allocations, either
-        // in this invocation or at statically proved assembly sites. This
-        // says nothing about aliasing with an arbitrary borrowed input.
-        if self.source_objects.dispatch_owner(&left).is_some()
-            && self.source_objects.dispatch_owner(&right).is_some()
-        {
-            return Ok(b::lit_bool((left == right) != different));
         }
         if self.source_objects.fresh_and_acquired(&left, &right)
             || (SourceObjects::is_open_parameter(&left)

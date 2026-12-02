@@ -171,26 +171,37 @@ fn simplify_reflexive_equality(expr: &Expr) -> Option<Expr> {
     }
 }
 
-/// Only fresh positive HeapRefs prove nonnull identity; negative HeapRefs
-/// remain potentially aliased and nullable. Otherwise give null one direction.
+/// Resolve identity only for two proven allocations or a proven allocation
+/// and null. The runtime may supply stronger allocation evidence than a raw
+/// expression carries. An acquired reference is never inferred fresh.
+pub fn fold_allocated_reference_comparison(
+    left: &Expr,
+    right: &Expr,
+    different: bool,
+    is_allocation: impl Fn(&Expr) -> bool,
+) -> Option<Expr> {
+    let (subject, other) = if left.is_null() {
+        (right, left)
+    } else {
+        (left, right)
+    };
+    if is_allocation(subject) && (other.is_null() || is_allocation(other)) {
+        return Some(crate::builder::lit_bool((subject != other) == different));
+    }
+    None
+}
+
+/// Bare positive HeapRefs certify fresh allocation. Keep possibly nullable
+/// and aliased acquired references, but put their null test in one direction.
 fn simplify_reference_comparison(expr: &Expr) -> Option<Expr> {
     let (op, left, right) = expr.as_binop()?;
     if !matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
         return None;
     }
     let positive = |value: &Expr| value.as_heap_ref().is_some_and(|id| id > 0);
-    // Orient the pair for the decision without rebuilding it. The earlier
-    // reflexive rule already handled null/null and equal allocation IDs.
-    let swapped = left.is_null();
-    let (subject, other) = if swapped {
-        (right, left)
-    } else {
-        (left, right)
-    };
-    if positive(subject) && (other.is_null() || positive(other)) {
-        return Some(crate::builder::lit_bool(op == BinOpKind::Ne));
-    }
-    swapped.then(|| crate::builder::binop_public(op, subject.clone(), other.clone()))
+    fold_allocated_reference_comparison(left, right, op == BinOpKind::Ne, positive).or_else(|| {
+        left.is_null().then(|| crate::builder::binop_public(op, right.clone(), left.clone()))
+    })
 }
 
 /// 同 subject 偏移量比较化简。

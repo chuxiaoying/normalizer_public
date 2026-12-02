@@ -12,6 +12,7 @@
 //! 新增规则 = 修改本模块。外部无法注入规则（杜绝"散落的化简规则"）。
 
 mod arithmetic;
+pub use arithmetic::fold_allocated_reference_comparison;
 mod binop_casewhen;
 mod boolean;
 pub use boolean::compact_total_input_boolean_value;
