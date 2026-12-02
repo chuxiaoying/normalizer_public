@@ -9,7 +9,7 @@ import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
 import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
-import { compileTypedListener } from './module-listener.mjs';
+import { compileTypedListener, isListenerSlot } from './module-listener.mjs';
 import { checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
@@ -250,20 +250,24 @@ function compile(source, file, entry, physicalPath, linked) {
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
   if (formals.error) fail(formals.error);
-  const isListener = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
-  const isStateEvent = isListener && fn.body.statements.some(st => ts.isExpressionStatement(st)
+  const voidEntry = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
+  const isStateEvent = voidEntry && fn.body.statements.some(st => ts.isExpressionStatement(st)
     && ts.isBinaryExpression(st.expression)
     && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
       ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind)
     && staticMemberName(st.expression.left) !== undefined);
-  if (isStateEvent) {
+  function synchronousEvent() {
     const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf});
     return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
+  if (isStateEvent) return synchronousEvent();
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
   const checker = checkedTypeScript(physicalPath, sf, fail, {allowOfficial: usesStandard});
   const unknown = compileUnknownValue(sf, fn, file, entry, checker);
   if (unknown) return unknown;
+  const isListener = voidEntry && fn.body.statements.some(st => ts.isVariableStatement(st)
+    && st.declarationList.flags & ts.NodeFlags.Let && st.declarationList.declarations.some(isListenerSlot));
+  if (voidEntry && !isListener) return synchronousEvent();
   const first = fn.body.statements[0];
   // An unrelated type-only declaration does not select the tuple adapter.
   const isTuple = first && ts.isVariableStatement(first)

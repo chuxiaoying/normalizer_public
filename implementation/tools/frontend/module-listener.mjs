@@ -20,6 +20,12 @@ const portScalarTypes = new Map([
 function callbackType(type) {
   return type && (ts.isParenthesizedTypeNode(type) ? callbackType(type.type) : nominal(type));
 }
+export function isListenerSlot(declaration) {
+  const type = declaration.type;
+  return ts.isIdentifier(declaration.name) && !declaration.initializer && type && ts.isUnionTypeNode(type)
+    && type.types.length === 2 && type.types.some(callbackType)
+    && type.types.some(part => is(part, ts.SyntaxKind.UndefinedKeyword));
+}
 function blockStatements(node) {
   return ts.isBlock(node) ? [...node.statements] : [node];
 }
@@ -129,9 +135,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       || observedSlots.size > 1
       || !prefix.every(st => ts.isVariableStatement(st) && st.declarationList.declarations.every(dec =>
         ts.isIdentifier(dec.name) && (st.declarationList.flags & ts.NodeFlags.Const ? dec.initializer
-          : slots.includes(dec) && !dec.initializer && dec.type && ts.isUnionTypeNode(dec.type)
-            && dec.type.types.length === 2 && dec.type.types.some(callbackType)
-            && dec.type.types.some(t => is(t, ts.SyntaxKind.UndefinedKeyword)))))
+          : slots.includes(dec) && isListenerSlot(dec))))
       || !binding.name || !registrar.body || registrar.asteriskToken
       || registrar.modifiers || registrar.parameters.length !== 1
       || !ts.isIdentifier(parameter.name) || !callbackType(parameter.type) || parameter.initializer
