@@ -1,225 +1,679 @@
-metric	path	start_line	start_col	end_line	end_col	direction_or_function	count	panic_line	panic_col	terminal	reason
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1211	1	1211			0	1211	9	unreachable	"""call collection checked the qualified super owner"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1210	9	1210	24	1:false	0	1211	9	unreachable	"""call collection checked the qualified super owner"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	799	1	799			0	799	25	unreachable	"""call collection checked the field receiver owner"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	798	25	798	40	1:false	0	799	25	unreachable	"""call collection checked the field receiver owner"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	95	1	95			0	95	41	unreachable	"""external record is a typed local projection"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	129	1	129			0	129	41	unreachable	"""external record retains its contract layout"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	213	1	213			0	213	14	unreachable	"""only arithmetic operators reach exact_integer_arithmetic"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1390	1	1390			0	1390	21	unreachable	"""local reads and writes resolve before entry state fields"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1389	20	1389	44	1:true	0	1390	21	unreachable	"""local reads and writes resolve before entry state fields"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	31	1	31			0	31	21	unreachable	"""source parsing rejects this in a static body"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	140	1	140			0	140	21	unreachable	（无单独文本）
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	180	1	180			0	180	25	unreachable	"""generic product field was resolved in source admission"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	198	1	198			0	198	33	unreachable	"""projected record has only instance fields"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	264	1	264			0	264	21	unreachable	"""source admission checked the generic product constructor arity"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	311	1	311			0	311	21	unreachable	"""assignment expression admission requires a lexical slot target"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	389	1	389			0	389	25	unreachable	"""instanceof admission requires a nominal Java target"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	416	1	416			0	416	21	unreachable	"""source expression admission only lowers the primitive long cast"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	771	1	771			0	771	26	unreachable	"""exact decimal intrinsic arity was validated in source admission"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	831	1	831			0	831	21	unreachable	（无单独文本）
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	844	1	844			0	844	21	unreachable	（无单独文本）
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	847	1	847			0	847	21	unreachable	（无单独文本）
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	851	1	851			0	851	21	unreachable	"""source admission rejected the shadowed static receiver owner"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	856	1	856			0	856	21	unreachable	"""source admission resolved the static receiver owner"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	859	1	859			0	859	21	unreachable	"""source admission resolved the static receiver field"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	874	1	874			0	874	26	unreachable	"""an admitted assembly dependency has a source object or interface domain"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	901	1	901			0	901	21	unreachable	"""external return family was checked before expression lowering"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	955	1	955			0	955	21	unreachable	"""a class-qualified receiver matched by the guard must be an identifier"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	968	1	968			0	968	21	unreachable	"""a scoped open-interface identifier lowers with its bound domain"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1052	1	1052			0	1052	26	unreachable	"""record accessor receiver lowers with its selected carrier domain"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1086	1	1086			0	1086	21	unreachable	"""a scoped projected-record identifier lowers with its bound domain"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1151	1	1151			0	1151	21	unreachable	"""an object slot or a successful class construction has an object domain"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	30	20	30	34	1:true	0	31	21	unreachable	"""source parsing rejects this in a static body"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	139	21	139	57	1:false	0	140	21	unreachable	（无单独文本）
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	179	24	179	79	1:true	0	180	25	unreachable	"""generic product field was resolved in source admission"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	197	32	197	45	1:true	0	198	33	unreachable	"""projected record has only instance fields"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	263	20	263	47	1:true	0	264	21	unreachable	"""source admission checked the generic product constructor arity"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	310	21	310	35	1:false	0	311	21	unreachable	"""assignment expression admission requires a lexical slot target"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	388	25	388	46	1:false	0	389	25	unreachable	"""instanceof admission requires a nominal Java target"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	415	20	415	36	1:true	0	416	21	unreachable	"""source expression admission only lowers the primitive long cast"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	830	21	830	36	1:false	0	831	21	unreachable	（无单独文本）
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	843	21	843	53	1:false	0	844	21	unreachable	（无单独文本）
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	846	21	846	37	1:false	0	847	21	unreachable	（无单独文本）
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	850	20	850	46	1:true	0	851	21	unreachable	"""source admission rejected the shadowed static receiver owner"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	858	20	858	86	1:true	0	859	21	unreachable	"""source admission resolved the static receiver field"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	897	20	900	18	1:true	0	901	21	unreachable	"""external return family was checked before expression lowering"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	954	21	954	35	1:false	0	955	21	unreachable	"""a class-qualified receiver matched by the guard must be an identifier"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	966	21	966	62	1:false	0	968	21	unreachable	"""a scoped open-interface identifier lowers with its bound domain"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1084	21	1084	61	1:false	0	1086	21	unreachable	"""a scoped projected-record identifier lowers with its bound domain"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1150	21	1150	55	1:false	0	1151	21	unreachable	"""an object slot or a successful class construction has an object domain"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	116	1	116			0	116	42	unreachable	"""first-row expected domain is Object by construction"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	798	1	798			0	798	30	unreachable	（无单独文本）
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1180	1	1180			0	1180	29	unreachable	"""resource setup binds the same concrete class it constructs"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1328	1	1328			0	1328	25	unreachable	"""admission refuses a non-text direct pattern"""
-rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1536	1	1536			0	1536	21	unreachable	"""Java resource setup is a single local declaration"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1179	29	1179	51	1:false	0	1180	29	unreachable	"""resource setup binds the same concrete class it constructs"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1327	24	1327	93	1:true	0	1328	25	unreachable	"""admission refuses a non-text direct pattern"""
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1535	20	1535	34	1:true	0	1536	21	unreachable	"""Java resource setup is a single local declaration"""
-rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	580	1	580			0	580	25	unreachable	"""completion value constructors require one operand and a return type"""
-rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	579	25	579	46	1:false	0	580	25	unreachable	"""completion value constructors require one operand and a return type"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	35	1	35			0	35	9	unreachable	"""a registered field intrinsic has exactly two arguments"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	38	1	38			0	38	9	unreachable	"""a registered field intrinsic has a literal field name"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	115	1	115			0	115	9	unreachable	"""value.input is constructed with one name"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	118	1	118			0	118	9	unreachable	"""value.input is constructed with a string literal"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	34	9	34	24	1:false	0	35	9	unreachable	"""a registered field intrinsic has exactly two arguments"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	37	9	37	30	1:false	0	38	9	unreachable	"""a registered field intrinsic has a literal field name"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	114	9	114	15	1:false	0	115	9	unreachable	"""value.input is constructed with one name"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	117	9	117	36	1:false	0	118	9	unreachable	"""value.input is constructed with a string literal"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	90	1	90			0	90	17	unreachable	"""decimal round intrinsic must carry a literal rounding mode"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	98	1	98			0	98	26	unreachable	"""decimal round intrinsic must carry an admitted rounding mode"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	89	17	89	44	1:false	0	90	17	unreachable	"""decimal round intrinsic must carry a literal rounding mode"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	18	1	18			0	18	21	unreachable	"""registered integer quotient always has two operands"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	17	21	17	40	1:false	0	18	21	unreachable	"""registered integer quotient always has two operands"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	69	1	69			0	69	14	unreachable	"""validated ordered field domain"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	133	1	133			0	133	9	unreachable	"""ordered field projection must carry literal source and field names"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	132	9	132	56	1:false	0	133	9	unreachable	"""ordered field projection must carry literal source and field names"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	48	1	48			0	48	9	unreachable	"""defaultIfBlank intrinsic must have exactly two operands"""
-rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	120	1	120			0	120	25	unreachable	"""registered text trim always has one operand"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/text.rs	47	9	47	26	1:false	0	48	9	unreachable	"""defaultIfBlank intrinsic must have exactly two operands"""
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/text.rs	119	25	119	31	1:false	0	120	25	unreachable	"""registered text trim always has one operand"""
-rust-line	implementation/packages/normalizer/crates/math/src/expr.rs	614	1	614			0	614	36	unreachable	"""a SUM aggregate cannot carry an explicit default"""
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1135	1	1135			0	1135	25	unreachable	"""contradictory integer bounds were rejected by the AND context"""
-rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	250	1	250			0	250	13	unreachable	"""canonical candidate search without an active normalization budget"""
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	248	13	248	25	1:false	0	250	13	unreachable	"""canonical candidate search without an active normalization budget"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	906	1	906			0	906	13	unreachable	"""nested CASE domains must be synchronized"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	905	31	905	37	1:true	0	906	13	unreachable	"""nested CASE domains must be synchronized"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	196	1	196			0	196	25	unreachable	"""a completion value keeps its external receipt operand"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	427	1	427			0	427	21	unreachable	"""a normal-completion predicate cannot be a numeric negation"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	194	25	194	72	1:false	0	196	25	unreachable	"""a completion value keeps its external receipt operand"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	426	21	426	54	1:false	0	427	21	unreachable	"""a normal-completion predicate cannot be a numeric negation"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	127	1	127			0	127	9	unreachable	"""effect guard specialization requires a screened two-valued guard"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	537	1	537			0	537	17	unreachable	"""source callback references are allocated closures or null"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	670	1	670			0	670	25	unreachable	"""an acquired record parameter field has its checked source domain"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	678	1	678			0	678	25	unreachable	"""a source record parameter uses decimal numeric fields"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	818	1	818			0	818	21	unreachable	"""source vector spread has numeric elements"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1152	1	1152			0	1152	26	unreachable	"""source presence test has a reference-like operand"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1162	1	1162			0	1162	21	unreachable	"""native wide-text comparison has acquired inputs on a live path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1194	1	1194			0	1194	21	unreachable	"""the native throw carries the checked entry parameter"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1222	1	1222			0	1222	21	unreachable	"""destructure default tests an acquired field on a live path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1425	1	1425			0	1425	21	unreachable	"""affine proof certifies the step and slope"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1531	1	1531			0	1531	25	unreachable	"""source virtual receiver has its nominal target mapping"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1535	1	1535			0	1535	29	unreachable	"""source virtual targets are linked executable bodies"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1718	1	1718			0	1718	29	unreachable	"""source record snapshot has a record contract"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1802	1	1802			0	1802	25	unreachable	"""an inline matrix row is a lowered integer array allocation"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1807	1	1807			0	1807	29	unreachable	"""a live inline matrix row has a concrete allocation"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1844	1	1844			0	1844	21	unreachable	"""the Java adapter emits length only for an acquired array or row relation"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1954	1	1954			0	1954	25	unreachable	"""record field indices refer to checked constructor arguments"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1982	1	1982			0	1982	25	unreachable	"""Java lowers each initializer with its declared field"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2000	1	2000			0	2000	21	unreachable	"""a constructor invocation carries its compiled function key"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2026	1	2026			0	2026	21	unreachable	"""source ordered row indexing has a bound relation"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2165	1	2165			0	2165	21	unreachable	"""a source listener reads its bound cell on a continuing path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2214	1	2214			0	2214	21	unreachable	"""a source listener compares its bound cell and callback on a continuing path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2248	1	2248			0	2248	17	unreachable	"""a source variable has an acquired frame slot: {name}"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2439	1	2439			0	2439	18	unreachable	"""checked widening requires an exact integer value"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	126	8	126	39	1:true	0	127	9	unreachable	"""effect guard specialization requires a screened two-valued guard"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	817	20	817	63	1:true	0	818	21	unreachable	"""source vector spread has numeric elements"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1160	21	1160	49	1:false	0	1162	21	unreachable	"""native wide-text comparison has acquired inputs on a live path"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1193	21	1193	63	1:false	0	1194	21	unreachable	"""the native throw carries the checked entry parameter"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1221	21	1221	37	1:false	0	1222	21	unreachable	"""destructure default tests an acquired field on a live path"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1424	20	1424	30	1:true	0	1425	21	unreachable	"""affine proof certifies the step and slope"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1424	34	1424	55	1:true	0	1425	21	unreachable	"""affine proof certifies the step and slope"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1717	29	1717	47	1:false	0	1718	29	unreachable	"""source record snapshot has a record contract"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1801	25	1801	50	1:false	0	1802	25	unreachable	"""an inline matrix row is a lowered integer array allocation"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1828	31	1833	18	1:false	0	1844	21	unreachable	"""the Java adapter emits length only for an acquired array or row relation"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1953	25	1953	36	1:false	0	1954	25	unreachable	"""record field indices refer to checked constructor arguments"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1977	25	1977	35	1:false	0	1982	25	unreachable	"""Java lowers each initializer with its declared field"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1999	21	1999	43	1:false	0	2000	21	unreachable	"""a constructor invocation carries its compiled function key"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2025	21	2025	38	1:false	0	2026	21	unreachable	"""source ordered row indexing has a bound relation"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2164	21	2164	39	1:false	0	2165	21	unreachable	"""a source listener reads its bound cell on a continuing path"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2213	21	2213	43	1:false	0	2214	21	unreachable	"""a source listener compares its bound cell and callback on a continuing path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	223	1	223			0	223	13	unreachable	"""the source adapters construct one context for the selected entry"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	233	1	233			0	233	13	unreachable	"""the source adapters construct one executable body for the selected entry"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	326	1	326			0	326	25	unreachable	"""nullable array binding has an acquired source sequence"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	220	12	220	65	1:true	0	223	13	unreachable	"""the source adapters construct one context for the selected entry"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	221	16	221	93	1:true	0	223	13	unreachable	"""the source adapters construct one context for the selected entry"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	230	12	230	51	1:true	0	233	13	unreachable	"""the source adapters construct one executable body for the selected entry"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	231	16	231	84	1:true	0	233	13	unreachable	"""the source adapters construct one executable body for the selected entry"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	325	25	325	53	1:false	0	326	25	unreachable	"""nullable array binding has an acquired source sequence"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	304	1	304			0	304	37	unreachable	"""SQL acquisition dependencies name earlier ledger receipts"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	479	1	479			0	479	21	unreachable	"""a borrowed array write uses its acquired parameter or state name"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	735	1	735			0	735	25	unreachable	"""normalization preserves the projected array and its field count"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	303	37	303	50	1:false	0	304	37	unreachable	"""SQL acquisition dependencies name earlier ledger receipts"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	478	21	478	31	1:false	0	479	21	unreachable	"""a borrowed array write uses its acquired parameter or state name"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	734	24	734	99	1:true	0	735	25	unreachable	"""normalization preserves the projected array and its field count"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	532	1	532			0	532	21	unreachable	"""projected union needs a declared table row source"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	550	1	550			0	550	21	unreachable	"""projected union needs bound table rows"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	855	1	855			0	855	33	unreachable	"""join column type differs from its physical declaration"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1008	1	1008			0	1008	44	unreachable	"""an admitted external record vector has no integer field"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1549	1	1549			0	1549	25	unreachable	"""the value row alias belongs to a declared scalar array"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1582	1	1582			0	1582	29	unreachable	"""a projected count keeps its admitted row source"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	531	21	531	44	1:false	0	532	21	unreachable	"""projected union needs a declared table row source"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	544	21	548	18	1:false	0	550	21	unreachable	"""projected union needs bound table rows"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1548	24	1548	46	1:true	0	1549	25	unreachable	"""the value row alias belongs to a declared scalar array"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1581	28	1581	49	1:true	0	1582	29	unreachable	"""a projected count keeps its admitted row source"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	174	1	174			0	174	34	unreachable	"""SQL assignment checked scalar column type"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	57	1	57			0	57	17	unreachable	"""a live local array observation has a concrete identity"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	702	1	702			0	702	29	unreachable	"""an initialized array has a live slot on its in-bounds domain"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	21	1	21			0	21	17	unreachable	"""local map operand must bind acquired text"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	20	17	20	51	1:false	0	21	17	unreachable	"""local map operand must bind acquired text"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	294	1	294			0	294	18	unreachable	"""registered child slot has no borrowed owner"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	406	1	406			0	406	13	unreachable	"""checked source receiver is not an acquired heap object"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	462	1	462			0	462	13	unreachable	"""source field read requires its checked heap reference"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	405	13	405	21	1:false	0	406	13	unreachable	"""checked source receiver is not an acquired heap object"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	461	13	461	21	1:false	0	462	13	unreachable	"""source field read requires its checked heap reference"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	33	1	33			0	33	22	unreachable	"""source exception declarations carry a class or native text"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	43	1	43			0	43	17	unreachable	"""source adapters emit supported port effects"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	109	1	109			0	109	14	unreachable	"""bound scalar state has a checked domain"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	512	1	512			0	512	21	unreachable	"""the sole default group carries no case labels"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	617	1	617			0	617	25	unreachable	"""Java resource bodies throw classed exceptions"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	622	1	622			0	622	26	unreachable	"""a closed resource call resumes normally or propagates its throw"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	940	1	940			0	940	17	unreachable	"""induction iteration must enter on a live path"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	983	1	983			0	983	26	unreachable	"""source scalar induction permits only loop transfers"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	985	1	985			0	985	22	unreachable	"""source scalar induction has one definite body outcome"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1113	1	1113			0	1113	25	unreachable	"""eager projection has a bound record array"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1139	1	1139			0	1139	25	unreachable	"""map put uses the initialized local map binding"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1160	1	1160			0	1160	25	unreachable	"""map get reads the initialized local map binding"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1287	1	1287			0	1287	37	unreachable	"""object writes use their declared layout field"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1474	1	1474			0	1474	25	unreachable	"""a source void invocation carries an executable call"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1489	1	1489			0	1489	25	unreachable	"""detached calls require a bound nonthrowing void async port"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1571	1	1571			0	1571	25	unreachable	"""a source throw carries its bound exception class"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1579	1	1579			0	1579	33	unreachable	"""a source throw payload has a bound text constructor"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1606	1	1606			0	1606	25	unreachable	"""sync scope admits only literal throw operands"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1624	1	1624			0	1624	29	unreachable	"""a source rethrow is inside its catch handler"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	42	16	42	70	1:true	0	43	17	unreachable	"""source adapters emit supported port effects"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	260	16	260	43	1:true	0	266	13	unreachable	"""bound synchronous call must preserve its declared void port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	261	16	261	41	1:true	0	266	13	unreachable	"""bound synchronous call must preserve its declared void port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	262	16	262	47	1:true	0	266	13	unreachable	"""bound synchronous call must preserve its declared void port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	263	16	263	54	1:true	0	266	13	unreachable	"""bound synchronous call must preserve its declared void port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	264	16	264	45	1:true	0	266	13	unreachable	"""bound synchronous call must preserve its declared void port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	511	20	511	28	1:true	0	512	21	unreachable	"""the sole default group carries no case labels"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	511	32	511	56	1:true	0	512	21	unreachable	"""the sole default group carries no case labels"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	511	60	511	89	1:true	0	512	21	unreachable	"""the sole default group carries no case labels"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	939	16	939	45	1:true	0	940	17	unreachable	"""induction iteration must enter on a live path"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1106	25	1111	23	1:false	0	1113	25	unreachable	"""eager projection has a bound record array"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1138	25	1138	55	1:false	0	1139	25	unreachable	"""map put uses the initialized local map binding"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1159	25	1159	55	1:false	0	1160	25	unreachable	"""map get reads the initialized local map binding"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1473	24	1473	60	1:true	0	1474	25	unreachable	"""a source void invocation carries an executable call"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1485	24	1485	69	1:true	0	1489	25	unreachable	"""detached calls require a bound nonthrowing void async port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1486	28	1486	66	1:true	0	1489	25	unreachable	"""detached calls require a bound nonthrowing void async port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1487	28	1487	57	1:true	0	1489	25	unreachable	"""detached calls require a bound nonthrowing void async port"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1605	25	1605	39	1:false	0	1606	25	unreachable	"""sync scope admits only literal throw operands"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	8	1	8			0	8	13	unreachable	"""a task handle retains its registered completion"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	57	1	57			0	57	13	unreachable	"""a settled wait reads its checked task binding"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	60	1	60			0	60	13	unreachable	"""a pending task handle carries its temporal binding identity"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	56	13	56	46	1:false	0	57	13	unreachable	"""a settled wait reads its checked task binding"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	59	13	59	60	1:false	0	60	13	unreachable	"""a pending task handle carries its temporal binding identity"""
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	35	1	35			0	35	17	unreachable	"""direct source record receipts have integer numeric fields"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	34	16	34	33	1:true	0	35	17	unreachable	"""direct source record receipts have integer numeric fields"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	102	1	102			0	102	21	unreachable	"""source adapters emit canonical exact integers"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	131	1	131			0	131	21	unreachable	"""parsed wire text must come from the nullable text token"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	138	1	138			0	138	18	unreachable	"""source adapters pair constant types with their wire values"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	623	1	623			0	623	18	unreachable	"""source adapters declare immutable port observations"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1001	1	1001			0	1001	14	unreachable	"""the TypeScript adapters emit closed observation expressions"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1065	1	1065			0	1065	18	unreachable	"""the TypeScript adapter emits admitted synchronous actions"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1088	1	1088			0	1088	21	unreachable	"""each task invocation receives a fresh transport binding"""
-rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1100	1	1100			0	1100	18	unreachable	"""the TypeScript adapter emits closed settled actions"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	130	20	130	38	1:true	0	131	21	unreachable	"""parsed wire text must come from the nullable text token"""
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1087	20	1087	55	1:true	0	1088	21	unreachable	"""each task invocation receives a fresh transport binding"""
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	80	1	80			0	80	13	unreachable	"""the TypeScript adapter emits nonempty declaration excerpts"""
-rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	79	12	79	44	1:true	0	80	13	unreachable	"""the TypeScript adapter emits nonempty declaration excerpts"""
-rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	59	1	59			0	59	14	unreachable	"""the public CLI and TypeScript adapter emit only known kernel requests"""
-rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1689	1	1689			0	1689	13	unreachable	"""validated Java literal must contain its closing delimiter"""
-rust-branch	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1682	13	1682	24	1:false	0	1689	13	unreachable	"""validated Java literal must contain its closing delimiter"""
-js-block	implementation/tools/frontend/standalone.mjs	239	18	239	111	(12650, 15825, 'compile')	0	239	18	throw-invariant	'invariant: object receiver requires the admitted TypeScript project graph'
-js-block	implementation/tools/scenarios/module-project.mjs	130	15	130	90	(5842, 6701, 'lowerScenario')	0	130	15	throw-invariant	'invariant: dispatched scenario has no adapter: ' + scene
+metric	path	start_line	start_col	end_line	end_col	direction_or_function	count	panic_line	panic_col	panic_kind	terminal
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	548	1	548			0	548	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1212	1	1212			0	1212	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2246	1	2246			0	2246	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2255	1	2255			0	2255	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	353	20	353	31	1:false	0	358	22	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	509	8	509	48	1:true	0	509	51	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	529	8	531	69	1:true	0	532	7	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1211	9	1211	24	1:false	0	1212	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2245	9	2245	37	1:false	0	2246	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2254	9	2254	37	1:false	0	2255	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	233	24	233	83	1:true	0	233	86	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	65	1	65			0	65	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	147	1	147			0	147	20	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	202	1	202			0	202	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	64	1	64			0	64	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	144	1	144			0	144	18	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	63	13	63	31	1:false	0	64	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	142	12	142	98	1:false	0	144	18	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	159	9	159	27	1:false	0	159	90	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	786	1	786			0	786	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	787	1	787			0	786	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	938	1	938			0	938	26	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1146	1	1146			0	1146	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1147	1	1147			0	1146	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1148	1	1148			0	1146	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1475	1	1475			0	1475	24	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1788	1	1788			0	1788	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1789	1	1789			0	1789	19	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1812	1	1812			0	1812	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1813	1	1813			0	1812	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1814	1	1814			0	1812	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	454	21	454	45	1:false	0	454	90	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	602	13	602	27	1:false	0	602	44	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	785	25	785	40	1:false	0	786	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	98	1	98			0	98	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	137	1	137			0	137	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	222	1	222			0	222	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	223	1	223			0	222	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	591	1	591			0	591	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	592	1	592			0	591	28	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	594	1	594			0	591	28	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1418	1	1418			0	1418	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1419	1	1419			0	1418	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1417	20	1417	44	1:true	0	1418	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	32	1	32			0	32	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	33	1	33			0	32	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	143	1	143			0	143	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	183	1	183			0	183	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	184	1	184			0	183	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	200	1	200			0	200	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	201	1	201			0	200	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	270	1	270			0	270	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	271	1	271			0	270	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	319	1	319			0	319	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	320	1	320			0	319	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	388	1	388			0	388	25	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	395	1	395			0	395	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	396	1	396			0	395	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	424	1	424			0	424	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	425	1	425			0	424	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	486	1	486			0	486	30	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	487	1	487			0	486	30	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	488	1	488			0	486	30	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	646	1	646			0	646	29	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	771	1	771			0	771	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	772	1	772			0	771	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	835	1	835			0	835	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	848	1	848			0	848	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	851	1	851			0	851	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	855	1	855			0	855	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	856	1	856			0	855	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	862	1	862			0	862	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	863	1	863			0	862	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	871	1	871			0	871	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	872	1	872			0	871	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	888	1	888			0	888	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	889	1	889			0	888	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	914	1	914			0	914	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	915	1	915			0	914	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	970	1	970			0	970	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	971	1	971			0	970	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	985	1	985			0	985	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	986	1	986			0	985	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1036	1	1036			0	1036	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1037	1	1037			0	1036	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1075	1	1075			0	1075	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1076	1	1076			0	1075	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1111	1	1111			0	1111	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1112	1	1112			0	1111	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1184	1	1184			0	1184	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1185	1	1185			0	1184	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	31	20	31	34	1:true	0	32	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	142	21	142	57	1:false	0	143	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	182	24	182	79	1:true	0	183	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	199	28	199	41	1:true	0	200	29	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	269	20	269	47	1:true	0	270	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	318	21	318	35	1:false	0	319	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	385	28	385	104	1:false	0	388	25	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	394	25	394	46	1:false	0	395	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	423	20	423	36	1:true	0	424	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	633	32	636	26	1:false	0	646	29	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	834	21	834	36	1:false	0	835	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	847	21	847	53	1:false	0	848	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	850	21	850	37	1:false	0	851	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	854	20	854	46	1:true	0	855	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	866	20	869	65	1:true	0	871	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	913	20	913	171	1:true	0	914	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	969	21	969	35	1:false	0	970	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	983	21	983	62	1:false	0	985	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1109	21	1109	61	1:false	0	1111	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1183	21	1183	55	1:false	0	1184	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	11	1	11			0	11	19	CAPACITY	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	12	1	12			0	11	19	CAPACITY	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	13	1	13			0	11	19	CAPACITY	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	14	1	14			0	11	19	CAPACITY	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	15	1	15			0	11	19	CAPACITY	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	132	1	132			0	132	42	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	133	1	133			0	132	42	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	848	1	848			0	848	30	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	950	1	950			0	950	38	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	951	1	951			0	950	38	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	952	1	952			0	950	38	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1273	1	1273			0	1273	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1274	1	1274			0	1273	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1425	1	1425			0	1425	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1426	1	1426			0	1425	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1599	1	1599			0	1599	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1600	1	1600			0	1600	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1603	1	1603			0	1603	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1617	1	1617			0	1617	51	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1626	1	1626			0	1626	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1627	1	1627			0	1626	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	575	32	575	84	1:true	0	575	87	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	609	29	609	51	1:false	0	609	93	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	610	29	610	53	1:false	0	610	94	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	614	33	614	55	1:false	0	614	94	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	651	33	651	57	1:false	0	651	98	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	696	33	696	55	1:false	0	696	94	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	869	25	869	50	1:false	0	869	90	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	888	25	888	50	1:false	0	888	90	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	904	25	904	50	1:false	0	904	90	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1067	24	1067	73	1:true	0	1067	76	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1272	29	1272	51	1:false	0	1273	29	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1424	24	1424	93	1:true	0	1425	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1508	25	1508	50	1:false	0	1508	90	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1625	20	1625	34	1:true	0	1626	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	14	1	14			0	14	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	18	1	18			0	18	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	21	1	21			0	21	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	40	1	40			0	40	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	54	1	54			0	54	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	57	1	57			0	57	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	65	1	65			0	65	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	78	1	78			0	78	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	13	9	13	20	1:false	0	14	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	17	13	17	22	1:false	0	18	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	20	13	20	21	1:false	0	21	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	39	9	39	18	1:false	0	40	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	53	13	53	23	1:false	0	54	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	56	13	56	25	1:false	0	57	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	64	13	64	25	1:false	0	65	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	77	13	77	22	1:false	0	78	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/builder.rs	833	1	833			0	833	17	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	824	8	824	17	1:true	0	824	20	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	832	16	832	40	1:true	0	833	17	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	942	8	942	57	1:true	0	942	60	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	581	1	581			0	581	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	582	1	582			0	581	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	610	1	610			0	610	34	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	611	1	611			0	611	30	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	783	1	783			0	783	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	813	1	813			0	813	38	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	580	25	580	46	1:false	0	581	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	585	28	589	23	1:false	0	611	30	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	591	28	591	69	1:false	0	610	34	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/case_orientation.rs	336	1	336			0	336	22	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	332	16	333	25	1:false	0	336	22	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	30	1	30			0	30	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	44	1	44			0	44	12	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	190	1	190			0	190	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	197	1	197			0	197	20	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	29	9	29	25	1:false	0	30	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	32	9	32	31	1:false	0	32	57	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	39	9	43	6	1:false	0	44	12	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	189	9	189	27	1:false	0	190	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	41	1	41			0	41	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	44	1	44			0	44	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	124	1	124			0	124	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	127	1	127			0	127	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	40	9	40	24	1:false	0	41	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	43	9	43	30	1:false	0	44	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	123	9	123	15	1:false	0	124	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	126	9	126	36	1:false	0	127	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	215	8	215	32	1:true	0	215	35	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	272	23	272	75	1:true	0	272	78	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	78	1	78			0	78	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	79	1	79			0	78	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	88	1	88			0	88	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	89	1	89			0	88	26	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	35	8	35	50	1:true	0	35	53	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	77	17	77	44	1:false	0	78	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	18	1	18			0	18	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	19	1	19			0	18	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	72	1	72			0	72	9	UNREACHABLE	assert_invariant
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	17	21	17	40	1:false	0	18	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	162	1	162			0	162	9	CAPACITY	capacity
+rust-line	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	69	1	69			0	69	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	133	1	133			0	133	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	134	1	134			0	133	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	132	9	132	56	1:false	0	133	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	35	1	35			0	35	17	UNREACHABLE	assert_invariant
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	32	16	32	47	1:true	0	32	50	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	48	1	48			0	48	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	49	1	49			0	48	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	122	1	122			0	122	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/domains/text.rs	123	1	123			0	122	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/text.rs	47	9	47	26	1:false	0	48	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/text.rs	121	25	121	31	1:false	0	122	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/expr.rs	608	1	608			0	608	25	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/expr.rs	619	1	619			0	619	36	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/expr.rs	620	1	620			0	619	36	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	86	8	86	54	1:true	0	86	57	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	127	8	127	54	1:true	0	127	57	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	175	8	175	70	1:true	0	175	73	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	35	1	35			0	35	22	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1130	1	1130			0	1130	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1131	1	1131			0	1130	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	32	81	32	101	1:false	0	35	22	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	44	23	44	44	1:true	0	44	47	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	248	24	248	63	1:false	0	250	30	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	372	24	372	37	1:true	0	372	40	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	742	20	743	29	1:false	0	746	26	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1475	8	1475	67	1:true	0	1475	70	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	89	1	89			0	89	22	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	87	16	87	77	1:false	0	89	22	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	38	1	38			0	38	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	412	1	412			0	412	26	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	518	1	518			0	518	14	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	25	8	27	59	1:true	0	28	7	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	95	15	95	53	1:true	0	95	56	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	273	19	273	30	1:true	0	273	84	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	406	20	406	59	1:false	0	412	26	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	512	12	512	49	1:false	0	518	14	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	557	12	557	31	1:true	0	557	34	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1070	16	1070	27	1:false	0	1072	18	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	85	1	85			0	85	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	652	1	652			0	652	18	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	647	16	647	29	1:false	0	652	18	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	207	1	207			0	207	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	258	1	258			0	258	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	259	1	259			0	258	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	286	1	286			0	286	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	351	1	351			0	351	23	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	360	1	360			0	360	18	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	485	1	485			0	485	5	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	144	12	144	40	1:false	0	149	18	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	256	13	256	25	1:false	0	258	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	358	16	358	26	1:false	0	360	18	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/rebuild.rs	96	1	96			0	96	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	206	1	206			0	206	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	207	1	207			0	207	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	209	1	209			0	208	1	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	210	1	210			0	208	1	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	212	1	212			0	212	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/math/src/profile.rs	45	9	45	19	1:false	0	45	44	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	617	1	617			0	617	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	618	1	618			0	617	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	900	1	900			0	900	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	914	1	914			0	914	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	962	1	962			0	962	17	UNREACHABLE	assert_invariant
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	616	12	616	41	1:true	0	617	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	913	31	913	37	1:true	0	914	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	22	1	22			0	22	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	194	1	194			0	194	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	195	1	195			0	194	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	341	1	341			0	341	17	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	347	1	347			0	347	17	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	425	1	425			0	425	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	426	1	426			0	425	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	175	20	175	68	1:true	0	175	71	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	177	20	177	73	1:true	0	177	76	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	192	25	192	72	1:false	0	194	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	289	8	289	63	1:true	0	289	66	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	424	21	424	54	1:false	0	425	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	107	1	107			0	107	20	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	148	1	148			0	148	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	149	1	149			0	148	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	230	1	230			0	230	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	543	1	543			0	543	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	551	1	551			0	551	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	561	1	561			0	561	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	562	1	562			0	561	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	701	1	701			0	701	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	702	1	702			0	701	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	709	1	709			0	709	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	710	1	710			0	709	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	858	1	858			0	858	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1003	1	1003			0	1003	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1122	1	1122			0	1122	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1152	1	1152			0	1152	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1163	1	1163			0	1163	29	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1238	1	1238			0	1238	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1239	1	1239			0	1238	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1250	1	1250			0	1250	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1251	1	1251			0	1250	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1281	1	1281			0	1281	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1284	1	1284			0	1284	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1285	1	1285			0	1284	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1304	1	1304			0	1304	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1314	1	1314			0	1314	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1315	1	1315			0	1314	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1441	1	1441			0	1441	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1451	1	1451			0	1451	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1536	1	1536			0	1536	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1566	1	1566			0	1566	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1577	1	1577			0	1577	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1608	1	1608			0	1608	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1643	1	1643			0	1643	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1644	1	1644			0	1643	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1649	1	1649			0	1649	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1650	1	1650			0	1649	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1655	1	1655			0	1655	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1686	1	1686			0	1686	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1687	1	1687			0	1686	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1742	1	1742			0	1742	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1743	1	1743			0	1742	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1773	1	1773			0	1773	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1774	1	1774			0	1773	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1801	1	1801			0	1801	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1807	1	1807			0	1807	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1812	1	1812			0	1812	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1818	1	1818			0	1818	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1819	1	1819			0	1818	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1824	1	1824			0	1824	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1850	1	1850			0	1850	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1851	1	1851			0	1850	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1856	1	1856			0	1856	29	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1905	1	1905			0	1905	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1926	1	1926			0	1926	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1940	1	1940			0	1940	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1941	1	1941			0	1940	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1947	1	1947			0	1947	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1948	1	1948			0	1947	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1988	1	1988			0	1988	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1989	1	1989			0	1988	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2004	1	2004			0	2004	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2100	1	2100			0	2100	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2101	1	2101			0	2100	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2106	1	2106			0	2106	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2130	1	2130			0	2130	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2131	1	2131			0	2130	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2136	1	2136			0	2136	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2150	1	2150			0	2150	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2151	1	2151			0	2150	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2178	1	2178			0	2178	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2179	1	2179			0	2178	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2184	1	2184			0	2184	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2216	1	2216			0	2216	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2232	1	2232			0	2232	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2241	1	2241			0	2241	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2289	1	2289			0	2289	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2293	1	2293			0	2293	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2319	1	2319			0	2319	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2320	1	2320			0	2319	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2341	1	2341			0	2341	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2342	1	2342			0	2341	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2347	1	2347			0	2347	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2357	1	2357			0	2357	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2375	1	2375			0	2375	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2392	1	2392			0	2392	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2408	1	2408			0	2408	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2413	1	2413			0	2413	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2414	1	2414			0	2413	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2493	1	2493			0	2493	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2507	1	2507			0	2507	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2526	1	2526			0	2526	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2577	1	2577			0	2577	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2623	1	2623			0	2623	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2624	1	2624			0	2623	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2996	1	2996			0	2996	13	UNREACHABLE	assert_invariant
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	147	8	147	39	1:true	0	148	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	164	12	164	63	1:true	0	164	66	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	212	19	212	82	1:true	0	212	85	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	857	20	857	63	1:true	0	858	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1248	21	1248	49	1:false	0	1250	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1283	21	1283	63	1:false	0	1284	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1313	21	1313	37	1:false	0	1314	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1849	29	1849	47	1:false	0	1850	29	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1939	25	1939	50	1:false	0	1940	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1970	31	1975	18	1:false	0	1988	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2099	25	2099	36	1:false	0	2100	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2125	25	2125	35	1:false	0	2130	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2149	21	2149	43	1:false	0	2150	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2177	21	2177	38	1:false	0	2178	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2318	21	2318	39	1:false	0	2319	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2374	21	2374	43	1:false	0	2375	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	218	1	218			0	218	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	221	1	221			0	221	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	237	1	237			0	237	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	296	1	296			0	296	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	328	1	328			0	328	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	329	1	329			0	328	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	220	13	220	20	1:false	0	221	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	327	25	327	53	1:false	0	328	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	150	1	150			0	150	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	211	1	211			0	211	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	212	1	212			0	211	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	214	1	214			0	211	17	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	218	1	218			0	218	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	219	1	219			0	218	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	220	1	220			0	218	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	221	1	221			0	218	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	231	1	231			0	231	16	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	264	1	264			0	264	67	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	517	1	517			0	517	21	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	816	1	816			0	816	25	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	178	12	178	63	1:true	0	178	66	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	186	12	186	35	1:true	0	186	38	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	210	16	210	67	1:true	0	211	17	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	217	12	217	75	1:true	0	218	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	228	13	228	25	1:false	0	231	16	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	372	28	373	98	1:true	0	374	27	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	516	21	516	116	1:false	0	517	21	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	662	40	662	53	1:false	0	667	42	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	815	24	815	43	1:true	0	816	25	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	858	20	858	52	1:true	0	858	55	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	30	1	30			0	30	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	56	1	56			0	56	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	337	1	337			0	337	37	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	338	1	338			0	337	37	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	470	1	470			0	470	37	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	517	1	517			0	517	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	518	1	518			0	517	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	592	1	592			0	592	25	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	768	1	768			0	768	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	769	1	769			0	768	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	58	8	58	39	1:true	0	58	42	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	115	12	115	26	1:true	0	115	29	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	336	37	336	50	1:false	0	337	37	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	516	21	516	31	1:false	0	517	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	591	25	591	67	1:false	0	592	25	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	764	24	766	76	1:true	0	768	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	68	1	68			0	68	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	543	1	543			0	543	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	544	1	544			0	543	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	563	1	563			0	563	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	778	1	778			0	778	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	871	1	871			0	871	33	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	872	1	872			0	871	33	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	965	1	965			0	965	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	966	1	966			0	965	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	979	1	979			0	979	29	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1030	1	1030			0	1030	44	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1031	1	1031			0	1030	44	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1131	1	1131			0	1131	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1451	1	1451			0	1451	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1570	1	1570			0	1570	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1571	1	1571			0	1570	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1604	1	1604			0	1604	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1627	1	1627			0	1627	21	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	542	21	542	44	1:false	0	543	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	557	21	561	18	1:false	0	563	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1568	114	1575	18	1:false	0	1575	35	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1569	24	1569	46	1:true	0	1570	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1598	110	1607	22	1:false	0	1607	39	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1603	28	1603	49	1:true	0	1604	29	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1626	21	1626	66	1:false	0	1627	21	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	79	1	79			0	79	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	180	1	180			0	180	34	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	181	1	181			0	180	34	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	234	1	234			0	234	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	43	1	43			0	43	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	162	1	162			0	162	13	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	155	13	160	11	1:false	0	162	13	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	48	1	48			0	48	36	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	59	1	59			0	59	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	60	1	60			0	59	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	109	1	109			0	109	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	708	1	708			0	708	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	709	1	709			0	708	29	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_decimal.rs	20	1	20			0	20	17	CAPACITY	capacity
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	21	1	21			0	21	17	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	20	17	20	51	1:false	0	21	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	300	1	300			0	300	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	306	1	306			0	306	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	307	1	307			0	306	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	318	1	318			0	318	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	319	1	319			0	318	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	421	1	421			0	421	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	422	1	422			0	421	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	485	1	485			0	485	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	486	1	486			0	485	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	743	1	743			0	743	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	744	1	744			0	743	17	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	420	13	420	21	1:false	0	421	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	484	13	484	21	1:false	0	485	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	166	1	166			0	166	21	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	557	1	557			0	557	12	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	575	1	575			0	575	29	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	165	21	165	71	1:false	0	166	21	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	209	32	209	69	1:true	0	209	72	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	549	8	549	21	1:true	0	549	24	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	555	9	555	72	1:false	0	557	12	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	571	32	571	53	1:false	0	575	29	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	31	1	31			0	31	33	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	35	1	35			0	35	22	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	36	1	36			0	35	22	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	47	1	47			0	47	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	113	1	113			0	113	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	184	1	184			0	184	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	261	1	261			0	261	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	459	1	459			0	459	17	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	467	1	467			0	467	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	610	1	610			0	610	17	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	645	1	645			0	645	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	646	1	646			0	645	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	652	1	652			0	652	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	653	1	653			0	652	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	782	1	782			0	782	21	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	994	1	994			0	994	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1002	1	1002			0	1002	17	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1040	1	1040			0	1040	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1041	1	1041			0	1040	26	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1044	1	1044			0	1044	22	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1045	1	1045			0	1044	22	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1053	1	1053			0	1053	13	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1182	1	1182			0	1182	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1183	1	1183			0	1182	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1210	1	1210			0	1210	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1211	1	1211			0	1210	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1233	1	1233			0	1233	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1234	1	1234			0	1233	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1289	1	1289			0	1289	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1332	1	1332			0	1332	33	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1365	1	1365			0	1365	33	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1366	1	1366			0	1365	33	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1371	1	1371			0	1371	29	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1560	1	1560			0	1560	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1561	1	1561			0	1560	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1687	1	1687			0	1687	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1688	1	1688			0	1687	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1694	1	1694			0	1694	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1704	1	1704			0	1704	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1705	1	1705			0	1704	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	46	16	46	70	1:true	0	47	17	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	204	26	204	31	1:true	0	204	34	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	489	17	489	27	1:false	0	489	56	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	993	16	993	45	1:true	0	994	17	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1175	25	1180	23	1:false	0	1182	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1209	25	1209	55	1:false	0	1210	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1232	25	1232	55	1:false	0	1233	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1550	24	1550	53	1:false	0	1553	30	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1559	24	1559	60	1:true	0	1560	25	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1686	25	1686	39	1:false	0	1687	25	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	9	1	9			0	9	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	62	1	62			0	62	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	65	1	65			0	65	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	66	1	66			0	65	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	61	13	61	46	1:false	0	62	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_tasks.rs	64	13	64	60	1:false	0	65	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	15	1	15			0	15	14	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	36	1	36			0	36	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	37	1	37			0	36	17	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs	35	16	35	33	1:true	0	36	17	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	692	1	692			0	692	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1094	1	1094			0	1094	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1274	1	1274			0	1274	17	UNREACHABLE	assert_invariant
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	548	12	548	42	1:true	0	548	45	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1098	16	1098	25	1:true	0	1098	28	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	58	1	58			0	58	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	98	1	98			0	98	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	57	8	57	25	1:true	0	58	9	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	102	1	102			0	102	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	103	1	103			0	102	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	142	1	142			0	142	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	143	1	143			0	142	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	150	1	150			0	150	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	153	1	153			0	153	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	154	1	154			0	153	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	625	1	625			0	625	15	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	638	1	638			0	638	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	639	1	639			0	638	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1005	1	1005			0	1005	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1006	1	1006			0	1005	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1077	1	1077			0	1077	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1078	1	1078			0	1077	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1104	1	1104			0	1104	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1105	1	1105			0	1104	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1118	1	1118			0	1118	18	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1119	1	1119			0	1118	18	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	141	20	141	38	1:true	0	142	21	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	622	20	624	94	1:true	0	625	15	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1103	20	1103	55	1:true	0	1104	21	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	54	1	54			0	54	9	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	101	1	101			0	101	20	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs	165	1	165			0	165	25	UNREACHABLE	assert_invariant
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	18	1	18			0	18	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	78	1	78			0	78	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	79	1	79			0	78	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	17	8	17	41	1:true	0	18	9	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	40	8	40	27	1:true	0	40	30	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs	77	12	77	44	1:true	0	78	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	144	1	144			0	144	18	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	139	13	139	22	1:false	0	139	80	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	146	13	146	22	1:false	0	146	49	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs	239	12	239	26	1:true	0	239	68	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	23	1	23			0	23	9	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	56	1	56			0	56	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs	57	1	57			0	56	14	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	480	1	480			0	480	105	UNEXPECTED	raise
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1686	1	1686			0	1686	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1687	1	1687			0	1686	13	UNREACHABLE	unreachable
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	2046	1	2046			0	2046	9	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1679	13	1679	24	1:false	0	1686	13	UNREACHABLE	unreachable
+rust-branch	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	21	8	21	57	1:true	0	21	60	UNEXPECTED	raise
+rust-branch	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	22	8	22	53	1:true	0	22	56	UNEXPECTED	raise
+js-block	implementation/tools/cli/invoke-kernel.mjs	12	25	12	109	(274, 808, 'invokeKernel')	0	12	25	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/cli/typescript.mjs	27	60	27	107	(0, 1835, '')	0	27	60	UNREACHABLE	panic.unreachable
+js-block	implementation/tools/cli/typescript.mjs	32	62	32	111	(0, 1835, '')	0	32	62	UNREACHABLE	panic.unreachable
+js-block	implementation/tools/diagnostics/internal.mjs	37	19	37	48	(1149, 1244, 'expectCondition')	0	37	21	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/diagnostics/internal.mjs	41	22	41	51	(1253, 1359, 'expectValue')	0	41	24	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/diagnostics/internal.mjs	66	7	66	115	(1456, 2657, 'reportFailure')	0	66	14	UNEXPECTED	reportFailure(PanicFailure)
+js-block	implementation/tools/frontend/module-event.mjs	135	88	135	166	(3018, 33709, 'readModuleEvent')	0	135	90	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-event.mjs	207	102	207	181	(9592, 15542, 'lowerValue')	0	207	104	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-event.mjs	220	23	220	97	(9592, 15542, 'lowerValue')	0	220	23	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-event.mjs	380	75	380	149	(18296, 32031, 'sequence')	0	380	75	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-event.mjs	383	47	383	121	(18296, 32031, 'sequence')	0	383	47	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-event.mjs	530	29	530	107	(18296, 32031, 'sequence')	0	530	29	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-listener.mjs	226	38	226	115	(1111, 18091, 'compileTypedListener')	0	226	38	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-projection.mjs	23	35	23	113	(909, 1249, 'stateBinding')	0	23	35	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-tuple.mjs	186	15	186	82	(821, 10559, 'compileTypedTuple')	0	186	15	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/module-unknown-text.mjs	32	21	32	111	(2067, 2192, 'guardDepth')	0	32	21	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/module-unknown-text.mjs	76	24	76	104	(4319, 5588, 'sequence')	0	76	24	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/project-source.mjs	13	53	15	6	(425, 1028, '')	0	14	7	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-syntax.mjs	82	17	82	97	(3149, 4555, 'exactIntegerLiteral')	0	82	17	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-syntax.mjs	93	31	93	89	(3149, 4555, 'exactIntegerLiteral')	0	93	31	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/source-syntax.mjs	113	15	113	106	(4717, 5764, 'exactDecimalToken')	0	113	15	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-syntax.mjs	117	5	117	71	(4717, 5764, 'exactDecimalToken')	0	117	5	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/source-syntax.mjs	119	16	119	98	(4717, 5764, 'exactDecimalToken')	0	119	16	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-syntax.mjs	132	20	132	93	(6216, 6776, 'nativeTextErrorConstructor')	0	132	20	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-syntax.mjs	158	30	158	105	(7366, 7866, 'staticMemberName')	0	158	30	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/source-text.mjs	14	62	14	134	(352, 742, 'readSourceText')	0	14	62	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	56	27	56	98	(3286, 3682, 'visit')	0	56	27	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	58	7	58	82	(3286, 3682, 'visit')	0	58	7	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/standalone.mjs	74	54	74	125	(3934, 5769, 'resolvedRecord')	0	74	54	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	90	20	90	91	(3934, 5769, 'resolvedRecord')	0	90	20	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	136	17	136	105	(7199, 7877, 'callableInput')	0	136	17	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	183	94	183	170	(8828, 10647, '')	0	183	96	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	239	18	239	102	(13001, 16219, 'compile')	0	239	18	UNREACHABLE	panic.unreachable
+js-block	implementation/tools/frontend/standalone.mjs	250	24	250	96	(13001, 16219, 'compile')	0	250	24	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	314	90	314	166	(16583, 64193, 'lowerScalarBody')	0	314	92	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	562	42	562	114	(16583, 64193, 'lowerScalarBody')	0	562	42	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	1075	33	1077	8	(16583, 64193, 'lowerScalarBody')	0	1076	9	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/standalone.mjs	324	9	324	80	(18231, 18833, 'bindRecord')	0	324	9	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	352	50	354	6	(20165, 20364, 'consumeHelperCall')	0	353	7	CAPACITY	panic.capacity
+js-block	implementation/tools/frontend/standalone.mjs	365	29	365	101	(20793, 21358, 'requiresAcquisition')	0	365	29	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	398	16	398	87	(22567, 22928, 'scalarType')	0	398	16	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	487	11	487	83	(24344, 32712, 'lowerCall')	0	487	11	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	526	36	526	117	(24344, 32712, 'lowerCall')	0	526	36	UNREACHABLE	panic.unreachable
+js-block	implementation/tools/frontend/standalone.mjs	551	17	551	89	(24344, 32712, 'lowerCall')	0	551	17	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	619	37	619	109	(35604, 36555, 'lowerNullableCallable')	0	619	37	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	668	66	668	138	(36558, 54896, 'emitOperand')	0	668	66	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	733	36	733	108	(36558, 54896, 'emitOperand')	0	733	36	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	735	113	735	190	(36558, 54896, 'emitOperand')	0	735	115	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	737	80	737	152	(36558, 54896, 'emitOperand')	0	737	80	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	748	22	748	94	(36558, 54896, 'emitOperand')	0	748	22	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	793	7	793	80	(36558, 54896, 'emitOperand')	0	793	7	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	878	21	878	93	(36558, 54896, 'emitOperand')	0	878	21	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	887	22	887	94	(36558, 54896, 'emitOperand')	0	887	22	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	742	52	742	124	(43482, 43834, '')	0	742	52	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	938	7	938	78	(54899, 55364, 'returnValue')	0	938	7	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	976	26	976	98	(56186, 62450, 'statements')	0	976	26	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	1015	38	1015	111	(56186, 62450, 'statements')	0	1015	38	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	1041	54	1041	127	(56186, 62450, 'statements')	0	1041	54	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/standalone.mjs	1034	64	1034	137	(61054, 61318, 'arm')	0	1034	64	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/frontend/typed-module.mjs	127	92	127	166	(5335, 6713, 'hasAny')	0	127	92	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/scenarios/module-project.mjs	54	7	54	83	(2140, 4082, 'compile')	0	54	7	UNEXPECTED	panic.unexpected
+js-block	implementation/tools/scenarios/module-project.mjs	128	15	128	81	(5696, 6546, 'lowerScenario')	0	128	15	UNREACHABLE	panic.unreachable

@@ -75,7 +75,7 @@ id	metric	path	start_line	start_col	end_line	end_col	direction_or_function	count
 74	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	490	1	490			0	"""admitted decimal operator has an IR lowering"""	全量未触达	源码终止或等价收口
 75	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	635	1	635			0	&& matches!(	全量未触达	源码终止或等价收口
 76	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	642	1	642			0	&& matches!(	全量未触达	源码终止或等价收口
-77	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	663	1	663			0	) && matches!(	全量未触达	源码终止或等价收口
+77	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	663	1	663			0	) && matches!(	全量未触达	首轮误断实际触发 243 例；恢复引用类型匹配及后续类型分派，见 c57f180b7
 78	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	928	1	928			0	if !matches!(	全量未触达	源码终止或等价收口
 79	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	165	1	165			0	normalizer_feedback::unreachable!(	全量未触达	源码终止或等价收口
 80	rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	166	1	166			0	"""admitted declaration has a fresh lexical name"""	全量未触达	源码终止或等价收口
@@ -201,7 +201,7 @@ id	metric	path	start_line	start_col	end_line	end_col	direction_or_function	count
 202	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	537	16	537	33	1:true	0	(covered_changed)	全量未触达	与外层共用同一精确方向
 203	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	540	12	540	172	1:true	0	"(if (filtered.len() != covered_stripped.len()) { normalizer_feedback::unexpected(""coverage blind spot: math/src/normalize/casewhen.rs:561:12"") } else { false })"	全量未触达	单向守卫
 204	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	540	16	540	58	1:true	0	(filtered.len() != covered_stripped.len())	全量未触达	与外层共用同一精确方向
-205	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	586	68	586	209	1:true	0	"(if (!labels.insert(label)) { normalizer_feedback::unexpected(""coverage blind spot: math/src/normalize/casewhen.rs:610:68"") } else { false })"	全量未触达	单向守卫
+205	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	586	68	586	209	1:true	0	"(if (!labels.insert(label)) { normalizer_feedback::unexpected(""coverage blind spot: math/src/normalize/casewhen.rs:610:68"") } else { false })"	全量未触达	不同选择器退出本项化简，同一选择器校验标签唯一，见 9bd51db82
 206	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	586	72	586	95	1:true	0	(!labels.insert(label))	全量未触达	与外层共用同一精确方向
 207	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	763	12	763	158	1:false	0	"(if (primitive_type == ""boolean"") { true } else { normalizer_feedback::unexpected(""coverage blind spot: math/src/normalize/casewhen.rs:787:12"") })"	全量未触达	单向守卫
 208	rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	763	16	763	45	1:false	0	"(primitive_type == ""boolean"")"	全量未触达	与外层共用同一精确方向
