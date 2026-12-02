@@ -73,9 +73,13 @@ function compileProjection(projection) {
     }
     if (expr.op === 'select') {
       const test = compile(expr.condition), yes = compile(expr.whenTrue), no = compile(expr.whenFalse);
-      const cond = test.type === 'bool' ? test.body : test.type === 'text'
+      let cond = test.type === 'bool' ? test.body : test.type === 'text'
         ? {op: 'not', value: {op: 'value.text_equal', left: test.body, right: {op: 'const', type: 'text?', value: ''}}}
         : undefined;
+      if (test.type === 'number') {
+        const zero = compile({op: 'literal', type: 'number', value: '0'});
+        cond = {op: 'exact_decimal_binary', operator: 'Ne', left: test.body, right: zero.body};
+      }
       if (cond && yes.type && yes.type === no.type) {
         return { type: yes.type, body: { op: 'if', cond, then: yes.body, else: no.body } };
       }
