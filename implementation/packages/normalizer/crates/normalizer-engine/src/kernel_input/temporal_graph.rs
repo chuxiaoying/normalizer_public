@@ -173,7 +173,7 @@ fn closed_computed_value(
             let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
             match relation {
                 RelationExpr::Grouped(group) => {
-                    closed = counts_rows
+                    closed = (if (counts_rows) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:176:30") })
                         && acquired_columns(group.table(), sources.tables, acquired_table)
                             .is_some_and(|columns| {
                                 group.columns().all(|name| columns.contains_key(name))
@@ -195,15 +195,15 @@ fn closed_computed_value(
                         };
                         scoped.push(RowSlot::Table { alias, columns });
                     }
-                    closed = counts_rows
+                    closed = (if (counts_rows) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:198:30") })
                         && std::iter::once(on).chain(filters).all(|value| {
                             closed_computed_value(value, &scoped, sources, acquired, acquired_table)
                         });
                     return false;
                 }
                 RelationExpr::ProjectedUnion(branches) => {
-                    closed = kind == Count
-                        && select.is_none()
+                    closed = (if (kind == Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:205:30") })
+                        && (if (select.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:206:28") })
                         && branches.iter().all(|branch| {
                             let Some(columns) =
                                 acquired_columns(&branch.table, sources.tables, acquired_table)
@@ -582,9 +582,9 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
         return None;
     }
     let complement = math::normalize(b::not(condition.clone()));
-    if !b::path_implies(condition, &left.guard)
+    if (if (!b::path_implies(condition, &left.guard)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:591:8") } else { false })
         || !b::path_implies(&left.guard, condition)
-        || !b::path_implies(&complement, &right.guard)
+        || (if (!b::path_implies(&complement, &right.guard)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:593:12") } else { false })
         || !b::path_implies(&right.guard, &complement)
     {
         return None;

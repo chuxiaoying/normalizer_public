@@ -14,9 +14,9 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     let parameters = class.type_parameters();
     if parameters.is_empty()
         || class.is_interface()
-        || class.supertype().is_some()
+        || (if (class.supertype().is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:17:12") } else { false })
         || !class.interfaces().is_empty()
-        || !class.static_initializers().is_empty()
+        || (if (!class.static_initializers().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:19:12") } else { false })
         || !class.annotations().is_empty()
     {
         return None;
@@ -61,7 +61,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         else {
             return None;
         };
-        if !matches!(target.as_ref(), E::Ident(receiver) if receiver == "this")
+        if (if (!matches!(target.as_ref(), E::Ident(receiver) if receiver == "this")) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:12") } else { false })
             || field_from_argument
                 .iter()
                 .any(|(prior, _)| *prior == field.as_str())

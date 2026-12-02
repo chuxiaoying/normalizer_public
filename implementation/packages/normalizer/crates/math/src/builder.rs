@@ -851,7 +851,7 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
         });
     }
     let assignments = 1usize << inputs.len();
-    if !closed || !crate::normalize::consume_proof_budget(size * assignments, size) {
+    if !closed || (if (!crate::normalize::consume_proof_budget(size * assignments, size)) { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:858:19") } else { false }) {
         return false;
     }
     let mut facts = HashMap::new();

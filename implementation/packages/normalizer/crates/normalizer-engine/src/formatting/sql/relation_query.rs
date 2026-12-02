@@ -323,7 +323,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         if scalar_array.is_some()
             || record_array
             || nested
-            || correlated
+            || (if (correlated) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:326:16") } else { false })
             || finite_indices.is_some()
         {
             return Some(format!(

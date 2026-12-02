@@ -355,7 +355,7 @@ pub fn rebind_join_predicate(
     Some(match value.kind() {
         ExprKind::RowValue {
             sql: Some(column), ..
-        } if &column.table == table && column.row_slot == 0 => builder::sql_column(
+        } if (if (&column.table == table) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/relation/mod.rs:358:14") }) && (if (column.row_slot == 0) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/relation/mod.rs:358:40") }) => builder::sql_column(
             alias,
             table.clone(),
             row_slot,

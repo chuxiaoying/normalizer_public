@@ -102,7 +102,7 @@ impl Value {
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
         match self {
             Self::IntegerFloor { lower, domain, .. }
-                if path.as_bool() != Some(false) && b::path_implies(path, domain) =>
+                if (if (path.as_bool() != Some(false)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:105:20") }) && b::path_implies(path, domain) =>
             {
                 Some(lower.clone())
             }
@@ -396,7 +396,7 @@ mod tuple_observation;
 use kernel_result::ExecutionResult;
 
 pub fn identifier(s: &str) -> bool {
-    !s.is_empty()
+    (if (!s.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:399:5") })
         && s.bytes()
             .enumerate()
             .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
@@ -411,9 +411,9 @@ pub fn binding_identifier(s: &str) -> bool {
         .or_else(|| s.strip_prefix("<pattern:"))
         .and_then(|s| s.strip_suffix('>'))
     {
-        return !id.is_empty() && id.bytes().all(|b| b.is_ascii_digit());
+        return (if (!id.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:414:16") }) && id.bytes().all(|b| b.is_ascii_digit());
     }
-    !s.is_empty()
+    (if (!s.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:416:5") })
         && s.bytes().enumerate().all(|(i, c)| {
             matches!(c, b'_' | b'$') || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit())
         })

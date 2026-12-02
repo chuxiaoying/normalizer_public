@@ -68,7 +68,7 @@ impl Project {
             let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 need(
-                    (builtin_exception(exception) || self.exceptions.contains_key(exception))
+                    ((if (builtin_exception(exception)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:71:22") } else { false }) || self.exceptions.contains_key(exception))
                         && exceptions.insert(exception.clone()),
                     "unknown/duplicate port exception",
                 )?;
@@ -261,11 +261,11 @@ impl Engine<'_> {
         });
         let contract = &checked.declaration;
         if !identifier(site)
-            || contract.endpoint != target
-            || contract.effect != "sync"
-            || !contract.parameters.is_empty()
-            || checked.completion.returns != Ty::Unit
-            || checked.completion.throwing()
+            || (if (contract.endpoint != target) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:264:16") } else { false })
+            || (if (contract.effect != "sync") { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:265:16") } else { false })
+            || (if (!contract.parameters.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:266:16") } else { false })
+            || (if (checked.completion.returns != Ty::Unit) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:267:16") } else { false })
+            || (if (checked.completion.throwing()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:268:16") } else { false })
         {
             normalizer_feedback::unreachable!(
                 "bound synchronous call must preserve its declared void port"
@@ -518,7 +518,7 @@ impl Engine<'_> {
         let mut guards = Vec::with_capacity(groups.len());
         for group in groups {
             if group.fallback {
-                if fallback || !group.labels.is_empty() || !group.text_labels.is_empty() {
+                if (if (fallback) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:20") } else { false }) || (if (!group.labels.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:32") } else { false }) || (if (!group.text_labels.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:523:60") } else { false }) {
                     normalizer_feedback::unreachable!(
                         "the sole default group carries no case labels"
                     );
@@ -862,7 +862,7 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
-        if max_iterations == 0 && setup.is_empty() && update.is_empty() {
+        if max_iterations == 0 && setup.is_empty() && (if (update.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:867:55") }) {
             if let Some((false, breaks)) = Self::pre_test_paths(body) {
                 // Acquire the source condition once. Only a bound break
                 // is consumed here; returns and throws keep their owner.
@@ -1548,9 +1548,9 @@ impl Engine<'_> {
                         .get(port)
                         .expect_invariant("an invocation retains its checked port contract")
                         .clone();
-                    if checked.declaration.effect != "async-barrier"
-                        || checked.completion.returns != Ty::Unit
-                        || checked.completion.throwing()
+                    if (if (checked.declaration.effect != "async-barrier") { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1553:24") } else { false })
+                        || (if (checked.completion.returns != Ty::Unit) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1554:28") } else { false })
+                        || (if (checked.completion.throwing()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1555:28") } else { false })
                     {
                         normalizer_feedback::unreachable!(
                             "detached calls require a bound nonthrowing void async port"
@@ -1635,7 +1635,7 @@ impl Engine<'_> {
                             .get(class)
                             .is_some_and(|ty| ty == "text")
                         && payload.is_some();
-                    if !(self.project.type_only_exception(class) || native_text) {
+                    if !(self.project.type_only_exception(class) || (if (native_text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1640:69") })) {
                         normalizer_feedback::unreachable!(
                             "a source throw carries its bound exception class"
                         );
@@ -1644,7 +1644,7 @@ impl Engine<'_> {
                         None => None,
                         Some(payload) => {
                             if !(crate::exception_catalog::native_text_exception_type(class)
-                                || native_text)
+                                || (if (native_text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1649:36") }))
                             {
                                 normalizer_feedback::unreachable!(
                                     "a source throw payload has a bound text constructor"

@@ -187,7 +187,7 @@ fn factor_acquired_null_partition(
                 && super::boolean_casewhen::total_value_with_context(lhs, ctx))
                 || (rhs.as_heap_ref().is_some()
                     && lhs.is_null()
-                    && super::boolean_casewhen::total_value_with_context(rhs, ctx)))
+                    && (if (super::boolean_casewhen::total_value_with_context(rhs, ctx)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:209:24") })))
         {
             return Some(b::binop_public(Eq, lhs.clone(), rhs.clone()));
         }
@@ -275,7 +275,7 @@ fn factor_acquired_null_partition(
             .iter()
             .map(|(g, _)| g.clone())
             .collect::<Vec<_>>(),
-    ) || super::integer_ranges::exhaustive_acquired_suffix(&on_present)
+    ) || (if (super::integer_ranges::exhaustive_acquired_suffix(&on_present)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:299:10") } else { false })
     {
         b::case_when(earlier.to_vec(), last.1.clone())
     } else {
@@ -534,10 +534,10 @@ fn simplify_impl(
         || domain_simplified_changed
         || same_value_merged_changed
         || same_value_grouped_changed
-        || covered_changed
+        || (if (covered_changed) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:558:12") } else { false })
         // The earlier stages report any changes; this comparison certifies the
         // last filter/truncate step against its actual input.
-        || filtered.len() != covered_stripped.len()
+        || (if (filtered.len() != covered_stripped.len()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:561:12") } else { false })
     {
         if filtered.is_empty() { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:563:12") }
         return Expr::new(ExprKind::CaseWhen { branches: filtered });
@@ -583,7 +583,7 @@ fn canonical_disjoint_literal_arms(
             "integer" => Label::Integer(literal.as_integer()?),
             _ => return None,
         };
-        if selector.is_some_and(|previous| previous != subject) || !labels.insert(label) {
+        if selector.is_some_and(|previous| previous != subject) || (if (!labels.insert(label)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:610:68") } else { false }) {
             return None;
         }
         selector = Some(subject);
@@ -956,7 +956,7 @@ fn group_same_value_effective_domains(branches: &[(Expr, Expr)]) -> (Vec<(Expr, 
     let raw_conds: Vec<Expr> = branches.iter().map(|(cond, _)| cond.clone()).collect();
     let raw_covered = crate::builder::conditions_cover_all(&raw_conds);
     let effective_covered = crate::builder::conditions_cover_all(&effective_domains);
-    if raw_covered || effective_covered {
+    if raw_covered || (if (effective_covered) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:983:23") } else { false }) {
         let values: HashSet<_> = branches.iter().map(|(_, value)| value).collect();
         if values.len() == 2 {
             return (branches.to_vec(), false);
@@ -1160,7 +1160,7 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
         _ => {
             cond.is_comparison_complement(expected_inner)
                 || super::integer_ranges::adjacent_acquired_integer_bounds(cond, expected_inner)
-                || adjacent_integer_complement(cond, expected_inner)
+                || (if (adjacent_integer_complement(cond, expected_inner)) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1187:20") } else { false })
                 || boolean_case_complement(cond, expected_inner)
         }
     }
@@ -1172,7 +1172,7 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
 /// inverted Boolean results, so structural NOT matching alone misses
 /// the first-match domain proof.
 fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
-    if cond.may_observe_sql_unknown() || expected.may_observe_sql_unknown() {
+    if (if (cond.may_observe_sql_unknown()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1199:8") } else { false }) || (if (expected.may_observe_sql_unknown()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1199:42") } else { false }) {
         normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1200:1");
     }
     let Some((cond_arms, cond_fallback)) = cond.as_total_case_when() else {
@@ -1184,7 +1184,7 @@ fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
     cond_arms.len() == expected_arms.len()
         && cond_arms.iter().zip(expected_arms).all(
             |((cond_guard, cond_value), (expected_guard, expected_value))| {
-                cond_guard == expected_guard && boolean_value_complement(cond_value, expected_value)
+                (if (cond_guard == expected_guard) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1211:17") }) && boolean_value_complement(cond_value, expected_value)
             },
         )
         && boolean_value_complement(cond_fallback, expected_fallback)
@@ -1222,7 +1222,7 @@ fn adjacent_integer_complement(a: &Expr, b: &Expr) -> bool {
     let Some((op_b, subject_b, bound_b)) = closed_bound(b) else {
         return false;
     };
-    if subject_a != subject_b || !super::integer_ac::total_integer(subject_a) {
+    if subject_a != subject_b || (if (!super::integer_ac::total_integer(subject_a)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1249:34") }) {
         return false;
     }
     match (op_a, op_b) {

@@ -65,7 +65,7 @@ pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
         None,
     )) = value.as_relation_aggregate()
     {
-        return !name.starts_with('$')
+        return (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:68:16") })
             && ctx.scalar_arrays.contains(name)
             && total_value(select, ctx, Some(alias));
     }
@@ -159,9 +159,9 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
         domain.is_some_and(|active| {
             b::path_implies(active, requirement)
                 || (active.has_case_when()
-                    && !active.may_observe_sql_unknown()
+                    && (if (!active.may_observe_sql_unknown()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:162:24") })
                     && proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
-                        proof != *active && b::path_implies(&math::normalize(proof), requirement)
+                        (if (proof != *active) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:164:25") }) && b::path_implies(&math::normalize(proof), requirement)
                     }))
         })
     };

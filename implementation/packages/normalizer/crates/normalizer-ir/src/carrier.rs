@@ -96,9 +96,9 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 // The source adapter uses a canonical decimal string so the
                 // JSON transport cannot round an admitted integer.
                 let digits = value.strip_prefix('-').unwrap_or(&value);
-                if !(!digits.is_empty()
-                    && digits.bytes().all(|byte| byte.is_ascii_digit())
-                    && (!digits.starts_with('0') || value == "0"))
+                if !((if (!digits.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:99:22") })
+                    && (if (digits.bytes().all(|byte| byte.is_ascii_digit())) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:100:24") })
+                    && (!digits.starts_with('0') || (if (value == "0") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:101:53") })))
                 {
                     normalizer_feedback::unreachable!(
                         "source adapters emit canonical exact integers"

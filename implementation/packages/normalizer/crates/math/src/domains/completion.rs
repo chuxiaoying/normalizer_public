@@ -41,7 +41,7 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
         ..
     } = receipt.as_sym_var()?
     else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:40:9") };
-    if operation != "completion.is_throw" || primitive_type != "normalized.completion" {
+    if operation != "completion.is_throw" || (if (primitive_type != "normalized.completion") { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:48:46") } else { false }) {
         return None;
     }
     Some((receipt, *binding_id, class))

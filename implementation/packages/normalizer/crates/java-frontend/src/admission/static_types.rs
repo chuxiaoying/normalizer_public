@@ -579,8 +579,8 @@ impl Admission<'_> {
                 if !source.is_interface()
                     && !target.is_interface()
                     && source.full_name() != target.full_name()
-                    && source.supertype().is_none()
-                    && target.supertype().is_none()
+                    && (if (source.supertype().is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:584:24") })
+                    && (if (target.supertype().is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:585:24") })
                 {
                     return Err(self.diagnostic(
                         "NORM-SOURCE-TYPE",
@@ -1885,7 +1885,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                 } if available(value, &bindings) => match target {
                     E::Ident(name) if bindings.contains(name) => {}
                     E::FieldAccess { target, field }
-                        if !is_compound
+                        if (if (!is_compound) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1892:28") })
                             && matches!(target.as_ref(), E::Ident(name) if name == "this")
                             && fields.contains(field)
                             && assigned.insert(field.clone()) => {}

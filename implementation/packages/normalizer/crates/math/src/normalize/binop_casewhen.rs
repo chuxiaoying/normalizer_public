@@ -23,7 +23,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
         // acquired value, including every guard and a real fallback: two
         // identical partial CASEs still have an unobserved domain.
         if *op == BinOpKind::Sub
-            && left.size() <= 2048
+            && (if (left.size() <= 2048) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:26:16") })
             && left.depth() <= 48
             && left == right
             && acquired_integer(left)
@@ -74,7 +74,7 @@ fn reduce_same_partition(
     if guard != right_guard
         || [left, right]
             .into_iter()
-            .any(|expr| expr.size() > 2048 || expr.depth() > 48)
+            .any(|expr| (if (expr.size() > 2048) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:77:25") } else { false }) || expr.depth() > 48)
         || !acquired_guard(guard)
         || [left_yes, left_no, right_yes, right_no]
             .into_iter()
@@ -280,7 +280,7 @@ fn acquired_guard(value: &Expr) -> bool {
         primitive_type,
     }) = value.as_sym_var()
     {
-        return primitive_type == "boolean" && acquired_parameter(name);
+        return (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:289:16") }) && acquired_parameter(name);
     }
     if let Some((UnaryOpKind::Not, operand)) = value.as_unary_op() {
         return acquired_guard(operand);

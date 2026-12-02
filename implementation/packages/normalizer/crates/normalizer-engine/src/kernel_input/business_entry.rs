@@ -87,7 +87,7 @@ impl EntryContext {
 
     pub(super) fn bound_state_root_domain(&self, name: &str) -> Option<&str> {
         let state = self.environment.get(name)?;
-        (!state.source.is_empty() && state.fields.is_empty())
+        ((if (!state.source.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:90:10") }) && state.fields.is_empty())
             .then_some(state.ty.as_deref())
             .flatten()
     }
@@ -114,12 +114,12 @@ impl EntryContext {
             .function
             .split_once('#')
             .ok_or("missing business entry identity")?;
-        if source.contains('\\')
-            || source
+        if (if (source.contains('\\')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:117:12") } else { false })
+            || (if (source
                 .split('/')
-                .any(|part| part.is_empty() || matches!(part, "." | ".."))
-            || target.is_empty()
-            || target.contains('#')
+                .any(|part| part.is_empty() || matches!(part, "." | ".."))) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:118:16") } else { false })
+            || (if (target.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:121:16") } else { false })
+            || (if (target.contains('#')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:122:16") } else { false })
         {
             return Err(
                 "business entry needs an unambiguous project-relative source path and invocation"
@@ -156,8 +156,8 @@ impl EntryContext {
             let state = self.environment.get(root).ok_or("undeclared state root")?;
             return match state.ty.as_deref() {
                 Some(ty)
-                    if !state.source.is_empty()
-                        && state.fields.is_empty()
+                    if (if (!state.source.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:159:24") })
+                        && (if (state.fields.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:160:28") })
                         && !self.types.contains_key(ty.trim_end_matches('?')) =>
                 {
                     Ok(ty)
@@ -253,7 +253,7 @@ impl EntryContext {
                 .strip_suffix("[]")
                 .is_some_and(|item_domain| self.matches_adapter_domain(item, item_domain)),
             Ty::Record(fields) => self.types.get(domain).is_some_and(|record| {
-                record.fields.len() == fields.len()
+                (if (record.fields.len() == fields.len()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:264:17") })
                     && fields.iter().all(|(name, ty)| {
                         record
                             .fields
@@ -347,7 +347,7 @@ impl EntryContext {
                 let ty = ty.trim_end_matches('?');
                 // Keep root integer-array aliases as well as declared nested
                 // record paths. Nested array identity is a separate contract.
-                if !self.types.contains_key(ty) && !(fields.is_none() && ty == "number[]") {
+                if !self.types.contains_key(ty) && !((if (fields.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:358:54") }) && (if (ty == "number[]") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:358:74") })) {
                     normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:359:1");
                 }
                 let public_root = self.qualified("P", parameter);
@@ -532,7 +532,7 @@ impl EntryContext {
 
     fn certifies_composite_return(&self, typed: &super::Ty) -> bool {
         (matches!(typed, super::Ty::Vector(item) if matches!(**item, super::Ty::Integer | super::Ty::Decimal))
-            && self.returns == "number[]")
+            && (if (self.returns == "number[]") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:545:16") }))
             || (*typed == super::Ty::OrderedTextMap && self.returns == "map<text,text>")
     }
 
@@ -671,7 +671,7 @@ impl EntryContext {
                         ) {
                             if nested_arrays.contains(source) {
                                 if let Some((from, element)) = correlated_array_relation(inner) {
-                                    if from == group && group != element {
+                                    if (if (from == group) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:684:40") }) && (if (group != element) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:684:57") }) {
                                         correlated.insert((group.into(), element.into()));
                                     }
                                 }

@@ -162,8 +162,8 @@ impl Engine<'_> {
         };
         let context = self.entry_context;
         need(
-            context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
-                && b::path_implies(&path, &b::not(null.clone()))
+            (if (context.parameter_type(name) == Some(format!("{nominal}[]").as_str())) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:165:13") })
+                && (if (b::path_implies(&path, &b::not(null.clone()))) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:166:20") })
                 && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
         )?;
@@ -176,7 +176,7 @@ impl Engine<'_> {
             .borrowed_parameter(&reference)
             .ok_or_else(|| fail("choice requires its acquired record fallback"))?;
         need(
-            owner == nominal && context.parameter_type(fallback) == Some(nominal),
+            (if (owner == nominal) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:179:13") }) && context.parameter_type(fallback) == Some(nominal),
             "choice fallback does not match the non-null declared element type",
         )?;
         let occurrence = Occurrence {

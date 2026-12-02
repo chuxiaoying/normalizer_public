@@ -1453,7 +1453,7 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer"
                 );
-                if *step <= 0 || increment % step != 0 {
+                if (if (*step <= 0) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1460:20") } else { false }) || (if (increment % step != 0) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1460:34") } else { false }) {
                     normalizer_feedback::unreachable!("affine proof certifies the step and slope");
                 }
                 let slope = increment / step;
@@ -1752,7 +1752,7 @@ impl<'a> Engine<'a> {
                     need(
                         value.ty() == typ
                             || matches!(typ, Ty::Record(_))
-                                && value.ty() == Ty::Ref
+                                && (if (value.ty() == Ty::Ref) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1759:36") })
                                 && record_arguments.contains_key(&index),
                         "external argument disagrees with its bound domain",
                     )?;
@@ -2354,7 +2354,7 @@ impl<'a> Engine<'a> {
                         return None;
                     };
                     let (yes, no) = (env.get(then)?, env.get(otherwise)?);
-                    if yes.ty() != Ty::Integer || no.ty() != Ty::Integer {
+                    if yes.ty() != Ty::Integer || (if (no.ty() != Ty::Integer) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2361:51") } else { false }) {
                         return None;
                     }
                     let domain = self.node_live_path(path.clone());
@@ -2891,7 +2891,7 @@ impl Engine<'_> {
         self.semantic_calls += 1;
         let signature = &f.signature;
         need(
-            signature.parameters.len() == args.len()
+            (if (signature.parameters.len() == args.len()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2898:13") })
                 && signature
                     .parameters
                     .iter()

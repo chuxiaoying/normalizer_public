@@ -217,7 +217,7 @@ fn total_guard(expr: &Expr) -> bool {
         primitive_type,
     }) = expr.as_sym_var()
     {
-        return primitive_type == "boolean" && direct_parameter(name);
+        return (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:222:16") }) && direct_parameter(name);
     }
     if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
         return total_guard(operand);

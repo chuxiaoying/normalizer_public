@@ -51,7 +51,7 @@ pub fn equal_input_extremum_binding(
     let (BinOpKind::Eq, left, right) = parent.as_binop()? else {
         return None;
     };
-    if !((left == yes && right == no) || (left == no && right == yes)) {
+    if !((left == yes && right == no) || (left == no && (if (right == yes) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:54:57") }))) {
         return None;
     }
     Some(
@@ -149,7 +149,7 @@ fn has_total_number_selection_evidence(value: &Expr, context: &dyn SortContext) 
         primitive_type,
     }) = value.as_sym_var()
     {
-        return primitive_type == "integer"
+        return (if (primitive_type == "integer") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:152:16") })
             && (context.temporal_is_total(*binding_id)
                 || context
                     .choice_slots()

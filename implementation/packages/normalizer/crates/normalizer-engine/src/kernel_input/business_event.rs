@@ -545,7 +545,7 @@ pub(super) fn observations(
                     validate_ids(value, &issued, None)?;
                 } else {
                     need(
-                        project.type_only_exception(class)
+                        (if (project.type_only_exception(class)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:552:25") })
                             || project
                                 .ports
                                 .values()
@@ -575,7 +575,7 @@ pub(super) fn observations(
                 );
                 if let Some((_, _, guard)) = exceptions
                     .iter_mut()
-                    .find(|(class, payload, _)| class.is_none() && payload.as_ref() == Some(value))
+                    .find(|(class, payload, _)| (if (class.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:582:49") }) && payload.as_ref() == Some(value))
                 {
                     *guard = math::normalize(b::or(guard.clone(), alternative.guard.clone()));
                 } else {
@@ -669,7 +669,7 @@ pub(super) fn observations(
                 if let Some(ty) = name
                     .as_ref()
                     .and_then(|name| project.exceptions.get(name))
-                    .filter(|ty| ty.as_str() != "unit" && value.as_lit().is_none())
+                    .filter(|ty| (if (ty.as_str() != "unit") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:676:34") }) && value.as_lit().is_none())
                 {
                     record["payload_type"] = json!(ty);
                 } else if name.is_none() && value.as_lit().is_none() {

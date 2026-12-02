@@ -384,8 +384,8 @@ fn inert_singleton_target<'a>(
         || !field.is_final()
         || !field.annotations().is_empty()
         || owner.is_interface()
-        || owner.supertype().is_some()
-        || !owner.static_initializers().is_empty()
+        || (if (owner.supertype().is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:392:12") } else { false })
+        || (if (!owner.static_initializers().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:393:12") } else { false })
     {
         return None;
     }
@@ -511,7 +511,7 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
                 && class
                     .fields()
                     .iter()
-                    .all(|f| !f.is_static() && !f.has_initializer())
+                    .all(|f| (if (!f.is_static()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:519:30") }) && !f.has_initializer())
         })
 }
 
@@ -540,7 +540,7 @@ impl SourceEntry {
             .split('/')
             .any(|part| part.is_empty() || matches!(part, "." | ".."))
             || file.contains('\\')
-            || has_platform_path_prefix(file)
+            || (if (has_platform_path_prefix(file)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:548:16") } else { false })
             || Path::new(file).extension().and_then(|ext| ext.to_str()) != Some("java")
         {
             return Err(fail("expected a project-relative .java file"));

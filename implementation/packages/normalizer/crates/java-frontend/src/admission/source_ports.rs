@@ -23,10 +23,10 @@ pub(crate) fn declares_bodyless_member(class: &JavaClass, member: &str, arity: u
     let mut declarations = class
         .methods()
         .iter()
-        .filter(|method| method.name() == member && method.arity() == arity);
-    declarations
+        .filter(|method| (if (method.name() == member) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/source_ports.rs:26:26") }) && method.arity() == arity);
+    (if (declarations
         .next()
-        .is_some_and(|method| external_member(class, method))
+        .is_some_and(|method| external_member(class, method))) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/source_ports.rs:27:5") })
         && declarations.next().is_none()
 }
 

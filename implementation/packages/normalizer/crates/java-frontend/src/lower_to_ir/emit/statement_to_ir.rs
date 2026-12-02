@@ -722,7 +722,7 @@ impl Lowering<'_> {
                         if *is_compound
                             && !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
                                 || self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
-                            && self.entry_field(target, scope).is_none()
+                            && (if (self.entry_field(target, scope).is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:735:32") })
                         {
                             return None;
                         }
@@ -1587,7 +1587,7 @@ impl Lowering<'_> {
                 update,
                 body,
                 ..
-            } if setup.is_empty() && update.is_empty() => Self::has_unmodelled_try_assignment(body),
+            } if (if (setup.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1602:18") }) && (if (update.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1602:38") }) => Self::has_unmodelled_try_assignment(body),
             // Nested handlers validate their own actions before handoff.
             Action::Handle { .. } | Action::Unwind { .. } => false,
             _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
@@ -1639,7 +1639,7 @@ impl Lowering<'_> {
                 update,
                 body,
                 ..
-            } => assigns(setup) || assigns(update) || assigns(body),
+            } => assigns(setup) || (if (assigns(update)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1654:36") } else { false }) || assigns(body),
             Action::ResourceScope { setup, body, .. } => {
                 if assigns(setup) {
                     normalizer_feedback::unreachable!(
@@ -1648,7 +1648,7 @@ impl Lowering<'_> {
                 }
                 assigns(body)
             }
-            Action::Unwind { protected, cleanup } => assigns(protected) || assigns(cleanup),
+            Action::Unwind { protected, cleanup } => (if (assigns(protected)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1663:54") } else { false }) || assigns(cleanup),
             Action::Handle { body, handlers } => {
                 assigns(body) || handlers.iter().any(|handler| assigns(&handler.body))
             }

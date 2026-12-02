@@ -832,7 +832,7 @@ impl Keys<'_> {
             ),
             RelationExpr::Vector { value, alias } => {
                 if alias == "ordered"
-                    && crate::domains::relation::order_value_components(value).is_some()
+                    && (if (crate::domains::relation::order_value_components(value).is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:835:24") })
                 {
                     // The constructor wraps ORDER BY only to carry it in
                     // RelationExpr. This adapter is not another operation.
@@ -949,7 +949,7 @@ pub fn canonical_order_key(expr: &Expr, ctx: &dyn SortContext) -> Rc<CanonicalKe
         || ctx.temporal_aliases().is_some()
         || ctx.observation_identities().is_some()
         || ctx.has_case_arm_keys()
-        || ctx.choice_slots().is_some()
+        || (if (ctx.choice_slots().is_some()) { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:952:12") } else { false })
     {
         return keys.expr(expr);
     }

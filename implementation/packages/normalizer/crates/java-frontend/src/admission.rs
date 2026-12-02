@@ -247,7 +247,7 @@ pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: u
 }
 
 pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -> bool {
-    if method.is_static() || method.body().is_none() {
+    if method.is_static() || (if (method.body().is_none()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:250:30") } else { false }) {
         return false;
     }
     if method.is_constructor() {
@@ -380,7 +380,7 @@ fn effective_interface_members<'a>(
         }
         for parent in interface.interfaces() {
             let declaration = program.find_class(parent)?;
-            if !interface.interface_arguments(parent).is_empty()
+            if (if (!interface.interface_arguments(parent).is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:383:16") } else { false })
                 || !declaration.type_parameters().is_empty()
             {
                 return None;
@@ -430,7 +430,7 @@ fn conflicting_default(members: &[InterfaceMember<'_>], method: &JavaMethod) -> 
     let mut matches = members
         .iter()
         .filter(|(_, _, other)| method.name() == other.name() && same_parameters(method, other));
-    matches.next().is_some()
+    (if (matches.next().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:433:5") })
         && matches.next().is_some()
         && members.iter().any(|(_, _, other)| {
             other.is_default() && method.name() == other.name() && same_parameters(method, other)
@@ -463,7 +463,7 @@ pub(crate) fn interface_member<'a>(
         .copied()
         .filter(|(_, _, m)| m.name() == member && m.arity() == arity);
     let selected = methods.next()?;
-    if conflicting_default(&members, selected.2)
+    if (if (conflicting_default(&members, selected.2)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:466:8") } else { false })
         || methods.any(|(_, _, m)| !same_parameters(selected.2, m))
     {
         return None;
@@ -1045,7 +1045,7 @@ fn closed_terminal_block(body: &[S]) -> bool {
                 catches,
                 ..
             } => {
-                closed_terminal_block(body)
+                (if (closed_terminal_block(body)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1052:17") })
                     && catches
                         .iter()
                         .all(|handler| closed_terminal_block(handler.body()))
@@ -1263,7 +1263,7 @@ pub(crate) fn source_member_visible(
     private: bool,
 ) -> bool {
     if caller.package() != class.package() {
-        return class.is_public_top_level() && public && !private;
+        return (if (class.is_public_top_level()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1270:16") }) && public && !private;
     }
     !private || caller.simple_name().split('.').next() == class.simple_name().split('.').next()
 }
@@ -1398,7 +1398,7 @@ pub(crate) fn validate_with_receiver(
                 && generic_product::prove(c).is_none())
             || (c.is_interface()
                 && !plain_source_interface(c)
-                && (!is_port_interface(&name) || !c.fields().is_empty()))
+                && (!is_port_interface(&name) || (if (!c.fields().is_empty()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1405:50") } else { false })))
             || !c.annotations().is_empty()
         {
             return Err(error("NORM-CLASS-SHAPE", &name));
@@ -1887,7 +1887,7 @@ impl CatchAdmission<'_> {
             .0;
         let name = exception_name(raw, owner, self.parents).ok_or_else(|| {
             let problem = if self.program.find_class(raw).is_some()
-                || self.program.find_class(&format!("{owner}.{raw}")).is_some()
+                || (if (self.program.find_class(&format!("{owner}.{raw}")).is_some()) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1894:20") } else { false })
             {
                 format!("catch class {raw} is not a Throwable")
             } else {

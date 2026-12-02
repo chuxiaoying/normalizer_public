@@ -201,7 +201,7 @@ fn factor_common_and_conjuncts_under_or(disjuncts: &[Expr]) -> Option<Expr> {
         if all_conjs[1..]
             .iter()
             .all(|conjs| conjs.iter().any(|expr| expr == candidate))
-            && !common.iter().any(|expr| expr == candidate)
+            && (if (!common.iter().any(|expr| expr == candidate)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:208:16") })
         {
             common.push(candidate.clone());
         }
@@ -1453,7 +1453,7 @@ fn inverse_acquired_comparison<'a>(
     let left_acquired = ctx.is_total_integer_relation_observation(left);
     let right_acquired = ctx.is_total_integer_relation_observation(right);
     if !(left_acquired || right_acquired)
-        || !(left_acquired || left.has_exact_numeric_order())
+        || !(left_acquired || (if (left.has_exact_numeric_order()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:1462:31") }))
         || !(right_acquired || right.has_exact_numeric_order())
     {
         return None;

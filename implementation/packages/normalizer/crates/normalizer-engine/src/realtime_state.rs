@@ -182,7 +182,7 @@ impl TerminalAlternatives {
         // nullable field or a receipt used inside the remaining predicate.
         fn total_input_predicate(expr: &Expr) -> bool {
             use math::BinOpKind::{And, Eq, Ne, Or};
-            expr.as_bool().is_some()
+            (if (expr.as_bool().is_some()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:185:13") } else { false })
                 || matches!(expr.as_sym_var(),
                     Some(math::SymVarOrigin::Parameter { name, primitive_type })
                     if primitive_type == "boolean" && !name.contains('.'))
@@ -315,7 +315,7 @@ fn native_text_partition(first: &(Expr, Expr), last: &(Expr, Expr)) -> Option<Ex
             let unknown = math::domains::source_type_guard::is_native_unknown_parameter;
             let text = |expr: &Expr| expr.as_lit().is_some_and(math::Lit::is_text);
             // Guard normalization places the acquired parameter before the literal.
-            if unknown(a) && text(z) {
+            if unknown(a) && (if (text(z)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:318:30") }) {
                 result.push((a.clone(), z.clone(), term.clone()));
             }
         });
@@ -1089,7 +1089,7 @@ impl EffectSequence {
                         !domain.may_observe_sql_unknown(),
                         "source receipt acquisition uses host Boolean guards"
                     );
-                    domain.as_bool() != Some(false) && b::path_implies(domain, &event.guard)
+                    (if (domain.as_bool() != Some(false)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1094:21") }) && b::path_implies(domain, &event.guard)
                 });
             if !acquired { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1096:16") }
             let (_, mut classes) = Self::event_failure_contract(event)?;
@@ -1274,7 +1274,7 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
                 b::lit_int(0),
             );
             let candidate = math::normalize(b::add(original.clone(), delta));
-            if math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()
+            if (if (math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1281:16") })
                 && best
                     .as_ref()
                     .is_none_or(|old| math::canonical_order_compare(&candidate, old, ctx).is_lt())
