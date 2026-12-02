@@ -1,0 +1,9 @@
+intent: "同包装配方可用可见的无参构造取得依赖，再通过启动 setter 将同一对象绑定到入口。入口调用应展开该对象的实际加价规则。"
+entry: src/InstanceEntry.java#InstanceEntry.INSTANCE.add
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/InstanceEntry.java#InstanceEntry.INSTANCE.add, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: value + 2

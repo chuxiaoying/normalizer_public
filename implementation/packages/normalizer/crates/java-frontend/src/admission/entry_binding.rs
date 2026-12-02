@@ -151,7 +151,7 @@ impl SourceReceiver {
             return (receiver == self.field
                 && super::entry_state(holder, assigned)
                 && matches!(
-                    assembly_argument(program, assigned.java_type(), argument),
+                    assembly_argument(program, root, assigned.java_type(), argument),
                     Some(AssemblyArgument::Literal)
                 ))
             .then_some(())
@@ -220,7 +220,7 @@ impl SourceReceiver {
         let checked_args = params
             .iter()
             .zip(args)
-            .map(|((ty, _), arg)| assembly_argument(program, ty, arg))
+            .map(|((ty, _), arg)| assembly_argument(program, caller, ty, arg))
             .collect::<Option<Vec<_>>>()
             .ok_or("unsupported or mismatched receiver constructor arguments")?;
         let mut attached_ports = BTreeSet::new();
@@ -320,7 +320,7 @@ impl SourceReceiver {
                     // Only the selected entry field needs stable receiver identity.
                     let allocated = field.initializer().is_some_and(|arg| {
                         assembly_allocation(program, field.java_type(), arg)
-                            || allocated_dependency(program, field.java_type(), arg).is_some()
+                            || allocated_dependency(program, root, field.java_type(), arg).is_some()
                     });
                     if !plain_or_nullable_field(root, field) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
@@ -391,7 +391,7 @@ impl SourceReceiver {
                         matches!(length.as_ref(), JavaExpr::Lit(JavaLit::Int(n)) if *n >= 0)
                     }
                     _ => {
-                        assembly_argument(program, assigned_type, value).is_some()
+                        assembly_argument(program, root, assigned_type, value).is_some()
                             || assembly_allocation(program, assigned_type, value)
                     }
                 };
@@ -489,6 +489,7 @@ pub(crate) fn inert_instance_method<'a>(
 
 fn assembly_argument<'a>(
     program: &'a JavaProgram,
+    caller: &JavaClass,
     ty: &JavaType,
     arg: &JavaExpr,
 ) -> Option<AssemblyArgument<'a>> {
@@ -510,26 +511,28 @@ fn assembly_argument<'a>(
         {
             Some(Literal)
         }
-        (_, JavaExpr::New { .. }) => allocated_dependency(program, ty, arg).map(Object),
+        (_, JavaExpr::New { .. }) => allocated_dependency(program, caller, ty, arg).map(Object),
         _ => None,
     }
 }
 
 fn allocated_dependency<'a>(
     program: &'a JavaProgram,
+    caller: &JavaClass,
     declared: &JavaType,
     arg: &JavaExpr,
 ) -> Option<&'a JavaClass> {
     let JavaExpr::New {
         java_type: actual @ JavaType::Class(name),
-        ..
+        args
     } = arg
     else {
         return None;
     };
     let class = program.find_class(name)?;
     (class.fields().is_empty()
-        && assembly_allocation(program, actual, arg)
+        && args.is_empty()
+        && SourceReceiver::certify(program, caller, class, args).is_ok()
         && (declared == actual
             || crate::admission::specialized_interface(program, declared).is_some()
                 && crate::admission::implements_specialization(program, class, declared)))
