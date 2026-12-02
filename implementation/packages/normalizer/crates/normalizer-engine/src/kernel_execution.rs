@@ -2280,8 +2280,8 @@ impl<'a> Engine<'a> {
                     path = active;
                     let ty = value.ty();
                     need(
-                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
-                        "record argument requires a closed scalar value",
+                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref),
+                        "record argument requires a scalar value or an acquired object reference",
                     )?;
                     acquired.push(AdmittedConstant {
                         ty,
