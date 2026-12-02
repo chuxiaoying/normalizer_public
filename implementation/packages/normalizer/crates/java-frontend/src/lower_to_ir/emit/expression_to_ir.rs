@@ -3,8 +3,71 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 
 impl Lowering<'_> {
+    fn static_constant(
+        &mut self,
+        owner: &simulator_parser::JavaClass,
+        field: &simulator_parser::ast::JavaField,
+    ) -> Option<Node> {
+        // Each proved declaration is lowered once. The non-Java key keeps
+        // field initializers distinct from source methods with the same name.
+        let function = format!("{}#constant:{}", owner.full_name(), field.name());
+        if !self.functions.contains_key(&function) {
+            let body = self.static_constant_expression(owner, field.initializer()?)?;
+            let source = Path::new(owner.source_file())
+                .strip_prefix(self.root)
+                .expect_invariant("a source file lives under the project root")
+                .to_str()
+                .expect_invariant("a source path under the project root is UTF-8");
+            self.functions.insert(
+                function.clone(),
+                Function {
+                    params: vec![],
+                    returns: Domain::Integer.wire().into(),
+                    origin: Origin {
+                        path: source.into(),
+                        excerpt: field.name().into(),
+                    },
+                    body,
+                },
+            );
+        }
+        Some(Node::Invoke {
+            function,
+            args: vec![],
+        })
+    }
+
+    fn static_constant_expression(
+        &mut self,
+        owner: &simulator_parser::JavaClass,
+        expr: &J,
+    ) -> Option<Node> {
+        Some(match expr {
+            J::Lit(JavaLit::Int(value)) => {
+                Self::constant(Domain::Integer, b::lit_int(i64::from(*value))).1
+            }
+            J::Ident(name) => {
+                self.static_constant(owner, self.evidence.static_constants.field(owner, name)?)?
+            }
+            J::BinOp { op: B::Add, left, right } => Node::Add {
+                left: Box::new(self.static_constant_expression(owner, left)?),
+                right: Box::new(self.static_constant_expression(owner, right)?),
+            },
+            _ => return None,
+        })
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
+        let constant = self.evidence.static_constants.binding(
+            self.program,
+            self.owner,
+            expression,
+            |name| scope.contains_key(name),
+        );
+        if let Some((owner, field)) = constant {
+            return Some((Integer, self.static_constant(owner, field)?));
+        }
         if let J::MethodCall { method, args, .. } = expression {
             if let Some(selected) = self.evidence.call_site_bindings.static_primary(expression) {
                 let (owner, _) = selected.rsplit_once('.')?;

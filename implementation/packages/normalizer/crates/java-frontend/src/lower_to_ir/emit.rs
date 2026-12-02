@@ -201,6 +201,7 @@ fn primitive_array_component(source: crate::admission::IntegralSource) -> &'stat
 }
 
 pub(super) struct Evidence<'a> {
+    pub(super) static_constants: crate::admission::static_constants::StaticConstants,
     pub(super) call_site_bindings: crate::admission::CallSiteBindings,
     pub(super) product_constructor_bindings: crate::admission::ProductConstructorBindings,
     pub(super) ports: BTreeMap<String, crate::admission::source_ports::SourcePort>,

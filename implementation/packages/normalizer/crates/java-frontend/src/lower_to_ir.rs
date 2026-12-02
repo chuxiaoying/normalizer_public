@@ -62,6 +62,7 @@ fn admit_source(
     let receiver = source_entry.receiver.as_ref();
     let crate::admission::SourceEvidence {
         layouts: source_layouts,
+        static_constants,
         call_site_bindings,
         product_constructor_bindings,
         exception_parents: source_exception_parents,
@@ -92,6 +93,7 @@ fn admit_source(
         .map(|(field, ty)| (field.clone(), ty.clone()))
         .collect();
     let evidence = emit::Evidence {
+        static_constants,
         call_site_bindings,
         product_constructor_bindings,
         ports: source_ports,

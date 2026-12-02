@@ -173,6 +173,7 @@ struct Admission<'a> {
     method: &'a JavaMethod,
     id: &'a str,
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
+    static_constants: &'a super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
@@ -529,7 +530,17 @@ impl Admission<'_> {
             .then(|| (super::method_key(class, index, method), method))
     }
 
+    fn constant_field(&self, expr: &E, scope: &Scope) -> Option<&simulator_parser::ast::JavaField> {
+        let (_, field) = self.static_constants.binding(self.program, self.class, expr, |name| {
+            scope.contains_key(name)
+        })?;
+        Some(field)
+    }
+
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
+        if let Some(field) = self.constant_field(expr, scope) {
+            return Some(field.java_type().clone());
+        }
         match expr {
             E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
@@ -752,6 +763,9 @@ impl Admission<'_> {
         scope: &Scope,
         target: Option<&JavaType>,
     ) -> Result<Kind, String> {
+        if let Some(field) = self.constant_field(expr, scope) {
+            return Ok(Kind::declared(field.java_type()));
+        }
         let object_target = target.is_some_and(|ty| self.root_object_target(ty));
         let declared = || {
             self.declared_type(expr, scope)
@@ -1431,6 +1445,12 @@ impl Admission<'_> {
     }
 
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if let Some(field) = self.constant_field(target, scope) {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("cannot update final field {}", field.name()),
+            ));
+        }
         if self.closed_receiver && !self.method.is_constructor() && !self.method.is_static() {
             if let Some(assembly) = self
                 .assembly
@@ -2108,6 +2128,7 @@ pub(super) fn validate(
     id: &str,
     body: &[S],
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
+    static_constants: &super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
 ) -> Result<
@@ -2144,6 +2165,7 @@ pub(super) fn validate(
         method,
         id,
         layouts,
+        static_constants,
         closed_receiver,
         assembly,
         call_sites: Default::default(),

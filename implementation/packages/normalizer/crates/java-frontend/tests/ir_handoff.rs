@@ -160,6 +160,39 @@ fn closed_overloads_keep_the_selected_source_method_and_original_argument() {
 }
 
 #[test]
+fn integer_constants_keep_their_declaring_owner_and_unexecuted_initializers() {
+    let lowered = lower(
+        "class Limits {
+             private static final int BASE = 12;
+             static final int PRIORITY = BASE + 7;
+         }
+         class Entry {
+             static int run(int BASE) { return BASE + Limits.PRIORITY; }
+         }",
+    );
+    let call = |node: &Node| match node {
+        Node::Invoke { function, args } if args.is_empty() => function.clone(),
+        _ => panic!("expected the bound constant initializer"),
+    };
+    let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original sum");
+    };
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "BASE"));
+    let priority = &lowered.functions[&call(right)];
+    assert_eq!(priority.origin.excerpt, "PRIORITY");
+    let Node::Add { left, right } = &priority.body else {
+        panic!("expected the unevaluated initializer");
+    };
+    let base = &lowered.functions[&call(left)];
+    assert_eq!(base.origin.excerpt, "BASE");
+    assert!(matches!(&base.body, Node::Const(value)
+        if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "12"));
+    assert!(matches!(right.as_ref(), Node::Const(value)
+        if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "7"));
+    assert!(lowered.heap_fields.is_empty());
+}
+
+#[test]
 fn constructor_delegation_keeps_a_static_helper_as_an_ordered_operand() {
     let lowered = lower(
         "class Fee {

@@ -13,6 +13,7 @@ mod external_polling;
 pub(crate) mod fixed_for;
 pub(crate) mod generic_product;
 pub(crate) mod source_ports;
+pub(crate) mod static_constants;
 mod static_types;
 
 use simulator_parser::{
@@ -675,6 +676,7 @@ pub(crate) fn closed_resource_binding<'a>(
 pub(crate) fn source_layouts(
     program: &JavaProgram,
     receiver: Option<&entry_binding::SourceReceiver>,
+    constants: &mut static_constants::StaticConstants,
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
@@ -699,6 +701,7 @@ pub(crate) fn source_layouts(
         }
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
+        let mut constant_widths = BTreeMap::new();
         for field in class.fields() {
             if !declared_field_names.insert(field.name()) {
                 return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
@@ -713,6 +716,10 @@ pub(crate) fn source_layouts(
                 continue;
             }
             if source_ports::marked(class, field) {
+                continue;
+            }
+            if let Some(value) = static_constants::prove(field, &constant_widths) {
+                constant_widths.insert(field.name(), value);
                 continue;
             }
             let state = entry_state(class, field);
@@ -761,6 +768,7 @@ pub(crate) fn source_layouts(
             // Every field name was checked before any of the admission paths above.
             fields.insert(field.name().into(), ty.into());
         }
+        constants.record(class, constant_widths);
         layouts.insert(class.full_name(), fields);
     }
     Ok(layouts)
@@ -1174,6 +1182,7 @@ impl ProductConstructorBindings {
 
 pub(crate) struct SourceEvidence {
     pub(crate) layouts: BTreeMap<String, BTreeMap<String, String>>,
+    pub(crate) static_constants: static_constants::StaticConstants,
     pub(crate) call_site_bindings: CallSiteBindings,
     pub(crate) product_constructor_bindings: ProductConstructorBindings,
     pub(crate) exception_parents: BTreeMap<String, String>,
@@ -1357,7 +1366,8 @@ pub(crate) fn validate_with_receiver(
         }
     }
     let exceptions = source_exceptions(program)?;
-    let layouts = source_layouts(program, receiver)?;
+    let mut static_constants = static_constants::StaticConstants::default();
+    let layouts = source_layouts(program, receiver, &mut static_constants)?;
     let ports = source_ports::declarations(program, &exceptions)?;
     if let Some(instance) = instance {
         external_polling::validate_entry(instance, locator, &ports)?;
@@ -1536,6 +1546,7 @@ pub(crate) fn validate_with_receiver(
                 id,
                 body,
                 &layouts,
+                &static_constants,
                 closed_receiver,
                 receiver,
             )?;
@@ -1851,6 +1862,7 @@ pub(crate) fn validate_with_receiver(
     }
     Ok(SourceEvidence {
         layouts,
+        static_constants,
         call_site_bindings,
         product_constructor_bindings,
         exception_parents: exceptions,
