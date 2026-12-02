@@ -349,7 +349,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     return {publicName: param.name.text, name: binding, domain, position, record};
   });
   const active = new Set([fn]);
-  let linkedCallBudget = 8_192;
+  let helperCallBudget = 8_192;
+  const consumeHelperCall = (kind, label, depthExceeded = false) => {
+    if (--helperCallBudget < 0 || depthExceeded) {
+      panic.capacity(kind + ' helper expansion budget exceeded at ' + label, {location: label});
+    }
+  };
   const checker = officialChecker ?? (linked?.hasOfficial ? linked.checker : undefined);
   const lowerOfficial = checker && standardCalls(checker, fail);
   // Effect classification guards the existing closed initializer subset.
@@ -519,7 +524,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (type && ['number', 'bool', 'text', 'text?'].includes(type)) {
           if (awaited) deferredAwait = true;
           const source = node.getSourceFile();
-          const label = linked?.sourceLabel(source) ?? file;
+          const label = linked ? linked.sourceLabel(source) : file;
+          if (label === undefined) panic.unreachable('linked call source is absent from the checked project graph');
           const at = source.getLineAndCharacterOfPosition(node.getStart(source));
           const atEntry = opaqueMethod ? label + '#' + entry + (awaited ? ':await' : ':call') : label;
           return {op: 'unavailable-call', type, location: `${atEntry}:${at.line + 1}:${at.character + 1}`,
@@ -674,7 +680,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'source-call') {
       const {declaration, ast, label} = expr;
-      if (active.has(declaration) || --linkedCallBudget < 0) fail('local helper needs a closed finite call graph');
+      if (active.has(declaration)) fail('local helper needs a closed finite call graph');
+      consumeHelperCall('local', label);
       if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
         fail('local helper needs a synchronous completion contract');
       const args = argumentsFor(expr.args);
@@ -726,9 +733,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const {declaration, origin} = expr;
       const label = origin.name + '#' + declaration.name?.text;
       if (active.has(declaration)) fail('recursive linked function is not a closed scalar helper: ' + label);
-      if (--linkedCallBudget < 0 || active.size >= 128) {
-        panic.capacity('linked helper expansion budget exceeded at ' + label, {location: label});
-      }
+      consumeHelperCall('linked', label, active.size >= 128);
       if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
         fail('linked helper has no synchronous completion contract: ' + label);
       }

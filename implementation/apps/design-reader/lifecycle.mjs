@@ -20,7 +20,13 @@ function listen(server, ...args) {
 }
 
 const controlHost = '127.0.0.1';
-const remove = path => unlink(path).catch(() => {});
+async function remove(path) {
+  try {
+    await unlink(path);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error(`无法清理阅览器控制记录：${error.message}`);
+  }
+}
 
 async function stopPrevious(path) {
   try {
@@ -37,6 +43,7 @@ async function stopPrevious(path) {
     if (response.status === 204 || response.status === 403 || response.status === 404) await remove(path);
   } catch (error) {
     if (error.cause?.code === 'ECONNREFUSED') await remove(path);
+    else if (error.code !== 'ENOENT') console.error(`无法联系先前的阅览器：${error.message}`);
   }
 }
 

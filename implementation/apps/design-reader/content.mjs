@@ -162,7 +162,10 @@ export async function loadContent(repoRoot) {
   for (const path of refs) {
     if (entryPageFiles.has(path)) continue;
     const file = join(root, path);
-    const physicalPath = await realpath(file).catch(() => null);
+    const physicalPath = await realpath(file).catch(error => {
+      if (error.code !== 'ENOENT' && error.code !== 'ENOTDIR') throw error;
+      return null;
+    });
     if (physicalPath && relative(root, physicalPath) === path && (await stat(file)).isFile()) {
       pages.set(path, await readDocument(root, path));
     }
