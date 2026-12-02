@@ -3,47 +3,47 @@ rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	521	1	521			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:518:7；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	538	1	538			0	_ => return false,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2008	1	2008			0	)?;	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	250	30	250	53	1:true	0	method.body().is_none()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	250	30	250	53	1:true	0	method.body().is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:250:62；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	342	20	342	31	1:false	0	Some(class)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:347:22；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	383	16	383	65	1:true	0	!interface.interface_arguments(parent).is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	433	5	433	29	1:false	0	matches.next().is_some()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	466	8	466	49	1:true	0	conflicting_default(&members, selected.2)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	383	16	383	65	1:true	0	!interface.interface_arguments(parent).is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:383:74；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	433	5	433	29	1:false	0	matches.next().is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:433:52；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	466	8	466	49	1:true	0	conflicting_default(&members, selected.2)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:466:58；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	495	8	495	48	1:true	0	conflicting_default(&members, signature)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:495:51；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	517	8	519	69	1:true	0	members	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:518:7；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1052	17	1052	44	1:false	0	closed_terminal_block(body)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1270	16	1270	43	1:false	0	class.is_public_top_level()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1405	50	1405	72	1:true	0	!c.fields().is_empty()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1052	17	1052	44	1:false	0	closed_terminal_block(body)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1048:67；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1270	16	1270	43	1:false	0	class.is_public_top_level()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1266:66；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1405	50	1405	72	1:true	0	!c.fields().is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1401:81；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1875	12	1875	54	1:false	0	platform_string_type(program, target_type)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1894	20	1894	80	1:true	0	"self.program.find_class(&format!(""{owner}.{raw}"")).is_some()"	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1894	20	1894	80	1:true	0	"self.program.find_class(&format!(""{owner}.{raw}"")).is_some()"	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1890:89；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	2305	61	2305	83	1:false	0	java_int(element_type)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	233	1	233			0	return Err(	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:232:86；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	234	1	234			0	"""external receiver field must be bound to a declared port object"""	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:232:86；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	235	1	235			0	.into(),	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:232:86；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	236	1	236			0	);	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:232:86；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	232	24	232	83	1:true	0	!matches!(checked_args[index], AssemblyArgument::Object(_))	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:232:86；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	392	12	392	39	1:true	0	owner.supertype().is_some()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	393	12	393	51	1:true	0	!owner.static_initializers().is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	519	30	519	44	1:false	0	!f.is_static()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	548	16	548	46	1:true	0	has_platform_path_prefix(file)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	392	12	392	39	1:true	0	owner.supertype().is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:387:48；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	393	12	393	51	1:true	0	!owner.static_initializers().is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:388:60；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	519	30	519	44	1:false	0	!f.is_static()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:514:67；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	548	16	548	46	1:true	0	has_platform_path_prefix(file)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:543:55；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	64	1	64			0	_ => false,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	146	1	146			0	_ => return None,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	201	1	201			0	_ => None,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	381	1	381			0	)?	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	51	33	51	48	1:false	0	mutable_counter	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	130	32	130	49	1:false	0	is_subject(right)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	263	13	265	72	1:false	0	target	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	272	14	272	37	1:false	0	stride_body_value(left)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	437	38	437	47	1:true	0	step != 1	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	51	33	51	48	1:false	0	mutable_counter	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:51:71；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	130	32	130	49	1:false	0	is_subject(right)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:130:72；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	263	13	265	72	1:false	0	target	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:265:90；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	272	14	272	37	1:false	0	stride_body_value(left)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:272:60；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	437	38	437	47	1:true	0	step != 1	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:437:56；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	145	1	145			0	}	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	161	1	161			0	return false;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:160:90；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	17	12	17	39	1:true	0	class.supertype().is_some()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	19	12	19	51	1:true	0	!class.static_initializers().is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	64	12	64	80	1:true	0	"!matches!(target.as_ref(), E::Ident(receiver) if receiver == ""this"")"	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	17	12	17	39	1:true	0	class.supertype().is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:17:48；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	19	12	19	51	1:true	0	!class.static_initializers().is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:19:60；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	64	12	64	80	1:true	0	"!matches!(target.as_ref(), E::Ident(receiver) if receiver == ""this"")"	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:64:89；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	64	61	64	79	1:false	0	"receiver == ""this"""	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	143	12	143	98	1:false	0	instantiated(program, target).is_some_and(|target| target.name() == class.full_name())	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:145:18；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs	160	9	160	27	1:false	0	(Some(a), Some(b))	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:160:90；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs	26	26	26	49	1:false	0	method.name() == member	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs	27	5	29	62	1:false	0	declarations	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs	26	26	26	49	1:false	0	method.name() == member	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:26:72；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs	27	5	29	62	1:false	0	declarations	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:29:80；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	454	1	454			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:453:90；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	606	1	606			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:603:44；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	868	1	868			0	)?;	待处置	尚未修改源码
@@ -54,11 +54,11 @@ rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1800	1	1800			0	| E::InstanceOf { value: target, .. }	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1909	1	1909			0	)?;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	453	21	453	45	1:false	0	JavaType::Array(element)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:453:90；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	584	24	584	52	1:false	0	source.supertype().is_none()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	585	24	585	52	1:false	0	target.supertype().is_none()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	584	24	584	52	1:false	0	source.supertype().is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:582:75；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	585	24	585	52	1:false	0	target.supertype().is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:583:75；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	605	13	605	27	1:false	0	E::Ident(name)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:603:44；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1889	22	1889	49	1:false	0	available(value, &bindings)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1892	28	1892	40	1:false	0	!is_compound	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1892	28	1892	40	1:false	0	!is_compound	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1888:63；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	590	1	590			0	Err(detail) => normalizer_feedback::unreachable!(	已有合法断点	前序已收统一 unreachable；零行只标记 Err 模式和已分类的中止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1032	1	1032			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	384	1	384			0	&& matches!(	非可执行位置	缺命中只落在宏名位置或闭合标点；同一宏实际模式、相邻语义区域已命中。
@@ -93,13 +93,13 @@ rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	656	33	656	57	1:false	0	(Domain::Integer, value)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:650:98；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	703	33	703	55	1:false	0	(Domain::Integer, rhs)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:695:94；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	734	36	734	118	1:false	0	self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some())	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	735	32	735	73	1:false	0	self.entry_field(target, scope).is_none()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	735	32	735	73	1:false	0	self.entry_field(target, scope).is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:725:96；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	883	44	883	90	1:false	0	crate::admission::local_pre_test_operand(cond)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1071	24	1071	73	1:true	0	scope.get(proof.target) != Some(&Domain::Integer)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1061:76；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1602	18	1602	34	1:false	0	setup.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1602	38	1602	55	1:false	0	update.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1654	36	1654	51	1:true	0	assigns(update)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1663	54	1663	72	1:true	0	assigns(protected)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1602	18	1602	34	1:false	0	setup.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1590:57；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1602	38	1602	55	1:false	0	update.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1590:221；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1654	36	1654	51	1:true	0	assigns(update)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1642:60；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1663	54	1663	72	1:true	0	assigns(protected)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1651:81；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	13	1	13			0	"|error| PipelineError::Resolve(format!(""[SOURCE-WALK-FAILED] {}: {error}"", dir.display()));"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	34	1	34			0	"PipelineError::Resolve(format!(""[SOURCE-WALK-FAILED] {}: {error}"", root.display()))"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs	35	1	35			0	})?;	待处置	尚未修改源码
@@ -110,7 +110,7 @@ rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	823	8	
 rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	833	16	833	40	1:true	0	node.as_bool().is_some()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:831:43；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	838	51	838	73	1:false	0	!name.starts_with('$')	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	839	24	839	55	1:false	0	!name.contains(['.', '[', ']'])	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	858	19	858	84	1:true	0	!crate::normalize::consume_proof_budget(size * assignments, size)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	858	19	858	84	1:true	0	!crate::normalize::consume_proof_budget(size * assignments, size)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:854:93；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/builder.rs	911	8	911	57	1:true	0	Expr::any_may_observe_sql_unknown([active, expr])	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:907:60；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	179	1	179			0	fn eq(&self, other: &Self) -> bool {	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	180	1	180			0	self.cmp(other).is_eq()	待处置	尚未修改源码
@@ -122,22 +122,22 @@ rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	
 rust-line	implementation/packages/normalizer/crates/math/src/canonical_order.rs	1348	1	1348			0	)?;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	589	28	593	23	1:false	0	Some(SymVarOrigin::External {	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:615:30；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	595	28	595	69	1:false	0	"primitive_type == ""normalized.completion"""	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:614:34；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	835	24	835	89	1:false	0	crate::domains::relation::order_value_components(value).is_some()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	952	12	952	40	1:true	0	ctx.choice_slots().is_some()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	835	24	835	89	1:false	0	crate::domains::relation::order_value_components(value).is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:835:112；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/canonical_order.rs	952	12	952	40	1:true	0	ctx.choice_slots().is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:952:49；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/case_orientation.rs	324	1	324			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
-rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	54	57	54	69	1:false	0	right == yes	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	152	16	152	43	1:false	0	"primitive_type == ""integer"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	54	57	54	69	1:false	0	right == yes	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:54:92；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	152	16	152	43	1:false	0	"primitive_type == ""integer"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:152:66；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/case_orientation.rs	320	16	321	25	1:false	0	crate::canonical_order_compare(&candidate.case_expression(), expression, context)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:324:22；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	32	1	32			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:31:57；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	46	1	46			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:43:12；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/completion.rs	190	1	190			0	_ => None,	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	31	9	31	31	1:false	0	crate::Lit::Str(class)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:31:57；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	40	9	44	6	1:false	0	crate::SymVarOrigin::External {	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:43:12；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	48	46	48	87	1:true	0	"primitive_type != ""normalized.completion"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/completion.rs	48	46	48	87	1:true	0	"primitive_type != ""normalized.completion"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:44:96；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	215	1	215			0	return true;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:214:35；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/composite.rs	274	1	274			0	(else_value, then_value)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:271:78；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	214	8	214	32	1:true	0	expr.as_bool().is_some()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:214:35；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	222	16	222	43	1:false	0	"primitive_type == ""boolean"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	222	16	222	43	1:false	0	"primitive_type == ""boolean"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:220:66；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	231	36	231	69	1:false	0	op.swapped_comparison().is_some()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/composite.rs	273	23	273	75	1:true	0	crate::normalize(b::not(candidate.clone())) == *base	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:271:78；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/decimal.rs	35	1	35			0	expansion_limit();	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:34:53；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
@@ -148,8 +148,8 @@ rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	120	16	120	72	1:false	0	entry.semantics.null_behavior == semantics.null_behavior	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	121	16	121	51	1:false	0	entry.semantics.evaluator.is_none()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs	122	16	122	45	1:false	0	semantics.evaluator.is_none()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	14	358	36	1:false	0	&column.table == table	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	40	358	60	1:false	0	column.row_slot == 0	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	14	358	36	1:false	0	&column.table == table	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:358:59；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs	358	40	358	60	1:false	0	column.row_slot == 0	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:358:204；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	32	1	32			0	return false;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:31:50；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	36	1	36			0	"""registered native source type observation must have one operand"""	已有合法断点	仅为第 34 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-branch	implementation/packages/normalizer/crates/math/src/domains/source_type_guard.rs	31	16	31	47	1:true	0	crate::func_name(key) != TYPEOF	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:31:50；冻结账本精确零命中侧，现统一终止。
@@ -160,12 +160,12 @@ rust-branch	implementation/packages/normalizer/crates/math/src/normalize/arithme
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	87	1	87			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:86:57；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	130	1	130			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:127:57；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	180	1	180			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:175:73；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	26	16	26	35	1:false	0	left.size() <= 2048	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	77	25	77	43	1:true	0	expr.size() > 2048	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	26	16	26	35	1:false	0	left.size() <= 2048	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:26:58；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	77	25	77	43	1:true	0	expr.size() > 2048	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:77:52；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	86	8	86	54	1:true	0	!super::consume_candidate_budget(nodes, nodes)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:86:57；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	129	8	129	54	1:true	0	!super::consume_candidate_budget(nodes, nodes)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:127:57；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	179	8	179	70	1:true	0	!super::consume_candidate_budget(choice.size(), choice.size())	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:175:73；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	289	16	289	43	1:false	0	"primitive_type == ""boolean"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	289	16	289	43	1:false	0	"primitive_type == ""boolean"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:283:66；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	298	36	298	69	1:false	0	op.swapped_comparison().is_some()	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	35	1	35			0	(true, flatten_or(expr), rebuild_or)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:34:22；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	46	1	46			0	rebuild(&remaining)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:43:47；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
@@ -173,11 +173,11 @@ rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.r
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1483	1	1483			0	return true;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1476:70；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	31	81	31	101	1:false	0	op == BinOpKind::And	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:34:22；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	45	23	45	44	1:true	0	remaining.len() < len	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:43:47；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	208	16	208	60	1:false	0	!common.iter().any(|expr| expr == candidate)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	208	16	208	60	1:false	0	!common.iter().any(|expr| expr == candidate)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:204:83；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	252	24	252	63	1:false	0	!common.iter().any(|expr| expr == left)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:250:30；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	376	24	376	37	1:true	0	atom == other	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:372:40；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	748	20	749	29	1:false	0	crate::canonical_order_compare(&candidate, best.as_ref().unwrap_or(expr), ctx)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:746:26；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1462	31	1462	61	1:false	0	left.has_exact_numeric_order()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1462	31	1462	61	1:false	0	left.has_exact_numeric_order()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1456:84；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1482	8	1482	67	1:true	0	crate::domains::completion::single_failure_complement(a, b)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1476:70；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	88	1	88			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	86	16	86	77	1:false	0	crate::canonical_order_compare(&candidate, expr, ctx).is_lt()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:88:22；冻结账本精确零命中侧，现统一终止。
@@ -216,24 +216,24 @@ rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhe
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	38	12	38	50	1:true	0	unchanged_when.len() != branches.len()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:27:7；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	38	12	38	50	1:false	0	unchanged_when.len() != branches.len()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:27:7；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	111	15	111	53	1:true	0	test.is_comparison_complement(is_null)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:94:56；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	209	24	209	83	1:false	0	super::boolean_casewhen::total_value_with_context(rhs, ctx)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	209	24	209	83	1:false	0	super::boolean_casewhen::total_value_with_context(rhs, ctx)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:190:106；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	292	19	292	30	1:true	0	Some(total)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:273:84；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	299	10	299	72	1:true	0	super::integer_ranges::exhaustive_acquired_suffix(&on_present)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	299	10	299	72	1:true	0	super::integer_ranges::exhaustive_acquired_suffix(&on_present)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:278:81；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	427	20	427	59	1:false	0	representative.as_bool() != Some(false)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:412:26；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	533	12	533	49	1:false	0	Some(((last_guard, fallback), prior))	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:518:14；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	558	12	558	27	1:true	0	covered_changed	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	561	12	561	52	1:true	0	filtered.len() != covered_stripped.len()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	558	12	558	27	1:true	0	covered_changed	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:537:36；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	561	12	561	52	1:true	0	filtered.len() != covered_stripped.len()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:540:61；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	563	12	563	31	1:true	0	filtered.is_empty()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:542:34；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	610	68	610	89	1:true	0	!labels.insert(label)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	610	68	610	89	1:true	0	!labels.insert(label)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:586:98；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	787	12	787	39	1:false	0	"primitive_type == ""boolean"""	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	821	12	821	39	1:false	0	"primitive_type == ""boolean"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	983	23	983	40	1:true	0	effective_covered	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	983	23	983	40	1:true	0	effective_covered	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:959:49；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1038	16	1038	27	1:false	0	Some(index)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1016:18；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1187	20	1187	69	1:true	0	adjacent_integer_complement(cond, expected_inner)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1199	8	1199	38	1:true	0	cond.may_observe_sql_unknown()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1199	42	1199	76	1:true	0	expected.may_observe_sql_unknown()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1211	17	1211	45	1:false	0	cond_guard == expected_guard	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1249	34	1249	78	1:false	0	!super::integer_ac::total_integer(subject_a)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1187	20	1187	69	1:true	0	adjacent_integer_complement(cond, expected_inner)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1163:78；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1199	8	1199	38	1:true	0	cond.may_observe_sql_unknown()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1175:47；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1199	42	1199	76	1:true	0	expected.may_observe_sql_unknown()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1175:205；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1211	17	1211	45	1:false	0	cond_guard == expected_guard	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1187:68；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	1249	34	1249	78	1:false	0	!super::integer_ac::total_integer(subject_a)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1225:101；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	84	1	84			0	_ => None,	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	71	24	71	33	1:false	0	text_pair	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	651	1	651			0	}	非可执行位置	精确源码锚点只有 Rust 语法配对或分隔符，不存在独立可执行分支
@@ -263,9 +263,9 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/format
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	297	1	297			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:290:66；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	350	1	350			0	"""failure prefix CASE tests are two-valued"""	已有合法断点	仅为第 348 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	356	1	356			0	"""failure prefix tests must have acquired receipts"""	已有合法断点	仅为第 354 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	68	16	68	38	1:false	0	!name.starts_with('$')	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	162	24	162	57	1:false	0	!active.may_observe_sql_unknown()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	164	25	164	41	1:false	0	proof != *active	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	68	16	68	38	1:false	0	!name.starts_with('$')	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:68:61；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	162	24	162	57	1:false	0	!active.may_observe_sql_unknown()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:162:80；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	164	25	164	41	1:false	0	proof != *active	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:164:64；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	176	20	176	68	1:true	0	!receipts_available(test, Some(&remaining), ctx)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:176:71；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	181	20	181	73	1:true	0	!receipts_available(selected, Some(&arm_domain), ctx)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:178:76；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	296	8	296	63	1:true	0	terms.iter().any(|expr| expr.may_observe_sql_unknown())	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:290:66；冻结账本精确零命中侧，现统一终止。
@@ -274,7 +274,7 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/format
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	21	91	37	1:false	0	"alias == ""value"""	已有合法断点	两个零方向已由同一 index projection 的 assert_invariant 终止。正式 producer 固定 value alias 并取得 order；无需再包一层。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	91	41	91	77	1:false	0	r::order_components(input).is_some()	已有合法断点	两个零方向已由同一 index projection 的 assert_invariant 终止。正式 producer 固定 value alias 并取得 order；无需再包一层。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	178	42	178	84	1:false	0	kind == math::RelationAggregateKind::Count	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	326	16	326	26	1:true	0	correlated	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	326	16	326	26	1:true	0	correlated	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:326:35；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	145	1	145			0	return specialize_effect_guard(no, domain, depth - 1);	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:144:66；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	195	1	195			0	b::lit_bool(false)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:192:85；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	214	1	214			0	"""source path projection only consumes total host guards"""	已有合法断点	仅为第 210 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
@@ -344,26 +344,26 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kern
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	21	1422	45	1:false	0	left.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1422	49	1422	74	1:false	0	right.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1436	21	1436	46	1:false	0	value.ty() == Ty::Decimal	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	20	1460	30	1:true	0	*step <= 0	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	34	1460	55	1:true	0	increment % step != 0	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1759	36	1759	57	1:false	0	value.ty() == Ty::Ref	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2361	51	2361	73	1:true	0	no.ty() != Ty::Integer	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	20	1460	30	1:true	0	*step <= 0	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1456:39；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1460	34	1460	55	1:true	0	increment % step != 0	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1456:196；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1759	36	1759	57	1:false	0	value.ty() == Ty::Ref	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1755:80；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2361	51	2361	73	1:true	0	no.ty() != Ty::Integer	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:2357:82；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	21	2394	42	1:false	0	left.ty() == Ty::Bool	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2394	46	2394	68	1:false	0	right.ty() == Ty::Bool	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2477	44	2477	65	1:false	0	l.ty() == Ty::Integer	已有合法断点	目标是 assert_invariant! 的内部短路项：错型或不合法 null 已以统一反馈退出。不要为了去掉计数器改变短路语义。跟踪宏表达式 span。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2898	13	2898	53	1:false	0	signature.parameters.len() == args.len()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2898	13	2898	53	1:false	0	signature.parameters.len() == args.len()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:2894:76；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2947	38	2947	60	1:false	0	value.ty() == Ty::Text	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	218	1	218			0	"""the source adapters emit the canonical kernel-input schema"""	已有合法断点	仅为第 216 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	225	1	225			0	"""the source adapters construct one context for the selected entry"""	已有合法断点	仅为第 223 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	229	1	229			0	"""the source adapters construct one executable body for the selected entry"""	已有合法断点	仅为第 227 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	105	20	105	49	1:false	0	path.as_bool() != Some(false)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	105	20	105	49	1:false	0	path.as_bool() != Some(false)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:105:72；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	13	224	46	1:false	0	project.entry_contexts.len() == 1	已有合法断点	只有一个已选择入口及其上下文；这一行已经是 assert_invariant 的短路子项。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	224	50	224	92	1:false	0	project.entry_contexts.contains_key(entry)	已有合法断点	只有一个已选择入口及其上下文；这一行已经是 assert_invariant 的短路子项。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	361	24	361	39	1:false	0	path.is_empty()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	361	43	361	70	1:false	0	"primitive_type == ""integer"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	399	5	399	18	1:false	0	!s.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	414	16	414	30	1:false	0	!id.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	416	5	416	18	1:false	0	!s.is_empty()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	399	5	399	18	1:false	0	!s.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:399:41；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	414	16	414	30	1:false	0	!id.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:414:53；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	416	5	416	18	1:false	0	!s.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:416:41；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	439	12	439	52	1:false	0	primitive_type == b::RECORD_TEMPORAL_TAG	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	124	1	124			0	return Err(	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	125	1	125			0	"""business entry needs an unambiguous project-relative source path and invocation"""	待处置	尚未修改源码
@@ -397,14 +397,14 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	871	1	871			0	return Err(format!(	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:860:55；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	872	1	872			0	"""[NORM-BUSINESS-IDENTITY] acquired value shadows an E name {identity}"""	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:860:55；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	873	1	873			0	));	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:860:55；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	90	10	90	34	1:false	0	!state.source.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	117	12	117	33	1:true	0	source.contains('\\')	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	118	16	120	75	1:true	0	source	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	90	10	90	34	1:false	0	!state.source.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:90:57；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	117	12	117	33	1:true	0	source.contains('\\')	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:117:42；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	118	16	120	75	1:true	0	source	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:120:79；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	120	29	120	44	1:true	0	part.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	121	16	121	33	1:true	0	target.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	122	16	122	36	1:true	0	target.contains('#')	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	159	24	159	48	1:false	0	!state.source.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	160	28	160	51	1:false	0	state.fields.is_empty()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	121	16	121	33	1:true	0	target.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:121:42；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	122	16	122	36	1:true	0	target.contains('#')	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:122:45；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	159	24	159	48	1:false	0	!state.source.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:159:71；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	160	28	160	51	1:false	0	state.fields.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:160:74；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	171	12	171	63	1:true	0	self.types.contains_key(leaf.trim_end_matches('?'))	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:171:66；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	181	12	181	35	1:true	0	state.source.is_empty()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:179:38；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	195	36	195	57	1:false	0	i + 1 == fields.len()	待处置	尚未修改源码
@@ -413,16 +413,16 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kern
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	216	16	216	67	1:true	0	!self.matches_adapter_domain(&parameter.ty, domain)	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	223	12	223	75	1:true	0	!self.matches_adapter_domain(&signature.returns, &self.returns)	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	234	13	234	25	1:false	0	Some(domain)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:231:16；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	264	17	264	52	1:false	0	record.fields.len() == fields.len()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	264	17	264	52	1:false	0	record.fields.len() == fields.len()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:256:75；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	313	12	313	55	1:true	0	!self.matches_adapter_domain(checked, name)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	358	54	358	70	1:false	0	fields.is_none()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	358	74	358	90	1:false	0	"ty == ""number[]"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	358	54	358	70	1:false	0	fields.is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:350:93；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	358	74	358	90	1:false	0	"ty == ""number[]"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:350:254；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	379	28	380	98	1:true	0	layout	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:373:27；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	527	49	527	67	1:false	0	acquired == source	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	545	16	545	42	1:false	0	"self.returns == ""number[]"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	545	16	545	42	1:false	0	"self.returns == ""number[]"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:535:65；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	670	40	670	53	1:false	0	Some(columns)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:665:42；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	684	40	684	53	1:false	0	from == group	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	684	57	684	73	1:false	0	group != element	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	684	40	684	53	1:false	0	from == group	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:674:76；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	684	57	684	73	1:false	0	group != element	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:674:237；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	754	81	754	149	1:false	0	math::domains::source_type_guard::is_native_unknown_parameter(value)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	755	45	755	89	1:false	0	"self.parameter_type(name) == Some(""unknown"")"	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	826	24	826	43	1:true	0	!returned.is_null()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:817:25；内部 void 入口得到非空返回。
@@ -443,10 +443,10 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	57	8	57	39	1:true	0	guard.may_observe_sql_unknown()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:57:42；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	116	12	116	26	1:true	0	left.is_null()	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:114:29；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	235	68	235	113	1:false	0	"entry.parameter_type(name) == Some(""unknown"")"	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	552	25	552	59	1:false	0	project.type_only_exception(class)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	552	25	552	59	1:false	0	project.type_only_exception(class)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:548:82；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	577	24	577	69	1:false	0	"entry.parameter_type(name) == Some(""unknown"")"	已有合法断点	complete classless throw 载荷限初始未知入口值或实际字面量；此零方向已被整个 assert_invariant 捕获。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	582	49	582	64	1:false	0	class.is_none()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	676	34	676	55	1:false	0	"ty.as_str() != ""unit"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	582	49	582	64	1:false	0	class.is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:578:87；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	676	34	676	55	1:false	0	"ty.as_str() != ""unit"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:672:78；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	193	1	193			0	return matches!(	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	476	1	476			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	734	1	734			0	)?;	待处置	尚未修改源码
@@ -466,9 +466,9 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	161	1	161			0	"return Err(fail(""record choice needs its acquired array""));"	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:161:13；内部记录选择缺少已经取得的数组。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	169	1	169			0	)?;	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	154	13	159	11	1:false	0	Some(Value::Sequence {	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:161:13；内部记录选择缺少已经取得的数组。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	165	13	165	82	1:false	0	"context.parameter_type(name) == Some(format!(""{nominal}[]"").as_str())"	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	166	20	166	65	1:false	0	b::path_implies(&path, &b::not(null.clone()))	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	179	13	179	29	1:false	0	owner == nominal	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	165	13	165	82	1:false	0	"context.parameter_type(name) == Some(format!(""{nominal}[]"").as_str())"	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:165:105；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	166	20	166	65	1:false	0	b::path_implies(&path, &b::not(null.clone()))	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:166:88；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	179	13	179	29	1:false	0	owner == nominal	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:179:52；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	47	1	47			0	Self::Unreachable => b::lit_int(0),	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	103	1	103			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	131	1	131			0	)?;	待处置	尚未修改源码
@@ -495,17 +495,17 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	107	16	110	77	1:false	0	value	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	167	24	167	53	1:false	0	sources.arrays.contains(name)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	167	57	167	73	1:false	0	"alias == ""value"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	176	30	176	41	1:false	0	counts_rows	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	198	30	198	41	1:false	0	counts_rows	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	205	30	205	43	1:false	0	kind == Count	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	206	28	206	44	1:false	0	select.is_none()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	176	30	176	41	1:false	0	counts_rows	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:176:64；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	198	30	198	41	1:false	0	counts_rows	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:198:64；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	205	30	205	43	1:false	0	kind == Count	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:205:66；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	206	28	206	44	1:false	0	select.is_none()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:206:67；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	213	32	213	69	1:true	0	!columns.contains_key(&branch.column)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:213:72；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	236	50	236	63	1:false	0	kind == Count	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	562	8	562	21	1:true	0	left == right	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:560:24；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	570	9	570	72	1:false	0	(Fallback::Integer(left_empty), Fallback::Integer(right_empty))	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:568:12；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	583	28	583	50	1:false	0	!name.starts_with('$')	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	591	8	591	48	1:true	0	!b::path_implies(condition, &left.guard)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	593	12	593	55	1:true	0	!b::path_implies(&complement, &right.guard)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	591	8	591	48	1:true	0	!b::path_implies(condition, &left.guard)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:585:57；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	593	12	593	55	1:true	0	!b::path_implies(&complement, &right.guard)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:587:64；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	17	1	17			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	30	1	30			0	"Plan::NoResult => Err(fail(""reachable tuple helper completed without a tuple"")),"	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	35	1	35			0	)?;	待处置	尚未修改源码
@@ -528,25 +528,25 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normal
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1611	1	1611			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1659	1	1659			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1687	1	1687			0	"""native throw requires an acquired literal"""	已有合法断点	仅为第 1685 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	71	22	71	50	1:true	0	builtin_exception(exception)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	71	22	71	50	1:true	0	builtin_exception(exception)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:71:59；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	203	26	203	31	1:true	0	taken	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:203:34；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	264	16	264	43	1:true	0	contract.endpoint != target	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	265	16	265	41	1:true	0	"contract.effect != ""sync"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	266	16	266	47	1:true	0	!contract.parameters.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	267	16	267	54	1:true	0	checked.completion.returns != Ty::Unit	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	268	16	268	45	1:true	0	checked.completion.throwing()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	264	16	264	43	1:true	0	contract.endpoint != target	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:264:52；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	265	16	265	41	1:true	0	"contract.effect != ""sync"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:265:50；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	266	16	266	47	1:true	0	!contract.parameters.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:266:56；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	267	16	267	54	1:true	0	checked.completion.returns != Ty::Unit	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:267:63；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	268	16	268	45	1:true	0	checked.completion.throwing()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:268:54；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	469	17	469	27	1:false	0	Some(slot)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:469:56；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	20	523	28	1:true	0	fallback	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	32	523	56	1:true	0	!group.labels.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	60	523	89	1:true	0	!group.text_labels.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	867	55	867	72	1:false	0	update.is_empty()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	20	523	28	1:true	0	fallback	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:521:37；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	32	523	56	1:true	0	!group.labels.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:521:198；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	523	60	523	89	1:true	0	!group.text_labels.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:521:364；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	867	55	867	72	1:false	0	update.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:865:95；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1009	27	1009	61	1:false	0	only.guard.as_bool() == Some(true)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1526	24	1526	53	1:false	0	path.as_bool() != Some(false)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1527:30；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1553	24	1553	69	1:true	0	"checked.declaration.effect != ""async-barrier"""	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1554	28	1554	66	1:true	0	checked.completion.returns != Ty::Unit	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1555	28	1555	57	1:true	0	checked.completion.throwing()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1640	69	1640	80	1:false	0	native_text	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1649	36	1649	47	1:false	0	native_text	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1553	24	1553	69	1:true	0	"checked.declaration.effect != ""async-barrier"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1551:78；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1554	28	1554	66	1:true	0	checked.completion.returns != Ty::Unit	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1552:75；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1555	28	1555	57	1:true	0	checked.completion.throwing()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1553:66；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1640	69	1640	80	1:false	0	native_text	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1638:103；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1649	36	1649	47	1:false	0	native_text	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1647:70；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	261	1	261			0	"""source completions use host Boolean guards"""	已有合法断点	仅为第 259 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	541	1	541			0	return Self::Continue;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:540:45；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	642	1	642			0	| math::SymVarOrigin::Temporal { primitive_type, .. })	待处置	尚未修改源码
@@ -554,20 +554,20 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realti
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1092	1	1092			0	"""source receipt acquisition uses host Boolean guards"""	已有合法断点	仅为第 1090 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1097	1	1097			0	return None;	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1094:28；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1274	1	1274			0	"""source integer sequences have a fixed value binding"""	已有合法断点	仅为第 1272 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	185	13	185	37	1:true	0	expr.as_bool().is_some()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	185	13	185	37	1:true	0	expr.as_bool().is_some()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:185:46；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	9	260	41	1:false	0	!first.may_observe_sql_unknown()	已有合法断点	此处宿主 Boolean guard != SQL UNKNOWN 的否证本来就在 assert_invariant 内。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	260	45	260	76	1:false	0	!last.may_observe_sql_unknown()	已有合法断点	此处宿主 Boolean guard != SQL UNKNOWN 的否证本来就在 assert_invariant 内。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	318	30	318	37	1:false	0	text(z)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	318	30	318	37	1:false	0	text(z)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:318:60；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	540	12	540	42	1:true	0	guard.as_bool() == Some(false)	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:540:45；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1094	21	1094	52	1:false	0	domain.as_bool() != Some(false)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1094	21	1094	52	1:false	0	domain.as_bool() != Some(false)	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1092:75；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1096	16	1096	25	1:true	0	!acquired	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:1094:28；冻结账本精确零命中侧，现统一终止。
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1281	16	1281	98	1:false	0	math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1281	16	1281	98	1:false	0	math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:1277:121；冻结账本精确零命中侧，现统一终止。
 rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	91	1	91			0	"Err(cause) => crate::unreachable!(""{reason}: {cause:?}""),"	已有合法断点	12ad7f3e28f94f920401d5f4270342ff9499069a:99:27；旧 91 行仅为现有 UNREACHABLE 的 Err 模式和 Panic 调用；非新增断点。
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	120	1	120			0	"""the TypeScript adapter emits decimal digits within the expansion budget"""	已有合法断点	仅为第 116 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	621	1	621			0	"Err(""invalid/duplicate record field"".to_owned())"	新增 UNEXPECTED 断点	3d1f76d832dc47bb93a3ca205d96b758abbeaf85:620:15；原坐标完整包含于已置换为 UNEXPECTED 的父臂内，不再是独立路径。
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	99	22	99	40	1:false	0	!digits.is_empty()	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	100	24	100	72	1:false	0	digits.bytes().all(|byte| byte.is_ascii_digit())	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	101	53	101	65	1:false	0	"value == ""0"""	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	99	22	99	40	1:false	0	!digits.is_empty()	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:99:63；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	100	24	100	72	1:false	0	digits.bytes().all(|byte| byte.is_ascii_digit())	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:100:95；冻结账本精确零命中侧，现统一终止。
+rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	101	53	101	65	1:false	0	"value == ""0"""	新增 UNEXPECTED 断点	6e73d09866e2a324b85f0ebec786bf9c9e74d887:101:88；冻结账本精确零命中侧，现统一终止。
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	117	21	117	45	1:false	0	!token.digits.is_empty()	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	118	28	118	84	1:false	0	token.digits.bytes().all(|digit| digit.is_ascii_digit())	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	119	28	119	67	1:false	0	token.power.unsigned_abs() <= 1_000_000	已有合法断点	私有 exact-decimal token 三个条件同属已治理断点，生产适配器先生成合规数字并处理预算；不移除 guard 或业务 CAPACITY。
