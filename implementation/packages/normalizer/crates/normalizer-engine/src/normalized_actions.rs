@@ -110,6 +110,18 @@ fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, ScalarSymbolT
     }
 }
 
+fn split_declared_state_path<'a>(
+    target: &'a [String],
+    empty_path_error: &str,
+) -> Result<(&'a str, &'a [String])> {
+    let (root, fields) = target.split_first().ok_or_else(|| fail(empty_path_error))?;
+    need(
+        target.iter().all(|part| identifier(part)),
+        "invalid state field path",
+    )?;
+    Ok((root, fields))
+}
+
 impl Engine<'_> {
     pub(super) fn fresh_binding(&mut self) -> u64 {
         let id = self.next_binding;
@@ -291,13 +303,7 @@ impl Engine<'_> {
     }
 
     pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
-        let (root, fields) = target
-            .split_first()
-            .ok_or_else(|| fail("empty state read path"))?;
-        need(
-            target.iter().all(|part| identifier(part)),
-            "invalid state field path",
-        )?;
+        let (root, fields) = split_declared_state_path(target, "empty state read path")?;
         let context = self.entry_context;
         if let Some(domain) = fields
             .is_empty()
@@ -1162,13 +1168,7 @@ impl Engine<'_> {
                     self.source_integer_range(range, env, &self.action_path.clone())?;
                 }
                 Action::WriteState { target, value } => {
-                    let (root, fields) = target
-                        .split_first()
-                        .ok_or_else(|| fail("empty state write path"))?;
-                    need(
-                        target.iter().all(|part| identifier(part)),
-                        "invalid state field path",
-                    )?;
+                    let (root, fields) = split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
                     let domain = context.state_field(root, fields).map_err(|detail| {
                         crate::preprocess::required(
