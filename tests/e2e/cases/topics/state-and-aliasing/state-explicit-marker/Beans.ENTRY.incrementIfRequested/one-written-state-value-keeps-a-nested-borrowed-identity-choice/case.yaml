@@ -1,4 +1,4 @@
-intent: "一次状态写入可携带外部布尔守卫与两个已取得入参的嵌套身份判断；只能在结果值中保留选择，不拆成虚构的多次写入。"
+intent: "只有启用时，两个入参是否指向同一对象才影响选值；禁用时直接选默认值。汇合后源码只写一次状态，因此条件应体现在写入值中，而不是拆成几条写回执。"
 entry: src/Counter.java#Beans.ENTRY.incrementIfRequested
 expected:
   schema: normalizer.pers/1

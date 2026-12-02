@@ -1,4 +1,4 @@
-intent: "同一快照的同一列写两次只构成一支；即使只剩单表，仍须对该列值去重后再计数。"
+intent: "并集两支若引用同一已取得的账户列，可合为单支，但仍须先对列值 DISTINCT 再计数；未参与并集的另一张账单表既已取得，也应留在 E。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

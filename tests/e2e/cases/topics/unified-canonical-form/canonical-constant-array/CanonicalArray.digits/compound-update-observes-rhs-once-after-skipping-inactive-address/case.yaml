@@ -1,4 +1,4 @@
-intent: "较早返回的路径不再取得右值；更新路径才观察一次调整并写入选中的槽，不重复执行观察。"
+intent: "已算出两个可能写地址后，紧凑路径提前返回数组长度，不读取调整量的时钟；另一条路径只取得一次时钟，更新并返回所选槽。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

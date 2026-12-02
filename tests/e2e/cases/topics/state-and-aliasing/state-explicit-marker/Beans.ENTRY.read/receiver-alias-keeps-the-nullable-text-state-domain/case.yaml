@@ -1,4 +1,4 @@
-intent: "可空文本的入口、状态与返回合同一起保留；经接收者别名写入 null 时仍产生真实写入，不改成空串或省略动作。"
+intent: "状态字段、入参和返回均声明为可空文本时，经接收者别名把入参写入原字段，再读取该写入值；即使本次入参可以为空，也不改成空串或省略写回执。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1

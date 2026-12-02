@@ -1,4 +1,4 @@
-intent: "根类型返回目标应沿嵌套的引用条件表达式传到各臂，允许内层异型值分别装箱、外层另一臂取空引用。"
+intent: "根类型 Object 的返回约束须传到嵌套的条件臂，使内层整数、布尔可分别装箱，外层也可取空引用；仅准入检查这个辅助方法，入口结果不能因此改变。"
 entry: src/Shape.java#Shape.read
 expected:
   schema: normalizer.pers/1

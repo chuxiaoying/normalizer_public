@@ -1,4 +1,4 @@
-intent: "空数组引用上的存储不会完成任何写入；异常路径不能伪造新槽，正常路径才可读取长度。"
+intent: "数组引用为 null 时，对其槽位赋值会抛空指针异常，不能形成写回执；只有非空路径才正常返回数组长度。"
 entry: src/CanonicalArray.java#CanonicalArray.digits
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "写第二槽与写第一槽具有不同索引合同；保持上界和空长度条件，成功后按别名读回这一位置的值。"
+intent: "写入状态数组第二槽只在长度至少为二时形成写回执，随后可经别名读回该槽的新值；空数组和仅有一槽时都越界，不产生写入。"
 entry: src/StateList.java#Beans.ENTRY.update
 expected:
   schema: normalizer.pers/1

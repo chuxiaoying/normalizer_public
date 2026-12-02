@@ -1,4 +1,4 @@
-intent: "同一位置上的状态等值与序号递增都是配对计数的前置条件；按较小长度取有定义位置，空集计数为零。"
+intent: "在两数组共同有效的正向索引范围内，仅统计同索引的 enabled 相等且左侧 sequence 严格较小的记录对；两个谓词都保留，空范围返回零。"
 entry: src/TaskBatch.java#TaskBatch.complete
 expected:
   schema: normalizer.pers/1

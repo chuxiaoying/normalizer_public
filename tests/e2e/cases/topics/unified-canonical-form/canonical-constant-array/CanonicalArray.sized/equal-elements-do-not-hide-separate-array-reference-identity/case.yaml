@@ -1,4 +1,4 @@
-intent: "同样内容的独立分配仍是另一个对象；引用比较为真才进入读取新实例的路径，不能用内容相等代替。"
+intent: "数组元素相同不等于引用相同；只有选中另一次分配、使引用不等比较成立时才返回数组元素，否则沿同一引用路径返回默认值。"
 entry: src/CanonicalArray.java#CanonicalArray.sized
 expected:
   schema: normalizer.pers/1

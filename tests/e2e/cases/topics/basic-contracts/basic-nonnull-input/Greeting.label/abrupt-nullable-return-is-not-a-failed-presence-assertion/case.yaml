@@ -1,4 +1,4 @@
-intent: "被调方法只会抛出时，非空返回合同没有正常值需要检查，应保留实际异常及其载荷。"
+intent: "返回可空文本的辅助函数若走到抛出路径，非空返回合同没有值可检查；仍须保留异常前的时钟读取与随后抛出的异常载荷。"
 entry: src/Greeting.java#Greeting.label
 expected:
   schema: normalizer.pers/1

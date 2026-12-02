@@ -1,4 +1,4 @@
-intent: "父类构造委托与子类初始化共同决定返回对象的字段，沿委托取得的值应与直接构造等价。"
+intent: "显式调用无参 Object 构造器后，仍须按顺序执行当前构造器的字段赋值；只把隐式委托写成显式 super() 不改变输出字段。"
 entry: src/PairFactory.java#PairFactory.make
 expected:
   schema: normalizer.pers/1

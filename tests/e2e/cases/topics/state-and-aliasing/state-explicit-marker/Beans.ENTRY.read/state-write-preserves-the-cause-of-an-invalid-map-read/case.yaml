@@ -1,4 +1,4 @@
-intent: "状态赋值前必须先验证产生右侧值的本地映射效果可以建立；缺少合法映射承载时不能先发布写入或把原因误归为字段目标。"
+intent: "本地映射承载只能交给声明的映射算子。试图用它直接做空比较以生成状态赋值的右值时，应拒绝这次归一化，而不是按普通引用求值后发布写回执。"
 entry: src/Counter.java#Beans.ENTRY.read
 reject:
   kind: PREPROCESS_REQUIRED

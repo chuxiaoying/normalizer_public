@@ -1,4 +1,4 @@
-intent: "逻辑取反要求布尔操作数；单独的精确业务数值不满足这一类型要求。"
+intent: "独立标量模块不把 number 直接交给这里的布尔取反；源码写成 !value 时，返回模块准入诊断，不能猜它与某个数值条件等价。"
 entry: src/total.ts#total
 reject:
   fragments:

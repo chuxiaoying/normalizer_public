@@ -1,4 +1,4 @@
-intent: "跨两张表的投影并集计数既用于整数返回也用于状态空标记；布尔写入应依据同一去重基数是否为零，不改变其来源和读取范围。"
+intent: "两表取得后对账户列做并集去重；同一整数基数既是返回值，也用于判断是否写入 status.empty=true。可以化简布尔条件，不能改写成逐表计数或取消写入。"
 entry: src/BillReport.java#BillReport.countAccounts
 expected:
   schema: normalizer.pers/1

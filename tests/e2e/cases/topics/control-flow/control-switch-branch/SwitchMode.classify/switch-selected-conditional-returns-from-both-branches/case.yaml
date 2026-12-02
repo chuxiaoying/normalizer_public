@@ -1,4 +1,4 @@
-intent: "已选标签内的条件两臂均可结束方法，须按实参命中的路径交付相应返回值。"
+intent: "已选标签内，相同整数值自比较恒真，只保留真臂的提前返回；假的 return 和其余标签不能形成额外出口。"
 entry: src/SwitchMode.java#SwitchMode.classify
 expected:
   schema: normalizer.pers/1

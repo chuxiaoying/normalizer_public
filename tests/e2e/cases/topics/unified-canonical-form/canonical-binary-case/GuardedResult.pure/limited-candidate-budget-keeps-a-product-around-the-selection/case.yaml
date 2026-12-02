@@ -1,4 +1,4 @@
-intent: "当可用候选不能安全展开完整选择时，保留因式与条件值的组合；预算不能为部分展开或改变条件语义提供依据。"
+intent: "在限定定形候选预算时，不必把共有乘积展开到完整条件选择的各臂；保留已排序的乘积与完整 CASE 相乘，不漏因子、分支或默认值。"
 entry: src/GuardedResult.java#GuardedResult.pure
 profile: math-candidate-fallback
 expected:

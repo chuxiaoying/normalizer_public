@@ -1,4 +1,4 @@
-intent: "状态写入之前先读取可空观察者；空引用导致提前终止，不能留下后续写入，非空路径再按身份及先前快照决定所返值。"
+intent: "先保存 observer.units 再写 quota.units。observer 为空时读取就抛出，不能留下后面的状态写；非空时写入发生，非别名仍返回先前读取的值。"
 entry: src/Account.java#Beans.ENTRY.reset
 expected:
   schema: normalizer.pers/1

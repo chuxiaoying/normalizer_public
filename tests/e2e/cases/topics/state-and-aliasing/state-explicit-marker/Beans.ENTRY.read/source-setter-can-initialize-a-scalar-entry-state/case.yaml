@@ -1,4 +1,4 @@
-intent: "静态装配可执行可定位的源码设值方法以初始化接收者；入口读取读取时快照，不把装配常量或启动写入当成本次行为。"
+intent: "静态装配可以调用有源码的设值方法初始化接收者；正式入口读取的是本次状态快照，不把装配时的值或写动作计入本次输出。"
 entry: src/Counter.java#Beans.ENTRY.read
 expected:
   schema: normalizer.pers/1
