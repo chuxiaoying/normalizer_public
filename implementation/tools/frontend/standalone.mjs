@@ -458,7 +458,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         && !type.getCallSignatures().length && !bindings.getIndexInfosOfType(type).length
         && type.getProperties().length
         && type.getProperties().every(field => field.declarations?.length
-          && !(field.flags & ts.SymbolFlags.Optional) && field.declarations.every(plainField)))) {
+          // The checker adds undefined-only optional fields to the union arms
+          // that omit a sibling arm's property.
+          && (!(field.flags & ts.SymbolFlags.Optional)
+            || Boolean(bindings.getTypeOfSymbolAtLocation(field, node).flags & ts.TypeFlags.Undefined))
+          && field.declarations.every(plainField)))) {
       return 'data-record';
     }
   }
