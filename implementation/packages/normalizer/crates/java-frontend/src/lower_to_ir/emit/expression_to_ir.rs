@@ -942,9 +942,6 @@ impl Lowering<'_> {
                         };
                         if let Domain::Object(layout) = domain {
                             let class = self.program.classes().get(layout)?;
-                            if !class.is_record() {
-                                return None;
-                            }
                             record_arguments.insert(index, class.full_name());
                         } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText
                             | Domain::Decimal | Domain::NativeDecimal | Domain::Date) {

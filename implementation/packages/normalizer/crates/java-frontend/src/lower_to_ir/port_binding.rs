@@ -76,7 +76,9 @@ pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
             let source_type = &parameter.java_type;
             let ty = domain(source_type, program, None)?;
             let immutable_value = matches!(source_type, JavaType::Class(name)
-                if program.find_class(name).is_some_and(|class| class.is_record()));
+                if program.find_class(name).is_some_and(|class| {
+                    class.fields().iter().all(|field| field.is_static() || field.is_final())
+                }));
             need(
                 matches!(ty, Ty::Integer | Ty::Decimal | Ty::CalendarDate | Ty::Bool | Ty::Text)
                     || matches!(ty, Ty::Record(_)) && immutable_value,

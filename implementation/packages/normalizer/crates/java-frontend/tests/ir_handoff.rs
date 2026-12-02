@@ -140,6 +140,34 @@ fn receipt_fields_and_visible_source_helpers_have_separate_contracts() {
 }
 
 #[test]
+fn immutable_request_passes_the_acquired_object_and_its_instance_field_contract() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+        class Metadata {}
+        class Packet { static final Metadata META = new Metadata(); final int units; Packet(int units) { this.units = units; } }
+        class Entry {
+            @N.External private final Port port;
+            Entry(Port port) { this.port = port; }
+            int run(Packet packet) { return port.send(packet); }
+        }
+        class Port { native int send(Packet packet); }
+        class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let parameter = &entry.ports["Entry.port.send"].params[0];
+    let normalizer_ir::executable::ValueType::Record(fields) = parameter.typ.resolve().unwrap() else {
+        panic!("expected a record argument")
+    };
+    assert_eq!(fields.keys().collect::<Vec<_>>(), ["units"]);
+    let Node::ExternalCall { endpoint, args, record_arguments, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected an external call")
+    };
+    assert_eq!(endpoint, "src/Entry.java#Beans.ENTRY.port.send");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "packet"));
+    assert_eq!(record_arguments.get(&0).map(String::as_str), Some("Packet"));
+}
+
+#[test]
 fn receipt_method_takes_the_acquired_record_before_its_arguments() {
     let entry = lower_at(
         "import normalizer.intrinsics.N;
