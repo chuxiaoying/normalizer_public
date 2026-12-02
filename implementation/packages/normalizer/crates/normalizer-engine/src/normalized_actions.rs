@@ -405,17 +405,26 @@ impl Engine<'_> {
             return Ok(());
         }
         let condition = self.normalize_execution_value(condition);
+        let yes_path = math::normalize(b::and(path.clone(), condition.clone()));
+        let no_path = math::normalize(b::and(path.clone(), b::not(condition.clone())));
+        // Completion and locals from this branch are relative to its enclosing path.
+        let condition = if no_path.as_bool() == Some(false) {
+            b::lit_bool(true)
+        } else if yes_path.as_bool() == Some(false) {
+            b::lit_bool(false)
+        } else {
+            condition
+        };
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         if condition.as_bool().is_some() {
             self.branch_collapses += 1;
         } else {
             self.branch_splits += 1;
         }
-        let mut arm = |taken: bool, predicate: Expr| -> Result<(Completion, Env)> {
+        let mut arm = |taken: bool, guard: &Expr| -> Result<(Completion, Env)> {
             let mut frame = env.clone();
-            let guard = math::normalize(b::and(path.clone(), predicate));
             if guard.as_bool() != Some(false) {
-                self.action_path = guard;
+                self.action_path = guard.clone();
                 run(self, taken, &mut frame)?;
             }
             Ok((
@@ -423,14 +432,14 @@ impl Engine<'_> {
                 frame,
             ))
         };
-        let (taken, yes_frame) = arm(true, condition.clone())?;
-        let (other, no_frame) = arm(false, b::not(condition.clone()))?;
-        let observes_locals = |condition: Expr, completion: &Completion| {
+        let (taken, yes_frame) = arm(true, &yes_path)?;
+        let (other, no_frame) = arm(false, &no_path)?;
+        let observes_locals = |guard: &Expr, completion: &Completion| {
             (self.retain_abrupt_frame || completion.may_resume_with_locals())
-                && math::normalize(b::and(path.clone(), condition)).as_bool() != Some(false)
+                && guard.as_bool() != Some(false)
         };
-        let yes_keeps_locals = observes_locals(condition.clone(), &taken);
-        let no_keeps_locals = observes_locals(b::not(condition.clone()), &other);
+        let yes_keeps_locals = observes_locals(&yes_path, &taken);
+        let no_keeps_locals = observes_locals(&no_path, &other);
         // A regional exit carries its slots to the owning region even
         // though it cannot execute the next statement in this branch.
         for (name, slot) in &mut *env {
