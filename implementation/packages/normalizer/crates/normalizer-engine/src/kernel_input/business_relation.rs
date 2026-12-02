@@ -1613,8 +1613,9 @@ pub(super) fn is_table_expression(
                                 matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
                         })
                     || is_scalar_array_relation(relation, arrays)
-                    // Java array length counts the positions of an acquired record input.
-                    || (match relation { RelationExpr::Base { name, .. } => { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true }, _ => false })
+                    // A bare count observes the outer positions regardless of element type.
+                    || matches!(relation, RelationExpr::Base { name, .. }
+                        if record_inputs.contains_key(name) || nested_arrays.contains(name))
             }
             NthValue => {
                 if let RelationExpr::Project { input, alias, .. } = relation {

@@ -454,6 +454,14 @@ impl EntryContext {
             .collect()
     }
 
+    pub(super) fn nested_array_symbols(&self) -> std::collections::BTreeSet<String> {
+        self.parameters
+            .iter()
+            .filter(|(_, param)| param.ty == "number[][]")
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
     pub(super) fn scalar_array_symbols(&self) -> std::collections::BTreeSet<String> {
         let mut arrays = self
             .parameters
@@ -611,12 +619,7 @@ impl EntryContext {
             .map(|(id, root)| (*id, self.qualified("E", root)))
             .collect::<BTreeMap<_, _>>();
         let arrays = self.scalar_array_symbols();
-        let nested_arrays = self
-            .parameters
-            .iter()
-            .filter(|(_, param)| param.ty == "number[][]")
-            .map(|(name, _)| name.clone())
-            .collect::<std::collections::BTreeSet<_>>();
+        let nested_arrays = self.nested_array_symbols();
         let record_inputs = self
             .parameters
             .iter()

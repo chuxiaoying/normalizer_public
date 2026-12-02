@@ -351,6 +351,15 @@ fn inline_matrix_length_keeps_each_row_operand_in_order() {
 }
 
 #[test]
+fn borrowed_matrix_length_observes_only_the_outer_array() {
+    let lowered = lower("class Entry { static int run(int[][] rows) { return rows.length; } }");
+    let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a single outer length observation");
+    };
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+}
+
+#[test]
 fn materialized_row_count_is_an_engine_array_length_observation() {
     let lowered = lower(
         "class Row { int id; }

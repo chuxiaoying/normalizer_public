@@ -158,6 +158,7 @@ impl Lowering<'_> {
                         shape,
                         Domain::Array
                             | Domain::NonIntArray(_)
+                            | Domain::NestedArray
                             | Domain::RecordArray(_)
                             | Domain::Rows(_)
                     )

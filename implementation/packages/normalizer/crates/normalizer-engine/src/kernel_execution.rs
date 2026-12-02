@@ -1948,13 +1948,7 @@ impl<'a> Engine<'a> {
                 };
                 let length = if let Some(length) = array.materialized_array_length() {
                     length
-                } else if let Value::Sequence {
-                    item: Ty::Integer | Ty::Ref,
-                    name,
-                    null,
-                    ..
-                } = array
-                {
+                } else if let Value::Sequence { name, null, .. } = array {
                     let length = source_arrays::borrowed_array_length(&name);
                     // Length is a total observation of this acquired identity
                     // only when the carrier is intrinsically non-null.

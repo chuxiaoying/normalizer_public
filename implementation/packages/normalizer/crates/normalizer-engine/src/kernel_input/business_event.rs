@@ -188,6 +188,7 @@ pub(super) fn observations(
     ctx.set_business_identities(identities.clone(), heap_keys.clone());
     ctx.set_scalar_arrays(arrays.clone());
     ctx.set_record_arrays(entry.record_array_symbols());
+    ctx.set_nested_arrays(entry.nested_array_symbols());
     let mut issued = BTreeSet::new();
     let mut effects = Vec::new();
     let mut acquisitions = BTreeMap::new();

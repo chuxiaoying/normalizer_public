@@ -835,7 +835,7 @@ fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<S
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
-        return (ctx.record_arrays.contains(name)
+        return ((ctx.record_arrays.contains(name) || ctx.nested_arrays.contains(name))
             && matches!((kind, select, default), (Count, None, None)))
         .then(|| format!("LENGTH({})", array_name(name, ctx)));
     }
