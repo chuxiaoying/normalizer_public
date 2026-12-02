@@ -33,6 +33,8 @@ pub(super) struct CheckedClosure<'a> {
     captures: Vec<Value>,
 }
 
+pub(super) type DataFields = BTreeMap<String, AdmittedConstant>;
+
 pub(super) struct Engine<'a> {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
     pub(super) source_relations: super::business_relation::Relations,
@@ -48,7 +50,7 @@ pub(super) struct Engine<'a> {
     pub(super) closure_captures: BTreeMap<i64, CheckedClosure<'a>>,
     pub(super) lexical_cells: BTreeSet<i64>,
     pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
-    pub(super) data_record_ids: BTreeSet<i64>,
+    pub(super) data_record_layouts: BTreeMap<i64, Vec<(Expr, DataFields)>>,
     pub(super) active: BTreeSet<String>,
     pub(super) steps: usize,
     pub(super) selected_entry: SelectedEntry<'a>,
@@ -454,7 +456,7 @@ impl<'a> Engine<'a> {
         path: Expr,
     ) -> Result<Vec<(Expr, Expr)>> {
         fn collect(
-            table: &BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
+            allocated: &impl Fn(i64) -> bool,
             reference: Expr,
             path: Expr,
             choices: &mut Vec<(Expr, Expr)>,
@@ -469,7 +471,7 @@ impl<'a> Engine<'a> {
             }
             if let Some(id) = reference.as_heap_ref() {
                 (need(
-                    table.contains_key(&id),
+                    allocated(id),
                     "reference is outside the allocated object region",
                 )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:455:1", None, None));
                 choices.push((path, reference));
@@ -481,14 +483,14 @@ impl<'a> Engine<'a> {
             let mut remaining = path;
             for (condition, value) in arms {
                 (collect(
-                    table,
+                    allocated,
                     value.clone(),
                     b::and(remaining.clone(), condition.clone()),
                     choices,
                 )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:469:1", None, None));
                 remaining = b::and(remaining, b::not(condition.clone()));
             }
-            collect(table, fallback.clone(), remaining, choices)
+            collect(allocated, fallback.clone(), remaining, choices)
         }
         (need(
             value.ty() == Ty::Ref,
@@ -496,7 +498,10 @@ impl<'a> Engine<'a> {
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:477:1", None, None));
         let mut choices = Vec::new();
         collect(
-            &self.local_object_layouts,
+            &|id| {
+                self.local_object_layouts.contains_key(&id)
+                    || self.data_record_layouts.contains_key(&id)
+            },
             value.scalar()?,
             path,
             &mut choices,
@@ -656,23 +661,66 @@ impl<'a> Engine<'a> {
         Ok(Value::Term(Ty::Integer, result))
     }
 
-    fn data_record_id(&self, value: &Value) -> Result<i64> {
-        let id = value
-            .scalar()?
+    fn data_record_id(&self, reference: &Expr) -> Result<i64> {
+        let id = reference
             .as_heap_ref()
             .ok_or_else(|| fail("data record identity is not acquired"))?;
         (need(
-            self.data_record_ids.contains(&id),
+            self.data_record_layouts.contains_key(&id),
             "expected a private data-record allocation",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:648:1", None, None));
         Ok(id)
+    }
+
+    fn data_record_choices(&self, record: Value, path: Expr) -> Result<Vec<(Expr, &DataFields)>> {
+        let mut choices = Vec::new();
+        for (selected, reference) in self.local_object_choices(record, path)? {
+            let id = self.data_record_id(&reference)?;
+            for (domain, fields) in &self.data_record_layouts[&id] {
+                let live = math::normalize(b::and(selected.clone(), domain.clone()));
+                if live.as_bool() != Some(false) {
+                    choices.push((live, fields));
+                }
+            }
+        }
+        Ok(choices)
+    }
+
+    fn delete_data_field(&mut self, record: Value, name: &str, path: Expr) -> Result<()> {
+        for (selected, reference) in self.local_object_choices(record, path)? {
+            let id = self.data_record_id(&reference)?;
+            let layouts = self
+                .data_record_layouts
+                .remove(&id)
+                .expect_invariant("checked data record");
+            let mut updated = Vec::new();
+            for (domain, mut fields) in layouts {
+                self.budget();
+                if !fields.contains_key(name) {
+                    updated.push((domain, fields));
+                    continue;
+                }
+                let (deleted, unchanged) = b::first_match_domains(domain, &selected);
+                if deleted.as_bool() == Some(false) {
+                    updated.push((unchanged, fields));
+                    continue;
+                }
+                if unchanged.as_bool() != Some(false) {
+                    updated.push((unchanged, fields.clone()));
+                }
+                fields.remove(name);
+                updated.push((deleted, fields));
+            }
+            self.data_record_layouts.insert(id, updated);
+        }
+        Ok(())
     }
 
     fn data_spread_choices(
         &self,
         source: Value,
         active: Expr,
-    ) -> Result<Vec<(Expr, BTreeMap<String, AdmittedConstant>)>> {
+    ) -> Result<Vec<(Expr, DataFields)>> {
         let fields = match source.ty() {
             Ty::Tuple(_) | Ty::Vector(_) => Self::fixed_tuple_fields(source)?
                 .into_iter()
@@ -691,54 +739,63 @@ impl<'a> Engine<'a> {
                 })
                 .collect::<Result<_>>()?,
             Ty::Ref => {
-                return self
-                    .local_object_choices(source, active)?
+                return Ok(self
+                    .data_record_choices(source, active)?
                     .into_iter()
-                    .map(|(guard, reference)| {
-                        let id = self.data_record_id(&Value::Term(Ty::Ref, reference))?;
-                        let fields = self
-                            .local_object_layouts
-                            .get(&id)
-                            .expect_invariant("an allocated data record retains its private layout");
-                        Ok((guard, fields.clone()))
-                    })
-                    .collect();
+                    .map(|(guard, fields)| (guard, fields.clone()))
+                    .collect());
             }
             _ => return Err(fail("spread requires a checked data record")),
         };
         Ok(vec![(active, fields)])
     }
 
-    fn allocate_data_record(&mut self, fields: BTreeMap<String, AdmittedConstant>) -> Expr {
+    fn allocate_data_record(&mut self, fields: DataFields) -> Expr {
         let id = self.heap.new_path_object().id();
-        self.local_object_layouts.insert(id, fields);
-        self.data_record_ids.insert(id);
+        self.data_record_layouts
+            .insert(id, vec![(b::lit_bool(true), fields)]);
         self.register_executable_allocation(id, "<structural-data-record>");
         b::heap_ref(id)
     }
 
-    fn read_data_field(&mut self, record: Value, name: &str, path: Expr) -> Result<Value> {
-        let choices = self.local_object_choices(record, path.clone())?;
+    fn read_data_field(
+        &mut self,
+        record: Value,
+        name: &str,
+        path: Expr,
+        default: Option<(&Node, &mut Env)>,
+    ) -> Result<Value> {
+        let choices = self.data_record_choices(record, path.clone())?;
         let mut values = Vec::new();
-        for (guard, reference) in choices {
-            let id = self.data_record_id(&Value::Term(Ty::Ref, reference))?;
-            let value = self
-                .local_object_layouts
-                .get(&id)
-                .expect_invariant("an allocated data record retains its private layout")
+        let mut missing = b::lit_bool(false);
+        for (guard, fields) in choices {
+            let value = fields
                 .get(name)
                 .map_or_else(
                     || Value::Term(Ty::Unit, b::lit_null()),
                     |field| Value::Term(field.ty.clone(), field.value.clone()),
                 );
-            values.push((guard, value));
+            if default.is_some() && value.ty() == Ty::Unit {
+                missing = b::or(missing, guard);
+            } else {
+                values.push((guard, value));
+            }
+        }
+        if let Some((fallback, env)) = default {
+            if let Some((value, live)) = self.node_operand(fallback, env, missing)? {
+                values.push((live, value));
+            }
         }
         let Some((_, mut value)) = values.pop() else {
             return Ok(Value::Term(Ty::Unit, b::lit_null()));
         };
         for (guard, alternative) in values.into_iter().rev() {
             let condition = self.condition_under_path(guard, &path);
-            value = self.choose(condition, alternative, value)?;
+            value = if condition.as_bool() == Some(true) {
+                alternative
+            } else {
+                self.choose(condition, alternative, value)?
+            };
         }
         Ok(value)
     }
@@ -1506,39 +1563,30 @@ impl<'a> Engine<'a> {
                 };
                 let key = data_key(&key)?;
                 if matches!(n, Node::DeleteDataField { .. }) {
-                    let id = self.data_record_id(&record)?;
-                    need(
-                        path.as_bool() == Some(true),
-                        "guarded record deletion requires a guarded heap layout",
-                    )?;
-                    self.local_object_layouts
-                        .get_mut(&id)
-                        .expect_invariant("admitted data record")
-                        .remove(&key);
+                    self.delete_data_field(record, &key, path)?;
                     Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
                 } else if matches!(record.ty(), Ty::Record(_)) {
                     self.read_checked_field(record, &key)
                 } else {
-                    self.read_data_field(record, &key, path)
+                    self.read_data_field(record, &key, path, None)
                 }
             }
             Node::HasDataField { key, value } => {
-                let Some((key, record, _)) = self.node_pair(key, value, env, path)? else {
+                let Some((key, record, path)) = self.node_pair(key, value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
                 let key = data_key(&key)?;
                 if matches!(record.ty(), Ty::Record(fields) if fields.contains_key(&key)) {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
                 }
-                let id = self.data_record_id(&record)?;
+                let present = self
+                    .data_record_choices(record, path.clone())?
+                    .into_iter()
+                    .filter_map(|(guard, fields)| fields.contains_key(&key).then_some(guard))
+                    .fold(b::lit_bool(false), b::or);
                 Ok(Value::Term(
                     Ty::Bool,
-                    b::lit_bool(
-                        self.local_object_layouts
-                            .get(&id)
-                            .expect_invariant("an allocated data record retains its private layout")
-                            .contains_key(&key),
-                    ),
+                    self.condition_under_path(present, &path),
                 ))
             }
             Node::Field { value, name } => {
@@ -1546,7 +1594,21 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Unit, b::lit_null()));
                 };
                 if acquired.ty() == Ty::Ref {
-                    self.read_data_field(acquired, name, active)
+                    self.read_data_field(acquired, name, active, None)
+                } else {
+                    self.read_checked_field(acquired, name)
+                }
+            }
+            Node::FieldWithDefault {
+                value,
+                name,
+                fallback,
+            } => {
+                let Some((acquired, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                if acquired.ty() == Ty::Ref {
+                    self.read_data_field(acquired, name, active, Some((fallback, env)))
                 } else {
                     self.read_checked_field(acquired, name)
                 }

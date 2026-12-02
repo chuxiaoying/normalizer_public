@@ -287,6 +287,12 @@ pub enum Node {
         value: Box<Node>,
         key: Box<Node>,
     },
+    #[serde(rename = "value.field_with_default")]
+    FieldWithDefault {
+        value: Box<Node>,
+        name: String,
+        fallback: Box<Node>,
+    },
     #[serde(rename = "value.has_data_field")]
     HasDataField {
         key: Box<Node>,

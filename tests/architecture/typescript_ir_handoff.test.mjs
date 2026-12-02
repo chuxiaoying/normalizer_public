@@ -138,6 +138,28 @@ test('a numeric record key preserves its spelling and both possible receivers', 
   }
 });
 
+test('a record binding hands off its source fallback before any arm is selected', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(hasLabel: boolean, raw: string): string {
+    const row: { label?: string } = hasLabel ? {label: "ready"} : {};
+    const {label = raw.trim()} = row;
+    return label;
+  }`);
+  const {steps} = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'let', 'return']);
+  assert.equal(steps[0].value.op, 'if');
+  assert.equal(steps[0].value.then.op, 'value.data_record');
+  assert.deepEqual(steps[0].value.else, {op: 'value.data_record', parts: []});
+  assert.deepEqual(steps[1].value, {op: 'var', name: steps[0].name});
+  const {op, name, value, fallback} = steps[2].value;
+  assert.equal(op, 'value.field_with_default');
+  assert.equal(name, 'label');
+  assert.deepEqual(value, {op: 'var', name: steps[1].name});
+  assert.equal(fallback.op, 'source.unavailable_call');
+  assert.equal(fallback.target, 'raw.trim');
+  assert.deepEqual(steps[3].value, {op: 'var', name: steps[2].name});
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {

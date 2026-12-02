@@ -4,6 +4,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{
     builder as b,
+    domains::decimal,
     expr::{Expr, ExprKind},
     BinOpKind, SortContext, SymVarOrigin, UnaryOpKind,
 };
@@ -30,12 +31,13 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
         {
             return Some(b::lit_int(0));
         }
-        if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) {
-            if let Some(candidate) = reduce_same_partition(expr, *op, left, right, ctx) {
-                return Some(candidate);
-            }
-        }
-        return None;
+        let operator = match op {
+            BinOpKind::Add => decimal::Operator::Add,
+            BinOpKind::Sub => decimal::Operator::Sub,
+            BinOpKind::Mul => decimal::Operator::Mul,
+            _ => return None,
+        };
+        return reduce_same_partition(expr, operator, left, right, ctx);
     }
 
     if matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
@@ -60,7 +62,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
 /// the same. No guard is added, and no operand leaves its original domain.
 fn reduce_same_partition(
     original: &Expr,
-    op: BinOpKind,
+    op: decimal::Operator,
     left: &Expr,
     right: &Expr,
     ctx: &dyn SortContext,
@@ -74,18 +76,23 @@ fn reduce_same_partition(
     if guard != right_guard
         || [left, right]
             .into_iter()
-            .any(|expr| { normalizer_feedback::expect_condition((expr.size() > 2048), false, "unobserved condition R184"); expr.depth() > 48 })
+            .any(|expr| expr.size() > 2048 || expr.depth() > 48)
         || !acquired_guard(guard)
         || [left_yes, left_no, right_yes, right_no]
             .into_iter()
-            .any(|expr| !acquired_integer(expr))
+            .any(|expr| {
+                !acquired_integer(expr)
+                    && !(expr.has_dense_number_type() && super::exact_acquired_arithmetic(expr, ctx))
+            })
     {
         return None;
     }
     let nodes = left.size().saturating_add(right.size()).saturating_add(2);
-    if !super::consume_candidate_budget(nodes, nodes) { raise(Unexpected, "coverage blind spot: math/src/normalize/binop_casewhen.rs:86:8", None, None) }
+    if !super::consume_candidate_budget(nodes, nodes) {
+        return None;
+    }
     let run = |a: &Expr, b: &Expr| {
-        let applied = b::binop_public(op, a.clone(), b.clone());
+        let applied = decimal::binary(op, a.clone(), b.clone());
         let folded = super::constant::fold(&applied);
         let reduced = super::arithmetic::simplify(&folded, ctx);
         super::integer_ac::simplify(&reduced, ctx)

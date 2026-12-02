@@ -1076,13 +1076,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
       const field = (member.propertyName ?? member.name).text;
       excluded.push(field);
-      let value = internal('value.field', {value: acquired, name: field});
-      if (member.initializer) {
-        const read = acquisitionName(), fieldValue = variable(read);
-        steps.push({op: 'let', name: read, value});
-        value = internal('if', {cond: internal('value.is_undefined', {value: fieldValue}),
-          then: expressionFor(member.initializer).node, else: fieldValue});
-      }
+      const value = member.initializer
+        ? internal('value.field_with_default', {
+          value: acquired, name: field, fallback: expressionFor(member.initializer).node,
+        })
+        : internal('value.field', {value: acquired, name: field});
       steps.push({op: 'let', name: localName, value});
       scope.set(member.name.text, {name: localName, type});
     }
