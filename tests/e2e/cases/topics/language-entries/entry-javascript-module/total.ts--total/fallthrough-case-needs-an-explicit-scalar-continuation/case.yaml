@@ -12,6 +12,6 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN n == 2 OR n == 3 THEN 9
-      ELSE 0
+      WHEN n != 2 AND n != 3 THEN 0
+      ELSE 9
     END

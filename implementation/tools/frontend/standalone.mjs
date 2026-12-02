@@ -1025,14 +1025,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (!['number', 'bool', 'text', 'text?'].includes(selector.type)) fail('switch selector needs a supported scalar type');
         const name = acquisitionName(), acquired = variable(name);
         steps.push({op: 'let', name, value: selector.node});
-        const cases = [...statement.caseBlock.clauses];
-        const arm = clause => {
-          if (!clause) return [];
-          if (!ts.isReturnStatement(clause.statements.at(-1))) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1039:64");
-          return statements(clause.statements, new Map(scope), target);
-        };
-        let chain = arm(cases.find(ts.isDefaultClause));
-        for (const clause of cases.filter(ts.isCaseClause).reverse()) {
+        const cases = [...statement.caseBlock.clauses].reverse();
+        const bodies = new Map();
+        let continuation = [];
+        for (const clause of cases) {
+          if (clause.statements.length) {
+            if (!ts.isReturnStatement(clause.statements.at(-1))) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1039:64");
+            continuation = statements(clause.statements, new Map(scope), target);
+          }
+          bodies.set(clause, continuation);
+        }
+        let chain = bodies.get(cases.find(ts.isDefaultClause)) ?? [];
+        for (const clause of cases.filter(ts.isCaseClause)) {
           const label = expressionFor(clause.expression);
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
           if (!text && selector.type !== label.type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1046:54");
@@ -1041,7 +1045,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           const condition = selector.type === 'number'
             ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
             : internal('value.text_equal', arms);
-          chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
+          chain = [{op: 'branch', condition, yes: bodies.get(clause), no: chain}];
         }
         steps.push(...chain);
       } else if (ts.isBlock(statement)) {
