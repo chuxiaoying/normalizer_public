@@ -1,0 +1,389 @@
+baseline	group	category	path	line	column	proposed_disposition	reason	integration
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	422	5	keep-equivalent	输入规模超过单次证明上限；放弃可选守卫覆盖证明，保留需要证明才能删的臂（MA-04/05、CF-03）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	440	5	keep-equivalent	全轮证明节点预算不足；不把未证明当假，也不缓存预算失败（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	465	13	keep-equivalent	结构定律不能直接证明条件全集；改用同一受限 OR 归一化证明，不改真集。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	583	9	keep-equivalent	没有缓存子集时从首个真实守卫折叠 OR，不取虚假默认。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	609	13	keep-equivalent	最长前缀缓存命中重用已归一化 OR，再追加剩余守卫；按同一等价式继续。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	620	9	removed	缓存单缺项探查省去缺最后一项：与刚检查且已未命中的最长前缀完全相同，整个探查共享一个不可变缓存借用。保留非前缀缺项及完全未命中路径。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	967	5	keep-equivalent	局部大小或全轮预算不足不做蕴含证明；表达式保持，不把不证明当法律（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/builder.rs	1014	9	keep-equivalent	快速蕴含规则无结论才归一化作同一逻辑证明；未知不等于假。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/canonical_order.rs	159	29	keep-contract	按精确十进制位对齐；短系数右侧补零参与唯一数值顺序，不转换浮点（统一定形：比较键算法）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/canonical_order.rs	163	25	keep-contract	对齐后的每位一致就是同一精确数；等值不是未知节点或缺失身份的兜底（统一定形：比较键算法）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/canonical_order.rs	262	9	keep-contract	非事件身份仍用稳定内部绑定身份比较，不能把显示编号/源码别名替代绑定（统一定形：比较键算法）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/canonical_order.rs	762	21	keep-contract	有独立已定形作用域时计该作用域的 ELSE 值，其他臂用当前作用域计同一顺序键。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/case_orientation.rs	215	9	keep-equivalent	去掉条件外单层 NOT 定位同一完成标签，非 NOT 则检查自身；不是猜标签。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/case_orientation.rs	218	9	keep-contract	缺失父守卫表示根的无条件真域；已存在的路径守卫仍带入排序（MA-04）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/case_orientation.rs	303	5	keep-equivalent	一层 NOT/普通条件从同一完成分区识别失败，不逆转已观察事件。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/domains/integer_quotient.rs	101	9	keep-equivalent	先左后右寻找完全相同的已取得精确因子，保留相反因子次序；非引用推测（MA-05、业务至上数值域）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/domains/text.rs	59	5	keep-contract	空、空串或标准空白时选用户提供的 fallback，否则保留原文本（AI-02 defaultIfBlank）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/domains/text.rs	102	13	keep-contract	只有已登记 defaultIfBlank 同 subject/同备选值，才归并冗余空值保护（AI-02）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/domains/relation/positional.rs	163	9	keep-contract	完整 CASE 的所有首命中臂检查后，在剩余域证明 ELSE 非负，不能忽略路径约束（MA-04）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	20	17	keep-operational	未开旧 profiling 开关时，不默认向通用诊断日志写入；不改变 PERS。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	22	17	keep-operational	显式数学日志路径优先；只在开启兼容开关时复用通用日志路径。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	40	9	keep-operational	慢事件默认 10ms 仅影响遥测采集，不参与资源/业务结论。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	47	5	keep-operational	可选遥测文件打开或写入失败不影响分析；没有向用户发布错误的临时 PERS。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	72	13	keep-operational	没有跳过原因时日志输出 null，不改变候选。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/profile.rs	82	13	keep-operational	缓存默认条目大小 65536 只影响等价复算，不是必需搜索上限。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs	74	21	keep-equivalent	主规则无结果才组合来自同一稳定行选择的文字，不合并异源或非精确操作。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs	202	5	keep-equivalent	已分配引用无充分相等证据时仍可检查取得的接收者身份；未知不能直接折叠成布尔（统一定形：比较键算法）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	33	5	keep-equivalent	完成标签的受限因式分解不可用时保留已归一化表达式，不创造标签。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	208	9	keep-operational	未配置资源预算时采用规定默认；无效值走独立拒绝而不是回落默认。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	391	17	keep-equivalent	专用值重写无匹配时保留原值并沿父节点继续归约（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	547	9	keep-equivalent	待上层报告的容量失败继续向上展开；递归返回的原式不是可交付 PERS（CF-03）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	614	17	keep-equivalent	无法把分支谓词带入当前上下文时，只保留已证明的父前提，不能引入假事实。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	698	5	keep-equivalent	严格整数端点改写不适用时传递原守卫，继续可用的其他证明。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	700	5	keep-equivalent	仅在满足精确整数与一次组合时隔离仿射主体；否则原守卫继续。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	701	5	keep-equivalent	不能证明偏移合并则留在原域；不从稠密或带舍入合同数值借用整数规则。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/mod.rs	703	5	keep-equivalent	不能用整数真集改写时保留守卫；未知不当恒假（MA-06）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	12	9	consolidated	非二元节点没有候选，和其他未命中情形共同由外层唯一出口返回原值。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	34	9	consolidated	两个 CASE 无安全对应候选时不做笛卡尔积；复用共同的原式保留出口。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	50	9	consolidated	整数 CASE 没有较小且保真的候选时沿共同出口保留原式，算子允许列表和优先级不变。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs	235	17	keep-equivalent	已证比较上下界才离散端点化，未证保留已约简比较；不套用稠密域。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	55	9	keep-equivalent	AND 证明不成立或不适用时保留原二元条件，不把无候选当假。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	58	9	keep-equivalent	OR 证明不成立或不适用时保留原条件真集。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	72	13	keep-equivalent	专用反转候选无结果才尝试普通 NOT 定律，不能逆转首命中时序。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	73	13	keep-equivalent	两种 NOT 改写均无候选时保留原式。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	734	13	keep-equivalent	对角配对没找到才用另一种因子证明，二者适用形态不同。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	748	17	keep-contract	尚无较小候选时与原式比较；有候选后以已选最优为基准（CF-03）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1041	17	keep-equivalent	当前节点无安全替换则保留此前规范子项，不跳过剩余节点。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1410	21	keep-equivalent	第一条 OR 改写无候选时，再尝试二序比较吸收；范围谓词合同保留。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean.rs	1411	21	keep-equivalent	非整数稠密边界用另一条已证合并定律；要求精确且不观察 SQL UNKNOWN。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs	42	13	keep-equivalent	查询值非直接关系存在谓词时，只有经证明是计数存在形态的其他表达式可转等价关系。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs	48	9	keep-equivalent	关系谓词没得到候选时，再走普通布尔蕴含；不破坏关系作用域。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	67	9	keep-contract	无 ELSE 的 CASE 不是已知全域，禁止布尔公式替代（MA-04）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	73	9	keep-contract	不能证明守卫及值是合适布尔域时保持 CASE，不将缺失或 SQL UNKNOWN 当布尔假。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs	80	9	keep-equivalent	仅字面布尔默认臂可用真假集补集缩减；其他 ELSE 仍按当前首命中域计算。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	218	9	keep-contract	允许部分 CASE 的候选检查，但显式区别缺失 ELSE，不补值。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs	265	5	keep-equivalent	组合位宽无法表达时让 checked_shl 如实失败并发出容量中止，不计算另一结果。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	19	9	keep-equivalent	普通 Expr 不经过此 CASE 归约，保留原始表达。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	43	9	keep-equivalent	该快速入口未得到可证等价候选就保留原式。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	214	13	keep-equivalent	只有已取得的安全守卫才在两个子项中搜索同一可证空值测试。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	404	9	keep-equivalent	非获得式空值划分无候选时尝试首空值测试；两类入口证据不同。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	426	25	keep-equivalent	嵌套守卫无可用剥离证明就保留原守卫，保护内部的惰性求值域。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	447	13	keep-equivalent	同一完整 CASE 的另一候选无更低成本，保留区间代表（CF-03）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	565	13	keep-equivalent	无法建立切割合同则留原分支结构，不猜默认。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	785	5	keep-equivalent	去单层反相只是识别同一个已取得测试；原条件本身仍可作选择器。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	896	13	keep-equivalent	某个路径守卫无安全改写就保留原守卫；记载原先各臂失败事实。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs	910	13	keep-contract	前面没有 WHEN 时它们的 OR 是假，可证明当前不可能项，但不提前执行当前 THEN（MA-04）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	23	5	keep-equivalent	常量子规则没有适用结果时，把原表达式交下一归约阶段；拒绝域不伪造值。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/constant.rs	53	9	keep-equivalent	trim 与默认空白是独立的已登记运算，在字面参数下分别证明（AI-02）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	148	25	keep-equivalent	常量差值方向的同源表达式可用独立证据取等价偏移，不跨作用域引入等式。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	326	9	keep-contract	没有变量系数时，使用精确常数符号确定同解方程代表。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	380	17	keep-equivalent	无合法规范谓词打印形式时保留原合取，不抹未知条件。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	406	9	keep-equivalent	消元不能产生候选时仍可移除已证明重复的方程类；两者保持同解空间。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_equations.rs	424	17	keep-contract	矩阵在方程不含该变量时系数确为 0；不是替未知值选 0。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	147	9	keep-equivalent	候选基数过高/无适用运算时保守留原，不重复取得引用。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	176	9	keep-equivalent	减法缺少合法抵消、偏移或同源证据时只保留原次序，不执行加乘的结合式（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	212	13	keep-contract	非完整精确整数表达式不能重排为总表达式；原顺序保留可能失败的观察。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	237	13	keep-equivalent	左右偏移位置互换仍须分别核对是已取得精确整数加法；两种减法位置不对称。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	290	21	keep-equivalent	左侧非整数字面时只尝试右侧；两个符号因子不会强拆出假常数。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	298	13	keep-contract	裸项系数为数学单位元 1，保留其精确输入而非给未知输入赋值。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs	346	13	keep-equivalent	加法右侧非字面才检测左侧；不交换减法（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	226	5	keep-contract	区间键选实际边界；两端皆无边界表示全域，零键只提供同一规范排序，不补真实端点。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs	702	13	keep-equivalent	没有有界守卫时维持 CASE，交给其他定理，不改首命中结果。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	80	9	keep-contract	无显式小数系数的项有算术单位系数，不给未知值设默认。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	107	9	keep-equivalent	候选不符合精确小数运算保持原式，不借用整数边界。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	110	9	keep-equivalent	明确非稠密数值不执行稠密结合改写（业务至上数值合同）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs	121	9	keep-equivalent	未证明小数可安全交换/合并时保留原式（MA-05）。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	179	9	keep-equivalent	计数零比较专用改写不适用才检查聚合的确证空载体。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	180	9	keep-equivalent	聚合不是已证空时，可以在数值投影证实恒零的特例继续。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	181	9	keep-equivalent	标量恒零不成立可尝试完整投影的 SUM 保真归约，要求同一输入。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	182	9	keep-equivalent	SUM 改写无候选，再处理固定位置零与 FIRST 的已证对应。	待合并和总验
+46b4d04	math	fallback-rebuilt	implementation/packages/normalizer/crates/math/src/normalize/relation.rs	183	9	keep-equivalent	没有合法关系改写，保留原结构和观察合同（关系代数）。	待合并和总验
+46b4d04	normalizer-engine	fallback-dead-or-invalid	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	174	9	removed	str::split 恒有首项；split_once 直接区分有点/无点名字，保留空字符串分段语义。	待合并和总验
+46b4d04	normalizer-engine	fallback-duplicate	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	389	13	consolidated	统一由 FormatCtx::active_relation_domain 取显式活动域或真域；域未设置的语义仍在。	待合并和总验
+46b4d04	normalizer-engine	fallback-dead-or-invalid	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	599	13	removed	发布路径先用 source_identity_names 验证绑定，禁将 Debug 内部对象号冒充合法 PERS；撤掉正式输出的降级，独立 Rust 调试格式不变。PERS-04、CF-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	605	21	keep-equivalent	先查可证明的 NOT EXISTS→COUNT=0，再按同一关系的空检测，无法归约保持 NOT；RA-08、CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-duplicate	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	626	13	consolidated	同 FormatCtx::active_relation_domain，不再各自缺省。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	630	13	keep-equivalent	已有作用域计划时复用绑定顺序，未构建计划时直接读相同观测映射；PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	690	13	keep-equivalent	位置数组与通用关系形态由对应所有者渲染；都不识别则统一不变量终止，不凭字符串编造输出。CF-01、CF-02。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	741	13	keep-contract	空值/空白文本的标准库明示替代值，不是防御分支；BF-05。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	784	9	keep-contract	无显示别名的非业务或显式列地址保留原标签，而不是推测业务身份；PERS-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1001	17	keep-contract	已公布的输入路径优先采用认证显示名；独立格式器和未改名符号按原名，入口另行验证闭合。PERS-01、PERS-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1010	17	keep-contract	状态来源或已完成采集有不同合法环境绑定，枚举另一类不是伪造回执。PERS-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1018	13	keep-contract	业务上下文用 PERS 公共回执编号；无业务上下文的独立 Rust 格式器保留给定内部编号。PERS-04、PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs	1032	13	keep-contract	非业务 Rust 格式器可展示原临时 ID；正式发布仅可引用认证词法槽。CF-05、PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-duplicate	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	87	9	consolidated	和关联范围、二元表达式共用活动域获取，保留无显式活动域时的全集。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	170	13	keep-equivalent	无调用者守卫时从全集开始按 CASE 首匹配分配，保留不观测不可用回执。MV-01、CF-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	297	5	keep-equivalent	无显式域的短路等价候选必须在全集证明安全；有域按该域。CF-01、CF-10。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	310	5	keep-equivalent	最后一个依次获得的布尔项构成 CASE 尾部，而不是短路求值以外的新默认值。CF-11。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs	336	9	keep-equivalent	保护失败前缀在无调用者域时以全集为始，再逐个收缩首匹配域。PERS-07、CF-10。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	175	5	keep-equivalent	关系内无排序算子时自然迭代顺序不承诺额外显式排序键；保留同一数据。RA-11。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	309	13	keep-contract	FIRST 的源码缺省仅在无行时求值；显式存在检查区别选中的 null 行。RA-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	329	17	keep-contract	非空投影已证明时 FIRST 不会以合法空字段掩盖存在性；COALESCE 准确保留空行缺省。RA-01、CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs	341	5	keep-contract	SUM 无行时数值单位元 0，是既定聚合语义而非失败重试。RA-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	228	5	keep-equivalent	过滤已知不可达的 CASE 守卫仍保留原尾臂；否则可丢剩余域的值。MV-01、CF-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	467	13	keep-contract	从原 CASE 接收者按首匹配域递归到尾项，保留实际对象选择。SE-01、MV-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	652	13	keep-contract	私有数据记录缺席属性需要得到 Unit 占位以表达未定义，包括合法 delete 后读取；存在属性保留取得类型和值。SE-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	785	13	keep-contract	可选调用的 null 接收者才走显式备用，不先算参数。SE-01、AI-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	982	25	keep-contract	判断复合结果的存在性时检查 CASE 剩余域真实尾值；未执行分支不参与。MV-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1023	21	keep-equivalent	成功把会显示的各个 CASE 值转换为相同文本合同才替换；否则保留原错误路径。SE-03、CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1087	25	keep-contract	只有左值 null 才执行 ?? 右端，空串保留；求值时点受原分支保护。SE-01、BF-05。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1108	21	keep-contract	标准操作明确规定空文本或空白时改用已提供值，不与 nullish 混同。BF-05。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	1586	25	keep-contract	仅省略实参才求原定义的初始化器；无初始化器仍拒绝，不能猜值。SE-01、AI-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2143	17	keep-contract	对象访问在 null 路径记录业务 NPE，若无存活路径则内部 null 占位仅供后续执行协议；非空结果的尾项保留原值，不把 NPE 发布为成功。SE-01、PERS-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2351	21	keep-equivalent	等值极值仅在定形证明成立时改换代表，原程序两臂求值和异常已经执行。CF-01、CF-10。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2532	25	keep-equivalent	整数积只有对侧为非负精确文字且被乘项有下界才传播下界；尝试交换不改变执行顺序。MA-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs	2644	9	keep-equivalent	同一比较的对称合法读法：先左符号右文字，必要时交换算符验证。MA-02、MA-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	432	9	keep-contract	接收器标签和模式绑定标签都是明示来源，不能删除其一或猜其他格式。AI-03、PERS-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs	513	9	keep-contract	没有整型分支公共提升时仍可接受两臂相同的声明类型；异域不会补假类型。SE-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	348	21	keep-contract	既支持根参数也支持声明字段路径；后续按类型表解析字段，不猜。PERS-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	361	17	keep-contract	输出根身份原名，或按真实尾字段修饰；缺尾字段不是缺失业务值。PERS-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	850	13	keep-contract	观察型结果从观察模型取表，纯执行结果按既有取得表发布；两个真实生产面。PERS-01、RA-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	14	9	keep-equivalent	数组失败结构只有可打印等价取值时专门成形；否则从同一个实际守卫通用格式化。CF-01、CF-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	59	13	keep-equivalent	删除已证明的必需合取后空合取为真，仍须证明回执确已发出。MA-03、PERS-07。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	69	5	keep-equivalent	已证明的封闭正常域可能呈合并补集或逐项相反标签；两种证式均验证发出守卫。PERS-07。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	153	9	keep-contract	Java 已认证对象发布声明字段；其他正常完成取实际终值，异常保持独立。PERS-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	204	17	keep-contract	直接关系与聚合中的关系都必须验证已取得快照，不以一种代替另一种。PERS-01、RA-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	281	21	keep-equivalent	手续完备才重写封闭回执守卫；不能证明仍保留原守卫，不扩大接收域。PERS-07、CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs	511	13	keep-contract	状态路径和空路径的整条回执是两类真实取得数据，非空同名路径不得补回执。PERS-01、PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	702	25	keep-contract	FIRST 数组仅当候选槽不存在才使用源码替代值；已选槽按其真实内容。RA-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1245	17	keep-contract	有序标量 FIRST 的替代值来自明确源码指令；和投影同型，空集合可达。RA-01、RA-11。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs	1492	5	keep-equivalent	剥显式 ORDER BY 后识别实际输入，原始未排序关系也可传入目标判断，不伪造排序键。RA-11。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_sql.rs	31	17	keep-contract	操作数的统一列合同允许使用物理类型本身或已知的 nullable 后缀证据；不得丢失目录所需类型。RA-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	35	13	keep-contract	空集合替代值可为源码整数或局部已取得值，两者均要已认证。RA-09。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs	174	9	keep-contract	记录任选的空值必须来自源码参数声明，保留类型校验，不创造虚拟记录。RA-09、PERS-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	171	5	keep-contract	条件写中没命中的槽保留原槽，不能产生实际未执行的写。SE-01、PERS-02。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	447	17	keep-contract	索引 CASE 最后一个实值仍在剩余域执行数组读取，保持数组边界异常。SE-01、CF-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	703	13	keep-contract	候选更新未选中时从同一已取得数组读取原槽；按本地/借用来源兑现。SE-01、PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs	862	9	keep-contract	互斥索引更新没有选中时保持原数组，路径分裂不隐去状态。MV-02、PERS-02。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_map.rs	41	13	keep-contract	不存在键才取调用者替代；存在键但载荷 null 必须反映真实 null。CF-12、SE-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs	543	13	keep-contract	引用相等在 CASE 余域仍比较原尾引用，保留对象身份而非结构猜测。MA-07、CF-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs	290	21	keep-equivalent	数组界证明校验每个 CASE 分支含尾项；无证明不能把不安全投影改成成功。MA-06。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs	410	21	keep-contract	范围表达式保留源等价的 CASE 尾值，并同样校验精确整数。RA-07、CF-04。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	240	21	keep-equivalent	候选绑定可能包含显式排序，也可能是本来无该节点的关系；缺省不额外添加顺序键。RA-11。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	270	13	keep-contract	只有 FIRST 含源码尾值，依赖收集仍记录尾值的真正读取。RA-01、PERS-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	359	13	keep-contract	空集合用已发布记录参数；不能把普通复合值编成冒充同一记录。RA-09、PERS-08。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	371	13	keep-contract	空集合可用已取得的整型表达式；证明作用域后捕获，不新增读取。RA-09。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	559	5	keep-equivalent	合并两个选择必须同时认证守卫与替代值只读共同入口；不满足保持原结构。MV-02、CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs	646	13	keep-contract	数组元素和调用实参都是合法组合形态，均需检查时序读取。SE-01、PERS-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	78	25	keep-contract	缺席槽、undefined、文本及记录分别按原生 TS 真值，不能用一律真或 null。SE-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	86	25	keep-contract	可选布尔字段在缺少接收槽/字段时为 false，但错误类型仍拒绝。SE-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-dead-or-invalid	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs	99	21	removed	rest 计数等于 len.saturating_sub(from)，与合法切片长及越界空切片相同，不需默认空切片。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	96	13	keep-contract	先查来源声明，再对正式内置异常族使用内置层次；显式局部声明阻止错误推测。AI-09。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	537	13	keep-contract	switch 明示 default 命中仅为未命中其余分支后的余域，不能作为无条件回退。SE-01、MV-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs	1183	21	keep-contract	源声明 Map 缺键替代先按原操作求值再读取；存在空值的区分由 Map 合同保留。CF-12、SE-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	21	13	keep-operational	诊断 ID 未由调用方设置时取时间来源，与正式结果隔离。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	25	21	keep-operational	系统时间早于 Epoch 时的日志 run_id sentinel，不让可选遥测故障阻断业务。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	43	9	keep-operational	日志选配文件不可用时保持可见诊断输出通道，不伪造业务值。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	88	9	keep-operational	没有类别过滤器时默认保留事件；enabled 仍单独控制是否启动诊断。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	106	5	keep-operational	文件出口未启用或不可打开，此输出只写 stderr，不污染结果；调试文档规定未指定文件时 stderr。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	114	9	keep-operational	可选日志时间无可靠 Epoch 则计 0，不影响执行时序。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-operational	implementation/packages/normalizer/crates/normalizer-engine/src/profile.rs	115	5	keep-operational	poisoned 锁仍可取得唯一 File 以尽力写遥测；日志与业务计算隔离，不把历史日志失败变成新业务 Panic。BF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	134	17	keep-equivalent	无指定同值正常完成时取原最后已完成分支；不可删除余域。MV-01、PERS-03。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	176	9	keep-equivalent	布尔分区重写需正面证据；失败保留已定形原表达式，不将证明失败当业务失败。CF-01。	待合并和总验
+46b4d04	normalizer-engine	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1146	9	keep-contract	无能直接选定的已知写时，以声明初值为底叠加真实可达写入，保持状态在线语义。SE-01、PERS-02。	待合并和总验
+46b4d04	normalizer-engine	fallback-equivalent-proof-or-representation	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1208	5	keep-equivalent	数组求和差分只在可严格提取时替换；保留原数学式而非测试强行替代。MA-01、CF-01。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	97	17	keep-contract	可选负号不参加 digits 校验：正数保留完整键，正负合法字面量都精确。BF-02。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	1008	13	keep-contract	封闭性检查必须遍历显式 nullish 右臂，不能因它叫 fallback 而跳过。AI-05、SE-01。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs	62	13	keep-contract	源声明及平台内置异常各有真实父链；不能只查源工程，亦不猜任意未绑定异常。AI-09。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/local.rs	252	21	keep-contract	Map 替代词由明确指令提供，须解析和校验；非隐式平台默认。CF-12。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/local.rs	339	13	keep-contract	未知指令可能没有可用名字；只去掉附加关键词，不改变错误驱动的拒绝。SE-02。	待合并和总验
+46b4d04	normalizer-ir	fallback-duplicate	implementation/packages/normalizer/crates/normalizer-ir/src/local/decimal.rs	41	5	consolidated	同一次 fraction 判定确定 scale 和源游标；无小数部分仍 scale=0，点后无数字仍拒绝。BF-02。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/local/decimal.rs	74	13	keep-contract	非 round 同位置可能由其他 local 指令解释；候选解析失败交回入口分派，正式错误不吞。AI-05。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs	421	21	keep-contract	源码省略首选切片偏移时从下标零开始；明确的空集合 else 仍保留。RA-01。	待合并和总验
+46b4d04	normalizer-ir	fallback-source-or-boundary	implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs	588	17	keep-contract	FIRST 的默认表达式是源码的明确条款，不能以运行时错误或任意中性值替代。RA-01。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/local-directives.mjs	11	55	keep-equivalent	只把 TS 查询无注释转成空集合，不改变指令归属和消耗要求。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/local-directives.mjs	12	54	keep-equivalent	只把 TS 查询无注释转成空集合，不改变指令归属和消耗要求。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	21	37	keep-contract	只识别受支持的类型别名；未知名原样留给后续类型检查。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-event.mjs	36	78	keep-equivalent	无继承子句是空类继承集合；仍拒绝伪造异常类和外来绑定。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-event.mjs	62	29	keep-equivalent	已有同源码解析结果时复用，否则采用同一纯语法工具解析。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	82	43	keep-contract	未被入口显式指定同步时，以源码 async 修饰符判断，不抹掉入口约束。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	184	38	keep-contract	只有有独立传输身份的参数用传输名，普通已绑定本地标识不改名。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	249	38	keep-contract	源码 ?? 是真实空值选择，必须把两臂传进 IR，不在前端预判（SE-01）。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	250	45	keep-contract	源码 ?? 是真实空值选择，必须把两臂传进 IR，不在前端预判（SE-01）。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	259	15	keep-contract	源码布尔短路另一臂是常量；保留源码决定的求值与影响。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	262	31	keep-contract	源码布尔短路另一臂是常量；保留源码决定的求值与影响。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-event.mjs	462	28	keep-equivalent	单类型按一个分支验证，与联合类型逐项检查规则相同。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-event.mjs	547	27	keep-contract	源码 catch 显式异常处理，正常路径和异常路径不得合并成猜测结果。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-event.mjs	580	25	consolidated	与场景投影、监听统一建树，仍用真实已绑定字段。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-event.mjs	585	35	consolidated	与场景投影、监听统一建树，仍用真实已绑定字段。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-links.mjs	70	7	keep-contract	链接器允许源码中执行型 .js 说明符指向项目 .ts；仍校验真实路径和内容来源。	待合并和总验
+46b4d04	tools-front	fallback-operational	implementation/tools/frontend/module-links.mjs	76	7	keep-operational	不存在显示缺失相对链接，其他源路径拒绝保留真实错误消息。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-listener.mjs	162	54	keep-contract	无合法外部端口时保留未绑定调用 IR 让执行引擎以可达性裁决（AI-05）。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-listener.mjs	194	28	consolidated	与场景投影、事件统一建树，仍使用经过写入域校验的字段。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-listener.mjs	196	69	consolidated	与场景投影、事件统一建树，仍使用经过写入域校验的字段。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-projection.mjs	73	38	keep-contract	无参数 entryState 标记用 true 表示存在；componentProp 带参数已单独校验。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-tuple.mjs	62	35	keep-contract	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-tuple.mjs	98	33	keep-contract	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-tuple.mjs	107	30	keep-contract	形状或布尔 lowering 不成立，返回明确拒绝，不吞掉条件或合成值。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-tuple.mjs	159	30	keep-equivalent	checker 联合域检查涵盖单一类型；不擅自加输入标签。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/module-tuple.mjs	162	39	keep-equivalent	checker 联合域检查涵盖单一类型；不擅自加输入标签。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/module-unknown-text.mjs	107	67	keep-contract	只有路径守卫证成的绑定才能窄化；其他分支保留原始输入身份（SE-03）。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/source-syntax.mjs	32	38	keep-equivalent	AST 不带修饰符等同空修饰符列表，保持导出判断。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/source-syntax.mjs	42	45	keep-contract	保留原声明名和导出别名两个角色，不将别名当原声明。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/source-text.mjs	12	5	keep-contract	UTF-8 解码唯一边界；预期格式错误分类，其他错误继续传播，不替换坏码点。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	25	44	keep-contract	先检查标准标量，再按受支持的只读向量、Map 和其他容器域检查，未知类型仍拒绝。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	71	35	keep-equivalent	checker 没给别名符号时只用 checker 的真实声明符号，不猜构造方式。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	252	7	keep-contract	可表达的原生类型缩窄转专用 IR，否则使用原标量 lowering，语义执行仍交内核。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	306	36	keep-equivalent	已连工程用图 checker，不连工程保留已有模块 checker；两者都是真实静态查型。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	353	35	keep-contract	官方调用只有能核实官方绑定时才启用，不根据名字推断标准行为。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	471	37	keep-contract	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	472	36	keep-contract	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	483	33	keep-contract	原生可选调用/字段访问的源码备选按可空守卫执行，不捏造返回值或字段。	待合并和总验
+46b4d04	tools-front	fallback-operational	implementation/tools/frontend/standalone.mjs	521	53	keep-operational	已连源有来源标记时用实际标记，否则使用已知当前文件。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	646	37	keep-contract	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	649	13	keep-contract	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	655	85	keep-contract	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	660	36	keep-contract	本来源码带故障/空值备选；构造 IR 保留求值身份和条件，不删源码分支。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	765	14	keep-contract	直接变量返回已取得的绑定及元数据；否则下沉为按名字读取而非前端计算。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	789	99	keep-contract	显式官方 defaultIfBlank 是业务操作；空字符串与缺席的区别由其合同定义。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	809	35	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	811	30	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	812	67	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	813	29	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	818	36	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	831	30	keep-contract	按源码短路，保留选择值而非恒定布尔；无法按受支持域翻译就拒绝。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	862	83	keep-contract	确切数值比较使用正向运算表，非数值域仍在先前校验限定。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	881	34	consolidated	记录读取和向量长度共享同一已取得节点/变量引用选择，保持各自类型与路径检查。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	893	92	consolidated	记录读取和向量长度共享同一已取得节点/变量引用选择，保持各自类型与路径检查。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	976	50	keep-contract	解构显式重命名仍读取原字段；没改名才使用绑定名。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	1063	37	keep-contract	有语句序列则保留；只对源码表达式形式补 IR return，不能把缺失语句当自由返回。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/standalone.mjs	1105	60	keep-contract	记录参数使用声明别名；其他参数继续走类型域映射，不放宽输入。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	1108	58	keep-equivalent	没有已翻译 helper 时不发布伪造函数；有则照常发布对应源码块。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standalone.mjs	1129	86	keep-equivalent	本地干净工程只有入口时无需空 helper 文件；真正 helper 仍附原始来源。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/standard-library.mjs	36	50	keep-equivalent	无 valueDeclaration 时用同一 checker 提供的首声明，并继续校验原始官方绑定。	待合并和总验
+46b4d04	tools-front	fallback-operational	implementation/tools/frontend/ts-diagnostics.mjs	16	19	keep-operational	优先使用公开文件标签，其次用 checker 源文件名，保留真实位置。	待合并和总验
+46b4d04	tools-front	fallback-equivalent	implementation/tools/frontend/ts-diagnostics.mjs	25	42	consolidated	先由 at 负责行列和文件名；只在无可展示位置时再保留文件名，不再上下两层重复求文件名。	待合并和总验
+46b4d04	tools-front	fallback-operational	implementation/tools/frontend/typed-module.mjs	78	32	keep-operational	不同 TS 禁用严格检查声明的 AST 坐标使用对应节点，不猜测位置。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/typed-module.mjs	80	43	keep-contract	路径、类型引用和 lib 引用在正式准入都需要检查，不让低优先级项漏查。	待合并和总验
+46b4d04	tools-front	fallback-contract	implementation/tools/frontend/typed-module.mjs	136	30	keep-contract	只有原 checker 可获取的绑定或表达式/类型节点才查域，不凭文本生成类型。	待合并和总验
+46b4d04	tools-scene	fallback-contract	implementation/tools/scenarios/module-project.mjs	27	45	keep-contract	别名需保留已绑定的状态根与路径；普通绑定使用自身根（SC-04）。	待合并和总验
+46b4d04	tools-scene	fallback-equivalent	implementation/tools/scenarios/module-project.mjs	42	25	consolidated	和事件、监听共用同一个已验证状态字段的观察树入口。	待合并和总验
+46b4d04	tools-scene	fallback-equivalent	implementation/tools/scenarios/module-project.mjs	44	67	consolidated	和事件、监听共用同一个已验证状态字段的观察树入口。	待合并和总验
+46b4d04	tools-scene	fallback-operational	implementation/tools/scenarios/module-project.mjs	82	92	keep-operational	表达式形状没有文本时用操作符帮助定位正式拒绝。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	.githooks/pre-push	9	9	keep-contract	删除 Git 引用使用全零本地 OID，没有待检树。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	28	15	keep-contract	未知代码语言仍能按转义纯文本展示；不臆造语法高亮。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	30	76	keep-contract	无代码语言标签时用可读的通用标签。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	71	11	keep-equivalent	没有内联 token 就没有标题文本，空列表与无文本等价。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	82	64	keep-contract	无法解码的链接不成为本地文件引用。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	85	3	keep-contract	仅片段引用解析到当前文档。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	86	27	keep-contract	目录链接定位到目录入口文档。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	109	3	keep-contract	没有一级标题的文档使用文件名，种子 YAML 显示专属标签。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	115	105	keep-contract	只有被滤掉字符的标题仍分配非空锚点，同名后缀避免冲突。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	139	5	keep-operational	编辑中关联目录有误时设计正文仍可读，种子页显示具体状态；不生成不存在的测试内容。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	141	45	keep-operational	关联目录不可用时不生成任何测试链接，随状态提示显示。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	165	32	keep-operational	可选参考文件不可取时不把它加入已打开文档，主文档与关联表仍可读。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/content.mjs	182	47	keep-contract	目录未声明显示别名时沿用文档自身标题，现有种子确实包含 Hello World 前缀。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	28	1	keep-operational	控制记录可能已被并发关闭事件清掉；最佳努力清理不阻断下一次启动。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	34	9	keep-contract	只承认当前用户私有目录中的正确控制记录，畸形记录不用于发送停止请求。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	41	11	keep-operational	无响应体时无流可取消；有流时释放响应。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	42	9	keep-operational	成功或旧控制入口不再有效时清理陈旧记录；不承认未经确认的停止。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	44	9	keep-operational	控制端口已关闭则清理陈旧记录；网络超时等不被解释为已停止。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	54	9	keep-operational	既有目录属于重启正常路径；后续仍核验目录类型、权限和属主。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	74	5	keep-operational	并发关闭请求复用同一关闭任务，避免重复执行 stop。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	78	28	keep-operational	关闭失败反馈内部控制调用方，不伪造成功。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	88	5	keep-operational	控制记录写入失败时关闭监听，移除临时文件，再抛原错误。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	97	1	removed	正式路径是带认证 token 的控制监听；删除端口争用时借 lsof、ps 及进程信号关闭旧版的整条旁路。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	128	5	removed	移除旧探测成功才重试默认端口的第二分支；当前控制关闭在监听前完成。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	133	13	removed	旧版停止后的第二次默认端口重试随兼容路径删除；首次非占用错误仍传播。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/lifecycle.mjs	136	5	keep-operational	默认端口仍被占用时让系统分配可用端口，不停止无法认证的监听服务。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/open.command	7	3	keep-operational	macOS Finder 启动不一定加载 Homebrew 路径，补齐查找目录。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/open.command	15	7	keep-operational	缺少阅览器包时从锁定清单安装，已有依赖不重复操作。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/open.command	18	7	keep-operational	关联用例的 YAML 工具来自正式测试路径，缺包仅按锁定版本安装。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	19	47	keep-contract	首次打开不带文档路径的锚点时从设计首页定位，页内锚点继续用当前页。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	21	43	keep-contract	纯文档路由允许不指定标题。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	25	47	keep-operational	无效百分号编码不会崩溃渲染，仍由正常的未找到页面路径处理。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	44	12	keep-contract	缺少主题导读时仍可从扁平列表访问子文档，不误归其他主题。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	75	52	keep-operational	新增但未指定排序的有效导航组排在已知组后，不丢失记录。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	146	76	keep-contract	已滚到底且路由未指向可见标题时标识最后一节。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	183	27	keep-contract	不可解析路由仍有通用面包屑及返回首页指引。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.js	203	5	keep-contract	没有有效页内目标时页面置顶，不保留上一页滚动位置。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	27	7	keep-contract	离线导出引用实际文件，在线页引用只读服务路径；两种交付是明确用户契约。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	39	51	keep-operational	系统不同使用受支持的默认浏览器入口。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	41	3	keep-operational	浏览器启动失败仍提供可打开地址，阅览服务有效。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	51	15	keep-contract	HEAD 保留响应元数据但不发送正文。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	58	7	removed	旧启动辨认路由的唯一本仓消费者是已移除的旧版回退；正式页面和私有关闭路由保持不变。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	67	7	keep-contract	未登记路由给真实 404，不回退至其他文件。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	70	19	keep-contract	引用丢失与内部读取错误分别报告 404、500。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	77	5	keep-operational	启动失败/已经停止不重新关闭未监听服务。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/reader.mjs	100	5	keep-operational	成功或失败均放行等待启动结果的关闭请求，不留悬挂 Promise。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/test-pages.mjs	27	1	keep-contract	种子仍显示无派生状态。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/test-pages.mjs	36	5	keep-operational	缺少专门设计意图小节时仍在标题后显示真实的种子和测试链接。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/test-pages.mjs	56	55	keep-contract	测试断言未另指定诊断位置则展示真实配置入口，不生成虚构的偏移。	待合并和总验
+46b4d04	tools-reader	fallback-runtime	implementation/apps/design-reader/test-pages.mjs	92	119	keep-contract	设计种子可能尚未有正式用例，不伪造链接。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/check_boundaries.py	49	22	keep-operational	缺模块由 names 差集单独报告，这里继续检测已知模块违规。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/check_boundaries.py	51	30	keep-operational	缺入口包仍报告，而非 KeyError 中断其他架构证据。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/check_profile_log.sh	26	36	consolidated	上一条已验证合法 SQL 日志表达，仅保留这一条对 Rust 调试格式的拒绝。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/health.py	55	20	removed	Rust 源码必须为 UTF-8；损坏不能假装零行。显式 UTF-8 读取并传播解码错误。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/health.py	88	13	keep-equivalent	只有工作区本地已登记节点有外边，图中未知终点不生成假依赖。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/health.py	154	9	removed	协议扫描不可静默跳过损坏文本；记录明确违反，仍扫描其余文件。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/health.py	284	30	removed	collect 唯一生产者保证合同字典存在；缺字段应报告形状错误，不当作零违反。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/architecture/health.py	285	27	removed	collect 唯一生产者保证输入协议字典存在；缺字段不能按满分处理。	待合并和总验
+46b4d04	tools-dev	fallback-runtime	implementation/tools/rust-format	69	31	keep-contract	无受检文件时统一报缺少普通文件，绝不读工作区或按检查通过。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	301	10	consolidated	类接收者与接口接收者原来各自先查形参再查顶层局部，改成共同声明查询；顺序、匹配范围和缺少绑定时的结果不变。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	554	10	consolidated	接口接收者统一复用类接收者的局部声明查询；具体类型仍须通过 specialized_interface。	待合并和总验
+46b4d04	java-frontend	invariant	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	968	18	removed	字符串按点反向拆分始终有首段；去掉重新取整个短名的死路径，保留异常类别和遮蔽拒绝。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	988	67	keep-contract	非包限定名没有来源包，空所有者进入源码异常名解析；限定名保留所属声明上下文。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1002	18	keep-contract	源文件异常父链和已批准的内置异常层次互补；解析不成功仍拒绝，不推断外部类型。	待合并和总验
+46b4d04	java-frontend	diagnostic	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1332	60	removed	唯一可达交接调用总传源码定位符；改必传定位符，删除内部入口键作为外部轮询拒绝定位的备用值。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1708	82	keep-contract	接口方法中的隐式接收者 this 无普通局部声明，必须由当前已绑定的接口接收；仍须独立验证方法成员。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission.rs	1927	41	keep-contract	源码方法定位若没有限定所有者，则按空包解析；异常声明仍需通过类型绑定或拒绝。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	173	54	keep-contract	仅通过零参隐式构造证明后使用空形参；实际构造器仍检查规定签名和实参。	待合并和总验
+46b4d04	java-frontend	diagnostic	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	518	14	keep-contract	缺 # 的输入没有调用段，用原定位串报告合法性错误，不生成入口。	待合并和总验
+46b4d04	java-frontend	source-identity	implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs	671	48	keep-contract	静态入口没有接收字段，只用根类名；实例入口加已证明接收字段。保持 PERS-04。	待合并和总验
+46b4d04	java-frontend	source-shape	implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs	19	36	keep-contract	前置轮询扫描按已存在语句检查，无方法体并不被当成有效可执行代码；后续验收仍必须处理实现缺口。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	377	47	keep-contract	没有源码 else 时没有可执行的假侧语句，条件内控制转移只检查有声明的块。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	431	65	keep-contract	缺少 else 合同表示不可能从该块产生 break；不能假定逻辑守卫或循环结果。	待合并和总验
+46b4d04	java-frontend	capacity	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	444	14	consolidated	未知文字端点仍用规定前缀上界，但已知文字端点不再先尝试主机宽度转换；非负 i128 先统一取上界。	待合并和总验
+46b4d04	java-frontend	capacity	implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs	452	14	consolidated	主机整数域终点推导的次数先在 i128 和预算合取，再做保证可表示的转换；实际容量拒绝仍保留。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	223	52	keep-contract	先取词法局部，实例方法中没有局部时才按源码取自身字段；静态方法不借字段兜底。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	431	22	keep-contract	有构造绑定证据时用已选泛型类型，否则使用源码显式类型；不将未解析泛型变成任意类型。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	495	22	keep-contract	有精确 fresh 调用证据时优先，普通已绑定调用退到独立方法查找，仍检查可见性和唯一性；不任取多重候选。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	644	18	keep-contract	缺少静态证明时保留 Kind::Unresolved 供有上下文的消费者判断，不将缺证据伪造为某个基础类型。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1116	47	keep-contract	Object 上下文中非同类数值/布尔条件可交付引用域；实际臂值由执行引擎求得，不替换为缺省结果。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1132	47	keep-contract	非 Object 上下文中先执行真实类型冲突拒绝，无可声明的数值联合保留未解析，不悄悄选一个候选类型。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs	1907	47	keep-contract	未写 else 的语句没有假侧执行体，仍保留分支守卫与真实真臂；不得删掉条件求值。	待合并和总验
+46b4d04	java-frontend	diagnostic	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	242	59	keep-contract	降解 Option 丢失节点详情时仍须拒绝并报告 NORM-PROJECT；没有可证明的统一精细错误码，不吞掉缺口或伪造 PERS。	待合并和总验
+46b4d04	java-frontend	diagnostic	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	875	14	keep-contract	调用实际参数无法按形参域交付时保留显式失败原因；不是猜测或替参数补值。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1311	22	keep-contract	一般静态域和可解析的源码记录数组是不同正规类型分支；都没有绑定才拒绝，非替换运行值。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs	1373	72	keep-contract	普通域与已声明源码行对象分别交付；记录来源有证明后才取得对象域，不引入动态绑定。	待合并和总验
+46b4d04	java-frontend	binding	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	264	22	keep-contract	实例化证据可能是具体化后的泛型类型；无替换证据时由原声明独立通过 local_domain 和 instantiated，不臆造类型。	待合并和总验
+46b4d04	java-frontend	invariant	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	872	61	keep-contract	这处不是正常 fallback，46b4d04 已发统一 UNREACHABLE；入口准入解析自身静态整体的类归属，不补虚拟类。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	920	81	keep-contract	允许端口返回已准入的基础域或投影记录，返回域再走闭合白名单检查；顺序保持实际声明。	待合并和总验
+46b4d04	java-frontend	invariant	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs	1049	18	keep-contract	不是返回任选实现的 fallback，46b4d04 已对准入阶段保证的 qualified super 绑定发统一 UNREACHABLE。	待合并和总验
+46b4d04	java-frontend	type-proof	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	78	30	keep-contract	普通本地域或独立证明的投影行域分别交付，未把不同域合成通用值；保持显式扩展语义。	待合并和总验
+46b4d04	java-frontend	diagnostic	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	733	26	keep-contract	不满足目标状态类型时给出 NORM-PROJECT，且不忽略写入或代入默认值。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	892	52	keep-contract	显式 switch default 没有标签列表，不是生成虚假的标签；缺省位置仍由源语法确定。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1388	58	keep-contract	缺少显式 else 表示该路径无本地语句；前端仍保留守卫和后续执行。	待合并和总验
+46b4d04	java-frontend	source-default	implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs	1446	47	keep-contract	没有 else 的假路按空语句列表交付，不在前端推断是否会实际执行。	待合并和总验
+46b4d04	simulator-parser	source-default	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	168	14	keep-contract	接口没有记录类型实参的空列表保持未参数化声明形状；消费者仍核验实际专门化。	待合并和总验
+46b4d04	simulator-parser	source-default	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	269	14	keep-contract	无参数注解是空列表，不应伪造可空、外部或其他标记。	待合并和总验
+46b4d04	simulator-parser	source-default	implementation/packages/normalizer/crates/simulator-parser/src/ast.rs	481	46	keep-contract	有/无 else 都纳入语法流证明，无 else 当空块而非擅自判定条件，不替代执行。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	206	9	keep-contract	变量声明与表达式共享首部；声明未识别时需从原游标交表达式解析，实际语法仍独立验证。	待合并和总验
+46b4d04	simulator-parser	source-default	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	366	30	keep-contract	普通 switch 可无 default，表达式 switch 在前面另行检查穷尽合同，不能用空默认来放行。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	502	13	keep-equivalent	switch 标签前瞻成功与否都恢复游标，后续真正处理 case/default 与选值；不是执行层回退。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	639	13	keep-contract	Type identifier 候选必须等固定后缀匹配才提交；失败恢复源位置以保留合法表达式等其他语法。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	801	17	keep-contract	仅声明数组类型且读到左花括号时适配数组简写，普通初始化仍交表达式解析。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	831	9	keep-contract	标识符后未出现 :: 时不是方法引用；从同一原位置尝试合法普通初始化，而非吞已识别的非法引用。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	845	25	consolidated	括号内无参数名时仍当未识别 lambda，移到统一回滚单出口；箭头前、后的拒绝界线不变。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	853	25	consolidated	括号内无参数分隔符时由同一 rollback 出口恢复游标，不吞已取得的 lambda AST。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	861	13	consolidated	未读到裸参数时由同一 rollback 出口恢复游标，保留合法普通表达式。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	866	13	consolidated	读到形似参数但无 -> 时由同一 rollback 出口恢复游标，不将 switch rule 箭头改变为 lambda。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1069	21	keep-contract	当前结合层不能消耗较低优先级 instanceof；回放给外层优先级解析，不能删除识别。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1224	9	keep-contract	括号未通过 cast 形状时仍能是合法分组表达式或实参，不应一概拒绝。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1268	9	keep-contract	非准确最小整数文字量级时保留普通一元负号语法；宿主 MIN 只用于合法直接文字。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1296	17	keep-contract	引用/数组转型的操作数不得把分组后的符号 + 或 - 当作转型操作数；交外层解析。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1310	17	keep-contract	开括号后没有可读类型不代表语法不合法；仍可能是值分组。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1316	13	keep-contract	候选类型后无闭括号时不是 cast，可由分组表达式独立验证。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1335	13	keep-contract	引用 cast 要求合法 UnaryExpressionNotPlusMinus 起点；非匹配恢复原游标保留普通分组。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1428	21	keep-equivalent	拒绝未支持的构造器委派前回到准确源位置，未尝试将其降解为普通方法。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1578	59	consolidated	已入队的真正反斜线字节消费后至多等于 EOF；共享转义游标检查，不将超出输入的内部错误伪装空片段。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	1643	67	consolidated	文本块共用普通转义的游标不变量；EOF 的空片段仍让转义验证正常报错。	待合并和总验
+46b4d04	simulator-parser	source-representation	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	52	37	keep-equivalent	没有 Java Unicode 翻译时复用原源码，而非构造不同文本；存在翻译时保留真实 Java 输入和原始定位。	待合并和总验
+46b4d04	simulator-parser	source-representation	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	55	10	keep-equivalent	没有 Unicode 转义时无代理单元映射，空映射与原输入同义；翻译后仍保留精确 UTF-16 代理。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	61	10	keep-contract	若扫描记录了更准确的词法错误，用它而非次级语法形状失败；除此保留真实解析结果。	待合并和总验
+46b4d04	simulator-parser	grammar	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	269	13	keep-contract	限定名后点号不是完整新名字时不能消费该点号；外层仍须独立验证通配符或后续语法。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	313	17	removed	同前缀的非关键字只计算 next_pos 尚未修改游标，删除赋回原游标的无效恢复，不改变是否匹配。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	621	35	keep-contract	非法类型名的诊断保留声明的外部所有者；顶层没有所有者才只用短名。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/parser.rs	1038	18	removed	rsplit 总产生首段（哪怕空输入）；删除再次读取整段的死默认，嵌套类构造器仍取末段。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	119	22	removed	split 总产生首段，不存在再次取整个类名的情况；同 nest 的可见性保持原有词法首段。	待合并和总验
+46b4d04	simulator-parser	binding	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	194	38	keep-contract	命名包和未命名包的 import 冲突检查正视源码声明位置，无前缀时保留原身份。	待合并和总验
+46b4d04	simulator-parser	binding	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	381	14	keep-contract	简单名本来没有嵌套名称后缀，保留单独 import 查找；存在后缀时必须绑定实际源码声明。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	420	45	keep-contract	存在多个同包不可见成员时保留同一源码扫描顺序中的首个禁用访问；不放行访问。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	440	33	keep-contract	跨包访问缺证明时保留首个真实诊断，普通类型访问和方法访问各按其已知绑定展示。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	441	31	keep-contract	类型访问没有被调用成员名，诊断只显示已绑定类；方法访问包含正式目标。	待合并和总验
+46b4d04	simulator-parser	diagnostic	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	464	37	keep-contract	未许可的宿主类型导致拒绝；保留首个定位，不以其他保真适配替代。	待合并和总验
+46b4d04	simulator-parser	binding	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	471	13	keep-contract	Java 隐式 java.lang 引用只在词法/显式绑定消歧之后考虑；不能跨来源猜空缺。	待合并和总验
+46b4d04	simulator-parser	invariant	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	541	47	removed	split 始终产生首段，删除空迭代器默认；仍优先保护局部和泛型参数遮蔽。	待合并和总验
+46b4d04	simulator-parser	binding	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	560	5	keep-contract	未能静态绑定为类接收者时走普通表达式绑定；不把没有证据的接收表达式认作静态类。	待合并和总验
