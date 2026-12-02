@@ -38,6 +38,7 @@ type TableColumns = BTreeMap<String, BTreeMap<String, String>>;
 
 struct RelationSources<'a> {
     arrays: &'a BTreeSet<String>,
+    record_arrays: &'a BTreeSet<String>,
     parameters: &'a BTreeMap<String, String>,
     tables: &'a TableColumns,
 }
@@ -154,7 +155,7 @@ fn closed_computed_value(
             use math::RelationAggregateKind::{Count, FirstValue, NthValue, Sum};
             if kind == Count
                 && matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
-                    if sources.arrays.contains(name) && alias == "value")
+                    if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains(name)))
                 && select.is_none()
             {
                 return false;
@@ -299,6 +300,7 @@ pub(super) fn publish(
     nodes: &[Definition],
     expression: Option<&Expr>,
     arrays: &BTreeSet<String>,
+    record_arrays: &BTreeSet<String>,
     domains: &BTreeMap<String, String>,
     names: &BTreeMap<String, String>,
     acquired_path: impl Fn(u64, &[String]) -> Option<String>,
@@ -307,6 +309,7 @@ pub(super) fn publish(
 ) -> Result<Publication> {
     let sources = RelationSources {
         arrays,
+        record_arrays,
         parameters: domains,
         tables,
     };
@@ -436,6 +439,7 @@ pub(super) fn publish(
                                 "boolean" => "bool",
                                 "text" => "text",
                                 "text?" => "text?",
+                                "opaque_reference" => "unknown",
                                 _ => return false,
                             };
                             domains.get(name).is_some_and(|kind| kind == domain)

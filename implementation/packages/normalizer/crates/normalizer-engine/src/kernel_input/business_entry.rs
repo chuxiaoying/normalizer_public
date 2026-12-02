@@ -554,6 +554,7 @@ impl EntryContext {
             &result.temporal_definitions,
             returned,
             &self.scalar_array_symbols(),
+            &self.record_array_symbols(),
             &domains,
             names,
             acquired_path,
