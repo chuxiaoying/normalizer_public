@@ -613,8 +613,10 @@ fn canonical_disjoint_literal_arms(
     (sorted != arms).then(|| crate::builder::case_when(sorted, fallback.clone()))
 }
 
-/// Keep the complete binary choice behind every earlier arm. An explicit
-/// default closes a total choice, as do adjacent strict integer tests.
+/// Keep the complete binary choice behind every earlier arm. A mixed
+/// conjunction/disjunction and its distributed complement can be compared
+/// with an explicit default. Adjacent strict integer tests prove their
+/// own complete partition.
 fn orient_complete_suffix(
     branches: &[(Expr, Expr)],
     ctx: &dyn crate::sort_context::SortContext,
@@ -626,9 +628,22 @@ fn orient_complete_suffix(
     let explicit_default = no_guard.as_bool() == Some(true);
     let integer_partition = acquired_integer_strict_bound(yes_guard).is_some()
         && (explicit_default || adjacent_acquired_integer_bounds(yes_guard, no_guard));
+    use crate::BinOpKind::{And, Or};
+    let mixed_guard = || match yes_guard.as_binop() {
+        Some((And, _, _)) => flatten_and(yes_guard)
+            .into_iter()
+            .any(|term| matches!(term.as_binop(), Some((Or, _, _)))),
+        Some((Or, _, _)) => flatten_or(yes_guard)
+            .into_iter()
+            .any(|term| matches!(term.as_binop(), Some((And, _, _)))),
+        _ => false,
+    };
     let total_partition = explicit_default
         && !prefix.is_empty()
-        && [yes_guard, yes, no].into_iter().all(super::boolean_casewhen::total_value);
+        && mixed_guard()
+        && [yes_guard, yes, no]
+            .into_iter()
+            .all(super::boolean_casewhen::total_value);
     if !integer_partition && !total_partition {
         return None;
     }
