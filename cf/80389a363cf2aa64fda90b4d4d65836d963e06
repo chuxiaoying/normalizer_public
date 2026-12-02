@@ -1,0 +1,51 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_160143a6ba73f6 1037,2161-2162,2164
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_bf25257a817dfa::t_15c250888c5eb4 1165-1167,1175-1182,1631,1670
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_1c1ab854ad9bb2 34-57
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_3bb943aa4bb7c3 384-395,403,410,415,422-423,489,1447-1455
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_e45213b7f96e5d 816-821
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_bf25257a817dfa::t_a74fd5a62d6533 559-560
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-break-in-the-enhanced-loop-keeps-the-enclosing-batch-and-switch/case.yaml
+  s_bf25257a817dfa::t_30786a8b19f1ba 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-break-in-the-enhanced-loop-keeps-the-enclosing-batch-and-switch/src/SmallLoop.java
+  s_bf25257a817dfa::t_489fab3dada302 1-19
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-null-array-fails-before-its-first-enhanced-loop-item/case.yaml
+  s_85b97adf1e602f::t_1e40ef6e69e30c 1-11
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-null-array-fails-before-its-first-enhanced-loop-item/src/SmallLoop.java
+  s_85b97adf1e602f::t_49a0d16363e398 1-10
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-observes-a-later-slot-write-before-breaking/case.yaml
+  s_85b97adf1e602f::t_c61e0cb5483023 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/failed-array-acquisition-prevents-the-enhanced-loop-body/case.yaml
+  s_85b97adf1e602f::t_46afd600d53675 1-7
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/failed-array-acquisition-prevents-the-enhanced-loop-body/src/SmallLoop.java
+  s_85b97adf1e602f::t_5367d0d1e70fdf 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cf80389a363cf2aa64fda90b4d4d65836d963e06",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
