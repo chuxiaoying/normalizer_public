@@ -137,29 +137,32 @@ pub fn register_func(
 ) -> FuncKey {
     let key_hint = (name.to_string(), param_types.clone());
     let reg = registry();
-    // Recheck under the writer so concurrent first registrations share a key.
-    {
-        let current = reg.read().unwrap();
-        if let Some(key) = current.existing_key(&key_hint, return_type, &semantics) {
-            return key;
+    loop {
+        {
+            let current = reg.read().unwrap();
+            if let Some(key) = current.existing_key(&key_hint, return_type, &semantics) {
+                return key;
+            }
         }
-    }
-    let mut writer = reg.write().unwrap();
-    if let Some(key) = writer.existing_key(&key_hint, return_type, &semantics) {
+        let mut writer = reg.write().unwrap();
+        if writer.name_arity_index.contains_key(&key_hint) {
+            // Another caller installed this permanent entry. Check its contract
+            // under the read lock so a conflict cannot poison the registry.
+            continue;
+        }
+        let key = FuncKey(
+            u32::try_from(writer.entries.len())
+                .expect("[NORM-ANALYSIS-INCOMPLETE] primitive contract registry exhausted"),
+        );
+        writer.entries.push(FuncEntry {
+            name: name.to_owned(),
+            param_types,
+            return_type,
+            semantics,
+        });
+        writer.name_arity_index.insert(key_hint, key);
         return key;
     }
-    let key = FuncKey(
-        u32::try_from(writer.entries.len())
-            .expect("[NORM-ANALYSIS-INCOMPLETE] primitive contract registry exhausted"),
-    );
-    writer.entries.push(FuncEntry {
-        name: name.to_owned(),
-        param_types,
-        return_type,
-        semantics,
-    });
-    writer.name_arity_index.insert(key_hint, key);
-    key
 }
 
 /// 查询 FuncKey 对应的函数名（用于 Display）。
