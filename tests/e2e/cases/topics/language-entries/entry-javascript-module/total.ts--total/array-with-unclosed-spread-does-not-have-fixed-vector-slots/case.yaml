@@ -1,6 +1,13 @@
-intent: "仅固定槽构造能当作关闭的数值向量字面量；来自输入的可变长展开不能被重解释为固定槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。RA-11 按已取得序列的原有顺序保留内容。源码将只读输入展开、末尾加 2，结果仍为数值向量。它不是固定长度字面量，但这不足以认定此项原生操作必须拒绝。"
+intent: "只读序列展开后追加一个元素，应完整保留任意长度输入的成员、重复值和位置；新增元素独占最后一个位置，空输入也成立。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - readonly Vector literal requires a closed list of numbers
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: "true"

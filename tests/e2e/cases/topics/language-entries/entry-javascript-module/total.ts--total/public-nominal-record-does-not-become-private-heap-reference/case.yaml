@@ -1,6 +1,13 @@
-intent: "类型名可见不意味着调用方的借入记录有可观察的局部对象身份；不把结构字段猜成类归属。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-03、MA-07 保留对象身份与运行时类型。Box 是结构接口，入参可以是 Token 实例；instanceof 检查并不要求入参先来自新建的私有对象，拒绝这一来源需要依据。"
+intent: "结构接口可以接收字段相同的类实例和普通对象。经同一形参进行运行时类检查，只有由 Token 构造的对象匹配。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - nominal membership needs an acquired object reference
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      useToken:
+        position: 0
+        type: bool
+  R: useToken

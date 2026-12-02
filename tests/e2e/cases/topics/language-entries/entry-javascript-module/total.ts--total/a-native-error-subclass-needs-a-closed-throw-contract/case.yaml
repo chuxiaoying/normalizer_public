@@ -1,6 +1,25 @@
-intent: "不同抛出对象不能仅凭类名或字段猜成已声明原生文本异常；异常合同必须由明确的源码声明提供。 【设计质疑】状态、动作或外部完成的边界（复核断言）。PERS-03 要求保留实际抛出的值及身份，并明确 TypeScript 抛出值可以没有异常类。本例 throw 的对象有本地构造与字段，要求原生 Error 构造器和文本实参，需要独立依据。"
+intent: "本地类实例可以作为 TypeScript 的抛出值。正数路径交付带有原因字段的 LocalFailure，其他路径返回原数值。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - native error needs its checked platform constructor and a text argument
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  types:
+    LocalFailure:
+      fields:
+        reason: text
+  throws:
+    - type: LocalFailure
+      when: amount > 0
+      payload: |-
+        {
+          reason: "stop"
+        }
+      payload_type: LocalFailure
+  R: amount

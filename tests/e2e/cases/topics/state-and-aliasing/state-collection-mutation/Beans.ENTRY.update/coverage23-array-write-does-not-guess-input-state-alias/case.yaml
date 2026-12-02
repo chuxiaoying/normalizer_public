@@ -1,7 +1,33 @@
-intent: "入口数组与同一入口状态数组有可能互为别名，不能假定它们独立后发布只有单边可见的写入。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。数组来自不同入口来源，不能擅自证明互异。但当它们相同，incoming[0] 能读到 next；不同时读原入参。断言一律拒绝应说明为何无法按真实引用身份及越界域分别表达。"
+intent: "状态数组与入参数组可能指向同一对象。成功写入后，同一数组两次读到新值，互异数组保留入参原首项；越界前已经发生的写入仍保留。"
 entry: src/StateList.java#Beans.ENTRY.update
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "borrowed array write cannot establish aliases across entry state and array inputs"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/StateList.java#Beans.ENTRY.update
+    returns: number
+  P:
+    parameters:
+      next:
+        position: 0
+        type: number
+      incoming:
+        position: 1
+        type: number[]
+  E:
+    values:
+      kind: state
+      source: src/StateList.java#Beans.ENTRY.values
+      type: number[]
+  S:
+    - write:
+        target: values[0]
+        value: next
+        when: 0 < LENGTH(values)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(incoming) OR 0 == LENGTH(values)
+  R: |-
+    next + CASE
+      WHEN incoming == values THEN next
+      ELSE FIRST(value FROM incoming)
+    END

@@ -1,3 +1,22 @@
-intent: "可编译的文本局部不是入口状态记录别名；不能把它的宿主成员当作该状态根的字段。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。caption 已从已声明状态取得，其 length 观察的是文本长度。把它误作另一记录根才需拒绝，原生属性读取不需要另建状态。"
+intent: "由已有状态读取并绑定在局部别名上的文本按 JavaScript 的 UTF-16 码元观察长度。空文本记零，指定补充平面字符占两个码元，其他非空文本记一。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection property read needs a record binding: caption"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        summary:
+          caption: text
+  R: |-
+    CASE
+      WHEN arrears.summary.caption == "" THEN 0
+      WHEN arrears.summary.caption == "🦊" THEN 2
+      ELSE 1
+    END

@@ -1,7 +1,17 @@
-intent: "额外基例落在已终止的非正域内，不能为正数递归补足遗漏的余数；重复覆盖零不证明全部链。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。第二个零点判断确实被前项覆盖，但 n <= 0 已涵盖 0 和 -1，所有正整数反复减 2 都会停止。没有覆盖另一个余数的额外等式，不足以断言缺少停止证据。"
+intent: "每次减二的整数递归按实际停止域计数。被非正出口覆盖的零点判断不改变结果，正奇数到达负一，贡献下一个偶数。"
 entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n <= 0 THEN 0
+      ELSE 2 * QUOTIENT(n + 1, 2)
+    END

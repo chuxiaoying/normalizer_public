@@ -1,6 +1,18 @@
-intent: "文本长度不是只读向量数值倍数；没有适配的文本观察不能借同名属性套用向量长度合同。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01 要按实际接收者求值：label 是 string，这里读其原生文本长度。RA-11 的只读向量基数不是文本属性的准入条件，两个长度操作须分别检验。"
+intent: "文本形参按 JavaScript 的 UTF-16 码元观察长度。空文本记零，指定补充平面字符占两个码元，其他非空文本记一。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - length requires a direct declared non-null readonly Vector
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: |-
+    CASE
+      WHEN label == "" THEN 0
+      WHEN label == "🦊" THEN 2
+      ELSE 1
+    END

@@ -1,7 +1,8 @@
-intent: "按值端口取得可空记录字段之前必须先证明接收者存在；不能把未判空输入擅自视为已分配记录。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-08、PERS-02 要按端口实参合同区分 null 与实际对象。本例传入的是 draft 本身，调用方未解引用字段；应检查端口形参是否接纳空值，再裁定静态拒绝或分路径交付，不能用快照器必须先读字段替代端口合同。"
+intent: "可空记录实参直接传给要求非空记录的外部端口，空值路径违反请求类型合同。诊断定位端口实参，保留正常对象与空值的区别。"
 entry: src/Dispatch.java#Beans.ENTRY.send
 reject:
   kind: PREPROCESS_REQUIRED
+  location: src/Dispatch.java
   fragments:
-    - "[NORM-PROJECT]"
-    - "record snapshot requires a proved non-null object"
+    - "[NORM-EXTERNAL-TYPE]"
+    - draft

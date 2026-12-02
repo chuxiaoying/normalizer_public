@@ -1,6 +1,17 @@
-intent: "数字转文本需要正式业务格式约定；不能沿用原生插值格式假装已定义业务文本投影。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。SE-01、BF-02 要求保留已取得数值及可观察文本。源码用模板插入 number，断言却仅接纳文本或布尔。需要明确精确业务数怎样转成文本，不能仅由适配器的类型分支排除全部数值插值。"
+intent: "金额标签采用原生数值插值。负整数的符号和正小数的小数点进入可见文本，货币前缀及空格保留。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - template interpolation needs a checked text or Boolean value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: text
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN amount < 0 THEN "USD -2"
+      ELSE "USD 0.5"
+    END

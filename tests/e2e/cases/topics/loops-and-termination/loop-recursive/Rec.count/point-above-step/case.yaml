@@ -1,7 +1,17 @@
-intent: "步长为二时直接把可达边界外的点当作余数基例，不能补足另一条递减链的停止证据；不套用不匹配闭式。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。正数每轮减 2，奇数到 -1 时由 n <= 0 停止；等于 2 的额外基例也能结束偶数路径。需区分某种闭式的适用条件与原计算的停止条件。"
+intent: "每次减二的整数递归按实际停止域计数。等于二的额外出口与偶数链一致，正奇数到达负一，贡献下一个偶数。"
 entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n <= 0 THEN 0
+      ELSE 2 * QUOTIENT(n + 1, 2)
+    END

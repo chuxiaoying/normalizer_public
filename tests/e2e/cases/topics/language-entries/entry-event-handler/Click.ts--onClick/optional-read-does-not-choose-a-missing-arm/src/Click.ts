@@ -1,5 +1,6 @@
 /** @N entryState */
 const counter={count:0,ready:false,label:""};
-export function onClick(input: {units:number} | null):void{
+type Input = { units: number };
+export function onClick(input: Input | null):void{
 counter.count = input?.units ?? 0;
 }

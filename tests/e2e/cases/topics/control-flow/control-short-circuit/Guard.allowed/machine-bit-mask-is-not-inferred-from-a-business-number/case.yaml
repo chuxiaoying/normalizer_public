@@ -1,8 +1,13 @@
-intent: "业务整数缺少机器字位宽合同时，不能据整数按位与猜测掩码语义，入口应拒绝。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。BF-02 不赋予业务整数默认字宽。本例 value & 7 只取最低三位，结果等于模 8 的非负余数，在 Java 的 int 和 long 上一致。若要仅因未指定机器字宽就拒绝，需说明此掩码观察到了哪一项随字宽改变的业务结果。"
+intent: "整型低三位掩码给出除以八的非负余数。负输入也满足这一关系，高位和符号位不改变核对结果。"
 entry: src/Guard.java#Guard.allowed
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Guard.java
-  fragments:
-    - "[NORM-SOURCE-TYPE]"
-    - "explicit word-domain contract"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Guard.java#Guard.allowed
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "true"

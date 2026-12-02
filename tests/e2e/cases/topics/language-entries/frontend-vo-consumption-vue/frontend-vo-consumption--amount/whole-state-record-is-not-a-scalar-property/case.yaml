@@ -1,3 +1,21 @@
-intent: "读取同一个已声明子记录长期保持源路径，但不应把整个对象冒充已支持的标量组件属性。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。AI-10 将属性入口约束为同步且无参。它从已有状态取出具体的 summary 记录；把整个记录作为属性值与伪装成标量是两件事。需要给出所有组件属性只能返回标量的合同依据。"
+intent: "无参同步组件属性可以返回从已有页面状态选出的完整记录。保留应付金额的记录布局及来源，其他未读取的状态不参与结果。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection result requires a supported scalar value"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: Summary
+  P:
+    parameters: {}
+  types:
+    Summary:
+      fields:
+        payable: number
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        summary:
+          payable: number
+  R: arrears.summary

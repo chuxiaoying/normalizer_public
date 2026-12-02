@@ -1,6 +1,31 @@
-intent: "可空事件对象的字段观察需要清楚拆分存在和缺失路径；归一化器不能替输入发明未交付的空守卫。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。input?.units ?? 0 已明确区分空引用和现存记录。不存在的路径不会读取字段，缺省值由源码给出。"
+intent: "可空事件输入决定写入已有计数状态的值。缺少记录时采用零，取得记录时读取其中的数量，两种情况都执行一次写回。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - optional access needs a checked nullish branch before field observation
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters:
+      input:
+        position: 0
+        type: Input?
+  types:
+    Input:
+      fields:
+        units: number
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: |-
+          CASE
+            WHEN input == null THEN 0
+            ELSE input.units
+          END
+  R: void

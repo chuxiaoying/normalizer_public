@@ -1,7 +1,18 @@
-intent: "递归闭式的逐余数基例须有唯一的有效锚点；重复陈述同一点不能补足步长覆盖所缺的其他基例。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。第四章按真实计算判断边界。重复的 n == 1 确实不能补一个余数分支，但正数每次减 3，未命中 1 也会落入 n <= 0。缺少某个指定闭式的锚点不等于缺少停止证据。"
+intent: "每次减三，非正输入归零，正输入按实际抵达的基例计数。重复的基例不再贡献一次；余二的路径越过零，结果比输入多一。"
 entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n <= 0 THEN 0
+      WHEN n - 3 * QUOTIENT(n, 3) == 2 THEN n + 1
+      ELSE n
+    END

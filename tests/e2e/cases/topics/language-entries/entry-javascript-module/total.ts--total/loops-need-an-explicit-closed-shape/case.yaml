@@ -1,6 +1,18 @@
-intent: "源程序里的循环必须交成支持的闭合形态；不能把含符号停止条件的循环当作一次普通顺序语句。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言）。第四章要求区分没有统一的静态展开次数和没有整体求值方式。i 只增加 1，没有写出循环外的其他动作；若拒绝要以输入数域、步数或缺少等价表达为依据，断言的 unsupported statement 并未验收这些条件。"
+intent: "有界数值循环按实际越过阈值的次数递增。在一至三之间分别需要两轮或一轮，并保留小数部分；范围外的输入原样返回。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - unsupported statement in scalar module
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN amount >= 1 AND amount < 2 THEN amount + 2
+      WHEN amount >= 2 AND amount < 3 THEN amount + 1
+      ELSE amount
+    END

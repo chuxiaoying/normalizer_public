@@ -1,6 +1,22 @@
-intent: "对象不存在与对象存在但字段仍为空是不同边界；单分支 optional 载体不能吞掉已存在对象的可空字段。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。box 为 null 或其 n 为 null 都取 7，其他路径返回 n；?? 已给出明确的两层缺省，无需现存对象的字段必非空。"
+intent: "可空记录与可空字段分别决定缺省。记录缺席时不读取成员，字段为空时取同一缺省值，包含零在内的现存数值按原值返回。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - optional access fallback needs a defined non-null field on its present arm
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      box:
+        position: 0
+        type: Box?
+  types:
+    Box:
+      fields:
+        n: number?
+  R: |-
+    CASE
+      WHEN box == null THEN 7
+      WHEN box.n == null THEN 7
+      ELSE box.n
+    END
