@@ -1,0 +1,47 @@
+implementation/tools/frontend/module-listener.mjs
+  s_85b97adf1e602f::t_7f674fb0dc4c5c 5,15-19,30,53-54,58-66,71,76-78,81,161-197,206,217-220,224-229,314,316,364
+  s_85b97adf1e602f::t_5c01f3f9081a49 317,342,345,354
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-dispatched-argument-reads-the-callbacks-lexical-cell/case.yaml
+  s_85b97adf1e602f::t_95a6ce336af648 3-19,21-23
+  s_bf25257a817dfa::t_4a39489671ac71 1-2,20
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-abrupt-first-argument-prevents-the-later-conversion-and-the-port-call/case.yaml
+  s_85b97adf1e602f::t_95a6ce336af648 3-17
+  s_85b97adf1e602f::t_ec5de3946bb2bd 1-2
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-snapshots-the-callback-result-before-the-scalar-port-call/case.yaml
+  s_85b97adf1e602f::t_95a6ce336af648 3-20
+  s_85b97adf1e602f::t_757ddb88205f74 1-2
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_6e25441d43fee0 256-273,295-300,306,1410-1411
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_8c8226d4d0c137 791-792
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-dispatched-argument-reads-the-callbacks-lexical-cell/src/handler.ts
+  s_85b97adf1e602f::t_42f90caad420e1 1-12
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/an-abrupt-first-argument-prevents-the-later-conversion-and-the-port-call/src/handler.ts
+  s_85b97adf1e602f::t_f951559804390e 1-8
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-snapshots-the-callback-result-before-the-scalar-port-call/src/handler.ts
+  s_85b97adf1e602f::t_090daef36b5f62 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a5a92237ce0fd1f924f8c3063a460b28442fb882",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
