@@ -3,6 +3,7 @@
 //! and completion; defining the lambda does not run that callee.
 use crate::ast::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_ir::exception_catalog::builtin_unchecked_exception;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Names = BTreeSet<String>;
@@ -45,7 +46,6 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             if !class.is_interface
                 || !class.interfaces.is_empty()
                 || !class.type_parameters.is_empty()
-                || !class.fields.is_empty()
             {
                 return None;
             }
@@ -74,7 +74,7 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
             (!sam.is_static
                 && !sam.is_private
                 && sam.type_parameters.is_empty()
-                && sam.throws.is_empty()
+                && sam.throws.iter().all(|ty| builtin_unchecked_exception(ty))
                 && scalar(&sam.return_type)
                 && sam.params.iter().all(|(ty, _)| scalar(ty)))
             .then(|| (class.full_name(), sam.clone()))

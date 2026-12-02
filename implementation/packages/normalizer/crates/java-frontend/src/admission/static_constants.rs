@@ -62,6 +62,16 @@ impl StaticConstants {
     }
 }
 
+pub(super) fn is_int_constant_declaration(field: &JavaField) -> bool {
+    field.is_static()
+        && field.is_final()
+        && field.annotations().is_empty()
+        && matches!(
+            super::integral_source(field.java_type()),
+            Some(super::IntegralSource::Int)
+        )
+}
+
 pub(super) fn prove(field: &JavaField, prior: &BTreeMap<&str, i32>) -> Option<i32> {
     fn checked_int(expr: &E, prior: &BTreeMap<&str, i32>) -> Option<i32> {
         match expr {
@@ -75,14 +85,7 @@ pub(super) fn prove(field: &JavaField, prior: &BTreeMap<&str, i32>) -> Option<i3
             _ => None,
         }
     }
-    if field.is_static()
-        && field.is_final()
-        && field.annotations().is_empty()
-        && matches!(
-            super::integral_source(field.java_type()),
-            Some(super::IntegralSource::Int)
-        )
-    {
+    if is_int_constant_declaration(field) {
         // The number only proves the initializer's native source width.
         // Lowering receives the declaration and retains its original operations.
         checked_int(field.initializer()?, prior)

@@ -36,6 +36,11 @@ pub fn builtin_exception(name: &str) -> Option<(&'static str, Option<&'static st
         })
 }
 
+pub fn builtin_unchecked_exception(name: &str) -> bool {
+    builtin_exception_name(name)
+        .is_some_and(|qualified| subtype(qualified, RUNTIME_EXCEPTION, &BTreeMap::new()))
+}
+
 pub fn builtin_exception_names() -> impl Iterator<Item = &'static str> {
     SOURCE_BUILTIN_EXCEPTIONS.iter().map(|(name, _)| *name)
 }

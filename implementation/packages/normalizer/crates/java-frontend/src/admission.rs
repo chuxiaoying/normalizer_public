@@ -163,7 +163,7 @@ fn scalar(t: &JavaType) -> bool {
 
 pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
     class.is_interface()
-        && class.fields().is_empty()
+        && class.fields().iter().all(static_constants::is_int_constant_declaration)
         && (!class.methods().is_empty() || !class.interfaces().is_empty())
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
@@ -172,7 +172,11 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                 method.body().is_some() == method.is_default()
             };
             has_correct_body
-                && method.throws().is_empty()
+                && (method.throws().is_empty()
+                    || method.body().is_none()
+                        && method.throws().iter().all(|ty| {
+                            normalizer_ir::exception_catalog::builtin_unchecked_exception(ty)
+                        }))
                 && method.annotations().is_empty()
                 && method.type_parameters().is_empty()
                 && scalar(method.return_type())
