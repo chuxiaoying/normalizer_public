@@ -294,8 +294,15 @@ function compile(source, file, entry, physicalPath, linked) {
   return lowerScalarBody(sf, fn, file, entry, formals.names, {typeChecker: checker, officialChecker: usesStandard ? checker : undefined});
 }
 
-function inertSourceClass(node) {
-  return ts.isClassDeclaration(node) && node.name && !node.heritageClauses?.length
+function inertSourceClass(node, checker) {
+  return ts.isClassDeclaration(node) && node.name
+    && (!node.heritageClauses?.length || (checker && node.heritageClauses.every(clause =>
+      clause.token === ts.SyntaxKind.ExtendsKeyword && clause.types.every(({expression}) => {
+        // The parent binding has already been initialized with a plain class.
+        const name = unwrap(expression);
+        const base = ts.isIdentifier(name) && checker.getSymbolAtLocation(name)?.valueDeclaration;
+        return base?.parent === node.parent && base.pos < node.pos && inertSourceClass(base);
+      }))))
     && !node.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.AbstractKeyword)
     && node.members.every(member =>
       ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
@@ -304,15 +311,15 @@ function inertSourceClass(node) {
 }
 
 function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
+  const bindings = linked?.checker ?? typeChecker;
   // Nonstandard imports, top-level initialization and other module state
   // require a separate certified linked graph or receiver assembly.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
       !ts.isTypeAliasDeclaration(node) && !ts.isInterfaceDeclaration(node) && !isOfficialNamespaceImport(node)
-      && !isLocalExportList(node) && !inertSourceClass(node))) {
+      && !isLocalExportList(node) && !inertSourceClass(node, bindings))) {
     fail('standalone scalar modules require closed function declarations');
   }
   if (fn.asteriskToken) fail('generator entry requires a closed completion contract: ' + entry);
-  const bindings = linked?.checker ?? typeChecker;
   const asynchronous = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   const declaredReturn = fn.type;
   const returnType = declaredReturn
