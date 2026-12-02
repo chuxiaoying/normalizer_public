@@ -8,7 +8,8 @@ use math::{
     BinOpKind, Expr, ScalarSymbolType, SymVarOrigin,
 };
 pub use normalizer_ir::carrier::{
-    AdmittedConstant, ExactDecimalOperator, Function, Node, OrderedMapSource, Origin, Parameter,
+    AdmittedConstant, ExactDecimalOperator, Function, Node, OrderedMapKey, OrderedMapPresence,
+    OrderedMapSource, Origin, Parameter,
 };
 use serde::Deserialize;
 #[path = "normalized_actions.rs"]

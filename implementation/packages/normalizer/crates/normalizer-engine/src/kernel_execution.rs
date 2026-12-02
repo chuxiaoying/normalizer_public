@@ -909,17 +909,33 @@ impl<'a> Engine<'a> {
             Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
             Node::ObserveTuple(observation) => self.observe_tuple(observation, env, path),
             Node::OrderedTextMap { entries } => {
-                let acquired = entries.iter().map(|entry| {
-                    let value = match &entry.source {
-                        OrderedMapSource::Literal { text } => text.to_expression(),
-                        OrderedMapSource::Parameter { name } => {
-                            let value = env.get(name).ok_or_else(|| fail("unbound readonly Map entry"))?;
-                            need(value.ty() == Ty::Text, "readonly Map entry requires an acquired nullable text parameter")?;
-                            value.scalar()?
-                        }
-                    };
-                    Ok((entry.key.to_expression(), value))
-                }).collect::<Result<Vec<_>>>()?;
+                let acquired_text = |name: &str| {
+                    let value = env.get(name).ok_or_else(|| fail("unbound readonly Map entry"))?;
+                    need(value.ty() == Ty::Text, "readonly Map entry requires acquired text")?;
+                    value.scalar()
+                };
+                let read_text = |source: &OrderedMapSource| match source {
+                    OrderedMapSource::Literal { text } => Ok(text.to_expression()),
+                    OrderedMapSource::Parameter { name } => acquired_text(name),
+                };
+                let acquired = entries
+                    .iter()
+                    .map(|entry| {
+                        let key = match &entry.key {
+                            OrderedMapKey::Literal(text) => text.to_expression(),
+                            OrderedMapKey::Acquired(source) => read_text(source)?,
+                        };
+                        let value = read_text(&entry.source)?;
+                        let presence_value = match &entry.presence {
+                            Some(OrderedMapPresence::Always) => None,
+                            Some(OrderedMapPresence::WhenNonNull { name }) => {
+                                Some(acquired_text(name)?)
+                            }
+                            None => Some(value.clone()),
+                        };
+                        Ok((key, value, presence_value))
+                    })
+                    .collect::<Result<Vec<_>>>()?;
                 let map = math::domains::composite::lifted_ordered_text_map(&acquired)
                     .unwrap_or_else(|limit| normalizer_feedback::capacity(limit));
                 Ok(Value::Term(Ty::OrderedTextMap, map))

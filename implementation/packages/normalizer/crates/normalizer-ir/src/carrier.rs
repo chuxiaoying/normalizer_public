@@ -35,8 +35,24 @@ pub struct Origin {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct OrderedMapEntry {
-    pub key: WireText,
+    pub key: OrderedMapKey,
     pub source: OrderedMapSource,
+    #[serde(default)]
+    pub presence: Option<OrderedMapPresence>,
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
+pub enum OrderedMapPresence {
+    Always,
+    WhenNonNull { name: String },
+}
+
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum OrderedMapKey {
+    Literal(WireText),
+    Acquired(OrderedMapSource),
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

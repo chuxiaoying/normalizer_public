@@ -153,49 +153,74 @@ function callableInput(parameter, checker) {
   return hasCall;
 }
 
-function mapEntries(node, names, fail) {
-  node = unwrap(node);
-  const argument = ts.isNewExpression(node) && ts.isIdentifier(node.expression)
-    && node.expression.text === 'Map' && node.arguments?.length === 1 && unwrap(node.arguments[0]);
-  if (!argument || !ts.isArrayLiteralExpression(argument)) {
-    fail('readonly Map requires one built-in Map construction with literal entry assembly');
+function orderedMapText(node, names, provenNonNull) {
+  if (ts.isStringLiteralLike(node)) return {kind: 'literal', text: textWireValue(node.text)};
+  const binding = ts.isIdentifier(node) && names.get(node.text);
+  if (binding && (binding.type === 'text' || binding === provenNonNull)) {
+    return {kind: 'parameter', name: binding.name};
   }
-  const textPair = node => {
-    let entry = unwrap(node);
-    // A const assertion preserves the concrete tuple shape. Other casts
-    // are not proof of a value's shape, type or acquisition.
-    if (ts.isAssertionExpression(entry) && ts.isConstTypeReference(entry.type)) entry = unwrap(entry.expression);
-    if (!ts.isArrayLiteralExpression(entry) || entry.elements.length !== 2
-        || !ts.isStringLiteral(entry.elements[0])) return;
-    return [textWireValue(entry.elements[0].text), unwrap(entry.elements[1])];
+  fail('readonly Map entries require acquired non-null text');
+}
+
+function orderedMapRows(array, names, arrays, checker) {
+  const entry = (node, present) => {
+    node = unwrap(node);
+    if (ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type)) node = unwrap(node.expression);
+    if (!ts.isArrayLiteralExpression(node) || node.elements.length !== 2)
+      fail('readonly Map entries require a pair of text values');
+    const [keyNode, value] = node.elements.map(unwrap);
+    const key = orderedMapText(keyNode, names, present);
+    const source = orderedMapText(value, names, present);
+    const row = {key: key.kind === 'literal' ? key.text : key, source};
+    // The original encoding uses the value itself to determine presence.
+    if (present?.name === source.name) return row;
+    const presence = present ? {kind: 'when_non_null', name: present.name} : {kind: 'always'};
+    return {...row, presence};
   };
-  return argument.elements.map(row => {
-    if (!ts.isSpreadElement(row)) {
-      const pair = textPair(row);
-      if (!pair || !ts.isStringLiteral(pair[1])) fail('readonly Map unconditional entries must contain literal text');
-      const [key, text] = pair;
-      return {key, source: {kind: 'literal', text: textWireValue(text.text)}};
-    }
+  return array.elements.flatMap(row => {
+    if (!ts.isSpreadElement(row)) return [entry(row)];
     const candidate = unwrap(row.expression);
-    const conditional = candidate && ts.isConditionalExpression(candidate);
+    const boundRows = ts.isIdentifier(candidate) && arrays.get(checker.getSymbolAtLocation(candidate));
+    if (boundRows) return boundRows;
+    const conditional = ts.isConditionalExpression(candidate);
     const cond = conditional && unwrap(candidate.condition);
     const operator = cond && ts.isBinaryExpression(cond) && cond.operatorToken.kind;
     const nullFirst = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
     const empty = conditional && unwrap(nullFirst ? candidate.whenTrue : candidate.whenFalse);
     const present = conditional && unwrap(nullFirst ? candidate.whenFalse : candidate.whenTrue);
-    const entry = present && ts.isArrayLiteralExpression(present) && present.elements.length === 1
-      && textPair(present.elements[0]);
     if ((!nullFirst && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken)
-        || !empty || !ts.isArrayLiteralExpression(empty) || empty.elements.length || !entry) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:181:94"); }
+        || !empty || !ts.isArrayLiteralExpression(empty) || empty.elements.length
+        || !present || !ts.isArrayLiteralExpression(present))
+      fail('readonly Map spread requires a closed ordered row sequence');
     const operands = [unwrap(cond.left), unwrap(cond.right)];
-    const nullIndex = operands.findIndex((operand) => operand.kind === ts.SyntaxKind.NullKeyword);
+    const nullIndex = operands.findIndex(operand => operand.kind === ts.SyntaxKind.NullKeyword);
     const subject = operands[1 - nullIndex];
-    const [key, value] = entry;
-    const input = ts.isIdentifier(value) ? names.get(value.text) : undefined;
-    if (!subject || !ts.isIdentifier(subject) || !input || value.text !== subject.text || input.type !== 'text?')
-      fail('readonly Map requires each null guard to protect the inserted value');
-    return {key, source: {kind: 'parameter', name: input.name}};
+    const binding = nullIndex >= 0 && subject && ts.isIdentifier(subject) && names.get(subject.text);
+    if (binding?.type !== 'text?') fail('readonly Map spread requires a checked null guard');
+    return present.elements.map(row => entry(row, binding));
   });
+}
+
+function mapEntries(node, names, arrays, checker) {
+  node = unwrap(node);
+  if (!ts.isNewExpression(node) || node.arguments?.length !== 1)
+    fail('readonly Map requires one built-in Map construction');
+  const ctor = unwrap(node.expression);
+  const receiver = ts.isPropertyAccessExpression(ctor) && checker.getSymbolAtLocation(ctor.expression);
+  const name = receiver?.name === 'globalThis' && !receiver.declarations?.length ? ctor.name : ctor;
+  const symbol = ts.isIdentifier(name) && checker.getSymbolAtLocation(name);
+  if (symbol?.name !== 'Map' || !symbol.valueDeclaration
+      || !isCompilerLibrary(symbol.valueDeclaration.getSourceFile().fileName, compilerLibrary))
+    fail('readonly Map requires one built-in Map construction');
+  const argument = unwrap(node.arguments[0]);
+  const entries = ts.isArrayLiteralExpression(argument) ? orderedMapRows(argument, names, arrays, checker)
+    : ts.isIdentifier(argument) && arrays.get(checker.getSymbolAtLocation(argument));
+  if (!entries) fail('readonly Map requires a closed ordered row sequence');
+  // A symbolic key must not silently be assumed distinct from another key.
+  const symbolic = entries.find(row => row.key.kind === 'parameter')?.key;
+  if (symbolic && !entries.every(row => row.key.name === symbolic.name))
+    fail('readonly Map needs resolved equality between distinct key sources');
+  return entries;
 }
 
 const numericOperators = {
@@ -329,7 +354,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
     asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
   if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) fail('expected declared business scalar or non-null readonly Vector return type');
-  if (orderedMap && sf.statements.some(declaration => declaration.name?.text === 'Map')) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:314:90"); }
+  const mapEntryArrays = new Map();
   const names = new Map();
   const boundRecords = new Map();
   const bindRecord = record => {
@@ -362,7 +387,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
     if (!parameter(domain) && !record)
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
-    if (orderedMap && param.name.text === 'Map') fail('readonly Map requires an unshadowed built-in Map');
     const binding = param.name.text;
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
     return {publicName: param.name.text, name: binding, domain, position, record};
@@ -970,7 +994,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   }
   function returnValue(node, scope, target) {
     if (target.returns === 'callable?') return lowerNullableCallable(node, scope, target.ast);
-    if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
+    if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, mapEntryArrays, bindings)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
       panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
@@ -1005,6 +1029,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (kind !== ts.NodeFlags.Const && kind !== ts.NodeFlags.Let && !directVar)
           fail('scalar blocks require lexical locals');
         for (const local of statement.declarationList.declarations) {
+          if (target.orderedMap && kind === ts.NodeFlags.Const && ts.isIdentifier(local.name) && local.initializer
+              && ts.isArrayLiteralExpression(unwrap(local.initializer))
+              && local.type && ts.isArrayTypeNode(local.type) && ts.isTupleTypeNode(local.type.elementType)) {
+            const entries = orderedMapRows(unwrap(local.initializer), scope, mapEntryArrays, bindings);
+            mapEntryArrays.set(bindings.getSymbolAtLocation(local.name), entries);
+            continue;
+          }
           if (ts.isIdentifier(local.name) && !local.initializer && unreferencedName(local.name, ast)) continue;
           if (ts.isObjectBindingPattern(local.name) && local.initializer) {
             const captured = expressionFor(local.initializer);

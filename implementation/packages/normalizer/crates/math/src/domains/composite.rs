@@ -396,14 +396,17 @@ pub fn ordered_text_map_entries(expr: &Expr) -> Option<&[Expr]> {
     entries.as_array_lit()
 }
 
-pub fn lifted_ordered_text_map(entries: &[(Expr, Expr)]) -> Result<Expr, &'static str> {
+pub fn lifted_ordered_text_map(entries: &[(Expr, Expr, Option<Expr>)]) -> Result<Expr, &'static str> {
     // Explore the last distinct null decision first, as for source-order
     // insertion. A repeated null test is one decision, not another product
     // axis. A constant null check consumes no decision at all.
     let mut decisions = Vec::<Expr>::new();
     let mut selectors = Vec::with_capacity(entries.len());
-    for (_, value) in entries.iter().rev() {
-        let guard = crate::normalize(b::eq(value.clone(), b::lit_null()));
+    for (_, _, presence_value) in entries.iter().rev() {
+        let guard = presence_value.as_ref().map_or_else(
+            || b::lit_bool(false),
+            |value| crate::normalize(b::eq(value.clone(), b::lit_null())),
+        );
         selectors.push(if let Some(absent) = guard.as_bool() {
             Presence::Known(!absent)
         } else if let Some(index) = decisions.iter().position(|known| *known == guard) {
@@ -426,7 +429,7 @@ pub fn lifted_ordered_text_map(entries: &[(Expr, Expr)]) -> Result<Expr, &'stati
     }
 
     fn lift(
-        entries: &[(Expr, Expr)],
+        entries: &[(Expr, Expr, Option<Expr>)],
         selectors: &[Presence],
         decisions: &[Expr],
         depth: usize,
@@ -434,7 +437,7 @@ pub fn lifted_ordered_text_map(entries: &[(Expr, Expr)]) -> Result<Expr, &'stati
     ) -> Expr {
         let Some(guard) = decisions.get(depth) else {
             let mut ordered = Vec::<(&Expr, &Expr)>::new();
-            for ((key, value), selector) in entries.iter().zip(selectors) {
+            for ((key, value, _), selector) in entries.iter().zip(selectors) {
                 let include = match selector {
                     Presence::Known(include) => *include,
                     Presence::Decision(index) => present & (1 << index) != 0,
