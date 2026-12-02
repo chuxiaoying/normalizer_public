@@ -133,7 +133,8 @@ impl SourceReceiver {
             .find(|field| {
                 !field.is_static()
                     && !field.is_final()
-                    && field.annotations().is_empty()
+                    && (field.annotations().is_empty()
+                        || super::official_marker(holder, field.annotations(), super::NULLABLE))
                     && field.name() == name
             })
             .ok_or("static assembly setter needs a plain internal object field")?;
