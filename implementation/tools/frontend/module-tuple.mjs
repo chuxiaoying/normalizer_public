@@ -136,12 +136,23 @@ export function compileTypedTuple(checker, sf, fn) {
     const value = unwrap(expr);
     if (ts.isIdentifier(value)) return positions.get(value.text);
   };
+  function restLength(expr) {
+    if (ts.isPropertyAccessExpression(expr) && expr.name.text === 'length') {
+      const item = position(expr.expression);
+      if (item?.rest) return observe('rest_length', {from: item.index});
+    }
+  }
   function truth(expr) {
     expr = unwrap(expr);
     if (builtinBoolean(expr)) return truth(expr.arguments[0]);
     const directSlot = position(expr);
     if (directSlot && !directSlot.rest) return observe('slot_truth', {index: directSlot.index});
+    const length = restLength(expr);
+    if (length) return n('exact_decimal_binary', {operator: 'Gt', left: length, right: literal('number', '0')});
     if (ts.isBinaryExpression(expr)) {
+      if (expr.operatorToken.kind === ts.SyntaxKind.GreaterThanToken) {
+        return n('exact_decimal_binary', {operator: 'Gt', left: numeric(expr.left), right: numeric(expr.right)});
+      }
       if (expr.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
         return choose(truth(expr.left), truth(expr.right), literal('bool', false));
       }
@@ -184,10 +195,7 @@ export function compileTypedTuple(checker, sf, fn) {
     if (ts.isConditionalExpression(expr)) return choose(truth(expr.condition), numeric(expr.whenTrue), numeric(expr.whenFalse));
     const number = exactIntegerLiteral(expr, sf);
     if (number !== undefined) return literal('number', number);
-    if (ts.isPropertyAccessExpression(expr) && !expr.questionDotToken && expr.name.text === 'length') {
-      const item = position(expr.expression);
-      if (item?.rest) return observe('rest_length', {from: item.index});
-    }
+    return restLength(expr) ?? fail('expected a numeric tuple observation');
   }
   const body = numeric(ret.expression);
   const tuple = plan([...helper.body.statements]);

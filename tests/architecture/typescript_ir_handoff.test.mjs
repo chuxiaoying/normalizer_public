@@ -150,6 +150,26 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.deepEqual(Object.entries(tuple.no.items[1].fields), [['ok', true]]);
 });
 
+test('tuple rest conditions use the acquired tail length', t => {
+  const file = 'src/Tail.ts';
+  const root = project(t, file, `type Receipt = [string, ...string[]];
+    function send(): Receipt { return ["status", "trace"]; }
+    export function run(): number {
+      const [status, ...tail] = send();
+      return tail?.length && tail.length > 1 ? tail.length : 0;
+    }`);
+  const { observations, body } = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(observations.length, 1);
+  const [length] = observations;
+  assert.equal(length.kind, 'rest_length');
+  assert.equal(length.from, 1);
+  for (const [test, bound] of [[body.cond.cond, '0'], [body.cond.then, '1']]) {
+    assert.equal(test.operator, 'Gt');
+    assert.deepEqual(test.left, { op: 'var', name: length.name });
+    assert.deepEqual(test.right, { op: 'const', type: 'number', value: bound });
+  }
+});
+
 test('VO production keeps an external call, its wait and the dependent write in order', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `interface Client { read(): Promise<number>; }
