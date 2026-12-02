@@ -12,10 +12,7 @@ if ! command -v node >/dev/null || ! command -v npm >/dev/null ||
   exit 1
 fi
 
-if [[ ! -d node_modules/markdown-it || ! -d node_modules/highlight.js ]]; then
+if [[ ! -d node_modules/markdown-it || ! -d node_modules/highlight.js || ! -d node_modules/yaml ]]; then
   npm ci --ignore-scripts --no-audit --no-fund
-fi
-if [[ ! -f ../../tools/frontend/node_modules/yaml/dist/index.js ]]; then
-  npm --prefix ../../tools/frontend ci --ignore-scripts --no-audit --no-fund
 fi
 exec node reader.mjs --open

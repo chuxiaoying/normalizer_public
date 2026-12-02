@@ -2,7 +2,7 @@ import { readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, extname, join, posix, relative, resolve } from 'node:path';
 import MarkdownIt from 'markdown-it';
 import hljs from 'highlight.js/lib/common';
-import { seedDirectory } from '../../../tests/e2e/harness/catalog.mjs';
+import { seedDirectory } from '../../tests/e2e/harness/catalog.mjs';
 import { loadSeedTests } from './test-data.mjs';
 import { attachTestPages } from './test-pages.mjs';
 
@@ -53,7 +53,7 @@ async function browseFiles(root, folder) {
   const files = [];
   for (const entry of await readdir(join(root, folder), { withFileTypes: true })) {
     const path = posix.join(folder, entry.name);
-    if (entry.isDirectory() && !entry.name.startsWith('.')) files.push(...await browseFiles(root, path));
+    if (entry.isDirectory() && entry.name !== 'node_modules' && !entry.name.startsWith('.')) files.push(...await browseFiles(root, path));
     if (entry.isFile() && textDocument.test(entry.name)) files.push(path);
   }
   return files.sort();

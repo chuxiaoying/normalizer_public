@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import YAML from '../../../implementation/tools/frontend/node_modules/yaml/dist/index.js';
+import { createRequire } from 'node:module';
 import { frontendScenario } from '../../../implementation/tools/scenarios/registry.mjs';
 
 function record(value, name) {
@@ -9,8 +9,14 @@ function record(value, name) {
   return Object.entries(value);
 }
 
-function readYaml(root, file) {
-  return YAML.parse(readFileSync(join(root, file), 'utf8'));
+// The CLI harness uses its locked dependency; read-only consumers supply their own.
+const require = createRequire(import.meta.url);
+export function parseFixtureYaml(source) {
+  return require('../../../implementation/tools/frontend/node_modules/yaml/dist/index.js').parse(source);
+}
+
+function readYaml(root, file, parseYaml) {
+  return parseYaml(readFileSync(join(root, file), 'utf8'));
 }
 
 function inventory(root, directory, include) {
@@ -25,8 +31,8 @@ function register(set, name, label) {
 
 export const seedDirectory = 'tests/seeds';
 
-export function loadSeeds(root) {
-  const seeds = new Map(record(readYaml(root, seedDirectory + '/seeds.yaml'), 'test seeds'));
+export function loadSeeds(root, parseYaml = parseFixtureYaml) {
+  const seeds = new Map(record(readYaml(root, seedDirectory + '/seeds.yaml', parseYaml), 'test seeds'));
   assert.ok(seeds.size > 0, 'The test seed catalog is empty');
 
   const documents = new Set();
@@ -40,8 +46,9 @@ export function loadSeeds(root) {
   return seeds;
 }
 
-export function loadSeedManifest(root, seeds = loadSeeds(root)) {
-  const manifest = readYaml(root, seedDirectory + '/seed-manifest.yaml');
+export function loadSeedManifest(root, seeds, parseYaml = parseFixtureYaml) {
+  seeds ??= loadSeeds(root, parseYaml);
+  const manifest = readYaml(root, seedDirectory + '/seed-manifest.yaml', parseYaml);
   assert.equal(manifest.version, 1, 'Unsupported seed manifest version');
   const topics = new Map(record(manifest.topics, 'topic registry'));
   const compositions = new Map(record(manifest.compositions, 'composition registry'));
@@ -87,11 +94,11 @@ export function loadSeedManifest(root, seeds = loadSeeds(root)) {
   return metadata;
 }
 
-function loadSeedPlan(root, seeds = loadSeeds(root), seedMetadata = loadSeedManifest(root, seeds)) {
-  const plan = readYaml(root, seedDirectory + '/seed-plan.yaml');
+function loadSeedPlan(root, seeds, seedMetadata, parseYaml) {
+  const plan = readYaml(root, seedDirectory + '/seed-plan.yaml', parseYaml);
   assert.equal(plan.version, 1, 'Unsupported seed plan version');
   assert.ok(plan.model && Number.isInteger(plan.model.total), 'Seed plan needs a total');
-  const manifest = readYaml(root, seedDirectory + '/seed-manifest.yaml');
+  const manifest = readYaml(root, seedDirectory + '/seed-manifest.yaml', parseYaml);
   const topicIds = new Set(Object.keys(manifest.topics ?? {}));
   const records = new Map();
   const addGroup = (kind, topic, group) => {
@@ -133,11 +140,12 @@ function loadSeedPlan(root, seeds = loadSeeds(root), seedMetadata = loadSeedMani
   return records;
 }
 
-export function loadCases(root, seeds = loadSeeds(root)) {
-  const seedMetadata = loadSeedManifest(root, seeds);
-  const seedPlan = loadSeedPlan(root, seeds, seedMetadata);
+export function loadCases(root, seeds, parseYaml = parseFixtureYaml) {
+  seeds ??= loadSeeds(root, parseYaml);
+  const seedMetadata = loadSeedManifest(root, seeds, parseYaml);
+  const seedPlan = loadSeedPlan(root, seeds, seedMetadata, parseYaml);
   const fixtures = 'tests/e2e/cases';
-  const catalog = readYaml(root, 'tests/e2e/catalog.yaml');
+  const catalog = readYaml(root, 'tests/e2e/catalog.yaml', parseYaml);
   assert.deepEqual(Object.keys(catalog).sort(), ['pending', 'seeds', 'version'], 'Unknown or missing test catalog section');
   assert.equal(catalog.version, 2, 'Unsupported test catalog version');
   const assigned = new Set();

@@ -1,6 +1,6 @@
-import YAML from '../../tools/frontend/node_modules/yaml/dist/index.js';
+import YAML from 'yaml';
 
-import { seedDirectory } from '../../../tests/e2e/harness/catalog.mjs';
+import { seedDirectory } from '../../tests/e2e/harness/catalog.mjs';
 
 function escape(value) {
   return String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')

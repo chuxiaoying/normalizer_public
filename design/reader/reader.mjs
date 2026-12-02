@@ -7,7 +7,7 @@ import { loadContent } from './content.mjs';
 import { claimReader, listenReader } from './lifecycle.mjs';
 
 const appDir = await realpath(fileURLToPath(new URL('.', import.meta.url)));
-const root = await realpath(resolve(appDir, '../../..'));
+const root = await realpath(resolve(appDir, '../..'));
 const host = '127.0.0.1';
 const defaultPort = 4176;
 let linkedSources = new Set();

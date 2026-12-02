@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
-import YAML from '../../../implementation/tools/frontend/node_modules/yaml/dist/index.js';
-import { loadCases } from './catalog.mjs';
+import { loadCases, parseFixtureYaml } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
 
 const sourcePath = /^src\/(?:[\w$.-]+\/)*[\w$.-]+\.(?:java|ts)$/;
@@ -34,7 +33,7 @@ function readParentPoms(root, directory, relative) {
   });
 }
 
-function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
+function loadFixture(root, directory, language, entry, scene, inputs, caseId, parseYaml) {
   const file = directory + '/case.yaml';
   const children = readdirSync(join(root, directory), { withFileTypes: true });
   const rootManifests = children.filter(item => item.isFile() && ['package.json', 'pom.xml'].includes(item.name))
@@ -48,7 +47,7 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
     directory + ': expected case.yaml, src and optional input manifests');
   const manifests = rootManifests.concat(mavenDirectories.flatMap(item =>
     readParentPoms(root, directory, item.name))).sort();
-  const fixture = YAML.parse(readFileSync(join(root, file), 'utf8'));
+  const fixture = parseYaml(readFileSync(join(root, file), 'utf8'));
   const { entry: locator, expected, intent, reject, profile, projectRoot } = fixture;
   assert.ok(Object.hasOwn(fixture, 'intent'), file + ': missing required intent');
   assert.ok(typeof intent === 'string' && intent.trim(), file + ': intent must be a nonempty string');
@@ -131,16 +130,16 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId) {
   return { file, directory, input, manifests, ...fixture };
 }
 
-export function* loadFixtureEntries(root, seeds) {
+export function* loadFixtureEntries(root, seeds, parseYaml = parseFixtureYaml) {
   const inputs = new Map();
-  for (const registration of loadCases(root, seeds)) {
+  for (const registration of loadCases(root, seeds, parseYaml)) {
     const { entry, language, scene, caseDirectory } = registration;
     const files = readdirSync(join(root, caseDirectory), { withFileTypes: true });
     assert.ok(files.some(file => file.name === 'original'), caseDirectory + ': missing original');
     assert.ok(files.every(file => file.isDirectory() && caseName.test(file.name)), caseDirectory + ': unexpected fixture item');
     const names = ['original', ...files.map(file => file.name).filter(name => name !== 'original').sort()];
     const cases = names.map(name => ({
-      name, ...loadFixture(root, caseDirectory + '/' + name, language, entry, scene, inputs, name),
+      name, ...loadFixture(root, caseDirectory + '/' + name, language, entry, scene, inputs, name, parseYaml),
     }));
     yield { ...registration, entry: !scene && language === 'typescript' ? entry.split('#')[1] : entry, cases };
   }
