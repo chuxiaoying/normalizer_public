@@ -1,4 +1,4 @@
-intent: "用全限定 java.lang.Object 不会补足宽字段写入所需布局；类型拼写变长不能使未约定的本地写入突然合法。"
+intent: "用全限定 java.lang.Object 不会补足宽字段写入所需布局；类型拼写变长不能使未约定的本地写入突然合法。 【设计质疑】SE-03 允许已声明的 Object 宽值。给 Item 上的已知 value 槽写入 null 不需要知道其旧载荷布局；全限定拼写不改变这一点。若应拒绝空值，需依据字段的可空性说明。"
 entry: src/ObjectDemo.java#ObjectDemo.run
 reject:
   fragments:

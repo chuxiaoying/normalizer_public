@@ -1,4 +1,4 @@
-intent: "可捕获的异常类型须有合法且闭合的源码声明；改名的带负载异常不能借捕获语句补足不受支持的声明。"
+intent: "可捕获的异常类型须有合法且闭合的源码声明；改名的带负载异常不能借捕获语句补足不受支持的声明。 【设计质疑】AI-11 与 SE-01 要求校验并执行合法原生声明。PortError 是源码内明确继承 RuntimeException 的异常，int data 未被读取，try 直接返回形参。把这一本地类型仅因字段名或形状而拒绝，缺少准入依据。"
 entry: src/Demo.java#Demo.run
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "声明为 native 的接口实现只给出签名，不能充当该工程内可执行的具体实现；不可凭实现关系臆造其业务效果。"
+intent: "声明为 native 的接口实现只给出签名，不能充当该工程内可执行的具体实现；不可凭实现关系臆造其业务效果。 【设计质疑】AI-01 规定可编译的声明到实际调用点才因缺少实现而中止。该例确实会走到 Impl.get，但断言要求对 Impl 给类形状准入错误，需区别合法 native 声明和这次调用无法执行。"
 entry: src/NativeImpl.java#Main.INSTANCE.run
 reject:
   fragments:

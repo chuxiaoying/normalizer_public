@@ -1,4 +1,4 @@
-intent: "依据一次外部时钟读取给待捕获变量定值时，守卫保留对这一回执的依赖；闭包创建和调用都不能再次读取时钟。"
+intent: "依据一次外部时钟读取给待捕获变量定值时，守卫保留对这一回执的依赖；闭包创建和调用都不能再次读取时钟。 【设计质疑】PERS-01 把 N.currentTimeMillis() 的结果记作环境取得 E。此例守卫依赖 E 中的 $a_0；称其为回执会与 S 中外部调用的完成绑定混淆，闭包确实只需复用这一次读数。"
 entry: src/Quote.java#Quote.run
 expected:
   schema: normalizer.pers/1
