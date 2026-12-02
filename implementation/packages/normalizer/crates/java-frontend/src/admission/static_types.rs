@@ -1797,6 +1797,12 @@ impl Admission<'_> {
                 S::LocalIr(directive) => {
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                        if matches!(directive, normalizer_ir::local::LocalIr::ProjectedUnionCount { .. })
+                            && !scope.get(name).is_some_and(|binding| super::integral(&binding.ty))
+                        {
+                            return Err(self.diagnostic("NORM-PROJECT",
+                                "a projected union count needs an integer destination local"));
+                        }
                     }
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {

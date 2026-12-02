@@ -540,10 +540,9 @@ impl Lowering<'_> {
                     first,
                     remaining,
                 }) => {
-                    if scope.get(binding) != Some(&Domain::Integer)
-                        || std::iter::once(first)
-                            .chain(remaining)
-                            .any(|(source, _)| !matches!(scope.get(source), Some(Domain::Rows(_))))
+                    if std::iter::once(first)
+                        .chain(remaining)
+                        .any(|(source, _)| !matches!(scope.get(source), Some(Domain::Rows(_))))
                     {
                         return self.refuse(
                             "NORM-PROJECT",
