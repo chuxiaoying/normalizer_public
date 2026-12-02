@@ -502,8 +502,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       }
       const member = unwrap(node.left);
       if (ts.isPropertyAccessExpression(member) && member.questionDotToken && scalarAt(node)) {
-        const owner = bindings.getNonNullableType(bindings.getTypeAtLocation(member.expression));
+        const receiverType = bindings.getTypeAtLocation(member.expression);
+        const owner = bindings.getNonNullableType(receiverType);
         const field = bindings.getPropertyOfType(owner, member.name.text);
+        if (owner === receiverType && field && !(field.flags & ts.SymbolFlags.Optional)
+            && field.declarations?.every(declaration => ts.isPropertySignature(declaration)
+              || ts.isPropertyAssignment(declaration))) {
+          const type = scalarType(bindings.getTypeOfSymbolAtLocation(field, member));
+          if (['number', 'bool', 'text'].includes(type)) {
+            return {op: 'typed-field', record: lower(member.expression), name: member.name.text, type,
+              key: {op: 'literal', type: 'string', value: textWireValue(member.name.text)}};
+          }
+        }
         if (!field || field.flags & ts.SymbolFlags.Optional
           || !['number', 'bool', 'text'].includes(scalarType(bindings.getTypeOfSymbolAtLocation(field, member))))
           panic.unexpected("coverage blind spot: frontend/standalone.mjs:489:11");
