@@ -109,6 +109,25 @@ fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
 }
 
 #[test]
+fn a_nested_record_uses_its_qualified_constructor_and_component() {
+    let lowered = lower(
+        "class Entry {
+            record Tariff(int levy) {}
+            static int run(int amount) { return new Tariff(amount).levy(); }
+        }",
+    );
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the generated component access");
+    };
+    assert_eq!(field, "levy");
+    assert!(matches!(object.as_ref(),
+        Node::ConstructRecord { nominal, arguments, field_arguments }
+        if nominal == "Entry.Tariff"
+            && matches!(arguments.as_slice(), [Node::Var { name }] if name == "amount")
+            && field_arguments == &[("levy".to_owned(), 0)]));
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();

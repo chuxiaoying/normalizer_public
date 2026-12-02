@@ -658,10 +658,6 @@ impl<'a> Parser<'a> {
             return Err(self.err("[JAVA-RECORD] a passive record cannot declare inheritance"));
         }
 
-        self.skip_ws();
-        let body_at = self.pos + 1; // after the opening brace
-        let body_text = self.skip_balanced_braces()?;
-
         let mut class = JavaClass {
             source_file: self.file.clone(),
             package: package.to_owned(),
@@ -682,22 +678,27 @@ impl<'a> Parser<'a> {
             is_record,
         };
 
+        self.parse_type_body(&mut class)?;
+        Ok(class)
+    }
+
+    fn parse_type_body(&mut self, class: &mut JavaClass) -> Result<(), ParseError> {
+        self.skip_ws();
+        let body_at = self.pos + 1;
+        let body_text = self.skip_balanced_braces()?;
         let component_count = class.fields.len();
         parse_class_body(
             body_text,
-            &mut class,
+            class,
             &self.file,
             self.surrogates.subspan(body_at),
         )
         .map_err(|error| self.rebase_slice(body_at, error))?;
-        if is_record {
-            if class.fields.len() != component_count
-                || !class.static_initializers.is_empty()
-                || !class.inner_classes.is_empty()
-            {
+        if class.is_record {
+            if class.fields.len() != component_count || !class.static_initializers.is_empty() {
                 return Err(self.err_at(
                     body_at,
-                    "[JAVA-RECORD] this record form does not admit explicit fields, initialization blocks, or nested types",
+                    "[JAVA-RECORD] this record form does not admit explicit fields or initialization blocks",
                 ));
             }
             for method in &class.methods {
@@ -724,7 +725,7 @@ impl<'a> Parser<'a> {
             }
         }
 
-        Ok(class)
+        Ok(())
     }
 }
 
@@ -938,7 +939,13 @@ fn parse_class_body(
                 "[JAVA-MONITOR] synchronized method requires explicit preprocessing",
             ));
         }
-        if let Some(nested_is_interface) = p.take_class_kind()? {
+        let nested_is_record = p.eat_keyword("record");
+        let nested_is_interface = if nested_is_record {
+            Some(false)
+        } else {
+            p.take_class_kind()?
+        };
+        if let Some(nested_is_interface) = nested_is_interface {
             if is_default {
                 return Err(p.err(
                     "[JAVA-DECLARATION-DEFAULT] only instance interface methods may be default",
@@ -947,15 +954,22 @@ fn parse_class_body(
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] a nested type cannot be native"));
             }
+            if class.is_record && !(is_static || nested_is_record || nested_is_interface) {
+                return Err(p.err("[JAVA-RECORD] nested class must be static in a passive record"));
+            }
             let nested_simple = p.parse_type_declaration_name(Some(class.simple_name()))?;
             let type_parameters = p.parse_type_parameters()?;
-
+            let fields = if nested_is_record {
+                p.parse_record_components()?
+            } else {
+                Vec::new()
+            };
             let (nested_supertype, nested_interfaces, interface_arguments) =
                 p.parse_class_hierarchy(nested_is_interface)?;
+            if nested_is_record && (nested_supertype.is_some() || !nested_interfaces.is_empty()) {
+                return Err(p.err("[JAVA-RECORD] a passive record cannot declare inheritance"));
+            }
 
-            p.skip_ws();
-            let nested_at = p.pos + 1;
-            let nested_body = p.skip_balanced_braces()?;
             let mut nested_class = JavaClass {
                 source_file: file.to_owned(),
                 package: class.package.clone(),
@@ -965,7 +979,7 @@ fn parse_class_body(
                 simple_name: format!("{}.{}", class.simple_name, nested_simple),
                 type_parameters,
                 annotations: annotations.clone(),
-                fields: Vec::new(),
+                fields,
                 static_initializers: Vec::new(),
                 methods: Vec::new(),
                 inner_classes: Vec::new(),
@@ -973,15 +987,9 @@ fn parse_class_body(
                 interfaces: nested_interfaces,
                 interface_arguments,
                 is_interface: nested_is_interface,
-                is_record: false,
+                is_record: nested_is_record,
             };
-            parse_class_body(
-                nested_body,
-                &mut nested_class,
-                file,
-                p.surrogates.subspan(nested_at),
-            )
-            .map_err(|error| p.rebase_slice(nested_at, error))?;
+            p.parse_type_body(&mut nested_class)?;
             class.inner_classes.push(nested_class);
             continue;
         }
