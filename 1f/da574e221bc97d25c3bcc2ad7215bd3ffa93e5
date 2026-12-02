@@ -1,0 +1,29 @@
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/zero-and-negative-fractions-keep-their-truth-in-slots-and-fields/case.yaml
+  s_85b97adf1e602f::t_3d0861798a385c 1-9
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/zero-and-negative-fractions-keep-their-truth-in-slots-and-fields/src/receipt.ts
+  s_85b97adf1e602f::t_3d0861798a385c 1-11
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_85b97adf1e602f::t_b80023bca5ec12 122-123,126,150-153
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs
+  s_85b97adf1e602f::t_a630930761f7bd 84,87,104,118-122
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_b7931162b964c9 1147-1149,1161
+implementation/tools/frontend/module-tuple.mjs
+  s_85b97adf1e602f::t_59f175917e096e 4-5,75-80,85-86,98,191-195
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1fda574e221bc97d25c3bcc2ad7215bd3ffa93e5",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
