@@ -1,4 +1,4 @@
-intent: "减法归约的方向必须保留为初值减元素和，空集合时结果仍为原初值。"
+intent: "集合先按加法聚合，随后以入口初值减去总和；减法不能反向，也不能移成每个元素内的偏移，空集合时仍返回原初值。"
 entry: src/ReduceValues.java#ReduceValues.sumFrom
 expected:
   schema: normalizer.pers/1

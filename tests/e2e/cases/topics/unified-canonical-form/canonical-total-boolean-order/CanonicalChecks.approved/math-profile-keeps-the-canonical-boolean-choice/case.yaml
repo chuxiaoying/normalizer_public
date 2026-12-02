@@ -1,4 +1,4 @@
-intent: "公开数学剖析可观测确有完整的两路布尔选择；开启剖析不得改变守卫或业务输出结构。"
+intent: "开启数学剖析后，两项已取得布尔值的析取仍决定同一个完整二分：任一项为真返回 1，两项都为假返回 0。"
 entry: src/ProfiledDecision.java#ProfiledDecision.classify
 profile: math-normalize
 expected:

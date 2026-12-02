@@ -1,4 +1,4 @@
-intent: "聚合若只捕获公共后备，不依赖任选结果，两个已取得纯值可排序；不能因此消掉任选绑定或改其来源。"
+intent: "聚合只依赖候选数组和公共后备，不依赖实际任选成员；可以按统一定形重排最终和式，但仍须使用原任选绑定和原聚合来源。"
 entry: src/MixedTemporal.java#MixedTemporal.settle
 expected:
   schema: normalizer.pers/1

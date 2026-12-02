@@ -1,4 +1,4 @@
-intent: "巨大正长度零初始化的支持只有零；可从默认槽值证明结果，不需要逐一物化元素。"
+intent: "即使数组很大，只要它的长度为正且所有槽都保持默认零，候选支持就只有零；两次选择都确定为零，不使用空数组后备。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

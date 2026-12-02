@@ -1,4 +1,4 @@
-intent: "入口费用的选择由两数组是否指向同一对象决定，不能用元素内容或参数名代替身份条件。"
+intent: "两个入口数组可能互为别名，费用应按引用相等与否选择；调试轨迹中的两条互补路径须引用同一对符号身份，不能改成元素比较或按参数名认定不相等。"
 entry: src/Fee.java#Fee.choose
 profile: kernel-node-identity-paths
 expected:

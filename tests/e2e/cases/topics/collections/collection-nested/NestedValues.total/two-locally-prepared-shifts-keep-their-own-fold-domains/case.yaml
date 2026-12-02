@@ -1,4 +1,4 @@
-intent: "由两个独立输入数组构成的局部矩阵可按已知分组展开，每个数组只在自身范围内求和，空数组的贡献为零。"
+intent: "局部矩阵的两行分别来自两个入口参数；展开后须各自在自己的范围内求和，空行贡献零，即使两参数可能指向同一数组也不能把两行合为一行。"
 entry: src/NestedValues.java#NestedValues.total
 expected:
   schema: normalizer.pers/1
