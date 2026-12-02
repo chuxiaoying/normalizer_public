@@ -1,0 +1,6 @@
+intent: 同步方法引用已声明异步 helper 时，不能从其 Promise 签名捏造同步完成值。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local helper needs a synchronous completion contract

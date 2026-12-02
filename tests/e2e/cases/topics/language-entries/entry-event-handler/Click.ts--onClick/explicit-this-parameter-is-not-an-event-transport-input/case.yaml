@@ -1,0 +1,6 @@
+intent: TypeScript 的显式 this 伪形参不是调用者实参；不支持这类接收者时要拒绝，而非偷补一个值。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - local helper argument count does not match

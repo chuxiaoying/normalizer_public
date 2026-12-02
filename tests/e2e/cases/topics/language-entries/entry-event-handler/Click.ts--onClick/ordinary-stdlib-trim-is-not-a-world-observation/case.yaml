@@ -1,0 +1,6 @@
+intent: 官方纯文本裁剪不是时钟或外部任务；事件适配器需要实际支持该语义，不能凭命名或实参形状生成宿主动作。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

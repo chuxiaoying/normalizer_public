@@ -1,0 +1,3 @@
+intent: "泛型登记签名不能自动变成固定的受支持同步端口，即使调用处恰好省略类型实参。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener requires a named required zero-argument void member"]}

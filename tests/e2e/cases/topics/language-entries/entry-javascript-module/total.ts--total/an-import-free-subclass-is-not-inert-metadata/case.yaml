@@ -1,0 +1,6 @@
+intent: 单文件模块只接纳已交付的闭合声明；含继承的潜在初始化不能当作无行为类形状。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - standalone scalar modules require closed function declarations

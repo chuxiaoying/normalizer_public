@@ -1,0 +1,6 @@
+intent: 普通本地 async 调用缺少该入口承诺的可观察外部完成；await 不能照搬成回执动作。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - await requires a defined completion contract

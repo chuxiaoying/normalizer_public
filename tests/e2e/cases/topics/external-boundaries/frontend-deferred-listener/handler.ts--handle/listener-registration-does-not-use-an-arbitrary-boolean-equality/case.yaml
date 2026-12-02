@@ -1,0 +1,3 @@
+intent: "两个完全相等的布尔变量仍不能证明闭包与保存槽的身份；拒绝用错误类型的比较触发登记动作。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener registration requires a proven local callback equality"]}

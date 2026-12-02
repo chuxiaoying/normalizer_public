@@ -1,0 +1,6 @@
+intent: 异步包装层中等待的本地泛型调用仍不是已声明外部边界；识别须先尊重实际调用形态，不能生成脱离等待的动作。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event statement

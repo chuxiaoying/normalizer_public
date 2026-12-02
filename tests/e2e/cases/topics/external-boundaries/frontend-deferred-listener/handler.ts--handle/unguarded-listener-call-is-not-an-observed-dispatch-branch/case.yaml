@@ -1,0 +1,3 @@
+intent: "未经闭合守卫包装的直接派发与种子中的条件派发不同；不能假设它发生在原来的输入域。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener dispatch requires an observed guarded branch"]}

@@ -1,0 +1,6 @@
+intent: 入口的局部名称 Map 不能授权构造宿主内建；必须通过真实编译器绑定证明有序文本 Map。
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - readonly Map requires an unshadowed built-in Map

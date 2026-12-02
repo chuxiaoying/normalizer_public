@@ -1,0 +1,6 @@
+intent: 本地 helper 的对象返回需要正式可表达的载体；直接可编译的匿名记录不代表该闭合调用适配器接受。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - unsupported local helper result

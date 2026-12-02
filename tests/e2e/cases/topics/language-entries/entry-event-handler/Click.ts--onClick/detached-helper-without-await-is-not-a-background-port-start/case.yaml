@@ -1,0 +1,6 @@
+intent: 只观察已经明确开始的正式外部任务；普通 async 计算体没有 await 端口，不能当作脱离等待的宿主动作。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event statement

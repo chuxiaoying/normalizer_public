@@ -1,0 +1,6 @@
+intent: 源局部和生成的观察标识不能混淆；保留字形的冲突应明确报出，而不是静默认作观察。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - event local must have a fresh transport binding

@@ -1,0 +1,6 @@
+intent: 事件交付的显式空返回不包含表达式求值；不能把编译通过的 void 表达式静默重写为空返回。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - return does not match the checked helper signature

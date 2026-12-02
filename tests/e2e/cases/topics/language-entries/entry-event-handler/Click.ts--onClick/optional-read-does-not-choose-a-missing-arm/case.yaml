@@ -1,0 +1,6 @@
+intent: 可空事件对象的字段观察需要清楚拆分存在和缺失路径；归一化器不能替输入发明未交付的空守卫。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - optional access needs a checked nullish branch before field observation

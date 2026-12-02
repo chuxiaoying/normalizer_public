@@ -1,0 +1,6 @@
+intent: 即使忽略方法返回，显式 this 仍不占实际实参；运行时不能通过计数凭空给它补充业务输入。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - local helper argument count does not match

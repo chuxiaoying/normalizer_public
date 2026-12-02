@@ -1,0 +1,6 @@
+intent: 局部记录更新必须有已交付的字段版本语义；不能把短路赋值擅自等同于无条件本地写入。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unbound local record write

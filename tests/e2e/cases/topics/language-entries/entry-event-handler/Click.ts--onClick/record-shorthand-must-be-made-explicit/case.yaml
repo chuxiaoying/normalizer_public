@@ -1,0 +1,6 @@
+intent: 事件的本地数据记录需要明确字段初始化才能维护同一对象的字段版本；不支持的简写必须在预处理时展开。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - local record requires plain unique initialized fields

@@ -1,0 +1,13 @@
+intent: 两个匿名记录的联合能读取两臂都声明的共同字段；该读取按实际选择保留值，不观察另一臂私有字段。
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      flag:
+        position: 0
+        type: bool
+  R: CASE WHEN flag THEN 4 ELSE 9 END

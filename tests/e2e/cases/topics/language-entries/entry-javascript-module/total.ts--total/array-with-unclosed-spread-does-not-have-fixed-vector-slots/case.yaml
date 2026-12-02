@@ -1,0 +1,6 @@
+intent: 仅固定槽构造能当作关闭的数值向量字面量；来自输入的可变长展开不能被重解释为固定槽。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - readonly Vector literal requires a closed list of numbers

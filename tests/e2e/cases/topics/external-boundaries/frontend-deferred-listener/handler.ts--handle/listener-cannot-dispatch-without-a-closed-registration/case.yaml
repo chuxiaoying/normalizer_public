@@ -1,0 +1,3 @@
+intent: "布尔守卫不证明存在被保存的回调；缺少登记器和闭合槽时不能构造派发回执。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}

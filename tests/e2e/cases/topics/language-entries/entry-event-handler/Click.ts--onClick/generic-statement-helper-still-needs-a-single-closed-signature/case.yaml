@@ -1,0 +1,6 @@
+intent: 语句位置的泛型闭包不能因为忽略返回就视作单一固定形态；没有关闭签名时拒绝。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event statement

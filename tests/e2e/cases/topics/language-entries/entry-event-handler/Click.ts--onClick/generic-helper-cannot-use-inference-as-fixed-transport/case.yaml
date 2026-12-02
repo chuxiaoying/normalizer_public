@@ -1,0 +1,6 @@
+intent: 编译器可以推导泛型实参，但符号化交付不能偷偷把未支持泛型 helper 固定为一个非泛型入口。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

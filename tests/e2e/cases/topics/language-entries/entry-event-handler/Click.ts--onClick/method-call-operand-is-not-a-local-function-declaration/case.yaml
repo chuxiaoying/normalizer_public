@@ -1,0 +1,6 @@
+intent: 属性调用虽有静态签名，若接收者正是入口输入则它不是本地源码 helper，不能借签名造出返回值。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

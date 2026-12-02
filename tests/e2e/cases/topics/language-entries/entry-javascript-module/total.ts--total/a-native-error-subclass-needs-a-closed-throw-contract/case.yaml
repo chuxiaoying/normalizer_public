@@ -1,0 +1,6 @@
+intent: 不同抛出对象不能仅凭类名或字段猜成已声明原生文本异常；异常合同必须由明确的源码声明提供。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - native error needs its checked platform constructor and a text argument

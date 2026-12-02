@@ -1,0 +1,6 @@
+intent: 源程序语句调用必须先按确切形式匹配支持的 helper；显式泛型调用不应因忽略结果被当正式外部动作。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event statement

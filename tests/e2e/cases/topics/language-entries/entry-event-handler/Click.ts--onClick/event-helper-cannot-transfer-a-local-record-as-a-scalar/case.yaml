@@ -1,0 +1,6 @@
+intent: 事件本地记录在作用域内可观察，但作为标量调用实参跨过本地对象作用域时不能隐藏引用关系。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - local record reference cannot escape its synchronous scope

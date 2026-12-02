@@ -1,0 +1,6 @@
+intent: 源码可引用函数对象，但函数声明并不是已经取得的事件槽；不能将其当作正常业务值发布。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unbound local helper

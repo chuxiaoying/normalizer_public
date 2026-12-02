@@ -1,0 +1,6 @@
+intent: 事件 helper 的非标量返回需要独立的值承载约定；不能把有来源的记录假装成支持的数值或布尔。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

@@ -1,0 +1,6 @@
+intent: 事件状态的空合并更新必须有已声明的可空载体；恒为数值的状态不能被当成缺席文本来写。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - logical state assignment needs text or nullable text

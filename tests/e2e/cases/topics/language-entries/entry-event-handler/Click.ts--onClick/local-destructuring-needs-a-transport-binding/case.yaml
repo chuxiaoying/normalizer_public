@@ -1,0 +1,6 @@
+intent: 事件局部必须以明确已取得的 transport 名交付；解构不能凭类型自动视作单槽绑定。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - event local requires a named binding

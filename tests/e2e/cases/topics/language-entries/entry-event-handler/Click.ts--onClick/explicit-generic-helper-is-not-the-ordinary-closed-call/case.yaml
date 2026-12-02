@@ -1,0 +1,6 @@
+intent: 显式泛型形参使同名本地函数不再是此闭合作用域的普通标量方法；必须有正式支持才能调用。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

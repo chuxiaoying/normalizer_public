@@ -1,0 +1,6 @@
+intent: 类修饰影响源码形状；普通闭合标量入口不能替未交付的抽象类声明重写其执行约束。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - standalone scalar modules require closed function declarations

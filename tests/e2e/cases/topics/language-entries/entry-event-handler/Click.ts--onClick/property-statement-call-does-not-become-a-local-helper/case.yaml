@@ -1,0 +1,6 @@
+intent: 事件语句的属性接收者可能来自外部传入；非具名局部函数不能推断为已准入的同步 helper。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event statement

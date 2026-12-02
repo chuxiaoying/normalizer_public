@@ -1,0 +1,6 @@
+intent: 普通本地异步 helper 的 Promise 未交付同步完成合同；变量存在不能证明取得其返回数值。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - unlowered event value

@@ -1,0 +1,6 @@
+intent: 应按声明字段类型核对复合操作；不能将文本追加解释成使用精确数值的状态增量。
+entry: src/Click.ts#onClick
+reject:
+  fragments:
+  - '[NORM-SCENARIO-INPUT]'
+  - numeric compound assignment requires two checked numeric operands
