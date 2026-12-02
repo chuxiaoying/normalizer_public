@@ -711,6 +711,28 @@ mod cache_budget_tests {
     }
 
     #[test]
+    fn iteration_limit_precedes_a_request_for_another_step() {
+        // One rewrite changes 2 + 3 to 5; checking convergence needs another step.
+        for (limit, kind, diagnostic) in [
+            (1, None, "normalization iteration budget exhausted after 1 steps (remaining expression size 1); no canonical result was produced"),
+            (2, Some(BudgetKind::Steps), "normalization steps budget exhausted after 1 steps (remaining expression size 1, peak intermediate size 3); no canonical result was produced"),
+        ] {
+            let _scope = BudgetScope::install(NormalizeBudget {
+                max_steps: 1,
+                ..NormalizeBudget::default()
+            });
+            let sum = b::add(b::lit_int(2), b::lit_int(3));
+            let error = normalize_with_impl(sum, &crate::DefaultSortContext, false, limit)
+                .expect_err("one step cannot both reduce this sum and confirm convergence");
+            assert_eq!(error.iterations, 1);
+            assert_eq!(error.remaining_size, 1);
+            assert_eq!(error.peak_intermediate_size, 3);
+            assert_eq!(error.budget_kind, kind);
+            assert_eq!(error.to_string(), diagnostic);
+        }
+    }
+
+    #[test]
     fn deferred_limit_and_exhausted_budget_never_publish_cache_entries() {
         let _scope = BudgetScope::install(NormalizeBudget::default());
         let output = b::lit_int(7);
