@@ -1,0 +1,35 @@
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/node-log-distinguishes-early-return-and-continuation/case.yaml
+  s_85b97adf1e602f::t_cfee93f572577c 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/selected-quota-is-compared-on-both-return-paths/case.yaml
+  s_85b97adf1e602f::t_22d1e1ec8b1065 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/authorization-is-shared-across-both-exact-gap-outcomes/case.yaml
+  s_85b97adf1e602f::t_1fb076e0008a5a 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/distributive-zero-row-does-not-replace-the-independent-quota/case.yaml
+  s_85b97adf1e602f::t_adf8e14fd6accb 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/reduced-integer-row-with-compatible-free-values/case.yaml
+  s_85b97adf1e602f::t_0a89cb2cbed423 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/same-input-with-two-unequal-flat-offsets/case.yaml
+  s_85b97adf1e602f::t_23a4e5b2f80846 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/profile-logs-only-prepare-without-changing-pers/case.yaml
+  s_85b97adf1e602f::t_c2ce4182f23150 1
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/retained-guard-results-survive-disjunction-cache-eviction/case.yaml
+  s_85b97adf1e602f::t_1510872838e867 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/math-profile-keeps-the-canonical-boolean-choice/case.yaml
+  s_85b97adf1e602f::t_3bbb4e15c977f3 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9760fb90c999c27b0c77bf812ee8c480c6902139",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
