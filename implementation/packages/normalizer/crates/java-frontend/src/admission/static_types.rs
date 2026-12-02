@@ -180,6 +180,18 @@ struct Admission<'a> {
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
 }
 
+// An array element is a runtime value. Its loop variable can use the same
+// primitive or a widening conversion, never the narrowing of a constant literal.
+fn accepts_iteration_element(component: &JavaType, variable: &JavaType) -> bool {
+    use super::IntegralSource::{Byte, Char, Int, Long, Short};
+    component == variable || matches!(
+        (super::integral_source(component), super::integral_source(variable)),
+        (Some(Byte), Some(Short | Int | Long)) |
+        (Some(Short | Char), Some(Int | Long)) |
+        (Some(Int), Some(Long))
+    )
+}
+
 impl Admission<'_> {
     fn diagnostic(&self, code: &str, detail: &str) -> String {
         crate::preprocess::required(
@@ -1785,10 +1797,17 @@ impl Admission<'_> {
                     }
                 }
                 S::ForEach { var_type, var_name, iterable, body } => {
-                    self.expression(iterable, scope)?;
+                    let kind = self.expression(iterable, scope)?;
+                    let Some(JavaType::Array(component)) = self.inferred_local_type(iterable, kind, scope) else {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "enhanced loop requires a typed array"));
+                    };
+                    let slot = if var_type.is_inferred_local() { component.as_ref() } else { var_type };
+                    if !accepts_iteration_element(&component, slot) {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "array element cannot be assigned to the enhanced loop variable"));
+                    }
                     self.check_local_name(var_name, scope)?;
                     let mut loop_scope = scope.clone();
-                    loop_scope.insert(var_name.clone(), Binding::plain(var_type.clone()));
+                    loop_scope.insert(var_name.clone(), Binding::plain(slot.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
                 S::LocalIr(_) if self.class.fields().iter().any(|f| self.unmodeled_receiver_field(f)) =>

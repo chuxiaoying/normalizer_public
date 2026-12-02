@@ -1154,18 +1154,17 @@ impl Lowering<'_> {
                     )
                 }
                 S::ForEach {
-                    var_type,
                     var_name,
                     iterable,
                     body,
+                    ..
                 } => {
-                    { normalizer_feedback::expect_condition(!crate::admission::integral(var_type), false, "unobserved condition R122");  }
                     let (total, offset) = crate::admission::array_sum(var_name, body)
                         .expect_invariant("admitted enhanced for loop has a proved array sum");
                     if scope.get(total) != Some(&Domain::Integer) {
                         return None;
                     }
-                    let (Domain::Array, array) = self.expression(iterable, scope)? else {
+                    let (Domain::Array | Domain::NonIntArray(_), array) = self.expression(iterable, scope)? else {
                         return None;
                     };
                     (

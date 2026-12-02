@@ -1,0 +1,6 @@
+intent: "单一数量没有可逐项取得的元素；不能把标量参数当作数组来执行增强循环。"
+entry: src/SmallLoop.java#SmallLoop.total
+reject:
+  fragments:
+    - "[NORM-SOURCE-TYPE]"
+    - "enhanced loop requires a typed array"

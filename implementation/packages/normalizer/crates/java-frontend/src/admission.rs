@@ -2158,7 +2158,7 @@ fn statements(
                 var_name,
                 iterable,
                 body,
-            } if integral(var_type) && array_sum(var_name, body).is_some() => {
+            } if (integral(var_type) || var_type.is_inferred_local()) && array_sum(var_name, body).is_some() => {
                 expr(iterable, at, calls)?;
             }
             S::DoWhile { cond, body } => {
@@ -2381,7 +2381,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::ArrayInitializer {
             element_type,
             elements,
-        } if int_array_component(element_type) => {
+        } if integral(element_type) || int_array_component(element_type) => {
             for element in elements {
                 expr(element, at, calls)?;
             }

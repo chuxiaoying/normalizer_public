@@ -32,6 +32,25 @@ fn lower_at(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn inferred_integral_loop_variable_uses_the_acquired_array() {
+    let entry = lower("class Entry {
+        static int run(char[] codes) {
+            int total = 0;
+            for (var code : codes) total += code;
+            return total;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source accumulation");
+    };
+    assert!(matches!(&steps[1],
+        Action::AssignLocal { name, value: Node::SumAcquiredIntegerArray { array, initial, offset: 0 } }
+            if name == "total" && matches!(array.as_ref(), Node::Var { name } if name == "codes")
+                && matches!(initial.as_ref(), Node::Var { name } if name == "total")
+    ));
+}
+
+#[test]
 fn integer_and_decimal_state_keep_their_own_execution_domains() {
     let entry = lower_at(
         "import normalizer.intrinsics.N;
