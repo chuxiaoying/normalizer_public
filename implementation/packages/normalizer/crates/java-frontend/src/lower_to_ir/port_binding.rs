@@ -24,12 +24,8 @@ fn domain(ty: &JavaType, program: &JavaProgram) -> Result<Ty> {
                 .ok_or_else(|| fail("unknown external result domain"))?;
             need(
                 !class.is_interface()
-                    && class.fields().iter().any(|field| !field.is_static())
-                    && class
-                        .methods()
-                        .iter()
-                        .all(|method| crate::admission::plain_source_data_method(class, method)),
-                "port data needs source-declared fields and closed accessors",
+                    && class.fields().iter().any(|field| !field.is_static()),
+                "port data needs source-declared instance fields",
             )?;
             let fields = class
                 .fields()

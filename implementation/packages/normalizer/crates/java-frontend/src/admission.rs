@@ -245,29 +245,6 @@ pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: u
         && source_record_accessor(class, member, arity).is_some()
 }
 
-pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -> bool {
-    if {
-        let condition = method.is_static();
-        if !condition {
-            normalizer_feedback::expect_condition(
-                (method.body().is_none()),
-                false,
-                "unobserved condition R4",
-            );
-        }
-        condition
-    } {
-        return false;
-    }
-    if method.is_constructor() {
-        return true;
-    }
-    if source_record_accessor(class, method.name(), method.arity()).is_some() {
-        return true;
-    }
-    direct_source_setter_field(class, method).is_some()
-}
-
 /// Certify the field written by a preselected instance method's setter body.
 fn direct_source_setter_field<'a>(class: &JavaClass, method: &'a JavaMethod) -> Option<&'a str> {
     let [(input_type, input)] = method.params() else {

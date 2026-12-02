@@ -49,6 +49,30 @@ fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_gu
 }
 
 #[test]
+fn receipt_fields_and_visible_source_helpers_have_separate_contracts() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+        class Profile {
+            int score;
+            int getScore() { return score; }
+            static int addOne(int value) { return value + 1; }
+        }
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            int run() { Profile p = client.read(); return Profile.addOne(p.getScore()); }
+        }
+        class Client { native Profile read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let ty = entry.ports["Entry.client.read"].returns.resolve().unwrap();
+    let normalizer_ir::executable::ValueType::Record(fields) = ty else { panic!("expected receipt fields") };
+    assert_eq!(fields.keys().collect::<Vec<_>>(), ["score"]);
+    assert!(entry.functions.contains_key("Profile.addOne"));
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();
