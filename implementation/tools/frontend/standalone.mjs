@@ -798,6 +798,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           {op: 'return', value: internal('if', {cond, then: right.node, else: acquired})},
         ]})};
       }
+      if (expr.operator === '&&' && left.type === 'number' && right.type === 'number') {
+        const name = acquisitionName(), acquired = variable(name);
+        const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
+        const cond = internal('exact_decimal_binary', {operator: 'Eq', left: acquired, right: zero});
+        return {type: 'number', node: internal('action', {returns: wire('number'), steps: [
+          {op: 'let', name, value: left.node},
+          {op: 'return', value: internal('if', {cond, then: zero, else: right.node})},
+        ]})};
+      }
       if (expr.operator === '??') fail('nullish fallback requires supported nullable operands');
       if (left.type !== 'bool' || right.type !== 'bool') fail('short circuit needs two declared Boolean values');
       const and = expr.operator === '&&';
