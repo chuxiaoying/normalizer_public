@@ -326,7 +326,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
   };
   const unavailableReceivers = new Map();
-  const params = fn.parameters.map((param, position) => {
+  const params = fn.parameters.filter(param => param.name.text !== 'this').map((param, position) => {
     if (formals.has(param.name.text) && callableInput(param, bindings)) {
       const name = param.name.text;
       unavailableReceivers.set(bindings.getSymbolAtLocation(param.name), name);
@@ -839,7 +839,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'read') {
       const [name, field] = expr.target;
-      if (name === 'this' && receiverFields && entryScope) {
+      if (name === 'this') {
+        if (!(entryScope && receiverFields))
+          fail('entry receiver field is not a proved acquired scalar: ' + expr.target.join('.'));
         const initializer = expr.target.length === 2 && receiverFields.get(field);
         const value = initializer && initializerValues.get(initializer);
         if (!value) panic.unexpected("coverage blind spot: frontend/standalone.mjs:881:21");
