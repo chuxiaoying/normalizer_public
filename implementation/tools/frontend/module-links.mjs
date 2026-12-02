@@ -113,8 +113,8 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
   }
   for (const record of modules.values()) assertTypeScript(record.ast, checker, [], reason => fail(record.name + ': ' + reason), record.name);
 
+  // The only caller narrows to a plain identifier before trying linked lookup.
   function helper(node) {
-    if (!ts.isIdentifier(node)) return;
     let binding = checker.getSymbolAtLocation(node);
     if (binding?.flags & ts.SymbolFlags.Alias) binding = checker.getAliasedSymbol(binding);
     const declaration = binding?.valueDeclaration;

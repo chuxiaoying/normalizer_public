@@ -535,7 +535,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
-    if (!node.questionDotToken && !node.typeArguments?.length && ts.isIdentifier(callee)) {
+    const plainName = !node.questionDotToken && !node.typeArguments?.length && ts.isIdentifier(callee);
+    if (plainName) {
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
       const args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
         : {kind: 'value', value: lower(a)});
@@ -547,7 +548,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         return {op: 'source-call', declaration, ast: sf, label: file, args};
     }
     if (!linked) return;
-    const bound = !node.questionDotToken && !node.typeArguments?.length && linked.helper(callee);
+    const bound = plainName && linked.helper(callee);
     if (!bound) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());
     return {op: 'linked-call', ...bound, args: node.arguments.map(lower)};
 

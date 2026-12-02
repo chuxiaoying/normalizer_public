@@ -609,7 +609,7 @@ js-block	implementation/tools/frontend/module-event.mjs	224	23	224	75	(9567, 155
 js-block	implementation/tools/frontend/module-event.mjs	384	75	384	120	(18264, 31873, 'sequence')	0	fail('await requires a bound external task');	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-event.mjs	387	47	387	70	(18264, 31873, 'sequence')	0	outstanding.add(error);	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-event.mjs	513	67	513	78	(18264, 31873, 'sequence')	0	: undefined	待处置	尚未修改源码
-js-block	implementation/tools/frontend/module-links.mjs	117	33	117	40	(6666, 7172, 'helper')	0	return;	待处置	尚未修改源码
+js-block	implementation/tools/frontend/module-links.mjs	117	33	117	40	(6666, 7172, 'helper')	0	return;	已删除重复检查	本地和跨模块调用共用一次普通标识符判断；删除链接层重判和调用侧第二次可选类型参数检查。6 个真实 CLI 对照的状态、诊断和 stdout 逐字节一致。
 js-block	implementation/tools/frontend/module-listener.mjs	224	38	224	98	(1041, 18037, 'compileTypedListener')	0	fail('listener registration must write a known local slot');	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-listener.mjs	193	6	193	92	(9182, 10927, 'lowerObserved')	0	else fail('listener state write requires a closed value of the declared field type');	待处置	尚未修改源码
 js-block	implementation/tools/frontend/module-projection.mjs	22	35	22	84	(856, 1167, 'stateBinding')	0	fail('@entryState requires a plain data record');	待处置	尚未修改源码
@@ -633,7 +633,7 @@ js-block	implementation/tools/frontend/standalone.mjs	326	9	326	109	(17874, 1850
 js-block	implementation/tools/frontend/standalone.mjs	367	29	367	55	(20465, 20984, 'requiresAcquisition')	0	return acquired.get(node);	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	489	11	489	94	(23971, 32339, 'lowerCall')	0	fail('optional access fallback needs a defined non-null field on its present arm');	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	538	54	538	62	(23971, 32339, 'lowerCall')	0	?.length	待处置	尚未修改源码
-js-block	implementation/tools/frontend/standalone.mjs	550	64	550	72	(23971, 32339, 'lowerCall')	0	?.length	待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	550	64	550	72	(23971, 32339, 'lowerCall')	0	?.length	已删除重复检查	本地和跨模块调用共用一次普通标识符判断；删除链接层重判和调用侧第二次可选类型参数检查。6 个真实 CLI 对照的状态、诊断和 stdout 逐字节一致。
 js-block	implementation/tools/frontend/standalone.mjs	551	17	551	149	(23971, 32339, 'lowerCall')	0	throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	620	37	620	96	(35291, 36229, 'lowerNullableCallable')	0	fail('returned callable needs a checked nullable closure');	待处置	尚未修改源码
 js-block	implementation/tools/frontend/standalone.mjs	669	66	669	115	(36232, 54704, 'emitOperand')	0	fail('optional call needs an acquired callable');	待处置	尚未修改源码
