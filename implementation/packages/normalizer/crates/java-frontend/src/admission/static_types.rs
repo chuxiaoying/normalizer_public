@@ -479,7 +479,11 @@ impl Admission<'_> {
         let member = declaration
             .fields()
             .iter()
-            .find(|member| member.name() == field && !member.is_static())?;
+            .find(|member| {
+                member.name() == field
+                    && !member.is_static()
+                    && !super::source_ports::marked(declaration, member)
+            })?;
         let JavaType::Class(owner) = member.java_type() else {
             return None;
         };
