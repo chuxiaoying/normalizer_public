@@ -86,10 +86,11 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 value: projection,
                 input,
                 alias,
-            } if alias == "value" => {
-                if r::order_components(input).is_none() {
-                    return None;
-                }
+            } => {
+                normalizer_feedback::assert_invariant!(
+                    alias == "value" && r::order_components(input).is_some(),
+                    "source indexed table projection carries its value binding and declared order"
+                );
                 relation = input;
                 value = Some(projection);
                 nth = Some(index);

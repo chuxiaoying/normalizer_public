@@ -207,11 +207,12 @@ fn project_acquired_case(
     let Some((arms, fallback)) = value.as_total_case_when() else {
         return value;
     };
-    if Expr::any_may_observe_sql_unknown(
-        std::iter::once(domain).chain(arms.iter().map(|(test, _)| test)),
-    ) {
-        return value;
-    }
+    normalizer_feedback::assert_invariant!(
+        !Expr::any_may_observe_sql_unknown(
+            std::iter::once(domain).chain(arms.iter().map(|(test, _)| test))
+        ),
+        "source path projection only consumes total host guards"
+    );
     let mut remaining = domain.clone();
     let mut reachable = Vec::new();
     for (test, selected) in arms {
@@ -529,10 +530,10 @@ impl<'a> Engine<'a> {
     }
 
     pub(super) fn checked_callback(&self, value: Value) -> Result<(Expr, Option<i64>)> {
-        need(
+        normalizer_feedback::assert_invariant!(
             value.ty() == Ty::Ref,
-            "callback requires an acquired reference",
-        )?;
+            "callback requires an acquired reference"
+        );
         let reference = value.scalar()?;
         if reference.is_null() {
             return Ok((reference, None));
@@ -809,10 +810,10 @@ impl<'a> Engine<'a> {
             .expect_invariant("a checked callback retains its registered closure")
             .clone();
         captures.extend(actuals);
-        need(
+        normalizer_feedback::assert_invariant!(
             function.signature.returns == *returns,
-            "optional callback return disagrees with its binding",
-        )?;
+            "optional callback return disagrees with its binding"
+        );
         self.execute_call_frame(name, function, captures, path)
     }
 
@@ -940,10 +941,10 @@ impl<'a> Engine<'a> {
                 };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     left.ty() == Ty::Text && right.ty() == Ty::Text && !a.is_null() && !z.is_null(),
-                    "native text concatenation requires two non-null text values",
-                )?;
+                    "native text concatenation requires two non-null text values"
+                );
                 Ok(Value::Term(
                     Ty::Text,
                     self.normalize_execution_value(math::domains::text::concat_acquired(a, z)),
@@ -953,10 +954,10 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Text,
-                    "the narrowed value must be acquired text",
-                )?;
+                    "the narrowed value must be acquired text"
+                );
                 fn intrinsically_present_text(value: &Expr) -> bool {
                     if let Some(literal) = value.as_lit() {
                         return literal.is_text();
@@ -1066,10 +1067,10 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Text,
-                    "null test needs an acquired text value",
-                )?;
+                    "null test needs an acquired text value"
+                );
                 let test = self.text_null_condition(value.scalar()?, *different);
                 Ok(Value::Term(
                     Ty::Bool,
@@ -1091,10 +1092,10 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Text,
-                    "nullish text selection requires a text operand",
-                )?;
+                    "nullish text selection requires a text operand"
+                );
                 let condition = self.text_null_condition(value.scalar()?, false);
                 self.conditional_value(
                     condition,
@@ -1102,10 +1103,10 @@ impl<'a> Engine<'a> {
                     path,
                     |engine, frame, active| {
                         let value = engine.node(fallback, frame, active)?;
-                        need(
+                        normalizer_feedback::assert_invariant!(
                             value.ty() == Ty::Text,
-                            "nullish text selection requires a text fallback",
-                        )?;
+                            "nullish text selection requires a text fallback"
+                        );
                         Ok(value)
                     },
                     |_, _, _| Ok(value),
@@ -1115,11 +1116,11 @@ impl<'a> Engine<'a> {
                 let Some((text, fallback, _)) = self.node_pair(value, fallback, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     (text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()))
                         && fallback.ty() == Ty::Text,
-                    "standard defaultIfBlank requires text operands",
-                )?;
+                    "standard defaultIfBlank requires text operands"
+                );
                 Ok(Value::Term(
                     Ty::Text,
                     math::domains::text::default_if_blank(text.scalar()?, fallback.scalar()?),
@@ -1131,7 +1132,7 @@ impl<'a> Engine<'a> {
                 };
                 let scalar = value.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    value.ty() == Ty::UnknownInput || scalar.is_null() || value.ty() == Ty::Ref,
+                    scalar.is_null() || value.ty() == Ty::Ref,
                     "source wide conversion preserves references and null",
                 );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
@@ -1212,10 +1213,10 @@ impl<'a> Engine<'a> {
                 }
             }
             Node::ThrowUnknownInput { name } => {
-                need(
+                normalizer_feedback::assert_invariant!(
                     path.as_bool() == Some(true),
-                    "unconditional throw must own the entry domain",
-                )?;
+                    "unconditional throw must own the entry domain"
+                );
                 let Some(Value::Term(Ty::UnknownInput, value)) = env.get(name) else {
                     normalizer_feedback::unreachable!(
                         "the native throw carries the checked entry parameter"
@@ -1235,10 +1236,10 @@ impl<'a> Engine<'a> {
                             b::lit_null(),
                         ));
                     };
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         value.ty() == Ty::Decimal,
-                        "readonly Vector literal requires exact business numbers",
-                    )?;
+                        "readonly Vector literal requires exact business numbers"
+                    );
                     active = continuing;
                     values.push(value.scalar()?);
                 }
@@ -1372,20 +1373,20 @@ impl<'a> Engine<'a> {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Integer,
-                    "exact widening starts with an integer",
-                )?;
+                    "exact widening starts with an integer"
+                );
                 Ok(Self::promote_native_decimal(value))
             }
             Node::ExactDecimalNegation { value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Decimal,
-                    "negation requires an exact decimal",
-                )?;
+                    "negation requires an exact decimal"
+                );
                 Ok(Value::Term(
                     Ty::Decimal,
                     math::domains::decimal::negate(value.scalar()?),
@@ -1431,10 +1432,10 @@ impl<'a> Engine<'a> {
                 let Some((value, scale, _)) = self.node_pair(value, scale, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Decimal && scale.ty() == Ty::Integer,
-                    "round requires an exact decimal and integer scale",
-                )?;
+                    "round requires an exact decimal and integer scale"
+                );
                 let value =
                     math::domains::decimal::round_at(value.scalar()?, scale.scalar()?, *mode);
                 Ok(Value::Term(
@@ -1452,10 +1453,10 @@ impl<'a> Engine<'a> {
                 // The source proof binds the already acquired formal;
                 // argument failures are handled before entering this frame.
                 let value = self.node(value, env, path.clone())?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Integer,
-                    "affine recurrence requires an acquired integer",
-                )?;
+                    "affine recurrence requires an acquired integer"
+                );
                 if *step <= 0 || increment % step != 0 {
                     normalizer_feedback::unreachable!("affine proof certifies the step and slope");
                 }
@@ -1484,10 +1485,10 @@ impl<'a> Engine<'a> {
                 // Source lowering reads the acquired accumulator local on
                 // the action's live path; this read cannot throw or call.
                 let initial = self.node(initial, env, path.clone())?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     initial.ty() == Ty::Integer,
-                    "rectangular count requires an acquired integer base",
-                )?;
+                    "rectangular count requires an acquired integer base"
+                );
                 let initial = initial.scalar()?;
                 let mut positive = b::lit_bool(true);
                 let mut addition = b::lit_int(*increment);
@@ -1495,10 +1496,10 @@ impl<'a> Engine<'a> {
                     // Source lowering supplies only bound integer locals;
                     // reading them cannot change the acquired live path.
                     let bound = self.node(bound, env, path.clone())?;
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         bound.ty() == Ty::Integer,
-                        "rectangular count requires an acquired integer bound",
-                    )?;
+                        "rectangular count requires an acquired integer bound"
+                    );
                     let bound = bound.scalar()?;
                     let (domain, count) = if *inclusive {
                         (
@@ -1526,10 +1527,10 @@ impl<'a> Engine<'a> {
                 remainder,
                 zero_exception,
             } => {
-                need(
+                normalizer_feedback::assert_invariant!(
                     self.project.type_only_exception(zero_exception),
-                    "quotient requires an admitted zero-divisor exception",
-                )?;
+                    "quotient requires an admitted zero-divisor exception"
+                );
                 let Some((left, right, path)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
@@ -1573,10 +1574,10 @@ impl<'a> Engine<'a> {
                                 "source virtual targets are linked executable bodies"
                             )
                         });
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         callee.signature.returns == *returns,
-                        "virtual result type disagrees with declared contract",
-                    )?;
+                        "virtual result type disagrees with declared contract"
+                    );
                     let values = std::iter::once(Value::Term(Ty::Ref, reference))
                         .chain(arguments.iter().cloned())
                         .collect();
@@ -1616,10 +1617,10 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
                 let formals = &function.signature.parameters;
-                need(
+                normalizer_feedback::assert_invariant!(
                     values.len() <= formals.len(),
-                    "too many executable arguments",
-                )?;
+                    "source call expands to the checked argument count"
+                );
                 values.resize(formals.len(), Value::Term(Ty::Unit, b::lit_null()));
                 let mut defaults_scope = Env::new();
                 for (index, (value, formal)) in values.iter_mut().zip(formals).enumerate() {
@@ -1649,10 +1650,10 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(callee, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Ref,
-                    "callback requires an acquired reference",
-                )?;
+                    "callback requires an acquired reference"
+                );
                 self.call_optional_closure(value.scalar()?, arguments, fallback, returns, env, path)
             }
             Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
@@ -1725,15 +1726,15 @@ impl<'a> Engine<'a> {
                 });
                 let signature = typed.declaration.parameters.clone();
                 let returns = typed.completion.returns.clone();
-                need(
+                normalizer_feedback::assert_invariant!(
                     args.len() == signature.len(),
-                    "external call has the wrong arity",
-                )?;
+                    "external call has the wrong arity"
+                );
                 let declaration = &typed.declaration;
-                need(
+                normalizer_feedback::assert_invariant!(
                     declaration.effect == "sync",
-                    "expected a synchronous external call",
-                )?;
+                    "expected a synchronous external call"
+                );
                 let resolved = self
                     .entry_context
                     .bound_external_location(contract)
@@ -1742,10 +1743,10 @@ impl<'a> Engine<'a> {
                             "source external call has a bound endpoint"
                         )
                     });
-                need(
+                normalizer_feedback::assert_invariant!(
                     resolved == endpoint,
-                    "external endpoint disagrees with its bound declaration",
-                )?;
+                    "external endpoint disagrees with its bound declaration"
+                );
                 let mut values = Vec::with_capacity(args.len());
                 let mut path = path;
                 for (index, (arg, typ)) in args.iter().zip(signature).enumerate() {
@@ -1775,9 +1776,13 @@ impl<'a> Engine<'a> {
                                 "source record snapshot has a record contract"
                             );
                         };
+                        normalizer_feedback::assert_invariant!(
+                            value.ty() == Ty::Ref,
+                            "source record snapshot arguments are acquired references"
+                        );
                         let actual = self.source_objects.nominal_owner(&raw);
                         need(
-                            value.ty() == Ty::Ref && actual == Some(owner),
+                            actual == Some(owner),
                             "record snapshot requires its acquired nominal object",
                         )?;
                         let null = self.source_object_null(&raw);
@@ -1820,10 +1825,10 @@ impl<'a> Engine<'a> {
                 length,
                 negative_length,
             } => {
-                need(
+                normalizer_feedback::assert_invariant!(
                     self.project.type_only_exception(negative_length),
-                    "array length failure must be declared",
-                )?;
+                    "array length failure must be declared"
+                );
                 let Some((length, path)) = self.node_operand(length, env, path)? else {
                     return Ok(Value::LocalIntArray(
                         source_arrays::LocalIntArray::Unreachable,
@@ -1841,10 +1846,10 @@ impl<'a> Engine<'a> {
                 else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     initial.ty() == Ty::Integer,
-                    "array sum needs an acquired numeric initial value",
-                )?;
+                    "array sum needs an acquired numeric initial value"
+                );
                 self.sum_acquired_integer_array(array, initial.scalar()?, *offset, path)
             }
             Node::InlineMatrixLength { rows } => {
@@ -1919,10 +1924,10 @@ impl<'a> Engine<'a> {
                 index,
                 out_of_bounds,
             } => {
-                need(
+                normalizer_feedback::assert_invariant!(
                     self.project.type_only_exception(out_of_bounds),
-                    "array bounds failure must be declared",
-                )?;
+                    "array bounds failure must be declared"
+                );
                 let Some((array, index, path)) = self.node_pair(array, index, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
@@ -2021,10 +2026,10 @@ impl<'a> Engine<'a> {
                             "record field indices refer to checked constructor arguments"
                         );
                     };
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         layout.insert(field.clone(), value.clone()).is_none(),
-                        "record constructor repeats a field",
-                    )?;
+                        "record constructor repeats a field"
+                    );
                 }
                 self.local_object_layouts.insert(id, layout);
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
@@ -2051,10 +2056,10 @@ impl<'a> Engine<'a> {
                             "Java lowers each initializer with its declared field"
                         );
                     };
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         value.ty() == slot.ty,
-                        "initializer disagrees with its field type",
-                    )?;
+                        "initializer disagrees with its field type"
+                    );
                     slot.value = value.scalar()?;
                 }
                 Ok(reference)
@@ -2099,10 +2104,10 @@ impl<'a> Engine<'a> {
                         "source ordered row indexing has a bound relation"
                     );
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     index.ty() == Ty::Integer,
-                    "ordered row index must be an exact integer",
-                )?;
+                    "ordered row index must be an exact integer"
+                );
                 self.index_ordered_table_array(*rows, index.scalar()?, path)
             }
             Node::OrderedRowPresent { row, present } => {
@@ -2131,10 +2136,10 @@ impl<'a> Engine<'a> {
                 let value = self
                     .read_selected_field(&row.scalar()?, field, &path)?
                     .ok_or_else(|| fail("projection needs its acquired selected row"))?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == *returns,
-                    "selected row field has the wrong projection type",
-                )?;
+                    "selected row field has the wrong projection type"
+                );
                 Ok(value)
             }
             Node::ObjectField {
@@ -2147,19 +2152,19 @@ impl<'a> Engine<'a> {
                 };
                 if self.source_objects.is_entry_receiver(&value.scalar()?) {
                     let value = self.read_declared_state(&[field.clone()], &path)?;
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         value.ty() == *returns,
-                        "entry state field does not match its declared type",
-                    )?;
+                        "entry state field does not match its declared type"
+                    );
                     return Ok(value);
                 }
                 let mut terms = Vec::new();
                 for (guard, reference) in self.executable_object_accesses(value, path)? {
                     let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         observed.ty() == *returns,
-                        "object field result disagrees with its layout",
-                    )?;
+                        "object field result disagrees with its layout"
+                    );
                     terms.push((guard, observed.scalar()?));
                 }
                 let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
@@ -2208,10 +2213,10 @@ impl<'a> Engine<'a> {
                 let slot = env.get_mut(name).unwrap_or_else(|| {
                     normalizer_feedback::unreachable!("a source increment has a bound local slot")
                 });
-                need(
+                normalizer_feedback::assert_invariant!(
                     slot.ty() == Ty::Integer,
-                    "increment requires an integer local slot",
-                )?;
+                    "increment requires an integer local slot"
+                );
                 let old = slot.scalar()?;
                 let new = self.normalize_execution_value(b::add(old.clone(), b::lit_int(*delta)));
                 let value = Value::Term(Ty::Integer, new.clone());
@@ -2262,20 +2267,20 @@ impl<'a> Engine<'a> {
                                 "a source closure carries its registered function key"
                             )
                         });
-                need(
+                normalizer_feedback::assert_invariant!(
                     captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
-                    "closure captures and invocation arity do not match its function",
-                )?;
+                    "closure captures and invocation arity do not match its function"
+                );
                 let mut acquired = Vec::with_capacity(captures.len());
                 let mut path = path;
                 for (capture, formal) in captures.iter().zip(&target.signature.parameters) {
                     let Some((value, remaining)) = self.node_operand(capture, env, path)? else {
                         return Ok(Value::Term(Ty::Ref, b::lit_null()));
                     };
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         value.ty() == formal.ty,
-                        "closure capture type disagrees with its function",
-                    )?;
+                        "closure capture type disagrees with its function"
+                    );
                     acquired.push(value);
                     path = remaining;
                 }
@@ -2307,10 +2312,10 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
                 let Some(id) = self.checked_callback(value)?.1 else {
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         self.project.type_only_exception(missing),
-                        "missing closure exception must be declared",
-                    )?;
+                        "missing closure exception must be declared"
+                    );
                     self.throw_source_on_path(path, missing);
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
@@ -2323,10 +2328,10 @@ impl<'a> Engine<'a> {
                     .get(&id)
                     .expect_invariant("a checked callback retains its registered closure")
                     .clone();
-                need(
+                normalizer_feedback::assert_invariant!(
                     function.signature.returns == *returns,
-                    "callback result disagrees with its call site",
-                )?;
+                    "callback result disagrees with its call site"
+                );
                 self.execute_call_frame(name, function, captures, path)
             }
             Node::Var { name } => Ok(env.get(name).cloned().unwrap_or_else(|| {
@@ -2400,10 +2405,10 @@ impl<'a> Engine<'a> {
             Node::And { left, right } | Node::Or { left, right } => {
                 let and = matches!(n, Node::And { .. });
                 let left = self.node(left, env, path.clone())?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     left.ty() == Ty::Bool,
-                    "logical left operand must be Boolean",
-                )?;
+                    "logical left operand must be Boolean"
+                );
                 let test = self.condition_under_path(left.scalar()?, &path);
                 if test.as_bool() == Some(!and) {
                     return Ok(Value::Term(Ty::Bool, test));
@@ -2414,10 +2419,10 @@ impl<'a> Engine<'a> {
                     b::not(test.clone())
                 };
                 let right = self.node(right, env, math::normalize(b::and(path, active)))?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     right.ty() == Ty::Bool,
-                    "logical right operand must be Boolean",
-                )?;
+                    "logical right operand must be Boolean"
+                );
                 let right = right.scalar()?;
                 let predicate = if and {
                     b::and(test, right)
@@ -2433,10 +2438,10 @@ impl<'a> Engine<'a> {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Integer,
-                    "negation requires an exact integer",
-                )?;
+                    "negation requires an exact integer"
+                );
                 Ok(Value::Term(
                     Ty::Integer,
                     self.normalize_execution_value(b::neg(value.scalar()?)),
@@ -2478,7 +2483,11 @@ impl<'a> Engine<'a> {
                 let (left, right) = (l.scalar()?, r.scalar()?);
                 // Ordered operands are exact integers on this live path.
                 // node_pair has recorded their observations and exceptional completions.
-                if op != BinOpKind::Eq && left == right && !left.may_observe_sql_unknown() {
+                if op != BinOpKind::Eq && left == right {
+                    normalizer_feedback::assert_invariant!(
+                        !left.may_observe_sql_unknown(),
+                        "source ordered comparison only consumes acquired host integers"
+                    );
                     return Ok(Value::Term(
                         Ty::Bool,
                         b::lit_bool(matches!(op, BinOpKind::Ge | BinOpKind::Le)),
@@ -2895,10 +2904,10 @@ impl Engine<'_> {
             "executable argument type mismatch",
         )?;
         let frame = format!("semantic:{name}");
-        need(
+        normalizer_feedback::assert_invariant!(
             self.active.insert(frame.clone()),
-            "recursive executable invocation",
-        )?;
+            "recursive executable invocation"
+        );
         let mut env = signature
             .parameters
             .iter()

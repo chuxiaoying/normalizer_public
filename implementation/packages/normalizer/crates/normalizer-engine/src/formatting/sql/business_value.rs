@@ -2,17 +2,25 @@ use super::FormatCtx;
 use math::{builder as b, BinOpKind, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
 fn direct_input(value: &Expr, ctx: &FormatCtx) -> bool {
-    matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-    if matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
-        && !name.starts_with('$') && !name.contains(['.', '[', ']'])
-        && {
-            // Source output is closed against these inputs before it is
-            // normalized and handed to the business value planner.
-            let inputs = ctx.business_inputs.as_ref()
-                .expect_invariant("business value needs declared inputs");
-            normalizer_feedback::assert_invariant!(inputs.contains_key(name), "business value input must be declared");
-            true
-        })
+    let Some(SymVarOrigin::Parameter { name, primitive_type }) = value.as_sym_var() else {
+        return false;
+    };
+    if !matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
+        || name.starts_with('$')
+        || name.contains(['.', '[', ']'])
+    {
+        return false;
+    }
+    // Source output is closed against these inputs before handing it to the business planner.
+    let inputs = ctx
+        .business_inputs
+        .as_ref()
+        .expect_invariant("business value needs declared inputs");
+    normalizer_feedback::assert_invariant!(
+        inputs.contains_key(name),
+        "business value input must be declared"
+    );
+    true
 }
 
 fn total_value(value: &Expr, ctx: &FormatCtx, row: Option<&str>) -> bool {

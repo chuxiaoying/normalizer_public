@@ -943,16 +943,20 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
     let array_index_arm = business
         && branches.len() == 2
         && branches.iter().any(|(_, value)| {
-            value.as_relation_aggregate().is_some_and(|(kind, relation, _, _)| {
-            kind == RelationAggregateKind::NthValue
-                && matches!(relation, math::domains::relation::RelationExpr::Base { name, .. }
-                    if {
-                        // A bare indexed sequence comes from a declared
-                        // numeric array parameter or state root.
-                        normalizer_feedback::assert_invariant!(ctx.scalar_arrays.contains(name), "indexed array must be declared");
-                        true
-                    })
-        })
+            let Some((
+                RelationAggregateKind::NthValue,
+                math::domains::relation::RelationExpr::Base { name, .. },
+                _,
+                _,
+            )) = value.as_relation_aggregate()
+            else {
+                return false;
+            };
+            normalizer_feedback::assert_invariant!(
+                ctx.scalar_arrays.contains(name),
+                "indexed array must be declared"
+            );
+            true
         });
     if business
         && branches.len() == 2

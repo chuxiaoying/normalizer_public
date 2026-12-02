@@ -262,13 +262,13 @@ fn normal_boolean_parameter_partition(
         _ => None,
     });
     let ((first, first_value), (last, last_value)) = (normal.next()?, normal.next()?);
-    if normal.next().is_some()
-        || first_value == last_value
-        || first.may_observe_sql_unknown()
-        || last.may_observe_sql_unknown()
-    {
+    if normal.next().is_some() || first_value == last_value {
         return None;
     }
+    normalizer_feedback::assert_invariant!(
+        !first.may_observe_sql_unknown() && !last.may_observe_sql_unknown(),
+        "source completions use host Boolean guards"
+    );
     let mut inputs = std::collections::BTreeMap::new();
     let mut completion_guard = false;
     for test in [first, last] {
@@ -691,11 +691,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
     if coverage(guards.iter().copied()).as_bool() == Some(true) {
         return true;
     }
-    if !guards.iter().any(|guard| guard.has_case_when())
-        || guards.iter().any(|guard| guard.may_observe_sql_unknown())
-    {
+    if !guards.iter().any(|guard| guard.has_case_when()) {
         return false;
     }
+    normalizer_feedback::assert_invariant!(
+        !guards.iter().any(|guard| guard.may_observe_sql_unknown()),
+        "source completion coverage uses host Boolean guards"
+    );
     let mut budget = 32;
     let proof = guards
         .iter()
@@ -1094,9 +1096,11 @@ impl EffectSequence {
             }
             let acquired = event.guard.as_bool() == Some(true)
                 || domain.is_some_and(|domain| {
-                    !domain.may_observe_sql_unknown()
-                        && domain.as_bool() != Some(false)
-                        && b::path_implies(domain, &event.guard)
+                    normalizer_feedback::assert_invariant!(
+                        !domain.may_observe_sql_unknown(),
+                        "source receipt acquisition uses host Boolean guards"
+                    );
+                    domain.as_bool() != Some(false) && b::path_implies(domain, &event.guard)
                 });
             if !acquired {
                 return None;
@@ -1271,9 +1275,13 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
             else {
                 continue;
             };
-            if source != name || alias != "value" {
+            if source != name {
                 continue;
             }
+            normalizer_feedback::assert_invariant!(
+                alias == "value",
+                "source integer sequences have a fixed value binding"
+            );
             let delta = b::case_when(
                 vec![(enabled.clone(), b::sub(replacement.clone(), slot.clone()))],
                 b::lit_int(0),

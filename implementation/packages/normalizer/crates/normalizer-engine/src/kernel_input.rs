@@ -289,14 +289,6 @@ impl Loaded {
             });
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
-        if signature.returns == Ty::UnknownInput {
-            need(
-                signature.parameters.len() == 1
-                    && signature.parameters[0].ty == Ty::UnknownInput
-                    && matches!(function.body, Node::Var { name } if name == &signature.parameters[0].name),
-                "unknown result must preserve the exact original source value",
-            )?;
-        }
         let checked_ports = self.project.validate_state_metadata()?;
         emit_stage_profile("prepare", started, "methods=1");
         let mut engine = self.engine(

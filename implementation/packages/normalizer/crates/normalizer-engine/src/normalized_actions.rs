@@ -434,18 +434,18 @@ impl Engine<'_> {
                     .as_bool()
                     != Some(false)
             };
-            need(
+            normalizer_feedback::assert_invariant!(
                 !positive(b::not(guard.clone()), unmatched),
-                "pattern export is not valid on every continuing path",
-            )?;
+                "pattern export is not valid on every continuing path"
+            );
             if positive(guard, matched) {
                 let bound = frame
                     .get(name)
                     .expect_invariant("a settled frame retains the shared lexical binding");
-                need(
+                normalizer_feedback::assert_invariant!(
                     env.insert(name.into(), bound.clone()).is_none(),
-                    "pattern export cannot shadow an existing slot",
-                )?;
+                    "pattern export cannot shadow an existing slot"
+                );
             }
         }
         let joined = realtime_state::join_completion(condition, taken, other);
@@ -591,10 +591,10 @@ impl Engine<'_> {
             Completion::Continue
         } else {
             let released = self.node(release, &mut local, acquired.clone())?;
-            need(
+            normalizer_feedback::assert_invariant!(
                 released.ty() == Ty::Unit,
-                "resource release must have a void result",
-            )?;
+                "resource release must have a void result"
+            );
             std::mem::replace(&mut self.realtime_completion, Completion::Continue)
         };
         let closed = close.alternatives();
@@ -763,10 +763,10 @@ impl Engine<'_> {
             let mut unique = BTreeSet::new();
             for class in classes {
                 need(unique.insert(class), "duplicate caught exception class")?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     self.project.type_only_exception(class),
-                    "catch without payload binding requires declared exception identities",
-                )?;
+                    "catch without payload binding requires declared exception identities"
+                );
             }
             let (caught, rest): (Vec<_>, Vec<_>) = pending.into_iter().partition(|alt| {
                 matches!(&alt.outcome, CompletionOutcome::Throw {class,..} if classes.contains(class))
@@ -973,10 +973,10 @@ impl Engine<'_> {
             // its closed setup and update cannot introduce an abrupt test.
             let active = self.node_live_path(live.clone());
             let test = self.node(condition, &mut frame, active.clone())?;
-            need(
+            normalizer_feedback::assert_invariant!(
                 test.ty() == Ty::Bool,
-                "certified induction needs a Boolean condition",
-            )?;
+                "certified induction needs a Boolean condition"
+            );
             let predicate = self.condition_under_path(test.scalar()?, &active);
             let finished = math::normalize(b::and(active.clone(), b::not(predicate.clone())));
             if finished.as_bool() != Some(false) {
@@ -1024,10 +1024,10 @@ impl Engine<'_> {
             self.action_path = live.clone();
             self.action_steps(update, &mut frame, returns)?;
         }
-        need(
+        normalizer_feedback::assert_invariant!(
             self.realtime_effects.events().len() == before_effects,
-            "scalar induction cannot add an unmodeled effect",
-        )?;
+            "scalar induction cannot add an unmodeled effect"
+        );
         need(
             !exits.is_empty(),
             "certified induction did not reach a finished frame",
@@ -1260,10 +1260,10 @@ impl Engine<'_> {
                     value,
                     out_of_bounds,
                 } => {
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         self.project.type_only_exception(out_of_bounds),
-                        "array bounds failure must be declared",
-                    )?;
+                        "array bounds failure must be declared"
+                    );
                     let Some((array, path)) =
                         self.node_operand(array, env, self.action_path.clone())?
                     else {
@@ -1303,10 +1303,10 @@ impl Engine<'_> {
                                 context.state_field(field, &[])?,
                                 context.dense_state_numbers,
                             );
-                            need(
+                            normalizer_feedback::assert_invariant!(
                                 runtime_type == expected,
-                                "entry receiver write disagrees with its declared state",
-                            )?;
+                                "entry receiver write disagrees with its declared state"
+                            );
                             self.observe_declared_state_root(field);
                             let state = self.declared_state_reference(field);
                             self.realtime_store.store_guarded(
@@ -1342,10 +1342,10 @@ impl Engine<'_> {
                                     "object writes use their declared layout field"
                                 )
                             });
-                        need(
+                        normalizer_feedback::assert_invariant!(
                             runtime_type == layout.ty,
-                            "field write type disagrees with its layout",
-                        )?;
+                            "field write type disagrees with its layout"
+                        );
                         if let Some((_, root)) = self.source_objects.borrowed_parameter(&reference)
                         {
                             self.realtime_effects.write_parameter_field(
@@ -1682,10 +1682,10 @@ impl Engine<'_> {
                         );
                     };
                     let value = self.action_value(value, env)?.scalar()?;
-                    need(
+                    normalizer_feedback::assert_invariant!(
                         value.as_lit().is_some(),
-                        "native throw requires an acquired literal",
-                    )?;
+                        "native throw requires an acquired literal"
+                    );
                     self.realtime_throws.push(self.action_path.clone());
                     self.realtime_completion = self
                         .realtime_completion

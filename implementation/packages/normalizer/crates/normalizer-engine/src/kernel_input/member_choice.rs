@@ -37,10 +37,10 @@ impl Engine<'_> {
                 let value = env
                     .get(name)
                     .ok_or_else(|| fail("unbound member choice empty fallback"))?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::Integer,
-                    "member choice empty fallback must be an exact integer",
-                )?;
+                    "source member choice declares an exact integer fallback"
+                );
                 value.scalar()?
             }
         };

@@ -48,10 +48,13 @@ fn need(valid: bool, reason: &str) -> Result<()> {
     }
 }
 fn identifier(name: &str) -> bool {
-    !name.is_empty()
-        && name.bytes().enumerate().all(|(i, byte)| {
-            byte == b'_' || byte.is_ascii_alphabetic() || (i > 0 && byte.is_ascii_digit())
-        })
+    normalizer_feedback::assert_invariant!(
+        !name.is_empty(),
+        "source record fields have a nonempty name"
+    );
+    name.bytes().enumerate().all(|(i, byte)| {
+        byte == b'_' || byte.is_ascii_alphabetic() || (i > 0 && byte.is_ascii_digit())
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -156,9 +159,10 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
                 '<' => depth += 1,
                 '>' => {
                     depth -= 1;
-                    if depth < 0 {
-                        break;
-                    }
+                    normalizer_feedback::assert_invariant!(
+                        depth >= 0,
+                        "source adapters emit balanced structural wire types"
+                    );
                 }
                 ',' if depth == 0 => {
                     declarations.push(&t[start..index]);

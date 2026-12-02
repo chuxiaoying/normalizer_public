@@ -968,45 +968,47 @@ where
     )
 }
 
-pub fn expression_is_closed(node: &Node) -> bool {
+/// Check the expression contract of TypeScript event and tuple observation producers.
+pub fn assert_closed_expression(node: &Node) {
     match node {
         Node::Const(_)
         | Node::Var { .. }
         | Node::ReadState { .. }
-        | Node::ExactNumericTruth { .. } => true,
+        | Node::ExactNumericTruth { .. } => {}
         Node::Field { value, .. }
         | Node::Not { value }
-        | Node::Neg { value }
         | Node::WidenInteger { value }
-        | Node::ExactDecimalNegation { value } => expression_is_closed(value),
-        Node::And { left, right }
-        | Node::Or { left, right }
-        | Node::EagerBoolean { left, right, .. }
-        | Node::Add { left, right }
-        | Node::Sub { left, right }
-        | Node::Mul { left, right }
-        | Node::Gt { left, right }
-        | Node::Lt { left, right }
+        | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
+        Node::Or { left, right }
         | Node::Eq { left, right }
         | Node::TextEqual { left, right }
-        | Node::TextConcat { left, right }
         | Node::ExactDecimalBinary { left, right, .. } => {
-            expression_is_closed(left) && expression_is_closed(right)
+            assert_closed_expression(left);
+            assert_closed_expression(right);
         }
         Node::If {
             cond,
             then,
             otherwise,
-        } => [cond, then, otherwise]
-            .into_iter()
-            .all(|node| expression_is_closed(node)),
+        } => {
+            assert_closed_expression(cond);
+            assert_closed_expression(then);
+            assert_closed_expression(otherwise);
+        }
         Node::TextNullFallback { value, fallback } => {
-            expression_is_closed(value) && expression_is_closed(fallback)
+            assert_closed_expression(value);
+            assert_closed_expression(fallback);
         }
         _ => normalizer_feedback::unreachable!(
             "the TypeScript adapters emit closed observation expressions"
         ),
     }
+}
+
+/// Compatibility for tuple handoff until its consumers use the assertion directly.
+pub fn expression_is_closed(node: &Node) -> bool {
+    assert_closed_expression(node);
+    true
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1082,17 +1084,19 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     for action in steps {
         match action {
             Action::Rethrow | Action::LocalIr { .. } => {}
-            Action::WriteState { value, .. } if expression_is_closed(value) => {}
-            Action::Let { value, .. } | Action::Return { value } if expression_is_closed(value) => {
-            }
-            Action::Guarded { condition, body } if expression_is_closed(condition) => {
+            Action::WriteState { value, .. }
+            | Action::Let { value, .. }
+            | Action::Return { value } => assert_closed_expression(value),
+            Action::Guarded { condition, body } => {
+                assert_closed_expression(condition);
                 validate_settled_scope(body)?;
             }
             Action::Catch { body, handler, .. } => {
                 validate_settled_scope(body)?;
                 validate_settled_scope(handler)?;
             }
-            Action::TaskInvoke { name, args, .. } if args.iter().all(expression_is_closed) => {
+            Action::TaskInvoke { name, args, .. } => {
+                args.iter().for_each(assert_closed_expression);
                 if tasks.insert(name, false).is_some() {
                     normalizer_feedback::unreachable!(
                         "each task invocation receives a fresh transport binding"
