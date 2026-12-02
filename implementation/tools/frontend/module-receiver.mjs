@@ -8,7 +8,7 @@ import { localDirectives } from './local-directives.mjs';
 
 function objectLiteral(declaration) {
   const init = declaration.initializer && unwrapParens(declaration.initializer);
-  if (!init || !ts.isAsExpression(init) || init.type.getText() !== 'const') return;
+  if (!init || !ts.isAssertionExpression(init) || !ts.isConstTypeReference(init.type)) return;
   const value = unwrapParens(init.expression);
   return ts.isObjectLiteralExpression(value) ? value : undefined;
 }

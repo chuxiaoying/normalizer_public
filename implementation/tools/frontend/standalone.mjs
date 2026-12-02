@@ -158,7 +158,7 @@ function mapEntries(node, names, fail) {
     let entry = unwrap(node);
     // A const assertion preserves the concrete tuple shape. Other casts
     // are not proof of a value's shape, type or acquisition.
-    if (ts.isAsExpression(entry) && entry.type.getText() === 'const') entry = unwrap(entry.expression);
+    if (ts.isAssertionExpression(entry) && ts.isConstTypeReference(entry.type)) entry = unwrap(entry.expression);
     if (!ts.isArrayLiteralExpression(entry) || entry.elements.length !== 2
         || !ts.isStringLiteral(entry.elements[0])) return;
     return [textWireValue(entry.elements[0].text), unwrap(entry.elements[1])];
@@ -428,7 +428,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const lowerCall = (node, lower) => {
     if (ts.isTemplateExpression(node)) return {op: 'text-template', head: node.head.text,
       spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
-    if (ts.isSatisfiesExpression(node) || ts.isAsExpression(node) && node.type.getText() === 'const')
+    if (ts.isSatisfiesExpression(node) || ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type))
       return lower(node.expression);
     if (ts.isIdentifier(node) && node.text === 'undefined'
         && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
