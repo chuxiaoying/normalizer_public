@@ -2200,11 +2200,6 @@ pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }
 
-// Index eligibility is checked by the static type pass, not its syntax.
-fn source_array_read(target: &E) -> bool {
-    matches!(target, E::Ident(_)) || inline_int_array_initializer(target)
-}
-
 // Match one full accumulator update and reject every other loop shape at
 // one boundary. One closed integer addition to the element is supported.
 pub(crate) fn array_sum<'a>(item: &str, body: &'a [S]) -> Option<(&'a str, i64)> {
@@ -2266,20 +2261,6 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
         JavaType::Array(element) => int_array_component(element),
         _ => java_int(ty),
     }
-}
-
-fn inline_int_array_initializer(e: &E) -> bool {
-    (match e {
-        E::ArrayInitializer { element_type, .. } => {
-            normalizer_feedback::expect_condition(
-                (java_int(element_type)),
-                true,
-                "unobserved condition R25",
-            );
-            true
-        }
-        _ => false,
-    })
 }
 
 // This zero-iteration proof slice covers source local expressions. Call-
@@ -2395,7 +2376,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             expr(length, at, calls)?;
         }
         E::FieldAccess { target, .. } => expr(target, at, calls)?,
-        E::ArrayAccess { target, index } if source_array_read(target) => {
+        E::ArrayAccess { target, index } => {
             expr(target, at, calls)?;
             expr(index, at, calls)?;
         }

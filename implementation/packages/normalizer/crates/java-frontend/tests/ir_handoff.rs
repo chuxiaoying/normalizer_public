@@ -366,6 +366,29 @@ fn nullable_local_retains_the_store_and_ordered_concatenation_in_ir() {
 }
 
 #[test]
+fn an_indexed_conditional_hands_off_the_selected_receiver() {
+    let entry = lower("class Entry {
+        static int run(boolean priority) {
+            int[] express = {4, 12};
+            int[] regular = {5};
+            return (priority ? express : regular)[1];
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the original local arrays");
+    };
+    let Some(Action::Return { value: Node::ArrayRead { array, .. } }) = steps.last() else {
+        panic!("expected one indexed read");
+    };
+    let Node::If { cond, then, otherwise } = array.as_ref() else {
+        panic!("the selected array is the receiver of the read");
+    };
+    for (node, source) in [(cond, "priority"), (then, "express"), (otherwise, "regular")] {
+        assert!(matches!(node.as_ref(), Node::Var { name } if name == source));
+    }
+}
+
+#[test]
 fn short_array_store_and_read_share_the_acquired_array() {
     let entry = lower("class Entry {
         static int run(int slot) {

@@ -438,6 +438,20 @@ impl Admission<'_> {
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
+            E::Ternary { then_expr, else_expr, .. } => {
+                let array = match (then_expr.as_ref(), else_expr.as_ref()) {
+                    (E::Lit(JavaLit::Null), other) | (other, E::Lit(JavaLit::Null)) => {
+                        self.declared_type(other, scope)?
+                    }
+                    _ => {
+                        let left = self.declared_type(then_expr, scope)?;
+                        let right = self.declared_type(else_expr, scope)?;
+                        if left != right { return None; }
+                        left
+                    }
+                };
+                matches!(array, JavaType::Array(_)).then_some(array)
+            }
             E::Cast { target_type, .. } => Some(target_type.clone()),
             E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
             E::FieldAccess { target, field } => {
@@ -1138,7 +1152,16 @@ impl Admission<'_> {
                             ),
                         ));
                     }
-                    if yes == no {
+                    if let (Kind::Sequence, Kind::Sequence) = (yes, no) {
+                        match (self.declared_type(then_expr, scope), self.declared_type(else_expr, scope)) {
+                            (Some(JavaType::Array(a)), Some(JavaType::Array(b)))
+                                if a != b && matches!(&*a, JavaType::Primitive(_))
+                                    && matches!(&*b, JavaType::Primitive(_)) => Kind::Ref,
+                            _ => Kind::Sequence,
+                        }
+                    } else if matches!((yes, no), (Kind::Null, Kind::Sequence) | (Kind::Sequence, Kind::Null)) {
+                        Kind::Sequence
+                    } else if yes == no {
                         yes
                     } else {
                         yes.numeric_union(no).unwrap_or(Kind::Unresolved)
