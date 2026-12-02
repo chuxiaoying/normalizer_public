@@ -1,0 +1,21 @@
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_69c78fbd33f657 212-213,226,339-340,342
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_69971a5f449461 75-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2322bd570dc442ae39f0b7bb4514562a4d512de7",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
