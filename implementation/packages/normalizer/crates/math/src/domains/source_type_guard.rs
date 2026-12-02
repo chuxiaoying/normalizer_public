@@ -9,13 +9,17 @@ pub const TYPEOF: &str = "normalized.source.typeof";
 pub const TEXT_PROJECTION: &str = "normalized.source.narrow_text";
 
 pub fn is_native_text(value: Expr) -> Expr {
+    has_native_type(value, b::lit_str("string"))
+}
+
+pub fn has_native_type(value: Expr, tag: Expr) -> Expr {
     let key = crate::register_func(
         TYPEOF,
         vec![Primitive::Composite],
         Some(Primitive::String),
         FuncSemantics::pure_function(),
     );
-    b::eq(b::call(key, vec![value]), b::lit_str("string"))
+    b::eq(b::call(key, vec![value]), tag)
 }
 
 pub fn is_positive_text_guard(expr: &Expr) -> bool {

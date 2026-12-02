@@ -4,6 +4,8 @@ import { panic } from '../diagnostics/internal.mjs';
 import ts from 'typescript';
 import {isLocalExportList, nativeCoreIdentifier, nativeTextErrorConstructor, textWireValue, unwrapParens} from './source-syntax.mjs';
 
+const nativeTypeTags = new Set(['undefined', 'object', 'boolean', 'number', 'bigint', 'string', 'symbol', 'function']);
+
 export function unknownValueModule(sf, fn, allowTypeImports) {
   return sf.statements.every(statement => statement === fn
     || ts.isTypeAliasDeclaration(statement) || ts.isInterfaceDeclaration(statement)
@@ -92,9 +94,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     if (operator !== ts.SyntaxKind.EqualsEqualsEqualsToken
         && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken && !(tag && loose)) return;
     const input = bound(tag ? unwrapParens(expression.expression) : expression);
-    if (!input || input.domain !== 'unknown' || (tag && token.text !== 'string')) return;
+    if (!input || input.domain !== 'unknown' || (tag && !nativeTypeTags.has(token.text))) return;
     return {
-      condition: tag ? {kind: 'type', name: input.name}
+      condition: tag ? {kind: 'type', name: input.name, tag: token.text}
         : {kind: 'equal', name: input.name, literal: textWireValue(token.text)},
       negate: operator === ts.SyntaxKind.ExclamationEqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken,
     };
@@ -124,7 +126,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (!taken || !other) return;
       const input = variable(node.condition.name);
       const native = node.condition.kind === 'type';
-      const test = native ? {op: 'wide_text_test', value: input}
+      const test = native
+        ? node.condition.tag === 'string' ? {op: 'wide_text_test', value: input}
+          : {op: 'native_type_tag_test', name: node.condition.name, tag: textWireValue(node.condition.tag)}
         : node.condition.kind === 'equal-text'
           ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
           : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};

@@ -1264,6 +1264,12 @@ impl<'a> Engine<'a> {
                     self.condition_under_path(test, &path),
                 ))
             }
+            Node::NativeTypeTagTest { name, tag } => {
+                let value = env.get(name).ok_or_else(|| fail("unbound native type-test input"))?;
+                need(value.ty() == Ty::UnknownInput, "native type tag requires an acquired unknown input")?;
+                let guard = math::domains::source_type_guard::has_native_type(value.scalar()?, tag.to_expression());
+                Ok(Value::Term(Ty::Bool, self.condition_under_path(guard, &path)))
+            }
             Node::WideTextTest { value } | Node::WideTextProjection { value } => {
                 let projection = matches!(n, Node::WideTextProjection { .. });
                 let returns = if projection { Ty::Text } else { Ty::Bool };

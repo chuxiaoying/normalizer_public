@@ -233,6 +233,10 @@ pub enum Node {
     WideTextTest {
         value: Box<Node>,
     },
+    NativeTypeTagTest {
+        name: String,
+        tag: WireText,
+    },
     #[serde(alias = "wide_text_literal_equal")]
     WideTextEqual {
         value: Box<Node>,
