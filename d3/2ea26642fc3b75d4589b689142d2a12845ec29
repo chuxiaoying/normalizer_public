@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/math/src/domains/text.rs
+  s_bf25257a817dfa::t_ad029202832443 6-7
+  s_bf25257a817dfa::t_58f76bce5eee96 17-31,33-58
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_1859d0f23840cd 970-971,2912-2914
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d32ea26642fc3b75d4589b689142d2a12845ec29",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
