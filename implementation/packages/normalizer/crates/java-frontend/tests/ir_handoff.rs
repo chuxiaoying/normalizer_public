@@ -73,6 +73,33 @@ fn receipt_fields_and_visible_source_helpers_have_separate_contracts() {
 }
 
 #[test]
+fn receipt_method_takes_the_acquired_record_before_its_arguments() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+        class Profile {
+            int score;
+            long adjusted(int bonus) { return (long) score + bonus; }
+        }
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            long run() { Profile p = client.read(); return p.adjusted(5); }
+        }
+        class Client { native Profile read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else { panic!("expected ordered source statements") };
+    let [Action::Let { name, value: Node::ExternalCall { .. } }, Action::Return { value: Node::Invoke { function, args } }] =
+        steps.as_slice() else { panic!("expected one receipt and its source method") };
+    assert!(matches!(&args[..], [Node::Var {name: receiver}, Node::Const(_)] if receiver == name));
+    let callee = &entry.functions[function];
+    assert_eq!(callee.params[0].name, "this");
+    assert_eq!(callee.params[0].typ, "record<score:number>");
+    assert_eq!(callee.params[1].name, "bonus");
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();

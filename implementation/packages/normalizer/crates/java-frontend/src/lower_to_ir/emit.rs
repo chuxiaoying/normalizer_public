@@ -165,6 +165,34 @@ struct BoundAssembly {
 
 type Scope = BTreeMap<String, Domain>;
 
+#[derive(Clone, Copy)]
+enum ReceiverLayout {
+    Object(usize),
+    Receipt(usize),
+}
+
+impl ReceiverLayout {
+    fn layout(self) -> usize {
+        match self {
+            Self::Object(layout) | Self::Receipt(layout) => layout,
+        }
+    }
+
+    fn domain(self) -> Domain {
+        match self {
+            Self::Object(layout) => Domain::Object(layout),
+            Self::Receipt(layout) => Domain::ProjectedRecord(layout),
+        }
+    }
+
+    fn invoke(self, function: String, args: Vec<Node>) -> Node {
+        match self {
+            Self::Object(_) => Node::InvokeObject { function, args },
+            Self::Receipt(_) => Node::Invoke { function, args },
+        }
+    }
+}
+
 struct Lowering<'a> {
     program: &'a JavaProgram,
     evidence: &'a Evidence<'a>,
@@ -175,7 +203,7 @@ struct Lowering<'a> {
     entry_owner: String,
     assembly: BTreeMap<String, BoundAssembly>,
     instance: bool,
-    receiver_layout: Option<usize>,
+    receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
     public_receiver: Option<String>,
     used_ports: BTreeMap<String, PortUse>,
@@ -554,13 +582,12 @@ impl<'a> Lowering<'a> {
     }
 
     fn ir_function_key(&self, source_key: &str) -> String {
-        if let Some(layout) = self.receiver_layout {
-            // The same Java declaration can be invoked with a frame-bound
-            // local receiver or the entry's already-bound receiver.
-            format!(
-                "owned:{}:{source_key}",
-                self.program.classes()[layout].full_name()
-            )
+        if let Some(receiver) = self.receiver_layout {
+            let owner = self.program.classes()[receiver.layout()].full_name();
+            match receiver {
+                ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
+                ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
+            }
         } else {
             source_key.to_owned()
         }
@@ -641,8 +668,8 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Scope>>()
             .expect_invariant("the function guard proved every parameter");
-        if let Some(layout) = self.receiver_layout {
-            scope.insert("this".into(), Domain::Object(layout));
+        if let Some(receiver) = self.receiver_layout {
+            scope.insert("this".into(), receiver.domain());
         }
         let affine = crate::admission::affine_recursion::prove(method);
         let body = if let Some(proof) = affine {
@@ -721,46 +748,22 @@ impl<'a> Lowering<'a> {
                 }
             }
         };
+        let mut params = Vec::new();
+        if let Some(receiver) = self.receiver_layout {
+            params.push(Parameter {
+                name: "this".into(),
+                typ: self.signature_type(receiver.domain())?,
+            });
+        }
+        params.extend(method.params().iter().map(|(_, name)| Parameter {
+            name: name.clone(), typ: scope[name].wire().into(),
+        }));
         self.visiting.remove(&runtime_key);
         self.functions.insert(
             runtime_key,
             Function {
-                params: self
-                    .receiver_layout
-                    .into_iter()
-                    .map(|_| Parameter {
-                        name: "this".into(),
-                        typ: "ref?".into(),
-                    })
-                    .chain(method.params().iter().map(|(_, name)| Parameter {
-                        name: name.clone(),
-                        typ: scope[name].wire().into(),
-                    }))
-                    .collect(),
-                returns: if let Domain::ProjectedRecord(layout) = returns {
-                    let declaration = self.program.classes().get(layout)?;
-                    let fields = declaration
-                        .fields()
-                        .iter()
-                        .map(|field| {
-                            let ty = self.field_domain(declaration, field)?;
-                            if !matches!(
-                                ty,
-                                Domain::Integer
-                                    | Domain::Bool
-                                    | Domain::Text
-                                    | Domain::NullableText
-                            ) {
-                                return None;
-                            }
-                            Some(format!("{}:{}", field.name(), ty.wire()))
-                        })
-                        .collect::<Option<Vec<_>>>()?
-                        .join(",");
-                    format!("record<{fields}>")
-                } else {
-                    returns.wire().into()
-                },
+                params,
+                returns: self.signature_type(returns)?,
                 origin: Origin {
                     path: self.source.into(),
                     excerpt: method.name().into(),
@@ -769,6 +772,33 @@ impl<'a> Lowering<'a> {
             },
         );
         Some(returns)
+    }
+
+    fn signature_type(&self, domain: Domain) -> Option<String> {
+        Some(if let Domain::ProjectedRecord(layout) = domain {
+            let declaration = self.program.classes().get(layout)?;
+            let fields = declaration
+                .fields()
+                .iter()
+                .map(|field| {
+                    let ty = self.field_domain(declaration, field)?;
+                    if !matches!(
+                        ty,
+                        Domain::Integer
+                            | Domain::Bool
+                            | Domain::Text
+                            | Domain::NullableText
+                    ) {
+                        return None;
+                    }
+                    Some(format!("{}:{}", field.name(), ty.wire()))
+                })
+                .collect::<Option<Vec<_>>>()?
+                .join(",");
+            format!("record<{fields}>")
+        } else {
+            domain.wire().into()
+        })
     }
 
     // Statement lowering retains lexical bindings and exits in the IR. It
@@ -839,25 +869,25 @@ impl<'a> Lowering<'a> {
 
     fn local_call(
         &mut self,
-        layout: usize,
+        method_receiver: ReceiverLayout,
         receiver: Node,
         method: &str,
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        self.local_call_bound(layout, receiver, method, args, scope, None)
+        self.local_call_bound(method_receiver, receiver, method, args, scope, None)
     }
 
     fn local_call_bound(
         &mut self,
-        layout: usize,
+        method_receiver: ReceiverLayout,
         receiver: Node,
         name: &str,
         args: &[J],
         scope: &Scope,
         selected: Option<String>,
     ) -> Option<(Domain, Node)> {
-        let owner = self.program.classes().get(layout)?;
+        let owner = self.program.classes().get(method_receiver.layout())?;
         let (key, method) = if let Some(key) = selected {
             // The key is derived from this very name and arity, so the
             // selected method always matches the call site.
@@ -900,7 +930,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(method_receiver);
         let prior_state = std::mem::take(&mut self.state_domains);
         let runtime_key = self.ir_function_key(&key);
         let result = self.function(method, &key);
@@ -910,16 +940,10 @@ impl<'a> Lowering<'a> {
         self.receiver_layout = prior_receiver;
         self.state_domains = prior_state;
         let args = std::iter::once(receiver).chain(actuals).collect();
-        Some((
-            result?,
-            Node::InvokeObject {
-                function: runtime_key,
-                args,
-            },
-        ))
+        Some((result?, method_receiver.invoke(runtime_key, args)))
     }
 
-    fn lower_receiver_callable(&mut self, layout: usize, target: &str) -> Option<(String, Domain)> {
+    fn lower_receiver_callable(&mut self, method_receiver: ReceiverLayout, target: &str) -> Option<(String, Domain)> {
         let (owner, _) = target.rsplit_once('.')?;
         let owner = self.program.find_class(owner)?;
         let method = crate::admission::method_for_key(owner, target)?;
@@ -931,7 +955,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(method_receiver);
         let prior_state = std::mem::take(&mut self.state_domains);
         let key = self.ir_function_key(target);
         let returns = self.function(method, target);
@@ -976,7 +1000,7 @@ impl<'a> Lowering<'a> {
             }
             let target =
                 crate::admission::selected_interface_method(self.program, owner, signature)?;
-            let (entry, actual) = self.lower_receiver_callable(idx, &target)?;
+            let (entry, actual) = self.lower_receiver_callable(ReceiverLayout::Object(idx), &target)?;
             if actual != returns {
                 return None;
             }
@@ -1184,7 +1208,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(ReceiverLayout::Object(layout));
         let prior_state = std::mem::take(&mut self.state_domains);
         let initializer = self.ir_function_key(&key);
         let result = self.function(constructor, &key);

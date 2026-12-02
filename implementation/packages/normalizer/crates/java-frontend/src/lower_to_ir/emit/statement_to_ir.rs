@@ -719,7 +719,7 @@ impl Lowering<'_> {
                         }
                         continue;
                     }
-                    if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
+                    if let (Some(ReceiverLayout::Object(layout)), J::Ident(field)) = (self.receiver_layout, target) {
                         let expected = self.layout_field(layout, field)?;
                         let value = (Self::assignment(
                             self.program,
@@ -787,8 +787,8 @@ impl Lowering<'_> {
                                     J::Ident(name) => {
                                         if !(scope.contains_key(name)) {
                                             normalizer_feedback::expect_condition(
-                                                (self.receiver_layout.is_some_and(|layout| {
-                                                    self.layout_field(layout, name).is_some()
+                                                (self.receiver_layout.is_some_and(|receiver| {
+                                                    self.layout_field(receiver.layout(), name).is_some()
                                                 })),
                                                 true,
                                                 "unobserved condition R112",
@@ -1335,7 +1335,7 @@ impl Lowering<'_> {
                                 "resource setup binds the same concrete class it constructs"
                             );
                         };
-                        let (function, _) = self.lower_receiver_callable(layout, &close)?;
+                        let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
                         let release = Node::InvokeObject {
                             function,
                             args: vec![Node::Var {

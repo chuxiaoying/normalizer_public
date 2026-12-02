@@ -46,17 +46,16 @@ impl Lowering<'_> {
                 )
             }
             J::Ident(field) if self.receiver_layout.is_some() => {
-                let domain = self.layout_field(self.receiver_layout?, field)?;
-                (
-                    domain,
-                    Node::ObjectField {
-                        object: Box::new(Node::Var {
-                            name: "this".into(),
-                        }),
-                        field: field.clone(),
-                        returns: domain.ty(),
+                let receiver = self.receiver_layout?;
+                let domain = self.layout_field(receiver.layout(), field)?;
+                let value = Box::new(Node::Var { name: "this".into() });
+                let field = match receiver {
+                    ReceiverLayout::Receipt(_) => Node::Field { value, name: field.clone() },
+                    ReceiverLayout::Object(_) => Node::ObjectField {
+                        object: value, field: field.clone(), returns: domain.ty(),
                     },
-                )
+                };
+                (domain, field)
             }
             J::Ident(_) | J::FieldAccess { .. }
                 if self.entry_field(expression, scope).is_some() =>
@@ -874,7 +873,7 @@ impl Lowering<'_> {
             } if self.bound_assembly(receiver, scope).is_some() => {
                 let (domain, value) = self.expression(receiver, scope)?;
                 return match domain {
-                    Domain::Object(layout) => self.local_call(layout, value, method, args, scope),
+                    Domain::Object(layout) => self.local_call(ReceiverLayout::Object(layout), value, method, args, scope),
                     Domain::Interface(layout) => {
                         self.virtual_call(Domain::Interface(layout), value, method, args, scope)
                     }
@@ -1050,7 +1049,7 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -1102,35 +1101,17 @@ impl Lowering<'_> {
                 target: Some(receiver),
                 method,
                 args,
-            } if args.is_empty()
-                && matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::ProjectedRecord(_)))) =>
-            {
-                let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
-                else {
-                    normalizer_feedback::unreachable!(
-                        "a scoped projected-record identifier lowers with its bound domain"
-                    );
+            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::ProjectedRecord(_)))) => {
+                let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)? else {
+                    normalizer_feedback::unreachable!("a projected record binding retains its declared layout");
                 };
                 let owner = self.program.classes().get(layout)?;
-                let (_, declaration) = crate::admission::named_method_for_arity(owner, method, 0)?;
-                let [S::Return(Some(result))] = declaration.body()? else {
-                    return None;
-                };
-                let field = match result {
-                    J::Ident(name) => name,
-                    J::FieldAccess { target, field } if matches!(target.as_ref(),J::Ident(name) if name=="this") => {
-                        field
-                    }
-                    _ => return None,
-                };
-                let domain = self.layout_field(layout, field)?;
-                (
-                    domain,
-                    Node::Field {
-                        value: Box::new(value),
-                        name: field.clone(),
-                    },
-                )
+                if let Some((field, _)) = crate::admission::source_record_accessor(owner, method, args.len()) {
+                    let domain = self.layout_field(layout, field)?;
+                    (domain, Node::Field { value: Box::new(value), name: field.into() })
+                } else {
+                    return self.local_call(ReceiverLayout::Receipt(layout), value, method, args, scope);
+                }
             }
             J::MethodCall {
                 target,
@@ -1164,7 +1145,7 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -1189,7 +1170,7 @@ impl Lowering<'_> {
                     .fresh_call_bindings
                     .selected(expression)
                     .map(str::to_owned);
-                return self.local_call_bound(layout, receiver, method, args, scope, selected);
+                return self.local_call_bound(ReceiverLayout::Object(layout), receiver, method, args, scope, selected);
             }
             J::MethodCall {
                 target,
@@ -1206,7 +1187,7 @@ impl Lowering<'_> {
                     args.len(),
                 )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1", None, None));
                 let shape = self.receiver_layout?;
-                let actual = self.program.classes().get(shape)?;
+                let actual = self.program.classes().get(shape.layout())?;
                 let target =
                     crate::admission::selected_interface_method(self.program, actual, signature)?;
                 let values = args
@@ -1222,7 +1203,7 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
                 target: None,
