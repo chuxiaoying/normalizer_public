@@ -1,0 +1,31 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_546b904a13d5e6 58-83
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_05c56bda0b6630 417-459,771,800-809,812-814,819,823,979,1099-1101
+implementation/packages/normalizer/crates/normalizer-ir/src/local/relation.rs
+  s_85b97adf1e602f::t_b11c38fd1e98a0 109,549-550,560
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-bound-inner-quantity-is-not-a-boolean-filter/case.yaml
+  s_85b97adf1e602f::t_4240279c9d171f 1-7
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-bound-inner-quantity-is-not-a-boolean-filter/src/NestedValues.java
+  s_85b97adf1e602f::t_2af4ddd47377c6 1-8
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/sorting-inner-net-quantities-keeps-the-exact-sum/case.yaml
+  s_85b97adf1e602f::t_8363610dc8bcd1 1-10
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/sorting-inner-net-quantities-keeps-the-exact-sum/src/NestedValues.java
+  s_85b97adf1e602f::t_331b03ba762912 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4c62d49320de8b8ea97a91c77eb14d44c4aa7eca",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
