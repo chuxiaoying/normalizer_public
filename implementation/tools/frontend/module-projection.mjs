@@ -92,6 +92,22 @@ export function retainStateField(environment, root, path, source, type) {
   observed[path.at(-1)] = type;
 }
 
+const primitiveLiterals = new Set([ts.SyntaxKind.NumericLiteral, ts.SyntaxKind.StringLiteral,
+  ts.SyntaxKind.NoSubstitutionTemplateLiteral, ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword,
+  ts.SyntaxKind.NullKeyword]);
+
+// A name occurring only at its declaration cannot be observed by this module.
+// Matching by spelling also conservatively retains shadowed or shorthand uses.
+function unusedPrimitive(declaration, sf) {
+  const name = declaration.name;
+  function mentions(node) {
+    return ts.isIdentifier(node) && node !== name && node.text === name.text
+      || ts.forEachChild(node, mentions);
+  }
+  return ts.isIdentifier(name) && primitiveLiterals.has(declaration.initializer?.kind)
+    && !ts.forEachChild(sf, mentions);
+}
+
 export function readModuleProjection(modulePath, source, entryName) {
   const sf = parseSourceModule(modulePath, source);
   const states = new Map();
@@ -115,6 +131,7 @@ export function readModuleProjection(modulePath, source, entryName) {
     }
     if (!ts.isVariableStatement(statement) || markers.size !== 1) fail('@N entryState only marks one state declaration');
     const decl = singleAnnotatedBinding(statement, '@N entryState must mark one named binding');
+    if (unusedPrimitive(decl, sf)) continue;
     const name = decl.name.text;
     states.set(name, stateBinding(decl, name, modulePath, checker));
   }
