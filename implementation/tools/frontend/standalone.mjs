@@ -343,7 +343,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
     if (orderedMap && param.name.text === 'Map') fail('readonly Map requires an unshadowed built-in Map');
     const binding = param.name.text;
-    if (!/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(binding)) fail('unsupported business parameter name ' + binding);
     if (record) bindRecord(record);
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
     return {publicName: param.name.text, name: binding, domain, position, record};
