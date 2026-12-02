@@ -899,10 +899,26 @@ impl Lowering<'_> {
                 let field = crate::admission::source_ports::receiver(receiver)?;
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
-                let returns = Domain::declared(&declared.returns, self.program).or_else(|| {
-                    self.declared_row_owner(&declared.returns)
-                        .map(Domain::ProjectedRecord)
-                })?;
+                let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
+                let returns = if let Some(used) = self.used_ports.get(&contract) {
+                    if used.location != endpoint {
+                        return None;
+                    }
+                    used.domain
+                } else {
+                    let port = port_binding::contract(self.program, declared)
+                        .map_err(|error| {
+                            self.rejection.borrow_mut().get_or_insert(error);
+                        })
+                        .ok()?;
+                    let domain = Domain::declared(&declared.returns, self.program).or_else(|| {
+                        self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
+                    })?;
+                    self.used_ports.insert(contract.clone(), PortUse {
+                        domain, location: endpoint.clone(), contract: port,
+                    });
+                    domain
+                };
                 if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
                     normalizer_feedback::unreachable!(
                         "external return family was checked before expression lowering"
@@ -930,16 +946,6 @@ impl Lowering<'_> {
                         self.destination_expression(arg, scope, domain)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
-                if self
-                    .used_ports
-                    .get(&contract)
-                    .is_some_and(|(_, prior)| prior != &endpoint)
-                {
-                    return None;
-                }
-                self.used_ports
-                    .insert(contract.clone(), (returns, endpoint.clone()));
                 (
                     returns,
                     Node::ExternalCall {

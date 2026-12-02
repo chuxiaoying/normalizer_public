@@ -168,7 +168,7 @@ type Scope = BTreeMap<String, Domain>;
 struct Lowering<'a> {
     program: &'a JavaProgram,
     evidence: &'a Evidence<'a>,
-    rejection: &'a std::cell::RefCell<Option<Rejection>>,
+    rejection: &'a std::cell::RefCell<Option<String>>,
     owner: &'a simulator_parser::JavaClass,
     entry_target: &'a str,
     entry_locator: &'a str,
@@ -178,7 +178,7 @@ struct Lowering<'a> {
     receiver_layout: Option<usize>,
     state_domains: Scope,
     public_receiver: Option<String>,
-    used_ports: BTreeMap<String, (Domain, String)>,
+    used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
     explicit_null_reference: bool,
     next_pattern: usize,
@@ -225,27 +225,32 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
     })
 }
 
-struct Rejection {
-    code: &'static str,
-    detail: String,
+struct PortUse {
+    domain: Domain,
+    location: String,
+    contract: Port,
+}
+
+pub(super) struct LoweredGraph {
+    pub(super) functions: BTreeMap<String, Function>,
+    pub(super) context: normalizer_ir::carrier::EntryContext,
+    pub(super) ports: BTreeMap<String, Port>,
+}
+
+fn graph_error(code: &str, locator: &str, detail: &str) -> String {
+    crate::preprocess::required(code, locator, detail,
+        "按诊断定位缺失的类型或边界证明；如果原代码符合纯净工程规范，请报告适配器缺口，不要替换业务语义。")
 }
 
 pub(super) fn closed_scalar_graph(
     program: &JavaProgram,
     entry: &entry_binding::SourceEntry,
     evidence: &Evidence<'_>,
-) -> Result<(
-    BTreeMap<String, Function>,
-    normalizer_ir::carrier::EntryContext,
-)> {
+) -> Result<LoweredGraph> {
     let rejection = std::cell::RefCell::new(None);
     lower_graph(program, entry, evidence, &rejection).ok_or_else(|| {
-        let Rejection { code, detail } = rejection.take().unwrap_or(Rejection {
-            code: "NORM-PROJECT",
-            detail: "the adapter could not build a checked executable for the admitted source".into(),
-        });
-        crate::preprocess::required(code, &entry.locator, &detail,
-            "按诊断定位缺失的类型或边界证明；如果原代码符合纯净工程规范，请报告适配器缺口，不要替换业务语义。")
+        rejection.take().unwrap_or_else(|| graph_error("NORM-PROJECT", &entry.locator,
+            "the adapter could not build a checked executable for the admitted source"))
     })
 }
 
@@ -253,11 +258,8 @@ fn lower_graph<'a>(
     program: &'a JavaProgram,
     entry: &'a entry_binding::SourceEntry,
     evidence: &'a Evidence<'a>,
-    rejection: &'a std::cell::RefCell<Option<Rejection>>,
-) -> Option<(
-    BTreeMap<String, Function>,
-    normalizer_ir::carrier::EntryContext,
-)> {
+    rejection: &'a std::cell::RefCell<Option<String>>,
+) -> Option<LoweredGraph> {
     let (owner, _) = entry.target.rsplit_once('.')?;
     let owner = program.find_class(owner)?;
     let entry_method = crate::admission::method_for_key(owner, &entry.target)?;
@@ -446,26 +448,23 @@ fn lower_graph<'a>(
             );
         }
     }
-    for (contract, (domain, location)) in std::mem::take(&mut lowering.used_ports) {
+    let mut ports = BTreeMap::new();
+    for (id, used) in std::mem::take(&mut lowering.used_ports) {
+        let PortUse { domain, location, contract } = used;
         if let Domain::ProjectedRecord(layout) = domain {
             lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
         }
-        context.bind_external_location(contract.clone(), location);
-        context.declare_external_result(contract, lowering.public_domain(domain)?);
+        context.bind_external_location(id.clone(), location);
+        context.declare_external_result(id.clone(), lowering.public_domain(domain)?);
+        ports.insert(id, contract);
     }
-    Some((lowering.functions, context))
+    Some(LoweredGraph { functions: lowering.functions, context, ports })
 }
 
 impl<'a> Lowering<'a> {
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
         // A caller may supply a broader diagnostic after a nested expression fails.
-        let mut rejection = self.rejection.borrow_mut();
-        if rejection.is_none() {
-            *rejection = Some(Rejection {
-                code,
-                detail: detail.into(),
-            });
-        }
+        self.rejection.borrow_mut().get_or_insert_with(|| graph_error(code, self.entry_locator, &detail.into()));
         None
     }
 

@@ -16,6 +16,10 @@ impl Drop for Project {
 }
 
 fn lower(source: &str) -> LoweredEntry {
+    lower_at(source, "src/Entry.java#Entry.run")
+}
+
+fn lower_at(source: &str, locator: &str) -> LoweredEntry {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let project = Project(std::env::temp_dir().join(format!(
         "normalizer-java-handoff-{}-{}",
@@ -24,7 +28,24 @@ fn lower(source: &str) -> LoweredEntry {
     )));
     fs::create_dir_all(project.0.join("src")).unwrap();
     fs::write(project.0.join("src/Entry.java"), source).unwrap();
-    java_frontend::lower(&project.0, "src/Entry.java#Entry.run").expect("Java must deliver IR")
+    java_frontend::lower(&project.0, locator).expect("Java must deliver IR")
+}
+
+#[test]
+fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_guard() {
+    let source = "import normalizer.intrinsics.N;
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            int local() { return 7; }
+            int conditional() { return false ? client.read() : 7; }
+        }
+        class Client { native int read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }";
+    let local = lower_at(source, "src/Entry.java#Beans.ENTRY.local");
+    assert!(local.ports.is_empty());
+    let conditional = lower_at(source, "src/Entry.java#Beans.ENTRY.conditional");
+    assert_eq!(conditional.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
 }
 
 #[test]

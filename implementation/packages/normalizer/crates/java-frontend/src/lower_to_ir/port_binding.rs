@@ -47,43 +47,34 @@ fn domain(ty: &JavaType, program: &JavaProgram) -> Result<Ty> {
     }
 }
 
-pub(super) fn contracts(
-    program: &JavaProgram,
-    ports: &BTreeMap<String, SourcePort>,
-) -> Result<BTreeMap<String, Port>> {
-    ports
+pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
+    let params = p
+        .params
         .iter()
-        .map(|(id, p)| {
-            let params = p
-                .params
-                .iter()
-                .map(|(source_type, name)| {
-                    let ty = domain(source_type, program)?;
-                    let immutable_value = matches!(source_type, JavaType::Class(name)
-                        if program.find_class(name).is_some_and(|class| class.is_record()));
-                    need(
-                        matches!(ty, Ty::Integer | Ty::Bool | Ty::Text)
-                            || matches!(ty, Ty::Record(_)) && immutable_value,
-                        "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
-                    )?;
-                    Ok(Parameter {
-                        name: name.clone(),
-                        typ: ty,
-                    })
-                })
-                .collect::<Result<_>>()?;
-            let origin = Origin {
-                path: p.source_path.clone(),
-                excerpt: p.endpoint.rsplit('.').next().unwrap_invariant().into(),
-            };
-            let port = Port::from_source(
-                origin,
-                p.endpoint.clone(),
-                params,
-                domain(&p.returns, program)?,
-                p.throws.clone(),
-            );
-            Ok((id.clone(), port))
+        .map(|(source_type, name)| {
+            let ty = domain(source_type, program)?;
+            let immutable_value = matches!(source_type, JavaType::Class(name)
+                if program.find_class(name).is_some_and(|class| class.is_record()));
+            need(
+                matches!(ty, Ty::Integer | Ty::Bool | Ty::Text)
+                    || matches!(ty, Ty::Record(_)) && immutable_value,
+                "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
+            )?;
+            Ok(Parameter {
+                name: name.clone(),
+                typ: ty,
+            })
         })
-        .collect()
+        .collect::<Result<_>>()?;
+    let origin = Origin {
+        path: p.source_path.clone(),
+        excerpt: p.endpoint.rsplit('.').next().unwrap_invariant().into(),
+    };
+    Ok(Port::from_source(
+        origin,
+        p.endpoint.clone(),
+        params,
+        domain(&p.returns, program)?,
+        p.throws.clone(),
+    ))
 }
