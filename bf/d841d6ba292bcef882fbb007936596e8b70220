@@ -1,0 +1,35 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs
+  s_85b97adf1e602f::t_ea2561cc4c7b4f 2-3,11,88,91,108-109,112-116,119-132,138
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_70225fd72bedbf 685
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_f24d342fa26593 1049,1053-1070
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_83d884e8b5ee1e 22-54,1562,1571-1574,1576-1614
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_a9b036c0b360e5 387-390
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/case.yaml
+  s_85b97adf1e602f::t_38d4323bff235c 15-16
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  s_85b97adf1e602f::t_0ad7d6b1caa1e7 15-16
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/the-first-matching-price-applies-to-every-later-period/case.yaml
+  s_85b97adf1e602f::t_3f6a960f8541aa 1-9
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/the-first-matching-price-applies-to-every-later-period/src/Recursive.java
+  s_85b97adf1e602f::t_a09ba7d73d40d7 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bfd841d6ba292bcef882fbb007936596e8b70220",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
