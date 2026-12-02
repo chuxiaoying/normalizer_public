@@ -420,12 +420,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     return parameter(resolvedParameter(type, bindings));
   }
   const wire = type => type === 'text' || type === 'text?' ? 'text?'
-    : type === 'callable?' ? 'ref?' : type === 'number' ? 'decimal'
+    : type === 'callable?' || type === 'data-record' ? 'ref?' : type === 'number' ? 'decimal'
     : type === 'number[]' ? 'vector<decimal>' : type;
   const asDecimal = value => internal('widen_integer', {value});
   function helperResult(declaration) {
     const type = scalarAt(declaration.type);
     if (type) return type;
+    if (ts.isTypeLiteralNode(declaration.type) && declaration.type.members.every(member =>
+        ts.isPropertySignature(member) && !member.questionToken && ts.isIdentifier(member.name)
+        && member.type && scalarAt(member.type))) return 'data-record';
     const checked = declaration.type && bindings?.getTypeAtLocation(declaration.type);
     if (checked?.isUnion() && checked.types.some(t => t.flags & ts.TypeFlags.Null)
         && checked.types.filter(t => !(t.flags & ts.TypeFlags.Null))
