@@ -2,6 +2,8 @@ intent: "有合法路径选到回调时，必须先获取实际参数，无源�
 entry: "src/total.ts#total"
 reject:
   kind: ABORT
+  location: "src/total.ts"
   fragments:
     - "[NORM-OUT-OF-SOURCE]"
-    - "label.trim"
+    - "target=label.trim"
+    - "location=src/total.ts:5:37"
