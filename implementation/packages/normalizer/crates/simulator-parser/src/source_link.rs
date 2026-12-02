@@ -166,10 +166,6 @@ impl JavaProgram {
                 class.is_public_top_level()
                     && !class.is_interface
                     && !class.is_record
-                    && std::path::Path::new(&class.source_file)
-                        .file_stem()
-                        .and_then(|name| name.to_str())
-                        == Some(class.simple_name.as_str())
                     && class.type_parameters.is_empty()
                     && class.supertype.is_none()
                     // The frontend checks declared exceptions after their names have been bound.
@@ -178,6 +174,15 @@ impl JavaProgram {
             .map(JavaClass::full_name)
             .collect::<BTreeSet<_>>();
         for class in &mut self.classes {
+            if class.is_public_top_level()
+                && std::path::Path::new(&class.source_file).file_stem()
+                    != Some(std::ffi::OsStr::new(&class.simple_name))
+            {
+                return Err(format!(
+                    "{}: public top-level type {} must be declared in {}.java",
+                    class.source_file, class.simple_name, class.simple_name
+                ));
+            }
             let owner = class.full_name();
             let mut imports = BTreeMap::<String, String>::new();
             for import in &class.imports {
