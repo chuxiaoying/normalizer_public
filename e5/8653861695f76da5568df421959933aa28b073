@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_fa805f0c4a95bf 34,48
+  s_85b97adf1e602f::t_7f231dce768142 56-58,64-65,67,397-403
+  s_85b97adf1e602f::t_ede84f970beb47 46-47,49-52,72-73,76
+  s_85b97adf1e602f::t_6be4aa2a12fa9c 27-33,35-45,53-55,59-63,66,68-71,74-75,77-78,396,404-405
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e58653861695f76da5568df421959933aa28b073",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
