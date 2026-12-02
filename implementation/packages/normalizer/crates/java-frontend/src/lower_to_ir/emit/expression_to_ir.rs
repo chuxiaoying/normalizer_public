@@ -910,15 +910,19 @@ impl Lowering<'_> {
                             self.rejection.borrow_mut().get_or_insert(error);
                         })
                         .ok()?;
-                    let domain = Domain::declared(&declared.returns, self.program).or_else(|| {
-                        self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
-                    })?;
+                    let domain = if declared.nullable_text_return {
+                        Domain::NullableText
+                    } else {
+                        Domain::declared(&declared.returns, self.program).or_else(|| {
+                            self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
+                        })?
+                    };
                     self.used_ports.insert(contract.clone(), PortUse {
                         domain, location: endpoint.clone(), contract: port,
                     });
                     domain
                 };
-                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
+                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::NullableText | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
                     normalizer_feedback::unreachable!(
                         "external return family was checked before expression lowering"
                     );
@@ -931,15 +935,19 @@ impl Lowering<'_> {
                     .iter()
                     .zip(&declared.params)
                     .enumerate()
-                    .map(|(index, (arg, (ty, _)))| {
-                        let domain = self.local_domain(ty)?;
+                    .map(|(index, (arg, parameter))| {
+                        let domain = if parameter.nullable_text {
+                            Domain::NullableText
+                        } else {
+                            self.local_domain(&parameter.java_type)?
+                        };
                         if let Domain::Object(layout) = domain {
                             let class = self.program.classes().get(layout)?;
                             if !class.is_record() {
                                 return None;
                             }
                             record_arguments.insert(index, class.full_name());
-                        } else if !matches!(domain, Integer | Bool | Text) {
+                        } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText) {
                             return None;
                         }
                         self.destination_expression(arg, scope, domain)

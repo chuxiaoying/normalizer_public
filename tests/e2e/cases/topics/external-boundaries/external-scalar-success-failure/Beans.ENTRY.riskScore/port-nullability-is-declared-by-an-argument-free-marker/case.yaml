@@ -1,0 +1,6 @@
+intent: "端口的可空文本使用无参数的 Nullable 标记。带值的标记不能建立该形参合同，应在声明处报告。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-METHOD]"
+    - "location=fetchScore"

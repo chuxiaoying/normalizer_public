@@ -47,7 +47,8 @@ pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
     let params = p
         .params
         .iter()
-        .map(|(source_type, name)| {
+        .map(|parameter| {
+            let source_type = &parameter.java_type;
             let ty = domain(source_type, program)?;
             let immutable_value = matches!(source_type, JavaType::Class(name)
                 if program.find_class(name).is_some_and(|class| class.is_record()));
@@ -57,7 +58,7 @@ pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
                 "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
             )?;
             Ok(Parameter {
-                name: name.clone(),
+                name: parameter.name.clone(),
                 typ: ty,
             })
         })

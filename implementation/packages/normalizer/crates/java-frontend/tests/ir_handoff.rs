@@ -1102,6 +1102,24 @@ fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
 }
 
 #[test]
+fn nullable_port_text_preserves_its_declared_public_domain() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+         class Client { @N.Nullable native String echo(@N.Nullable String value); }
+         class Entry {
+             @N.External final Client client;
+             Entry(Client client) { this.client = client; }
+             @N.Nullable String run(@N.Nullable String value) { return client.echo(value); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert_eq!(entry.context.external_results["Entry.client.echo"], "text?");
+    assert_eq!(entry.context.returns, "text?");
+    assert_eq!(entry.ports["Entry.client.echo"].params[0].name, "value");
+}
+
+#[test]
 fn declared_platform_port_failures_keep_their_canonical_completion_types() {
     let entry = lower_at(
         "import normalizer.intrinsics.N;

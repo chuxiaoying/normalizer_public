@@ -1,0 +1,6 @@
+intent: "外部操作的整型形参只能接收整数。形参上的可空标记与该类型矛盾，应在端口声明处报告。"
+entry: src/RiskService.java#Beans.ENTRY.riskScore
+reject:
+  fragments:
+    - "[NORM-EXTERNAL-METHOD]"
+    - "location=fetchScore"
