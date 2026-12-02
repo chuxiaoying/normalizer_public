@@ -113,7 +113,7 @@ function namedParameters(parameters) {
   const names = new Set();
   for (const param of parameters) {
     if (!ts.isIdentifier(param.name) || param.initializer || param.dotDotDotToken || param.questionToken)
-      return {error: 'expected named required parameters'};
+      return {error: `expected named required parameters, found ${param.getText()}`};
     names.add(param.name.text);
   }
   return {names};
@@ -249,7 +249,7 @@ function compile(source, file, entry, physicalPath, linked) {
   }
   const {sf, fn} = typedModuleAst(source, physicalPath, entry);
   const formals = namedParameters(fn.parameters);
-  if (formals.error) fail(formals.error);
+  if (formals.error) fail(file + ': ' + formals.error);
   const isListener = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
   const isStateEvent = isListener && fn.body.statements.some(st => ts.isExpressionStatement(st)
     && ts.isBinaryExpression(st.expression)
