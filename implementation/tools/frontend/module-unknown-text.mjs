@@ -54,6 +54,18 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (ts.isIdentifier(callee) && callee.text === 'String' && nativeCoreIdentifier(callee, checker))
         return value(node.arguments[0], depth + 1);
     }
+    if (ts.isConditionalExpression(node)) {
+      const test = unwrapParens(node.condition);
+      if (ts.isBinaryExpression(test) && test.operatorToken.kind === ts.SyntaxKind.GreaterThanToken) {
+        const member = unwrapParens(test.left), threshold = unwrapParens(test.right);
+        if (ts.isPropertyAccessExpression(member) && !member.questionDotToken && member.name.text === 'length'
+            && ts.isNumericLiteral(threshold) && threshold.text === '0') {
+          const input = value(member.expression, depth + 1);
+          const yes = value(node.whenTrue, depth + 1), no = value(node.whenFalse, depth + 1);
+          if (input && yes && no) return {kind: 'nonempty', input, yes, no};
+        }
+      }
+    }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken) {
       const left = value(node.left, depth + 1), right = value(node.right, depth + 1);
       if (left && right) return {kind: 'concat', left, right};
@@ -83,6 +95,10 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const text = (node, narrowed) => {
     if (node.kind === 'binding') return narrowed.get(node.name) ?? variable(node.name);
     if (node.kind === 'literal') return constant(node.value);
+    if (node.kind === 'nonempty') {
+      const empty = {op: 'value.text_equal', left: text(node.input, narrowed), right: constant('')};
+      return {op: 'if', cond: empty, then: text(node.no, narrowed), else: text(node.yes, narrowed)};
+    }
     return {op: 'value.text_concat', left: text(node.left, narrowed), right: text(node.right, narrowed)};
   };
   // Only reads already proved to be text by value() reach these projections.

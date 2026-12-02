@@ -15,6 +15,7 @@ expected:
         type: text
   throws:
     - type: TypeError
+      payload_type: text
       when: '"string" != typeof(value)'
       payload: |-
         CASE
