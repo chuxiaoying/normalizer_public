@@ -366,7 +366,8 @@ fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
         "class Pair<T> {
             final T first;
             final T second;
-            Pair(T a, T b) { this.first = a; this.second = a; }
+            final T audit;
+            Pair(T a, T b) { this.first = a; this.second = a; this.audit = a; }
         }
         class Entry {
             static native String first();
@@ -402,7 +403,7 @@ fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
     assert_eq!(targets, ["Entry.first", "Entry.second"]);
     assert_eq!(
         field_arguments,
-        &[("first".into(), 0), ("second".into(), 0)]
+        &[("first".into(), 0), ("second".into(), 0), ("audit".into(), 0)]
     );
 }
 

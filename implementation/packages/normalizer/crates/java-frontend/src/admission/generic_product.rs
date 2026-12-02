@@ -26,7 +26,6 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     if !constructor.is_constructor()
         || !constructor.throws().is_empty()
         || !constructor.annotations().is_empty()
-        || constructor.arity() != class.fields().len()
         || class.fields().is_empty()
     {
         return None;

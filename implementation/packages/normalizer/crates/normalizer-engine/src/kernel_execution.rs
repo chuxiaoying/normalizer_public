@@ -3,6 +3,24 @@ use super::*;
 use crate::kernel_input::source_arrays::LocalIntArray;
 use normalizer_feedback::Invariant as _;
 
+fn intrinsically_present_text(value: &Expr) -> bool {
+    if let Some(literal) = value.as_lit() {
+        return literal.is_text();
+    }
+    if matches!(
+        value.as_sym_var(),
+        Some(SymVarOrigin::Parameter { primitive_type, .. }
+            | SymVarOrigin::External { primitive_type, .. }
+            | SymVarOrigin::Temporal { primitive_type, .. }) if primitive_type == "text"
+    ) {
+        return true;
+    }
+    // Add is shared with arithmetic. Prove that both already
+    // acquired operands are text, not merely non-null.
+    matches!(value.as_binop(), Some((BinOpKind::Add, left, right))
+        if intrinsically_present_text(&left) && intrinsically_present_text(&right))
+}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Arithmetic {
     Add,
@@ -1145,37 +1163,6 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Text,
                     "the narrowed value must be acquired text"
                 );
-                fn intrinsically_present_text(value: &Expr) -> bool {
-                    if let Some(literal) = value.as_lit() {
-                        return literal.is_text();
-                    }
-                    if matches!(
-                        value.as_sym_var(),
-                        Some(SymVarOrigin::Parameter { primitive_type, .. }
-                            | SymVarOrigin::External { primitive_type, .. }
-                            | SymVarOrigin::Temporal { primitive_type, .. }) if primitive_type == "text"
-                    ) {
-                        return true;
-                    }
-                    // Add is shared with arithmetic. Prove that both already
-                    // acquired operands are text, not merely non-null.
-                    (match value.as_binop() {
-                        Some((BinOpKind::Add, left, right)) => {
-                            normalizer_feedback::expect_condition(
-                                (intrinsically_present_text(left)),
-                                true,
-                                "unobserved condition R262",
-                            );
-                            normalizer_feedback::expect_condition(
-                                (intrinsically_present_text(right)),
-                                true,
-                                "unobserved condition R264",
-                            );
-                            true
-                        }
-                        _ => false,
-                    })
-                }
                 fn present(value: &Expr, path: Expr) -> bool {
                     let path = math::normalize(path);
                     if path.as_bool() == Some(false) {
@@ -1224,6 +1211,9 @@ impl<'a> Engine<'a> {
                     // Non-null text symbols are already acquired text, even
                     // when they occur inside a lazy nullable text choice.
                     if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "text", true, "unobserved condition R266"); raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1", None, None) }, Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
+                        return Some(value.clone());
+                    }
+                    if intrinsically_present_text(value) {
                         return Some(value.clone());
                     }
                     let (arms, fallback) = value.as_total_case_when()?;
