@@ -1120,6 +1120,39 @@ fn closure_capture_keeps_nested_branches_and_branch_local_initializers_in_ir() {
 }
 
 #[test]
+fn closure_captures_an_acquired_array_without_reallocating_it_in_the_helper() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Entry {
+            static int run(int value) {
+                int[] fees;
+                fees = new int[] { 2 };
+                Reader reader = item -> fees == fees ? item + 2 : item;
+                return reader.get(value);
+            }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original allocation and invocation");
+    };
+    let [Action::Let { name, value: Node::NewIntegerArray { values } },
+         Action::Return { value: Node::Invoke { function, args } }] = steps.as_slice()
+    else {
+        panic!("expected a single acquisition before calling the lambda");
+    };
+    assert_eq!(name, "fees");
+    assert!(matches!(values.as_slice(), [Node::Const(_)]));
+    assert!(matches!(args.as_slice(), [Node::Var { name: input }, Node::Var { name: captured }]
+        if input == "value" && captured == "fees"));
+    let Node::If { cond, .. } = &lowered.functions[function].body else {
+        panic!("the helper must keep the original identity test");
+    };
+    assert!(matches!(cond.as_ref(), Node::ArrayEqual { left, right }
+        if matches!(left.as_ref(), Node::Var { name } if name == "fees")
+            && matches!(right.as_ref(), Node::Var { name } if name == "fees")));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

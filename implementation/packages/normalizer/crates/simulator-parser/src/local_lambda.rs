@@ -32,6 +32,11 @@ fn scalar(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long" | "boolean"))
 }
 
+fn capturable_value(ty: &JavaType) -> bool {
+    // Arrays carry the acquired reference, not their elements.
+    scalar(ty) || matches!(ty, JavaType::Array(_))
+}
+
 fn scalar_assignable(source: &JavaType, target: &JavaType) -> bool {
     source == target
         || matches!((source, target), (JavaType::Primitive(from), JavaType::Primitive(to))
@@ -357,7 +362,7 @@ fn lower(
                 }
                 let ty = known
                     .get(capture)
-                    .filter(|ty| scalar(ty) || reference == Some(capture.as_str()))
+                    .filter(|ty| capturable_value(ty) || reference == Some(capture.as_str()))
                     .ok_or_else(|| {
                         error("lambda capture must be an initialized scalar lexical binding")
                     })?;
@@ -443,7 +448,7 @@ fn initialize_captured_blanks(
         // Structural initialization uses the same source slot for both
         // scalar and nominal candidates. The later SAM binder still checks
         // that a nominal capture is the visible receiver of its own method.
-        let capture_type = scalar(java_type) || matches!(java_type, JavaType::Class(_));
+        let capture_type = capturable_value(java_type) || matches!(java_type, JavaType::Class(_));
         if !captures.contains(name) || declarations.get(name) != Some(&1) || !capture_type {
             index += 1;
             continue;
