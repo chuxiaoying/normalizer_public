@@ -1048,6 +1048,7 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
 // Scope, type and checked control flow are enforced separately.
 fn continuing_try_body(body: &[S]) -> bool {
     body.iter().all(|statement| match statement {
+        S::VarDecl { initializer: Some(_), .. } | S::ExprStmt(_) => true,
         S::Assign {
             target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
             ..
