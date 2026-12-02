@@ -79,6 +79,21 @@ fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
         || super::official_marker(owner, field.annotations(), super::NULLABLE)
 }
 
+/// An identity cast preserves both the static field and the class used for member lookup.
+fn assembled_receiver<'a>(
+    expression: &'a JavaExpr,
+    initialized: &BTreeMap<&str, &JavaType>,
+) -> Option<&'a str> {
+    match expression {
+        JavaExpr::Ident(name) => Some(name),
+        JavaExpr::Cast { target_type, operand } => {
+            let name = assembled_receiver(operand, initialized)?;
+            (initialized.get(name).copied() == Some(target_type)).then_some(name)
+        }
+        _ => None,
+    }
+}
+
 impl SourceReceiver {
     pub(crate) fn dependency(&self, owner: &str, member: &str) -> Option<&AssemblyLink> {
         self.links
@@ -104,12 +119,12 @@ impl SourceReceiver {
         method: &str,
         args: &[JavaExpr],
     ) -> Result<()> {
-        let (JavaExpr::Ident(receiver), [argument]) = (receiver, args) else {
+        let (Some(receiver), [argument]) = (assembled_receiver(receiver, initialized), args) else {
             return Err(
                 "static assembly setter needs a named receiver and one argument".into(),
             );
         };
-        let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied() else {
+        let Some(JavaType::Class(owner)) = initialized.get(receiver).copied() else {
             return Err("static assembly setter receiver used before its declaration".into());
         };
         let holder = program
@@ -133,7 +148,7 @@ impl SourceReceiver {
             .ok_or("static assembly setter needs a plain internal object field")?;
         let JavaExpr::Ident(operand) = argument else {
             // A verified startup write leaves the invocation's E snapshot independent.
-            return (receiver == &self.field
+            return (receiver == self.field
                 && super::entry_state(holder, assigned)
                 && matches!(
                     assembly_argument(program, assigned.java_type(), argument),
@@ -156,7 +171,7 @@ impl SourceReceiver {
         {
             return Err("static assembly setter needs an exact stateless source dependency".into());
         }
-        self.links.entry(receiver.clone()).or_default().insert(
+        self.links.entry(receiver.to_owned()).or_default().insert(
             name.to_owned(),
             AssemblyLink {
                 receiver_class: holder.full_name(),
@@ -327,10 +342,10 @@ impl SourceReceiver {
                 else {
                     return Err("static assembly only supports direct field assignments".into());
                 };
-                let JavaExpr::Ident(receiver) = target.as_ref() else {
+                let Some(receiver) = assembled_receiver(target, &initialized) else {
                     return Err("static assembly write must target a freshly assembled root".into());
                 };
-                let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied()
+                let Some(JavaType::Class(owner)) = initialized.get(receiver).copied()
                 else {
                     return Err("static assembly receiver used before its declaration".into());
                 };
@@ -350,7 +365,7 @@ impl SourceReceiver {
                 ) {
                     return Err("static assembly cannot write a field that is not visible from the assembly class".into());
                 }
-                if receiver == &self.field && !crate::admission::entry_state(declaration, member) {
+                if receiver == self.field && !crate::admission::entry_state(declaration, member) {
                     return Err(
                         "static assembly may only write declared state on the entry receiver"
                             .into(),
