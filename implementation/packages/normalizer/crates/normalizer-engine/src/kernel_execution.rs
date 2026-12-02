@@ -436,7 +436,10 @@ impl<'a> Engine<'a> {
         need(
             fields
                 .values()
-                .all(|constant| matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)),
+                .all(|constant| {
+                    matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
+                        || (constant.ty == Ty::UnknownInput && constant.value.is_null())
+                }),
             "local object layout needs closed scalar fields",
         )?;
         let id = self.heap.new_path_object().id();
