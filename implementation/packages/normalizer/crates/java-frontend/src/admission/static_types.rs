@@ -535,7 +535,13 @@ impl Admission<'_> {
                 } else if self.integer_width(expr, scope) == Some(IntegerWidth::Long) {
                     Some(primitive("long"))
                 } else {
-                    None
+                    [(&left, then_expr, &right), (&right, else_expr, &left)]
+                        .into_iter()
+                        .find_map(|(source, value, target)| {
+                            (matches!(super::integral_source(source), Some(super::IntegralSource::Int))
+                                && super::accepts_field_initializer(target, value))
+                            .then(|| target.clone())
+                        })
                 }
             }
             _ => None,
