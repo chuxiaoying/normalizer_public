@@ -254,7 +254,13 @@ impl SourceReceiver {
                     .ok_or("missing receiver field declaration")?;
                 let index = params
                     .iter()
-                    .position(|(ty, name)| name == parameter && ty == declaration.java_type())
+                    // Source assignment admission checks integral widths, including
+                    // illegal narrowing, after we bind the constructor parameter.
+                    .position(|(ty, name)| {
+                        name == parameter
+                            && (ty == declaration.java_type()
+                                || super::integral(ty) && super::integral(declaration.java_type()))
+                    })
                     .ok_or(
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
