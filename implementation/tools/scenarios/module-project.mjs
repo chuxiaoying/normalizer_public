@@ -9,8 +9,7 @@ import { projectSources } from '../frontend/project-source.mjs';
 import { frontendScenario } from './registry.mjs';
 
 const carriers = {
-  bool: ['boolean', 'bool'], text: ['String', 'text?'], 'text?': ['String', 'text?'],
-  number: ['int', 'number'], void: ['void', 'unit'],
+  bool: 'bool', text: 'text?', 'text?': 'text?', number: 'decimal', void: 'unit',
 };
 
 function compileProjection(projection) {
@@ -54,9 +53,15 @@ function compileProjection(projection) {
       panic.unexpected("coverage blind spot: scenarios/module-project.mjs:53:70");
     }
     if (expr.op === 'literal') {
-      const type = { number: 'number', boolean: 'bool', string: 'text' }[expr.type];
+      if (expr.type === 'number') {
+        const body = expr.decimal
+          ? { op: 'const', type: 'decimal', value: expr.decimal }
+          : { op: 'widen_integer', value: { op: 'const', type: 'number', value: expr.value } };
+        return { type: 'number', body };
+      }
+      const type = { boolean: 'bool', string: 'text' }[expr.type];
       if (type) {
-        return { type, body: { op: 'const', type: carriers[type][1], value: expr.value } };
+        return { type, body: { op: 'const', type: carriers[type], value: expr.value } };
       }
     }
     if (expr.op === 'binary' && ['&&', '||'].includes(expr.operator)) {
@@ -98,7 +103,7 @@ function compileProjection(projection) {
     throw new Error('SCENARIO_MODULE_INPUT: projection result requires a supported scalar value');
   }
   const body = steps.length
-    ? { op: 'action', returns: carriers[returned.type][1], steps: [...steps, { op: 'return', value: returned.body }] }
+    ? { op: 'action', returns: carriers[returned.type], steps: [...steps, { op: 'return', value: returned.body }] }
     : returned.body;
   return { type: returned.type, body, environment };
 }
@@ -106,13 +111,13 @@ function compileProjection(projection) {
 function projectionContract(modulePath, moduleText, name) {
   const projection = readModuleProjection(modulePath, moduleText, name);
   const { type, body, environment } = compileProjection(projection);
-  const returns = carriers[type][1];
+  const returns = carriers[type];
   const entry = 'run';
   const project = {
     schema: 'normalizer.kernel-input/1',
     entries: [entry],
     entry_contexts: { [entry]: {
-      function: projection.function, returns: type, parameters: {}, environment,
+      function: projection.function, returns: type, parameters: {}, environment, dense_state_numbers: true,
     } },
     functions: { run: {
       params: [], returns,
