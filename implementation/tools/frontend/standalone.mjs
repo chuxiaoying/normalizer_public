@@ -603,7 +603,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const returned = scalarAt(arrow.body);
     const scalarDomains = ['number', 'bool', 'text', 'text?'];
     if (ts.isBlock(arrow.body) || !scalarDomains.includes(returned)
-        || arrow.typeParameters?.length
         || arrow.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword))
       fail('local arrow requires a closed scalar expression');
     const scoped = new Map(lexical), captures = new Map();
