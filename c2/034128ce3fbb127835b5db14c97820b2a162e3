@@ -1,0 +1,28 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/external_polling.rs
+  s_85b97adf1e602f::t_a0fd9faea24493 3,5,14,35,37-38,40,55,57-60,65,72-77,80-83,87-92,95-102,104-105,107-112,114-123,125,128,145
+  s_bf25257a817dfa::t_a20d37c7a2a367 4,34,39,93-94,103,106,113,134
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c2034128ce3fbb127835b5db14c97820b2a162e3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
