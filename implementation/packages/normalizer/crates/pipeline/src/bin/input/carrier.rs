@@ -24,27 +24,23 @@ fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
 // A project carries complete source-defined semantics, including unused
 // declarations. The entry closure remains lazy; input size is a resource guard.
 const MAX_PROJECT_FILE_BYTES: u64 = 32 * 1024 * 1024;
-fn check_file_size(size: u64) -> io::Result<()> {
+fn check_file_size(size: u64) {
     if size > MAX_PROJECT_FILE_BYTES {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "file exceeds 32 MiB",
-        ));
+        normalizer_feedback::capacity("carrier file exceeds 32 MiB");
     }
-    Ok(())
 }
 
 fn read_snapshot(path: &Path) -> io::Result<String> {
     let file = std::fs::File::open(path)?;
     let metadata = file.metadata()?;
     if !metadata.is_file() { raise(Unexpected, "coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8", None, None) }
-    check_file_size(metadata.len())?;
+    check_file_size(metadata.len());
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.
     let mut bytes = Vec::new();
     file.take(MAX_PROJECT_FILE_BYTES + 1)
         .read_to_end(&mut bytes)?;
-    check_file_size(bytes.len() as u64)?;
+    check_file_size(bytes.len() as u64);
     String::from_utf8(bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
 
