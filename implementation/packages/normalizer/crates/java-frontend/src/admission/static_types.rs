@@ -372,6 +372,7 @@ impl Admission<'_> {
                     field,
                     method,
                     arity,
+                    None,
                 ) {
                     return Some(method);
                 }
@@ -420,24 +421,44 @@ impl Admission<'_> {
         super::named_method_for_arity(owner, method, arity).map(|(_, member)| member)
     }
 
-    /// For a newly constructed receiver, an exact primitive signature
-    /// outranks competing widening/boxing. Without a unique exact match,
-    /// do not invent a ranking for the ambiguous source shape.
-    fn exact_fresh_method(
+    /// Bind a closed overload by its actuals' source types before the IR
+    /// erases distinctions such as int vs long or String vs Object.
+    fn exact_method(
         &self,
         target: Option<&E>,
         name: &str,
         args: &[E],
         scope: &Scope,
     ) -> Option<(String, &JavaMethod)> {
-        let E::New {
-            java_type: JavaType::Class(owner),
-            ..
-        } = target?
-        else {
-            return None;
+        let (class, must_be_static, inert) = match target {
+            None => (self.class, self.method.is_static().then_some(true), false),
+            Some(E::Ident(name)) if name == "this" => (self.class, None, false),
+            Some(E::Ident(name)) if self.binding(name, scope).is_none() => {
+                if self.class.fields().iter().any(|field| field.name() == name) {
+                    return None;
+                }
+                (self.program.find_class(name)?, Some(true), false)
+            }
+            Some(E::FieldAccess { target, field }) if self.method.is_static() => {
+                let E::Ident(holder) = target.as_ref() else {
+                    return None;
+                };
+                if self.binding(holder, scope).is_some() {
+                    return None;
+                }
+                let holder = self.program.find_class(holder)?;
+                let class = super::entry_binding::inert_call_receiver(self.program, holder, field)?;
+                (class, Some(false), true)
+            }
+            Some(target @ (E::Ident(_) | E::New { .. })) => {
+                let ty = self.declared_type(target, scope)?;
+                (self.source_class(&ty)?, Some(false), false)
+            }
+            _ => return None,
         };
-        let class = self.program.find_class(owner)?;
+        if class.is_interface() {
+            return None;
+        }
         let candidates = class.methods().iter().enumerate().filter(|(_, method)| {
             !method.is_constructor() && method.name() == name && method.arity() == args.len()
         });
@@ -454,12 +475,11 @@ impl Admission<'_> {
                     E::Lit(JavaLit::Char(_)) => JavaType::Primitive("char".into()),
                     _ => self.declared_type(expr, scope)?,
                 };
-                matches!(ty, JavaType::Primitive(_)).then_some(ty)
+                matches!(ty, JavaType::Primitive(_) | JavaType::Class(_)).then_some(ty)
             })
             .collect::<Option<Vec<_>>>()?;
         let mut identical = candidates.filter(|(_, method)| {
-            !method.is_static()
-                && method.type_parameters().is_empty()
+            method.type_parameters().is_empty()
                 && super::instance_member_visible(self.class, class, method)
                 && method
                     .params()
@@ -468,9 +488,9 @@ impl Admission<'_> {
                     .all(|((formal, _), actual)| formal == actual)
         });
         let (index, method) = identical.next()?;
-        identical
-            .next()
-            .is_none()
+        (identical.next().is_none()
+            && must_be_static.is_none_or(|expected| method.is_static() == expected)
+            && (!inert || method.body().is_some()))
             .then(|| (super::method_key(class, index, method), method))
     }
 
@@ -542,7 +562,7 @@ impl Admission<'_> {
                         }
                     }
                 }
-                self.exact_fresh_method(target.as_deref(), method, args, scope)
+                self.exact_method(target.as_deref(), method, args, scope)
                     .map(|(_, member)| member)
                     .or_else(|| self.method(target.as_deref(), method, args.len(), scope))
                     .map(|m| m.return_type().clone())
@@ -903,7 +923,7 @@ impl Admission<'_> {
                     }
                 }
                 let callee = if let Some((key, member)) =
-                    self.exact_fresh_method(target.as_deref(), method, args, scope)
+                    self.exact_method(target.as_deref(), method, args, scope)
                 {
                     let binding = super::CallSiteBinding {
                         key,

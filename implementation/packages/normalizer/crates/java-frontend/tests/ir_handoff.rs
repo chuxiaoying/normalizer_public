@@ -128,6 +128,38 @@ fn a_nested_record_uses_its_qualified_constructor_and_component() {
 }
 
 #[test]
+fn closed_overloads_keep_the_selected_source_method_and_original_argument() {
+    let lowered = lower(
+        "class Fees {
+            static int quote(int units) { return units + 1; }
+            static int quote(long units) { return units == 4L ? 10 : 11; }
+         }
+         class Entry {
+            static int run(boolean wide) {
+                return wide ? Fees.quote(4L) : Fees.quote(4);
+            }
+         }",
+    );
+    let Node::If { cond, then, otherwise } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original conditional call sites");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "wide"));
+    let call = |node: &Node| {
+        let Node::Invoke { function, args } = node else {
+            panic!("expected a bound source call");
+        };
+        assert!(matches!(args.as_slice(), [Node::Const(value)]
+            if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "4"));
+        function.clone()
+    };
+    let wide = call(then);
+    let narrow = call(otherwise);
+    assert_ne!(wide, narrow);
+    assert!(matches!(lowered.functions[&wide].body, Node::If { .. }));
+    assert!(matches!(lowered.functions[&narrow].body, Node::Add { .. }));
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();

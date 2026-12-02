@@ -842,7 +842,7 @@ impl Lowering<'_> {
                 let J::Ident(field) = receiver.as_ref() else {
                     normalizer_feedback::unreachable!()
                 };
-                return self.static_receiver_call(self.owner, field, method, args, scope);
+                return self.static_receiver_call(self.owner, field, method, args, expression, scope);
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -880,7 +880,7 @@ impl Lowering<'_> {
                         "source admission resolved the static receiver field"
                     );
                 }
-                return self.static_receiver_call(owner, field, method, args, scope);
+                return self.static_receiver_call(owner, field, method, args, expression, scope);
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -980,7 +980,7 @@ impl Lowering<'_> {
                     );
                 };
                 let owner = self.program.find_class(name)?;
-                return self.static_call(owner, method, args, scope);
+                return self.static_call(owner, method, args, expression, scope);
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -1157,7 +1157,7 @@ impl Lowering<'_> {
                 let (target, member) =
                     crate::admission::lexical_interface_method(owner, method, args.len())?;
                 if member.is_static() {
-                    return self.static_call(owner, method, args, scope);
+                    return self.static_call(owner, method, args, expression, scope);
                 }
                 let values = args
                     .iter()
@@ -1238,12 +1238,13 @@ impl Lowering<'_> {
                 method,
                 args,
             } if self.receiver_layout.is_some() => {
-                if crate::admission::named_method_for_arity(self.owner, method, args.len())
+                let selected = self.evidence.call_site_bindings.selected(expression);
+                if crate::admission::method_for_call(self.owner, method, args.len(), selected)
                     .is_some_and(|(_, declaration)| declaration.is_static())
                 {
-                    return self.static_call(self.owner, method, args, scope);
+                    return self.static_call(self.owner, method, args, expression, scope);
                 }
-                return self.local_call(
+                return self.local_call_bound(
                     self.receiver_layout?,
                     Node::Var {
                         name: "this".into(),
@@ -1251,6 +1252,7 @@ impl Lowering<'_> {
                     method,
                     args,
                     scope,
+                    selected.map(str::to_owned),
                 );
             }
             J::MethodCall {
@@ -1262,8 +1264,9 @@ impl Lowering<'_> {
                     && matches!(target.as_deref(), Some(J::Ident(name)) if name == "this")) =>
             {
                 let owner = self.owner;
+                let selected = self.evidence.call_site_bindings.selected(expression);
                 let (key, chosen) =
-                    crate::admission::named_method_for_arity(owner, method, args.len())?;
+                    crate::admission::method_for_call(owner, method, args.len(), selected)?;
                 let mut args = args
                     .iter()
                     .zip(chosen.params())

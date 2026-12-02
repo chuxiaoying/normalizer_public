@@ -444,14 +444,11 @@ fn inert_singleton_target<'a>(
 }
 
 /// Find a statically assembled receiver invoked inside ordinary Java code.
-pub(crate) fn inert_instance_method<'a>(
+pub(super) fn inert_call_receiver<'a>(
     program: &'a JavaProgram,
-    caller: &JavaClass,
     owner: &JavaClass,
     field: &str,
-    name: &str,
-    arity: usize,
-) -> Option<(&'a JavaClass, &'a simulator_parser::JavaMethod, String)> {
+) -> Option<&'a JavaClass> {
     let field = owner.fields().iter().find(|decl| decl.name() == field)?;
     let class = inert_singleton_target(program, owner, field)?;
     // A distinct static receiver may use its certified external bindings.
@@ -464,23 +461,24 @@ pub(crate) fn inert_instance_method<'a>(
     {
         return None;
     }
-    let mut candidates = class
-        .methods()
-        .iter()
-        .enumerate()
-        .filter(|(_, m)| m.name() == name && m.arity() == arity && !m.is_constructor());
-    let (index, method) = candidates.next()?;
-    (candidates.next().is_none()
-        && !method.is_static()
+    Some(class)
+}
+
+pub(crate) fn inert_instance_method<'a>(
+    program: &'a JavaProgram,
+    caller: &JavaClass,
+    owner: &JavaClass,
+    field: &str,
+    name: &str,
+    arity: usize,
+    selected: Option<&str>,
+) -> Option<(&'a JavaClass, &'a JavaMethod, String)> {
+    let class = inert_call_receiver(program, owner, field)?;
+    let (key, method) = super::method_for_call(class, name, arity, selected)?;
+    (!method.is_static()
         && method.body().is_some()
         && crate::admission::instance_member_visible(caller, class, method))
-    .then(|| {
-        (
-            class,
-            method,
-            crate::admission::method_key(class, index, method),
-        )
-    })
+    .then_some((class, method, key))
 }
 
 fn assembly_argument<'a>(

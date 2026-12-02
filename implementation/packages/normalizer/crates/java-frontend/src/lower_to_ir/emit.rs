@@ -773,9 +773,11 @@ impl<'a> Lowering<'a> {
         owner: &'a simulator_parser::JavaClass,
         method: &str,
         args: &[J],
+        site: &J,
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        let (key, method) = crate::admission::named_method_for_arity(owner, method, args.len())?;
+        let selected = self.evidence.call_site_bindings.selected(site);
+        let (key, method) = crate::admission::method_for_call(owner, method, args.len(), selected)?;
         if !method.is_static()
             || owner.is_interface()
                 && !crate::admission::instance_member_visible(self.owner, owner, method)
@@ -1015,6 +1017,7 @@ impl<'a> Lowering<'a> {
         field: &str,
         name: &str,
         args: &[J],
+        site: &J,
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
         let (owner, method, key) = (entry_binding::inert_instance_method(
@@ -1024,6 +1027,7 @@ impl<'a> Lowering<'a> {
             field,
             name,
             args.len(),
+            self.evidence.call_site_bindings.selected(site),
         )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1", None, None));
         let identity = format!(
             "{}#{}.{field}",

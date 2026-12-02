@@ -1186,6 +1186,18 @@ pub(crate) fn method_for_key<'a>(class: &'a JavaClass, key: &str) -> Option<&'a 
         .find_map(|(index, method)| (method_key(class, index, method) == key).then_some(method))
 }
 
+pub(crate) fn method_for_call<'a>(
+    class: &'a JavaClass,
+    method: &str,
+    arity: usize,
+    selected: Option<&str>,
+) -> Option<(String, &'a JavaMethod)> {
+    match selected {
+        Some(key) => Some((key.to_owned(), method_for_key(class, key)?)),
+        None => named_method_for_arity(class, method, arity),
+    }
+}
+
 pub(crate) fn named_method_for_arity<'a>(
     class: &'a JavaClass,
     member: &str,
@@ -1512,6 +1524,12 @@ pub(crate) fn validate_with_receiver(
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
+            if let Some(binding) = call.site().and_then(|site| call_site_bindings.0.get(&site)) {
+                if binding.has_body {
+                    targets.push(binding.key.clone());
+                }
+                continue;
+            }
             let (target_owner, target_member) = match call {
                 SourceCall::Resolved(key) => {
                     targets.push(key);
@@ -1556,14 +1574,8 @@ pub(crate) fn validate_with_receiver(
                 SourceCall::FreshReceiver {
                     owner: name,
                     member,
-                    site,
+                    ..
                 } => {
-                    if let Some(binding) = call_site_bindings.0.get(&site) {
-                        if binding.has_body {
-                            targets.push(binding.key.clone());
-                        }
-                        continue;
-                    }
                     if program
                         .find_class(&name)
                         .is_some_and(|class| implicit_record_accessor(class, &member, arity))
@@ -1586,7 +1598,7 @@ pub(crate) fn validate_with_receiver(
                     }
                     continue;
                 }
-                SourceCall::Implicit { member } => {
+                SourceCall::Implicit { member, .. } => {
                     if let Some((key, body)) = lexical_interface_method(owner, &member, arity) {
                         if m.is_static() && !body.is_static() {
                             return Err(error(
@@ -1621,12 +1633,13 @@ pub(crate) fn validate_with_receiver(
                     owner: root,
                     field,
                     member,
+                    ..
                 } => {
                     let target = program
                         .find_class(&root)
                         .and_then(|root| {
                             entry_binding::inert_instance_method(
-                                program, owner, root, &field, &member, arity,
+                                program, owner, root, &field, &member, arity, None,
                             )
                         })
                         .ok_or_else(|| {
@@ -1638,14 +1651,10 @@ pub(crate) fn validate_with_receiver(
                     targets.push(target.2);
                     continue;
                 }
-                SourceCall::Constructor { owner, site } => {
+                SourceCall::Constructor { owner, .. } => {
                     let class = program
                         .find_class(&owner)
                         .ok_or_else(|| error("NORM-UNBOUND-CALL", &owner))?;
-                    if let Some(binding) = call_site_bindings.0.get(&site) {
-                        targets.push(binding.key.clone());
-                        continue;
-                    }
                     if class.is_record()
                         && !class.methods().iter().any(|method| method.is_constructor())
                     {
@@ -1751,6 +1760,7 @@ pub(crate) fn validate_with_receiver(
                     &target_owner,
                     &target_member,
                     arity,
+                    None,
                 ) {
                     targets.push(key);
                     continue;
@@ -1851,11 +1861,26 @@ enum SourceCall {
         owner: String,
         field: String,
         member: String,
+        site: usize,
     },
     Implicit {
         member: String,
+        site: usize,
     },
     Constructor { owner: String, site: usize },
+}
+
+impl SourceCall {
+    fn site(&self) -> Option<usize> {
+        match self {
+            Self::Method { site, .. }
+            | Self::FreshReceiver { site, .. }
+            | Self::StaticReceiver { site, .. }
+            | Self::Implicit { site, .. }
+            | Self::Constructor { site, .. } => Some(*site),
+            Self::Resolved(_) | Self::InterfaceSuper { .. } => None,
+        }
+    }
 }
 
 /// Bind only the declared Java platform exceptions. The argument is
@@ -2527,6 +2552,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                                 owner: owner.clone(),
                                 field: field.clone(),
                                 member: method.clone(),
+                                site: CallSiteBindings::site(e),
                             }
                         }
                     }
@@ -2540,6 +2566,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                 },
                 None => SourceCall::Implicit {
                     member: method.clone(),
+                    site: CallSiteBindings::site(e),
                 },
             };
             calls.push((call, args.len()));
