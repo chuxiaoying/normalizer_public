@@ -1,0 +1,43 @@
+tmp/README.md
+  s_85b97adf1e602f::t_8a56af2c5eb777 5,7-12
+tmp/blindspot-evidence/baseline.txt
+  s_85b97adf1e602f::t_43db20fc5c1756 1,6
+tmp/blindspot-evidence/panic-exclusions.tsv
+  s_85b97adf1e602f::t_8d498fd22715b8 1-679
+tmp/blindspot-evidence/rust-summary.tsv
+  s_85b97adf1e602f::t_e83ec844856035 2-8
+tmp/blindspot-evidence/summary.json
+  s_85b97adf1e602f::t_30abbbdc9d161c 2-30,32-34,40,42-47,50-59
+tmp/断点账本.md
+  s_85b97adf1e602f::t_5429215a44e04d 3,7-8,11
+tmp/断点账本.tsv
+  s_85b97adf1e602f::t_51c37495018645 2-673
+tmp/标红账本.md
+  s_85b97adf1e602f::t_ff6e674cb5a63f 3,5
+tmp/标红账本.tsv
+  s_85b97adf1e602f::t_b3249207e5dad9 16-23,25-40,51,55-58,66,94,135,137-138,140,143-145,149,158,205,241-242,244,246,300-301,304,320,322,331,335,344,349,357-361,366,422,430-431,440,541,569
+tmp/盲点final账本.md
+  s_85b97adf1e602f::t_e25cd3efca611a 3-4
+tmp/盲点账本.md
+  s_85b97adf1e602f::t_c8bfb7ef0b917e 3,7-10,14,16-23
+tmp/盲点账本.tsv
+  s_85b97adf1e602f::t_7d802e06a1b42e 1
+tmp/盲点重建账本.tsv
+  s_85b97adf1e602f::t_ae9ae70a024a7f 78,204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fc22b6704b3cf6fe8bdafbc9f2a66303b8df1577",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
