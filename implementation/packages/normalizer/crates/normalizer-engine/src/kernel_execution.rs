@@ -204,9 +204,9 @@ fn project_acquired_case(
     let Some((arms, fallback)) = value.as_total_case_when() else {
         return value;
     };
-    if domain.may_observe_sql_unknown()
-        || arms.iter().any(|(test, _)| test.may_observe_sql_unknown())
-    {
+    if Expr::any_may_observe_sql_unknown(
+        std::iter::once(domain).chain(arms.iter().map(|(test, _)| test)),
+    ) {
         return value;
     }
     let mut remaining = domain.clone();

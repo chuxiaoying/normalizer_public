@@ -612,6 +612,12 @@ impl Expr {
         }
     }
 
+    /// A two-valued proof may not discard SQL UNKNOWN from any input.
+    /// Test in supplied order, without rebuilding the predicates.
+    pub fn any_may_observe_sql_unknown<'a>(inputs: impl IntoIterator<Item = &'a Self>) -> bool {
+        inputs.into_iter().any(Self::may_observe_sql_unknown)
+    }
+
     /// A nullable physical column can produce SQL UNKNOWN. Stop at
     /// aggregate/relationship boundaries: an acquired COUNT is not a row value.
     pub fn may_observe_sql_unknown(&self) -> bool {

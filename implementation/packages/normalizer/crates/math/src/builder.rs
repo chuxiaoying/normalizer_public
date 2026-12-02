@@ -897,7 +897,7 @@ pub fn path_implies(active: &Expr, expr: &Expr) -> bool {
     if expr.as_bool() == Some(true) || active.as_bool() == Some(false) || active == expr {
         return true;
     }
-    if active.may_observe_sql_unknown() || expr.may_observe_sql_unknown() {
+    if Expr::any_may_observe_sql_unknown([active, expr]) {
         return false;
     }
     if active.as_bool() == Some(true) {
