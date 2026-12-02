@@ -668,6 +668,7 @@ impl<'a> Parser<'a> {
             type_parameters,
             annotations,
             fields,
+            record_static_fields: Vec::new(),
             static_initializers: Vec::new(),
             methods: Vec::new(),
             inner_classes: Vec::new(),
@@ -980,6 +981,7 @@ fn parse_class_body(
                 type_parameters,
                 annotations: annotations.clone(),
                 fields,
+                record_static_fields: Vec::new(),
                 static_initializers: Vec::new(),
                 methods: Vec::new(),
                 inner_classes: Vec::new(),
@@ -1244,7 +1246,7 @@ fn parse_class_body(
                 None
             };
             p.require_semicolon("field declaration")?;
-            class.fields.push(JavaField {
+            let field = JavaField {
                 name: member_name,
                 java_type,
                 is_static: field_is_static,
@@ -1253,7 +1255,16 @@ fn parse_class_body(
                 is_private,
                 annotations,
                 initializer,
-            });
+            };
+            if class.is_record
+                && field.is_static
+                && field.is_final
+                && matches!(&field.java_type, JavaType::Primitive(name) if name == "int")
+            {
+                class.record_static_fields.push(field);
+            } else {
+                class.fields.push(field);
+            }
         }
     }
 

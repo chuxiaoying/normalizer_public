@@ -690,7 +690,8 @@ pub(crate) fn source_layouts(
         {
             continue;
         }
-        if class.fields().is_empty() {
+        let declared_fields = class.fields().iter().chain(class.record_static_fields());
+        if declared_fields.clone().next().is_none() {
             if class.supertype().is_none()
                 && (!class.is_interface()
                     || effective_interface_members(program, [class]).is_some())
@@ -702,7 +703,7 @@ pub(crate) fn source_layouts(
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
         let mut constant_widths = BTreeMap::new();
-        for field in class.fields() {
+        for field in declared_fields {
             if !declared_field_names.insert(field.name()) {
                 return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
             }

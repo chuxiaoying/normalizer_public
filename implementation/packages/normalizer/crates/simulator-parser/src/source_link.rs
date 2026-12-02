@@ -56,7 +56,10 @@ impl JavaProgram {
             .classes
             .iter()
             .map(|class| {
-                let names = class.fields.iter().map(|field| field.name.clone()).collect();
+                let names = class.fields.iter()
+                    .chain(&class.record_static_fields)
+                    .map(|field| field.name.clone())
+                    .collect();
                 let may_inherit = class.supertype.is_some() || !class.interfaces.is_empty();
                 (class.full_name(), ClassFields { names, may_inherit })
             })
@@ -256,7 +259,7 @@ impl JavaProgram {
                     (name, args)
                 })
                 .collect();
-            for field in &mut class.fields {
+            for field in class.fields.iter_mut().chain(&mut class.record_static_fields) {
                 if scope.bind_public_bootstrap_allocation(field) {
                     continue;
                 }

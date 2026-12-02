@@ -21,7 +21,11 @@ impl StaticConstants {
             .get(&owner.full_name())?
             .contains(name)
             .then_some(())?;
-        owner.fields().iter().find(|field| field.name() == name)
+        owner
+            .fields()
+            .iter()
+            .chain(owner.record_static_fields())
+            .find(|field| field.name() == name)
     }
 
     pub(crate) fn binding<'a>(
@@ -37,7 +41,13 @@ impl StaticConstants {
                 let E::Ident(qualifier) = target.as_ref() else {
                     return None;
                 };
-                if local(qualifier) || caller.fields().iter().any(|f| f.name() == qualifier) {
+                if local(qualifier)
+                    || caller
+                        .fields()
+                        .iter()
+                        .chain(caller.record_static_fields())
+                        .any(|field| field.name() == qualifier)
+                {
                     return None;
                 }
                 let owner = program.find_class(qualifier)?;

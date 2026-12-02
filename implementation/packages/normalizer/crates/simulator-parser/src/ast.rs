@@ -65,6 +65,7 @@ pub struct JavaClass {
     pub(crate) type_parameters: Vec<String>,
     pub(crate) annotations: Vec<AnnotationRef>,
     pub(crate) fields: Vec<JavaField>,
+    pub(crate) record_static_fields: Vec<JavaField>,
     pub(crate) static_initializers: Vec<(usize, Vec<JavaStatement>)>,
     pub(crate) methods: Vec<JavaMethod>,
     pub(crate) inner_classes: Vec<JavaClass>,
@@ -147,6 +148,10 @@ impl JavaClass {
     }
     pub fn fields(&self) -> &[JavaField] {
         &self.fields
+    }
+    /// Static declarations are kept outside the ordered record components.
+    pub fn record_static_fields(&self) -> &[JavaField] {
+        &self.record_static_fields
     }
     /// Each block is paired with the number of fields preceding it in source.
     pub fn static_initializers(&self) -> &[(usize, Vec<JavaStatement>)] {

@@ -866,6 +866,38 @@ fn compact_record_updates_parameter_before_its_implicit_component_store() {
 }
 
 #[test]
+fn record_static_constants_do_not_enter_compact_constructor_components() {
+    let lowered = lower(
+        "class Entry { static int run(int value) { return new Parcel(value).bill(); } }
+         record Parcel(int units) {
+            private static final int EXTRA = 3;
+            Parcel { units = units + 1; }
+            int bill() { return units + EXTRA; }
+        }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the call on the constructed record");
+    };
+    let [Node::Construct { initializer, args, .. }] = args.as_slice() else {
+        panic!("expected a record allocated from the original argument");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "value"));
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected record constructor actions");
+    };
+    assert!(matches!(steps.as_slice(),
+        [Action::AssignLocal { name, .. },
+         Action::StoreObjectField { field, .. },
+         Action::Return { .. }] if name == "units" && field == "units"));
+    let Node::Add { right, .. } = &lowered.functions[function].body else {
+        panic!("expected the original addition");
+    };
+    assert!(matches!(right.as_ref(), Node::Invoke { function, args }
+        if args.is_empty() && lowered.functions[function].origin.excerpt == "EXTRA"));
+    assert!(!lowered.heap_fields.contains_key("EXTRA"));
+}
+
+#[test]
 fn record_constructor_keeps_the_guard_call_and_each_component_store() {
     let lowered = lower(
         "class Entry {
