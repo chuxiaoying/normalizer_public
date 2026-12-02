@@ -1,4 +1,4 @@
-intent: "close 通过资源中保存的所属对象与增量写入正确状态位置，随后的 finally 须读取关闭后的值。"
+intent: "close 通过资源中保存的所属对象与增量写入正确状态位置，随后的 finally 须读取关闭后的值。 【设计质疑】第四章“宿主资源”示例先移除 JDK AutoCloseable 依赖，再用 finally 保留本地关闭行为。此例直接把实现该接口的源码作为可交付输入并要求产出 PERS；要单独说明该宿主接口何时符合 AI-01 的类型准入，以及隐式关闭按什么合同执行。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1

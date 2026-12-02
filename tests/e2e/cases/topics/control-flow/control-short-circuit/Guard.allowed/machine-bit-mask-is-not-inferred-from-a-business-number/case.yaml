@@ -1,4 +1,4 @@
-intent: "业务整数缺少机器字位宽合同时，不能据整数按位与猜测掩码语义，入口应拒绝。"
+intent: "业务整数缺少机器字位宽合同时，不能据整数按位与猜测掩码语义，入口应拒绝。 【设计质疑】BF-02 不赋予业务整数默认字宽。本例 value & 7 只取最低三位，结果等于模 8 的非负余数，在 Java 的 int 和 long 上一致。若要仅因未指定机器字宽就拒绝，需说明此掩码观察到了哪一项随字宽改变的业务结果。"
 entry: src/Guard.java#Guard.allowed
 reject:
   kind: PREPROCESS_REQUIRED

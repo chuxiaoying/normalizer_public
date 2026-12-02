@@ -1,4 +1,4 @@
-intent: "自动关闭要求可分析的资源清理实现，仅有 native 声明时须针对资源类给出准入诊断。"
+intent: "自动关闭要求可分析的资源清理实现，仅有 native 声明时须针对资源类给出准入诊断。 【设计质疑】第四章先处理宿主 AutoCloseable 依赖，并把无实现调用的失败放在真实可达的调用点。本例要求针对资源类先给出准入诊断，需区分接口未准入、close 声明合法，以及真正执行到 native close 的三种情况。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 reject:
   fragments:
