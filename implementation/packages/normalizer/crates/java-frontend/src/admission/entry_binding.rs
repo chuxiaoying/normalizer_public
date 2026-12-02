@@ -276,10 +276,12 @@ impl SourceReceiver {
         let mut initialized = std::collections::BTreeMap::new();
         let mut next = 0;
         for (fields_before, block) in root.static_initializers() {
-            for field in &root.fields()[next..*fields_before] {
+            for field in root.fields()[next..*fields_before]
+                .iter()
+                .filter(|field| field.is_static())
+            {
                 if field.name() != self.field {
-                    if !field.is_static()
-                        || !field.is_final()
+                    if !field.is_final()
                         || !field.annotations().is_empty()
                         || !field
                             .initializer()
