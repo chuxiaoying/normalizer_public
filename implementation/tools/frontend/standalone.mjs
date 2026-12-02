@@ -304,7 +304,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const bindings = linked?.checker ?? typeChecker;
   const asynchronous = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   const declaredReturn = fn.type;
-  const returnType = declaredReturn && bindings?.getTypeAtLocation(declaredReturn);
+  const returnType = declaredReturn
+    ? bindings.getTypeAtLocation(declaredReturn)
+    : bindings.getReturnTypeOfSignature(bindings.getSignatureFromDeclaration(fn));
   const orderedMap = !asynchronous && declaredOrderedMap(declaredReturn, bindings);
   const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
     asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
