@@ -55,6 +55,9 @@ export function compileTypedTuple(checker, sf, fn) {
       return literal('bool', expr.kind === ts.SyntaxKind.TrueKeyword);
     }
     if (builtinBoolean(expr)) return lowerBool(expr.arguments[0], scope);
+    if (ts.isBinaryExpression(expr) && expr.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+      return choose(simpleBool(expr.left, scope), simpleBool(expr.right, scope), literal('bool', false));
+    }
     if (ts.isPrefixUnaryExpression(expr) && expr.operator === ts.SyntaxKind.ExclamationToken) {
       const operand = lowerBool(expr.operand, scope);
       if (operand) return n('not', {value: operand});
@@ -145,10 +148,14 @@ export function compileTypedTuple(checker, sf, fn) {
       if ([ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(expr.operatorToken.kind)) {
         const sides = [unwrap(expr.left), unwrap(expr.right)];
         const undefinedPosition = sides.findIndex(builtinUndefined);
-        const subject = sides[1 - undefinedPosition];
-        const item = subject && position(subject);
-        if (!item || item.rest) fail('undefined equality needs a tuple slot');
-        const tested = observe('is_undefined', {index: item.index});
+        let tested;
+        if (undefinedPosition < 0) {
+          tested = n('eq', {left: simpleBool(expr.left, inputScope), right: simpleBool(expr.right, inputScope)});
+        } else {
+          const item = position(sides[1 - undefinedPosition]);
+          if (!item || item.rest) fail('undefined equality needs a tuple slot');
+          tested = observe('is_undefined', {index: item.index});
+        }
         return expr.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
           ? n('not', {value: tested}) : tested;
       }

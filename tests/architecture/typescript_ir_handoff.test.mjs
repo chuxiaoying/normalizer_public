@@ -125,17 +125,22 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
     if (failed) return ["offline"];
     return [undefined, { "ok": true }, "sent"];
   }
-  export function run(): number {
-    const [error, result, ...trace] = receipt(false);
-    return error === undefined && result?.ok ? trace.length : 0;
+  export function run(failed: boolean, detailed: boolean): number {
+    const [error, result, ...trace] = receipt(failed && detailed);
+    return failed === detailed && error === undefined && result?.ok ? trace.length : 0;
   }`);
   const body = bodyOf(lowerModule(root, file + '#run'));
   assert.equal(body.op, 'action');
   const [acquire, finish] = body.steps;
   assert.equal(acquire.op, 'let');
-  assert.deepEqual(acquire.value, { op: 'const', type: 'bool', value: false });
+  const failed = { op: 'var', name: 'failed' };
+  const detailed = { op: 'var', name: 'detailed' };
+  assert.deepEqual(acquire.value, {
+    op: 'if', cond: failed, then: detailed, else: { op: 'const', type: 'bool', value: false },
+  });
   assert.equal(finish.op, 'return');
   assert.equal(finish.value.op, 'value.observe_tuple');
+  assert.deepEqual(finish.value.body.cond.cond.cond, { op: 'eq', left: failed, right: detailed });
   const { tuple } = finish.value;
   assert.equal(tuple.kind, 'branch');
   assert.deepEqual(tuple.cond, { op: 'var', name: acquire.name });
