@@ -1,0 +1,27 @@
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_ca5d1968eb0fc5 1327-1329
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/counting-other-rows-does-not-prove-the-first-position/case.yaml
+  s_85b97adf1e602f::t_71cfe714f751a5 1-20
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/counting-other-rows-does-not-prove-the-first-position/src/DueDateService.java
+  s_85b97adf1e602f::t_eb9cf7152bacbe 1-14
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/zero-total-does-not-prove-an-empty-first-position/case.yaml
+  s_85b97adf1e602f::t_3a9c77203d9663 1-16
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/zero-total-does-not-prove-an-empty-first-position/src/DueDateService.java
+  s_85b97adf1e602f::t_07dd80a52796d0 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "facac1f17134c63bc562e48756bdabcd82575e70",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
