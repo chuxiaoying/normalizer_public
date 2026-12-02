@@ -1,0 +1,16 @@
+implementation/tools/frontend/standalone.mjs
+  h_c70aa1407e9daa 1028-1039,1048
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fallthrough-case-needs-an-explicit-scalar-continuation/case.yaml
+  h_c70aa1407e9daa 15-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "48c2c0029f835a413c70fabaa244a882dbb91c59",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
