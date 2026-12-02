@@ -122,11 +122,12 @@ export function readModuleProjection(modulePath, source, entryName) {
   localDirectives(sf, sf).requireConsumed();
   const locals = [];
   for (const st of statements.slice(0, -1)) {
-    if (!ts.isVariableStatement(st) || !(st.declarationList.flags & ts.NodeFlags.Const)) {
-      fail('only const bindings may precede a component projection return');
+    if (!ts.isVariableStatement(st)
+        || ![ts.NodeFlags.Const, ts.NodeFlags.Let].includes(st.declarationList.flags & ts.NodeFlags.BlockScoped)) {
+      fail('only initialized let or const bindings may precede a component projection return');
     }
     for (const declaration of st.declarationList.declarations) {
-      if (!ts.isIdentifier(declaration.name) || !declaration.initializer) fail('projection const requires a named initializer');
+      if (!ts.isIdentifier(declaration.name) || !declaration.initializer) fail('projection local requires a named initializer');
       locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf)});
     }
   }
