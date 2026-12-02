@@ -1236,6 +1236,11 @@ impl Lowering<'_> {
                 method,
                 args,
             } if self.receiver_layout.is_some() => {
+                if crate::admission::named_method_for_arity(self.owner, method, args.len())
+                    .is_some_and(|(_, declaration)| declaration.is_static())
+                {
+                    return self.static_call(self.owner, method, args, scope);
+                }
                 return self.local_call(
                     self.receiver_layout?,
                     Node::Var {

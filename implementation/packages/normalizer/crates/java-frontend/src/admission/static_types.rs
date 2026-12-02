@@ -1852,24 +1852,31 @@ pub(super) fn early_construction_expr(value: &E, has_local: &impl Fn(&str) -> bo
 fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[S]) -> bool {
     use std::collections::BTreeSet;
 
-    fn available(value: &E, bindings: &BTreeSet<String>) -> bool {
+    fn available(value: &E, class: &JavaClass, bindings: &BTreeSet<String>) -> bool {
+        let available = |value: &E| available(value, class, bindings);
         match value {
+            E::New { args, .. } => args.iter().all(available),
+            E::MethodCall { target, method, args } => {
+                let receiver_free = match target {
+                    Some(target) => available(target),
+                    None => super::named_method_for_arity(class, method, args.len())
+                        .is_some_and(|(_, candidate)| candidate.is_static()),
+                };
+                receiver_free && args.iter().all(available)
+            }
             E::Ternary {
                 cond,
                 then_expr,
                 else_expr,
                 ..
-            } => {
-                available(cond, bindings)
-                    && available(then_expr, bindings)
-                    && available(else_expr, bindings)
-            }
+            } => available(cond) && available(then_expr) && available(else_expr),
             _ => early_construction_expr(value, &|name| bindings.contains(name)),
         }
     }
 
     fn walk(
         body: &[S],
+        class: &JavaClass,
         fields: &BTreeSet<String>,
         mut bindings: BTreeSet<String>,
         mut assigned: BTreeSet<String>,
@@ -1880,7 +1887,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     name,
                     initializer: Some(value),
                     ..
-                } if available(value, &bindings) => {
+                } if available(value, class, &bindings) => {
                     if !bindings.insert(name.clone()) {
                         return Err(());
                     }
@@ -1889,26 +1896,29 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     target,
                     value,
                     is_compound,
-                } => { normalizer_feedback::expect_condition((available(value, &bindings)), true, "unobserved condition R66"); match target {
+                } if available(value, class, &bindings) => match target {
                     E::Ident(name) if bindings.contains(name) => {}
                     E::FieldAccess { target, field }
-                        if ({ normalizer_feedback::expect_condition((!is_compound), true, "unobserved condition R68"); matches!(target.as_ref(), E::Ident(name) if name == "this") })
+                        if !is_compound
+                            && matches!(target.as_ref(), E::Ident(name) if name == "this")
                             && fields.contains(field)
                             && assigned.insert(field.clone()) => {}
+                    E::FieldAccess { target, .. } if available(target, class, &bindings) => {}
                     _ => return Err(()),
-                } },
+                },
                 S::If {
                     cond,
                     then_block,
                     else_block,
-                } if available(cond, &bindings) => {
-                    let yes = walk(then_block, fields, bindings.clone(), assigned.clone())?;
-                    let no = (walk(
+                } if available(cond, class, &bindings) => {
+                    let yes = walk(then_block, class, fields, bindings.clone(), assigned.clone())?;
+                    let no = walk(
                         else_block.as_deref().unwrap_or(&[]),
+                        class,
                         fields,
                         bindings.clone(),
                         assigned,
-                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1909:1", None, None));
+                    )?;
                     assigned = match (yes, no) {
                         (Some(yes), Some(no)) if yes == no => yes,
                         (Some(value), None) | (None, Some(value)) => value,
@@ -1917,13 +1927,13 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     };
                 }
                 S::Block(block) => {
-                    let Some(remaining) = walk(block, fields, bindings.clone(), assigned)? else {
+                    let Some(remaining) = walk(block, class, fields, bindings.clone(), assigned)? else {
                         return Ok(None);
                     };
                     assigned = remaining;
                 }
                 S::Throw(E::New { args, .. })
-                    if args.iter().all(|value| available(value, &bindings)) =>
+                    if args.iter().all(|value| available(value, class, &bindings)) =>
                 {
                     return Ok(None);
                 }
@@ -1943,7 +1953,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
         .iter()
         .map(|(_, name)| name.clone())
         .collect();
-    walk(body, &fields, bindings, BTreeSet::new())
+    walk(body, class, &fields, bindings, BTreeSet::new())
         .is_ok_and(|assigned| assigned.is_none_or(|assigned| assigned == fields))
 }
 

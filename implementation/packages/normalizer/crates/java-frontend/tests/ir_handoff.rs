@@ -669,6 +669,46 @@ fn compact_record_updates_parameter_before_its_implicit_component_store() {
 }
 
 #[test]
+fn record_constructor_keeps_the_guard_call_and_each_component_store() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) { return new Amount(value).units(); }
+        }
+        class Tariff { int adjust(int value) { return value + 1; } }
+        record Amount(int units) {
+            Amount(int units) {
+                if (negative(units)) { this.units = 0; }
+                else { this.units = new Tariff().adjust(units); }
+            }
+            private static boolean negative(int units) { return units < 0; }
+        }",
+    );
+    let Node::ObjectField { object, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a component read on the constructed record");
+    };
+    let Node::Construct { initializer, .. } = object.as_ref() else {
+        panic!("expected an executable record constructor");
+    };
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected constructor actions");
+    };
+    let [Action::Branch { condition: Node::Invoke { function, args }, yes, no }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("expected both constructor arms guarded by a static source call");
+    };
+    assert!(function.contains("Amount.negative"));
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "units"));
+    assert!(matches!(yes.as_slice(),
+        [Action::StoreObjectField { field, value: Node::Const(_), .. }] if field == "units"));
+    assert!(matches!(no.as_slice(),
+        [Action::StoreObjectField { field, value: Node::InvokeObject { function, args }, .. }]
+        if field == "units" && function.contains("Tariff.adjust")
+            && matches!(args.as_slice(), [Node::NewObject { nominal, .. }, Node::Var { name }]
+                if nominal == "Tariff" && name == "units")));
+}
+
+#[test]
 fn native_throw_keeps_its_message_operand_for_the_engine_to_acquire() {
     let lowered = lower(
         "class Entry {
