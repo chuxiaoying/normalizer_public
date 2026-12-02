@@ -786,6 +786,33 @@ fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
 }
 
 #[test]
+fn zero_trip_assigned_for_preserves_initializer_condition_body_and_update() {
+    let lowered = lower(
+        "class Entry {
+            static int run() {
+                int value = 91;
+                for (value = 2; value < 0; value++) { value = value + 21; }
+                return value;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the initializer and loop must remain ordered actions");
+    };
+    let [Action::Let { .. }, Action::BoundedLoop {
+        max_iterations: 0, setup, condition, body, update,
+    }, Action::Return { value: Node::Var { name } }] = steps.as_slice() else {
+        panic!("the engine must receive the bounded loop and the following counter read");
+    };
+    assert_eq!(name, "value");
+    assert!(matches!(setup.as_slice(), [Action::AssignLocal { name, value: Node::Const(_) }] if name == "value"));
+    assert!(matches!(condition, Node::Lt { left, .. } if matches!(left.as_ref(), Node::Var { name } if name == "value")));
+    for actions in [body, update] {
+        assert!(matches!(actions.as_slice(), [Action::AssignLocal { name, value: Node::Add { .. } }] if name == "value"));
+    }
+}
+
+#[test]
 fn native_boolean_text_append_preserves_the_source_operand_in_ir() {
     let lowered = lower(
         r#"class Entry {

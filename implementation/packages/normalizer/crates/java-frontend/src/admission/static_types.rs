@@ -1553,7 +1553,7 @@ impl Admission<'_> {
                 ))
             }
         };
-        if !super::fixed_for::closed_assignment_counter(body, name, !narrow) {
+        if header.count > 0 && !super::fixed_for::closed_assignment_counter(body, name, !narrow) {
             return Err(not_proven(&format!(
                 "unproved write to induction counter {name}"
             )));

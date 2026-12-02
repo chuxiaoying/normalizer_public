@@ -1308,10 +1308,10 @@ impl Lowering<'_> {
                             ),
                         },
                     }];
-                    let forward =
-                        Self::forward_counter_writes(body, header.counter, header.step, None);
+                    let forward = count == 0
+                        || Self::forward_counter_writes(body, header.counter, header.step, None);
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if Self::assigns_slot(&body, header.counter) && !forward {
+                    if !forward && Self::assigns_slot(&body, header.counter) {
                         return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                     }
                     (
