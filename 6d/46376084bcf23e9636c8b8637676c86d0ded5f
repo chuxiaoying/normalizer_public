@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/error-message-built-from-native-string-guard-is-acquired-once/case.yaml
+  s_bf25257a817dfa::t_0c1c2143d60bf6 18
+implementation/tools/frontend/module-unknown-text.mjs
+  s_bf25257a817dfa::t_d1853a83e86dd0 57-68,98-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6d46376084bcf23e9636c8b8637676c86d0ded5f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
