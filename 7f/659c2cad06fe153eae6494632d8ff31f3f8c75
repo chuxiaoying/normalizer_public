@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs
+  s_bf25257a817dfa::t_e72ae9ca93e51c 38-43
+implementation/tools/cli/typescript.mjs
+  s_bf25257a817dfa::t_b684c12c7b3946 11,17,29,36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7f659c2cad06fe153eae6494632d8ff31f3f8c75",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

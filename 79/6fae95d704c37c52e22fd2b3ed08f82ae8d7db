@@ -1,0 +1,19 @@
+implementation/tools/frontend/module-unknown-text.mjs
+  s_bf25257a817dfa::t_968e2d701fa5c1 23,26-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "796fae95d704c37c52e22fd2b3ed08f82ae8d7db",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

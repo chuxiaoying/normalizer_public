@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/pipeline/src/bin/input/carrier.rs
+  s_bf25257a817dfa::t_5830844a578a97 27,29,37,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cf9124041177e5cd9598f8e755508d523cf61750",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

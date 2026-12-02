@@ -1,0 +1,19 @@
+implementation/packages/normalizer/crates/pipeline/src/bin/input/manifests.rs
+  s_bf25257a817dfa::t_d810497e63f2e3 142,148
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7da53fe027f094718d871441e399e1a802e9f71b",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}

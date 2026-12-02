@@ -1,0 +1,14 @@
+implementation/tools/frontend/source-syntax.mjs
+  h_c70aa1407e9daa 1,136-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9d442ee1becffd49ae317c30f05e0ee3f2925e28",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
