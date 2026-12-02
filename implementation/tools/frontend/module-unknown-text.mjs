@@ -77,7 +77,16 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     const operator = expr.operatorToken.kind;
     let expression = unwrapParens(expr.left), token = unwrapParens(expr.right);
     if (literal(expression)) [expression, token] = [token, expression];
-    if (!literal(token)) return;
+    if (!literal(token)) {
+      const equal = operator === ts.SyntaxKind.EqualsEqualsEqualsToken;
+      const different = operator === ts.SyntaxKind.ExclamationEqualsEqualsToken;
+      const first = bound(expression), second = bound(token);
+      const [wide, text] = first?.domain === 'unknown' ? [first, second] : [second, first];
+      if ((equal || different) && wide?.domain === 'unknown' && text?.domain === 'string') {
+        return {condition: {kind: 'equal-text', name: wide.name, text: text.name}, negate: different};
+      }
+      return;
+    }
     const tag = ts.isTypeOfExpression(expression);
     const loose = operator === ts.SyntaxKind.EqualsEqualsToken || operator === ts.SyntaxKind.ExclamationEqualsToken;
     if (operator !== ts.SyntaxKind.EqualsEqualsEqualsToken
@@ -116,7 +125,9 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const input = variable(node.condition.name);
       const native = node.condition.kind === 'type';
       const test = native ? {op: 'wide_text_test', value: input}
-        : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
+        : node.condition.kind === 'equal-text'
+          ? {op: 'wide_text_equal', value: input, text: variable(node.condition.text)}
+          : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
       return {op: 'branch', condition: test, yes: node.negate ? other : taken, no: node.negate ? taken : other};
     }
     if (ts.isVariableStatement(first) && first.declarationList.flags & ts.NodeFlags.Const

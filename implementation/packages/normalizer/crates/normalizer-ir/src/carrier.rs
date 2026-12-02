@@ -217,9 +217,11 @@ pub enum Node {
     WideTextTest {
         value: Box<Node>,
     },
-    WideTextLiteralEqual {
+    #[serde(alias = "wide_text_literal_equal")]
+    WideTextEqual {
         value: Box<Node>,
-        literal: Box<Node>,
+        #[serde(alias = "literal")]
+        text: Box<Node>,
     },
     WideTextProjection {
         value: Box<Node>,

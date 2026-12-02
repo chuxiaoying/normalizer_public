@@ -1235,14 +1235,14 @@ impl<'a> Engine<'a> {
                     self.condition_under_path(test, &path),
                 ))
             }
-            Node::WideTextLiteralEqual { value, literal } => {
-                let Some((value, literal, path)) = self.node_pair(value, literal, env, path)?
+            Node::WideTextEqual { value, text } => {
+                let Some((value, text, path)) = self.node_pair(value, text, env, path)?
                 else {
                     normalizer_feedback::unreachable!(
                         "native wide-text comparison has acquired inputs on a live path"
                     );
                 };
-                let test = b::eq(value.scalar()?, literal.scalar()?);
+                let test = b::eq(value.scalar()?, text.scalar()?);
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(test, &path),
