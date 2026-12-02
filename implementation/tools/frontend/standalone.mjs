@@ -945,7 +945,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const steps = [];
     for (const statement of source) {
       if (ts.isVariableStatement(statement)) {
-        if (!(statement.declarationList.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let)))
+        const kind = statement.declarationList.flags & ts.NodeFlags.BlockScoped;
+        const directVar = kind === 0 && entryScope && source === fn.body.statements
+          && statement.declarationList.declarations.every(local => ts.isIdentifier(local.name)
+            && local.initializer && !scope.has(local.name.text));
+        if (kind !== ts.NodeFlags.Const && kind !== ts.NodeFlags.Let && !directVar)
           fail('scalar blocks require lexical locals');
         for (const local of statement.declarationList.declarations) {
           if (ts.isIdentifier(local.name) && !local.initializer && unreferencedName(local.name, ast)) continue;
