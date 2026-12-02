@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_bf25257a817dfa::t_dcc3dff077f214 709-713
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_bf25257a817dfa::t_3ebff0442a84c1 111-140,142
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_7e7d4531408633 620-631,1590-1597
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_bf25257a817dfa::t_187778c48703a0 156,205
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-nonempty-status-from-distinct-accounts/case.yaml
+  s_bf25257a817dfa::t_b37002839f57af 1-29
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/write-nonempty-status-from-distinct-accounts/src/BillReport.java
+  s_bf25257a817dfa::t_6ee809b10a57af 1-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "426354145f6ad65a11035843e5a515a0095829f1",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
