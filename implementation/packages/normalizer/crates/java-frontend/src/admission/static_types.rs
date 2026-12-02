@@ -895,12 +895,12 @@ impl Admission<'_> {
                                 &label,
                             )?;
                             self.compatible(expected, actual, &label)?;
-                        } else if expected.is_native_decimal() || actual.is_native_decimal() {
-                            (self.compatible(
+                        } else {
+                            self.compatible(
                                 expected,
                                 actual,
                                 &format!("argument {} of {method}", i + 1),
-                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:868:1", None, None));
+                            )?;
                         }
                     }
                 }

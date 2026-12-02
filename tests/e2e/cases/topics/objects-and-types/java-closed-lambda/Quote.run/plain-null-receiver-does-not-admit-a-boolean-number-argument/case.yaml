@@ -3,5 +3,6 @@ entry: src/Quote.java#Quote.run
 reject:
   kind: PREPROCESS_REQUIRED
   fragments:
-    - "[NORM-PROJECT]"
-    - Java argument type mismatch
+    - "[NORM-SOURCE-TYPE]"
+    - "location=Quote.run"
+    - "argument 1 of read requires number, got bool"
