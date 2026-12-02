@@ -209,11 +209,11 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
     && !fn.asteriskToken && !fn.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)
     && checker.getSymbolAtLocation(unwrap(statement.expression)) === checker.getSymbolAtLocation(parameter.name)
     && unknownValueModule(sf, fn, allowTypeImports);
+  const signature = checker.getSignatureFromDeclaration(fn);
+  const returnedType = signature && checker.getReturnTypeOfSignature(signature);
   if (simple) {
     const name = parameter.name.text;
     const params = [{publicName: name, name, position: 0, domain: 'unknown'}];
-    const signature = checker.getSignatureFromDeclaration(fn);
-    const returnedType = signature && checker.getReturnTypeOfSignature(signature);
     if (ts.isThrowStatement(statement) && (returnedType?.flags & ts.TypeFlags.Void)) {
       return projectInput(file, entry, params, 'void', false, 'void',
         {op: 'source.throw_unknown_input', name}, fn.getText(sf));
@@ -223,6 +223,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
         {op: 'var', name}, fn.getText(sf));
     }
   }
+  if (!(returnedType?.flags & ts.TypeFlags.String)) return;
   const general = nativeTextFlow(sf, fn, checker, file + '#' + entry, allowTypeImports);
   if (general) {
     return projectInput(file, entry, general.params, 'string', false, 'text',
@@ -335,9 +336,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       names.set(name, {name, type: 'opaque-callable'});
       return {publicName: name, name, domain: 'unknown', position, openReference: true};
     }
-    const domain = declaredParameter(param.type, bindings);
+    const type = param.type && bindings.getTypeAtLocation(param.type);
+    const domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
     const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
-    if ((!parameter(domain) || domain === 'unknown') && !record)
+    if (!parameter(domain) && !record)
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
     if (orderedMap && param.name.text === 'Map') fail('readonly Map requires an unshadowed built-in Map');
     const binding = param.name.text;

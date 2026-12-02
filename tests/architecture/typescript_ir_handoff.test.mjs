@@ -72,6 +72,16 @@ test('a loose typeof comparison keeps the guard before a redundant text assertio
   assert.deepEqual(steps[1].value, { op: 'wide_text_projection', value: { op: 'var', name: 'value' } });
 });
 
+test('an independent scalar return retains the unknown parameter slot', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, 'export function run(value: unknown): number { return 7; }');
+  const { project: ir, entry } = lowerModule(root, file + '#run');
+  assert.deepEqual(ir.functions[entry].params, [{ name: 'value', type: 'ts_unknown_input' }]);
+  assert.deepEqual(ir.functions[entry].body, {
+    op: 'widen_integer', value: { op: 'const', type: 'number', value: '7' },
+  });
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {
