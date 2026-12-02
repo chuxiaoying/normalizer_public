@@ -414,6 +414,49 @@ impl<'a> Engine<'a> {
         })
     }
 
+    fn apply_row_clauses(
+        mut rows: Rows,
+        alias: &str,
+        clauses: &[Clause],
+        locals: &mut Env,
+        where_type_error: &'static str,
+    ) -> Result<Rows> {
+        for clause in clauses {
+            match clause {
+                Clause::Where(expr) => {
+                    let val = Self::query_value(expr, alias, &rows.fields, locals)?;
+                    need(val.ty() == Ty::Bool, where_type_error)?;
+                    rows.input = RelationExpr::select(val.scalar()?, rows.input);
+                }
+                Clause::Let(name, expr) => {
+                    need(
+                        !locals.contains_key(name) && name != alias,
+                        "duplicate local query binding",
+                    )?;
+                    locals.insert(
+                        name.clone(),
+                        Self::query_value(expr, alias, &rows.fields, locals)?,
+                    );
+                }
+                Clause::Order(keys) => {
+                    need(rows.ordering.is_empty(), "multiple order clauses")?;
+                    rows.ordering = keys
+                        .iter()
+                        .map(|key| {
+                            let value = Self::query_value(key, alias, &rows.fields, locals)?;
+                            need(
+                                matches!(value.ty(), Ty::Integer | Ty::Decimal),
+                                "ordered query requires numeric sort keys",
+                            )?;
+                            value.scalar()
+                        })
+                        .collect::<Result<_>>()?;
+                }
+            }
+        }
+        Ok(rows)
+    }
+
     // Scalar relation expressions read already-bound values. The enclosing
     // operation owns acquisition paths, exceptions, and effects.
     fn query_value(
@@ -725,7 +768,7 @@ impl<'a> Engine<'a> {
             }
             Operation::NestedSum {
                 alias,
-                filters,
+                clauses,
                 value,
             } => {
                 let Some(Value::Sequence {
@@ -754,29 +797,30 @@ impl<'a> Engine<'a> {
                 let group = fresh("grp");
                 let item = fresh("value");
                 let outer = RelationExpr::base(name, &group);
-                let mut inner_relation = RelationExpr::vector(b::row_value(&group), &item);
-                let row = BTreeMap::from([(
-                    String::new(),
-                    Value::Term(Ty::Integer, b::row_value(&item)),
-                )]);
-                // The outer binding shadows any equally named entry local, but
-                // is an array here, not an integer projection.
+                let inner = Rows {
+                    input: RelationExpr::vector(b::row_value(&group), &item),
+                    fields: BTreeMap::from([(
+                        String::new(),
+                        Value::Term(Ty::Integer, b::row_value(&item)),
+                    )]),
+                    ordering: vec![],
+                };
+                // Look up the inner source before binding its element. The
+                // element may shadow the outer alias in its own clauses.
                 let mut inner_locals = env.clone();
                 inner_locals.remove(&query.alias);
-                for filter in filters {
-                    let predicate = Self::query_value(filter, alias, &row, &inner_locals)?;
-                    need(predicate.ty() == Ty::Bool, "inner where requires bool")?;
-                    inner_relation = RelationExpr::select(predicate.scalar()?, inner_relation);
-                }
+                let inner = Self::apply_row_clauses(
+                    inner, alias, clauses, &mut inner_locals, "inner where requires bool",
+                )?;
                 (need(
                     query.clauses.is_empty(),
                     "nested sum outer clauses require a group-valued operation",
                 )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1", None, None));
-                let element = Self::query_value(value, alias, &row, &inner_locals)?;
+                let element = Self::query_value(value, alias, &inner.fields, &inner_locals)?;
                 need(element.ty() == Ty::Integer, "sum requires exact integers")?;
 
                 let summed =
-                    r::relation_sum(outer, r::relation_sum(inner_relation, element.scalar()?));
+                    r::relation_sum(outer, r::relation_sum(inner.input, element.scalar()?));
                 let summed = if query.accumulate {
                     let prior = env.get(&query.binding).unwrap_or_else(|| {
                         normalizer_feedback::unreachable!("+= needs an initialized local")
@@ -932,7 +976,7 @@ impl<'a> Engine<'a> {
             Operation::OnRows(operation) => operation,
         };
         let mut locals = env.clone();
-        let mut rows = match env.get(&query.source) {
+        let rows = match env.get(&query.source) {
             Some(Value::Rows(rows)) => (**rows).clone(),
             Some(Value::Sequence {
                 item: Ty::Integer,
@@ -1052,40 +1096,9 @@ impl<'a> Engine<'a> {
                 self.table_rows(query, layout, fields, env, guard)?
             }
         };
-        for clause in &query.clauses {
-            match clause {
-                Clause::Where(expr) => {
-                    let val = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
-                    need(val.ty() == Ty::Bool, "where requires bool")?;
-                    rows.input = RelationExpr::select(val.scalar()?, rows.input);
-                }
-                Clause::Let(name, expr) => {
-                    need(
-                        !locals.contains_key(name) && name != &query.alias,
-                        "duplicate local query binding",
-                    )?;
-                    locals.insert(
-                        name.clone(),
-                        Self::query_value(expr, &query.alias, &rows.fields, &locals)?,
-                    );
-                }
-                Clause::Order(keys) => {
-                    need(rows.ordering.is_empty(), "multiple order clauses")?;
-                    rows.ordering = keys
-                        .iter()
-                        .map(|key| {
-                            let value =
-                                Self::query_value(key, &query.alias, &rows.fields, &locals)?;
-                            need(
-                                matches!(value.ty(), Ty::Integer | Ty::Decimal),
-                                "ordered query requires numeric sort keys",
-                            )?;
-                            value.scalar()
-                        })
-                        .collect::<Result<_>>()?;
-                }
-            }
-        }
+        let mut rows = Self::apply_row_clauses(
+            rows, &query.alias, &query.clauses, &mut locals, "where requires bool",
+        )?;
         let result = match operation {
             RowOperation::Project(fields) => {
                 rows.fields = fields

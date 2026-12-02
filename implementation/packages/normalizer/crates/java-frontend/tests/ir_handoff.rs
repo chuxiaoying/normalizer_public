@@ -56,6 +56,32 @@ fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
 }
 
 #[test]
+fn nested_sum_hands_off_inner_bindings_before_their_uses() {
+    use normalizer_ir::local::relation::{Clause, Operation, Scalar};
+
+    let entry = lower("class Entry { static int run(int[][] batches) {
+        int total;
+        /* @normalizer-ir total = sum from batches as row
+           yield sum from row as row let net = row - 2 where net > 0 yield net */
+        return total;
+    } }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source query and return");
+    };
+    let query = steps.iter().find_map(|action| match action {
+        Action::CheckedRelation { query, .. } => Some(query),
+        _ => None,
+    }).expect("expected the checked matrix query");
+    let Operation::NestedSum { alias, clauses, value } = &query.operation else {
+        panic!("expected the inner sum over the current outer row");
+    };
+    assert_eq!(query.source, "batches");
+    assert_eq!((query.alias.as_str(), alias.as_str()), ("row", "row"));
+    assert!(matches!(clauses.as_slice(), [Clause::Let(name, _), Clause::Where(_)] if name == "net"));
+    assert!(matches!(value, Scalar::Path(path) if path == &["net"]));
+}
+
+#[test]
 fn inferred_integral_loop_variable_uses_the_acquired_array() {
     let entry = lower("class Entry {
         static int run(char[] codes) {

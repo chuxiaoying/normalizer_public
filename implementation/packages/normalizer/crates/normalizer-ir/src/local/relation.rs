@@ -106,7 +106,7 @@ pub enum Operation {
     },
     NestedSum {
         alias: String,
-        filters: Vec<Scalar>,
+        clauses: Vec<Clause>,
         value: Scalar,
     },
     JoinCount {
@@ -546,26 +546,9 @@ fn parse_query_tail(
         *t = nested;
         let inner = parse_query_tail(String::new(), false, t, Kind::Sum, false)?;
         let value = match inner.operation {
-            Operation::OnRows(RowOperation::Sum(value))
-                if inner.source == alias && inner.alias != alias =>
-            {
-                value
-            }
-            _ => {
-                return Err(
-                    "nested sum requires a scalar sum from the outer row with a distinct alias"
-                        .into(),
-                )
-            }
+            Operation::OnRows(RowOperation::Sum(value)) if inner.source == alias => value,
+            _ => return Err("nested sum requires a scalar sum from the outer row".into()),
         };
-        let filters = inner
-            .clauses
-            .into_iter()
-            .map(|clause| match clause {
-                Clause::Where(predicate) => Ok(predicate),
-                _ => Err("nested sum supports scalar filters only".to_owned()),
-            })
-            .collect::<Result<Vec<_>, _>>()?;
         return Ok(Query {
             binding,
             accumulate,
@@ -574,7 +557,7 @@ fn parse_query_tail(
             clauses,
             operation: Operation::NestedSum {
                 alias: inner.alias,
-                filters,
+                clauses: inner.clauses,
                 value,
             },
         });
