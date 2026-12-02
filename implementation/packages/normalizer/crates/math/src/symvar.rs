@@ -66,6 +66,15 @@ pub enum SymVarOrigin {
 }
 
 impl SymVarOrigin {
+    /// Recognize a scoped exact integer identity, not a record or task handle.
+    pub fn integer_temporal_id(&self) -> Option<u64> {
+        match self {
+            Self::Temporal { binding_id, primitive_type }
+                if primitive_type == ScalarSymbolType::Integer.tag() => Some(*binding_id),
+            _ => None,
+        }
+    }
+
     pub(crate) fn primitive_type(&self) -> &str {
         match self {
             Self::Parameter { primitive_type, .. }

@@ -449,13 +449,7 @@ fn record_choice_projection(expr: &Expr) -> Option<&Expr> {
 }
 
 fn integer_definition_id(expr: &Expr) -> Option<u64> {
-    match expr.as_sym_var() {
-        Some(SymVarOrigin::Temporal {
-            binding_id,
-            primitive_type,
-        }) if primitive_type == "integer" => Some(*binding_id),
-        _ => None,
-    }
+    expr.as_sym_var()?.integer_temporal_id()
 }
 
 fn symbolic(name: &str, t: &Ty) -> Result<Value> {

@@ -12,19 +12,13 @@ pub(super) fn total_integer(value: &Expr) -> bool {
 pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool {
     match value.kind() {
         ExprKind::SymVar {
-            origin:
-                SymVarOrigin::Temporal {
-                    binding_id,
-                    primitive_type,
-                },
-        } => {
-            primitive_type == "integer"
-                && (ctx
-                    .choice_slots()
-                    .is_some_and(|slots| slots.contains_key(binding_id))
-                    || (ctx.temporal_is_total(*binding_id)
-                        && crate::canonical_order::comparison_operands_are_bound(value, ctx)))
-        }
+            origin: origin @ SymVarOrigin::Temporal { .. },
+        } => origin.integer_temporal_id().is_some_and(|binding_id| {
+            ctx.choice_slots()
+                .is_some_and(|slots| slots.contains_key(&binding_id))
+                || (ctx.temporal_is_total(binding_id)
+                    && crate::canonical_order::comparison_operands_are_bound(value, ctx))
+        }),
         ExprKind::SymVar {
             origin:
                 SymVarOrigin::External {
@@ -80,17 +74,11 @@ pub(super) fn exact_business_integer(value: &Expr, ctx: &dyn SortContext) -> boo
                 | SymVarOrigin::External { primitive_type, .. },
         } => primitive_type == "integer",
         ExprKind::SymVar {
-            origin:
-                SymVarOrigin::Temporal {
-                    binding_id,
-                    primitive_type,
-                },
-        } => {
-            primitive_type == "integer"
-                && ctx
-                    .temporal_aliases()
-                    .is_some_and(|names| names.contains_key(binding_id))
-        }
+            origin: origin @ SymVarOrigin::Temporal { .. },
+        } => origin.integer_temporal_id().is_some_and(|binding_id| {
+            ctx.temporal_aliases()
+                .is_some_and(|names| names.contains_key(&binding_id))
+        }),
         ExprKind::BinOp {
             op: B::Add | B::Sub | B::Mul,
             left,
