@@ -1,0 +1,14 @@
+implementation/tools/frontend/module-links.mjs
+  h_c70aa1407e9daa 66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5cac9e450d90517ab08e32034f75be42ca9319f4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
