@@ -1,0 +1,18 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  h_c70aa1407e9daa 530
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  h_c70aa1407e9daa 119,132
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  h_c70aa1407e9daa 175-176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ec44b943e61b9b7ff630298cfdfcf843a39a765d",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
