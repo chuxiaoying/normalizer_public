@@ -52,6 +52,15 @@ impl JavaProgram {
             .iter()
             .map(|class| (class.full_name(), class.package.clone()))
             .collect::<BTreeMap<_, _>>();
+        let class_fields = self
+            .classes
+            .iter()
+            .map(|class| {
+                let names = class.fields.iter().map(|field| field.name.clone()).collect();
+                let may_inherit = class.supertype.is_some() || !class.interfaces.is_empty();
+                (class.full_name(), ClassFields { names, may_inherit })
+            })
+            .collect::<BTreeMap<_, _>>();
         let visible = self
             .classes
             .iter()
@@ -217,6 +226,7 @@ impl JavaProgram {
                 package: &class.package,
                 imports: &imports,
                 packages: &packages,
+                class_fields: &class_fields,
                 qualify_names,
                 private_statics: &private_statics,
                 nests: &nests,
@@ -229,11 +239,7 @@ impl JavaProgram {
                 .iter()
                 .cloned()
                 .collect::<BTreeSet<_>>();
-            let member_names = class
-                .fields
-                .iter()
-                .map(|field| field.name.clone())
-                .collect::<BTreeSet<_>>();
+            let member_names = &class_fields[&owner].names;
             if let Some(parent) = &mut class.supertype {
                 scope.bind_name(parent, &types);
             }
@@ -256,7 +262,7 @@ impl JavaProgram {
                 }
                 scope.ty(&mut field.java_type, &types);
                 if let Some(value) = &mut field.initializer {
-                    scope.expr(value, &types, &member_names);
+                    scope.expr(value, &types, member_names);
                 }
             }
             for (_, body) in &mut class.static_initializers {
@@ -322,11 +328,17 @@ impl JavaProgram {
     }
 }
 
+struct ClassFields {
+    names: BTreeSet<String>,
+    may_inherit: bool,
+}
+
 struct Names<'a> {
     owner: &'a str,
     package: &'a str,
     imports: &'a BTreeMap<String, String>,
     packages: &'a BTreeMap<String, String>,
+    class_fields: &'a BTreeMap<String, ClassFields>,
     qualify_names: bool,
     private_statics: &'a BTreeMap<String, BTreeSet<(String, usize)>>,
     nests: &'a BTreeMap<String, String>,
@@ -393,10 +405,21 @@ impl Names<'_> {
             };
             // Only project declarations bind here; built-in imports are
             // handled by the native type gate rather than inferred by name.
-            return self
-                .packages
-                .get_key_value(&candidate)
-                .map(|(declared, _)| declared.clone());
+            let declared = self.packages.get_key_value(&candidate);
+            // An imported type takes precedence over a same-spelled package.
+            // In expression position its member could also be a field.
+            if declared.is_none()
+                && self.packages.contains_key(raw)
+                && !tail.contains('.')
+                && self.class_fields.get(import).is_some_and(|fields| {
+                    !fields.may_inherit && !fields.names.contains(tail)
+                })
+            {
+                self.issue.borrow_mut().get_or_insert_with(|| {
+                    format!("{raw} cannot name the package type: {import} has no member {tail}")
+                });
+            }
+            return declared.map(|(name, _)| name.clone());
         }
         let in_package = if self.package.is_empty() {
             raw.to_owned()
