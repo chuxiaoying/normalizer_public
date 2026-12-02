@@ -1,0 +1,63 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_a5f364bfc8788b 342
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir.rs
+  s_85b97adf1e602f::t_d57a4cdce64796 4
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_c4379e985d723b 260,484
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_b9b9bcadae5b89 906-907,920,922-924,927-928,932
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_bf25257a817dfa::t_793e247a9b66b1 71-119,121-132,137,143-144
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_aca93e67e4fc09 167-199
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_1a48ed179ea0d3 4,701,703,708,1931,1942,1954-1972,1976-1980,2321-2322
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_external_binding.rs
+  s_85b97adf1e602f::t_157b0005c40202 60,155-165
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_bd3f5a9ea1df15 211-225,460
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-marker-interface-does-not-declare-request-components/case.yaml
+  s_bf25257a817dfa::t_43885c9643a7c9 1-4
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-marker-interface-does-not-declare-request-components/src/Dispatch.java
+  s_bf25257a817dfa::t_7aab2cda39638e 1-18
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-parameterized-operation-does-not-declare-a-request-component/case.yaml
+  s_bf25257a817dfa::t_33ff227acdf90b 1-4
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-parameterized-operation-does-not-declare-a-request-component/src/Dispatch.java
+  s_bf25257a817dfa::t_3e6325e1d48d18 1-19
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/an-unused-computed-view-does-not-change-the-acquired-request/case.yaml
+  s_85b97adf1e602f::t_80a4b713e7f9f3 1-18
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/an-unused-computed-view-does-not-change-the-acquired-request/src/Dispatch.java
+  s_85b97adf1e602f::t_3e55149786e914 1-25
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/each-implementation-snapshots-its-own-quantity-field/case.yaml
+  s_85b97adf1e602f::t_c9a1917eb7ef87 1-19
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/each-implementation-snapshots-its-own-quantity-field/src/Dispatch.java
+  s_85b97adf1e602f::t_fa671e50040a0e 1-26
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-immutable-implementation-cannot-certify-a-mutable-peer/case.yaml
+  s_85b97adf1e602f::t_adb0bedb6bef09 1-6
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/one-immutable-implementation-cannot-certify-a-mutable-peer/src/Dispatch.java
+  s_85b97adf1e602f::t_2e44026929e579 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5c3c6c6ad2c055aa613f733fb1332fbce67fb378",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
