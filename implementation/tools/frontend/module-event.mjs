@@ -221,6 +221,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const official = lowerOfficial(n, arg => lowerValue(arg, scope));
       if (official?.name === 'currentTimeMillis' && !official.args.length)
         return {op: 'widen_integer', value: {op: 'source.clock'}};
+      if (official?.name === 'trim') return {op: 'value.text_trim', value: official.args[0]};
       const resolved = localHelperCall(n, scope, false);
       if (resolved) return resolved;
     }
