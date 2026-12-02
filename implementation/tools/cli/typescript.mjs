@@ -8,13 +8,13 @@ import { entryLocator } from '../frontend/entry-locator.mjs';
 import { lowerScenario } from '../scenarios/module-project.mjs';
 import { invokeKernel } from './invoke-kernel.mjs';
 
-function execute(kernel, input) {
+function execute(kernel, input, locator) {
   const directory = mkdtempSync(join(tmpdir(), 'normalizer-ts-'));
   try {
     for (const [file, text] of input.origins) writeFileSync(join(directory, file), text);
     const project = join(directory, 'Project.json');
     writeFileSync(project, JSON.stringify(input.project));
-    return invokeKernel(kernel, ['--project', project, input.entry]);
+    return invokeKernel(kernel, ['--project', project, input.entry, locator]);
   } finally {
     rmSync(directory, {recursive: true, force: true});
   }
@@ -25,14 +25,14 @@ try {
   if (mode === 'module') {
     const [root, flag, entry] = args;
     if (flag !== '--entry' || !entry || args.length !== 3) panic.unreachable('invalid module invocation');
-    process.exitCode = execute(kernel, lowerModule(root, entry));
+    process.exitCode = execute(kernel, lowerModule(root, entry), entry);
   } else {
     expectCondition(mode === 'scenario', 'invalid TypeScript CLI mode');
     const [scene, root, flag, locator] = args;
     if (flag !== '--entry' || !locator || args.length !== 4) panic.unreachable('invalid scenario invocation');
     const fail = message => { throw new Error('SCENARIO_MODULE_INPUT: ' + message); };
     const {file, name} = entryLocator(locator, fail);
-    process.exitCode = execute(kernel, lowerScenario({scene, root, file, name}));
+    process.exitCode = execute(kernel, lowerScenario({scene, root, file, name}), locator);
   }
 } catch (error) {
   reportFailure(error);

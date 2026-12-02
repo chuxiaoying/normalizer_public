@@ -34,11 +34,11 @@ fn run() -> Result<(), String> {
             eprint!("{}", diagnostics::render(&text, format == "json"));
         }
         ("--check-input-manifests", [root]) => manifests::check(std::path::Path::new(root))?,
-        ("--project", [path, entry]) => {
-            print!(
-                "{}",
-                carrier::read_project(std::path::Path::new(path))?.render_entry(entry)?
-            );
+        ("--project", [path, entry, locator]) => {
+            let result = carrier::read_project(std::path::Path::new(path))
+                .and_then(|loaded| loaded.render_entry(entry))
+                .map_err(|error| source_request(error, locator))?;
+            print!("{result}");
         }
         ("--source", [root, entry]) => {
             let path = std::path::Path::new(root);
