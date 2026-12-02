@@ -120,7 +120,9 @@ fn split_declared_state_path<'a>(
 ) -> Result<(&'a str, &'a [String])> {
     let (root, fields) = target.split_first().ok_or_else(|| fail(empty_path_error))?;
     need(
-        target.iter().all(|part| identifier(part)),
+        target
+            .iter()
+            .all(|part| normalizer_ir::executable::source_identifier(part)),
         "invalid state field path",
     )?;
     Ok((root, fields))

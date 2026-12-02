@@ -1,5 +1,5 @@
 //! Language-neutral contracts for executable IR, not rendered PERS.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
+use normalizer_feedback::{raise, Invariant as _, PanicKind::Unexpected};
 use std::collections::BTreeMap;
 
 /// An admitted invocation's positional signature. A front end supplies the
@@ -48,6 +48,15 @@ fn need(valid: bool, reason: &str) -> Result<()> {
         Err(reason.to_owned())
     }
 }
+/// Public source names follow the identifier production in the PERS schema.
+pub fn source_identifier(name: &str) -> bool {
+    static IDENTIFIER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(r"\A[$_\p{ID_Start}\p{Sc}\p{Pc}][$\p{ID_Continue}\p{Sc}\p{Pc}\u{200C}\u{200D}]*\z")
+            .expect_invariant("valid PERS identifier grammar")
+    });
+    IDENTIFIER.is_match(name)
+}
+
 fn identifier(name: &str) -> bool {
     normalizer_feedback::assert_invariant!(
         !name.is_empty(),
