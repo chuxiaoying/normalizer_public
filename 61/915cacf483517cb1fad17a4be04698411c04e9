@@ -1,0 +1,34 @@
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_4eaf90aea947a5 141-148,150-152,155-156,158-159,161-162
+  s_bf25257a817dfa::t_a2e1fd27da3078 149,153-154,157,160
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_55ef2fd7bd238b 1079-1083
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_55ef2fd7bd238b 290-295
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_bf25257a817dfa::t_26e51d097dee37 262
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_26e51d097dee37 36-37,53,459,474,486,493,664-665,669,675-691,696-718,723,742-743,745-746,753,768,771-772,1566,1575,1584-1586,1589
+  s_bf25257a817dfa::t_47975721b74b47 501-504,692-695,755-756,1582-1583,1602-1606
+  s_bf25257a817dfa::t_55ef2fd7bd238b 761-767,770,778-787,794-798,1571,1597-1601,1611
+  s_bf25257a817dfa::t_a6498f92aaf07d 1607-1610
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_bf25257a817dfa::t_47975721b74b47 79,91-93
+  s_bf25257a817dfa::t_a2e1fd27da3078 7,34-40,65,83-86,95
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "61915cacf483517cb1fad17a4be04698411c04e9",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
