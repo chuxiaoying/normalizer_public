@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/state-and-aliasing/state-nested-alias/Beans.ENTRY.read/a-zero-factor-keeps-the-null-receiver-completion/src/Alias.java
+  s_85b97adf1e602f::t_cdb1d2fc76f6ff 1-15
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_70b2efe50fdb95 2769-2777,2782
+tests/e2e/cases/topics/state-and-aliasing/state-nested-alias/Beans.ENTRY.read/a-zero-factor-keeps-the-null-receiver-completion/case.yaml
+  s_85b97adf1e602f::t_cdb1d2fc76f6ff 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0196f3d8b0aa5a085f5ae33d513091d867e7c2c3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
