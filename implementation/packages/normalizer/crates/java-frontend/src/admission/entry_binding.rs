@@ -74,6 +74,18 @@ fn has_zero_argument_implicit_constructor(class: &JavaClass) -> bool {
     !class.is_record() || class.fields().is_empty()
 }
 
+// A throws clause imposes a startup obligation only for checked exceptions.
+fn startup_throws_admitted(program: &JavaProgram, owner: &JavaClass, method: &JavaMethod) -> bool {
+    use normalizer_ir::exception_catalog::{subtype, RUNTIME_EXCEPTION};
+    method.throws().is_empty()
+        || super::source_exceptions(program).is_ok_and(|parents| {
+            method.throws().iter().all(|name| {
+                super::exception_name(name, &owner.full_name(), &parents)
+                    .is_some_and(|class| subtype(&class, RUNTIME_EXCEPTION, &parents))
+            })
+        })
+}
+
 fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
     field.annotations().is_empty()
         || super::official_marker(owner, field.annotations(), super::NULLABLE)
@@ -202,7 +214,7 @@ impl SourceReceiver {
         let mut attached_ports = BTreeSet::new();
         let mut dependencies = BTreeMap::new();
         if let Some(constructor) = constructor {
-            if !constructor.throws().is_empty() {
+            if !startup_throws_admitted(program, class, constructor) {
                 return Err("receiver constructor may throw".into());
             }
             let mut seen = BTreeSet::new();
