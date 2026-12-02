@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs
+  s_85b97adf1e602f::t_204883b1735238 105
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_cd96ffe88fabee 1103-1118
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_ef387c3ec4f193 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "c752423ed0272c510d07874de14bdbde51da3564",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
