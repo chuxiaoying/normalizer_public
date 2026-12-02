@@ -1,4 +1,4 @@
-intent: "纯整数乘积的操作数已经取得并总有定义时，零因子可消去整棵值；规则不能跳过未执行的动作或潜在异常。"
+intent: "已取得且总有定义的整数运算结果乘零，可化简为零；这只消去纯值表达式，不能用来跳过操作数本应发生的调用或异常。"
 entry: src/Order.java#Order.total
 expected:
   schema: normalizer.pers/1

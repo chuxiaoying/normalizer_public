@@ -1,4 +1,4 @@
-intent: "负号长整数字面量决定真实初值与上界；跨过零仍按同一精确单位步长纳入每个实际索引。"
+intent: "长整数循环从负初值 −1 开始，以 2 为排他上界；统一的单位步长依次保留 −1、0、1 三项，不能跳过负项或纳入上界。"
 entry: src/SmallLoop.java#SmallLoop.total
 expected:
   schema: normalizer.pers/1

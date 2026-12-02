@@ -1,4 +1,4 @@
-intent: "异常载荷声明为 String 时超出本例接受的字段类型范围，应在异常声明处拒绝。"
+intent: "在端口异常声明中只增加一个名为 payload 的 String 字段，不能形成可用的失败合同；该声明应在异常类型处被拒绝，不把字段自动当作消息。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
 reject:
   fragments:

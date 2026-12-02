@@ -1,4 +1,4 @@
-intent: "额外声明未使用的可选回调槽，不影响实际登记和派发使用的槽及其通知条件。"
+intent: "登记的回调可以声明一个未使用的可选形参；派发时省略它不会改变回调身份、登记审计顺序或通知的派发条件。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1
