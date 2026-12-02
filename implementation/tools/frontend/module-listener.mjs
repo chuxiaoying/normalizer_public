@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // Closed lowering for a local listener slot and typed synchronous calls.
 // A registration writes the lexical callback; dispatch evaluates its body.
 import ts from 'typescript';
@@ -190,7 +191,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       written = value('bool', is(rhs, ts.SyntaxKind.TrueKeyword));
     } else if (field === 'bool' && ts.isIdentifier(rhs) && fn.parameters.includes(declarationOf(rhs))) {
       written = {op: 'var', name: rhs.text};
-    } else fail('listener state write requires a closed value of the declared field type');
+    } else panic.unexpected("coverage blind spot: frontend/module-listener.mjs:193:6");
     retainStateField(environment, root.text, path, state.source, field);
     sink.push({op: 'write_state', target: [root.text, ...path], value: written});
   }
@@ -221,7 +222,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       const left = declarationOf(expr.left);
       if (slots.includes(left)) {
         registrarSteps.push({op: 'store_cell', cell: variable(cells.get(left)), value: callbackArg});
-      } else if (left !== parameter) fail('listener registration must write a known local slot');
+      } else if (left !== parameter) panic.unexpected("coverage blind spot: frontend/module-listener.mjs:224:38");
     } else if (callExpression(st) && declarationOf(callExpression(st)) === parameter) {
       registrarSteps.push(invokeClosure(callbackArg));
     } else if (ts.isIfStatement(st) && !st.elseStatement && ts.isBinaryExpression(st.expression)

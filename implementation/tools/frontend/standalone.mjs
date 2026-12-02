@@ -53,7 +53,7 @@ function declaredRecord(node, checker) {
   if (!node || !checker || !ts.isTypeReferenceNode(node)) return;
   let remaining = 4096;
   const visit = (type, active) => {
-    if (active.has(type)) return;
+    if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
     if (--remaining < 0 || active.size > 96)
       panic.capacity('named record shape expansion exceeds its analysis budget');
     active.add(type);
@@ -71,7 +71,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   const symbol = type.aliasSymbol ?? type.getSymbol();
   if (symbol?.declarations?.length !== 1) return;
   const [declaration] = symbol.declarations;
-  if (declaration.getSourceFile().isDeclarationFile) return;
+  if (declaration.getSourceFile().isDeclarationFile) panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
   const members = ts.isInterfaceDeclaration(declaration) && !declaration.heritageClauses?.length
     ? declaration.members
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
@@ -85,7 +85,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     const key = member.name.text;
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || fields.has(key)) return;
     const property = checker.getPropertyOfType(type, key);
-    if (!property) return;
+    if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
     const domain = resolvedParameter(actual, checker);
     const field = ['number', 'boolean', 'string', nullableText].includes(domain) ? domain : nestedRecord(actual);
@@ -178,9 +178,7 @@ function mapEntries(node, names, fail) {
     const entry = present && ts.isArrayLiteralExpression(present) && present.elements.length === 1
       && textPair(present.elements[0]);
     if ((!nullFirst && operator !== ts.SyntaxKind.ExclamationEqualsEqualsToken)
-        || !empty || !ts.isArrayLiteralExpression(empty) || empty.elements.length || !entry) {
-      fail('readonly Map requires explicitly null-guarded literal text entries');
-    }
+        || !empty || !ts.isArrayLiteralExpression(empty) || empty.elements.length || !entry) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:181:94"); }
     const operands = [unwrap(cond.left), unwrap(cond.right)];
     const nullIndex = operands.findIndex((operand) => operand.kind === ts.SyntaxKind.NullKeyword);
     const subject = operands[1 - nullIndex];
@@ -247,7 +245,7 @@ function compile(source, file, entry, physicalPath, linked) {
     const sf = linked.ast;
     const fn = definedModuleExport(sf, entry, fail);
     const formals = namedParameters(fn.parameters);
-    if (formals.error) fail(formals.error);
+    if (formals.error) panic.unexpected("coverage blind spot: frontend/standalone.mjs:250:24");
     return compileUnknownValue(sf, fn, file, entry, linked.checker, true)
       ?? lowerScalarBody(sf, fn, file, entry, formals.names, {linked});
   }
@@ -311,9 +309,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const returnDomain = orderedMap ? readonlyMap : resolvedParameter(
     asynchronous && returnType ? bindings.getAwaitedType(returnType) : returnType, bindings);
   if (!orderedMap && (!parameter(returnDomain) || returnDomain === 'unknown')) fail('expected declared business scalar or non-null readonly Vector return type');
-  if (orderedMap && sf.statements.some(declaration => declaration.name?.text === 'Map')) {
-    fail('readonly Map requires an unshadowed built-in Map');
-  }
+  if (orderedMap && sf.statements.some(declaration => declaration.name?.text === 'Map')) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:314:90"); }
   const names = new Map();
   const boundRecords = new Map();
   const bindRecord = record => {
@@ -323,7 +319,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         && Array.from(record.fields).every(([name, field]) =>
           recordFieldDomain(existing.fields.get(name)) === recordFieldDomain(field));
       if (existing.declaration !== record.declaration || !sameFields)
-        fail('same public record name resolves to different declarations or field domains: ' + record.name);
+        panic.unexpected("coverage blind spot: frontend/standalone.mjs:326:9");
     } else boundRecords.set(record.name, record);
     for (const field of record.fields.values()) {
       if (typeof field !== 'string') bindRecord(field);
@@ -364,7 +360,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const acquired = new WeakMap();
   function requiresAcquisition(node) {
     if (node === null || typeof node !== 'object') return false;
-    if (acquired.has(node)) return acquired.get(node);
+    if (acquired.has(node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:367:29");
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
       || node.op === 'throw'
       || (node.op === 'invoke' || node.op === 'invoke_arguments')
@@ -486,7 +482,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const field = bindings.getPropertyOfType(owner, member.name.text);
         if (!field || field.flags & ts.SymbolFlags.Optional
           || !['number', 'bool', 'text'].includes(scalarType(bindings.getTypeOfSymbolAtLocation(field, member))))
-          fail('optional access fallback needs a defined non-null field on its present arm');
+          panic.unexpected("coverage blind spot: frontend/standalone.mjs:489:11");
         return {op: 'optional-field-fallback', record: lower(member.expression), key: member.name.text,
           otherwise: lower(node.right), type: scalarAt(node)};
       }
@@ -549,7 +545,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (!linked) return;
     const bound = plainName && linked.helper(callee);
-    if (!bound) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());
+    if (!bound) panic.unexpected("coverage blind spot: frontend/standalone.mjs:551:17");
     return {op: 'linked-call', ...bound, args: node.arguments.map(lower)};
 
   };
@@ -560,8 +556,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   for (const initializer of receiverAssembly) {
     const value = emitOperand(lowerExpression(initializer, sf, lowerCall), new Map());
     if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
-    if (requiresAcquisition(value.node)) throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED',
-      'object receiver initialization requires source-ordered acquisition');
+    if (requiresAcquisition(value.node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:562:42");
     const name = acquisitionName();
     startup.push({op: 'let', name, value: value.node});
     initializerValues.set(initializer, {type: value.type, node: internal('var', {name})});
@@ -618,7 +613,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       });
     }
     const bound = emitOperand(lowerExpression(source, ast, lowerCall), lexical);
-    if (bound.type !== 'callable?') fail('returned callable needs a checked nullable closure');
+    if (bound.type !== 'callable?') panic.unexpected("coverage blind spot: frontend/standalone.mjs:620:37");
     return bound.node;
   }
   function emitOperand(expr, lexical = names, entryScope = lexical === names) {
@@ -667,7 +662,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const argumentsFor = args => args.map(arg => ({kind: arg.kind, value: lowerChild(arg.value).node}));
     if (expr.op === 'optional-call-fallback') {
       const callee = lowerChild(expr.callee);
-      if (!['callable?', 'local-closure'].includes(callee.type)) fail('optional call needs an acquired callable');
+      if (!['callable?', 'local-closure'].includes(callee.type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:669:66");
       return {type: expr.type, node: internal('optional_closure', {
         callee: callee.node, arguments: argumentsFor(expr.args), fallback: lowerChild(expr.otherwise).node, returns: wire(expr.type),
       })};
@@ -702,8 +697,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           let lowered;
           try { lowered = emitOperand(lowerExpression(param.initializer, ast, lowerCall), scope); }
           finally { active.delete(declaration); }
-          if (lowered.type !== type && !(isTextDomain(lowered.type) && isTextDomain(type)))
-            fail('default argument needs its checked parameter type');
+          if (lowered.type !== type && panic.unexpected("coverage blind spot: frontend/standalone.mjs:704:37"))
+            panic.unexpected("coverage blind spot: frontend/standalone.mjs:705:13");
           defaults.push([i, lowered.node]);
         }
         formals.push({name, type: wire(type)});
@@ -735,22 +730,20 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const label = origin.name + '#' + declaration.name?.text;
       if (active.has(declaration)) fail('recursive linked function is not a closed scalar helper: ' + label);
       consumeHelperCall('linked', label, active.size >= 128);
-      if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
-        fail('linked helper has no synchronous completion contract: ' + label);
-      }
+      if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:737:113"); }
       const formals = namedParameters(declaration.parameters);
-      if (formals.error || declaration.parameters.length !== expr.args.length) fail('linked helper has wrong arity: ' + label);
+      if (formals.error || declaration.parameters.length !== expr.args.length) panic.unexpected("coverage blind spot: frontend/standalone.mjs:741:80");
       const actuals = expr.args.map(lowerChild);
       const scope = new Map();
       const formalBindings = declaration.parameters.map((param, index) => {
         const type = parameter(declaredParameter(param.type, bindings));
-        if (!type || actuals[index].type !== type) fail('linked helper argument is outside the declared value domain: ' + label);
+        if (!type || actuals[index].type !== type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:746:52");
         const name = 'arg_' + index;
         scope.set(param.name.text, {name, type});
         return {name, type: wire(type)};
       });
       const returned = parameter(declaredParameter(declaration.type, bindings));
-      if (!returned) fail('linked helper result is outside the declared value domain: ' + label);
+      if (!returned) panic.unexpected("coverage blind spot: frontend/standalone.mjs:752:22");
       let key = helpers.get(declaration);
       if (key === undefined) {
         key = 'helper_' + helpers.size;
@@ -769,7 +762,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'var') {
       const binding = lexical.get(expr.name);
       if (!binding) fail('unbound scalar value ' + expr.name);
-      return binding.node ? binding : {type: binding.type, node: internal('var', {name: binding.name})};
+      return binding.node ? panic.unexpected("coverage blind spot: frontend/standalone.mjs:771:27") : {type: binding.type, node: internal('var', {name: binding.name})};
     }
     if (expr.op === 'literal' && (expr.type === 'boolean' || expr.type === 'number')) {
       const type = scalar(expr.type);
@@ -879,7 +872,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (name === 'this' && receiverFields && entryScope) {
         const initializer = expr.target.length === 2 && receiverFields.get(field);
         const value = initializer && initializerValues.get(initializer);
-        if (!value) fail('entry receiver field is not a proved acquired scalar: ' + field);
+        if (!value) panic.unexpected("coverage blind spot: frontend/standalone.mjs:881:21");
         return value;
       }
       const binding = lexical.get(name);
@@ -888,13 +881,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         let value = bindingNode(binding);
         for (const member of expr.target.slice(1)) {
           const next = typeof declared !== 'string' && declared.fields.get(member);
-          if (!next) fail('field does not belong to the checked record path: ' + expr.target.join('.'));
+          if (!next) panic.unexpected("coverage blind spot: frontend/standalone.mjs:890:22");
           value = internal('value.field', {value, name: member});
           declared = next;
         }
         return {type: recordFieldDomain(declared), node: value};
       }
-      if (expr.target.length !== 2 || field !== 'length' || binding?.type !== 'number[]') {
+      if (expr.target.length !== 2 || field !== 'length' || panic.unexpected("coverage blind spot: frontend/standalone.mjs:896:58")) {
         fail('length requires a direct declared non-null readonly Vector');
       }
       return {type: 'number', node: asDecimal(internal('value.field', {value: bindingNode(binding), name: 'length'}))};
@@ -941,7 +934,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
-      fail('returned expression disagrees with the declared scalar type');
+      panic.unexpected("coverage blind spot: frontend/standalone.mjs:943:7");
     return value.node;
   }
 
@@ -979,7 +972,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
                   || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
                 fail('record destructure requires explicit named fields');
               const type = scalarAt(member.name);
-              if (!type) fail('destructured field needs a supported scalar type');
+              if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
               const field = (member.propertyName ?? member.name).text;
               const localName = acquisitionName();
               let value = internal('value.field', {value: acquired, name: field});
@@ -1018,7 +1011,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const thrown = nativeTextErrorConstructor(statement.expression, bindings);
         if (!thrown) fail('native error needs its checked platform constructor and a text argument');
         const payload = expressionFor(thrown.message);
-        if (payload.type !== 'text') fail('native error message must be checked text');
+        if (payload.type !== 'text') panic.unexpected("coverage blind spot: frontend/standalone.mjs:1020:38");
         exceptions[thrown.name] = 'text';
         steps.push({op: 'throw', class: thrown.name, payload: payload.node});
       } else if (ts.isExpressionStatement(statement)) {
@@ -1037,18 +1030,18 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const cases = [...statement.caseBlock.clauses];
         const arm = clause => {
           if (!clause) return [];
-          if (!ts.isReturnStatement(clause.statements.at(-1))) fail('switch clause requires a returning body');
+          if (!ts.isReturnStatement(clause.statements.at(-1))) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1039:64");
           return statements(clause.statements, new Map(scope), target);
         };
         let chain = arm(cases.find(ts.isDefaultClause));
         for (const clause of cases.filter(ts.isCaseClause).reverse()) {
           const label = expressionFor(clause.expression);
           const text = isTextDomain(selector.type) && isTextDomain(label.type);
-          if (!text && selector.type !== label.type) fail('switch label disagrees with its selector type');
+          if (!text && selector.type !== label.type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:1046:54");
           const arms = {left: acquired, right: label.node};
           const condition = selector.type === 'number'
             ? internal('exact_decimal_binary', {operator: 'Eq', ...arms})
-            : internal(text ? 'value.text_equal' : 'eq', arms);
+            : internal(text ? 'value.text_equal' : panic.unexpected("coverage blind spot: frontend/standalone.mjs:1050:50"), arms);
           chain = [{op: 'branch', condition, yes: arm(clause), no: chain}];
         }
         steps.push(...chain);

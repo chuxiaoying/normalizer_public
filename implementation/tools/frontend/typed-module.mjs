@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // The typed standalone syntactic and type-checking gate shared by .ts shapes.
 import ts from 'typescript';
 import {basename, dirname} from 'node:path';
@@ -56,7 +57,7 @@ export function typeScriptProgram(physicalPath, sf, fail = failTypedModule, {all
   };
   if (hasOfficial) host.resolveModuleNames = names => names.map(name => name === '@normalizer/stdlib'
     ? {resolvedFileName: officialModulePath, extension: ts.Extension.Dts, isExternalLibraryImport: true}
-    : undefined);
+    : panic.unexpected("coverage blind spot: frontend/typed-module.mjs:59:5"));
   const checked = ts.createProgram(hasOfficial ? [physicalPath, officialModulePath] : [physicalPath], options, host);
   const errors = [...checked.getSyntacticDiagnostics(), ...checked.getSemanticDiagnostics()];
   return { checker: checked.getTypeChecker(), errors };
@@ -122,7 +123,7 @@ function assertNoResolvedAny(sf, checker, label) {
     for (const property of checker.getPropertiesOfType(type)) {
       if (!(property.flags & (ts.SymbolFlags.Property | ts.SymbolFlags.GetAccessor | ts.SymbolFlags.SetAccessor))) continue;
       const declaration = sourceDeclaration(property.declarations);
-      if (declaration && hasAny(checker.getTypeOfSymbolAtLocation(property, declaration))) return true;
+      if (declaration && hasAny(checker.getTypeOfSymbolAtLocation(property, declaration))) panic.unexpected("coverage blind spot: frontend/typed-module.mjs:125:92");
     }
     return checker.getIndexInfosOfType(type).some(index =>
       index.declaration && !index.declaration.getSourceFile().isDeclarationFile && hasAny(index.type));

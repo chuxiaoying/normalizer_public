@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // Prepared module declarations supply the public identity of a component prop
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
@@ -19,7 +20,7 @@ export function singleAnnotatedBinding(statement, message, reject = fail) {
 export function stateBinding(decl, name, originPath, checker) {
   const type = checker.getTypeAtLocation(decl.name);
   const fields = literalShape(decl.initializer, type, checker);
-  if (typeof fields !== 'object') fail('@entryState requires a plain data record');
+  if (typeof fields !== 'object') panic.unexpected("coverage blind spot: frontend/module-projection.mjs:22:35");
   return {source: `${originPath}#${name}`, fields};
 }
 

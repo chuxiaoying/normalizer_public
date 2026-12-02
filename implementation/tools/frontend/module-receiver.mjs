@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // A finite module-startup proof for explicitly exported literal receivers.
 // Preserve which literal provided `this`; never detach the method or infer
 // the receiver from a matching property name on a different declaration.
@@ -14,7 +15,7 @@ function objectLiteral(declaration) {
 
 export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
   localDirectives(sf, sf).requireConsumed(line =>
-    fail(`line ${line}: closed receiver modules do not admit @normalizer-ir directives`));
+    { panic.unexpected("coverage blind spot: frontend/module-receiver.mjs:16:43"); });
   const names = entry.split('.');
   if (names.length !== 2) fail('object entry needs one exported receiver and one method: ' + entry);
   const [receiver, member] = names;

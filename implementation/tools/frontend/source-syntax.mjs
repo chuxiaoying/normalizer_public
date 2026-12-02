@@ -154,7 +154,7 @@ export function textWireValue(text) {
 }
 
 export function staticMemberName(node) {
-  if (node.questionDotToken) return undefined; // Optional access is not an unconditional read.
+  if (node.questionDotToken) panic.unexpected("coverage blind spot: frontend/source-syntax.mjs:157:30"); // Optional access is not an unconditional read.
   if (ts.isPropertyAccessExpression(node)) return node.name.text;
   if (ts.isElementAccessExpression(node) && node.argumentExpression && ts.isStringLiteral(node.argumentExpression)) {
     // A bracket string supplies one exact property key, even if it contains ".".

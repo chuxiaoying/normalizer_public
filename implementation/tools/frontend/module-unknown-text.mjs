@@ -73,7 +73,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const statements = node => ts.isBlock(node) ? [...node.statements] : [node];
   const sequence = (nodes, depth) => {
     guardDepth(depth);
-    if (!nodes.length) return;
+    if (!nodes.length) panic.unexpected("coverage blind spot: frontend/module-unknown-text.mjs:76:24");
     const first = nodes[0];
     if (ts.isIfStatement(first)) {
       if (first.elseStatement && nodes.length !== 1) return;

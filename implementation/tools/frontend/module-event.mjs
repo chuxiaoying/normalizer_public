@@ -132,9 +132,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (st !== fn && marks.size === 1 && marks.has('componentProp') && ts.isFunctionDeclaration(st)
         && st.body && !st.parameters.length && !st.asteriskToken
         && !st.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)) continue;
-    if (!ts.isVariableStatement(st) || marks.size !== 1 || marks.has('componentProp')) {
-      fail('event host marks must attach to one declaration');
-    }
+    if (!ts.isVariableStatement(st) || marks.size !== 1 || marks.has('componentProp')) { panic.unexpected("coverage blind spot: frontend/module-event.mjs:135:88"); }
     const declaration = singleAnnotatedBinding(st, 'a host declaration must mark one named binding', fail);
     const root = declaration.name.text;
     if (marks.has('entryState')) {
@@ -206,9 +204,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         && checker.getTypeAtLocation(n.operand).flags & ts.TypeFlags.BooleanLike) {
       return {op: 'not', value: lowerValue(n.operand, scope)};
     }
-    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken) {
-      fail('optional access needs a checked nullish branch before field observation');
-    }
+    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken) { panic.unexpected("coverage blind spot: frontend/module-event.mjs:209:102"); }
     const member = staticMemberName(n);
     if (member !== undefined) {
       const fields = [];
@@ -221,7 +217,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const slot = scope.get(root.text);
         if (slot?.recordFields && symbol(root) === slot.declaration) {
           const field = fields.length === 1 && slot.recordFields.get(fields[0]);
-          if (!field) fail('unbound local record field ' + n.getText(sf));
+          if (!field) panic.unexpected("coverage blind spot: frontend/module-event.mjs:224:23");
           return variable(field);
         }
       }
@@ -381,10 +377,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const argument = wait ? unwrapParens(init.expression) : init;
         if (wait && ts.isIdentifier(argument)) {
           const pending = scope.get(argument.text);
-          if (!pending?.task || pending.declaration !== symbol(argument)) fail('await requires a bound external task');
+          if (!pending?.task || pending.declaration !== symbol(argument)) panic.unexpected("coverage blind spot: frontend/module-event.mjs:384:75");
           steps.push({op: 'task_wait', name, task: variable(pending.task)});
           scope.set(name, {declaration: dec});
-          for (const error of pending.throws) outstanding.add(error);
+          for (const error of pending.throws) panic.unexpected("coverage blind spot: frontend/module-event.mjs:387:47");
           continue;
         }
         if (!synchronous && ts.isCallExpression(argument)) {
@@ -510,7 +506,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             continue;
           }
           const target = unwrapParens(call.expression);
-          const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
+          const helper = ts.isIdentifier(target) ? symbol(target) : panic.unexpected("coverage blind spot: frontend/module-event.mjs:513:67");
           if (helper && ts.isFunctionDeclaration(helper) && helper.getSourceFile() === sf && helper.body
               && !helper.typeParameters?.length && !helper.asteriskToken && !active.has(helper)) {
             const asynchronous = helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);

@@ -76,7 +76,7 @@ function compileProjection(projection) {
       }
       throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a supported guard and branches of the same supported scalar type');
     }
-    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expr.text ?? expr.op}`);
+    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expr.text ?? panic.unexpected("coverage blind spot: scenarios/module-project.mjs:79:92")}`);
   }
 
   const steps = [];
