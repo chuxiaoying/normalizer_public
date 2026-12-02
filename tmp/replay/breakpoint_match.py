@@ -6,7 +6,7 @@ import subprocess
 from collections import Counter, defaultdict
 from pathlib import Path
 
-TYPES = {'UNREACHABLE', 'NOT_SUPPORT', 'CAPACITY'}
+TYPES = {'UNREACHABLE', 'NOT_SUPPORT', 'CAPACITY', 'UNEXPECTED'}
 
 def read_sites(out):
     for row in (out/'panic-spans.tsv').read_text().splitlines():

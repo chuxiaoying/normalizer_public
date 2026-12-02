@@ -13,10 +13,11 @@ fn call_site(call: &syn::ExprCall) -> Option<Site> {
     let name=last(&ep.path);
     let kind=match name.as_str() {
         "capacity" => "CAPACITY",
+        "unexpected" => "UNEXPECTED",
         "raise" => {
             let Some(Expr::Path(arg))=call.args.first() else { return None };
             match last(&arg.path).as_str() {
-                "Capacity"=>"CAPACITY", "Unreachable"=>"UNREACHABLE", "NotSupport"=>"NOT_SUPPORT", _=>return None
+                "Capacity"=>"CAPACITY", "Unreachable"=>"UNREACHABLE", "NotSupport"=>"NOT_SUPPORT", "Unexpected"=>"UNEXPECTED", _=>return None
             }
         },
         _=>return None

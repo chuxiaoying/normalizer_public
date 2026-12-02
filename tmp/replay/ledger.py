@@ -76,12 +76,14 @@ for path,f in sorted(rc.items()):
         for direction,n in zip(('true','false'),vals):
             t['branches_total']+=1
             if n:t['branches_hit']+=1;continue
-            proof=next(((span,kind,name) for how,mapped,span,kind,name in fmarks if mapped==loc and (how,direction) in directions and kind=='UNREACHABLE'),None)
+            proof=next(((span,kind,name) for how,mapped,span,kind,name in fmarks if mapped==loc and (how,direction) in directions and kind in {'UNREACHABLE','UNEXPECTED'}),None)
             if proof:
                 t['branches_panic']+=1
                 span,kind,name=proof
                 by_panic[kind]['rust-branch']+=1
-                excluded.append(['rust-branch',path,l,c,e,ec,'1:'+direction,0,*span[0],kind,name])
+                exclusion=['rust-branch',path,l,c,e,ec,'1:'+direction,0,*span[0],kind,name]
+                excluded.append(exclusion)
+                if kind!='UNREACHABLE': strict_extra.append([*exclusion[:8],snippet(path,loc)])
             else:
                 t['branches_blind']+=1
                 blind.append(['rust-branch',path,l,c,e,ec,'1:'+direction,0,snippet(path,loc)])

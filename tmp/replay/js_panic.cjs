@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const ts = require(process.cwd() + '/implementation/tools/frontend/node_modules/typescript');
 const types = new Map([
   ['unreachable', 'UNREACHABLE'], ['capacity', 'CAPACITY'],
-  ['unsupportedAny', 'NOT_SUPPORT'], ['notSupport', 'NOT_SUPPORT'],
+  ['unsupportedAny', 'NOT_SUPPORT'], ['notSupport', 'NOT_SUPPORT'], ['unexpected', 'UNEXPECTED'],
 ]);
 for (const file of process.argv.slice(2)) {
   const source = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'),
