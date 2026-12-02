@@ -1,0 +1,22 @@
+implementation/tools/frontend/module-tuple.mjs
+  s_85b97adf1e602f::t_1072a689386f36 151,153-154
+  s_85b97adf1e602f::t_88681ed33e27e0 139-144,150,155,198
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_85b97adf1e602f::t_1072a689386f36 153-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1a442b39a8d4653491e66cb30eb131377a48d9bf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
