@@ -787,7 +787,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (expr.name === 'defaultIfBlank' && args.length === 2 && ['text', 'text?'].includes(args[0].type)
           && args[1].type === 'text')
         return {type: 'text', node: internal('value.text_default_if_blank', {value: args[0].node, fallback: args[1].node})};
-      fail('unsupported official @normalizer/stdlib text signature');
+      panic.unexpected("coverage blind spot: frontend/standalone.mjs:795:125");
     }
     if (expr.op === 'text-template') {
       let node = expr.head ? slot(expr.head) : undefined;

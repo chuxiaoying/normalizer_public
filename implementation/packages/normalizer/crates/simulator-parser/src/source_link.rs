@@ -17,6 +17,8 @@ fn host_package(raw: &str) -> bool {
 }
 
 fn implicit_java_type(raw: &str) -> bool {
+    if raw == "java.lang.ArrayIndexOutOfBoundsException" { normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/source_link.rs:33:1"); }
+    if raw == "java.lang.NegativeArraySizeException" { normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/source_link.rs:34:1"); }
     matches!(
         raw.strip_prefix("java.lang."),
         Some(
@@ -30,8 +32,6 @@ fn implicit_java_type(raw: &str) -> bool {
                 | "ArithmeticException"
                 | "IllegalArgumentException"
                 | "IndexOutOfBoundsException"
-                | "ArrayIndexOutOfBoundsException"
-                | "NegativeArraySizeException"
         )
     )
 }

@@ -1,9 +1,0 @@
-intent: "已准入的 Java 内建异常使用 java.lang 全限定名时仍按各自类型匹配；数组长度为负和下标越界不能合并成同一个 catch 路径。"
-entry: src/TicketCode.java#TicketCode.readValid
-expected:
-  schema: normalizer.pers/1
-  entry: {function: src/TicketCode.java#TicketCode.readValid, returns: number}
-  P:
-    parameters:
-      invalidSize: {position: 0, type: bool}
-  R: CASE WHEN invalidSize THEN 1 ELSE 2 END

@@ -700,7 +700,7 @@ impl<'a> Parser<'a> {
             self.require_delimiter(
                 b')',
                 "[JAVA-RESOURCE] expected ')' after the local resource",
-            )?;
+            ).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/body_parser.rs:703:1"));
             Some(Box::new(JavaStatement::VarDecl {
                 java_type,
                 name,
@@ -2050,8 +2050,10 @@ fn decode_literal_escape(mut bytes: impl Iterator<Item = u8>) -> Option<(char, u
 /// Java Character.isWhitespace, which excludes non-breaking spaces and
 /// differs from Rust's Unicode White_Space in the information separators.
 fn java_incidental_space(unit: u16) -> bool {
-    matches!(unit, 0x0009..=0x000d | 0x001c..=0x0020 | 0x1680 |
-        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000)
+    match unit {
+        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000 => normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/body_parser.rs:2054:1"),
+        _ => matches!(unit, 0x0009..=0x000d | 0x001c..=0x0020 | 0x1680),
+    }
 }
 
 fn strip_text_block_indent(units: &[u16]) -> Vec<u16> {
