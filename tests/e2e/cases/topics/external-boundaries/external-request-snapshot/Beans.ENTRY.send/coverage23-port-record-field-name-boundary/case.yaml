@@ -1,7 +1,32 @@
-intent: "端口记录字段必须能作为稳定的合同字段发布；若源码标识符不在支持的合同字段范围内，应明确拒绝，不能折叠为其他字段名。"
+intent: "不可变记录的合法字段名 $sku 随调用快照原样发布。两次提交分别保存当时的数量，重新绑定局部变量不改变首次提交。"
 entry: src/Dispatch.java#Beans.ENTRY.send
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "invalid/duplicate record field"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Dispatch.java#Beans.ENTRY.send, returns: number}
+  P:
+    parameters:
+      sku: {position: 0, type: number}
+      units: {position: 1, type: number}
+      revisedUnits: {position: 2, type: number}
+  S:
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args:
+          - |-
+            {
+              $sku: sku,
+              units: units
+            }
+        returns: void
+        result: $e_0
+    - call:
+        external: src/Dispatch.java#Beans.ENTRY.broker.send
+        args:
+          - |-
+            {
+              $sku: sku,
+              units: revisedUnits
+            }
+        returns: void
+        result: $e_1
+  R: revisedUnits

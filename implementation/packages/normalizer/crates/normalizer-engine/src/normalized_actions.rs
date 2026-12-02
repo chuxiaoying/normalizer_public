@@ -23,9 +23,11 @@ pub(crate) struct PortDeclaration {
 impl Project {
     pub(super) fn validate_state_metadata(&self) -> Result<BTreeMap<String, CheckedPort>> {
         for (name, ty) in &self.heap_fields {
-            need(identifier(name), "invalid heap field")?;
             let ty = parse_ir_type(ty)?;
-            need(ty.state_value(), "heap field needs a closed value type")?;
+            need(
+                normalizer_ir::executable::valid_record_field(name, &ty),
+                "invalid heap field: expected a source identifier and a closed value type",
+            )?;
         }
         for (name, ty) in &self.exceptions {
             // External declarations carry a class only. The only
