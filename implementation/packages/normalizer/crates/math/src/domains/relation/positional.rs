@@ -135,9 +135,10 @@ pub fn field_projection(expression: &Expr) -> Option<(&str, &Expr, &str, Primiti
 }
 
 fn known_nonnegative(value: &Expr, active: &Expr) -> bool {
-    if active.as_bool() == Some(false) {
-        return true;
-    }
+    b::prove_on_active_domain(active, || nonnegative_on_live_path(value, active))
+}
+
+fn nonnegative_on_live_path(value: &Expr, active: &Expr) -> bool {
     if let Some(number) = value.as_lit().and_then(Lit::as_integer) {
         return number >= 0.into();
     }

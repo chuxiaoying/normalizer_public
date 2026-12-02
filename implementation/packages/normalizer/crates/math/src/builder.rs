@@ -889,12 +889,25 @@ pub fn first_match_domains(remaining: Expr, test: &Expr) -> (Expr, Expr) {
     )
 }
 
+/// An explicitly empty domain has no counterexamples. Do not evaluate the
+/// proof body there: its operands need only be available on live paths.
+pub(crate) fn prove_on_active_domain(active: &Expr, prove: impl FnOnce() -> bool) -> bool {
+    active.as_bool() == Some(false) || prove()
+}
+
 /// Prove `active => expr` using the shared boolean normalizer/coverage engine.
 pub fn path_implies(active: &Expr, expr: &Expr) -> bool {
     crate::profile::count(&PATH_IMPLIES_CALLS, "math.proof.path_implies.call", |_| {
         format!("active_size={} expr_size={}", active.size(), expr.size())
     });
-    if expr.as_bool() == Some(true) || active.as_bool() == Some(false) || active == expr {
+    if expr.as_bool() == Some(true) {
+        return true;
+    }
+    prove_on_active_domain(active, || prove_path_implication(active, expr))
+}
+
+fn prove_path_implication(active: &Expr, expr: &Expr) -> bool {
+    if active == expr {
         return true;
     }
     if Expr::any_may_observe_sql_unknown([active, expr]) {
