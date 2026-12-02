@@ -29,6 +29,7 @@ function stop(kind, message, context) {
 export const panic = Object.freeze({
   unreachable: (message, context) => stop('UNREACHABLE', message, context),
   capacity: (message, context) => stop('CAPACITY', message, context),
+  unexpected: (message, context) => stop('UNEXPECTED', message, context),
   unsupportedAny: (message, context) => stop('NOT_SUPPORT', message, {...context, code: 'NORM-TS-ANY'}),
 });
 

@@ -210,7 +210,7 @@ fn protocol_violation(reason: &str) -> Diagnostic {
 
 fn panic_code(kind: PanicKind) -> &'static str {
     match kind {
-        PanicKind::Unreachable => "NORM-ENGINE-FAILURE",
+        PanicKind::Unreachable | PanicKind::Unexpected => "NORM-ENGINE-FAILURE",
         PanicKind::NotSupport => "NORM-OUT-OF-SOURCE",
         PanicKind::Capacity => "NORM-ANALYSIS-INCOMPLETE",
     }

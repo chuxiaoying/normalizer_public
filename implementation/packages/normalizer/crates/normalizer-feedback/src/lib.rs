@@ -8,6 +8,7 @@ pub enum PanicKind {
     Unreachable,
     NotSupport,
     Capacity,
+    Unexpected,
 }
 
 impl PanicKind {
@@ -16,6 +17,7 @@ impl PanicKind {
             Self::Unreachable => "UNREACHABLE",
             Self::NotSupport => "NOT_SUPPORT",
             Self::Capacity => "CAPACITY",
+            Self::Unexpected => "UNEXPECTED",
         }
     }
 }
@@ -50,6 +52,12 @@ pub fn raise(
 #[track_caller]
 pub fn capacity(reason: impl fmt::Display) -> ! {
     raise(PanicKind::Capacity, reason, None, None)
+}
+
+#[cold]
+#[track_caller]
+pub fn unexpected(reason: impl fmt::Display) -> ! {
+    raise(PanicKind::Unexpected, reason, None, None)
 }
 
 #[macro_export]
