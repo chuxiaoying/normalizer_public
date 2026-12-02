@@ -579,7 +579,7 @@ fn reference_body<'a>(
         ));
     };
     if member.package != caller_package
-        || member.returns != *result
+        || !scalar_assignable(&member.returns, result)
         || !member.parameters.iter().zip(args).all(
             |(ty, arg)| matches!(arg, JavaExpr::Ident(formal) if formals.get(formal) == Some(ty)),
         )
