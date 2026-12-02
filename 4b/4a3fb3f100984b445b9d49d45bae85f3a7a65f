@@ -1,0 +1,42 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_85b97adf1e602f::t_665bd067ad392c 21-23,59
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_665bd067ad392c 945-946
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_a8d354ddc861e1 1105-1123
+  s_bf25257a817dfa::t_d5eccdd87c405c 1104
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/declared-decimal-request-transmits-the-exact-fraction/case.yaml
+  s_85b97adf1e602f::t_aabc032585e912 5
+  s_85b97adf1e602f::t_b01127283b4a0f 2-4
+  s_85b97adf1e602f::t_45e32c3cb70c50 6-8
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-exact-decimal-parameter-and-receipt-preserve-the-declared-value/case.yaml
+  s_85b97adf1e602f::t_f801487c172f97 1-9
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/an-exact-decimal-parameter-and-receipt-preserve-the-declared-value/src/ExternalTypeDemo.java
+  s_85b97adf1e602f::t_795f295affa8c2 1-14
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/declared-decimal-request-transmits-the-exact-fraction/src/ExternalTypeDemo.java
+  s_85b97adf1e602f::t_367d7d3227a7d3 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4b4a3fb3f100984b445b9d49d45bae85f3a7a65f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
