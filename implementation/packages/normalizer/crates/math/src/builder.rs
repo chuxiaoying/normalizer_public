@@ -831,8 +831,8 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
             if node.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16") }
             if matches!(node.as_sym_var(),
                 Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-                if primitive_type == "boolean" && !name.starts_with('$')
-                    && !name.contains(['.', '[', ']']))
+                if primitive_type == "boolean" && (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:838:51") })
+                    && (if (!name.contains(['.', '[', ']'])) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:839:24") }))
             {
                 if !inputs.contains(node) {
                     inputs.push(node.clone());

@@ -784,7 +784,7 @@ impl Keys<'_> {
                     1,
                 )
             }
-            Relation(relation) => self.relation(relation),
+            Relation(relation) => { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:787:1") },
             RelationAggregate {
                 kind,
                 relation,
@@ -814,7 +814,7 @@ impl Keys<'_> {
 
     fn relation(&mut self, relation: &RelationExpr) -> Rc<CanonicalKey> {
         let (operation, payload, children) = match relation {
-            RelationExpr::Empty => ("empty", vec![], vec![]),
+            RelationExpr::Empty => { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:817:1") },
             RelationExpr::Base {
                 name,
                 alias,

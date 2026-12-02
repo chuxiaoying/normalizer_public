@@ -289,7 +289,7 @@ fn acquired_guard(value: &Expr) -> bool {
         Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
             acquired_guard(left) && acquired_guard(right)
         }
-        Some((op, left, right)) if op.swapped_comparison().is_some() => {
+        Some((op, left, right)) if (if (op.swapped_comparison().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:298:36") }) => {
             acquired_integer(left) && acquired_integer(right)
         }
         _ => false,

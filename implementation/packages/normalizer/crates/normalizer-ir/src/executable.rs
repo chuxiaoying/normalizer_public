@@ -97,7 +97,7 @@ impl ValueType {
             "unknown" | "ts_unknown_input" => Self::UnknownInput,
             "text?" => Self::Text,
             "map<text,text>" => Self::OrderedTextMap,
-            _ => return Err(format!("unsupported type {s}")),
+            _ => { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/executable.rs:100:1") },
         })
     }
 }

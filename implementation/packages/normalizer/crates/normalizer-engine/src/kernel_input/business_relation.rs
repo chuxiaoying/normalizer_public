@@ -1609,13 +1609,13 @@ pub(super) fn is_table_expression(
                         })
                     || is_scalar_array_relation(relation, arrays)
                     // Java array length counts the positions of an acquired record input.
-                    || matches!(relation, RelationExpr::Base { name, .. } if record_inputs.contains_key(name))
+                    || matches!(relation, RelationExpr::Base { name, .. } if (if (record_inputs.contains_key(name)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1612:78") }))
             }
             NthValue => {
                 matches!(relation, RelationExpr::Project { input, alias, .. }
-                    if alias == "value" && table_source(input))
+                    if (if (alias == "value") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1616:24") }) && (if (table_source(input)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1616:44") }))
                     || is_scalar_array_relation(relation, arrays)
-                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if record_inputs.contains_key(source))
+                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if (if (record_inputs.contains_key(source)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1618:92") }))
             }
         };
     }

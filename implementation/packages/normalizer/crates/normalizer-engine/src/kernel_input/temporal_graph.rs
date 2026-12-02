@@ -104,10 +104,10 @@ fn aggregate_row<'a>(
             Some(RowSlot::NestedArray(alias))
         }
         RelationExpr::Vector { value, alias }
-            if value
+            if (if (value
                 .as_row_value()
                 .and_then(|row| rows.iter().rev().find(|slot| slot.binds(row)))
-                .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_))) =>
+                .is_some_and(|slot| matches!(slot, RowSlot::NestedArray(_)))) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:107:16") }) =>
         {
             Some(RowSlot::Scalar(alias))
         }
@@ -164,7 +164,7 @@ fn closed_computed_value(
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
                 closed = matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
-                    if sources.arrays.contains(name) && alias == "value")
+                    if (if (sources.arrays.contains(name)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:167:24") }) && (if (alias == "value") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:167:57") }))
                     && select.is_some_and(|index| {
                         closed_computed_value(index, rows, sources, acquired, acquired_table)
                     });
@@ -231,7 +231,7 @@ fn closed_computed_value(
                 _ => {}
             }
             let source_relation = match relation {
-                RelationExpr::Distinct(input) if kind == Count => input,
+                RelationExpr::Distinct(input) if (if (kind == Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:236:50") }) => input,
                 other => other,
             };
             let (source_relation, ordering) =
@@ -574,7 +574,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
             proved &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                 || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
                     if matches!(primitive_type.as_str(), "integer" | "boolean")
-                        && !name.starts_with('$') && !name.contains(['.', '[', ']']));
+                        && (if (!name.starts_with('$')) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:583:28") }) && !name.contains(['.', '[', ']']));
         });
         proved
     }

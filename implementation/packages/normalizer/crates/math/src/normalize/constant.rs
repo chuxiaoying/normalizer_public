@@ -68,7 +68,7 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
     }
     let text_pair = a.is_text() && b.is_text();
     match (op, a, b) {
-        (Add, _, _) if text_pair => {
+        (Add, _, _) if (if (text_pair) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/constant.rs:71:24") }) => {
             let mut joined = a.text_units()?;
             joined.extend(b.text_units()?);
             Some(builder::lit(Lit::from_text_units(joined)))
@@ -81,7 +81,7 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
         (And, Bool(x), Bool(y)) => Some(builder::lit_bool(*x && *y)),
         (Or, Bool(x), Bool(y)) => Some(builder::lit_bool(*x || *y)),
 
-        _ => None,
+        _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/constant.rs:84:1") },
     }
 }
 

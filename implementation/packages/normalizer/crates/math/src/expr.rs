@@ -604,9 +604,8 @@ impl Expr {
                     use crate::domains::relation::RelationExpr;
                     match relation {
                         RelationExpr::Vector { .. } => true,
-                        RelationExpr::Select { input, .. }
-                        | RelationExpr::Project { input, .. }
-                        | RelationExpr::Distinct(input) => immutable_vector(input),
+                        RelationExpr::Project { input, .. } => normalizer_feedback::unexpected("coverage blind spot: math/src/expr.rs:608:1"),
+RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_vector(input),
                         _ => false,
                     }
                 }

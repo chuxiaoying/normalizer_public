@@ -202,12 +202,12 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
         RelationExpr::Empty | RelationExpr::Base { .. } | RelationExpr::RecordProjection { .. } => {
             1
         }
-        RelationExpr::Vector { value, .. } => 1 + value.size(),
-        RelationExpr::Select {
+        RelationExpr::Vector { value, .. } => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:205:1") },
+        RelationExpr::Project { value, input, .. } => normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:210:1"),
+RelationExpr::Select {
             predicate: value,
             input,
-        }
-        | RelationExpr::Project { value, input, .. } => {
+        } => {
             normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:211:1")
         }
         RelationExpr::Distinct(input) => 1 + relation_profile_size(input),

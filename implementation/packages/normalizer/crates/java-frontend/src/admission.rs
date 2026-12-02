@@ -531,7 +531,7 @@ pub(crate) fn implements_specialization(
     let (name, args) = match ty {
         JavaType::Class(name) => (name, &[][..]),
         JavaType::Generic(name, args) => (name, args.as_slice()),
-        _ => return false,
+        _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:538:1") },
     };
     class.interfaces().contains(name) && class.interface_arguments(name) == args
         || args.is_empty()
@@ -1868,7 +1868,7 @@ pub(crate) fn native_throw_source<'a>(
 /// does not require the engine to attempt a reference downcast.
 pub(crate) fn native_throw_text_null(program: &JavaProgram, value: &E) -> bool {
     matches!(value, E::Cast { target_type, operand }
-        if platform_string_type(program, target_type) && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
+        if (if (platform_string_type(program, target_type)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:1875:12") }) && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
 }
 
 /// Per-method exception classes for catches and terminal finally throws.
@@ -2298,7 +2298,7 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
 }
 
 fn inline_int_array_initializer(e: &E) -> bool {
-    matches!(e, E::ArrayInitializer { element_type, .. } if java_int(element_type))
+    matches!(e, E::ArrayInitializer { element_type, .. } if (if (java_int(element_type)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:2305:61") }))
 }
 
 // This zero-iteration proof slice covers source local expressions. Call-

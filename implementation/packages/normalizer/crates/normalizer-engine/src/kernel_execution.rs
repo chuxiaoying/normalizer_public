@@ -113,7 +113,7 @@ impl math::SortContext for ExecutionOrder<'_> {
     fn is_total_receipt_value(&self, binding: u64) -> bool {
         self.effects.events().iter().any(|event| event.guard.as_bool() == Some(true)
             && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
-                if receipt.binding_id() == binding && !completion.throwing()))
+                if receipt.binding_id() == binding && (if (!completion.throwing()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:116:55") })))
     }
 }
 
@@ -971,7 +971,7 @@ impl<'a> Engine<'a> {
                     matches!(
                         value.as_binop(),
                         Some((BinOpKind::Add, left, right))
-                            if intrinsically_present_text(left) && intrinsically_present_text(right)
+                            if (if (intrinsically_present_text(left)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:978:32") }) && (if (intrinsically_present_text(right)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:978:68") })
                     )
                 }
                 fn present(value: &Expr, path: Expr) -> bool {
@@ -2940,7 +2940,7 @@ impl Engine<'_> {
 fn data_key(value: &Value) -> Result<String> {
     let scalar = value.scalar()?;
     match scalar.as_lit() {
-        Some(math::Lit::Str(key)) if value.ty() == Ty::Text => Ok(key.clone()),
+        Some(math::Lit::Str(key)) if (if (value.ty() == Ty::Text) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2947:38") }) => Ok(key.clone()),
         _ => Err(fail("data property key must be an acquired text literal")),
     }
 }

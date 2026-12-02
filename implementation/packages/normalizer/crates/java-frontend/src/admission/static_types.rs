@@ -1473,7 +1473,7 @@ impl Admission<'_> {
             .filter(|binding| binding.initialized_local)
             .and_then(|binding| match &binding.ty {
                 JavaType::Primitive(ty) => Some(ty.as_str()),
-                _ => None,
+                _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1480:1") },
             });
         let narrow = match inspected {
             Some("int" | "long") => false,
@@ -1786,15 +1786,12 @@ fn uses_inferred_name(expr: &E, name: &str) -> bool {
     let used = |expr: &E| uses_inferred_name(expr, name);
     match expr {
         E::Ident(source) => source == name,
-        E::FieldAccess { target, .. }
-        | E::UnaryOp {
+        E::InstanceOf { value: target, .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1800:1"),
+E::FieldAccess { target, .. } | E::UnaryOp {
             operand: target, ..
-        }
-        | E::Cast {
+        } | E::Cast {
             operand: target, ..
-        }
-        | E::InstanceOf { value: target, .. }
-        | E::ArrayAllocation { length: target, .. } => used(target),
+        } | E::ArrayAllocation { length: target, .. } => used(target),
         E::BinOp { left, right, .. }
         | E::Assign {
             target: left,
@@ -1882,7 +1879,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     target,
                     value,
                     is_compound,
-                } if available(value, &bindings) => match target {
+                } if (if (available(value, &bindings)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1889:22") }) => match target {
                     E::Ident(name) if bindings.contains(name) => {}
                     E::FieldAccess { target, field }
                         if (if (!is_compound) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1892:28") })

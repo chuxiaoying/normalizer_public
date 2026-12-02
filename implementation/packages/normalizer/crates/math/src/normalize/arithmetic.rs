@@ -160,7 +160,7 @@ fn simplify_reflexive_equality(expr: &Expr) -> Option<Expr> {
         BinOpKind::Eq => Some(crate::builder::lit_bool(true)),
         BinOpKind::Ne => Some(crate::builder::lit_bool(false)),
         BinOpKind::Le | BinOpKind::Ge | BinOpKind::Lt | BinOpKind::Gt
-            if left.has_exact_numeric_order() =>
+            if (if (left.has_exact_numeric_order()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/arithmetic.rs:163:16") }) =>
         {
             Some(crate::builder::lit_bool(matches!(
                 op,

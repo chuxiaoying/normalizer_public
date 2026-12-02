@@ -61,7 +61,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         else {
             return None;
         };
-        if (if (!matches!(target.as_ref(), E::Ident(receiver) if receiver == "this")) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:12") } else { false })
+        if (if (!matches!(target.as_ref(), E::Ident(receiver) if (if (receiver == "this") { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:61") }))) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:64:12") } else { false })
             || field_from_argument
                 .iter()
                 .any(|(prior, _)| *prior == field.as_str())

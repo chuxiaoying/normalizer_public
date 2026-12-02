@@ -104,7 +104,7 @@ impl Lowering<'_> {
                         LocalIr::IntegerRange(range) if !range.accumulate => {
                             (&range.binding, Domain::Integer)
                         }
-                        LocalIr::Relation(query) if !query.accumulate => {
+                        LocalIr::Relation(query) if (if (!query.accumulate) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:107:53") }) => {
                             use normalizer_ir::local::relation::{Operation, RowOperation};
                             let output = match query.operation {
                                 Operation::OnRows(RowOperation::Project(_))
@@ -171,7 +171,7 @@ impl Lowering<'_> {
                 S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
                     if scope.get(binding) != Some(&Domain::LocalTextMap)
                         || !matches!(
-                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if name==binding)
+                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if (if (name==binding) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:174:124") }))
                     {
                         return None;
                     }
@@ -290,7 +290,7 @@ impl Lowering<'_> {
                     if scope.get(&statement.binding) != Some(&Domain::Integer)
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                             Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
-                        || !((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str())) || self.evidence.exception_parents.contains_key(&statement.exception))
+                        || !((if ((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str()))) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:293:30") } else { false }) || self.evidence.exception_parents.contains_key(&statement.exception))
                         || statement.operands().any(|(_,value)| {
                             matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
                         }) {
@@ -721,7 +721,7 @@ impl Lowering<'_> {
                         // pre-existing admitted stable receiver contract.
                         if *is_compound
                             && !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
-                                || self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some()))
+                                || (if (self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some())) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:734:36") }))
                             && (if (self.entry_field(target, scope).is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:735:32") })
                         {
                             return None;
@@ -870,7 +870,7 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::While { cond, body } if crate::admission::local_pre_test_operand(cond) => {
+                S::While { cond, body } if (if (crate::admission::local_pre_test_operand(cond)) { true } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:883:44") }) => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
                         normalizer_feedback::unreachable!(
                             "admitted statement condition lowers to boolean"
@@ -1614,7 +1614,7 @@ impl Lowering<'_> {
                 normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1626:1")
             }
             Action::CheckedRelation { query, .. } => slot.is_none_or(|slot| slot == query.binding),
-            Action::ProjectedUnionCount { binding, .. } => slot.is_none_or(|slot| slot == binding),
+            Action::ProjectedUnionCount { binding, .. } => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1629:1") },
             Action::LocalDecimal { operation } => slot.is_none_or(|slot| slot == operation.binding),
             Action::LocalRange { range, fresh } => {
                 !fresh && slot.is_none_or(|slot| slot == range.binding)

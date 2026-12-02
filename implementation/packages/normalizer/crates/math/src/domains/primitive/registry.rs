@@ -116,10 +116,10 @@ fn verify_repeated_contract(
     // OnceLock. An evaluator on either side of a repeated signature means
     // two declarations collided, not a supported dynamic registration.
     normalizer_feedback::assert_invariant!(
-        entry.return_type == return_type
-            && entry.semantics.null_behavior == semantics.null_behavior
-            && entry.semantics.evaluator.is_none()
-            && semantics.evaluator.is_none(),
+        (if (entry.return_type == return_type) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/primitive/registry.rs:119:9") })
+            && (if (entry.semantics.null_behavior == semantics.null_behavior) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/primitive/registry.rs:120:16") })
+            && (if (entry.semantics.evaluator.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/primitive/registry.rs:121:16") })
+            && (if (semantics.evaluator.is_none()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/primitive/registry.rs:122:16") }),
         "[NORM-INVARIANT] conflicting contracts for canonical operation {}",
         entry.name
     );

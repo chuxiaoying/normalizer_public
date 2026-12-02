@@ -347,7 +347,7 @@ impl std::fmt::Display for NormalizationLimit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let (label, peak) = match self.budget_kind {
             Some(kind) => (kind.label(), Some(self.peak_intermediate_size)),
-            None => ("iteration", None),
+            None => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:350:1") },
         };
         (write!(
             f,

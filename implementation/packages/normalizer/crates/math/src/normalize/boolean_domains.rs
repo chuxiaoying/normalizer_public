@@ -34,7 +34,7 @@ fn boolean(expr: &Expr, param: &mut impl FnMut(&str) -> Truth, all: &Truth) -> O
         Op::Ne => Some(left ^ right),
         Op::And => Some(left & right),
         Op::Or => Some(left | right),
-        _ => None,
+        _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean_domains.rs:37:1") },
     }
 }
 

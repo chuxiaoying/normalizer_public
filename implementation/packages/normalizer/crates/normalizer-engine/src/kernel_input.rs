@@ -358,7 +358,7 @@ impl Loaded {
         {
             terminal.normalize_settled_number_vector(|slot| {
                 matches!(slot.as_sym_var(), Some(SymVarOrigin::External { path, primitive_type, .. })
-                    if path.is_empty() && primitive_type == "integer")
+                    if (if (path.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:361:24") }) && (if (primitive_type == "integer") { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:361:43") }))
                     && e.acquired_integer_receipt(slot, &b::lit_bool(true))
             });
         }
@@ -436,7 +436,7 @@ fn temporal_definition_id(expr: &Expr) -> Option<u64> {
 
 fn is_record_choice(expr: &Expr) -> bool {
     matches!(expr.as_sym_var(), Some(SymVarOrigin::Temporal { primitive_type, .. })
-        if primitive_type == b::RECORD_TEMPORAL_TAG)
+        if (if (primitive_type == b::RECORD_TEMPORAL_TAG) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input.rs:439:12") }))
 }
 
 fn record_choice_projection(expr: &Expr) -> Option<&Expr> {

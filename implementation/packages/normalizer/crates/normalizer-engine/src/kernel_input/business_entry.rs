@@ -117,7 +117,7 @@ impl EntryContext {
         if (if (source.contains('\\')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:117:12") } else { false })
             || (if (source
                 .split('/')
-                .any(|part| part.is_empty() || matches!(part, "." | ".."))) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:118:16") } else { false })
+                .any(|part| (if (part.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:120:29") } else { false }) || matches!(part, "." | ".."))) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:118:16") } else { false })
             || (if (target.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:121:16") } else { false })
             || (if (target.contains('#')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:122:16") } else { false })
         {
@@ -185,9 +185,9 @@ impl EntryContext {
         for (i, name) in fields.iter().enumerate() {
             match members.get(name).ok_or("undeclared state field")? {
                 Field::Record(record) => members = record,
-                Field::Leaf(ty) if i + 1 == fields.len() => return Ok(Some(ty.as_str())),
+                Field::Leaf(ty) if (if (i + 1 == fields.len()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:195:36") }) => return Ok(Some(ty.as_str())),
                 Field::Leaf(ty) => {
-                    if !self.types.contains_key(ty.trim_end_matches('?')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:197:24") }
+                    if (if (!self.types.contains_key(ty.trim_end_matches('?'))) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:197:24") }) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:197:24") }
                     normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:200:1");
                 }
             }
@@ -296,7 +296,7 @@ impl EntryContext {
             .external_results
             .get(port)
             .ok_or("missing business return type for port")?;
-        if !self.matches_adapter_domain(checked, name) {
+        if (if (!self.matches_adapter_domain(checked, name)) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:313:12") } else { false }) {
             normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:314:1");
         }
         Ok(name)
@@ -508,7 +508,7 @@ impl EntryContext {
             result.realtime_effects.events().iter().any(|event| {
                 matches!(&event.operation, EffectOperation::Acquire {
                     acquisition: Acquisition::Sql { source: acquired, .. }, binding_id
-                } if *binding_id == snapshot && acquired == source)
+                } if *binding_id == snapshot && (if (acquired == source) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:527:49") }))
                     && math::builder::path_implies(active, &event.guard)
             })
         };
@@ -735,8 +735,8 @@ impl EntryContext {
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
                                 matches!(args, [value] if matches!(value.as_sym_var(),
                                     Some(SymVarOrigin::Parameter { name, primitive_type })
-                                    if (primitive_type == "opaque_reference" || math::domains::source_type_guard::is_native_unknown_parameter(value))
-                                         && self.parameter_type(name) == Some("unknown"))),
+                                    if (primitive_type == "opaque_reference" || (if (math::domains::source_type_guard::is_native_unknown_parameter(value)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:754:81") }))
+                                         && (if (self.parameter_type(name) == Some("unknown")) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:755:45") }))),
                             _ => false,
                         }),
                 }
@@ -830,7 +830,7 @@ impl EntryContext {
                 let rendered = match state.ty.as_ref().and_then(|ty| self.types.get(ty)) {
                     // The public root is a record, not a second named value
                     // declaration. Do not expand named nested/recursive leaves.
-                    Some(record) if state.fields.is_empty() =>
+                    Some(record) if (if (state.fields.is_empty()) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:849:37") }) =>
                         json!({"kind": state.kind, "source": state.source, "fields": record.fields}),
                     _ => json!(state),
                 };

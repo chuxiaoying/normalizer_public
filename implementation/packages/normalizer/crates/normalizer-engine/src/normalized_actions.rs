@@ -1004,7 +1004,7 @@ impl Engine<'_> {
             let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
                 .alternatives();
             match outcome.as_slice() {
-                [only] if only.guard.as_bool() == Some(true) => match only.outcome {
+                [only] if (if (only.guard.as_bool() == Some(true)) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1009:27") }) => match only.outcome {
                     CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
                         exits.push((live, frame.clone()));
                         break;

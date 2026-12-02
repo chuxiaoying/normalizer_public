@@ -760,7 +760,7 @@ fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Ex
     };
     let selector = outer.as_not().unwrap_or(outer);
     if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if primitive_type == "boolean" && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+        if (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:787:12") }) && !name.starts_with('$') && !name.contains(['.', '[', ']']))
         || skipped.as_case_when().is_some()
     {
         return None;
@@ -794,7 +794,7 @@ fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) ->
     }
     let selector = last.0.as_not()?;
     if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if primitive_type == "boolean" && !name.starts_with('$') && !name.contains(['.', '[', ']']))
+        if (if (primitive_type == "boolean") { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:821:12") }) && !name.starts_with('$') && !name.contains(['.', '[', ']']))
     {
         return None;
     }

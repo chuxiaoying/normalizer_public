@@ -183,7 +183,7 @@ pub fn multi_failure_return<'a>(name: &str, args: &'a [Expr]) -> Option<(&'a Exp
         .iter()
         .map(|class| match class.as_lit()? {
             crate::Lit::Str(name) => Some(name.as_str()),
-            _ => None,
+            _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:190:1") },
         })
         .collect::<Option<Vec<_>>>()?;
     Some((receipt, classes))

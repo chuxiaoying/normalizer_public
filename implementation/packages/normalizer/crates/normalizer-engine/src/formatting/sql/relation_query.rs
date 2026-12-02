@@ -95,7 +95,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 value = Some(projection);
                 nth = Some(index);
             }
-            _ => return None,
+            _ => { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1") },
         }
     }
     if kind == math::RelationAggregateKind::Count && value.is_none() {
@@ -175,7 +175,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     }
     let (mut input, keys) = r::order_components(relation).unwrap_or((relation, &[]));
     let distinct = match input {
-        RelationExpr::Distinct(inner) if kind == math::RelationAggregateKind::Count => {
+        RelationExpr::Distinct(inner) if (if (kind == math::RelationAggregateKind::Count) { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:178:42") }) => {
             input = inner;
             true
         }

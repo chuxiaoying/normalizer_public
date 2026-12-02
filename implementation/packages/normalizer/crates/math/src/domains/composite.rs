@@ -226,7 +226,7 @@ fn total_guard(expr: &Expr) -> bool {
         Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
             total_guard(left) && total_guard(right)
         }
-        Some((op, left, right)) if op.swapped_comparison().is_some() => {
+        Some((op, left, right)) if (if (op.swapped_comparison().is_some()) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:231:36") }) => {
             total_number(left) && total_number(right)
         }
         _ => false,

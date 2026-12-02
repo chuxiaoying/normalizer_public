@@ -44,7 +44,7 @@ impl LocalIntArray {
                 b::case_when(vec![(guard.clone(), yes.length_expr())], no.length_expr())
             }
             Self::Concrete(array) => b::lit_int(array.length()),
-            Self::Unreachable => b::lit_int(0),
+            Self::Unreachable => { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:47:1") },
         }
     }
 

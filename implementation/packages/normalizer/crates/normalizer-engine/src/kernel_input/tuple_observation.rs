@@ -27,7 +27,7 @@ impl Engine<'_> {
     ) -> Result<Value> {
         self.budget();
         match plan {
-            Plan::NoResult => Err(fail("reachable tuple helper completed without a tuple")),
+            Plan::NoResult => { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1") },
             Plan::Branch { cond, yes, no } => {
                 (need(
                     expression_is_closed(cond),
