@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
 import { checkedProjectModules, hasProjectImports } from './module-links.mjs';
-import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unwrapParens as unwrap } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErrorConstructor, staticMemberName, textWireValue, unreferencedName, unwrapParens as unwrap } from './source-syntax.mjs';
 import { eventContract } from './module-event-project.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener } from './module-listener.mjs';
@@ -948,6 +948,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         if (!(statement.declarationList.flags & (ts.NodeFlags.Const | ts.NodeFlags.Let)))
           fail('scalar blocks require lexical locals');
         for (const local of statement.declarationList.declarations) {
+          if (ts.isIdentifier(local.name) && !local.initializer && unreferencedName(local.name, ast)) continue;
           if (ts.isObjectBindingPattern(local.name) && local.initializer) {
             const captured = expressionFor(local.initializer);
             const name = acquisitionName(), acquired = variable(name);
