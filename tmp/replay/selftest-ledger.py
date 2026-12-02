@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory() as tmp:
     git('config','user.email','fixture@example.invalid')
     rust='implementation/packages/normalizer/crates/payload/src/verify.rs'
     js='implementation/tools/frontend/smoke.mjs'
-    source='fn f() {\n    normalizer_feedback::unreachable!("missing");\n    normalizer_feedback::capacity("limit");\n    ordinary();\n    normalizer_feedback::unexpected("unexpected");\n}\n'
+    source='fn f() {\n    normalizer_feedback::unreachable!("missing");\n    normalizer_feedback::capacity("limit");\n    ordinary();\n    normalizer_feedback::unexpected("unexpected");\n    normalizer_feedback::raise(PanicKind::NotSupport, "no", None, None);\n}\n'
     js_source="if (held) panic.capacity('full'); else normal();\n"
     for path,data in ((rust,source),(js,js_source)):
         p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(data)
@@ -33,19 +33,21 @@ with tempfile.TemporaryDirectory() as tmp:
         w=csv.writer(f,delimiter='\t')
         w.writerow('baseline class category path line column disposition'.split())
         w.writerows([[sha,'Panic','UNREACHABLE',rust,2,5,'governed'],[sha,'Panic','CAPACITY',rust,3,5,'governed'],
-                     [sha,'Panic','CAPACITY',js,1,11,'governed'],[sha,'Panic','UNEXPECTED',rust,5,5,'governed']])
-    unreach_end=len(source.splitlines()[1]); cap_end=len(source.splitlines()[2]); unexp_end=len(source.splitlines()[4])
+                     [sha,'Panic','CAPACITY',js,1,11,'governed'],[sha,'Panic','UNEXPECTED',rust,5,5,'governed'],[sha,'Panic','NOT_SUPPORT',rust,6,5,'governed']])
+    unreach_end=len(source.splitlines()[1]); cap_end=len(source.splitlines()[2]); unexp_end=len(source.splitlines()[4]); unsupported_end=len(source.splitlines()[5])
     (out/'panic-spans.tsv').write_text(
         f'{rust}\tterminal\t3\t5\t3\t{unreach_end}\t3\t5\t3\t{unreach_end}\tUNREACHABLE\tunreachable\n'
         f'{rust}\tterminal\t4\t5\t4\t{cap_end}\t4\t5\t4\t{cap_end}\tCAPACITY\tcapacity\n'
         f'{rust}\tif-true\t2\t4\t2\t7\t3\t5\t3\t{unreach_end}\tUNREACHABLE\tunreachable\n'
         f'{rust}\tif-true\t5\t5\t5\t13\t4\t5\t4\t{cap_end}\tCAPACITY\tcapacity\n'
         f'{rust}\tterminal\t6\t5\t6\t{unexp_end}\t6\t5\t6\t{unexp_end}\tUNEXPECTED\tunexpected\n'
-        f'{rust}\tif-false\t5\t6\t5\t14\t6\t5\t6\t{unexp_end}\tUNEXPECTED\tunexpected\n')
+        f'{rust}\tif-false\t5\t6\t5\t14\t6\t5\t6\t{unexp_end}\tUNEXPECTED\tunexpected\n'
+        f'{rust}\tterminal\t7\t5\t7\t{unsupported_end}\t7\t5\t7\t{unsupported_end}\tNOT_SUPPORT\traise\n'
+        f'{rust}\tif-true\t7\t5\t7\t9\t7\t5\t7\t{unsupported_end}\tNOT_SUPPORT\traise\n')
     a=js_source.index('panic');b=js_source.index(';')+1;c=js_source.index('normal')
     (out/'js-panic-spans.tsv').write_text(f'{js}\t{a}\t{b}\t{a}\t{b-1}\tCAPACITY\tpanic.capacity\n')
     (out/'rust.json').write_text(json.dumps({'data':[{'files':[{'filename':str(root/rust),
-        'branches':[[2,4,2,7,0,1],[5,5,5,13,0,1],[5,6,5,14,1,0]],
+        'branches':[[2,4,2,7,0,1],[5,5,5,13,0,1],[5,6,5,14,1,0],[5,8,5,12,0,1],[7,5,7,9,0,1],[7,11,7,15,0,1]],
         'segments':[[l,c1,count,flag,True,False] for l,c1,count,flag in
                     [(3,5,0,True),(3,unreach_end+1,0,False),(4,5,0,True),(4,cap_end+1,0,False),(5,5,1,True),(5,15,0,False),(6,5,0,True),(6,unexp_end+1,0,False)]]}]}]}))
     (out/'rust.lcov').write_text(f'SF:{root/rust}\nDA:3,0\nDA:4,0\nDA:5,1\nDA:6,0\n')
@@ -60,7 +62,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for file,args in [('ledger.py',[root,out]),('report.py',[out])]:
         subprocess.run([python,scripts/file,*args],check=True,stdout=subprocess.DEVNULL)
     q=json.loads((out/'summary.json').read_text())
-    assert q['panic_exclusions']=={'UNREACHABLE':{'rust-line':1,'rust-branch':1},'CAPACITY':{'rust-line':1,'js-block':1},'UNEXPECTED':{'rust-line':1,'rust-branch':1}},q
-    assert q['strict_extra']=={'rust-line':2,'rust-branch':1,'js-block':1},q
-    assert q['rust']['branches_blind']==1 and q['v8']['js-block_blind']==1,q
+    assert q['panic_exclusions']=={'UNREACHABLE':{'rust-line':1,'rust-branch':1},'CAPACITY':{'rust-line':1,'rust-branch':1,'js-block':1},'UNEXPECTED':{'rust-line':1,'rust-branch':1},'NOT_SUPPORT':{'rust-branch':1}},q
+    assert q['strict_extra']=={'rust-line':2,'rust-branch':3,'js-block':1},q
+    assert q['rust']['branches_blind']==2 and q['v8']['js-block_blind']==1,q
 print('ledger assembly self-test passed')

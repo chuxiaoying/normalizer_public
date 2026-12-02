@@ -46,7 +46,7 @@ s=f"""# 正式 E2E 盲点账本
 | 终止类型 | 断点账本站点 | 排除 Rust 行 | 排除 Rust 方向 | 排除 V8 函数 | 排除 V8 区间 |
 |---|---:|---:|---:|---:|---:|\n{chr(10).join(ptbl)}
 
-- 正式口径只排账本已治理、源坐标匹配且证据可切下的终止部分。分支方向只排其完整分支体直接进入已治理的 `UNREACHABLE` 或 `UNEXPECTED` 终止的方向；`NOT_SUPPORT` / `CAPACITY` 的周边条件、可触达拒绝路径和预算行为继续要求验收。两种终止口径共用同一次 E2E，保留 `panic-obligations.tsv`。
+- 正式口径只排账本已治理、源坐标匹配且证据可切下的终止部分。四类 Panic 均可排除，但分支方向只排完整分支体直接进入已治理 Panic 的方向；条件子表达式、正常分支及混有其他可执行工作的位置仍要求验收。两种终止口径共用同一次 E2E，保留 `panic-obligations.tsv`。
 - 账本锚点对齐仅接受 Git 上未改写的精确源行及同类别 AST 位置，不猜测近邻。复核：{dict(audit)}；拒配点不排除，见 `panic-anchor-audit.tsv`。
 - V8 新单位是函数内部去重、切分的实际未触达区间，而不是历史原始混合块。各次 V8 精确执行范围取并集，以更深层零块抵销该次父范围；切完再除精确终止，保留混合区间实际未达部分。函数与区间不相加，旧块数与新区间数不是同单位。
 - V8 实测 {j.get('js-block_total_utf16',0)} 个 UTF-16 源码单位；触达 {j.get('js-block_hit_utf16',0)}，精确排除 {j.get('js-block_panic_utf16',0)}，未达 {j.get('js-block_blind_utf16',0)}。另有 {j.get('js-block_lexical_residue',0)} 个纯空白／大括号／空语句残片仅作测量记录、不计盲点（`v8-lexical-residues.tsv`）。原区间和新归一化定位见 `v8-normalization.tsv`。

@@ -76,7 +76,7 @@ for path,f in sorted(rc.items()):
         for direction,n in zip(('true','false'),vals):
             t['branches_total']+=1
             if n:t['branches_hit']+=1;continue
-            proof=next(((span,kind,name) for how,mapped,span,kind,name in fmarks if mapped==loc and (how,direction) in directions and kind in {'UNREACHABLE','UNEXPECTED'}),None)
+            proof=next(((span,kind,name) for how,mapped,span,kind,name in fmarks if mapped==loc and (how,direction) in directions),None)
             if proof:
                 t['branches_panic']+=1
                 span,kind,name=proof
