@@ -270,6 +270,7 @@ impl Admission<'_> {
         site: &T,
         args: &[E],
         scope: &Scope,
+        missing: &str,
     ) -> Result<(), String> {
         let mut candidates = class.methods().iter().enumerate().filter(|(_, candidate)| {
             candidate.is_constructor() && candidate.arity() == args.len()
@@ -280,7 +281,9 @@ impl Admission<'_> {
                 &format!("no checked constructor dispatch for {}/{}", class.full_name(), args.len()),
             )
         };
-        let first = candidates.next().ok_or_else(unresolved)?;
+        let first = candidates.next().ok_or_else(|| {
+            self.diagnostic("NORM-UNBOUND-CALL", missing)
+        })?;
         let (index, selected) = if candidates.clone().next().is_none() {
             first
         } else {
@@ -1038,7 +1041,7 @@ impl Admission<'_> {
                     class.is_record() && constructors.clone().next().is_some()
                         || constructors.filter(|method| method.arity() == args.len()).nth(1).is_some()
                 }) {
-                    self.bind_constructor(class, expr, args, scope)?;
+                    self.bind_constructor(class, expr, args, scope, "unresolved constructor arity")?;
                     return Ok(Kind::Ref);
                 }
                 self.check_constructor_visibility(java_type, args.len())?;
@@ -1704,7 +1707,7 @@ impl Admission<'_> {
                                 "same-class delegation must not observe the receiver before construction"));
                         }
                     }
-                    self.bind_constructor(self.class, statement, args, scope)?;
+                    self.bind_constructor(self.class, statement, args, scope, "unresolved same-class constructor")?;
                 }
                 S::Assign { target, value, is_compound } => {
                     self.assignment(target, value, *is_compound, scope)?;
