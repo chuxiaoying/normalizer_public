@@ -1102,6 +1102,26 @@ fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
 }
 
 #[test]
+fn decimal_port_arguments_and_receipts_keep_their_numeric_ir_type() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+         class Rates { native double quote(double price); }
+         class Entry {
+             @N.External final Rates rates;
+             Entry(Rates rates) { this.rates = rates; }
+             double run(double price) { return rates.quote(price); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Rates()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let quote = &entry.ports["Entry.rates.quote"];
+    assert_eq!(quote.params[0].typ.resolve().unwrap(), ValueType::Decimal);
+    assert_eq!(quote.returns.resolve().unwrap(), ValueType::Decimal);
+    assert_eq!(entry.context.external_results["Entry.rates.quote"], "number");
+}
+
+#[test]
 fn nullable_port_text_preserves_its_declared_public_domain() {
     let entry = lower_at(
         "import normalizer.intrinsics.N;

@@ -922,11 +922,6 @@ impl Lowering<'_> {
                     });
                     domain
                 };
-                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::NullableText | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
-                    normalizer_feedback::unreachable!(
-                        "external return family was checked before expression lowering"
-                    );
-                }
                 if declared.params.len() != args.len() {
                     return None;
                 }
@@ -947,7 +942,8 @@ impl Lowering<'_> {
                                 return None;
                             }
                             record_arguments.insert(index, class.full_name());
-                        } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText) {
+                        } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText
+                            | Domain::Decimal | Domain::NativeDecimal) {
                             return None;
                         }
                         self.destination_expression(arg, scope, domain)
