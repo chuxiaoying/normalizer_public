@@ -374,6 +374,15 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
         .map(Expr::size)
         .fold(0usize, usize::saturating_add);
 
+    let profile_result = |covered: bool, reason: Option<&str>| {
+        crate::profile::rule_event(
+            "math.proof.conditions_cover_all",
+            proof_input_size,
+            usize::from(covered),
+            profile_start.map_or(0, |start| start.elapsed().as_micros()),
+            reason,
+        );
+    };
     let decline = |cache_miss: bool| {
         let reason = if cache_miss {
             "run_proof_budget"
@@ -395,13 +404,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
                 }
             },
         );
-        crate::profile::rule_event(
-            "math.proof.conditions_cover_all",
-            proof_input_size,
-            0,
-            profile_start.map_or(0, |start| start.elapsed().as_micros()),
-            Some(reason),
-        );
+        profile_result(false, Some(reason));
         false
     };
 
@@ -416,13 +419,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
             "math.proof.conditions_cover_all.cache_hit",
             |_| format!("conds={}", relevant.len()),
         );
-        crate::profile::rule_event(
-            "math.proof.conditions_cover_all",
-            proof_input_size,
-            usize::from(cached),
-            profile_start.map_or(0, |start| start.elapsed().as_micros()),
-            None,
-        );
+        profile_result(cached, None);
         return cached;
     }
     crate::profile::count(
@@ -443,13 +440,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
             );
         }
         conditions_cover_cache_insert(&relevant, true);
-        crate::profile::rule_event(
-            "math.proof.conditions_cover_all",
-            proof_input_size,
-            1,
-            profile_start.map_or(0, |start| start.elapsed().as_micros()),
-            None,
-        );
+        profile_result(true, None);
         true
     };
     let result = if let Some(groups) = independent_condition_groups(&relevant) {
@@ -514,13 +505,7 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
             start,
         );
     }
-    crate::profile::rule_event(
-        "math.proof.conditions_cover_all",
-        proof_input_size,
-        usize::from(result),
-        profile_start.map_or(0, |start| start.elapsed().as_micros()),
-        None,
-    );
+    profile_result(result, None);
     result
 }
 
