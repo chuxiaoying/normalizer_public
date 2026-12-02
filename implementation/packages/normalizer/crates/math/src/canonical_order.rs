@@ -1165,6 +1165,10 @@ pub fn named_parameter_key(name: &str, kind: &str) -> Rc<CanonicalKey> {
     binding(Class::Reference, kind, Identity::Parameter(path(name)))
 }
 
+pub fn named_entry_snapshot_key(name: &str, kind: &str) -> Rc<CanonicalKey> {
+    binding(Class::Reference, kind, Identity::EntrySnapshot(path(name)))
+}
+
 pub fn wrap_choices(mut value: Rc<CanonicalKey>, prefix: &[ChoiceOperands]) -> Rc<CanonicalKey> {
     for (source, fallback) in prefix.iter().rev() {
         value = node(

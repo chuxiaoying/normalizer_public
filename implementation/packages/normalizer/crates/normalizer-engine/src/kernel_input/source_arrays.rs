@@ -296,13 +296,8 @@ impl Engine<'_> {
         if left == right {
             return true;
         }
-        let parameters = &self.selected_entry.signature.parameters;
-        let array = |name: &str| {
-            parameters
-                .iter()
-                .any(|p| p.name == name && p.ty == Ty::Seq(Box::new(Ty::Integer)))
-        };
-        array(left) && array(right)
+        let arrays = self.entry_context.scalar_array_symbols();
+        arrays.contains(left) && arrays.contains(right)
     }
 
     pub(super) fn source_array_may_have_writes(&self, root: &str, path: &Expr) -> bool {

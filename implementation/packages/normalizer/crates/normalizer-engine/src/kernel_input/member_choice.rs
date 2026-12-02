@@ -7,6 +7,7 @@ use normalizer_ir::local::MemberChoiceFallback;
 #[derive(Clone, PartialEq, Eq)]
 pub(super) enum Candidates {
     Input(String),
+    State(String),
     Literal(Vec<math::Integer>),
 }
 
@@ -105,18 +106,27 @@ impl Engine<'_> {
                     b::path_implies(&path, &b::not(null.clone())),
                     "member choice needs an acquired non-null source array",
                 )?;
-                let verified = self
-                    .selected_entry
-                    .signature
-                    .parameters
-                    .iter()
-                    .any(|param| &param.name == name && param.ty == Ty::Seq(Box::new(Ty::Integer)))
-                    && !self.source_array_may_have_writes(name, &path);
                 need(
-                    verified,
+                    !self.source_array_may_have_writes(name, &path),
                     "member choice needs an acquired, unchanged entry array",
                 )?;
-                Choice::Independent(Candidates::Input(name.clone()))
+                let source = if let Some(root) = self
+                    .source_objects
+                    .state_bindings
+                    .values()
+                    .find(|root| source_state_symbol(root) == *name)
+                {
+                    Candidates::State(root.clone())
+                } else {
+                    need(
+                        self.selected_entry.signature.parameters.iter().any(|parameter| {
+                            &parameter.name == name && parameter.ty == Ty::Seq(Box::new(Ty::Integer))
+                        }),
+                        "member choice needs an acquired, unchanged entry array",
+                    )?;
+                    Candidates::Input(name.clone())
+                };
+                Choice::Independent(source)
             }
             _ => return Err(fail("member choice requires a direct integer source array")),
         };

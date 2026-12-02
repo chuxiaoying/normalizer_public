@@ -476,6 +476,10 @@ pub(super) fn publish(
                 });
                 need(entry_guard, "member choice guard requires acquired scalars or an earlier total lexical value")?;
                 let members = match &choice.members {
+                    Candidates::State(root) => names
+                        .get(&source_state_symbol(root))
+                        .expect_invariant("an acquired entry array has a published state name")
+                        .clone(),
                     Candidates::Input(name) => match &choice.empty {
                         // Integer input candidates retain their checked entry parameter.
                         Fallback::Integer(_) => names
@@ -512,6 +516,7 @@ pub(super) fn publish(
                     ),
                 };
                 let source = match &choice.members {
+                    Candidates::State(root) => ChoiceOuter::EntryState(root.clone()),
                     Candidates::Input(name) => ChoiceOuter::Parameter {
                         name: name.clone(),
                         kind: format!("{element}[]"),
