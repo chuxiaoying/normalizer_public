@@ -1,5 +1,4 @@
 //! Resolve public source entry identity before the execution key is selected.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 type Result<T> = std::result::Result<T, String>;
 use simulator_parser::{
     JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement, JavaType,
@@ -220,9 +219,11 @@ impl SourceReceiver {
         let checked_args = params
             .iter()
             .zip(args)
-            .map(|((ty, _), arg)| assembly_argument(program, caller, ty, arg))
-            .collect::<Option<Vec<_>>>()
-            .ok_or("unsupported or mismatched receiver constructor arguments")?;
+            .map(|((ty, _), arg)| {
+                assembly_argument(program, caller, ty, arg)
+                    .ok_or("unsupported or mismatched receiver constructor arguments")
+            })
+            .collect::<Vec<_>>();
         let mut attached_ports = BTreeSet::new();
         let mut dependencies = BTreeMap::new();
         if let Some(constructor) = constructor {
@@ -265,10 +266,18 @@ impl SourceReceiver {
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
                 if crate::admission::source_ports::marked(class, declaration) {
-                    if !matches!(checked_args[index], AssemblyArgument::Object(_)) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/entry_binding.rs:232:24", None, None) }
+                    match checked_args[index] {
+                        Ok(AssemblyArgument::Object(_)) => {}
+                        Err(detail) if !matches!(args[index], JavaExpr::Lit(JavaLit::Null)) => {
+                            return Err(detail.into());
+                        }
+                        _ => return Err(
+                            "external receiver field must be bound to a declared port object".into(),
+                        ),
+                    }
                     attached_ports.insert(field.as_str());
                 } else if !crate::admission::entry_state(class, declaration) {
-                    let AssemblyArgument::Object(dependency) = checked_args[index] else {
+                    let AssemblyArgument::Object(dependency) = checked_args[index]? else {
                         return Err(
                             "receiver constructor writes a field outside its entry contract".into(),
                         );
@@ -288,6 +297,10 @@ impl SourceReceiver {
                     );
                 }
             }
+        }
+        // Even parameters unused by a field assignment must match the constructor.
+        for argument in checked_args {
+            argument?;
         }
         if class.fields().iter().any(|f| {
             !f.is_static()
