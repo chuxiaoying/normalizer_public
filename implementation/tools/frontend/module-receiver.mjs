@@ -30,6 +30,10 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
     if (!statements || statements.length !== 1) fail('object entry requires closed literal module assembly');
     const [variable] = statements;
     const literal = ts.isIdentifier(variable.name) && objectLiteral(variable);
+    if (!literal && ts.isIdentifier(variable.name) && variable.name.text !== receiver && variable.initializer) {
+      assembly.push(variable.initializer);
+      continue;
+    }
     if (!literal) fail('object entry requires an exported const receiver with literal as const assembly');
     const fields = new Map(), methods = new Map(), used = new Set();
     for (const property of literal.properties) {
