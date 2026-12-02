@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  h_c70aa1407e9daa 43,53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ec46d2d92835567e83638a73d07a635045e60077",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
