@@ -249,7 +249,8 @@ fn lower(
                 || !member_signature
                     .parameters
                     .iter()
-                    .eq(sam.params.iter().map(|(ty, _)| ty))
+                    .zip(&sam.params)
+                    .all(|(parameter, (argument, _))| scalar_assignable(argument, parameter))
             {
                 return Err(error(
                     "method reference needs a visible exact scalar signature",
