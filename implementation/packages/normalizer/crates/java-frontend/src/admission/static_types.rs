@@ -1107,6 +1107,19 @@ impl Admission<'_> {
                 } else {
                     self.method(target.as_deref(), method, args.len(), scope)
                 };
+                if self.closed_receiver && !self.method.is_static()
+                    && (target.is_none() || matches!(target.as_deref(), Some(E::Ident(name)) if name == "this"))
+                {
+                    if let Some(field) = callee
+                        .filter(|member| !member.is_static())
+                        .and_then(|member| super::direct_source_setter_field(self.class, member))
+                    {
+                        self.check_writable(&E::FieldAccess {
+                            target: Box::new(E::Ident("this".into())),
+                            field: field.into(),
+                        }, scope)?;
+                    }
+                }
                 for (i, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
                     if let Some(callee) = callee {
