@@ -1,0 +1,23 @@
+implementation/tools/frontend/module-listener.mjs
+  s_85b97adf1e602f::t_398f9a24933ce5 287,294,297,299,302,339-355,357,376-387,389
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-branches-preserve-the-opposite-audit-and-notification-domains/case.yaml
+  s_85b97adf1e602f::t_7661b4c53c9e1e 1-22
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/registration-branches-preserve-the-opposite-audit-and-notification-domains/src/handler.ts
+  s_85b97adf1e602f::t_1d3fa63460b219 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9a9e6a4cfaf14f5e026a0b1cca4bb147766eecf9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
