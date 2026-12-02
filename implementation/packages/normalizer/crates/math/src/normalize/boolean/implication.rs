@@ -21,6 +21,11 @@ pub(super) fn profile_pair_can_skip_proof_check(left: &Expr, right: &Expr) -> bo
 }
 
 pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -> bool {
+    // Every SUM on empty rows is zero, also for a nonconstant projection.
+    // A guard excluding zero therefore proves presence, in this direction only.
+    if let Some((op, source, _, bound)) = crate::normalize::relation::sum_comparison(left) {
+        return !op.test()(&0.into(), &bound) && relation_exists_true_relation(right) == Some(source);
+    }
     let Some((op, left_relation, bound)) = relation_count_bound(left) else {
         return false;
     };

@@ -1367,7 +1367,7 @@ impl<'a> Engine<'a> {
         Some(b::case_when(vec![(present, test)], b::lit_bool(different)))
     }
 
-    pub(super) fn index_ordered_table_array(
+    pub(super) fn index_ordered_rows(
         &mut self,
         rows: Rows,
         index: Expr,
@@ -1377,12 +1377,8 @@ impl<'a> Engine<'a> {
         let first_key = keys
             .next()
             .ok_or_else(|| fail("indexed table array requires declared order"))?;
-        let (name, _, origin) =
-            relation_base(&rows.input).ok_or_else(|| fail("expected acquired table rows"))?;
-        need(
-            matches!(origin, BaseOrigin::Table(_)) && self.source_relations.tables.contains_key(name),
-            "indexed table array requires an acquired physical table",
-        )?;
+        // Rows already carries the acquired source and the checked projection.
+        // Positional access depends on its ordering, for both tables and inputs.
         let constant = index
             .as_lit()
             .and_then(math::Lit::as_integer)

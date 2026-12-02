@@ -1324,7 +1324,9 @@ fn select_first_default(expr: &Expr) -> Option<Expr> {
         } else {
             crate::normalize(presence)
         };
-        if guard == &test {
+        if guard == &test
+            || super::relation::sum_one_presence(guard) == Some((base, !invert))
+        {
             return Some(relation_first_value(
                 ordered.clone(),
                 select.clone(),

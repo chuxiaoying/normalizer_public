@@ -1,0 +1,16 @@
+intent: "有序行的金额之和可以在非空时为零。计费分支保留金额判断，不能把零金额当作没有首行。"
+entry: src/DueDateService.java#DueDateService.firstDueDate
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/DueDateService.java#DueDateService.firstDueDate, returns: number}
+  types:
+    PendingRow: {fields: {id: number, priority: number, amount: number}}
+  P:
+    parameters:
+      pending: {position: 0, type: 'PendingRow[]'}
+      fallback: {position: 1, type: number}
+  R: |-
+    CASE
+      WHEN 0 == COALESCE(SUM(SELECT r.amount FROM pending AS r), 0) THEN fallback
+      ELSE FIRST(r.amount FROM pending AS r ORDER BY r.priority, r.id, r.amount)
+    END
