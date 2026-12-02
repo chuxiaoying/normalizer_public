@@ -72,7 +72,7 @@ fn admit_source(
         program,
         entry,
         receiver,
-        Some(source_entry.locator.as_str()),
+        &source_entry.locator,
         instance,
     )?;
     let ports = port_binding::contracts(program, &source_ports)?;

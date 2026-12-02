@@ -75,6 +75,14 @@ export function normalizerMarkers(node, reject = fail) {
   return markers;
 }
 
+// Retain one already checked leaf in the state observations handed to the kernel.
+export function retainStateField(environment, root, path, source, type) {
+  environment[root] ??= {kind: 'state', source, fields: Object.create(null)};
+  let observed = environment[root].fields;
+  for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
+  observed[path.at(-1)] = type;
+}
+
 export function readModuleProjection(modulePath, source, entryName) {
   const sf = parseSourceModule(modulePath, source, fail, ts.ScriptKind.TS);
   const states = new Map();

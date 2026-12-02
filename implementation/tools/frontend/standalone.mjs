@@ -412,6 +412,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   }
   const acquisitionName = () => `<bound:${localSequence++}>`;
   const variable = name => internal('var', {name});
+  const bindingNode = binding => binding.node ?? variable(binding.name);
   const slot = op => internal('const', {type: 'text?', value: textWireValue(op)});
   const concatText = (left, right, displaysNull = false) =>
     internal(displaysNull ? 'text_concat_displaying_null' : 'value.text_concat', {left, right});
@@ -878,7 +879,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const binding = lexical.get(name);
       if (binding?.record) {
         let declared = binding.record;
-        let value = binding.node ?? internal('var', {name: binding.name});
+        let value = bindingNode(binding);
         for (const member of expr.target.slice(1)) {
           const next = typeof declared !== 'string' && declared.fields.get(member);
           if (!next) fail('field does not belong to the checked record path: ' + expr.target.join('.'));
@@ -890,7 +891,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (expr.target.length !== 2 || field !== 'length' || binding?.type !== 'number[]') {
         fail('length requires a direct declared non-null readonly Vector');
       }
-      return {type: 'number', node: asDecimal(internal('value.field', {value: binding.node ?? internal('var', {name: binding.name}), name: 'length'}))};
+      return {type: 'number', node: asDecimal(internal('value.field', {value: bindingNode(binding), name: 'length'}))};
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');

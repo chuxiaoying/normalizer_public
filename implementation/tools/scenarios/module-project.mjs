@@ -4,7 +4,7 @@ import { readSourceText } from '../frontend/source-text.mjs';
 // Each binding denotes a read of a plain field during this render observation.
 import { extname } from 'node:path';
 import { eventContract } from '../frontend/module-event-project.mjs';
-import { readModuleProjection } from '../frontend/module-projection.mjs';
+import { readModuleProjection, retainStateField } from '../frontend/module-projection.mjs';
 import { projectSources } from '../frontend/project-source.mjs';
 import { frontendScenario } from './registry.mjs';
 
@@ -39,10 +39,7 @@ function compileProjection(projection) {
     if (typeof type === 'object') return { statePath };
     if (!reads.has(key)) {
       reads.set(key, { name: `state_${reads.size}`, path: ['E', root, ...path], type });
-      environment[root] ??= { kind: 'state', source: state.source, fields: Object.create(null) };
-      let fields = environment[root].fields;
-      for (const name of path.slice(0, -1)) fields = fields[name] ??= Object.create(null);
-      fields[path.at(-1)] = type;
+      retainStateField(environment, root, path, state.source, type);
     }
     return { type, body: { op: 'source.state_value', path: statePath } };
   }

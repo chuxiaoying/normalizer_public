@@ -1,4 +1,5 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
+use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -439,21 +440,22 @@ impl<'a> BoundedControlFor<'a> {
         // A literal header can bound a candidate without examining its body.
         // An input-dependent header still has to discharge every live path in
         // the executor. The cap is not a successful truncated loop.
-        let literal_count = literal_end
-            .and_then(|end| usize::try_from(literal_iterations(start, end, step, inclusive)).ok())
-            .unwrap_or(PREFIX_LIMIT);
+        let cap = PREFIX_LIMIT as i128;
+        let literal_count =
+            literal_end.map_or(cap, |end| literal_iterations(start, end, step, inclusive));
         let host_end = match (host, step.is_positive()) {
             (CounterWidth::Int, true) => i128::from(i32::MAX),
             (CounterWidth::Int, false) => i128::from(i32::MIN),
             (CounterWidth::Long, true) => i128::from(i64::MAX),
             (CounterWidth::Long, false) => i128::from(i64::MIN),
         };
-        let host_limit = usize::try_from(literal_iterations(start, host_end, step, true))
-            .unwrap_or(PREFIX_LIMIT);
+        let host_limit = literal_iterations(start, host_end, step, true);
+        let candidate_limit = usize::try_from(literal_count.min(host_limit).min(cap))
+            .expect_invariant("nonnegative trip count is capped to PREFIX_LIMIT");
         Some(Self {
             initial_declaration,
             counter,
-            candidate_limit: literal_count.min(host_limit).min(PREFIX_LIMIT),
+            candidate_limit,
             step,
         })
     }

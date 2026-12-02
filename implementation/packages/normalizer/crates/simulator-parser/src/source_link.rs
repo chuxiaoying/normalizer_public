@@ -116,7 +116,7 @@ impl JavaProgram {
                     .simple_name
                     .split('.')
                     .next()
-                    .unwrap_or(&class.simple_name);
+                    .expect_invariant("str::split always yields a first segment");
                 let nest = if class.package.is_empty() {
                     top.to_owned()
                 } else {
@@ -538,7 +538,10 @@ impl Names<'_> {
             }
         }
         if let Some(raw) = path(value) {
-            let first = raw.split('.').next().unwrap_or(&raw);
+            let first = raw
+                .split('.')
+                .next()
+                .expect_invariant("str::split always yields a first segment");
             if !locals.contains(first) && !types.contains(first) && first != "this" {
                 if let Some(bound) = self.declared_name(&raw) {
                     self.require_member_access(&bound, call);

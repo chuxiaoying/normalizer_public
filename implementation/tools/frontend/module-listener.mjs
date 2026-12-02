@@ -3,7 +3,7 @@
 import ts from 'typescript';
 import { exactIntegerLiteral, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { failTypedModule, typedParameterNames } from './typed-module.mjs';
-import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
+import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 
 const fail = failTypedModule;
 const is = (node, kind) => node?.kind === kind;
@@ -191,10 +191,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     } else if (field === 'bool' && ts.isIdentifier(rhs) && fn.parameters.includes(declarationOf(rhs))) {
       written = {op: 'var', name: rhs.text};
     } else fail('listener state write requires a closed value of the declared field type');
-    environment[root.text] ??= {kind: 'state', source: state.source, fields: Object.create(null)};
-    let observed = environment[root.text].fields;
-    for (const name of path.slice(0, -1)) observed = observed[name] ??= Object.create(null);
-    observed[path.at(-1)] = field;
+    retainStateField(environment, root.text, path, state.source, field);
     sink.push({op: 'write_state', target: [root.text, ...path], value: written});
   }
   const invokeClosure = callee => ({op: 'invoke_closure_discard', callee, missing: 'TypeError', returns: 'text?'});

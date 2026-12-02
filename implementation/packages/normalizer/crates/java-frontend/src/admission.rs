@@ -288,12 +288,9 @@ fn direct_source_setter_field<'a>(class: &JavaClass, method: &'a JavaMethod) -> 
     .then_some(field.as_str())
 }
 
-fn source_local_class<'a>(
-    program: &'a JavaProgram,
-    method: &JavaMethod,
-    local: &str,
-) -> Option<&'a JavaClass> {
-    let declared = method
+/// Use the same source declaration lookup for class and interface receivers.
+fn source_local_type<'a>(method: &'a JavaMethod, local: &str) -> Option<&'a JavaType> {
+    method
         .params()
         .iter()
         .find(|(_, name)| name == local)
@@ -305,7 +302,15 @@ fn source_local_class<'a>(
                 } if name == local => Some(java_type),
                 _ => None,
             })
-        });
+        })
+}
+
+fn source_local_class<'a>(
+    program: &'a JavaProgram,
+    method: &JavaMethod,
+    local: &str,
+) -> Option<&'a JavaClass> {
+    let declared = source_local_type(method, local);
     let Some(JavaType::Class(owner)) = declared else {
         return None;
     };
@@ -546,19 +551,7 @@ fn local_interface_receiver<'a>(
     method: &simulator_parser::JavaMethod,
     local: &str,
 ) -> Option<&'a simulator_parser::JavaClass> {
-    let declared = method
-        .params()
-        .iter()
-        .find(|(_, name)| name == local)
-        .map(|(ty, _)| ty)
-        .or_else(|| {
-            method.body()?.iter().find_map(|statement| match statement {
-                S::VarDecl {
-                    java_type, name, ..
-                } if name == local => Some(java_type),
-                _ => None,
-            })
-        })?;
+    let declared = source_local_type(method, local)?;
     specialized_interface(program, declared)
 }
 
@@ -965,7 +958,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
                 .simple_name()
                 .rsplit('.')
                 .next()
-                .unwrap_or(class.simple_name())
+                .expect_invariant("str::rsplit always yields a first segment")
         } else {
             &identity
         };
@@ -1311,7 +1304,7 @@ pub(crate) fn validate_with_receiver(
     program: &JavaProgram,
     entry: &str,
     receiver: Option<&entry_binding::SourceReceiver>,
-    locator: Option<&str>,
+    locator: &str,
     instance: Option<entry_binding::ResolvedInstanceEntry<'_>>,
 ) -> Result<SourceEvidence, String> {
     validate_official_namespace(program)?;
@@ -1329,7 +1322,7 @@ pub(crate) fn validate_with_receiver(
     let layouts = source_layouts(program, receiver)?;
     let ports = source_ports::declarations(program, &exceptions)?;
     if let Some(instance) = instance {
-        external_polling::validate_entry(instance, locator.unwrap_or(entry), &ports)?;
+        external_polling::validate_entry(instance, locator, &ports)?;
     }
     let is_port_interface = |name: &str| ports.values().any(|port| port.interface == name);
     let supported = |ty: &JavaType| {

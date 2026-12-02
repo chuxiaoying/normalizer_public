@@ -1,7 +1,7 @@
 // Lower an observed module entry in source order. An await binds the
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
-import { normalizerMarkers, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
+import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
@@ -577,15 +577,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const retain = target => {
       const [root, ...path] = target;
       const declared = states[root];
-      environment[root] ??= {kind: 'state', source: declared.source, fields: Object.create(null)};
-      let full = declared.fields;
-      let observed = environment[root].fields;
-      for (const name of path.slice(0, -1)) {
-        full = full[name];
-        observed = observed[name] ??= Object.create(null);
-      }
-      const last = path.at(-1);
-      observed[last] = full[last];
+      let field = declared.fields;
+      for (const name of path.slice(0, -1)) field = field[name];
+      retainStateField(environment, root, path, declared.source, field[path.at(-1)]);
     };
     const retainAccesses = node => {
       if (!node || typeof node !== 'object') return;

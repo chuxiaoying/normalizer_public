@@ -35,11 +35,11 @@ fn decimal(t: &mut Tokens<'_>) -> Result<Decimal, String> {
     let fraction = input[whole_end..]
         .strip_prefix('.')
         .map(|tail| tail.bytes().take_while(u8::is_ascii_digit).count());
-    if fraction == Some(0) {
-        return Err("decimal requires digits after the point".into());
-    }
-    let scale = fraction.unwrap_or(0);
-    let end = whole_end + fraction.map_or(0, |n| n + 1);
+    let (scale, end) = match fraction {
+        None => (0, whole_end),
+        Some(0) => return Err("decimal requires digits after the point".into()),
+        Some(digits) => (digits, whole_end + digits + 1),
+    };
     let digits = input[..end].replace('.', "");
     let coefficient = digits.parse().map_err(|_| "invalid decimal literal")?;
     t.source = &input[end..];

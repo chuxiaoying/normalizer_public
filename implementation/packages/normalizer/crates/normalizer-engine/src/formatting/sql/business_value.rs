@@ -80,11 +80,7 @@ fn with_value_plan(
             plans: Default::default(),
         });
     }
-    let domain = ctx
-        .relation_scope
-        .active
-        .clone()
-        .unwrap_or_else(|| b::lit_bool(true));
+    let domain = ctx.active_relation_domain();
     let plan =
         ctx.canonical_value_plan(value, &external, &domain, &ctx.relation_scope.member_order);
     let mut definitions = Vec::new();

@@ -22,7 +22,7 @@ export function rejectAny(message, file, start, label, toolCode) {
 }
 
 export function rejectDirective(message, file, start, label) {
-  const location = at(file, start, label ?? file.fileName);
+  const location = at(file, start, label) ?? file.fileName;
   throw new DiagnosticFailure('NORM-TS-CHECK-DIRECTIVE', message, {location});
 }
 

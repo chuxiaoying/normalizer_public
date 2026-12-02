@@ -837,35 +837,30 @@ impl<'a> Parser<'a> {
     // In particular, a switch rule's -> is not a lambda delimiter here.
     fn parse_local_lambda(&mut self) -> Result<Option<JavaExpr>, ParseError> {
         let start = self.pos;
-        let mut parameters = Vec::new();
-        if self.eat_char(b'(') {
-            if !self.eat_char(b')') {
-                loop {
-                    let Some(name) = self.read_ident() else {
-                        self.pos = start;
-                        return Ok(None);
-                    };
-                    parameters.push(name);
-                    if self.eat_char(b')') {
-                        break;
-                    }
-                    if !self.eat_char(b',') {
-                        self.pos = start;
-                        return Ok(None);
+        let parameters = (|| {
+            let mut parameters = Vec::new();
+            if self.eat_char(b'(') {
+                if !self.eat_char(b')') {
+                    loop {
+                        parameters.push(self.read_ident()?);
+                        if self.eat_char(b')') {
+                            break;
+                        }
+                        if !self.eat_char(b',') {
+                            return None;
+                        }
                     }
                 }
+            } else {
+                parameters.push(self.read_ident()?);
             }
-        } else if let Some(name) = self.read_ident() {
-            parameters.push(name);
-        } else {
+            self.skip_ws();
+            self.starts_with("->").then_some(parameters)
+        })();
+        let Some(parameters) = parameters else {
             self.pos = start;
             return Ok(None);
-        }
-        self.skip_ws();
-        if !self.starts_with("->") {
-            self.pos = start;
-            return Ok(None);
-        }
+        };
         self.pos += 2;
         for name in &parameters {
             self.require_local_binding_name(name)?;
@@ -1574,8 +1569,16 @@ impl<'a> Parser<'a> {
         }
     }
 
+    // Callers have just consumed a matched escape introducer.
+    fn literal_escape_bytes(&self) -> &[u8] {
+        self.source
+            .as_bytes()
+            .get(self.pos..)
+            .expect_invariant("advancing past a matched escape never passes input end")
+    }
+
     fn read_literal_escape(&mut self) -> Result<char, ParseError> {
-        let rest = self.source.as_bytes().get(self.pos..).unwrap_or_default();
+        let rest = self.literal_escape_bytes();
         let (value, width) = decode_literal_escape(rest.iter().copied())
             .ok_or_else(|| self.err("invalid Java literal escape"))?;
         self.pos += width;
@@ -1640,7 +1643,7 @@ impl<'a> Parser<'a> {
                 }
                 // Validate against the physical source before stripIndent.
                 // A non-escape after '\\' must not become valid by trimming.
-                let rest = self.source.as_bytes().get(self.pos..).unwrap_or_default();
+                let rest = self.literal_escape_bytes();
                 if decode_literal_escape(rest.iter().copied()).is_none() {
                     return Err(self.err("[JAVA-TEXT-BLOCK] invalid literal escape"));
                 }

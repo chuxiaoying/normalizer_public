@@ -171,7 +171,7 @@ impl FormatCtx {
     }
 
     fn uncaptured_name(&self, namespace: &str, name: &str) -> String {
-        let root = name.split('.').next().unwrap_or(name);
+        let root = name.split_once('.').map_or(name, |(root, _)| root);
         if self
             .relation_scope
             .members
@@ -377,16 +377,19 @@ impl FormatCtx {
         prepared
     }
 
+    fn active_relation_domain(&self) -> Expr {
+        self.relation_scope
+            .active
+            .clone()
+            .unwrap_or_else(|| math::builder::lit_bool(true))
+    }
+
     pub(crate) fn in_relation_scope(
         &mut self,
         expression: &Expr,
         render: impl FnOnce(&mut Self) -> String,
     ) -> String {
-        let active = self
-            .relation_scope
-            .active
-            .clone()
-            .unwrap_or_else(|| math::builder::lit_bool(true));
+        let active = self.active_relation_domain();
         let needed = self.eligible_choices(expression, &active, &self.relation_scope.member_order);
         let slots = self.relation_scope.slots.clone();
         let mut bindings = Vec::new();
@@ -591,12 +594,17 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         return ctx.projected_column_label(alias).to_owned();
     }
     if let Some(id) = expr.as_heap_ref() {
-        // Business projection verifies named identities before rendering.
-        return ctx
-            .business_identities
-            .get(&id)
-            .cloned()
-            .unwrap_or_else(|| format!("{expr:?}"));
+        if let Some(identity) = ctx.business_identities.get(&id) {
+            return identity.clone();
+        }
+        // Standalone Rust formatting can inspect an unnamed heap expression.
+        // Business projection must never publish an internal debug identity.
+        if ctx.business_inputs.is_some() {
+            normalizer_feedback::unreachable!(
+                "business heap identity must be bound before rendering"
+            );
+        }
+        return format!("{expr:?}");
     }
     if let Some((op, operand)) = expr.as_unary_op() {
         match op {
@@ -619,11 +627,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
         if let Some(rendered) = business_value::format_guarded_boolean(op, left, right, ctx) {
             return rendered;
         }
-        let domain = ctx
-            .relation_scope
-            .active
-            .clone()
-            .unwrap_or_else(|| math::builder::lit_bool(true));
+        let domain = ctx.active_relation_domain();
         let external = ctx
             .scoped_plans
             .as_ref()

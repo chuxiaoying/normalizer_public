@@ -302,17 +302,13 @@ impl<'a> Parser<'a> {
 
     pub(crate) fn eat_keyword(&mut self, kw: &str) -> bool {
         self.skip_ws();
-        let save = self.pos;
         if !self.starts_with(kw) {
             return false;
         }
         let next_pos = self.pos + kw.len();
         let after = self.source.as_bytes().get(next_pos).copied();
         match after {
-            Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'$' => {
-                self.pos = save;
-                false
-            }
+            Some(c) if c.is_ascii_alphanumeric() || c == b'_' || c == b'$' => false,
             _ => {
                 self.pos = next_pos;
                 true
@@ -1035,7 +1031,7 @@ fn parse_class_body(
                 .simple_name
                 .rsplit('.')
                 .next()
-                .unwrap_or(&class.simple_name);
+                .expect_invariant("str::rsplit always yields a first segment");
             let compact = class.is_record && p.peek() == Some(b'{');
             if (p.peek() == Some(b'(') || compact) && first == constructor_simple_name {
                 if class.is_interface() {
