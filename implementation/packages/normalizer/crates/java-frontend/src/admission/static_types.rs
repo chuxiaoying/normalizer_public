@@ -316,14 +316,7 @@ impl Admission<'_> {
         }
         let owner = match target {
             None => self.class,
-            Some(E::Ident(name))
-                if name == "this"
-                    && self.closed_receiver
-                    && !self.method.is_static()
-                    && !self.class.is_interface() =>
-            {
-                self.class
-            }
+            Some(E::Ident(name)) if name == "this" && self.closed_receiver => self.class,
             Some(E::Ident(owner)) if self.binding(owner, scope).is_none() => {
                 self.program.find_class(owner)?
             }
@@ -420,9 +413,7 @@ impl Admission<'_> {
 
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         match expr {
-            E::Ident(name) if name == "this" && !self.method.is_static() => {
-                Some(JavaType::Class(self.class.full_name()))
-            }
+            E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
             E::New { java_type, .. } => Some(
                 self.product_constructors
@@ -949,7 +940,7 @@ impl Admission<'_> {
                         .program
                         .find_class(name)
                         .filter(|class| class.is_record()),
-                    _ => None,
+                    _ => normalizer_feedback::unreachable!("admitted constructor has a class type"),
                 };
                 for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
@@ -1156,7 +1147,11 @@ impl Admission<'_> {
                 }
                 declared()
             }
-            _ => return Err(super::error("NORM-EXPRESSION", self.id)),
+            E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
+                normalizer_feedback::unreachable!(
+                    "source linking eliminates temporary local callable expressions"
+                )
+            }
         })
     }
 
@@ -1824,8 +1819,11 @@ fn uses_inferred_name(expr: &E, name: &str) -> bool {
             else_expr,
             ..
         } => used(cond) || used(then_expr) || used(else_expr),
-        E::LocalLambda { value, .. } => used(value),
-        E::LocalBoundMethodReference { receiver, .. } => receiver == name,
+        E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
+            normalizer_feedback::unreachable!(
+                "source linking eliminates temporary local callable expressions"
+            )
+        }
         E::Lit(_) => false,
     }
 }

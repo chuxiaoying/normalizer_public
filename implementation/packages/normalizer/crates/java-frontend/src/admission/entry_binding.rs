@@ -4,7 +4,20 @@ use simulator_parser::{
     JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement, JavaType,
 };
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
+
+#[cfg(unix)]
+fn has_platform_path_prefix(_: &str) -> bool {
+    // Absolute paths and dot segments are already rejected by the lexical check.
+    false
+}
+
+#[cfg(not(unix))]
+fn has_platform_path_prefix(path: &str) -> bool {
+    Path::new(path)
+        .components()
+        .any(|component| matches!(component, std::path::Component::Prefix(_)))
+}
 
 #[derive(Debug)]
 pub(crate) struct SourceEntry {
@@ -532,9 +545,7 @@ impl SourceEntry {
             .split('/')
             .any(|part| part.is_empty() || matches!(part, "." | ".."))
             || file.contains('\\')
-            || !Path::new(file)
-                .components()
-                .all(|part| matches!(part, Component::Normal(_)))
+            || has_platform_path_prefix(file)
             || Path::new(file).extension().and_then(|ext| ext.to_str()) != Some("java")
         {
             return Err(fail("expected a project-relative .java file"));

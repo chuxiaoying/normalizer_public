@@ -150,13 +150,21 @@ impl Lowering<'_> {
                         _ => return None,
                     };
                     let matches = expected == result_type
-                        || matches!((expected,result_type),(Domain::Object(a),Domain::OrderedRow(b)) if a==b)
-                        || matches!((expected,result_type),(Domain::Object(a),Domain::ProjectedRecord(b)) if a==b);
-                    if !matches
-                        || destination != name
-                        || scope.insert(name.clone(), result_type).is_some()
-                    {
+                        || matches!(
+                            (expected, result_type),
+                            (Domain::Object(_), Domain::OrderedRow(_))
+                        )
+                        || matches!(
+                            (expected, result_type),
+                            (Domain::Object(_), Domain::ProjectedRecord(_))
+                        );
+                    if !matches || destination != name {
                         return None;
+                    }
+                    if scope.insert(name.clone(), result_type).is_some() {
+                        normalizer_feedback::unreachable!(
+                            "admitted declaration has a fresh lexical name"
+                        );
                     }
                     continue;
                 }
@@ -567,7 +575,9 @@ impl Lowering<'_> {
                         }
                     };
                     if scope.insert(name.clone(), expected).is_some() {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted declaration has a fresh lexical name"
+                        )
                     }
                     (
                         Action::Let {
@@ -597,7 +607,9 @@ impl Lowering<'_> {
                             return None;
                         };
                         let (Domain::Integer, index) = self.expression(index, scope)? else {
-                            return None;
+                            normalizer_feedback::unreachable!(
+                                "admitted array subscript lowers to integer"
+                            )
                         };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
@@ -770,7 +782,10 @@ impl Lowering<'_> {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
                 }
-                S::ThisConstructor(args) if self.receiver_layout.is_some() => {
+                S::ThisConstructor(args) => {
+                    self.receiver_layout
+                        .as_ref()
+                        .expect_invariant("constructor delegation has a receiver layout");
                     let (target, constructor) =
                         crate::admission::constructor_for_arity(self.owner, args.len())?;
                     let lowered = args
@@ -794,10 +809,20 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::ObjectSuperConstructor if self.receiver_layout.is_some() => {
+                S::ObjectSuperConstructor => {
+                    self.receiver_layout
+                        .as_ref()
+                        .expect_invariant("super constructor delegation has a receiver layout");
                     (Action::Scope { body: Vec::new() }, false)
                 }
-                S::Return(None) if returns == Domain::Unit => (unit_return(), true),
+                S::Return(None) => {
+                    if returns != Domain::Unit {
+                        normalizer_feedback::unreachable!(
+                            "admitted bare return has the unit domain"
+                        );
+                    }
+                    (unit_return(), true)
+                }
                 S::Return(Some(expression)) => {
                     let value = self.return_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
@@ -834,7 +859,9 @@ impl Lowering<'_> {
                     )
                     .expect_invariant("fixed while proof recomputation follows the same inputs");
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted statement condition lowers to boolean"
+                        )
                     };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     let setup = if matches!(statement, S::DoWhile { .. }) {
@@ -855,7 +882,9 @@ impl Lowering<'_> {
                 }
                 S::While { cond, body } if crate::admission::local_pre_test_operand(cond) => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted statement condition lowers to boolean"
+                        )
                     };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Start with the zero-iteration candidate, preserving the
@@ -873,7 +902,9 @@ impl Lowering<'_> {
                 }
                 S::DoWhile { cond, body } => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted statement condition lowers to boolean"
+                        )
                     };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::PostTestLoop { body, condition }, false)
@@ -920,7 +951,9 @@ impl Lowering<'_> {
                                     Domain::Text | Domain::NullableText,
                                     J::Lit(JavaLit::StrUnits(s)),
                                 ) => text_labels.push(b::text_units(s.clone()).admit(Ty::Text)),
-                                _ => return None,
+                                _ => normalizer_feedback::unreachable!(
+                                    "admitted switch label matches the selector domain"
+                                ),
                             }
                         }
                         // A top-level separator exits this dispatch, not the
@@ -986,11 +1019,7 @@ impl Lowering<'_> {
                     let condition = self.expression(condition_source, scope)?.1;
                     let setup = vec![
                         Action::RequirePrivateAlias {
-                            references: proof
-                                .receivers
-                                .into_iter()
-                                .map(reference)
-                                .collect(),
+                            references: proof.receivers.into_iter().map(reference).collect(),
                         },
                         Action::StoreObjectField {
                             object: reference(proof.receivers[0]),
@@ -1036,7 +1065,9 @@ impl Lowering<'_> {
                 {
                     let proof =
                         crate::admission::fixed_for::RectangularCounter::from_for(statement)
-                            .expect_invariant("rectangular loop proof was selected by the arm guard");
+                            .expect_invariant(
+                                "rectangular loop proof was selected by the arm guard",
+                            );
                     if scope.get(proof.target) != Some(&Domain::Integer) {
                         return None;
                     }
@@ -1072,8 +1103,14 @@ impl Lowering<'_> {
                     var_name,
                     iterable,
                     body,
-                } if crate::admission::integral(var_type) => {
-                    let (total, offset) = crate::admission::array_sum(var_name, body)?;
+                } => {
+                    if !crate::admission::integral(var_type) {
+                        normalizer_feedback::unreachable!(
+                            "admitted enhanced for loop has an integral variable"
+                        );
+                    }
+                    let (total, offset) = crate::admission::array_sum(var_name, body)
+                        .expect_invariant("admitted enhanced for loop has a proved array sum");
                     if scope.get(total) != Some(&Domain::Integer) {
                         return None;
                     }
@@ -1168,7 +1205,9 @@ impl Lowering<'_> {
                     let mut lexical = scope.clone();
                     let setup = if header.assigns_outer {
                         if lexical.get(header.counter) != Some(&Domain::Integer) {
-                            return None;
+                            normalizer_feedback::unreachable!(
+                                "admitted assigned loop counter is an initialized integer local"
+                            )
                         }
                         vec![Action::AssignLocal {
                             name: header.counter.into(),
@@ -1406,7 +1445,9 @@ impl Lowering<'_> {
                         )
                     }
                     if scope.contains_key(pattern.name) {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted continuation pattern has a fresh lexical name"
+                        )
                     }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
                     if !matches!(
@@ -1487,7 +1528,9 @@ impl Lowering<'_> {
                     else_block,
                 } => {
                     let (Domain::Bool, condition) = self.expression(cond, scope)? else {
-                        return None;
+                        normalizer_feedback::unreachable!(
+                            "admitted statement condition lowers to boolean"
+                        )
                     };
                     let (yes, yes_exit) =
                         self.statements(then_block, &mut scope.clone(), returns, key)?;

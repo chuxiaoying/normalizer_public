@@ -587,7 +587,10 @@ impl<'a> Lowering<'a> {
         };
         let nullable = match crate::admission::source_nullable_parameter(owner, method, name, ty) {
             Ok(nullable) => nullable,
-            Err(detail) => return self.refuse("NORM-SOURCE-ANNOTATION", detail),
+            Err(detail) => normalizer_feedback::unreachable!(
+                "admitted parameter annotation became invalid: {}",
+                detail
+            ),
         };
         if nullable {
             match domain {

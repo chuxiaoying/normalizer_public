@@ -170,7 +170,6 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                 method.body().is_some() == method.is_default()
             };
             has_correct_body
-                && !method.is_native()
                 && method.throws().is_empty()
                 && method.annotations().is_empty()
                 && method.type_parameters().is_empty()
@@ -365,7 +364,7 @@ fn effective_interface_members<'a>(
         active: &mut BTreeSet<String>,
         out: &mut Vec<InterfaceMember<'a>>,
     ) -> Option<()> {
-        if !plain_source_interface(interface) || interface.supertype().is_some() {
+        if !plain_source_interface(interface) {
             return None;
         }
         let name = interface.full_name();
@@ -584,9 +583,6 @@ fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<Str
 }
 
 fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::JavaField) -> bool {
-    if field.has_initializer() {
-        return false;
-    }
     let mut all = class
         .methods()
         .iter()
@@ -1465,7 +1461,7 @@ pub(crate) fn validate_with_receiver(
         }
     }
     if !methods.contains_key(entry) {
-        return Err(error("NORM-ENTRY", entry));
+        normalizer_feedback::unreachable!("resolved source entry has an admitted method key");
     }
     let mut graph = BTreeMap::new();
     let mut exception_bindings = ExceptionBindings::new();
@@ -1511,11 +1507,7 @@ pub(crate) fn validate_with_receiver(
                     owner: ref receiver_name,
                     member,
                     ..
-                } if receiver_name == "this"
-                    && closed_receiver
-                    && !m.is_static()
-                    && !owner.is_interface() =>
-                {
+                } if receiver_name == "this" && closed_receiver => {
                     // The selected entry and its same-owner helpers use the
                     // actual assembled receiver, just like unqualified calls.
                     (owner.full_name(), member)
@@ -2227,7 +2219,7 @@ fn statements(
 /// original RHS so dependency checking and IR lowering never replay it.
 pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        return None;
+        normalizer_feedback::unreachable!("parsed compound array assignment has a binary RHS");
     };
     (matches!(left.as_ref(), E::ArrayAccess { .. })
         && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod))
@@ -2236,7 +2228,7 @@ pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
 
 pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        return None;
+        normalizer_feedback::unreachable!("parsed compound field assignment has a binary RHS");
     };
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }

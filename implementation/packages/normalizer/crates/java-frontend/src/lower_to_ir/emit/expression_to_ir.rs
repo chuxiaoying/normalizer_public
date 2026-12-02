@@ -486,7 +486,9 @@ impl Lowering<'_> {
                         B::Le => O::Le,
                         B::Gt => O::Gt,
                         B::Ge => O::Ge,
-                        _ => return None,
+                        _ => normalizer_feedback::unreachable!(
+                            "admitted decimal operator has an IR lowering"
+                        ),
                     };
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
@@ -809,7 +811,9 @@ impl Lowering<'_> {
                     self.owner,
                     &format!("N.{method}"),
                     args.len(),
-                )? {
+                )
+                .expect_invariant("source text intrinsic was selected by the arm guard")
+                {
                     SourceIntrinsic::Trim => (
                         if domain == Text {
                             Text
