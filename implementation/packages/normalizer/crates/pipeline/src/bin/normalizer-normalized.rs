@@ -35,10 +35,12 @@ fn run() -> Result<(), String> {
         }
         ("--check-input-manifests", [root]) => manifests::check(std::path::Path::new(root))?,
         ("--project", [path, entry, locator]) => {
-            let result = carrier::read_project(std::path::Path::new(path))
-                .and_then(|loaded| loaded.render_entry(entry))
-                .map_err(|error| source_request(error, locator))?;
-            print!("{result}");
+            print!(
+                "{}",
+                carrier::read_project(std::path::Path::new(path))
+                    .and_then(|loaded| loaded.render_entry(entry))
+                    .map_err(|error| source_request(error, locator))?
+            );
         }
         ("--source", [root, entry]) => {
             let path = std::path::Path::new(root);
