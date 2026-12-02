@@ -1,0 +1,19 @@
+implementation/tools/scenarios/module-project.mjs
+  s_bf25257a817dfa::t_2e4e4292b8fc6f 12,56-62,64,106,114,120
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "66c9f898dee02ae20d3643d964f038fdb37a1ada",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
