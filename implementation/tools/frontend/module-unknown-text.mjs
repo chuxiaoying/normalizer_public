@@ -28,6 +28,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   }));
   const bindings = new Map(fn.parameters.map((param, i) => [checker.getSymbolAtLocation(param.name), params[i]]));
   const bound = node => node && ts.isIdentifier(node) && bindings.get(checker.getSymbolAtLocation(node));
+  const locals = new Map();
   const literal = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
   const guardDepth = depth => {
     if (depth > 96) panic.capacity('native text decision nesting budget exceeded at ' + location, {location});
@@ -35,6 +36,8 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const value = (node, depth) => {
     guardDepth(depth);
     node = unwrapParens(node);
+    const local = ts.isIdentifier(node) && locals.get(checker.getSymbolAtLocation(node));
+    if (local) return {kind: 'binding', name: local};
     const input = bound(node);
     if (literal(node) || input) {
       const type = checker.getTypeAtLocation(node);
@@ -99,6 +102,18 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const test = native ? {op: 'wide_text_test', value: input}
         : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
       return {op: 'branch', condition: test, yes: node.negate ? other : taken, no: node.negate ? taken : other};
+    }
+    if (ts.isVariableStatement(first) && first.declarationList.flags & ts.NodeFlags.Const
+        && first.declarationList.declarations.length === 1) {
+      const [declaration] = first.declarationList.declarations;
+      if (ts.isIdentifier(declaration.name) && declaration.initializer) {
+        const result = value(declaration.initializer, depth + 1);
+        if (result) {
+          const name = `<bound:${locals.size}>`;
+          locals.set(checker.getSymbolAtLocation(declaration.name), name);
+          return {op: 'let', name, value: text(result, projections)};
+        }
+      }
     }
     if (ts.isReturnStatement(first) && first.expression) {
       const result = value(first.expression, depth + 1);
