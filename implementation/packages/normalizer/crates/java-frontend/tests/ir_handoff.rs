@@ -80,6 +80,48 @@ fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
 }
 
 #[test]
+fn startup_interface_calls_keep_the_selected_allocation_identity() {
+    let setup = "interface Step { int apply(int units); }
+         class First implements Step { public int apply(int units) { return units + 1; } }
+         class Second implements Step { public int apply(int units) { return units + 2; } }";
+    let constructors = [
+        (
+            "class Counter {
+                 private Step step;
+                 Counter(Step initial, Step selected) { this.step = initial; this.step = selected; }
+                 int run(int units) { return step.apply(units); }
+             }
+             class Entry { static final Counter INSTANCE = new Counter(new First(), new Second()); }",
+            "Entry.INSTANCE:argument:1",
+        ),
+        (
+            "class Counter {
+                 private Step step;
+                 void setStep(Step selected) { this.step = selected; }
+                 int run(int units) { return step.apply(units); }
+             }
+             class Entry {
+                 static final Second HELPER = new Second();
+                 static final Counter INSTANCE = new Counter();
+                 static { INSTANCE.setStep(HELPER); }
+             }",
+            "Entry.HELPER",
+        ),
+    ];
+    for (source, expected_identity) in constructors {
+        let lowered = lower_at(&format!("{setup} {source}"), "src/Entry.java#Entry.INSTANCE.run")
+            .expect("the startup assignment binds the actual interface implementation");
+        let Node::InvokeVirtual { receiver, args, .. } = &lowered.functions[&lowered.entry].body
+        else {
+            panic!("expected the original dispatch through the declared interface");
+        };
+        assert!(matches!(receiver.as_ref(), Node::AssemblyReference { identity, nominal, .. }
+            if identity == expected_identity && nominal == "Second"));
+        assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "units"));
+    }
+}
+
+#[test]
 fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
     let lowered = lower_at(
         "class Entry {

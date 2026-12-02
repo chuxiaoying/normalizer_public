@@ -128,7 +128,7 @@ impl SourceReceiver {
         let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied() else {
             return Err("static assembly setter receiver used before its declaration".into());
         };
-        let Some(JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
+        let Some(actual @ JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
             return Err("static assembly setter dependency used before its declaration".into());
         };
         let holder = program
@@ -158,8 +158,12 @@ impl SourceReceiver {
                     && field.name() == name
             })
             .ok_or("static assembly setter needs a plain internal object field")?;
-        if initialized.get(operand.as_str()).copied() != Some(assigned.java_type())
-            || !dependency.fields().is_empty()
+        if !assembly_dependency_assignable(
+            program,
+            assigned.java_type(),
+            actual,
+            dependency,
+        ) || !dependency.fields().is_empty()
         {
             return Err("static assembly setter needs an exact stateless source dependency".into());
         }
@@ -237,9 +241,7 @@ impl SourceReceiver {
                 else {
                     return Err("only direct receiver constructor assignments are supported".into());
                 };
-                if !matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this")
-                    || !seen.insert(field.as_str())
-                {
+                if !matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this") {
                     return Err("ambiguous receiver field initialization".into());
                 }
                 let declaration = class
@@ -253,6 +255,14 @@ impl SourceReceiver {
                     .ok_or(
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
+                if !seen.insert(field.as_str())
+                    && (declaration.is_final()
+                        || super::source_ports::marked(class, declaration)
+                        || super::entry_state(class, declaration)
+                        || !matches!(checked_args[index], AssemblyArgument::Object(_)))
+                {
+                    return Err("ambiguous receiver field initialization".into());
+                }
                 stores.push((declaration, index));
             }
         } else if class.is_record() {
@@ -524,10 +534,19 @@ fn allocated_dependency<'a>(
     let class = program.find_class(name)?;
     (class.fields().is_empty()
         && assembly_allocation(program, actual, arg)
-        && (declared == actual
-            || crate::admission::specialized_interface(program, declared).is_some()
-                && crate::admission::implements_specialization(program, class, declared)))
+        && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
+}
+
+fn assembly_dependency_assignable(
+    program: &JavaProgram,
+    declared: &JavaType,
+    actual: &JavaType,
+    class: &JavaClass,
+) -> bool {
+    declared == actual
+        || super::specialized_interface(program, declared).is_some()
+            && super::implements_specialization(program, class, declared)
 }
 
 pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &JavaExpr) -> bool {
