@@ -380,14 +380,14 @@ rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	201	1	201			0	.declared_field_type(ty, fields[i + 1..].iter().map(String::as_str))	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	202	1	202			0	.map(Some)	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	203	1	203			0	".ok_or_else(|| ""undeclared state field"".into());"	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	217	1	217			0	return Err(format!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	218	1	218			0	"""adapter parameter {} disagrees with its declared domain {domain}"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	219	1	219			0	parameter.name,	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	220	1	220			0	));	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	224	1	224			0	return Err(format!(	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	225	1	225			0	"""adapter result disagrees with declared domain {}"","	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	226	1	226			0	self.returns	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	227	1	227			0	));	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	217	1	217			0	return Err(format!(	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	218	1	218			0	"""adapter parameter {} disagrees with its declared domain {domain}"","	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	219	1	219			0	parameter.name,	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	220	1	220			0	));	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	224	1	224			0	return Err(format!(	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	225	1	225			0	"""adapter result disagrees with declared domain {}"","	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	226	1	226			0	self.returns	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	227	1	227			0	));	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	238	1	238			0	return false;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	273	1	273			0	Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => false,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	314	1	314			0	"return Err(""external business result disagrees with port type"".into());"	待处置	尚未修改源码
@@ -410,8 +410,8 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kern
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	195	36	195	57	1:false	0	i + 1 == fields.len()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	197	24	197	74	1:true	0	!self.types.contains_key(ty.trim_end_matches('?'))	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	197	24	197	74	1:false	0	!self.types.contains_key(ty.trim_end_matches('?'))	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	216	16	216	67	1:true	0	!self.matches_adapter_domain(&parameter.ty, domain)	待处置	尚未修改源码
-rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	223	12	223	75	1:true	0	!self.matches_adapter_domain(&signature.returns, &self.returns)	待处置	尚未修改源码
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	216	16	216	67	1:true	0	!self.matches_adapter_domain(&parameter.ty, domain)	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:217:17；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
+rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	223	12	223	75	1:true	0	!self.matches_adapter_domain(&signature.returns, &self.returns)	新增 UNEXPECTED 断点	1336ef8ddb6bbc3456448212c14c97be12ab1927:224:13；只处置不一致侧。两个原失败均无 PERS，现报统一 UNEXPECTED。
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	234	13	234	25	1:false	0	Some(domain)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	264	17	264	52	1:false	0	record.fields.len() == fields.len()	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs	313	12	313	55	1:true	0	!self.matches_adapter_domain(checked, name)	待处置	尚未修改源码
