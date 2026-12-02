@@ -151,17 +151,13 @@ fi
 run_analysis() {
   case "$1" in
     source) "$KERNEL" --source "$2" "$3" ;;
-    module)
-      "$KERNEL" --check-input-manifests "$2" || return
+    module|scenario)
+      local project_root="$2"
+      if [[ "$1" == scenario ]]; then project_root="$3"; fi
+      "$KERNEL" --check-input-manifests "$project_root" || return
       ensure_frontend_dependencies >>"$scratch/prepare" 2>&1 ||
         { printf '[NORM-TOOLCHAIN] %s\n' "$(cat "$scratch/prepare")" >&2; return 1; }
-      node "$ROOT/tools/cli/typescript.mjs" "$KERNEL" module "${@:2}"
-      ;;
-    scenario)
-      "$KERNEL" --check-input-manifests "$3" || return
-      ensure_frontend_dependencies >>"$scratch/prepare" 2>&1 ||
-        { printf '[NORM-TOOLCHAIN] %s\n' "$(cat "$scratch/prepare")" >&2; return 1; }
-      node "$ROOT/tools/cli/typescript.mjs" "$KERNEL" scenario "${@:2}"
+      node "$ROOT/tools/cli/typescript.mjs" "$KERNEL" "$@"
       ;;
   esac
 }
