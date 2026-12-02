@@ -130,7 +130,7 @@ function libraryDeclaration(declaration) {
 function callableInput(parameter, checker) {
   if (!checker) panic.unexpected('a checked standalone callable input requires its TypeScript checker');
   const type = checker.getTypeAtLocation(parameter.name);
-  if (!(type.flags & ts.TypeFlags.Object)) return false;
+  if (!(type.flags & ts.TypeFlags.Object) || type.getSymbol()?.declarations?.some(libraryDeclaration)) return false;
   const members = checker.getPropertiesOfType(type);
   let hasCall = false;
   for (const member of members) {
