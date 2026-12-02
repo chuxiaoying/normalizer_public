@@ -2299,6 +2299,12 @@ fn statements(
                 expr(cond, at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
+            S::For { init: None, cond: None, update: None, body } => {
+                statements(body, at, calls, catch_admission)?;
+                if !closed_terminal_block(body) {
+                    return Err(error("NORM-LOOP", at));
+                }
+            }
             S::While { .. } | S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))
             }

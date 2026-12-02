@@ -1237,6 +1237,37 @@ fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_a
 }
 
 #[test]
+fn a_conditionless_for_keeps_its_first_body_and_abrupt_completion_in_ir() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Entry {
+             static int run(boolean valid, int input) {
+                 Reader reader = value -> value + 1;
+                 for (;;) {
+                     if (valid) return reader.get(input);
+                     throw new IllegalArgumentException();
+                 }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the loop to reach the engine");
+    };
+    let [Action::BoundedLoop { max_iterations, setup, condition, update, body }] = steps.as_slice()
+    else {
+        panic!("expected a single loop that retains its original body");
+    };
+    assert_eq!(*max_iterations, 1);
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(true)));
+    assert!(matches!(body.as_slice(),
+        [Action::Branch { condition: Node::Var { name }, yes, .. }, Action::Throw { .. }]
+        if name == "valid" && matches!(yes.as_slice(),
+            [Action::Return { value: Node::Invoke { args, .. } }]
+            if matches!(args.as_slice(), [Node::Var { name }] if name == "input"))));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

@@ -985,6 +985,20 @@ impl Lowering<'_> {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::Scope { body }, exits)
                 }
+                S::For { init: None, cond: None, update: None, body } => {
+                    let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
+                    // Source admission proved that the body cannot return to its implicit test.
+                    (
+                        Action::BoundedLoop {
+                            max_iterations: 1,
+                            setup: Vec::new(),
+                            condition: Self::constant(Domain::Bool, b::lit_bool(true)).1,
+                            update: Vec::new(),
+                            body,
+                        },
+                        exits,
+                    )
+                }
                 S::For {
                     init,
                     cond,

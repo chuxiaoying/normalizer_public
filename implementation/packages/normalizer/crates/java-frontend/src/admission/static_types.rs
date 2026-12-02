@@ -1945,6 +1945,9 @@ impl Admission<'_> {
                         self.prove_initialized_counter(&header, body, scope)?;
                     }
                 }
+                S::For { init: None, cond: None, update: None, body } => {
+                    self.block(body, &mut scope.clone())?;
+                }
                 S::ForEach { var_type, var_name, iterable, body } => {
                     self.expression(iterable, scope)?;
                     self.check_local_name(var_name, scope)?;
