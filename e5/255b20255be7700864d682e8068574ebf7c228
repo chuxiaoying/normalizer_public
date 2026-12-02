@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_ca9e6a53cb685c 168-195,206,585-590,671-672,751-760,765-766,777-803,872,878,883,890,933,943,946,958,1003,1211
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_847597b038260c 49-55,57-58,876,1052,1104-1106,1109-1114,1148,1173,1190,1206
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_4fd82412044968 722,790-791,1338
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_a01bd193b863f2 75-101
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/a-visible-receipt-method-adds-the-promotional-bonus-on-success/case.yaml
+  s_85b97adf1e602f::t_4d0b4357443334 17
+tests/e2e/cases/topics/external-boundaries/external-object-success-failure/Beans.ENTRY.score/visible-getter-can-add-one-to-the-received-score/case.yaml
+  s_85b97adf1e602f::t_efbb8333c9b991 17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e5255b20255be7700864d682e8068574ebf7c228",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
