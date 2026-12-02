@@ -604,16 +604,15 @@ impl SourceEntry {
         if Path::new(declaration_file).strip_prefix(root).ok() != Some(Path::new(file)) {
             return Err(fail("file does not declare the invocation root class"));
         }
-        let (target_class, receiver) = if let Some(field) = receiver_field {
+        let (target_class, declared_members, receiver) = if let Some(field) = receiver_field {
             let JavaType::Class(target) = field.java_type() else {
                 return Err(fail("receiver field must have a named class type"));
             };
-            let args = match field.initializer() {
-                Some(JavaExpr::New { java_type, args })
-                    if field.is_static() && field.is_final() && java_type == field.java_type() =>
-                {
-                    args
-                }
+            let (allocated, args) = match field.initializer() {
+                Some(JavaExpr::New {
+                    java_type: JavaType::Class(allocated),
+                    args,
+                }) if field.is_static() && field.is_final() => (allocated, args),
                 _ => {
                     return Err(fail(
                         "receiver field must be static final with a matching explicit constructor",
@@ -621,8 +620,25 @@ impl SourceEntry {
                 }
             };
             let declaration = program
-                .find_class(target)
+                .find_class(allocated)
                 .ok_or_else(|| fail("missing receiver assembly type"))?;
+            let declared_members = if allocated != target {
+                let interface = program
+                    .find_class(target)
+                    .filter(|interface| super::plain_source_interface(interface))
+                    .filter(|_| {
+                        super::implements_specialization(program, declaration, field.java_type())
+                    })
+                    .ok_or_else(|| {
+                        fail("receiver constructor does not implement the field's declared interface")
+                    })?;
+                Some(
+                    super::effective_interface_members(program, [interface])
+                        .ok_or_else(|| fail("receiver field interface members are not closed"))?,
+                )
+            } else {
+                None
+            };
             for port in declaration
                 .fields()
                 .iter()
@@ -645,9 +661,9 @@ impl SourceEntry {
             receiver
                 .certify_static_assembly(program, class)
                 .map_err(|detail| fail(&detail))?;
-            (declaration, Some(receiver))
+            (declaration, declared_members, Some(receiver))
         } else {
-            (class, None)
+            (class, None, None)
         };
         let compatible = target_class
             .methods()
@@ -657,6 +673,11 @@ impl SourceEntry {
                 !method.is_constructor()
                     && method.name() == method_name
                     && method.is_static() == receiver.is_none()
+                    && declared_members.as_ref().is_none_or(|members| {
+                        members
+                            .iter()
+                            .any(|(_, _, declared)| super::override_matches(declared, method))
+                    })
             });
         let overloaded = compatible.clone().nth(1).is_some();
         let mut candidates = compatible.filter(|(_, method)| {

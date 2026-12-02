@@ -16,6 +16,10 @@ impl Drop for Project {
 }
 
 fn lower(source: &str) -> LoweredEntry {
+    lower_at(source, "src/Entry.java#Entry.run").expect("Java must deliver IR")
+}
+
+fn lower_at(source: &str, locator: &str) -> Result<LoweredEntry, String> {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let project = Project(std::env::temp_dir().join(format!(
         "normalizer-java-handoff-{}-{}",
@@ -24,7 +28,27 @@ fn lower(source: &str) -> LoweredEntry {
     )));
     fs::create_dir_all(project.0.join("src")).unwrap();
     fs::write(project.0.join("src/Entry.java"), source).unwrap();
-    java_frontend::lower(&project.0, "src/Entry.java#Entry.run").expect("Java must deliver IR")
+    java_frontend::lower(&project.0, locator)
+}
+
+#[test]
+fn interface_typed_assembly_selects_the_concrete_source_body() {
+    let source = "interface Step { int step(int input); }
+        class AddTwo implements Step {
+            public int step(int input) { return input + 2; }
+            public int internal(int input) { return input * 10; }
+        }
+        class Entry { static final Step INSTANCE = new AddTwo(); }";
+    let locator = "src/Entry.java#Entry.INSTANCE.step";
+    let lowered = lower_at(source, locator).expect("the interface declares the selected method");
+    assert_eq!(lowered.entry, "AddTwo.step");
+    assert_eq!(lowered.context.function, locator);
+    assert!(matches!(lowered.functions[&lowered.entry].body, Node::Add { .. }));
+
+    let Err(error) = lower_at(source, "src/Entry.java#Entry.INSTANCE.internal") else {
+        panic!("an interface receiver may only call methods of its declared type");
+    };
+    assert!(error.contains("no entry method matches"), "{error}");
 }
 
 #[test]
