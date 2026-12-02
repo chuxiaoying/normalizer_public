@@ -558,7 +558,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   let localSequence = 0;
   for (const initializer of receiverAssembly) {
     const value = emitOperand(lowerExpression(initializer, sf, lowerCall), new Map());
-    if (!['number', 'bool', 'text', 'text?'].includes(value.type)) fail('object receiver requires a closed pure scalar initializer');
+    if (!['number', 'bool', 'text', 'text?', 'number[]'].includes(value.type)) fail('object receiver requires a closed pure scalar or numeric vector initializer');
     if (requiresAcquisition(value.node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:562:42");
     const name = acquisitionName();
     startup.push({op: 'let', name, value: value.node});
