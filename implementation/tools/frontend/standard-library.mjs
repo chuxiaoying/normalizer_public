@@ -1,5 +1,6 @@
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
+import { panic } from '../diagnostics/internal.mjs';
 
 const specifier = '@normalizer/stdlib';
 export const officialModulePath = '/__normalizer_builtin__/stdlib.d.ts';
@@ -40,8 +41,9 @@ export function standardCalls(checker, fail) {
       return;
     }
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
+    if (node.typeArguments?.length) panic.unreachable('the checked official namespace has no generic members');
     if (signature?.getSourceFile().fileName !== officialModulePath
-        || node.questionDotToken || callee.questionDotToken || node.typeArguments?.length
+        || node.questionDotToken || callee.questionDotToken
         || node.arguments.some(ts.isSpreadElement)) {
       fail('unsupported official @normalizer/stdlib member call');
     }

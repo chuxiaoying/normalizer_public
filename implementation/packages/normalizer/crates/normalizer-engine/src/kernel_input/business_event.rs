@@ -21,10 +21,13 @@ fn bind_receipt<'a>(
     identities: &BTreeMap<u64, math::ObservationIdentity>,
     issued: &mut BTreeSet<u64>,
     ctx: &mut crate::FormatCtx,
-) -> Result<(&'a Expr, u64, String)> {
+) -> (&'a Expr, u64, String) {
     let binding_id = receipt.binding_id();
     let position = ctx.receipt_count();
-    need(issued.insert(binding_id), "duplicate operation receipt")?;
+    normalizer_feedback::assert_invariant!(
+        issued.insert(binding_id),
+        "operation receipt bindings are unique"
+    );
     ctx.bind_business_event(
         binding_id,
         position,
@@ -34,7 +37,7 @@ fn bind_receipt<'a>(
             .clone(),
         guard.clone(),
     );
-    Ok((receipt.response(), binding_id, format!("$e_{position}")))
+    (receipt.response(), binding_id, format!("$e_{position}"))
 }
 
 // Replace only the exact normal-condition conjuncts of an earlier closed
@@ -47,7 +50,11 @@ fn guarded_closed_return(
     response: &Expr,
     spec: &super::port_completion::PortSpec,
 ) -> Option<Expr> {
-    if spec.exceptions.len() < 2 || guard.may_observe_sql_unknown() {
+    normalizer_feedback::assert_invariant!(
+        spec.exceptions.len() >= 2,
+        "a closed port has multiple exception variants"
+    );
+    if guard.may_observe_sql_unknown() {
         return None;
     }
     let without = |mut required: std::collections::HashSet<Expr>| {
@@ -149,8 +156,8 @@ pub(super) fn observations(
     let mut names = names;
     let alternatives = &result.terminal;
     let projected_record = result.source_record_return.as_deref();
-    // The Java boundary already certified the same declared, noncyclic
-    // record on every normal return. Validate and render its contents,
+    // The Java boundary snapshots the declared, noncyclic record on each
+    // normal return. Validate and render the merged contents,
     // not the internal reference token. Throws remain distinct.
     let returned = projected_record
         .map(|fields| b::array_lit(fields.iter().map(|(_, field)| field.clone()).collect()))
@@ -356,7 +363,7 @@ pub(super) fn observations(
                     &event_identities,
                     &mut issued,
                     &mut ctx,
-                )?;
+                );
                 let mut item = ctx.with_business_evaluation_guard(&event.guard, |ctx| {
                     sql.project(event.arguments(), &receipt, &mut tables, ctx)
                 })?;
@@ -394,7 +401,7 @@ pub(super) fn observations(
                     &event_identities,
                     &mut issued,
                     &mut ctx,
-                )?;
+                );
                 if spec.exceptions.len() > 1 {
                     closed_ports.insert(binding_id, (&event.guard, response, spec.as_ref()));
                 }
@@ -439,10 +446,10 @@ pub(super) fn observations(
                             if let (Ty::Record(fields), Some(values)) =
                                 (parameter, arg.as_array_lit())
                             {
-                                need(
+                                normalizer_feedback::assert_invariant!(
                                     values.len() == fields.len(),
-                                    "source port argument lost declared record fields",
-                                )?;
+                                    "a checked port argument preserves its declared record fields"
+                                );
                                 let named = fields
                                     .keys()
                                     .cloned()
@@ -564,12 +571,12 @@ pub(super) fn observations(
             }
             TerminalOutcome::ThrowValue(value) => {
                 validate_ids(value, &issued, None)?;
-                need(
+                normalizer_feedback::assert_invariant!(
                     value.as_lit().is_some()
                         || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, .. })
                     if entry.parameter_type(name) == Some("unknown")),
-                    "classless throw has no approved input origin",
-                )?;
+                    "a classless throw retains its admitted literal or unknown parameter"
+                );
                 if let Some((_, _, guard)) = exceptions
                     .iter_mut()
                     .find(|(class, payload, _)| class.is_none() && payload.as_ref() == Some(value))
@@ -580,12 +587,7 @@ pub(super) fn observations(
                 }
             }
             TerminalOutcome::Return(value) => {
-                if projected_record.is_some() {
-                    need(
-                        alternatives.same_normal_return_value() == Some(value),
-                        "record projection requires the same object on every normal return",
-                    )?;
-                } else {
+                if projected_record.is_none() {
                     validate_ids(value, &issued, Some(temporal_names))?;
                 }
             }

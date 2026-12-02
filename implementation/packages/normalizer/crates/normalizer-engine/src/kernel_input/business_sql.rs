@@ -66,7 +66,7 @@ impl Engine<'_> {
         path: Expr,
     ) -> Result<()> {
         need(
-            self.project.exceptions.contains_key(&write.exception),
+            self.project.type_only_exception(&write.exception),
             "undeclared SQL failure type",
         )?;
         let mut args = Vec::new();
@@ -228,10 +228,10 @@ fn render_statement(
     args: &[String],
     predicate_order: &[usize],
 ) -> Result<String> {
-    need(
+    normalizer_feedback::assert_invariant!(
         write.operands().count() == args.len(),
-        "SQL operand count mismatch",
-    )?;
+        "SQL statement preserves its acquired operand count"
+    );
     let columns: Vec<_> = write
         .assignments
         .iter()

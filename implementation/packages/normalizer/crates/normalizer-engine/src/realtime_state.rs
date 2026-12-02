@@ -84,15 +84,6 @@ impl TerminalAlternatives {
         }
     }
 
-    /// Identity shared by every normal completion; throws have no value.
-    pub(super) fn same_normal_return_value(&self) -> Option<&Expr> {
-        let mut returns = self.0.iter().filter_map(|item| match &item.outcome {
-            TerminalOutcome::Return(value) => Some(value),
-            _ => None,
-        });
-        let value = returns.next()?;
-        returns.all(|other| other == value).then_some(value)
-    }
 
     pub(super) fn normalize_pure_return_choices(
         &mut self,
