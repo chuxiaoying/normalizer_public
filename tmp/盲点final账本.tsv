@@ -602,7 +602,7 @@ rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_
 js-block	implementation/tools/cli/invoke-kernel.mjs	13	53	13	57	(267, 720, 'invokeKernel')	0	: ''	新增 UNEXPECTED 断点	8c907868dc19b70382e319d2de1efab6cf59b79f:12:25；替换无状态、无信号、无启动错误的静默空后缀；正常退出和明确的信号、启动错误保持原诊断。
 js-block	implementation/tools/cli/typescript.mjs	35	4	35	10	(0, 1835, '')	0	else	已有合法断点	else 体原本就是统一 UNREACHABLE，不叠加第四类
 js-function	implementation/tools/diagnostics/internal.mjs	30	16	30	75	(885, 944, 'unreachable')	0	(message, context) => stop('UNREACHABLE', message, context)	已有合法断点	仅构造既有 UNREACHABLE 诊断反馈，不改原三类
-js-block	implementation/tools/diagnostics/internal.mjs	54	48	54	56	(1221, 2254, 'reportFailure')	0	?? error	待处置	尚未修改源码
+js-block	implementation/tools/diagnostics/internal.mjs	54	48	54	56	(1221, 2254, 'reportFailure')	0	?? error	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:57:14；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/module-event.mjs	135	88	137	6	(3001, 33551, 'readModuleEvent')	0	{	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:135:90；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/module-event.mjs	209	102	211	6	(9567, 15510, 'lowerValue')	0	{	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:207:104；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/module-event.mjs	224	23	224	75	(9567, 15510, 'lowerValue')	0	fail('unbound local record field ' + n.getText(sf));	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:220:23；冻结账本精确零命中侧，现统一终止。
@@ -618,12 +618,12 @@ js-block	implementation/tools/frontend/module-tuple.mjs	42	31	42	35	(791, 10499,
 js-block	implementation/tools/frontend/module-tuple.mjs	184	24	184	75	(791, 10499, 'compileTypedTuple')	0	? {kind: 'literal', items: call.elements.map(slot)}	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:184:26；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/module-tuple.mjs	163	39	163	48	(7261, 9436, 'truth')	0	?? [type]	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:163:42；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/module-unknown-text.mjs	76	24	76	31	(4319, 5515, 'sequence')	0	return;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:76:24；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/source-syntax.mjs	135	30	135	38	(6202, 6699, 'nativeTextErrorConstructor')	0	?.length	待处置	尚未修改源码
+js-block	implementation/tools/frontend/source-syntax.mjs	135	30	135	38	(6202, 6699, 'nativeTextErrorConstructor')	0	?.length	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:135:54；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/source-syntax.mjs	157	30	157	47	(7289, 7731, 'staticMemberName')	0	return undefined;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:157:30；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/source-text.mjs	13	62	13	74	(299, 629, 'readSourceText')	0	throw error;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:14:62；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	56	27	56	34	(3269, 3601, 'visit')	0	return;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:56:27；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	74	54	74	61	(3853, 5459, 'resolvedRecord')	0	return;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:74:54；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/standalone.mjs	75	89	75	97	(3853, 5459, 'resolvedRecord')	0	?.length	待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	75	89	75	97	(3853, 5459, 'resolvedRecord')	0	?.length	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:75:113；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	88	20	88	27	(3853, 5459, 'resolvedRecord')	0	return;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:88:20；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	181	94	183	6	(8519, 10351, '')	0	{	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:181:96；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	250	24	250	44	(12705, 15871, 'compile')	0	fail(formals.error);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:248:24；冻结账本精确零命中侧，现统一终止。
@@ -632,14 +632,14 @@ js-block	implementation/tools/frontend/standalone.mjs	562	42	563	77	(16235, 6383
 js-block	implementation/tools/frontend/standalone.mjs	326	9	326	109	(17874, 18505, 'bindRecord')	0	fail('same public record name resolves to different declarations or field domains: ' + record.name);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:322:9；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	367	29	367	55	(20465, 20984, 'requiresAcquisition')	0	return acquired.get(node);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:363:29；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	489	11	489	94	(23971, 32339, 'lowerCall')	0	fail('optional access fallback needs a defined non-null field on its present arm');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:485:11；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/standalone.mjs	538	54	538	62	(23971, 32339, 'lowerCall')	0	?.length	待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	538	54	538	62	(23971, 32339, 'lowerCall')	0	?.length	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:534:92；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	550	64	550	72	(23971, 32339, 'lowerCall')	0	?.length	已删除重复检查	本地和跨模块调用共用一次普通标识符判断；删除链接层重判和调用侧第二次可选类型参数检查。6 个真实 CLI 对照的状态、诊断和 stdout 逐字节一致。
 js-block	implementation/tools/frontend/standalone.mjs	551	17	551	149	(23971, 32339, 'lowerCall')	0	throw new DiagnosticFailure('NORM-ADAPTER-UNSUPPORTED', 'linked call has no closed project function: ' + node.expression.getText());	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:548:17；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	620	37	620	96	(35291, 36229, 'lowerNullableCallable')	0	fail('returned callable needs a checked nullable closure');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:616:37；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	669	66	669	115	(36232, 54704, 'emitOperand')	0	fail('optional call needs an acquired callable');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:665:66；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	704	37	704	91	(36232, 54704, 'emitOperand')	0	&& !(isTextDomain(lowered.type) && isTextDomain(type))	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:700:40；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	705	13	705	71	(36232, 54704, 'emitOperand')	0	fail('default argument needs its checked parameter type');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:701:13；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/standalone.mjs	735	36	735	110	(36232, 54704, 'emitOperand')	0	fail('recursive linked function is not a closed scalar helper: ' + label);	待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	735	36	735	110	(36232, 54704, 'emitOperand')	0	fail('recursive linked function is not a closed scalar helper: ' + label);	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:731:36；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	737	113	739	8	(36232, 54704, 'emitOperand')	0	{	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:733:115；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	741	80	741	128	(36232, 54704, 'emitOperand')	0	fail('linked helper has wrong arity: ' + label);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:735:80；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	752	22	752	98	(36232, 54704, 'emitOperand')	0	fail('linked helper result is outside the declared value domain: ' + label);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:746:22；冻结账本精确零命中侧，现统一终止。
@@ -648,7 +648,7 @@ js-block	implementation/tools/frontend/standalone.mjs	795	125	797	6	(36232, 5470
 js-block	implementation/tools/frontend/standalone.mjs	881	21	881	92	(36232, 54704, 'emitOperand')	0	fail('entry receiver field is not a proved acquired scalar: ' + field);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:875:21；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	890	22	890	105	(36232, 54704, 'emitOperand')	0	fail('field does not belong to the checked record path: ' + expr.target.join('.'));	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:884:22；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	896	58	896	89	(36232, 54704, 'emitOperand')	0	|| binding?.type !== 'number[]'	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:890:61；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/standalone.mjs	898	8	900	6	(36232, 54704, 'emitOperand')	0		待处置	尚未修改源码
+js-block	implementation/tools/frontend/standalone.mjs	898	8	900	6	(36232, 54704, 'emitOperand')	0		新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:893:7；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	746	52	746	130	(43209, 43567, '')	0	fail('linked helper argument is outside the declared value domain: ' + label);	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:740:52；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	943	7	943	75	(54707, 55169, 'returnValue')	0	fail('returned expression disagrees with the declared scalar type');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:937:7；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	981	26	981	83	(55991, 62087, 'statements')	0	fail('destructured field needs a supported scalar type');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:975:26；冻结账本精确零命中侧，现统一终止。
@@ -656,9 +656,9 @@ js-block	implementation/tools/frontend/standalone.mjs	1020	38	1020	88	(55991, 62
 js-block	implementation/tools/frontend/standalone.mjs	1046	54	1046	108	(55991, 62087, 'statements')	0	fail('switch label disagrees with its selector type');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:1040:54；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	1050	50	1050	56	(55991, 62087, 'statements')	0	: 'eq'	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:1044:52；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/standalone.mjs	1039	64	1039	112	(60821, 61060, 'arm')	0	fail('switch clause requires a returning body');	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:1033:64；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/frontend/standard-library.mjs	44	27	44	35	(1326, 2475, '')	0	?.length	待处置	尚未修改源码
+js-block	implementation/tools/frontend/standard-library.mjs	44	27	44	35	(1326, 2475, '')	0	?.length	新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:44:51；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/ts-diagnostics.mjs	25	43	25	59	(949, 1145, 'rejectDirective')	0	?? file.fileName	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:25:46；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/typed-module.mjs	59	5	59	16	(2791, 2949, '')	0	: undefined	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:60:7；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/frontend/typed-module.mjs	125	92	125	104	(5205, 6521, 'hasAny')	0	return true;	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:126:92；冻结账本精确零命中侧，现统一终止。
-js-block	implementation/tools/scenarios/module-project.mjs	53	70	55	6	(2127, 4033, 'compile')	0		待处置	尚未修改源码
+js-block	implementation/tools/scenarios/module-project.mjs	53	70	55	6	(2127, 4033, 'compile')	0		新增 UNEXPECTED 断点	6a1e0cbd38e033f06a688742b54ce75e8676999f:54:7；冻结账本精确零命中侧，现统一终止。
 js-block	implementation/tools/scenarios/module-project.mjs	79	92	79	102	(2127, 4033, 'compile')	0	?? expr.op	新增 UNEXPECTED 断点	c847ba6ede56b044c4fc8e7e2d224b15cef5b5a0:79:95；冻结账本精确零命中侧，现统一终止。
