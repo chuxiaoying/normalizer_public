@@ -31,6 +31,12 @@ fn scalar(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long" | "boolean"))
 }
 
+fn scalar_assignable(source: &JavaType, target: &JavaType) -> bool {
+    source == target
+        || matches!((source, target), (JavaType::Primitive(from), JavaType::Primitive(to))
+            if from == "int" && to == "long")
+}
+
 pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     let interfaces: BTreeMap<_, _> = program
         .classes
@@ -239,7 +245,7 @@ fn lower(
                     error("method reference needs a unique closed instance declaration")
                 })?;
             if member_signature.package != caller_package
-                || member_signature.returns != sam.return_type
+                || !scalar_assignable(&member_signature.returns, &sam.return_type)
                 || !member_signature
                     .parameters
                     .iter()
