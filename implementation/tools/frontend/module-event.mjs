@@ -23,7 +23,7 @@ function hostType(node, checker) {
 }
 
 function closedFormals(formals, role, checker) {
-  return formals.map(p => {
+  return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map(p => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters`);
     }
