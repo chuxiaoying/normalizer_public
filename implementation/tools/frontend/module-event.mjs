@@ -15,7 +15,11 @@ function fail(message) {
 const parameterAliases = new Map([['boolean', 'bool'], ['string', 'text']]);
 function hostType(node, checker) {
   if (!node) fail('entry and external bindings require explicit types');
-  if (isNullableTextType(checker.getTypeAtLocation(node))) return 'text?';
+  const declared = checker.getTypeAtLocation(node);
+  if (isNullableTextType(declared)) return 'text?';
+  const completion = checker.getAwaitedType(declared);
+  if (completion && completion !== declared)
+    fail(`await requires a bound external task to supply the completion value of ${node.getText()}`);
   if (ts.isArrayTypeNode(node)) return hostType(node.elementType, checker) + '[]';
   const type = node.getText();
   if (!/^[A-Za-z_$][\w$]*$/.test(type)) fail(`unsupported module type ${type}`);
