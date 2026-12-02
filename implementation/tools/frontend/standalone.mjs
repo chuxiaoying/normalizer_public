@@ -71,13 +71,15 @@ const recordFieldDomain = field => typeof field === 'string' ? parameter(field) 
 function resolvedRecord(type, checker, node, nestedRecord) {
   if (!(type.flags & ts.TypeFlags.Object)) return;
   const symbol = type.aliasSymbol ?? type.getSymbol();
-  if (symbol?.declarations?.length !== 1) return;
-  const [declaration] = symbol.declarations;
-  if (declaration.getSourceFile().isDeclarationFile) panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
-  const isInterface = ts.isInterfaceDeclaration(declaration);
-  if (isInterface) expectCondition(declaration.heritageClauses == null, 'unexpected interface heritage');
+  const declarations = symbol?.declarations ?? [];
+  const isInterface = declarations.every(ts.isInterfaceDeclaration);
+  if (declarations.length === 0 || (declarations.length !== 1 && !isInterface)) return;
+  const [declaration] = declarations;
+  if (declarations.some(part => part.getSourceFile().isDeclarationFile))
+    panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
+  if (isInterface) expectCondition(declarations.every(part => part.heritageClauses == null), 'unexpected interface heritage');
   const members = isInterface
-    ? declaration.members
+    ? declarations.flatMap(part => [...part.members])
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
       ? declaration.type.members : undefined;
   const name = symbol.name;
