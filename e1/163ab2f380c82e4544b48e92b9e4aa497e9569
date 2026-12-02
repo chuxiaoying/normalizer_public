@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  h_c70aa1407e9daa 672-678,726-727,1224-1280
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e1163ab2f380c82e4544b48e92b9e4aa497e9569",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
