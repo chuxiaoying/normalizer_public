@@ -1,0 +1,47 @@
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-payload/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-object-payload/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-exception/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-host-conversion-is-not-a-proven-pure-callback-result/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-real-host-argument-must-not-be-omitted-from-the-contract/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-exception/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/a-text-literal-is-not-the-input-protected-by-the-null-guard/case.yaml
+  s_85b97adf1e602f::t_92cfcd09725b7b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-module-mutable-value-is-not-a-closed-scalar-input/case.yaml
+  s_85b97adf1e602f::t_92cfcd09725b7b 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-constant-port/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/mutable-array-is-not-a-closed-readonly-vector/case.yaml
+  s_85b97adf1e602f::t_92cfcd09725b7b 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/user-object-payload/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/plain-string-payload/case.yaml
+  s_85b97adf1e602f::t_1319cca95b9421 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-defaulted-formal-is-not-a-required-business-input/case.yaml
+  s_85b97adf1e602f::t_92cfcd09725b7b 1
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/negation-does-not-coerce-an-exact-business-number-to-boolean/case.yaml
+  s_85b97adf1e602f::t_92cfcd09725b7b 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0e00d1d926d98ec5f996ecd4d1008c4cd6609a0f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
