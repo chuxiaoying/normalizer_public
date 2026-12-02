@@ -1,0 +1,10 @@
+intent: "相对导入必须绑定实际可执行的工程内 TypeScript 源码；声明路径以 .ts 结尾不能替代对实际文件类型的核验。"
+profile: cli-ts-linked-source-non-ts
+entry: src/main.ts#run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/main.ts#run, returns: number}
+  P:
+    parameters:
+      value: {position: 0, type: number}
+  R: 'value + 17'

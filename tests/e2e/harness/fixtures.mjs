@@ -56,9 +56,9 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId, pa
     file + ': declare exactly one outcome');
   const keys = ['entry', 'intent', reject ? 'reject' : 'expected'];
   if (Object.hasOwn(fixture, 'profile') && cliCoverageModes.has(profile)) {
-    const typed = ['cli-carrier-size-limit', 'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator'].includes(profile);
+    const typed = ['cli-carrier-size-limit', 'cli-controlled-kernel-transport', 'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator', 'cli-ts-linked-source-alias', 'cli-ts-linked-source-non-ts', 'cli-ts-linked-source-outside', 'cli-scenario-entry-symlink-non-ts'].includes(profile);
     const inputLanguage = typed ? 'typescript' : 'java';
-    assert.ok(language === inputLanguage && Boolean(scene) === (profile === 'cli-scenario-bad-locator') && Boolean(reject) === (profile === 'cli-json-diagnostic'),
+    assert.ok(language === inputLanguage && Boolean(scene) === (['cli-scenario-bad-locator', 'cli-scenario-entry-symlink-non-ts'].includes(profile)) && Boolean(reject) === (profile === 'cli-json-diagnostic'),
       file + ': invalid official CLI profile shape');
     keys.push('profile');
   } else if (Object.hasOwn(fixture, 'profile')) {

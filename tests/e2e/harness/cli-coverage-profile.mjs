@@ -1,16 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, chmodSync, closeSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, chmodSync, closeSync, copyFileSync, mkdirSync, mkdtempSync, openSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertRejection, diagnosticCode } from './rejection.mjs';
+import { assertCliTransportProbe } from './cli-transport-probe.mjs';
 
 export const cliCoverageModes = new Set([
   'cli-errors-catalog', 'cli-json-diagnostic', 'cli-nonutf8-argument', 'cli-result-transport',
   'cli-carrier-size-limit', 'cli-source-symlink-dir', 'cli-source-symlink-outside',
   'cli-source-symlink-alias', 'cli-source-nonutf8-name', 'cli-source-empty',
   'cli-source-fifo', 'cli-source-unreadable-directory',
-  'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator',
+  'cli-ts-linked-source-alias', 'cli-ts-linked-source-non-ts', 'cli-ts-linked-source-outside', 'cli-scenario-entry-symlink-non-ts',
+  'cli-controlled-kernel-transport', 'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator',
 ]);
 
 export function assertCliCoverageProfile(mode, input, baseEnv) {
@@ -24,6 +26,10 @@ export function assertCliCoverageProfile(mode, input, baseEnv) {
     assert.equal(result.signal, null, file + ': expected the CLI to complete with a structured result');
     return result;
   };
+  if (mode === 'cli-controlled-kernel-transport') {
+    assertCliTransportProbe(input, baseEnv);
+    return true;
+  }
   if (mode === 'cli-errors-catalog') {
     const result = run(['errors']);
     assert.equal(result.status, 0);
@@ -116,6 +122,38 @@ export function assertCliCoverageProfile(mode, input, baseEnv) {
     renameSync(source, outsideExtension);
     symlinkSync(outsideExtension, source);
     assertRejection(run(args), file, ['[NORM-TS-MODULE]', 'executable .ts source file']);
+    return true;
+  }
+  if (mode === 'cli-ts-linked-source-alias') {
+    const other = join(args[1], 'src', 'other.ts');
+    rmSync(other);
+    symlinkSync('helper.ts', other);
+    assertRejection(run(args), file, ['[NORM-TS-MODULE]', 'ambiguous project module alias: src/other.ts']);
+    return true;
+  }
+  if (mode === 'cli-ts-linked-source-non-ts') {
+    const helper = join(args[1], 'src', 'helper.ts');
+    renameSync(helper, helper + '.txt');
+    symlinkSync('helper.ts.txt', helper);
+    assertRejection(run(args), file, ['[NORM-TS-MODULE]', 'relative import must resolve to an executable .ts source']);
+    return true;
+  }
+  if (mode === 'cli-ts-linked-source-outside') {
+    const external = mkdtempSync(join(tmpdir(), 'normalizer-linked-source-'));
+    t.after(() => rmSync(external, {recursive: true, force: true}));
+    const helper = join(args[1], 'src', 'helper.ts');
+    const externalHelper = join(external, 'helper.ts');
+    copyFileSync(helper, externalHelper);
+    rmSync(helper);
+    symlinkSync(externalHelper, helper);
+    assertRejection(run(args), file, ['[NORM-TS-MODULE]', '[SOURCE-OUTSIDE-ROOT]', 'src/helper.ts resolves outside the selected source directory']);
+    return true;
+  }
+  if (mode === 'cli-scenario-entry-symlink-non-ts') {
+    const source = join(args[2], args[4].split('#')[0]);
+    renameSync(source, source + '.txt');
+    symlinkSync(source + '.txt', source);
+    assertRejection(run(args), file, ['[NORM-SCENARIO-INPUT]', 'scenario entry must resolve to an executable .ts file']);
     return true;
   }
   if (mode === 'cli-scenario-bad-locator') {
