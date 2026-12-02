@@ -32,6 +32,33 @@ test('literal guard and its unavailable call survive the standalone handoff', t 
   assert.deepEqual(body.else, { op: 'var', name: 'raw' });
 });
 
+test('native text guards keep the shared return after both source arms', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(value: unknown): string {
+    if (typeof value === "string") {} else { throw new TypeError("expected text"); }
+    return value;
+  }`);
+  const { steps } = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['branch', 'return']);
+  assert.equal(steps[0].condition.op, 'wide_text_test');
+  assert.deepEqual(steps[0].yes, []);
+  assert.deepEqual(steps[0].no.map(step => step.op), ['throw']);
+  assert.deepEqual(steps[1].value, { op: 'wide_text_projection', value: { op: 'var', name: 'value' } });
+});
+
+test('a tail after two completed native text arms still reaches the engine as source IR', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(value: unknown): string {
+    if (typeof value === "string") { return value; } else { throw new TypeError("expected text"); }
+    return "unreachable";
+  }`);
+  const { steps } = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['branch', 'return']);
+  assert.deepEqual(steps[0].yes.map(step => step.op), ['return']);
+  assert.deepEqual(steps[0].no.map(step => step.op), ['throw']);
+  assert.equal(steps[1].value.value, 'unreachable');
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {

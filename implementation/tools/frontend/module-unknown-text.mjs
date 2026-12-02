@@ -35,10 +35,12 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const value = (node, depth) => {
     guardDepth(depth);
     node = unwrapParens(node);
-    if (literal(node)) return {kind: 'literal', value: textWireValue(node.text)};
     const input = bound(node);
-    if (input && checker.getTypeAtLocation(node).flags & ts.TypeFlags.StringLike)
-      return {kind: 'binding', name: input.name};
+    if (literal(node) || input) {
+      const type = checker.getTypeAtLocation(node);
+      if (type.isStringLiteral()) return {kind: 'literal', value: textWireValue(type.value)};
+      if (input && type.flags & ts.TypeFlags.StringLike) return {kind: 'binding', name: input.name};
+    }
     if (ts.isCallExpression(node) && !node.questionDotToken
         && !node.typeArguments?.length && node.arguments.length === 1) {
       const callee = unwrapParens(node.expression);
@@ -52,7 +54,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       if (left && right) return {kind: 'concat', left, right};
     }
   };
-  const test = expr => {
+  const guard = expr => {
     expr = unwrapParens(expr);
     if (!ts.isBinaryExpression(expr)) return;
     const operator = expr.operatorToken.kind;
@@ -70,26 +72,34 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       negate: operator === ts.SyntaxKind.ExclamationEqualsEqualsToken,
     };
   };
+  const variable = name => ({op: 'var', name});
+  const constant = value => ({op: 'const', type: 'text?', value});
+  const text = (node, narrowed) => {
+    if (node.kind === 'binding') return narrowed.get(node.name) ?? variable(node.name);
+    if (node.kind === 'literal') return constant(node.value);
+    return {op: 'value.text_concat', left: text(node.left, narrowed), right: text(node.right, narrowed)};
+  };
+  // Only reads already proved to be text by value() reach these projections.
+  const projections = new Map(params.filter(param => param.domain === 'unknown').map(param =>
+    [param.name, {op: 'wide_text_projection', value: variable(param.name)}]));
   const exceptions = {};
-  const statements = node => ts.isBlock(node) ? [...node.statements] : [node];
-  const sequence = (nodes, depth) => {
-    guardDepth(depth);
-    if (!nodes.length) panic.unexpected("coverage blind spot: frontend/module-unknown-text.mjs:76:24");
-    const first = nodes[0];
+  const statements = node => ts.isBlock(node) ? node.statements : [node];
+  const statement = (first, depth) => {
     if (ts.isIfStatement(first)) {
-      if (first.elseStatement && nodes.length !== 1) return;
-      const checked = test(first.expression);
-      if (!checked) return;
+      const node = guard(first.expression);
+      if (!node) return;
       const taken = sequence(statements(first.thenStatement), depth + 1);
-      const other = sequence(first.elseStatement ? statements(first.elseStatement) : nodes.slice(1), depth + 1);
+      const other = first.elseStatement ? sequence(statements(first.elseStatement), depth + 1) : [];
       if (!taken || !other) return;
-      return {kind: 'if', condition: checked.condition,
-        then: checked.negate ? other : taken, otherwise: checked.negate ? taken : other};
+      const input = variable(node.condition.name);
+      const native = node.condition.kind === 'type';
+      const test = native ? {op: 'wide_text_test', value: input}
+        : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
+      return {op: 'branch', condition: test, yes: node.negate ? other : taken, no: node.negate ? taken : other};
     }
-    if (nodes.length !== 1 || !first.expression) return;
-    if (ts.isReturnStatement(first)) {
+    if (ts.isReturnStatement(first) && first.expression) {
       const result = value(first.expression, depth + 1);
-      if (result) return {kind: 'return', value: result};
+      if (result) return {op: 'return', value: text(result, projections)};
     }
     if (ts.isThrowStatement(first)) {
       const thrown = nativeTextErrorConstructor(first.expression, checker);
@@ -97,30 +107,21 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
       const message = value(thrown.message, depth + 1);
       if (!message) return;
       exceptions[thrown.name] = 'text';
-      return {kind: 'throw', type: thrown.name, message};
+      return {op: 'throw', class: thrown.name, payload: text(message, projections)};
     }
   };
-  const flow = sequence([...fn.body.statements], 0);
-  if (flow?.kind === 'if') {
-    const variable = name => ({op: 'var', name});
-    const constant = value => ({op: 'const', type: 'text?', value});
-    const text = (node, narrowed) => {
-      if (node.kind === 'binding') return narrowed.get(node.name) ?? variable(node.name);
-      if (node.kind === 'literal') return constant(node.value);
-      return {op: 'value.text_concat', left: text(node.left, narrowed), right: text(node.right, narrowed)};
-    };
-    const statements = (node, narrowed) => {
-      if (node.kind === 'return') return [{op: 'return', value: text(node.value, narrowed)}];
-      if (node.kind === 'throw') return [{op: 'throw', class: node.type, payload: text(node.message, narrowed)}];
-      const input = variable(node.condition.name);
-      const native = node.condition.kind === 'type';
-      const test = native ? {op: 'wide_text_test', value: input}
-        : {op: 'wide_text_literal_equal', value: input, literal: constant(node.condition.literal)};
-      const taken = new Map(narrowed);
-      taken.set(node.condition.name, native ? {op: 'wide_text_projection', value: input}
-        : constant(node.condition.literal));
-      return [{op: 'branch', condition: test, yes: statements(node.then, taken), no: statements(node.otherwise, narrowed)}];
-    };
-    return {params, steps: statements(flow, new Map()), exceptions};
+  const sequence = (nodes, depth) => {
+    guardDepth(depth);
+    const steps = [];
+    for (const node of nodes) {
+      const step = statement(node, depth);
+      if (!step) return;
+      steps.push(step);
+    }
+    return steps;
+  };
+  if (fn.body.statements.length && ts.isIfStatement(fn.body.statements[0])) {
+    const steps = sequence(fn.body.statements, 0);
+    if (steps) return {params, steps, exceptions};
   }
 }
