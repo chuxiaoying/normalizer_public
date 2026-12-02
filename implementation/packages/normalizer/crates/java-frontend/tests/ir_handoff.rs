@@ -82,6 +82,29 @@ fn nested_sum_hands_off_inner_bindings_before_their_uses() {
 }
 
 #[test]
+fn matrix_argument_reaches_the_helpers_checked_query() {
+    use normalizer_ir::local::relation::Operation;
+
+    let entry = lower("class Entry {
+        static int run(int[][] incoming) { return total(incoming); }
+        static int total(int[][] rows) {
+            int count;
+            /* @normalizer-ir count = sum from rows as row yield sum from row as item yield item */
+            return count;
+        }
+    }");
+    let Node::Invoke { function, args } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source helper call");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "incoming"));
+    let Node::Action { steps, .. } = &entry.functions[function].body else {
+        panic!("expected query actions inside the helper");
+    };
+    assert!(steps.iter().any(|step| matches!(step, Action::CheckedRelation { query, .. }
+        if query.source == "rows" && matches!(query.operation, Operation::NestedSum { .. }))));
+}
+
+#[test]
 fn inferred_integral_loop_variable_uses_the_acquired_array() {
     let entry = lower("class Entry {
         static int run(char[] codes) {

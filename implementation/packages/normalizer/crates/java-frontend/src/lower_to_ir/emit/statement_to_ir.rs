@@ -467,7 +467,7 @@ impl Lowering<'_> {
                             Operation::NestedSum { .. },
                             Domain::Integer,
                             Some(Domain::NestedArray),
-                        ) if self.entry_target == key => (None, None),
+                        ) => (None, None),
 
                         (
                             Operation::OnRows(RowOperation::Project(_)),
