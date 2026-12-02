@@ -37,8 +37,10 @@ rt=defaultdict(Counter);blind=[];excluded=[];strict_extra=[];by_panic=defaultdic
 directions={('let-false','false'),('if-true','true'),('if-false','false'),('match-guard','true'),('match-arm','true')}
 for path,f in sorted(rc.items()):
     t=rt[path.removeprefix(rustprefix).split('/')[0]];fmarks=marks[path]
+    # An unguarded pattern in a proven direct-Panic arm does not execute
+    # independent work. Guard and ordinary-arm coordinates are not included.
     terminals=[(span if how=='terminal' else loc,kind,name) for how,loc,span,kind,name in fmarks
-               if how in {'terminal','panic-message'}]
+               if how in {'terminal','panic-message','match-arm'}]
     zero=defaultdict(list)
     for current,nxt in zip(f['segments'],f['segments'][1:]):
         l,c,n,has,_,gap=current; el,ec=nxt[:2]

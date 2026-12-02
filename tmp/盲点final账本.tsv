@@ -562,7 +562,7 @@ rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/real
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1094	21	1094	52	1:false	0	domain.as_bool() != Some(false)	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1096	16	1096	25	1:true	0	!acquired	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs	1281	16	1281	98	1:false	0	math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	91	1	91			0	"Err(cause) => crate::unreachable!(""{reason}: {cause:?}""),"	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs	91	1	91			0	"Err(cause) => crate::unreachable!(""{reason}: {cause:?}""),"	已有合法断点	12ad7f3e28f94f920401d5f4270342ff9499069a:99:27；旧 91 行仅为现有 UNREACHABLE 的 Err 模式和 Panic 调用；非新增断点。
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	120	1	120			0	"""the TypeScript adapter emits decimal digits within the expansion budget"""	已有合法断点	仅为第 116 行 assert_invariant! 失败时格式化的常量消息，既有 UNREACHABLE；继续验收判断条件
 rust-line	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	621	1	621			0	"Err(""invalid/duplicate record field"".to_owned())"	待处置	尚未修改源码
 rust-branch	implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs	99	22	99	40	1:false	0	!digits.is_empty()	待处置	尚未修改源码
