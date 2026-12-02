@@ -967,6 +967,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     fail('unsupported standalone scalar operation ' + expr.op);
   }
   function returnValue(node, scope, target) {
+    if (target.returns === 'callable?') return lowerNullableCallable(node, scope, target.ast);
     if (target.orderedMap) return internal('value.ordered_text_map', {entries: mapEntries(node, scope, fail)});
     const value = emitOperand(lowerExpression(node, target.ast, lowerCall), scope, target.entryScope);
     if (value.type !== target.returns && !(isTextDomain(value.type) && isTextDomain(target.returns)))
@@ -983,10 +984,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     const [first, ...remaining] = declaration.body.statements;
     const terminal = first && !remaining.length && ts.isReturnStatement(first) &&
       first.expression;
-    if (returns === 'callable?') {
-      if (!terminal) fail('callable helper requires one returned closure expression');
-      return lowerNullableCallable(terminal, scope, ast);
-    }
     const target = {ast, returns, entryScope: false};
     if (terminal) return returnValue(terminal, scope, target);
     return internal('action', {returns: wire(returns),
