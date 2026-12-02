@@ -1,6 +1,13 @@
-intent: "能解析跨文件的对象字段并不表明该 helper 同意标量载体；不能照单个字段值代替真实对象实参。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。记录实参由调用现场构造为 {units:x}，接收者直接返回该字段。源码同时确定对象和字段，无需把参数先缩成标量。"
+intent: "模块内只用于形参校验的记录声明有确定来源。helper 读取调用方构造的字段，结果仍来自原入参。"
 entry: src/main.ts#run
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - linked helper argument is outside the declared value domain
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

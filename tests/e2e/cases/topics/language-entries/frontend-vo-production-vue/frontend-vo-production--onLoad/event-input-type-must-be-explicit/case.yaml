@@ -1,6 +1,6 @@
-intent: "正式事件入口必须提供每个可观察输入的强类型；无类型形参不能归入已知业务域。 【设计质疑】静态准入或 PERS 公开合同不一致（复核诊断断言）。AI-04、AI-11 要求在严格类型准入处理隐式 any。原生 TypeScript 对未注解的 value 报 TS7006。拒绝成立，断言却只接受场景适配器的签名错误，需核对它要验收的诊断阶段。 若诊断门禁允许分阶段报告同一错误，应明确使用区合同。"
+intent: "事件形参缺少可推断的类型，形成隐式 any。即使方法体为空，入口也须通过强类型准入。"
 entry: src/View.ts#onLoad
 reject:
   fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - entry and external bindings require explicit types
+    - "[NORM-TS-ANY]"
+    - TS7006

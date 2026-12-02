@@ -1,3 +1,13 @@
-intent: "null 不提供可唯一证明的具体泛型实参，且 var 声明未给出目标 String 类型；必须请求给出闭合的类型，而不是替输入猜一种实例化。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。Crate<T> 没有 String 上界，var 也未声明文本目标；null 可用于引用型实例化。入口未读取 item，要求证明 String 才能返回原入参多加了约束。"
+intent: "无文本上界的泛型容器可以保存空引用。该局部对象没有逃逸，其类型推断不改变独立的返回值。"
 entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]", "needs a proved String instantiation"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

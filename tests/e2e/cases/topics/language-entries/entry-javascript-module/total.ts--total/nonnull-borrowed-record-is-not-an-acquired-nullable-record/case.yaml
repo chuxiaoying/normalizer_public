@@ -1,6 +1,17 @@
-intent: "可选语法在 TypeScript 可作用于非空对象；这里不能把借入记录当成本地条件取得的可空数据记录。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。box 明确非空，box?.units 只走已存在的读取路径。可选语法没有把确定的输入变成需要重新取得的可空来源。"
+intent: "非空记录和必有数值字段使两层空值后备都不可达，结果直接投影原字段。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - optional field requires a checked nullable data record
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      box:
+        position: 0
+        type: Box
+  types:
+    Box:
+      fields:
+        units: number
+  R: box.units

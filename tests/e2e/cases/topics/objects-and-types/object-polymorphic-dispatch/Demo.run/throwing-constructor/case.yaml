@@ -1,7 +1,13 @@
-intent: "受准入约束的泛型简单构造器不接受额外的 throws 声明；即使该体只做字段赋值，也不能默默删除签名的一部分。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-11 校验源码，异常完成按真实求值确定。构造器只声明可抛 RuntimeException，既没有抛出语句也没有被本入口调用，需说明仅因 throws 就禁止泛型构造器的依据。"
+intent: "未调用构造器上的 throws 声明不产生异常路径，正常入口仍返回原输入。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-FIELD-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Box
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

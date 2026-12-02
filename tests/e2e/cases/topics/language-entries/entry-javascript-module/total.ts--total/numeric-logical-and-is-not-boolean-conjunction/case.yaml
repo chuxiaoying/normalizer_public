@@ -1,6 +1,17 @@
-intent: "业务布尔合取只接受声明的 Boolean；不能按 JavaScript 的真值规则把数值选择当合取。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。amount && 2 的假臂保留数字零，真臂返回数字 2，两臂皆为数字。不得把它当布尔 AND，但原生返回值仍有确定合同。"
+intent: "数值短路与保留被选的操作数。零直接作为结果，非零路径取得右项常量。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - short circuit needs two declared Boolean values
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN amount == 0 THEN 0
+      ELSE 2
+    END

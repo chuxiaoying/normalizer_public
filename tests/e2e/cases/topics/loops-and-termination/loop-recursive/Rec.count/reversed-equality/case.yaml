@@ -1,7 +1,17 @@
-intent: "步长二的认证基例需有可验证的具体余数绑定；当前不支持以反写的等式交付这份闭式证明时，应拒绝而非猜测结果。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。MA-02 允许已取得整数的等式换边。1 == n 与 n == 1 在此处给同一个基例，步长与返回也相同；把一种拼写固定为拒绝结果，需要可观察的语义差异。"
+intent: "整数的等值比较允许交换操作数。奇数链在一处结束，偶数链在零处结束，正数分支交付原值。"
 entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n > 0 THEN n
+      ELSE 0
+    END

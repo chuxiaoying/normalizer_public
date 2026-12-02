@@ -1,3 +1,13 @@
-intent: "显式异步接收者方法不能当作同步方法正常返回；其完成合同未交付时应拒绝。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。方法明确返回 Promise<number> 且本地方法体可见。需要区分异步完成合同与预期里所报的 computed access、spread 或 dynamic member，这些构造在源码中均未出现。"
+intent: "异步对象方法绑定到导出的实际接收者，正常完成值吸收该对象的常量字段。"
 entry: "src/main.ts#controller.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "cannot use computed access, spreading, or a dynamic member"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

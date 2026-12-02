@@ -1,12 +1,16 @@
-intent: "已提前返回的分支不接收剩余路径上的自增；返回的旧值和自增后的值必须各在各的可达域内。 【设计质疑】定形、求值或观察的预期缺少依据（先裁定表达式格式）。CF-06 比较表达式字符串。把参数按位置对齐，本例 R 与 expr-unknown-condition-preservation 的 original、control-short-circuit 的 nested-first-operand-failure-keeps-the-unmodified-slot 同为“真取第二个入参，假取它加一”。本例固定多行，另两例固定单行，需给出统一排版条件；各自的求值场景仍然成立。"
+intent: "已提前返回的分支不接收剩余路径上的自增；返回的旧值和自增后的值必须各在各的可达域内。"
 entry: "src/Decision.java#Decision.choose"
 expected:
   schema: normalizer.pers/1
-  entry: {function: src/Decision.java#Decision.choose, returns: number}
+  entry:
+    function: src/Decision.java#Decision.choose
+    returns: number
   P:
-    parameters: {skip: {position: 0, type: bool}, base: {position: 1, type: number}}
-  R: |-
-    CASE
-      WHEN skip THEN base
-      ELSE base + 1
-    END
+    parameters:
+      skip:
+        position: 0
+        type: bool
+      base:
+        position: 1
+        type: number
+  R: CASE WHEN skip THEN base ELSE base + 1 END

@@ -1,7 +1,16 @@
-intent: "增强循环的累加项是独立的入口值而非当前元素；不能把该循环错误识别成元素值求和，缺少合法交接时应拒绝。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。AI-05 要求有界原生循环原样交付。数组长度恒为 3，每轮只加同一个已取得的 x，结果为 3*x。不能识别为元素求和不足以解释为何必须拒绝三轮原生执行。"
+intent: "固定长度数组的三次迭代各累加同一入参，整体贡献为该值的三倍。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+      x:
+        position: 1
+        type: number
+  R: x * 3

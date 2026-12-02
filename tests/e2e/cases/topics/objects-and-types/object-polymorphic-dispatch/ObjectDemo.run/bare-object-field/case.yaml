@@ -1,7 +1,13 @@
-intent: "禁止把没有明确可写布局合同的宽字段赋值当作普通本地结构写入；即使写入值为 null，也不能仅靠后续不读取而略过检查。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。SE-03 对 Object 限制的是未收窄时把载荷当具体类型使用。这里有明确的接收者 Item、已声明的字段 value 和常量 null，写入没有访问未知载荷的内部布局。若问题是字段的非空性，应按可空合同单独论证。"
+intent: "给未逃逸对象的已知字段写入空引用只影响本地对象，既不需要读取旧载荷，也不增加公开写入。"
 entry: src/ObjectDemo.java#ObjectDemo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "local object layout"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ObjectDemo.java#ObjectDemo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

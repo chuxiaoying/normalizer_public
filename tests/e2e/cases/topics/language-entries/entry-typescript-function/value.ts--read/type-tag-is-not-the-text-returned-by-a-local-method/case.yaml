@@ -1,13 +1,6 @@
-intent: "本地方法确切返回字符串标签并不会认证入口的宽类型；只有真实 typeof 路径才能把 value 作为文本交付。 【设计质疑】静态准入或 PERS 公开合同不一致（复核断言）。按 AI-11，分析副本先通过严格静态校验。独立 TypeScript 检查在 return value 报 TS2322：label() 的字面量返回类型没有让这一写法收窄 unknown。用例却要求成功发布 text；需调整测试输入或预期。"
+intent: "文本标签由本地函数返回，严格类型检查并未因此将 unknown 缩窄为 string。返回值不满足入口签名时应报告静态类型错误。"
 entry: src/value.ts#read
-expected:
-  schema: normalizer.pers/1
-  entry: { function: src/value.ts#read, returns: text }
-  P:
-    parameters:
-      value: { position: 0, type: unknown }
-  R: value
-  throws:
-    - type: TypeError
-      when: '"string" != typeof(value)'
-      payload: '"Expected text"'
+reject:
+  fragments:
+    - "[NORM-TS-TYPECHECK]"
+    - TS2322

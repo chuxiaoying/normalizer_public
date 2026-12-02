@@ -1,3 +1,16 @@
-intent: "比较两个现有布尔入口参数是不同的控制操作；不能当作某个回执槽等于 undefined 的测试。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。failed === detailed 比较两个已取得布尔值。两者同时为真时 trace 为空，同时为假时也依实际元组读长度；没有读取缺席槽的要求。"
+intent: "只在失败标志与详细标志相等时取跟踪长度。两个相等组合的尾部都为空，完整返回域归约为零。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "undefined equality needs a tuple slot"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: "0"

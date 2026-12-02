@@ -1,6 +1,13 @@
-intent: "源码泛型调用不应退化为无类型参数的另一函数：须保留显式类型实参，或对未支持适配给出拒绝。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。导入指向工程内 pair，类型实参和函数体都已知，返回 x+1。跨文件不改变这次调用的闭合性。"
+intent: "项目内导入的泛型函数按已解析的声明调用，类型实参不改变其数值增量。"
 entry: src/main.ts#run
-reject:
-  fragments:
-  - '[NORM-ADAPTER-UNSUPPORTED]'
-  - linked call has no closed project function
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x + 1

@@ -1,7 +1,13 @@
-intent: "空接口不能在当前支持的接口形状中建立可执行成员合同；不给它虚构行为，也不能借普通实现类的方法绕过准入拒绝。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。SE-01 要求执行实际接收者上的源码。本例空接口没有被调用，入口实际执行 ImplE.f(x) 的已交付实现；没有抽象方法不构成拒绝普通标记接口的依据。"
+intent: "空标记接口不参与业务调用。按实际接收对象绑定源码方法后，返回值来自传入的参数。"
 entry: src/EmptyIface.java#MainE.run
-reject:
-  fragments:
-    - "[NORM-CLASS-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Empty
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/EmptyIface.java#MainE.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

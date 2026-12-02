@@ -1,6 +1,20 @@
-intent: "与归纳槽无关的条件不能为循环提供推进或可证明的上界；不凭体内某次可执行加法发布结果。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言）。第四章允许有界计算或可整体求值的等价形式。步进及上界不依赖 flag；n>0 且 flag 时写 1，否则保持 0。缺少预设次数不影响此处有直接的整体计算。"
+intent: "循环体对局部标志的重复赋值可按发生域归并。正上界且开关为真时取一，其余输入取零。"
 entry: src/SmallLoop.java#SmallLoop.total
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+      flag:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN flag AND n > 0 THEN 1
+      ELSE 0
+    END

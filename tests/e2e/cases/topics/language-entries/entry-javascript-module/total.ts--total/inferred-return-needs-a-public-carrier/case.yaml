@@ -1,6 +1,13 @@
-intent: "直接入口需要明确交付返回载体；可由 TypeScript 推导出的局部结果不能替代公开业务返回声明。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。严格类型推断能从 amount+1 得到 number；AI-04、AI-11 要求类型可校验，没有把手写返回注解规定为这次运算的必要条件。"
+intent: "可由源码推断的返回类型保留数值合同，对形参加一产生数值结果。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - expected declared business scalar or non-null readonly Vector return type
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount + 1

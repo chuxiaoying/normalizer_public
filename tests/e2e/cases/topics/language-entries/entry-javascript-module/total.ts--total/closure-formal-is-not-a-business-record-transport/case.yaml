@@ -1,6 +1,13 @@
-intent: "传给闭包的记录需要已支持的参数载体；不能将非标量形参当成一个已绑定的 number 槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。闭包实参来自本地 {n:x}，调用体只返回该字段。把内部参数限制为标量，没有源语义或公开传输需求支持。"
+intent: "可选调用取得一个已知本地闭包，传入的记录字段绑定到入口参数，正常结果就是该参数。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - closed arrow needs explicit scalar positional parameters
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

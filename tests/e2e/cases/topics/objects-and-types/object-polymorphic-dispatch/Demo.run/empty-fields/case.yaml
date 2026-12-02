@@ -1,7 +1,13 @@
-intent: "允许的泛型数据承载需要可核实的字段合同；没有任何字段的泛型类不能凭空被当作此类承载类型接受。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-11 校验源码和类型；没有字段的泛型类可以不承载任何记录值。本例不实例化 Box，入口只返回 x，需说明缺少字段为何使整个输入不合格。"
+intent: "工程内未实例化的空泛型类不增加业务输入或动作，入口返回原参数。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-CLASS-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Box
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

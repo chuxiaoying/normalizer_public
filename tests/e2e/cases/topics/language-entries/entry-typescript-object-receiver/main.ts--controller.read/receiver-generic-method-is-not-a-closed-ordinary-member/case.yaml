@@ -1,3 +1,13 @@
-intent: "形参位置可解析不代表泛型方法具备当前闭合的静态成员合同；禁止通过名称猜载体。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。方法的类型形参未参与业务运算，声明、参数和 this.base 都可定位。要求仅因泛型拼写而拒绝缺少依据。"
+intent: "不影响值域的泛型参数不改变对象方法的接收者或数值运算，返回值保留接收者常量。"
 entry: "src/main.ts#controller.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "cannot use computed access, spreading, or a dynamic member"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

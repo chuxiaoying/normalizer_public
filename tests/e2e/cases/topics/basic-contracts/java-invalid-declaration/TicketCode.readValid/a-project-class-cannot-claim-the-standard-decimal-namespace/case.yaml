@@ -1,6 +1,13 @@
-intent: "工程嵌套类型的所属路径若与 java.math.BigDecimal 完全重合，应拒绝其占用标准十进制类型的名称。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-01 按实际绑定的声明判定来源。本例声明的是工程嵌套类 java$math$BigDecimal，入口也未导入或使用 java.math.BigDecimal。仅因嵌套路径的点号写法相同就拒绝整个工程，需要单独的名称保留规则支持。"
+intent: "未引用的工程嵌套小数类型不会引入平台数值运算，入口仍原样交付数值参数。"
 entry: src/TicketCode.java#TicketCode.readValid
-reject:
-  fragments:
-    - "[NORM-INTRINSIC-SHADOW]"
-    - java.math.BigDecimal
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

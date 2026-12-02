@@ -1,7 +1,13 @@
-intent: "这个受准入约束的构造形态须能用直接初始化证明字段写入；未支持的局部中转不能被按隐含绑定误接纳。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。SE-01 要求按源码维护局部绑定。构造器先令 t = v，再将 t 唯一写入 final 字段，绑定没有歧义，而且此入口没有调用构造器；要求只能直接从形参写入缺少设计依据。"
+intent: "未调用的构造器不产生初始化动作。构造器内经局部变量传递字段值不改变独立入口。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-FIELD-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Item
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

@@ -1,3 +1,13 @@
-intent: "另一条导出常量不构成闭合记录装配；不能因为所选方法存在就跳过未经建模的模块成员。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。额外导出的是值为 3 的只读常量，没有安装动作，也不改变被选中的 controller。要求整个模块拒绝缺少依据。"
+intent: "同模块未被入口引用的另一处导出不会改变接收者，计算仍使用当前对象的字段。"
 entry: "src/main.ts#controller.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "literal as const assembly"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

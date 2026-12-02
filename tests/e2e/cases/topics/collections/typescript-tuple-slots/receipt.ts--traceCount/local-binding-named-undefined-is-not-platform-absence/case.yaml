@@ -1,3 +1,20 @@
-intent: "形参即使书写为 undefined 仍是实际绑定值；不可把它当作未提供的错误槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。undefined 是绑定为 true 的布尔形参，返回的首槽类型已包含布尔。按实际绑定读取即可；拒绝非字面槽并非防止把它当作缺席的必要条件。"
+intent: "同名局部形参按布尔实参绑定。跟踪条数取决于返回记录是否存在及其剩余元素，与标准缺席值的拼写无关。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

@@ -1,6 +1,13 @@
-intent: "专用 tuple 语句入口的输入必须是明确的业务 Boolean；不能把数字静默转为真假。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。源码解构 [n,4] 后直接相加，根本没有真假测试。只接纳布尔入口的限制无法由本例的数值语义推出。"
+intent: "元组解构将已取得的数值形参和字面量分别绑到两个位置，求和保留原输入依赖。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - this typed statement adapter requires explicit Boolean entry parameters
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: n + 4

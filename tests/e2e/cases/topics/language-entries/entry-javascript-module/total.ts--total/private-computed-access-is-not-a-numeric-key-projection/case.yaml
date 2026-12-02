@@ -1,6 +1,10 @@
-intent: "已取得业务记录的动态字段键必须按自己的值域交付；不允许通过 JS 数字键隐式转文字形成新路径。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。对本地已知对象用索引 0 读取属性 \"0\"，其值为 4。该处没有动态选择未知字段，要求先取得文本形态的键缺少依据。"
+intent: "本地记录上的数值属性访问按源语言绑定到同名文本键，读取已构造的字段值。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - computed data member needs an acquired text key
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "4"

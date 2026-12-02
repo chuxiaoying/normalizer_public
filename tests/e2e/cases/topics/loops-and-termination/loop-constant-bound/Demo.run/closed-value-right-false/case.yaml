@@ -1,7 +1,13 @@
-intent: "含符号上界的循环不能只因返回字面量就省略执行；若未交付可证明的完整循环合同，不能发布看似与循环无关的返回值。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言）。按第四章和 BF-01，这里 i 从 0 向 n 单调推进，不越过 int 最大值；体内只写从未被观察的局部，最终恒返回 0。没有全输入统一的展开次数不等于没有完整的等价结果。"
+intent: "循环仅更新本地计数和临时值，退出后恒返回零。符号上界不妨碍证明这个完整结果。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: "0"

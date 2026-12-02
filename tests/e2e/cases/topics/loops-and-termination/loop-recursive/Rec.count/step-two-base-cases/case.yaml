@@ -1,7 +1,17 @@
-intent: "阶梯递归的特殊基例不能任意当成一个区间判断；若无法核实与步长、余数逐点对应的完整合同，不发布闭式。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。MA-06 允许使用当前整数域。到达第二个守卫已知 n > 0，此时 n <= 1 与 n == 1 的真集相同，不能仅因写成区间就要求拒绝同一余数基例。"
+intent: "进入第二个基例时已知整数为正，至多一与等于一在此域相同，两类余数的递归结果完整保留。"
 entry: src/Rec.java#Rec.count
-reject:
-  fragments:
-    - "[NORM-RECURSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Rec.count
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Rec.java#Rec.count
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n > 0 THEN n
+      ELSE 0
+    END

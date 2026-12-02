@@ -1,6 +1,13 @@
-intent: "跨文件闭合调用须绑定可执行的来源声明；静态类型可见不允许适配器挑换成普通函数声明。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。导出的箭头函数有实际源码，接收 x 并返回 x+1。要求实现必须写为函数声明才能被已绑定的调用使用，缺少设计依据。"
+intent: "导出的箭头函数通过模块绑定取得并执行，数值结果保留原实参和增量。"
 entry: src/main.ts#run
-reject:
-  fragments:
-  - '[NORM-ADAPTER-UNSUPPORTED]'
-  - linked call has no closed project function
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x + 1

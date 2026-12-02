@@ -1,6 +1,13 @@
-intent: "分支可合并的前提是分支值具有约定的共同载体；数字零和文本零不能恢复为同一个业务值。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。两个局部候选分别为数字 0 和文本 \"0\"，随后与数字 0 作严格相等比较，最后两个返回臂均为 number。无需给两候选指定同一局部业务类型。"
+intent: "数值零与文本零在严格比较下不同，所选类型保留其布尔来源。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - conditional requires a Boolean and two matching business value types
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      flag:
+        position: 0
+        type: bool
+  R: CASE WHEN flag THEN 1 ELSE 2 END

@@ -1,6 +1,10 @@
-intent: "闭包调用要核实实际取得的参数形态；元组展开虽为空也不能默认按无实参源码形状执行。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。空元组展开给零参 read，实际实参数量仍是零，调用返回 6。断言的调用形状错误需要与真实参数数量区分。"
+intent: "把已知空元组展开给无参闭包时，实际调用仍有零个实参，取得闭包的常量返回。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - closed local arrow call requires its acquired zero-argument closure
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "6"

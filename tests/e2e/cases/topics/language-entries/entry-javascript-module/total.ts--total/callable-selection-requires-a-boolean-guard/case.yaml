@@ -1,6 +1,17 @@
-intent: "选择返回闭包的业务条件必须是显式 Boolean；不能把原生数字真值当作分支合同。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。n 真时选择恒返回 9 的本地闭包，假时取空回退，实参的数值真假可按源语言解释。仅准布尔变量作守卫额外收窄输入。"
+intent: "数值守卫为零时没有可调用闭包，取后备零。非零时调用已取得的本地闭包。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - callable selection needs a Boolean guard
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n == 0 THEN 0
+      ELSE 9
+    END

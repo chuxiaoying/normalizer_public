@@ -1,7 +1,13 @@
-intent: "入口形状需要能表达实际输入域；不受支持的字符串二维数组合同不能因业务体不读取入参而被省略或接纳。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。PERS-01 要求保留未使用的形参及其已声明类型。本例只需交付文本序列的嵌套类型并返回 1；需说明哪条输入合同专门排除 String[][]，以及它与已接纳的嵌套数值序列有何设计区别。"
+intent: "二维文本序列保留入口的嵌套元素类型和参数位置，即使返回的常量不读取任何元素。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-METHOD-SHAPE]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: text[][]
+  R: "1"

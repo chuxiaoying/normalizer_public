@@ -1,6 +1,20 @@
-intent: "两个借入记录的原生身份相等不等于已闭合的数值、布尔或文本运算；不能退化为结构字段比较。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。left===right 检查两个输入的引用身份，MA-07 允许它们指向同一对象。这里既未比较数值也未逐字段比较记录。"
+intent: "结构相同的两个记录参数仍保留各自的引用身份。严格相等比较的是是否同一实例。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - scalar operations need two numbers
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      left:
+        position: 0
+        type: Box
+      right:
+        position: 1
+        type: Box
+  types:
+    Box:
+      fields:
+        units: number
+  R: left == right

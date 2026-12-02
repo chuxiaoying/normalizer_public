@@ -1,3 +1,13 @@
-intent: "构造器将值写到另一对象的同名成员，不构成当前对象的字段转存证明；不能把成员名称相同当作接收对象相同。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。Product 的构造器未被调用，入口只返回 value。写 peer 的潜在效果与本次执行无关，需说明哪项静态错误独立要求拒绝。"
+intent: "构造器中对另一对象的写入只有在调用构造器时才发生。恒等入口保留原输入且无写入。"
 entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[NORM-CLASS-SHAPE]", "Product"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

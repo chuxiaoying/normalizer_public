@@ -1,3 +1,13 @@
-intent: "计算属性在 TypeScript 可编译，但普通闭合接收者命名合同不靠求值猜其字段名。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。[\"base\"] 的键是固定文本，和 base 绑定同一成员；此处无需运行不确定的键计算或猜字段。"
+intent: "常量计算属性名与读取位置确定绑定到同一字段，方法使用接收者的已知数值。"
 entry: "src/main.ts#controller.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "unique plain field and method names"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 7

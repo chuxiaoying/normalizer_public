@@ -1,6 +1,20 @@
-intent: "体内组合条件仅控制本轮的部分操作，不能代替符号上界整体有限性的证明；没有其他交接时不发布部分求和。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言）。第四章允许有界计算或可整体求值的等价形式。i 从 0 按 1 推进，体内的第二个 i<n 在进入循环体时恒真。无外部效果，整体结果为 n>0 且 flag 时 1，否则 0。要求拒绝须区别没有固定展开次数与没有等价值。"
+intent: "循环体中的上界判断已由循环头保证。只有至少进入一轮且开关为真时，局部标志才被置一。"
 entry: src/SmallLoop.java#SmallLoop.total
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/SmallLoop.java#SmallLoop.total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+      flag:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN flag AND n > 0 THEN 1
+      ELSE 0
+    END

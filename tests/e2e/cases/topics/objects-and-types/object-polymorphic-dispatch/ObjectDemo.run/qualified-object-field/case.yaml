@@ -1,7 +1,13 @@
-intent: "用全限定 java.lang.Object 不会补足宽字段写入所需布局；类型拼写变长不能使未约定的本地写入突然合法。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。SE-03 允许已声明的 Object 宽值。给 Item 上的已知 value 槽写入 null 不需要知道其旧载荷布局；全限定拼写不改变这一点。若应拒绝空值，需依据字段的可空性说明。"
+intent: "全限定的 Object 类型仍指向同一个字段槽。局部对象接收空引用后，入口的数值返回保持原值。"
 entry: src/ObjectDemo.java#ObjectDemo.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "local object layout"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ObjectDemo.java#ObjectDemo.run
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

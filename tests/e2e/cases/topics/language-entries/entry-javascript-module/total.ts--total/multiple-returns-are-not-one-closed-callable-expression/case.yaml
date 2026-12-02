@@ -1,6 +1,13 @@
-intent: "闭包返回交付要求单一可核实选择表达式；缺少这种形态时不能只取其中一个返回。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。choose 的两个返回点分别得到可定位的闭包和 null，调用者对后者有缺省值。要求整个函数只写一个返回表达式缺少依据。"
+intent: "可选调用只在本地函数确实存在时执行。取得闭包时交付九，否则使用空值后备。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - callable helper requires one returned closure expression
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      flag:
+        position: 0
+        type: bool
+  R: CASE WHEN flag THEN 9 ELSE 0 END

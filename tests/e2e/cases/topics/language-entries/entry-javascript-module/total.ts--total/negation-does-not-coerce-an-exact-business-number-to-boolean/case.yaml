@@ -1,6 +1,16 @@
-intent: "独立标量模块不把 number 直接交给这里的布尔取反；源码写成 !value 时，返回模块准入诊断，不能猜它与某个数值条件等价。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言及理由）。SE-01 要求保留原语言的运算。严格 TypeScript 允许对 number 使用 !，在本例的有限精确数域可由是否等于零判定。需要说明为什么同一原生取反换到独立标量入口就必须拒绝。"
+intent: "有限数值的逻辑取反在零处为真。完整入口保留未参与判断的第二个形参。"
 entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - logical negation in a standalone value requires a Boolean
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: bool
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      base:
+        position: 1
+        type: number
+  R: value == 0

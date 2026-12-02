@@ -1,6 +1,10 @@
-intent: "对象剩余项形成新的记录形状；不能把它猜成明确的已取得单字段解构。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。对本地字面量解构出 units 与剩余对象，实际只返回 units=3。不能因为存在剩余绑定就拒绝已经确定的字段。"
+intent: "记录解构将显式成员和剩余成员分别绑定。返回显式取得的字段时，其值不受剩余记录影响。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - record destructure requires explicit named fields
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "3"

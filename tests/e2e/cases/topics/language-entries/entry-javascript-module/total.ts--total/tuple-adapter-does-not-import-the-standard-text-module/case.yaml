@@ -1,6 +1,13 @@
-intent: "官方文本命名空间不能自动打开此专用 tuple adapter；模块要按单一明确准入形态交付。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。模块仅导入正式 N 命名空间，不调用它；两个元组成员的构造与读取仍在同一源码内。没有依据要求两类已闭合写法互斥。"
+intent: "元组首槽保留入口布尔值，按该守卫选择另一槽的数值或后备零。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - typed listener and tuple modules do not use the official text namespace
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      flag:
+        position: 0
+        type: bool
+  R: CASE WHEN flag THEN 4 ELSE 0 END

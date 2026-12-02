@@ -1,7 +1,13 @@
-intent: "调用型 while 守卫须按实际辅助函数求值；本例初值为零，f 原样返回该值，循环本应零轮。现有断言只验证尚不能完成此证明时返回带入口定位的分析缺口，不把循环当作已执行。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。AI-05 要求对符合设计的原码保留工程缺口。f(0) 直接返回 0，第一次前测就能证明不进入循环。若本例只记录当前实现缺口，需要区别于长期验收中强制以拒绝为正确结果。"
+intent: "循环前测调用已知恒等方法，初始值零使守卫为假，零轮执行直接交付初值。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: "0"

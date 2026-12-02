@@ -1,3 +1,13 @@
-intent: "类型表达式里的 import 不是正式静态导入边，不能借另一条同源导入绕过闭合图合同。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。AI-01 要求可达类型实际绑定于工程内声明。此 import 类型查询指向同一已交付文件中的 Value，运行时也没有动态加载；测试固定拒绝所有此类写法，须说明相对静态类型导入的设计边界。"
+intent: "类型导入只约束本地变量，运行时的加一仍来自唯一绑定的模块函数。"
 entry: "src/main.ts#run"
-reject: {"fragments": ["[NORM-IMPORT]", "only explicit project-relative"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1

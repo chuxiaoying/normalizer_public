@@ -1,3 +1,13 @@
-intent: "泛型产品的字段转存证明不描述类静态初始化；不能据字段确定就当初始化无副作用。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。StaticProduct 没有实例化，入口没有主动使用其静态字段。静态初始化器的存在不能证明本次会写 revisions。"
+intent: "只有实际使用才触发类初始化。未使用类型上的静态初始赋值不形成入口的写入动作。"
 entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[NORM-CLASS-SHAPE]", "StaticProduct"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

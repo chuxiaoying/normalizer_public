@@ -1,6 +1,13 @@
-intent: "类修饰影响源码形状；普通闭合标量入口不能替未交付的抽象类声明重写其执行约束。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。Plan 是本地未实例化的抽象类，入口只返回 x；实例字段初值没有执行，未发现需消解的宿主行为。"
+intent: "工程内的抽象类未被实例化或引用，其字段初始化不影响数值入口。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - standalone scalar modules require closed function declarations
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      x:
+        position: 0
+        type: number
+  R: x

@@ -1,7 +1,13 @@
-intent: "迭代元素槽会在每轮重新绑定，不是跨轮累加器；不能凭同名自加把它伪装成持续保留的求和变量。 【设计质疑】把某种循环或递归证明当作必要条件（复核断言及理由）。AI-05 要求保留有界原生计算。数组长度为 3，元素变量的局部更新不越过迭代，方法恒返回 0。识别出它不是跨轮累加器并不能推出应拒绝此循环。"
+intent: "增强 for 的元素变量在各轮独立绑定，改写这个局部副本不累加到下一轮，最终返回零。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: "0"

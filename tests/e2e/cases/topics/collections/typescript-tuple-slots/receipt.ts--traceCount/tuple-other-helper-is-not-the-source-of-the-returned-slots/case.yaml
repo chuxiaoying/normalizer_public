@@ -1,3 +1,20 @@
-intent: "一个额外助手不一定给元组装配提供来源；窄的元组适配器不能把它当作实际调用绑定，缺少闭合交付时明确诊断。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。other 没有被调用。traceCount 仍只通过实际绑定调用 receipt；多一段未使用的纯函数声明不改变回执来源。"
+intent: "未调用的同模块函数不改变元组的生产者。跟踪长度仍由实际调用的失败和详细标志决定。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "expected a closed typed tuple entry"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

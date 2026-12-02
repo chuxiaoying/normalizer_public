@@ -1,3 +1,20 @@
-intent: "即使引号字段在 TS 可解析，当前元组记录降级必须保持明确支持的字段形态或报告形态不支持，不得错移槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。同一对象字面量的 ok 和 \"ok\" 绑定同一属性。值、槽位及读取均相同，拒绝带引号的写法无法由元组合同推出。"
+intent: "记录的引号键与同名标识符键绑定同一属性。元组解构后的读取仍受真实成功路径保护。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

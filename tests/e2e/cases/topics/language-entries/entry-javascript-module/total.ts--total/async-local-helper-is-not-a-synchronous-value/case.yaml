@@ -1,6 +1,13 @@
-intent: "同步方法引用已声明异步 helper 时，不能从其 Promise 签名捏造同步完成值。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。inner(n) 返回本地已知正常完成，调用者并不等待或读取它而是返回 n。需区分实际的同步返回与未观察的本地异步完成。"
+intent: "本地异步函数只计算已知值，入口未等待或读取其完成。同步返回值仍来自入参。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - local helper needs a synchronous completion contract
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: n

@@ -1,3 +1,13 @@
-intent: "同名工程 String 类型不能当成平台文本；推断泛型实际参数要按声明绑定，避免把本地业务对象冒充文本。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。工程内 String 是真实的名义类型，Cover 的类型参数没有限定为平台文本。构造并不要求把字段当作字符串，入口仅返回 value。"
+intent: "泛型构造实参绑定到工程内的 String 类。新对象只作局部存储，返回值保留原数值输入。"
 entry: "src/TicketCode.java#TicketCode.readValid"
-reject: {"fragments": ["[NORM-SOURCE-TYPE]"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/TicketCode.java#TicketCode.readValid
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value

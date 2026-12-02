@@ -1,3 +1,20 @@
-intent: "尾部长度可以作为数值返回，但关系比较并非该元组闭合槽的成功判定，不能擅自构造。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。trace.length > 0 是对已取得序列基数的比较，空尾部返回 0，非空返回实际长度；结果不依赖识别某个特定的回执测试写法。"
+intent: "同一已取得序列的长度非负。正长度分支返回该长度，空序列分支返回零。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported tuple helper Boolean expression"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

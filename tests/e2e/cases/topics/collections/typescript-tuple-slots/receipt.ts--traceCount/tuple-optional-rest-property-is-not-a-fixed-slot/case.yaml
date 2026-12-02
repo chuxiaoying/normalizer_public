@@ -1,3 +1,20 @@
-intent: "尾部是序列而不是固定记录槽；其属性不得被当成固定布尔标志来读取。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。解构得到的 trace 是已取得的剩余序列，trace?.length 按长度判断；源码未以固定槽号访问布尔成员。"
+intent: "剩余元素构成可确定长度的序列，空尾部的真假判断与非空尾部的长度分别按各自来源求值。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "optional tuple condition needs a tuple slot"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

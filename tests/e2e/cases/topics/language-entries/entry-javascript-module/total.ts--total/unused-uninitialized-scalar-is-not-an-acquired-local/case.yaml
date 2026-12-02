@@ -1,6 +1,13 @@
-intent: "没有初始化的标量声明不能充当已取得局部值；没有读取它不能把此声明形状解释为正式已取得的运输槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。unused 明确声明为 number 且从未读取。确定赋值约束不能用来拒绝没有发生的读取。"
+intent: "未读取的局部声明不增加输入依赖，也不改变来自已初始化参数的结果。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - scalar local requires a named initializer
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount

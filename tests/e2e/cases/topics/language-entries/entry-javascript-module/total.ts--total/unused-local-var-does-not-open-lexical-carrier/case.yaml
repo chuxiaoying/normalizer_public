@@ -1,6 +1,13 @@
-intent: "当前闭合模块交付需要词法局部绑定；不支持的 var 不能被静默解释成 let 再产出业务结果。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。var hold 在同一函数内初始化并立即读回，没有提升、遮蔽或跨作用域歧义。要求改写成 let 才能交付是额外限制。"
+intent: "函数作用域局部变量接收入口参数后未被改写，返回仍引用原始输入。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - scalar blocks require lexical locals
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount

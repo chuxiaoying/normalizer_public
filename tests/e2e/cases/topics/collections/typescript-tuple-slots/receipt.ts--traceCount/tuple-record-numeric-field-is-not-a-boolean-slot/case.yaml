@@ -1,3 +1,20 @@
-intent: "回执记录字段改为数字是不同合同；不能先静默转成布尔标志后继续计算尾部。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。成功记录的 ok 被声明和初始化为数字 3，但分支检查的是 result 本身的存在性。记录内字段的类型不会把这次判定变成未定义操作。"
+intent: "记录是否存在与其内部数值字段是独立事实。记录存在时保留实际跟踪长度，失败时返回零。"
 entry: "src/receipt.ts#traceCount"
-reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/receipt.ts#traceCount
+    returns: number
+  P:
+    parameters:
+      failed:
+        position: 0
+        type: bool
+      detailed:
+        position: 1
+        type: bool
+  R: |-
+    CASE
+      WHEN detailed == (detailed AND failed) THEN 0
+      ELSE 2
+    END

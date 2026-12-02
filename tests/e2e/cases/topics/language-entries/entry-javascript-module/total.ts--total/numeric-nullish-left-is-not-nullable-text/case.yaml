@@ -1,6 +1,13 @@
-intent: "只有已认可的可空值域支持该空合并入口；数值并非可空文本，不能借宿主假值行为改变结果。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。amount 的类型排除了 null 和 undefined，amount ?? 2 直接交付 amount；没有要求文本载体的依据。"
+intent: "非空数值域内的空值合并总是选择原值，零也属于该正常值域。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - nullish fallback requires supported nullable operands
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      amount:
+        position: 0
+        type: number
+  R: amount

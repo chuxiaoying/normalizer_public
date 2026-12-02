@@ -1,6 +1,10 @@
-intent: "局部记录的各字段应有明确可校验的初始化；当前形态不支持 shorthand 时不得静默忽略字段来源。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。局部 {units} 已从常量 3 建立字段，入口返回 4。对象简写不会产生新来源，更不会将该记录作为公开结果。"
+intent: "本地记录的字段简写绑定到同名局部值。记录未被观察，常量返回保持不变。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - local record needs plain source fields
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: "4"

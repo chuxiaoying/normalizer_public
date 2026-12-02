@@ -1,3 +1,13 @@
-intent: "两个文件的类型依赖即使不在运行时执行，也不能绕过当前纯净项目链接图的显式循环拒绝。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。AI-01 检查实际绑定及可执行来源。本例的循环边为源码内的 type-only 导入，不触发模块互相初始化；usage 将循环依赖列为当前实现限制。是否应拒绝这种无运行时环的图，需区别于真正的初始化环。"
+intent: "跨模块的类型引用不触发运行时循环调用。已交付的 helper 按实传字段计算增量。"
 entry: "src/main.ts#run"
-reject: {"fragments": ["[NORM-TS-MODULE]", "cyclic project module dependency"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#run
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: value + 1
