@@ -270,7 +270,7 @@ fn factor_acquired_null_partition(
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
         b::case_when(earlier.to_vec(), last.1.clone())
-    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) { raise(Unexpected, "coverage blind spot: math/src/normalize/casewhen.rs:292:19", None, None) } else if { let condition = b::conditions_cover_all(
+    } else if let Some(total) = orient_complete_suffix(&on_present, ctx) { raise(Unexpected, "coverage blind spot: math/src/normalize/casewhen.rs:292:19", None, None) } else if { let condition = b::conditions_cover_all(
         &on_present
             .iter()
             .map(|(g, _)| g.clone())
@@ -506,7 +506,7 @@ fn simplify_impl(
         }
     }
 
-    if let Some(rewritten) = orient_adjacent_integer_suffix(&filtered, ctx) {
+    if let Some(rewritten) = orient_complete_suffix(&filtered, ctx) {
         return rewritten;
     }
     if let Some(((last_guard, fallback), prior)) = filtered.split_last() {
@@ -613,10 +613,9 @@ fn canonical_disjoint_literal_arms(
     (sorted != arms).then(|| crate::builder::case_when(sorted, fallback.clone()))
 }
 
-/// On the remaining domain, the last two strict tests of exactly the
-/// same acquired integer are an exhaustive binary CASE. Keep the whole
-/// suffix behind every earlier arm (notably a null/definedness check).
-fn orient_adjacent_integer_suffix(
+/// Keep the complete binary choice behind every earlier arm. An explicit
+/// default closes a total choice, as do adjacent strict integer tests.
+fn orient_complete_suffix(
     branches: &[(Expr, Expr)],
     ctx: &dyn crate::sort_context::SortContext,
 ) -> Option<Expr> {
@@ -624,15 +623,18 @@ fn orient_adjacent_integer_suffix(
         return None;
     };
     use super::integer_ranges::{acquired_integer_strict_bound, adjacent_acquired_integer_bounds};
-    if acquired_integer_strict_bound(yes_guard).is_none()
-        || no_guard.as_bool() != Some(true)
-            && !adjacent_acquired_integer_bounds(yes_guard, no_guard)
-    {
+    let explicit_default = no_guard.as_bool() == Some(true);
+    let integer_partition = acquired_integer_strict_bound(yes_guard).is_some()
+        && (explicit_default || adjacent_acquired_integer_bounds(yes_guard, no_guard));
+    let total_partition = explicit_default
+        && !prefix.is_empty()
+        && [yes_guard, yes, no].into_iter().all(super::boolean_casewhen::total_value);
+    if !integer_partition && !total_partition {
         return None;
     }
     let oriented = crate::case_orientation::orient_binary_arms(yes_guard, yes, no, ctx, None);
     // With an explicit default, only a changed orientation needs rebuilding.
-    if no_guard.as_bool() == Some(true) && oriented.is_none() {
+    if explicit_default && oriented.is_none() {
         return None;
     }
     let (guard, selected, fallback) = oriented.map_or_else(
@@ -1153,7 +1155,17 @@ fn is_not_of_any(cond: &Expr, prev_conds: &[&Expr]) -> bool {
         if is_not_of(cond, prev)
             || flatten_or(prev)
                 .iter()
-                .any(|disjunct| is_not_of(cond, disjunct))
+                .any(|disjunct| {
+                    use crate::BinOpKind::{And, Or};
+                    // A normalized negation may already be distributed
+                    // over the two-valued terms of the earlier guard.
+                    is_not_of(cond, disjunct)
+                        || (matches!(cond.as_binop(), Some((Or, _, _)))
+                            && matches!(disjunct.as_binop(), Some((And, _, _)))
+                            && super::boolean_casewhen::total_value(cond)
+                            && super::boolean_casewhen::total_value(disjunct)
+                            && *cond == crate::normalize(crate::builder::not(disjunct.clone())))
+                })
         {
             return true;
         }
@@ -1333,4 +1345,34 @@ fn select_first_default(expr: &Expr) -> Option<Expr> {
         }
     }
     None
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{builder as b, normalize, ScalarSymbolType};
+
+    #[test]
+    fn complete_suffix_orients_equivalent_total_guards_after_the_same_prefix() {
+        let first = b::param("primary", ScalarSymbolType::Boolean);
+        let second = b::param("secondary", ScalarSymbolType::Boolean);
+        let units = b::param("units", ScalarSymbolType::Integer);
+        let outside = b::or(
+            b::and(second.clone(), b::gt(units.clone(), b::lit_int(1))),
+            b::and(b::lt(units.clone(), b::lit_int(-1)), b::not(second.clone())),
+        );
+        let inside = b::and(
+            b::or(second.clone(), b::gt(units.clone(), b::lit_int(-2))),
+            b::or(b::lt(units, b::lit_int(2)), b::not(second)),
+        );
+        let forward = b::case_when(
+            vec![(first.clone(), b::lit_int(1)), (outside, b::lit_int(2))],
+            b::lit_int(0),
+        );
+        let expected = b::case_when(
+            vec![(first, b::lit_int(1)), (inside, b::lit_int(0))],
+            b::lit_int(2),
+        );
+        assert_eq!(normalize(forward), expected);
+        assert_eq!(normalize(expected.clone()), expected);
+    }
 }

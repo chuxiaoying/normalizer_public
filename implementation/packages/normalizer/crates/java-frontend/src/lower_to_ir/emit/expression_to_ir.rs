@@ -299,10 +299,7 @@ impl Lowering<'_> {
                 };
                 return self.construct(layout, expression, args, scope);
             }
-            J::Lit(JavaLit::Null) => {
-                self.explicit_null_reference = true;
-                Self::constant(Domain::NullReference, b::lit_null())
-            }
+            J::Lit(JavaLit::Null) => Self::constant(Domain::NullReference, b::lit_null()),
             J::Lit(JavaLit::Int(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
             J::Lit(JavaLit::Decimal {
                 digits,

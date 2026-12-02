@@ -181,7 +181,6 @@ struct Lowering<'a> {
     public_receiver: Option<String>,
     used_ports: BTreeMap<String, (Domain, String)>,
     wrapper_receiver: Option<String>,
-    explicit_null_reference: bool,
     next_pattern: usize,
     source: &'a str,
     root: &'a Path,
@@ -286,7 +285,6 @@ fn lower_graph<'a>(
         public_receiver,
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
-        explicit_null_reference: false,
         next_pattern: 0,
         source,
         root: &entry.project_root,
@@ -374,9 +372,7 @@ fn lower_graph<'a>(
         return None;
     }
     let domain = lowering.function(entry_method, &entry.target)?;
-    if matches!(domain, Domain::Object(_))
-        && (lowering.explicit_null_reference || !evidence.nullable_parameters.is_empty())
-    {
+    if matches!(domain, Domain::Object(_)) && !evidence.nullable_parameters.is_empty() {
         return None;
     }
 

@@ -461,7 +461,9 @@ impl Completion {
                 })
             })
             .collect::<Option<Vec<_>>>()?;
-        covers_terminal_domain(alternatives.iter().map(|alternative| &alternative.guard))
+        let guards = || alternatives.iter().map(|alternative| &alternative.guard);
+        (covers_terminal_domain(guards())
+            || b::conditions_cover_all(&guards().cloned().collect::<Vec<_>>()))
             .then_some(TerminalAlternatives(alternatives))
     }
 
@@ -751,6 +753,11 @@ fn collapse_return_values<'a>(
     if let [(condition, value)] = branches.as_slice() {
         let joined = join_value(condition.clone(), value.clone(), last_value.clone());
         return Some(split_selected_text_return(&joined).unwrap_or(joined));
+    }
+    // Reference acquisition needs a total choice. The caller has already
+    // proved that the original guards cover the whole domain.
+    if last_value.has_heap_ref() || branches.iter().any(|(_, value)| value.has_heap_ref()) {
+        return Some(math::normalize(b::case_when(branches, last_value.clone())));
     }
     Some(math::normalize(b::normal_return_case_when(
         branches,
