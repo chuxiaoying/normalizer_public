@@ -1,0 +1,49 @@
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-row-local-binding-cannot-shadow-an-acquired-entry-input/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-keeps-the-nullable-text-state-domain/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/join-on-needs-both-real-row-sources/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/owned-array-write-keeps-both-borrowed-arrays-independent/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/state-write-preserves-the-cause-of-an-invalid-map-read/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/null-array-store-has-no-completed-write/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/ordered-first-cannot-implicitly-accumulate-the-result/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/out-of-bounds-precedes-any-cross-boundary-alias-requirement/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/cross-row-comparisons-cannot-be-silently-moved-from-where-to-on/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-invoice-rows-cannot-supply-a-physical-union-branch/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.incrementIfRequested/one-written-state-value-keeps-a-nested-borrowed-identity-choice/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-pure-fold-definitions/CanonicalFolds.INSTANCE.fromState/explicit-state-constructor-effects-are-not-inert-assembly/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.readPair/unrelated-nominal-records-with-the-same-field-retain-distinct-state-owners/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/update-second-slot/case.yaml
+  s_85b97adf1e602f::t_9b291c7927d8d0 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e3c9b5ce167eedbe8b953fb45470c163b1bd2af3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
