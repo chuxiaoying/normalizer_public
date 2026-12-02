@@ -1,0 +1,37 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_89f2879ab8507a 2161,2384
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_efd8370dc34c09 183-194,1800-1807,1810
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_0258e9b9318685 1160,1167
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_b95093672b9dd1 34-52
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-cannot-narrow-an-int-element-to-byte/case.yaml
+  s_bf25257a817dfa::t_04d0266190d9f8 1-6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/enhanced-loop-cannot-narrow-an-int-element-to-byte/src/SmallLoop.java
+  s_bf25257a817dfa::t_97ef6925aee25c 1-8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "539c76964c191345cff778f6b126234a1d390335",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
