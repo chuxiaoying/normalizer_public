@@ -172,7 +172,8 @@ impl JavaProgram {
                         == Some(class.simple_name.as_str())
                     && class.type_parameters.is_empty()
                     && class.supertype.is_none()
-                    && class.has_trivial_noarg_constructor()
+                    // The frontend checks declared exceptions after their names have been bound.
+                    && class.has_trivial_noarg_constructor(|_| true)
             })
             .map(JavaClass::full_name)
             .collect::<BTreeSet<_>>();

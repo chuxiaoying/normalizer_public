@@ -527,7 +527,7 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
             !class.is_interface()
                 && class.supertype().is_none()
                 && class.static_initializers().is_empty()
-                && class.has_trivial_noarg_constructor()
+                && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, class, ctor))
                 && class
                     .fields()
                     .iter()

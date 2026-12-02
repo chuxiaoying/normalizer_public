@@ -116,7 +116,7 @@ impl JavaClass {
     /// A zero-argument constructor that adds no behavior to ordinary
     /// default construction. For a named constructor this proof deliberately
     /// requires public visibility; its caller need not guess access rights.
-    pub fn has_trivial_noarg_constructor(&self) -> bool {
+    pub fn has_trivial_noarg_constructor(&self, admitted: impl FnOnce(&JavaMethod) -> bool) -> bool {
         let mut declared = self
             .methods
             .iter()
@@ -129,7 +129,7 @@ impl JavaClass {
         empty_signature.next().is_some_and(|method| {
             method.is_public
                 && !method.is_private
-                && method.throws.is_empty()
+                && admitted(method)
                 && method.annotations.is_empty()
                 && method.body.as_ref().is_some_and(Vec::is_empty)
         }) && empty_signature.next().is_none()
