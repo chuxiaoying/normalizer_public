@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 
@@ -17,7 +17,9 @@ export function projectSources(root) {
     if (outside(relative(scope, path))) {
       throw new Error(`[SOURCE-OUTSIDE-ROOT] ${name} resolves outside the selected source directory`);
     }
-    if (!statSync(path).isFile()) throw new Error(`[SOURCE-READ-FAILED] ${name} is not a regular source file`);
+    if (!statSync(path).isFile()) {
+      throw new DiagnosticFailure('SOURCE-READ-FAILED', `${name} is not a regular source file`, {location: name});
+    }
     return { declared, name, path };
   };
 }

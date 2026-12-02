@@ -1,4 +1,4 @@
-import { panic } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 import { readSourceText } from './source-text.mjs';
 // Compile only a proven graph of project-owned, executable TypeScript modules.
 // The host does not resolve arbitrary packages, run decorators/initializers,
@@ -74,6 +74,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
       let dependency;
       try { dependency = projectSource(targetPath); }
       catch (error) {
+        if (error instanceof DiagnosticFailure) throw error;
         diagnostic(record, st, error.code === 'ENOENT' ? 'relative source ' + specifier + ' is missing'
           : 'relative source ' + specifier + ': ' + error.message);
       }
