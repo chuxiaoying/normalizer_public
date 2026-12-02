@@ -1,4 +1,4 @@
-intent: "明确传入空字符串载体的 null 是可观察载荷值；无实参的构造则没有载荷项，两种结构不能合并。"
+intent: "以文本类型显式传入 null 的异常具有 null 载荷；无参构造没有载荷项，终态不能合并这两种形态。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

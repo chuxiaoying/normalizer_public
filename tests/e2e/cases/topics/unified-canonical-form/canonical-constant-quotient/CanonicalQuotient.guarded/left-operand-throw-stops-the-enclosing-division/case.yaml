@@ -1,4 +1,4 @@
-intent: "外层除法先取得左操作数；左侧除零时不再求右侧，外层商及其额外异常都不能发生。"
+intent: "左操作数除零时，外层除法不能形成正常的商。归一化只给出触发的算术异常条件，未进入该运算的路径仍正常返回原值。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.guarded
 expected:
   schema: normalizer.pers/1

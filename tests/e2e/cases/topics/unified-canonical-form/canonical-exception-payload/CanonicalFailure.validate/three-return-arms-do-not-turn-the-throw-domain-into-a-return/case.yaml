@@ -1,4 +1,4 @@
-intent: "三个正常返回臂仍不能覆盖其余自然数路径；剩余的真实完成是异常，不能因结构偏好将它补作正常 ELSE。"
+intent: "只有编号 1、2、3 属于正常完成域，返回 CASE 的 ELSE 只代表其中剩下的编号 3；其余整数走带消息的异常，不能被解释为正常返回 30。"
 entry: src/CanonicalFailure.java#CanonicalFailure.validate
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "零被除数的余数只在非零除数域内是确定的零；不得利用零单位元越过原有失败边界。"
+intent: "被除数为零且除数非零时，余数可以化为零；除数为零时仍保留原算术异常，不借正常结果相同消去失败路径。"
 entry: src/CanonicalQuotient.java#CanonicalQuotient.remainder
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "超出覆盖证明规模阈值时不凭不完整推导重写；已可通过其他事实证明的同结果仍应保持。"
+intent: "覆盖证明输入过大时，不能凭未完成的证明删减有效路径；如果后续两条路径都返回同一个审批值，仍应保留这个完整且可确定的返回值。"
 entry: src/CanonicalQuantity.java#CanonicalQuantity.band
 profile: math-coverage-input-size
 expected:

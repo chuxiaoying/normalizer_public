@@ -1,4 +1,4 @@
-intent: "重排后续判空与整数分区时，先前无条件优先的早返回仍应覆盖其整个守卫域。"
+intent: "先行提前返回在 early 成立的整个域内优先，后续判空与整数分段只覆盖其余路径；不能把空引用规则提到早返回之前。"
 entry: src/Decision.java#Decision.choose
 expected:
   schema: normalizer.pers/1

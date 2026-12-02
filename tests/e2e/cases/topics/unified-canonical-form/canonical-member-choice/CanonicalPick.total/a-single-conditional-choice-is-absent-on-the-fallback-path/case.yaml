@@ -1,4 +1,4 @@
-intent: "空后备等于零的证据只在触发任选的入口分支有效；其他路径不发生任选，直接返回原后备。"
+intent: "只有后备参数等于零时才执行任选，因此该分支的任选默认值可定为零；其他输入不执行任选，直接返回原后备参数。"
 entry: src/CanonicalPick.java#CanonicalPick.total
 expected:
   schema: normalizer.pers/1

@@ -1,4 +1,4 @@
-intent: "一个回执承载多种已声明的可替代完成类型；逐个保留类型及取得关系，不因类型排列或类字段推断出额外载荷。"
+intent: "一次外部调用可声明多个互斥的异常完成类型；四种类型都应从同一回执判定，按规范顺序输出，不根据异常类的内部字段添造载荷。"
 entry: src/RemotePayload.java#RemotePayload.INSTANCE.read
 expected:
   schema: normalizer.pers/1
