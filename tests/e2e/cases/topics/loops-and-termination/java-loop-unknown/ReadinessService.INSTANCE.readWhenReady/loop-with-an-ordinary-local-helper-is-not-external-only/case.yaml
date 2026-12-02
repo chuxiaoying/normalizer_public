@@ -1,7 +1,8 @@
-intent: "外部就绪测试配合普通本地循环体，不应冒充只有外部轮询协议的特殊形态；缺少迭代界按普通循环拒绝。"
+intent: "就绪状态在每轮重新由外部取得。空效果的本地方法不能限制今后还会发起多少次检查。"
 entry: src/ReadinessService.java#ReadinessService.INSTANCE.readWhenReady
 reject:
+  kind: PREPROCESS_REQUIRED
   fragments:
-    - "[NORM-LOOP]"
-    - kind=PREPROCESS_REQUIRED
-    - ReadinessService.readWhenReady
+    - "[NORM-EXTERNAL-POLL]"
+    - external response
+    - no finite bound

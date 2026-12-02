@@ -1,4 +1,4 @@
-intent: "即使边界字面量已知，步进也必须朝退出方向推进；递减无法让初值零脱离小于三的条件，应拒绝无证明的循环。"
+intent: "在普通业务整数域中，从零递减始终小于三。没有固定字宽回卷合同，因而没有能证明该循环退出的业务条件。"
 entry: src/SmallLoop.java#SmallLoop.total
 reject:
   fragments:

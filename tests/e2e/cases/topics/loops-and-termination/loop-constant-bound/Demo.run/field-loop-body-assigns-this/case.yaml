@@ -1,7 +1,8 @@
-intent: "循环体给 this 整体赋值不是合法的接收者字段更新；不得假设接收者不受影响并据此承诺索引的执行边界。"
+intent: "Java 的 this 不能成为赋值左值。循环体含非法接收者赋值，工程在静态准入阶段即应定位该处。"
 entry: src/LoopDemo.java#LoopDemo.INSTANCE.run
 reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/LoopDemo.java
   fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=LoopDemo.run
+    - "[NORM-SOURCE-TYPE]"
+    - this

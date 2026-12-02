@@ -1,7 +1,8 @@
-intent: "循环是否继续取决于下一次外部查询时，没有已证的有限调用次数，应在轮询循环处拒绝。"
+intent: "只要外部端口仍报告未就绪，下一次检查与轮询就可能继续；源码没有给外部观测次数或完成提供界限。"
 entry: src/Service.java#Service.INSTANCE.run
 reject:
+  kind: PREPROCESS_REQUIRED
   fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Service.run
+    - "[NORM-EXTERNAL-POLL]"
+    - external response
+    - no finite bound

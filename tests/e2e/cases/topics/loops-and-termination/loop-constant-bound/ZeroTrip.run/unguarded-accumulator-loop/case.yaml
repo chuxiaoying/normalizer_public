@@ -1,7 +1,17 @@
-intent: "符号上界的累加循环没有可独立证明的有限工作量，也未交接为关系操作；应要求预处理，不猜累加器结果。"
+intent: "从零累加到符号上界之前的最后一项，非正上界为空和。宽累加器可以容纳全部 int 上界的精确三角和，结果按整数关系整体求值。"
 entry: src/ZeroTrip.java#ZeroTrip.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=ZeroTrip.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ZeroTrip.java#ZeroTrip.run
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n > 1 THEN QUOTIENT(n * (n - 1), 2)
+      ELSE 0
+    END

@@ -1,7 +1,15 @@
-intent: "经持有对象访问客户端也可能形成外部轮询；无法证明迭代次数时应拒绝将其展开为有限调用序列。"
+intent: "新建 Holder 的客户端字段按 Java 初值为空。首次求值接收者就抛出空指针异常，外部就绪检查与轮询均未发生。"
 entry: src/Service.java#Service.INSTANCE.run
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Service.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Service.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  throws:
+    - type: java.lang.NullPointerException
+      when: "true"

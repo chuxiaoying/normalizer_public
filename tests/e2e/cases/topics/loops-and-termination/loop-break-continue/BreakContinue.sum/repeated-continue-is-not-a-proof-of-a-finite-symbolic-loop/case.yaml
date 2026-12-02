@@ -1,6 +1,19 @@
-intent: "把限制候选范围的 break 换成 continue 后，后续仍可能反复测试未知上界；不能用有限次数的累计写入替代有限的执行证明。"
+intent: "continue 会跳过当前轮的贡献。起始索引为零且严格小于上界，只有二、三、四可能被累加；越过四后继续扫描不改变已有总数。"
 entry: src/BreakContinue.java#BreakContinue.sum
-reject:
-  fragments:
-    - "[NORM-LOOP]"
-    - PREPROCESS_REQUIRED
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BreakContinue.java#BreakContinue.sum
+    returns: number
+  P:
+    parameters:
+      limit:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN limit < 3 THEN 0
+      WHEN limit == 3 THEN 2
+      WHEN limit == 4 THEN 5
+      ELSE 9
+    END

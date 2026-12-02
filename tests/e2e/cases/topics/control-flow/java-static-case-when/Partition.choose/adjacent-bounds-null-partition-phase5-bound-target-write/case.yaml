@@ -1,4 +1,4 @@
-intent: "循环体持续增加控制上界时，初始常量不能证明迭代有界，应针对该入口给出循环预处理诊断。"
+intent: "在普通业务整数域中，上界和索引同速增长，差始终为三。源码没有交付固定字宽的回卷合同，无法凭宿主回卷构造一次退出。"
 entry: src/Partition.java#Partition.choose
 reject:
   fragments:

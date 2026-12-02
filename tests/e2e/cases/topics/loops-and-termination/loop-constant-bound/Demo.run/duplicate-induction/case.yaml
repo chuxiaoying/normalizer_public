@@ -1,7 +1,8 @@
-intent: "有界归纳变量需要唯一明确的初始化和绑定；重复声明同名索引不能用任意一个初值建立循环范围。"
+intent: "同一 for 初始化声明重复绑定局部名 i，Java 静态绑定失败。两个初值都不能作为进入执行阶段的计数依据。"
 entry: src/Demo.java#Demo.run
 reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/Demo.java
   fragments:
-    - "[NORM-LOOP]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+    - "[NORM-SOURCE-NAME]"
+    - i
