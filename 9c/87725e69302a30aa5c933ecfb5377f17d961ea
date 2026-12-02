@@ -1,0 +1,21 @@
+implementation/tools/frontend/module-links.mjs
+  s_bf25257a817dfa::t_50bca40c3cd270 8,15-18,20-21,142-145
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_4bae6fafd8c893 537,539,543,552-553,929-931
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9c87725e69302a30aa5c933ecfb5377f17d961ea",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
