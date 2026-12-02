@@ -1,0 +1,79 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/an-optional-host-field-cannot-be-published-as-a-required-input/case.yaml
+  s_85b97adf1e602f::t_f5f91cd9851cf3 1
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/submitted-vectors-cannot-declare-a-physical-projected-union/case.yaml
+  s_85b97adf1e602f::t_f5f496c0199f8f 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/array-element-increment/case.yaml
+  s_85b97adf1e602f::t_8bd5f2ddc540e8 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/field-loop-reversed-non-comparison/case.yaml
+  s_85b97adf1e602f::t_ca7ed4d20bd2ad 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/for-each-sum-non-item-operand/case.yaml
+  s_85b97adf1e602f::t_7390e1616cb339 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/for-each-variable-equals-accumulator/case.yaml
+  s_85b97adf1e602f::t_ce0186446c3654 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/renamed-payload-catch/case.yaml
+  s_85b97adf1e602f::t_ee71ec2f585d10 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/while-call-condition/case.yaml
+  s_85b97adf1e602f::t_b2809762cb3baf 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/self-bounded-counter/case.yaml
+  s_85b97adf1e602f::t_b0f1a087807277 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/duplicate-base-point/case.yaml
+  s_85b97adf1e602f::t_4bd4dd94f8b888 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/non-parameter-step/case.yaml
+  s_85b97adf1e602f::t_2d6ebf459ea078 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/case.yaml
+  s_85b97adf1e602f::t_74c00f5245da92 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  s_85b97adf1e602f::t_a1ac0075987cd7 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/reversed-equality/case.yaml
+  s_85b97adf1e602f::t_0a282e93d64223 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/step-two-base-cases/case.yaml
+  s_85b97adf1e602f::t_c5f26de0887a20 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/case.yaml
+  s_85b97adf1e602f::t_c7edde862bc626 1
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Recursive.finiteDown/larger-decreasing-step-with-its-own-base-case/case.yaml
+  s_85b97adf1e602f::t_296ce6808f83c5 1
+tests/e2e/cases/topics/objects-and-types/java-closed-lambda/Quote.run/blank-scalar-guard-acquired-once/case.yaml
+  s_85b97adf1e602f::t_f4717221fa121c 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/fresh-call-uses-the-clock-declared-type-but-still-acquires-the-clock/case.yaml
+  s_85b97adf1e602f::t_d9b7e90f1c2ec8 1
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-component-field-write/case.yaml
+  s_85b97adf1e602f::t_7780331e008ff0 1
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-ternary-call-condition/case.yaml
+  s_85b97adf1e602f::t_21dca86b7a9cd0 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/long-array-allocation/case.yaml
+  s_85b97adf1e602f::t_09c3aceab7f7e3 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/empty-fields/case.yaml
+  s_85b97adf1e602f::t_4a9ef0272b3fd1 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/non-assignment-statement/case.yaml
+  s_85b97adf1e602f::t_49a2aa06c541d1 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/static-field-assignment/case.yaml
+  s_85b97adf1e602f::t_7680e7a496c65d 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/string-matrix-parameter/case.yaml
+  s_85b97adf1e602f::t_f6d617d0fe482a 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.run/throwing-constructor/case.yaml
+  s_85b97adf1e602f::t_9e14637d50b598 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/EmptyIface.MainE.run/original/case.yaml
+  s_85b97adf1e602f::t_049389e8ec24fb 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/native-implementation/case.yaml
+  s_85b97adf1e602f::t_5267afefe99737 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/bare-object-field/case.yaml
+  s_85b97adf1e602f::t_05896499f4ea97 1
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/ObjectDemo.run/qualified-object-field/case.yaml
+  s_85b97adf1e602f::t_a481c8f4da6fab 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "00859b7d83aae34fe32a29d8676171d8f6bfb3c1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
