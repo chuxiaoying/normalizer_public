@@ -1,0 +1,31 @@
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-direct-quotient-comparison-keeps-the-symbolic-zero-divisor/src/Ratio.java
+  s_85b97adf1e602f::t_484429e07bb53e 1-6
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_85b97adf1e602f::t_90f6037d412df0 632-633
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/integer-quotient-stays-whole-before-adding-a-decimal/case.yaml
+  s_85b97adf1e602f::t_8fe356aa212465 9
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-decimal-addend-and-an-integer-quotient-use-the-same-order/case.yaml
+  s_85b97adf1e602f::t_8fe356aa212465 1-9
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_85b97adf1e602f::t_90f6037d412df0 58-61
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-direct-quotient-comparison-keeps-the-symbolic-zero-divisor/case.yaml
+  s_85b97adf1e602f::t_484429e07bb53e 1-13
+tests/e2e/cases/topics/number-domain/number-division-zero/Ratio.unchecked/a-decimal-addend-and-an-integer-quotient-use-the-same-order/src/Ratio.java
+  s_85b97adf1e602f::t_8fe356aa212465 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2ea893a014cc073e4caf4a79d75e1ff18ada81e9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
