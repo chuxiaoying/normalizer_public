@@ -131,12 +131,18 @@ export function nativeCoreIdentifier(node, checker) {
 export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unexpected('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
-  if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)) return;
+  if (!ts.isNewExpression(thrown)) return;
+  let constructor = unwrapParens(thrown.expression);
+  if (ts.isPropertyAccessExpression(constructor) && ts.isIdentifier(constructor.expression)) {
+    const globalObject = checker.resolveName('globalThis', undefined, ts.SymbolFlags.Value, false);
+    if (checker.getSymbolAtLocation(constructor.expression) === globalObject) constructor = constructor.name;
+  }
+  if (!nativeCoreIdentifier(constructor, checker)) return;
   expectCondition(thrown.typeArguments == null, 'unexpected constructor type arguments');
   if (thrown.arguments?.length !== 1)
     throw new DiagnosticFailure('NORM-TS-MODULE',
       'native error needs its checked platform constructor and a text argument (exactly one argument)');
-  const name = thrown.expression.text;
+  const name = constructor.text;
   if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
 }
 
