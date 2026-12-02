@@ -1,0 +1,44 @@
+tests/e2e/harness/rejection.mjs
+  s_85b97adf1e602f::t_550846e1527b23 34
+  s_85b97adf1e602f::t_ef530563433fd2 32-33,35-42
+tests/README.md
+  s_85b97adf1e602f::t_96c6302e6d91dc 38
+tests/e2e/business_examples.test.mjs
+  s_85b97adf1e602f::t_9b57675b1974b8 10,38-40,43-45,55-56
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/independent-null-decisions-report-analysis-incomplete/case.yaml
+  s_85b97adf1e602f::t_905a841d3e07df 1,3-293
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/finite-nested-work-exhaustion-does-not-publish-a-partial-result/case.yaml
+  s_85b97adf1e602f::t_c10179347f9c4c 1,3-14
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/decimal-scale-resource-limit-is-not-an-engine-failure/case.yaml
+  s_85b97adf1e602f::t_71c69650abff88 1,3-11
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/product-factors-exceed-the-budget/case.yaml
+  s_85b97adf1e602f::t_4e1a6e29a20460 1,3-11
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/rendering-exact-tiny-fraction-reports-resource-limit/case.yaml
+  s_85b97adf1e602f::t_a821a7b2d7230e 1,3-11
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/rounding-a-tiny-fraction-respects-the-expansion-limit/case.yaml
+  s_85b97adf1e602f::t_c1cae62ad6202a 1,3-11
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/finite-boolean-table-reports-analysis-incomplete/case.yaml
+  s_85b97adf1e602f::t_c1b0abfd30dabd 1,3-76
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/independent-primary-and-backup-outages-close-four-routes/case.yaml
+  s_85b97adf1e602f::t_47dbeeb0c1381d 1,3-40
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/release-classification-with-sixty-four-independent-shard-alarms/case.yaml
+  s_85b97adf1e602f::t_93d938ac58f2aa 1,3-208
+tests/e2e/harness/fixtures.mjs
+  s_85b97adf1e602f::t_2666b0cb461759 76-84,86-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fec948f260eef7da5b6c8822fe73c40ddd5591eb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
