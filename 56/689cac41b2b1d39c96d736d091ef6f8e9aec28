@@ -1,0 +1,54 @@
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_86c8efbd426cac 288-296,299-303,305-312,315,320-342
+  s_bf25257a817dfa::t_391183286f08a7 297-298,304,313
+  s_85b97adf1e602f::t_879952eb28ff95 343
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_ccd89a4705f152 712-762
+  s_bf25257a817dfa::t_f904ef167f1b33 711
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_54998edd949d80 1125,1127,1132,1150,1156,1482,1511,1561,1645,1825,2190,2437,2507,2523,2538
+  s_bf25257a817dfa::t_a732a952a69f57 1133-1134,1137,1139,1426,1641,1646-1648,1858,2189,2191-2192,2436,2438-2439
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_bf25257a817dfa::t_c13baf366f217a 1086
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_bf25257a817dfa::t_86c8efbd426cac 247-259
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_3f52b280eaacfb 266-275,282-285,302-305,310-316,323-326,1014-1018,1667,1672-1679,1922,2014
+  s_bf25257a817dfa::t_da9608be8ba08a 794-796
+  s_bf25257a817dfa::t_54998edd949d80 178,317-318,885,907,911,914,980,2051,2085,2091
+  s_bf25257a817dfa::t_ea265ebc62e310 276-281,286-301,306-309,319-322,1920-1921,2012-2013
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_bf25257a817dfa::t_8416f6e19ed952 802
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir.rs
+  s_bf25257a817dfa::t_54998edd949d80 65,95
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_8416f6e19ed952 295
+  s_bf25257a817dfa::t_54998edd949d80 1196
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_54998edd949d80 203,1108
+  s_bf25257a817dfa::t_8416f6e19ed952 1102-1107,1109-1113,1117,1173
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "56689cac41b2b1d39c96d736d091ef6f8e9aec28",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
