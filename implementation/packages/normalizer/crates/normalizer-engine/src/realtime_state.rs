@@ -98,6 +98,28 @@ impl TerminalAlternatives {
         }
     }
 
+    pub(super) fn project_wide_text_returns(&mut self) {
+        fn project(value: &Expr) -> Expr {
+            if let Some(text) = math::domains::source_type_guard::widened_text_content(value) {
+                return text.clone();
+            }
+            if let Some((arms, fallback)) = value.as_total_case_when() {
+                let arms = arms
+                    .iter()
+                    .map(|(guard, value)| (guard.clone(), project(value)))
+                    .collect();
+                return b::case_when(arms, project(fallback));
+            }
+            value.clone()
+        }
+
+        for alternative in &mut self.0 {
+            if let TerminalOutcome::Return(value) = &mut alternative.outcome {
+                *value = project(value);
+            }
+        }
+    }
+
     pub(super) fn normalize_settled_number_vector(&mut self, is_acquired: impl Fn(&Expr) -> bool) {
         if let Some(value) = self.total_return_value().and_then(|value| {
             math::domains::composite::settled_number_vector_choice(value, is_acquired)

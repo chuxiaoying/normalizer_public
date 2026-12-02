@@ -374,14 +374,6 @@ fn lower_graph<'a>(
         return None;
     }
 
-    if domain == Domain::WideValue
-        && (!matches!(
-            lowering.functions.get(&entry.target)?.body,
-            Node::Var { .. }
-        ) || entry_method.params().len() != 1)
-    {
-        return None;
-    }
     let signature = Signature {
         parameters: entry_method
             .params()
