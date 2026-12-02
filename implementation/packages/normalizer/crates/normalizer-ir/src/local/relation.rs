@@ -170,9 +170,20 @@ pub struct Query {
     pub operation: Operation,
 }
 
+fn reject_disjunction(t: &mut Tokens<'_>) -> Result<(), String> {
+    if t.take("OR") || t.take("or") {
+        return Err(
+            "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 fn atom(t: &mut Tokens<'_>) -> Result<Scalar, String> {
     if t.take("(") {
         let result = scalar(t)?;
+        reject_disjunction(t)?;
         t.expect(")")?;
         return Ok(result);
     }
@@ -496,12 +507,7 @@ fn parse_query_tail(
             break;
         }
     }
-    if t.take("OR") || t.take("or") {
-        return Err(
-            "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
-                .into(),
-        );
-    }
+    reject_disjunction(t)?;
     if matches!(kind, Kind::Count | Kind::CountDistinct) && t.rest().is_empty() {
         return Ok(Query {
             binding,

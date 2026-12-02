@@ -1,32 +1,10 @@
-intent: "SQL 过滤项与恒假作析取时只去掉恒假项；若任一文本为 NULL，仍保持 UNKNOWN 并排除该行，不能把剩余比较改成业务布尔的空值相等。"
+intent: "局部关系指令只准入按 and 串接的筛选谓词。即使析取左项恒假，含 or 的可空列比较仍须在准入阶段拒绝。"
 entry: src/NullMemoService.java#NullMemoService.missingMemoCount
-expected:
-  schema: normalizer.pers/1
-  entry:
-    function: src/NullMemoService.java#NullMemoService.missingMemoCount
-    returns: number
-  P:
-    parameters:
-      accountId:
-        position: 0
-        type: number
-      requestedMemo:
-        position: 1
-        type: text?
-  E:
-    bill:
-      kind: table
-      source: bill
-      columns:
-        account_id: number
-        memo: text?
-  R: |-
-    COALESCE(
-      SUM(
-        SELECT 1
-        FROM bill
-        WHERE bill.account_id == accountId
-          AND bill.memo == requestedMemo
-      ),
-      0
-    )
+reject:
+  kind: PREPROCESS_REQUIRED
+  location: src/NullMemoService.java
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "src/NullMemoService.java:16:9"
+    - "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+    - "result=not-produced"
