@@ -1102,6 +1102,27 @@ fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
 }
 
 #[test]
+fn calendar_date_is_an_immutable_port_value() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_at(
+        "import java.time.LocalDate;
+         import normalizer.intrinsics.N;
+         class CalendarPort { native LocalDate lookup(LocalDate day); }
+         class Entry {
+             @N.External final CalendarPort calendar;
+             Entry(CalendarPort calendar) { this.calendar = calendar; }
+             LocalDate run(LocalDate day) { return calendar.lookup(day); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new CalendarPort()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let lookup = &entry.ports["Entry.calendar.lookup"];
+    assert_eq!(lookup.params[0].typ.resolve().unwrap(), ValueType::CalendarDate);
+    assert_eq!(lookup.returns.resolve().unwrap(), ValueType::CalendarDate);
+    assert_eq!(entry.context.external_results["Entry.calendar.lookup"], "date");
+}
+
+#[test]
 fn decimal_port_arguments_and_receipts_keep_their_numeric_ir_type() {
     use normalizer_ir::executable::ValueType;
     let entry = lower_at(

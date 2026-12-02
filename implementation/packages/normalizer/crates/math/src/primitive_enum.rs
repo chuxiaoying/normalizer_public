@@ -13,6 +13,9 @@ pub enum Primitive {
     /// 数值代数根基（覆盖 Java 所有整数/浮点/Wrapper）
     Number,
 
+    /// A calendar day independent of time of day or time zone.
+    CalendarDate,
+
     /// 字符串
     String,
 
@@ -27,6 +30,7 @@ impl Primitive {
     pub fn algebra_name(&self) -> &'static str {
         match self {
             Primitive::Number => "number",
+            Primitive::CalendarDate => "date",
             Primitive::String => "string",
             Primitive::Boolean => "boolean",
             Primitive::Composite => "composite",

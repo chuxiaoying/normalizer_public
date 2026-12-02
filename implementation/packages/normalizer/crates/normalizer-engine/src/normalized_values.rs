@@ -7,6 +7,7 @@ pub(super) fn primitive_value(ty: &Ty) -> Result<Primitive> {
     Ok(match ty {
         Ty::Bool => Primitive::Boolean,
         Ty::Integer => Primitive::Number,
+        Ty::CalendarDate => Primitive::CalendarDate,
         // Primitive::Number on a record projection is reserved for the
         // existing proven integer form in the math proof layer.
         Ty::Decimal => Primitive::Composite,

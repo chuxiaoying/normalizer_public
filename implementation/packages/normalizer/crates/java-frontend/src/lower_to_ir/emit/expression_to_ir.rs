@@ -943,7 +943,7 @@ impl Lowering<'_> {
                             }
                             record_arguments.insert(index, class.full_name());
                         } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText
-                            | Domain::Decimal | Domain::NativeDecimal) {
+                            | Domain::Decimal | Domain::NativeDecimal | Domain::Date) {
                             return None;
                         }
                         self.destination_expression(arg, scope, domain)
