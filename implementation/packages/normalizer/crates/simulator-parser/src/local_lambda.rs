@@ -422,21 +422,21 @@ fn link_block(
                         || formals.contains(owner)
                 });
             let mut free = Names::new();
-            body_reads(value, &mut free, qualified.is_some())?;
-            let reference = if let Some(member) = qualified {
+            let receiver_bindings = body_reads(value, &mut free, qualified.is_some())?;
+            if let Some(member) = qualified {
                 if !scalar_assignable(&member.returns, &sam.return_type) {
                     return Err(error("lambda static call result does not match its SAM"));
                 }
-                None
             } else {
-                reference_body(
+                check_reference_body(
                     value,
+                    &receiver_bindings,
                     &scope.known,
                     &sam.return_type,
                     linker.source_members,
                     linker.caller_package,
-                )?
-            };
+                )?;
+            }
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
             let mut helper_params = sam
                 .params
@@ -451,7 +451,7 @@ fn link_block(
                 let ty = scope
                     .known
                     .get(capture)
-                    .filter(|ty| capturable_value(ty) || reference == Some(capture.as_str()))
+                    .filter(|ty| capturable_value(ty) || receiver_bindings.contains(capture))
                     .ok_or_else(|| {
                         error("lambda capture must be an initialized scalar lexical binding")
                     })?;
@@ -673,23 +673,29 @@ fn simple_initial_assignment<'a>(stmt: &'a JavaStatement, name: &str) -> Option<
 /// A source reference is admitted only as the receiver of a closed, visible
 /// instance call. The helper keeps the original receiver identity and closure
 /// invocation path; this is not a new public function or an external port.
-fn reference_body<'a>(
-    value: &'a JavaExpr,
+fn check_reference_body(
+    value: &JavaExpr,
+    receiver_bindings: &Names,
     known: &BTreeMap<String, JavaType>,
     result: &JavaType,
     members: &SourceMembers,
     caller_package: &str,
-) -> Result<Option<&'a str>, String> {
+) -> Result<(), String> {
     let JavaExpr::MethodCall {
         target: Some(target),
         method,
         args,
     } = value
     else {
-        return Ok(None);
+        return Ok(());
     };
     let JavaExpr::Ident(receiver) = target.as_ref() else {
-        return Err(error("lambda receiver must be a lexical source binding"));
+        if !receiver_bindings.iter().all(|name| matches!(known.get(name), Some(JavaType::Class(_)))) {
+            return Err(error("lambda receiver must use initialized source-class bindings"));
+        }
+        // The ordinary typed call pass checks the computed receiver path and
+        // member inside the generated helper, even if it is never invoked.
+        return Ok(());
     };
     let Some(JavaType::Class(owner)) = known.get(receiver) else {
         return Err(error(
@@ -708,7 +714,7 @@ fn reference_body<'a>(
             "lambda receiver call needs a visible exact scalar signature",
         ));
     }
-    Ok(Some(receiver))
+    Ok(())
 }
 
 fn qualified_static_call<'a>(
@@ -735,7 +741,8 @@ fn qualified_static_call<'a>(
         .filter(|member| member.package == caller_package)
 }
 
-fn body_reads(expr: &JavaExpr, out: &mut Names, static_qualifier: bool) -> Result<(), String> {
+fn body_reads(expr: &JavaExpr, out: &mut Names, static_qualifier: bool) -> Result<Names, String> {
+    let mut receivers = Names::new();
     if let JavaExpr::MethodCall {
         target: Some(target),
         args,
@@ -743,14 +750,32 @@ fn body_reads(expr: &JavaExpr, out: &mut Names, static_qualifier: bool) -> Resul
     } = expr
     {
         if !static_qualifier {
-            reads(target, out)?;
+            receiver_reads(target, out, &mut receivers)?;
         }
         for arg in args {
             reads(arg, out)?;
         }
-        return Ok(());
+    } else {
+        reads(expr, out)?;
     }
-    reads(expr, out)
+    Ok(receivers)
+}
+
+fn receiver_reads(expr: &JavaExpr, values: &mut Names, receivers: &mut Names) -> Result<(), String> {
+    match expr {
+        JavaExpr::Ident(name) => {
+            values.insert(name.clone());
+            receivers.insert(name.clone());
+        }
+        JavaExpr::FieldAccess { target, .. } => receiver_reads(target, values, receivers)?,
+        JavaExpr::Ternary { cond, then_expr, else_expr } => {
+            reads(cond, values)?;
+            receiver_reads(then_expr, values, receivers)?;
+            receiver_reads(else_expr, values, receivers)?;
+        }
+        _ => return Err(error("lambda receiver must be a lexical source binding")),
+    }
+    Ok(())
 }
 
 fn reads(expr: &JavaExpr, out: &mut Names) -> Result<(), String> {

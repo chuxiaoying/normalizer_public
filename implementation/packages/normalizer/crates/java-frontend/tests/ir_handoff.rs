@@ -1252,6 +1252,41 @@ fn lambda_class_qualifier_and_same_named_local_keep_separate_call_bindings() {
 }
 
 #[test]
+fn a_lambda_field_receiver_is_acquired_inside_the_invoked_helper() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Rate { int quote(int value) { return value; } }
+         class Desk { Rate rate; Desk(Rate rate) { this.rate = rate; } }
+         class Entry {
+             static int run(int input) {
+                 Desk desk = new Desk(new Rate());
+                 Reader reader = value -> desk.rate.quote(value);
+                 desk.rate = new Rate();
+                 return reader.get(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the desk allocation, store and lambda invocation");
+    };
+    let [Action::Let { .. }, Action::StoreObjectField { field, .. },
+         Action::Return { value: Node::Invoke { function, args } }] = steps.as_slice()
+    else {
+        panic!("expected the field store before the call");
+    };
+    assert_eq!(field, "rate");
+    assert!(matches!(args.as_slice(), [Node::Var { name: input }, Node::Var { name: receiver }]
+        if input == "input" && receiver == "desk"));
+    let Node::InvokeObject { function, args } = &lowered.functions[function].body else {
+        panic!("expected the helper to invoke the actual object");
+    };
+    assert!(function.ends_with("Rate.quote"));
+    assert!(matches!(args.as_slice(), [Node::ObjectField { object, field, .. }, Node::Var { name }]
+        if field == "rate" && name == "value"
+            && matches!(object.as_ref(), Node::Var { name } if name == "desk")));
+}
+
+#[test]
 fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_arm() {
     let lowered = lower(
         "interface Reader { int get(int value); }
