@@ -8,7 +8,7 @@ import ts from 'typescript';
 import { isLocalExportList, parseSourceModule } from './source-syntax.mjs';
 import { analysisCompilerOptions, assertTypeScript, checkExplicitAny, checkTypeScriptDirectives, isCompilerLibrary } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
-import { rejectCompilerDiagnostic } from './ts-diagnostics.mjs';
+import { rejectCompilerDiagnostic, rejectImport } from './ts-diagnostics.mjs';
 import {isOfficialModuleImport, isOfficialNamespaceImport, invalidOfficialImport, officialModulePath, officialDeclaration} from './standard-library.mjs';
 
 const relative = specifier => specifier.startsWith('./') || specifier.startsWith('../');
@@ -57,7 +57,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
         continue;
       }
       if (!specifier || !relative(specifier) || /[\\:%?#\0]/.test(specifier)) {
-        diagnostic(record, st, '[NORM-IMPORT] linked module import must name an executable relative project source');
+        rejectImport('linked module import must name an executable relative project source', ast, st.getStart(ast), input.name);
       }
       const clause = st.importClause;
       const named = clause?.namedBindings;

@@ -21,6 +21,10 @@ export function rejectAny(message, file, start, label, toolCode) {
     {location: at(file, start, label), toolCode});
 }
 
+export function rejectImport(message, file, start, label) {
+  throw new DiagnosticFailure('NORM-IMPORT', message, {location: at(file, start, label)});
+}
+
 export function rejectDirective(message, file, start, label) {
   const location = expectValue(at(file, start, label), 'unexpected missing directive location');
   throw new DiagnosticFailure('NORM-TS-CHECK-DIRECTIVE', message, {location});
