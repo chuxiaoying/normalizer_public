@@ -118,7 +118,8 @@ test('VO consumption retains both state reads under a literal guard', t => {
 
 test('tuple helper acquires arguments and hands off both return plans', t => {
   const file = 'src/Entry.ts';
-  const root = project(t, file, `type Reply = { ok: boolean };
+  const root = project(t, file, `function unrelated(value: boolean): boolean { return !value; }
+  type Reply = { ok: boolean };
   type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]];
   function receipt(failed: boolean): Receipt {
     if (failed) return ["offline"];

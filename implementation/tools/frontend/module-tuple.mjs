@@ -14,18 +14,18 @@ const fail = failTypedModule;
 const uid = typedIdentifier;
 
 export function compileTypedTuple(checker, sf, fn) {
-  const functions = sf.statements.filter(ts.isFunctionDeclaration);
-  const helper = functions.find((dec) => dec !== fn);
   const [bind, ret, ...other] = fn.body.statements;
   const declarations = bind && ts.isVariableStatement(bind)
     && (bind.declarationList.flags & ts.NodeFlags.Const) && bind.declarationList.declarations;
   const decl = declarations?.[0];
   const call = decl?.initializer && unwrap(decl.initializer);
+  const helper = call && ts.isCallExpression(call) && checker.getResolvedSignature(call)?.declaration;
   const typeName = helper?.type;
   const closedSync = (dec) => dec?.name && uid(dec.name.text) && dec.body
     && !dec.asteriskToken && !has(dec, ts.SyntaxKind.AsyncKeyword);
   const direct = call && ts.isArrayLiteralExpression(call);
-  if (!closedSync(fn) || !direct && (functions.length !== 2 || !closedSync(helper))
+  if (!closedSync(fn) || !direct && (!helper || helper.parent !== sf || helper === fn
+      || !ts.isFunctionDeclaration(helper) || !closedSync(helper))
       || fn.type?.kind !== ts.SyntaxKind.NumberKeyword || has(helper, ts.SyntaxKind.ExportKeyword)
       || other.length || declarations?.length !== 1
       || !ret || !ts.isReturnStatement(ret) || !ret.expression || !ts.isArrayBindingPattern(decl.name)
