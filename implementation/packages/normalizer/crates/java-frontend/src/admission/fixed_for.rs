@@ -583,7 +583,7 @@ pub(crate) struct RectangularCounter<'a> {
 impl<'a> RectangularCounter<'a> {
     pub fn from_for(mut statement: &'a S) -> Option<Self> {
         let mut bounds = Vec::new();
-        let mut counters = std::collections::BTreeSet::<&str>::new();
+        let mut written_names = std::collections::BTreeSet::<&str>::new();
         while let S::For {
             init,
             cond,
@@ -597,7 +597,7 @@ impl<'a> RectangularCounter<'a> {
             }
             // Lexical binding uniqueness is checked once by source
             // admission. This set is only for proving independence.
-            counters.insert(name);
+            written_names.insert(name);
             let (E::Ident(end), 1, inclusive) = induction(name, cond.as_ref(), update.as_ref())?
             else {
                 return None;
@@ -621,11 +621,11 @@ impl<'a> RectangularCounter<'a> {
         else {
             return None;
         };
+        // The accumulator must be distinct from every induction variable.
+        // No bound may depend on any name changed inside the nest.
         let offset = (bounds.len() >= 2
-            && !counters.contains(target.as_str())
-            && bounds
-                .iter()
-                .all(|(end, _)| !counters.contains(end) && end != target))
+            && written_names.insert(target.as_str())
+            && bounds.iter().all(|(end, _)| !written_names.contains(end)))
         .then(|| {
             [(left, right), (right, left)]
                 .into_iter()
