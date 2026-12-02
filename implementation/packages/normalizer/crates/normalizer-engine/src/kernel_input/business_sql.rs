@@ -65,10 +65,10 @@ impl Engine<'_> {
         env: &mut Env,
         path: Expr,
     ) -> Result<()> {
-        need(
+        (need(
             self.project.type_only_exception(&write.exception),
             "undeclared SQL failure type",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:71:1"));
         let mut args = Vec::new();
         let mut columns = BTreeMap::new();
         for (column, operand) in write.operands() {
@@ -83,13 +83,13 @@ impl Engine<'_> {
                 ScalarOperand::Text(s) => (Ty::Text, b::lit_str(s)),
             };
             let ty = column_type(&ty, false).ok_or_else(|| fail("unsupported SQL column type"))?;
-            register_column(
+            (register_column(
                 &mut columns,
                 &write.table,
                 column,
                 ty,
                 ColumnEvidence::Operand,
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:92:1"));
             args.push(value);
         }
         let guard = self.normal_path(path);

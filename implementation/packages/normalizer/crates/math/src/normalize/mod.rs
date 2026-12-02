@@ -349,11 +349,11 @@ impl std::fmt::Display for NormalizationLimit {
             Some(kind) => (kind.label(), Some(self.peak_intermediate_size)),
             None => ("iteration", None),
         };
-        write!(
+        (write!(
             f,
             "normalization {label} budget exhausted after {} steps (remaining expression size {}",
             self.iterations, self.remaining_size
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:356:1"));
         if let Some(peak) = peak {
             write!(f, ", peak intermediate size {peak}")?;
         } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:357:16") }
@@ -481,8 +481,8 @@ fn normalize_with_impl(
         }
         current = next;
     }
-    record_outcome(&current, None);
-    Err(fixed_point_limit(iteration_limit, &current, |_| None))
+    normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:484:1");
+    normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:485:1")
 }
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。

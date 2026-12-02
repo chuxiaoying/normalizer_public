@@ -97,10 +97,10 @@ fn literal_integer(value: &Expr) -> Option<i64> {
 }
 
 fn exact_java_int(value: Value) -> Result<i32> {
-    need(
+    (need(
         value.ty() == Ty::Integer,
         "expected Java int for local array",
-    )?;
+    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:103:1"));
     let folded = math::normalize(value.scalar()?);
     let value = literal_integer(&folded)
         .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
@@ -125,16 +125,16 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
 }
 
 fn index_value(index: Value) -> Result<i64> {
-    need(
+    (need(
         index.ty() == Ty::Integer,
         "array subscript must be an exact integer",
-    )?;
+    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:131:1"));
     let value = literal_integer(&index.scalar()?)
         .ok_or_else(|| fail("array subscript must be a constant"))?;
-    need(
+    (need(
         i32::try_from(value).is_ok(),
         "array subscript outside Java int range",
-    )?;
+    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:137:1"));
     Ok(value)
 }
 
@@ -191,10 +191,10 @@ impl Engine<'_> {
         let entries = values
             .into_iter()
             .map(|value| {
-                need(
+                (need(
                     value.ty() == Ty::Integer,
                     "expected Java int for local array",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:197:1"));
                 value.scalar()
             })
             .collect::<Result<Vec<_>>>()?;
@@ -394,19 +394,19 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        need(
+        (need(
             value.ty() == Ty::Integer,
             "array store requires an exact integer",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:400:1"));
         if let LocalIntArray::Selection { guard, yes, no } = array {
             self.budget();
-            self.store_owned_integer_array(
+            (self.store_owned_integer_array(
                 yes,
                 index.clone(),
                 value.clone(),
                 b::and(path.clone(), guard.clone()),
                 out_of_bounds,
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:409:1"));
             return self.store_owned_integer_array(
                 no,
                 index,
@@ -415,10 +415,10 @@ impl Engine<'_> {
                 out_of_bounds,
             );
         }
-        need(
+        (need(
             index.ty() == Ty::Integer,
             "array subscript must be an exact integer",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:421:1"));
         let index = self.normalize_execution_value(index.scalar()?);
         // Index arms have already been evaluated. Reuse their first-match
         // domains to touch only the actual candidate slots, even for a
@@ -429,13 +429,13 @@ impl Engine<'_> {
                 self.budget();
                 let branch =
                     self.normalize_execution_value(b::and(remaining.clone(), guard.clone()));
-                self.store_owned_integer_array(
+                (self.store_owned_integer_array(
                     array,
                     Value::Term(Ty::Integer, selected.clone()),
                     value.clone(),
                     branch,
                     out_of_bounds,
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:438:1"));
                 remaining =
                     self.normalize_execution_value(b::and(remaining, b::not(guard.clone())));
                 if remaining.as_bool() == Some(false) {
@@ -491,10 +491,10 @@ impl Engine<'_> {
         bounds: &str,
     ) -> Result<()> {
         // The RHS operand supplies the continuing path after all three operands.
-        need(
+        (need(
             rhs.ty() == Ty::Integer,
             "source array update requires an exact integer value",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:497:1"));
         if let Value::LocalIntArray(local) = array {
             return self.store_owned_integer_array(&local, index, rhs, path, bounds);
         }
@@ -551,10 +551,10 @@ impl Engine<'_> {
         bounds: &str,
     ) -> Result<Value> {
         if let Value::EagerIntProjection { source, field } = array {
-            need(
+            (need(
                 index.ty() == Ty::Integer,
                 "projected array index must be an exact integer",
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:557:1"));
             let index = math::normalize(index.scalar()?);
             let base = RelationExpr::base(&source, "r");
             // Projection has already read every row. Its failures precede
@@ -594,10 +594,10 @@ impl Engine<'_> {
             return Ok(Value::Term(Ty::Integer, result));
         }
         if let Value::LocalIntArray(local) = array {
-            need(
+            (need(
                 index.ty() == Ty::Integer,
                 "array subscript must be an exact integer",
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:600:1"));
             return self.read_owned_integer_array(&local, index.scalar()?, path, bounds);
         }
         let (root, null) = array_root(array)?;
@@ -605,10 +605,10 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
-        need(
+        (need(
             index.ty() == Ty::Integer,
             "array subscript must be an exact integer",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:611:1"));
         let expression = math::normalize(index.scalar()?);
         let path = self.normal_path(path);
         let Some(index) = literal_integer(&expression) else {

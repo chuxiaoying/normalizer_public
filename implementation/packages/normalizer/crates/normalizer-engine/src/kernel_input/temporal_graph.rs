@@ -356,10 +356,10 @@ pub(super) fn publish(
         let Definition::Choice(choice) = node;
         let value = match &choice.empty {
             Fallback::RecordParameter { owner, name } => {
-                need(
+                (need(
                     domains.get(name) == Some(owner),
                     "record choice fallback needs its published record parameter",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:364:1"));
                 Operand::Parameter(
                     names
                         .get(name)
@@ -380,10 +380,10 @@ pub(super) fn publish(
                     let prior_guard = match &nodes[dep as usize] {
                         Definition::Choice(choice) => &choice.guard,
                     };
-                    need(
+                    (need(
                         b::path_implies(guard, prior_guard),
                         "relation operand is not available on its path",
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:388:1"));
                     Operand::Prior(slot)
                 } else if let Some(n) = operand.as_lit().and_then(math::Lit::as_integer) {
                     Operand::Integer(n)
@@ -404,10 +404,10 @@ pub(super) fn publish(
                     primitive_type,
                 }) = operand.as_sym_var()
                 {
-                    need(
+                    (need(
                         primitive_type == "integer",
                         "temporal acquired value must be a declared number",
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:412:1"));
                     Operand::Acquired(acquired_path(*binding_id, path).ok_or_else(|| {
                         fail("temporal input requires an acquired declared integer")
                     })?)

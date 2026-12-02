@@ -182,16 +182,16 @@ impl Engine<'_> {
         let slot = env.get_mut(name).unwrap_or_else(|| {
             normalizer_feedback::unreachable!("source assignment has an initialized local slot")
         });
-        need(
+        (need(
             slot.ty() == acquired.ty(),
             "assignment value does not match the frame slot type",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:188:1"));
         *slot = if self.preserve_exited_slots(&self.realtime_completion) {
-            self.choose(
+            (self.choose(
                 self.realtime_completion.continuing_guard(),
                 acquired,
                 slot.clone(),
-            )?
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:194:1"))
         } else {
             acquired
         };
@@ -619,10 +619,10 @@ impl Engine<'_> {
                         CompletionOutcome::Throw { class, .. },
                         CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_),
                     ) => {
-                        need(
+                        (need(
                             ignored_primary.contains(class),
                             "escaping resource failure requires suppressed-exception semantics",
-                        )?;
+                        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:627:1"));
                         primary.outcome.clone()
                     }
                     (CompletionOutcome::ThrowValue(_), _) => {
@@ -1026,10 +1026,10 @@ impl Engine<'_> {
             self.realtime_effects.events().len() == before_effects,
             "scalar induction cannot add an unmodeled effect"
         );
-        need(
+        (need(
             !exits.is_empty(),
             "certified induction did not reach a finished frame",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1034:1"));
         for (name, slot) in env {
             if exits.iter().all(|(_, e)| {
                 e.get(name)
@@ -1536,10 +1536,10 @@ impl Engine<'_> {
                         );
                     }
                     let result = self.action_value(call, env)?;
-                    need(
+                    (need(
                         result.ty() == Ty::Unit,
                         "discarded invocation requires a void result",
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1544:1"));
                 }
                 Action::StartDetached { port, site, args } => {
                     let args = self.invocation_arguments(port, args, env)?;
@@ -1601,12 +1601,12 @@ impl Engine<'_> {
                     body,
                     handler,
                 } => {
-                    self.action_handlers(
+                    (self.action_handlers(
                         body,
                         [(classes.as_slice(), handler.as_slice())],
                         env,
                         returns,
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1611:1"));
                 }
                 Action::Handle { body, handlers } => {
                     self.action_handlers(
@@ -1651,10 +1651,10 @@ impl Engine<'_> {
                                 );
                             }
                             let observed = self.action_value(payload, env)?;
-                            need(
+                            (need(
                                 observed.ty() == Ty::Text,
                                 "throw payload must be acquired text",
-                            )?;
+                            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1659:1"));
                             Some(observed.scalar()?)
                         }
                     };

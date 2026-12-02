@@ -374,11 +374,11 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
                     return None;
                 }
                 closed_loop_control(then_block, counter, bound)?
-                    | closed_loop_control(
+                    | (closed_loop_control(
                         else_block.as_deref().unwrap_or_default(),
                         counter,
                         bound,
-                    )?
+                    )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:381:1"))
             }
             S::Assign {
                 target: E::Ident(name),

@@ -31,7 +31,7 @@ fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), Pipeli
 
 pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError> {
     let scope = fs::canonicalize(root).map_err(|error| {
-        PipelineError::Resolve(format!("[SOURCE-WALK-FAILED] {}: {error}", root.display()))
+        normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/stages/load.rs:34:1")
     })?;
     let mut paths = Vec::new();
     collect_java_paths(root, &mut paths)?;

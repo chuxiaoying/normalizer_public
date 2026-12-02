@@ -217,10 +217,10 @@ impl Engine<'_> {
                 AdmittedConstant { ty, value }
             } else {
                 let target = domain.trim_end_matches('?');
-                need(
+                (need(
                     context.nominal_fields(target).is_some(),
                     "undeclared borrowed reference layout",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:223:1"));
                 self.source_objects
                     .executable_reference_fields
                     .insert((id, field.clone()), (target.into(), target != domain));
@@ -254,13 +254,13 @@ impl Engine<'_> {
         fields: &BTreeMap<String, String>,
     ) -> Result<Value> {
         if !self.local_object_layouts.contains_key(&id) {
-            self.install_borrowed_executable_layout(
+            (self.install_borrowed_executable_layout(
                 id,
                 nominal,
                 BorrowedRoot::State(binding, Vec::new()),
                 false,
                 fields,
-            )?;
+            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:263:1"));
         }
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
@@ -347,13 +347,13 @@ impl Engine<'_> {
         nullable: bool,
     ) -> Result<Value> {
         let id = self.heap.new_path_object().id();
-        self.install_borrowed_executable_layout(
+        (self.install_borrowed_executable_layout(
             id,
             nominal,
             BorrowedRoot::Parameter(name.to_owned()),
             nullable,
             fields,
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:356:1"));
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 

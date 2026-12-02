@@ -470,10 +470,10 @@ impl<'a> Engine<'a> {
                             "SQL NULL predicate requires a scalar table column: {owner}.{column}"
                         ))
                     })?;
-                need(
+                (need(
                     value.as_row_value().is_some(),
                     "SQL NULL predicate requires a table column",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:476:1"));
                 let op = if *negated { b::ne } else { b::eq };
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
@@ -728,10 +728,10 @@ impl<'a> Engine<'a> {
                         "nested sum requires a directly bound two-dimensional array",
                     ));
                 };
-                need(
+                (need(
                     **element == Ty::Integer,
                     "nested sum requires exact integer elements",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:734:1"));
                 let fresh = |prefix: &str| {
                     let mut name = prefix.to_owned();
                     while env.contains_key(&name)
@@ -758,10 +758,10 @@ impl<'a> Engine<'a> {
                     need(predicate.ty() == Ty::Bool, "inner where requires bool")?;
                     inner_relation = RelationExpr::select(predicate.scalar()?, inner_relation);
                 }
-                need(
+                (need(
                     query.clauses.is_empty(),
                     "nested sum outer clauses require a group-valued operation",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1"));
                 let element = Self::query_value(value, alias, &row, &inner_locals)?;
                 need(element.ty() == Ty::Integer, "sum requires exact integers")?;
 

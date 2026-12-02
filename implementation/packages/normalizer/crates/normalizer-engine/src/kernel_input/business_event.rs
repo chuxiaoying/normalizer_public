@@ -486,10 +486,10 @@ pub(super) fn observations(
                 ("write", json!({"target":target,"value":value}))
             }
             EffectOperation::ArrayWrite { root, index, value } => {
-                need(
+                (need(
                     arrays.contains(root),
                     "array write needs a declared P or E root",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:496:1"));
                 let Some(name) = names.get(root) else {
                     normalizer_feedback::unreachable!(
                         "a borrowed array write uses its acquired parameter or state name"

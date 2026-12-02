@@ -11,10 +11,10 @@ impl Engine<'_> {
         env: &Env,
         path: Expr,
     ) -> Result<Value> {
-        need(
+        (need(
             expression_is_closed(&observation.body),
             "tuple observation requires a pure scalar body",
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:17:1"));
         self.tuple_plan(&observation.tuple, observation, env, path)
     }
 
@@ -29,10 +29,10 @@ impl Engine<'_> {
         match plan {
             Plan::NoResult => Err(fail("reachable tuple helper completed without a tuple")),
             Plan::Branch { cond, yes, no } => {
-                need(
+                (need(
                     expression_is_closed(cond),
                     "tuple branch requires a pure condition",
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:35:1"));
                 let value = self.node(cond, &mut env.clone(), path.clone())?;
                 need(value.ty() == Ty::Bool, "tuple branch requires Boolean")?;
                 let condition = self.condition_under_path(value.scalar()?, &path);
@@ -45,12 +45,12 @@ impl Engine<'_> {
                     env,
                     b::and(path.clone(), condition.clone()),
                 )?;
-                let z = self.tuple_plan(
+                let z = (self.tuple_plan(
                     no,
                     observation,
                     env,
                     b::and(path, b::not(condition.clone())),
-                )?;
+                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:53:1"));
                 self.choose(condition, a, z)
             }
             Plan::Literal { items } => {

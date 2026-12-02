@@ -1996,12 +1996,12 @@ fn statements(
                 if let Some(resource) = resource {
                     let (_, close) = closed_resource_binding(catch_admission.program, resource)
                         .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
-                    statements(
+                    (statements(
                         std::slice::from_ref(resource.as_ref()),
                         at,
                         calls,
                         catch_admission,
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:2008:1"));
                     calls.push((SourceCall::Resolved(close), 0));
                     if catches.is_empty()
                         && !closed_terminal_block(body)

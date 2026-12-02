@@ -1022,14 +1022,14 @@ impl<'a> Lowering<'a> {
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        let (owner, method, key) = entry_binding::inert_instance_method(
+        let (owner, method, key) = (entry_binding::inert_instance_method(
             self.program,
             self.owner,
             holder,
             field,
             name,
             args.len(),
-        )?;
+        )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1"));
         let identity = format!(
             "{}#{}.{field}",
             Path::new(holder.source_file())

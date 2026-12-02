@@ -121,10 +121,7 @@ impl EntryContext {
             || (if (target.is_empty()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:121:16") } else { false })
             || (if (target.contains('#')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:122:16") } else { false })
         {
-            return Err(
-                "business entry needs an unambiguous project-relative source path and invocation"
-                    .into(),
-            );
+            normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:124:1");
         }
         // Control characters are not rejected by either locator rule set; the
         // kernel still refuses them before rendering a source path.
@@ -191,10 +188,7 @@ impl EntryContext {
                 Field::Leaf(ty) if i + 1 == fields.len() => return Ok(Some(ty.as_str())),
                 Field::Leaf(ty) => {
                     if !self.types.contains_key(ty.trim_end_matches('?')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:197:24") }
-                    return self
-                        .declared_field_type(ty, fields[i + 1..].iter().map(String::as_str))
-                        .map(Some)
-                        .ok_or_else(|| "undeclared state field".into());
+                    normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:200:1");
                 }
             }
         }
@@ -303,7 +297,7 @@ impl EntryContext {
             .get(port)
             .ok_or("missing business return type for port")?;
         if !self.matches_adapter_domain(checked, name) {
-            return Err("external business result disagrees with port type".into());
+            normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:314:1");
         }
         Ok(name)
     }

@@ -1005,12 +1005,12 @@ impl Lowering<'_> {
                     );
                 };
                 let interface = self.program.classes().get(layout)?;
-                let (_, _, declaration) = crate::admission::interface_member(
+                let (_, _, declaration) = (crate::admission::interface_member(
                     self.program,
                     interface,
                     method,
                     args.len(),
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1013:1"));
                 let returns = self.local_domain(declaration.return_type())?;
                 let operands = std::iter::once(Some(acquired))
                     .chain(args.iter().zip(declaration.params()).map(|(arg, (ty, _))| {
@@ -1218,12 +1218,12 @@ impl Lowering<'_> {
                 && self.receiver_layout.is_some()
                 && target.is_none() =>
             {
-                let (_, _, signature) = crate::admission::interface_member(
+                let (_, _, signature) = (crate::admission::interface_member(
                     self.program,
                     self.owner,
                     method,
                     args.len(),
-                )?;
+                )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1"));
                 let shape = self.receiver_layout?;
                 let actual = self.program.classes().get(shape)?;
                 let target =

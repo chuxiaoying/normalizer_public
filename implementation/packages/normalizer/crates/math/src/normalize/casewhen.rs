@@ -1225,11 +1225,7 @@ fn adjacent_integer_complement(a: &Expr, b: &Expr) -> bool {
     if subject_a != subject_b || (if (!super::integer_ac::total_integer(subject_a)) { true } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1249:34") }) {
         return false;
     }
-    match (op_a, op_b) {
-        (Le, Ge) => bound_a + 1 == bound_b,
-        (Ge, Le) => bound_b + 1 == bound_a,
-        _ => false,
-    }
+    normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1252:1")
 }
 
 // Selecting a field of the first row under its existence guard, and a

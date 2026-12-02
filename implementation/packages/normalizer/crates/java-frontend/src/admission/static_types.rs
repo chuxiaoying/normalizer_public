@@ -857,11 +857,11 @@ impl Admission<'_> {
                             )?;
                             self.compatible(expected, actual, &label)?;
                         } else if expected.is_native_decimal() || actual.is_native_decimal() {
-                            self.compatible(
+                            (self.compatible(
                                 expected,
                                 actual,
                                 &format!("argument {} of {method}", i + 1),
-                            )?;
+                            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:868:1"));
                         }
                     }
                 }
@@ -942,12 +942,12 @@ impl Admission<'_> {
                     let actual = self.expression(arg, scope)?;
                     if let Some(field) = record.and_then(|class| class.fields().get(index)) {
                         let label = format!("record component {}", field.name());
-                        self.check_assignment_narrowing(
+                        (self.check_assignment_narrowing(
                             Some(field.java_type()),
                             arg,
                             scope,
                             &label,
-                        )?;
+                        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:954:1"));
                         self.compatible(Kind::declared(field.java_type()), actual, &label)?;
                     }
                 }
@@ -1404,7 +1404,7 @@ impl Admission<'_> {
         self.check_writable(target, scope)?;
         let expected = self.expression(target, scope)?;
         let target_type = self.declared_type(target, scope);
-        let actual = self.expression_in_context(
+        let actual = (self.expression_in_context(
             value,
             scope,
             if is_compound {
@@ -1412,7 +1412,7 @@ impl Admission<'_> {
             } else {
                 target_type.as_ref()
             },
-        )?;
+        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1419:1"));
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !self.declared_type(value, scope).is_some_and(|actual| {
@@ -1897,12 +1897,12 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                     else_block,
                 } if available(cond, &bindings) => {
                     let yes = walk(then_block, fields, bindings.clone(), assigned.clone())?;
-                    let no = walk(
+                    let no = (walk(
                         else_block.as_deref().unwrap_or(&[]),
                         fields,
                         bindings.clone(),
                         assigned,
-                    )?;
+                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1909:1"));
                     assigned = match (yes, no) {
                         (Some(yes), Some(no)) if yes == no => yes,
                         (Some(value), None) | (None, Some(value)) => value,

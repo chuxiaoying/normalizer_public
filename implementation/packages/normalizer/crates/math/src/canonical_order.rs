@@ -177,7 +177,7 @@ impl PartialOrd for Exact {
 }
 impl PartialEq for Exact {
     fn eq(&self, other: &Self) -> bool {
-        self.cmp(other).is_eq()
+        normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:180:1")
     }
 }
 impl Eq for Exact {}
@@ -1340,12 +1340,12 @@ pub fn canonical_let_plan(
         best: (inline_full, vec![]),
         budget,
     };
-    search.search(
+    (search.search(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut selected,
-    )?;
+    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:1348:1"));
     let (key, definitions) = search.best;
     Ok(ValuePlan {
         key,

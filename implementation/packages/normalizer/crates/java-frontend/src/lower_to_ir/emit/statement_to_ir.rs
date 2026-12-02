@@ -659,11 +659,11 @@ impl Lowering<'_> {
                     }
                     if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
                         let expected = self.layout_field(layout, field)?;
-                        let value = Self::assignment(
+                        let value = (Self::assignment(
                             self.program,
                             self.expression(value, scope)?,
                             expected,
-                        )?;
+                        )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:674:1"));
                         steps.push(Action::StoreObjectField {
                             object: Node::Var {
                                 name: "this".into(),
@@ -726,11 +726,11 @@ impl Lowering<'_> {
                         {
                             return None;
                         }
-                        let value = Self::assignment(
+                        let value = (Self::assignment(
                             self.program,
                             self.expression(value, scope)?,
                             expected,
-                        )?;
+                        )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:743:1"));
                         steps.push(Action::StoreObjectField {
                             object,
                             field: field.clone(),
@@ -1138,13 +1138,13 @@ impl Lowering<'_> {
                     )
                     .expect_invariant("bounded control loop proof was selected by the arm guard");
                     let mut lexical = scope.clone();
-                    let setup = self
+                    let setup = (self
                         .statements(
                             std::slice::from_ref(proof.initial_declaration),
                             &mut lexical,
                             returns,
                             key,
-                        )?
+                        )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1159:1"))
                         .0;
                     // The proved ordered comparison lowers to a Boolean or refuses.
                     let condition_source = cond
@@ -1611,7 +1611,7 @@ impl Lowering<'_> {
             Action::ChooseIntegerMember { binding, .. } => slot.is_none_or(|slot| slot == binding),
             Action::WriteSql { statement } => slot.is_none_or(|slot| slot == statement.binding),
             Action::ProjectEagerIntegerField { binding, .. } => {
-                slot.is_none_or(|slot| slot == binding)
+                normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1626:1")
             }
             Action::CheckedRelation { query, .. } => slot.is_none_or(|slot| slot == query.binding),
             Action::ProjectedUnionCount { binding, .. } => slot.is_none_or(|slot| slot == binding),

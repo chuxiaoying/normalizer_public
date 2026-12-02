@@ -208,7 +208,7 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
             input,
         }
         | RelationExpr::Project { value, input, .. } => {
-            1 + value.size() + relation_profile_size(input)
+            normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:211:1")
         }
         RelationExpr::Distinct(input) => 1 + relation_profile_size(input),
         RelationExpr::ProjectedUnion(columns) => 1 + columns.iter().len(),
