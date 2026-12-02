@@ -1,0 +1,39 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/port_completion.rs
+  s_bf25257a817dfa::t_4194f07582e96c 46-49
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_bf25257a817dfa::t_6298595c7a60f3 372
+implementation/tools/frontend/module-event-project.mjs
+  s_bf25257a817dfa::t_67795c650ce2fc 41,45,53,55
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_8ca08e4d71d403 2837,2842-2843,3036,3044,3084-3085,3089-3091,3107
+  s_bf25257a817dfa::t_4194f07582e96c 3058,3096-3097,3116
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_4194f07582e96c 181
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_67795c650ce2fc 11,290-294
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_67795c650ce2fc 1024,1130-1133
+  s_bf25257a817dfa::t_930abb29dbf2c2 1134
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_d77b0ddcb22aab 85-123
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_67795c650ce2fc 23-24,121-122,220-223,491,497-505,603,629
+  s_bf25257a817dfa::t_87bb1c3a8d13b3 344,596
+  s_bf25257a817dfa::t_3d1807725ae72a 506-507
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "13ec0cd58d7533c5f0f590b79ee9751b0aafc91f",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
