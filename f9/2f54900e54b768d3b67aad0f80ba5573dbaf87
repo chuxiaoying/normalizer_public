@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_85b97adf1e602f::t_48e272a57b128f 586,600,624-625,627-628
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/nested-loop-body-assigns-outer-counter/case.yaml
+  s_85b97adf1e602f::t_406e8327951eab 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/nested-loop-body-assigns-outer-counter/src/Demo.java
+  s_85b97adf1e602f::t_0aaaed34e6172f 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f92f54900e54b768d3b67aad0f80ba5573dbaf87",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
