@@ -1,0 +1,26 @@
+implementation/tools/frontend/module-unknown-text.mjs
+  s_bf25257a817dfa::t_2232e34bd4aaca 39,41-42,75-76,79,86-87,89-90,92
+  s_bf25257a817dfa::t_58ec26db1f0ef5 40,43,115,120-125
+  s_bf25257a817dfa::t_cf0c820296fd5c 77-78
+  s_bf25257a817dfa::t_d401564dd42cc4 80-82
+  s_bf25257a817dfa::t_4cdc6b7e386fa2 113-114
+  s_bf25257a817dfa::t_c167c6bc0358dc 116-119
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_fbc0d1e681d3e3 35-61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0caa281560071f7e358d1a6d7accf46528cd767d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
