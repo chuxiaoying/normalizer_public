@@ -510,6 +510,7 @@ impl Admission<'_> {
             }
             (Kind::Bool, _) => Some(primitive("boolean")),
             (Kind::Text, _) => Some(JavaType::Class("java.lang.String".into())),
+            (Kind::DecimalCarrier, _) => Some(JavaType::Class("java.math.BigDecimal".into())),
             (Kind::Float, _) => Some(primitive("float")),
             (Kind::Double, _) => Some(primitive("double")),
             (
