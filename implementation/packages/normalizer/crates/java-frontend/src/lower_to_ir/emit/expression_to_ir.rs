@@ -1,4 +1,5 @@
 //! Translate source expressions into IR operands without acquiring values.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 
 impl Lowering<'_> {
@@ -381,8 +382,11 @@ impl Lowering<'_> {
                 {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
-                    let (Domain::Text | Domain::WideValue | Domain::NullReference | Domain::Object(_)) = domain else { normalizer_feedback::unexpected("unobserved path R72"); };
-                    (Bool, Node::ReferencePresent { value })
+                    if let Domain::Text | Domain::WideValue | Domain::NullReference | Domain::Object(_) = domain {
+                        (Bool, Node::ReferencePresent { value })
+                    } else {
+                        raise(Unexpected, "unobserved path R72", None, None)
+                    }
                 } else if matches!(
                     domain,
                     Domain::Object(_) | Domain::NullReference | Domain::KnownWideReference
@@ -479,9 +483,9 @@ impl Lowering<'_> {
                         B::Le => O::Le,
                         B::Gt => O::Gt,
                         B::Ge => O::Ge,
-                        _ => normalizer_feedback::unexpected(format_args!(
+                        _ => raise(Unexpected, format_args!(
                             "admitted decimal operator has an IR lowering"
-                        )),
+                        ), None, None),
                     };
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
@@ -626,16 +630,21 @@ impl Lowering<'_> {
                         if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
                             || matches!(z, Domain::WideValue | Domain::KnownWideReference)) =>
                     {
-                        let (Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference) = a else { normalizer_feedback::unexpected("unobserved path R75"); };
-                        let (Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference) = z else { normalizer_feedback::unexpected("unobserved path R76"); };
-                        (
-                            Bool,
-                            Node::LocalReferenceEqual {
-                                left,
-                                right,
-                                different: *op == B::Ne,
-                            },
-                        )
+                        if let (
+                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference,
+                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference,
+                        ) = (a, z) {
+                            (
+                                Bool,
+                                Node::LocalReferenceEqual {
+                                    left,
+                                    right,
+                                    different: *op == B::Ne,
+                                },
+                            )
+                        } else {
+                            raise(Unexpected, "unobserved path R75/R76", None, None)
+                        }
                     }
                     (
                         B::Eq | B::Ne,
@@ -901,7 +910,7 @@ impl Lowering<'_> {
                     self.declared_row_owner(&declared.returns)
                         .map(Domain::ProjectedRecord)
                 })?;
-                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => normalizer_feedback::unexpected("unobserved path R78") } {
+                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
                     normalizer_feedback::unreachable!(
                         "external return family was checked before expression lowering"
                     );
@@ -983,7 +992,7 @@ impl Lowering<'_> {
                     interface,
                     method,
                     args.len(),
-                )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1013:1"));
+                )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1013:1", None, None));
                 let returns = self.local_domain(declaration.return_type())?;
                 let operands = std::iter::once(Some(acquired))
                     .chain(args.iter().zip(declaration.params()).map(|(arg, (ty, _))| {
@@ -1196,7 +1205,7 @@ impl Lowering<'_> {
                     self.owner,
                     method,
                     args.len(),
-                )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1"));
+                )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1", None, None));
                 let shape = self.receiver_layout?;
                 let actual = self.program.classes().get(shape)?;
                 let target =

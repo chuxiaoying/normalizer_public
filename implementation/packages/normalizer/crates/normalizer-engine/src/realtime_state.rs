@@ -5,6 +5,7 @@
 //! It is used by both source execution and normalized action execution so the
 //! earliest branch join has one implementation and one simplification boundary.
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{
     actions::{CheckedPort, PortDeclaration},
     port_completion::PortSpec,
@@ -544,7 +545,7 @@ impl Completion {
         if guard.as_bool() == Some(true) || matches!(self, Self::Continue) {
             return self;
         }
-        if guard.as_bool() == Some(false) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:540:12") }
+        if guard.as_bool() == Some(false) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/realtime_state.rs:540:12", None, None) }
         let mut outcomes = self.alternatives();
         for item in &mut outcomes {
             item.guard = math::normalize(b::and(guard.clone(), item.guard.clone()));
@@ -641,7 +642,7 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
             || value.as_binop().is_some_and(|(op, _, _)| {
                 matches!(op, And | Or) || op.swapped_comparison().is_some()
             })
-            || match value.as_sym_var() { Some(math::SymVarOrigin::Temporal { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "boolean", true, "unobserved condition R460"); normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:642:1") }, Some(math::SymVarOrigin::Parameter { primitive_type, .. } | math::SymVarOrigin::External { primitive_type, .. }) => primitive_type == "boolean", _ => false }
+            || match value.as_sym_var() { Some(math::SymVarOrigin::Temporal { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "boolean", true, "unobserved condition R460"); raise(Unexpected, "coverage blind spot: normalizer-engine/src/realtime_state.rs:642:1", None, None) }, Some(math::SymVarOrigin::Parameter { primitive_type, .. } | math::SymVarOrigin::External { primitive_type, .. }) => primitive_type == "boolean", _ => false }
     }
     fn proof_guard(value: &Expr, budget: &mut usize) -> Expr {
         if *budget == 0 || !value.has_case_when() {
@@ -1094,7 +1095,7 @@ impl EffectSequence {
                     );
                     { normalizer_feedback::expect_condition((domain.as_bool() != Some(false)), true, "unobserved condition R461"); b::path_implies(domain, &event.guard) }
                 });
-            if !acquired { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1096:16") }
+            if !acquired { raise(Unexpected, "coverage blind spot: normalizer-engine/src/realtime_state.rs:1096:16", None, None) }
             let (_, mut classes) = Self::event_failure_contract(event)?;
             if let Some(domain) = domain.filter(|domain| !domain.may_observe_sql_unknown()) {
                 // A declared failure still exists on the original call. It

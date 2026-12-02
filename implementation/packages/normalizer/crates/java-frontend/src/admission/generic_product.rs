@@ -1,6 +1,7 @@
 //! A closed family of source-owned, immutable, generic products. The constructor
 //! proof maps real source parameters to declared fields; actual type arguments
 //! supply their types. Nothing is inferred from a class or field name.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use simulator_parser::{JavaClass, JavaExpr as E, JavaProgram, JavaStatement as S, JavaType};
 
 #[derive(Debug)]
@@ -60,7 +61,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             return None;
         };
         let E::Ident(receiver) = target.as_ref() else {
-            normalizer_feedback::unexpected("unobserved condition R49");
+            raise(Unexpected, "unobserved condition R49", None, None);
         };
         normalizer_feedback::expect_condition(receiver == "this", true, "unobserved condition R51");
         if field_from_argument.iter().any(|(prior, _)| *prior == field.as_str()) {
@@ -140,7 +141,7 @@ pub(super) fn infer_text_diamond(
     if let Some(target) = target {
         if instantiated(program, target).is_some_and(|target| target.name() == class.full_name()) {
             return Some(target.clone());
-        } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:143:12") }
+        } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/generic_product.rs:143:12", None, None) }
     }
     let mut constrained = vec![false; class.type_parameters().len()];
     for (&slot, &exact) in proof.argument_type_parameter.iter().zip(exact_text_actuals) {
@@ -155,7 +156,7 @@ pub(super) fn infer_text_diamond(
 }
 
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
-    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:160:9") };
+    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/generic_product.rs:160:9", None, None) };
     // All presently admitted arguments resolve to the one java.lang.String
     // value type, including an unshadowed short spelling.
     a.name() == b.name()

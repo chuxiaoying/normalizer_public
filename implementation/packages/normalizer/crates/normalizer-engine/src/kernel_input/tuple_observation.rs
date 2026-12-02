@@ -1,4 +1,5 @@
 //! Shape-preserving, nonescaping tuple construction and scoped projection.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_ir::carrier::{
     expression_is_closed, Observation, Plan, ScalarField, Slot, TupleBinding,
@@ -14,7 +15,7 @@ impl Engine<'_> {
         (need(
             expression_is_closed(&observation.body),
             "tuple observation requires a pure scalar body",
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:17:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:17:1", None, None));
         self.tuple_plan(&observation.tuple, observation, env, path)
     }
 
@@ -27,12 +28,12 @@ impl Engine<'_> {
     ) -> Result<Value> {
         self.budget();
         match plan {
-            Plan::NoResult => { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1") },
+            Plan::NoResult => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1", None, None) },
             Plan::Branch { cond, yes, no } => {
                 (need(
                     expression_is_closed(cond),
                     "tuple branch requires a pure condition",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:35:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:35:1", None, None));
                 let value = self.node(cond, &mut env.clone(), path.clone())?;
                 need(value.ty() == Ty::Bool, "tuple branch requires Boolean")?;
                 let condition = self.condition_under_path(value.scalar()?, &path);
@@ -50,7 +51,7 @@ impl Engine<'_> {
                     observation,
                     env,
                     b::and(path, b::not(condition.clone())),
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:53:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:53:1", None, None));
                 self.choose(condition, a, z)
             }
             Plan::Literal { items } => {

@@ -2,6 +2,7 @@
 //! inspected condition and result is a total value in the current scope.
 //! A Boolean result type alone does not establish receipt availability.
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::logical_chain::{rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
 
@@ -85,7 +86,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
         if let Some(candidate) = candidate {
             if crate::canonical_order_compare(&candidate, expr, ctx).is_lt() {
                 return candidate;
-            } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16") }
+            } else { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean_casewhen.rs:86:16", None, None) }
         }
     }
 

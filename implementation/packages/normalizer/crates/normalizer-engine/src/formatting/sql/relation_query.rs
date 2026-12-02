@@ -1,5 +1,6 @@
 //! Business SELECT output for native relational aggregates.
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use math::{
     domains::relation::{self as r, RelationExpr},
     BinOpKind, Expr,
@@ -103,7 +104,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 value = Some(projection);
                 nth = Some(index);
             }
-            _ => { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1") },
+            _ => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1", None, None) },
         }
     }
     if kind == math::RelationAggregateKind::Count && value.is_none() {

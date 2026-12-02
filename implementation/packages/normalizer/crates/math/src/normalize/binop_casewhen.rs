@@ -1,6 +1,7 @@
 //! Keep arithmetic around CASE unless bounded arm-local reduction makes the
 //! entire value smaller. Two independent CASEs never form a cross product.
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{
     builder as b,
     expr::{Expr, ExprKind},
@@ -82,7 +83,7 @@ fn reduce_same_partition(
         return None;
     }
     let nodes = left.size().saturating_add(right.size()).saturating_add(2);
-    if !super::consume_candidate_budget(nodes, nodes) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:86:8") }
+    if !super::consume_candidate_budget(nodes, nodes) { raise(Unexpected, "coverage blind spot: math/src/normalize/binop_casewhen.rs:86:8", None, None) }
     let run = |a: &Expr, b: &Expr| {
         let applied = b::binop_public(op, a.clone(), b.clone());
         let folded = super::constant::fold(&applied);
@@ -123,7 +124,7 @@ fn reduce_text_concatenation(
         return None;
     }
     let nodes = choice.size().saturating_add(arms.len()).saturating_add(1);
-    if !super::consume_candidate_budget(nodes, nodes) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:129:8") }
+    if !super::consume_candidate_budget(nodes, nodes) { raise(Unexpected, "coverage blind spot: math/src/normalize/binop_casewhen.rs:129:8", None, None) }
     let run = |value: &Expr| {
         let (a, b) = if choice_on_left {
             (value, fixed)
@@ -171,7 +172,7 @@ fn reduce_text_comparison(
         .iter()
         .map(|(guard, value)| Some((guard.clone(), b::lit_bool(compared(value)?))))
         .collect::<Option<Vec<_>>>()?;
-    if !super::consume_candidate_budget(choice.size(), choice.size()) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/binop_casewhen.rs:179:8") }
+    if !super::consume_candidate_budget(choice.size(), choice.size()) { raise(Unexpected, "coverage blind spot: math/src/normalize/binop_casewhen.rs:179:8", None, None) }
     let candidate = match branches.as_slice() {
         [(_, result)] if result.as_bool() == Some(fallback) => b::lit_bool(fallback),
         [(guard, _)] if fallback => b::not(guard.clone()),

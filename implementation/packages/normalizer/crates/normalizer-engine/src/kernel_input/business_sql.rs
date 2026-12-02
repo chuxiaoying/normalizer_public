@@ -1,5 +1,6 @@
 //! Boundary observation of atomic SQL writes. Java owns evaluation of the
 //! containing method and its control flow; the operation binds one completion.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{fail, need, Engine, Env, Result, Ty, Value};
 use math::{builder as b, domains::completion, Expr, Lit};
 use normalizer_feedback::Invariant as _;
@@ -68,7 +69,7 @@ impl Engine<'_> {
         (need(
             self.project.type_only_exception(&write.exception),
             "undeclared SQL failure type",
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:71:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:71:1", None, None));
         let mut args = Vec::new();
         let mut columns = BTreeMap::new();
         for (column, operand) in write.operands() {
@@ -89,7 +90,7 @@ impl Engine<'_> {
                 column,
                 ty,
                 ColumnEvidence::Operand,
-            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:92:1"));
+            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_sql.rs:92:1", None, None));
             args.push(value);
         }
         let guard = self.normal_path(path);

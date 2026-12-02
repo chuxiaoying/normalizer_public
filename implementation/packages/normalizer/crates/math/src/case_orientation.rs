@@ -2,6 +2,7 @@
 //!
 //! This only chooses between `(condition, yes, no)` and its complemented,
 //! swapped form. It neither evaluates an arm nor expands CASE into AND/OR.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{expr::BinOpKind, sort_context::SortContext, symvar::SymVarOrigin, Expr, Lit};
 
 fn direct_exact_number(value: &Expr) -> bool {
@@ -332,7 +333,7 @@ fn orient_binary_arms_against(
                 .is_lt()
             {
                 return Some(candidate);
-            } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:320:16") }
+            } else { raise(Unexpected, "coverage blind spot: math/src/case_orientation.rs:320:16", None, None) }
         }
     }
     if yes.as_case_when().is_some() || no.as_case_when().is_some() {

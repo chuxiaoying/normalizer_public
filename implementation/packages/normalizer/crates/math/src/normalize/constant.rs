@@ -1,5 +1,6 @@
 //! 常量折叠规则。
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::builder;
 use crate::expr::{BinOpKind, Expr, ExprKind, IntegerRingOperator, Lit, UnaryOpKind};
 
@@ -81,7 +82,7 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
         (And, Bool(x), Bool(y)) => Some(builder::lit_bool(*x && *y)),
         (Or, Bool(x), Bool(y)) => Some(builder::lit_bool(*x || *y)),
 
-        _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/constant.rs:84:1") },
+        _ => { raise(Unexpected, "coverage blind spot: math/src/normalize/constant.rs:84:1", None, None) },
     }
 }
 

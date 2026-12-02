@@ -1,5 +1,6 @@
 //! Source-level type and name evidence. This pass sees all branches and methods;
 //! a concrete execution path is not evidence that the other source compiles.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp as B, JavaClass, JavaExpr as E, JavaLit, JavaMethod, JavaProgram, JavaStatement as S,
@@ -450,7 +451,7 @@ impl Admission<'_> {
                     .map(|f| f.java_type().clone())
             }
             E::ArrayAccess { target, .. } => {
-                let JavaType::Array(element) = self.declared_type(target, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:453:21") };
+                let JavaType::Array(element) = self.declared_type(target, scope)? else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:453:21", None, None) };
                 Some(*element)
             }
             E::MethodCall {
@@ -598,7 +599,7 @@ impl Admission<'_> {
     /// assignment contract here. Field and subscript targets need their
     /// own receiver and evaluation guarantees.
     fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
-        let E::Ident(name) = target else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:605:13") };
+        let E::Ident(name) = target else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:605:13", None, None) };
         let binding = scope.get(name)?;
         let has_slot = binding.initialized_local
             || self
@@ -859,7 +860,7 @@ impl Admission<'_> {
                                 expected,
                                 actual,
                                 &format!("argument {} of {method}", i + 1),
-                            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:868:1"));
+                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:868:1", None, None));
                         }
                     }
                 }
@@ -934,7 +935,7 @@ impl Admission<'_> {
                         .program
                         .find_class(name)
                         .filter(|class| class.is_record()),
-                    _ => normalizer_feedback::unexpected(format_args!("admitted constructor has a class type")),
+                    _ => raise(Unexpected, format_args!("admitted constructor has a class type"), None, None),
                 };
                 for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
@@ -945,7 +946,7 @@ impl Admission<'_> {
                             arg,
                             scope,
                             &label,
-                        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:954:1"));
+                        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:954:1", None, None));
                         self.compatible(Kind::declared(field.java_type()), actual, &label)?;
                     }
                 }
@@ -1142,9 +1143,9 @@ impl Admission<'_> {
                 declared()
             }
             E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
-                normalizer_feedback::unexpected(format_args!(
+                raise(Unexpected, format_args!(
                     "source linking eliminates temporary local callable expressions"
-                ))
+                ), None, None)
             }
         })
     }
@@ -1410,7 +1411,7 @@ impl Admission<'_> {
             } else {
                 target_type.as_ref()
             },
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1419:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1419:1", None, None));
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !self.declared_type(value, scope).is_some_and(|actual| {
@@ -1471,7 +1472,7 @@ impl Admission<'_> {
             .filter(|binding| binding.initialized_local)
             .and_then(|binding| match &binding.ty {
                 JavaType::Primitive(ty) => Some(ty.as_str()),
-                _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1480:1") },
+                _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1480:1", None, None) },
             });
         let narrow = match inspected {
             Some("int" | "long") => false,
@@ -1784,8 +1785,8 @@ fn uses_inferred_name(expr: &E, name: &str) -> bool {
     let used = |expr: &E| uses_inferred_name(expr, name);
     match expr {
         E::Ident(source) => source == name,
-        E::InstanceOf { value: target, .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1800:1"),
-E::Cast { .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1798:1"),
+        E::InstanceOf { value: target, .. } => raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1800:1", None, None),
+E::Cast { .. } => raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1798:1", None, None),
         E::FieldAccess { target, .. } | E::UnaryOp { operand: target, .. } | E::ArrayAllocation { length: target, .. } => used(target),
         E::BinOp { left, right, .. }
         | E::Assign {
@@ -1808,9 +1809,9 @@ E::Cast { .. } => normalizer_feedback::unexpected("coverage blind spot: java-fro
             ..
         } => used(cond) || used(then_expr) || used(else_expr),
         E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
-            normalizer_feedback::unexpected(format_args!(
+            raise(Unexpected, format_args!(
                 "source linking eliminates temporary local callable expressions"
-            ))
+            ), None, None)
         }
         E::Lit(_) => false,
     }
@@ -1893,7 +1894,7 @@ fn proved_canonical_record_body(class: &JavaClass, method: &JavaMethod, body: &[
                         fields,
                         bindings.clone(),
                         assigned,
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1909:1"));
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1909:1", None, None));
                     assigned = match (yes, no) {
                         (Some(yes), Some(no)) if yes == no => yes,
                         (Some(value), None) | (None, Some(value)) => value,

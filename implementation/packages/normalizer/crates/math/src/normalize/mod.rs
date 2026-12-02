@@ -11,6 +11,7 @@
 //!
 //! 新增规则 = 修改本模块。外部无法注入规则（杜绝"散落的化简规则"）。
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 mod arithmetic;
 pub use arithmetic::fold_allocated_reference_comparison;
@@ -145,7 +146,7 @@ impl NormalizeBudget {
                 error,
                 exhausted_kind: self.exhausted_kind(),
             });
-        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:143:12") }
+        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:143:12", None, None) }
     }
 
     fn has_deferred_failure(&self) -> bool {
@@ -347,16 +348,16 @@ impl std::fmt::Display for NormalizationLimit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         let (label, peak) = match self.budget_kind {
             Some(kind) => (kind.label(), Some(self.peak_intermediate_size)),
-            None => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:350:1") },
+            None => { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:350:1", None, None) },
         };
         (write!(
             f,
             "normalization {label} budget exhausted after {} steps (remaining expression size {}",
             self.iterations, self.remaining_size
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:356:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:356:1", None, None));
         if let Some(peak) = peak {
             write!(f, ", peak intermediate size {peak}")?;
-        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:357:16") }
+        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:357:16", None, None) }
         f.write_str("); no canonical result was produced")
     }
 }
@@ -481,8 +482,8 @@ fn normalize_with_impl(
         }
         current = next;
     }
-    normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:484:1");
-    normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:485:1")
+    raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:484:1", None, None);
+    raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:485:1", None, None)
 }
 
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。

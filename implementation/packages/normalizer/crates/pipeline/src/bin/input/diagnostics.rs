@@ -1,5 +1,6 @@
 //! Public CLI presentation boundary. Legacy stage messages are decoded only
 //! here, never used to decide source-language control flow.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 use normalizer_feedback::{PanicFeedback, PanicKind};
 use serde::{Deserialize, Serialize};
@@ -135,14 +136,14 @@ fn diagnose(raw: &str) -> Diagnostic {
     if let Some(payload) = first.strip_prefix("@normalizer-diagnostic ") {
         // A producer that claims the private protocol cannot fall through to
         // the legacy human-text path. Render one typed invariant diagnostic.
-        let Ok(frame) = serde_json::from_str::<PrivateFailure>(payload) else { normalizer_feedback::unexpected("unobserved path R488") };
+        let Ok(frame) = serde_json::from_str::<PrivateFailure>(payload) else { raise(Unexpected, "unobserved path R488", None, None) };
         let code = match (frame.panic_kind, frame.code.as_deref()) {
             (Some(PanicKind::NotSupport), Some("NORM-TS-ANY")) => "NORM-TS-ANY",
             (Some(kind), None) => panic_code(kind),
             (None, Some(code)) => code,
-            _ => normalizer_feedback::unexpected("unobserved path R475"),
+            _ => raise(Unexpected, "unobserved path R475", None, None),
         };
-        let Some(def) = definition(code) else { normalizer_feedback::unexpected("unobserved path R489") };
+        let Some(def) = definition(code) else { raise(Unexpected, "unobserved path R489", None, None) };
         let mut diagnostic = record(def, frame.location, frame.target, None, vec![frame.message]);
         diagnostic.tool_code = frame.tool_code;
         diagnostic.panic_kind = frame.panic_kind;
@@ -235,7 +236,7 @@ pub(super) fn render(raw: &str, json: bool) -> String {
     if let Some(kind) = d.panic_kind {
         rendered.push_str(&format!("panic_kind={}\n", kind.label()));
     }
-    if let Some(location) = d.implementation_location.as_deref() { normalizer_feedback::unexpected("coverage blind spot: pipeline/src/bin/input/diagnostics.rs:251:12") }
+    if let Some(location) = d.implementation_location.as_deref() { raise(Unexpected, "coverage blind spot: pipeline/src/bin/input/diagnostics.rs:251:12", None, None) }
     if let Some(cause) = d.cause_code {
         rendered.push_str(&format!("cause={cause}\n"));
     }

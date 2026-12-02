@@ -3,6 +3,7 @@
 //! A boundary's declared variants are exhaustive and mutually exclusive.
 //! is_throw is total. value/payload are partial projections, defined only in
 //! the corresponding variant; callers must retain the appropriate domain.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, Expr, FuncSemantics, Primitive};
 
 pub fn output_name(name: &str) -> &str {
@@ -26,9 +27,9 @@ pub fn class_observation<'a>(
         _ => return None,
     };
     let [receipt, class] = args else {
-        normalizer_feedback::unexpected("unobserved path R158")
+        raise(Unexpected, "unobserved path R158", None, None)
     };
-    let crate::Lit::Str(class) = class.as_lit()? else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:31:9") };
+    let crate::Lit::Str(class) = class.as_lit()? else { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:31:9", None, None) };
     Some((operation, receipt, class))
 }
 
@@ -40,7 +41,7 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
         primitive_type,
         ..
     } = receipt.as_sym_var()?
-    else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:40:9") };
+    else { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:40:9", None, None) };
     if {
         let condition = operation != "completion.is_throw";
         if !condition {
@@ -186,14 +187,14 @@ pub fn multi_failure_return<'a>(name: &str, args: &'a [Expr]) -> Option<(&'a Exp
         return None;
     }
     let [receipt, classes] = args else {
-        normalizer_feedback::unexpected("unobserved path R161")
+        raise(Unexpected, "unobserved path R161", None, None)
     };
     let classes = classes
         .as_array_lit()?
         .iter()
         .map(|class| match class.as_lit()? {
             crate::Lit::Str(name) => Some(name.as_str()),
-            _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:190:1") },
+            _ => { raise(Unexpected, "coverage blind spot: math/src/domains/completion.rs:190:1", None, None) },
         })
         .collect::<Option<Vec<_>>>()?;
     Some((receipt, classes))

@@ -1,4 +1,5 @@
 //! Language-neutral contracts for executable IR, not rendered PERS.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use std::collections::BTreeMap;
 
 /// An admitted invocation's positional signature. A front end supplies the
@@ -97,7 +98,7 @@ impl ValueType {
             "unknown" | "ts_unknown_input" => Self::UnknownInput,
             "text?" => Self::Text,
             "map<text,text>" => Self::OrderedTextMap,
-            _ => { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/executable.rs:100:1") },
+            _ => { raise(Unexpected, "coverage blind spot: normalizer-ir/src/executable.rs:100:1", None, None) },
         })
     }
 }

@@ -5,6 +5,7 @@
 //! - 解析失败 → ParseError，不静默跳过
 //! - 复用 parser.rs 的 Parser struct 和 helper（通过 pub(crate)）
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
 use crate::java_unicode::Surrogates;
 use crate::parser::{parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser};
@@ -473,13 +474,10 @@ impl<'a> Parser<'a> {
         if self.eat_keyword("throw") {
             return Ok(vec![self.parse_throw()?]);
         }
-        let expr = self.parse_expression()?;
         use JavaUnaryOp::{PostDec, PostInc, PreDec, PreInc};
-        if let JavaExpr::New { .. } | JavaExpr::UnaryOp { op: PreInc | PreDec | PostInc | PostDec, .. } = &expr {
-            normalizer_feedback::unexpected("unobserved switch statement expression R499");
-        }
-        match expr {
+        match self.parse_expression()? {
             expr @ (JavaExpr::Assign { .. } | JavaExpr::MethodCall { .. }) => Ok(vec![self.finish_expression_statement(expr)?]),
+            JavaExpr::New { .. } | JavaExpr::UnaryOp { op: PreInc | PreDec | PostInc | PostDec, .. } => raise(Unexpected, "unobserved switch statement expression R499", None, None),
             _ => Err(self.err("[JAVA-SWITCH] arrow in a switch statement requires a block, throw or statement expression")),
         }
     }
@@ -694,7 +692,7 @@ impl<'a> Parser<'a> {
             self.require_delimiter(
                 b')',
                 "[JAVA-RESOURCE] expected ')' after the local resource",
-            ).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/body_parser.rs:703:1"));
+            ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: simulator-parser/src/body_parser.rs:703:1", None, None));
             Some(Box::new(JavaStatement::VarDecl {
                 java_type,
                 name,
@@ -2045,7 +2043,7 @@ fn decode_literal_escape(mut bytes: impl Iterator<Item = u8>) -> Option<(char, u
 /// differs from Rust's Unicode White_Space in the information separators.
 fn java_incidental_space(unit: u16) -> bool {
     match unit {
-        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000 => normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/body_parser.rs:2054:1"),
+        0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000 => raise(Unexpected, "coverage blind spot: simulator-parser/src/body_parser.rs:2054:1", None, None),
         _ => matches!(unit, 0x0009..=0x000d | 0x001c..=0x0020 | 0x1680),
     }
 }

@@ -1,5 +1,6 @@
 //! Transitional Java front end for closed scalar functions and simple bound receivers.
 //! This pass only reads declarations and emits the common execution nodes.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 mod expression_to_ir;
 mod statement_to_ir;
@@ -587,10 +588,10 @@ impl<'a> Lowering<'a> {
         };
         let nullable = match crate::admission::source_nullable_parameter(owner, method, name, ty) {
             Ok(nullable) => nullable,
-            Err(detail) => normalizer_feedback::unexpected(format_args!(
+            Err(detail) => raise(Unexpected, format_args!(
                 "admitted parameter annotation became invalid: {}",
                 detail
-            )),
+            ), None, None),
         };
         if nullable {
             match domain {
@@ -1029,7 +1030,7 @@ impl<'a> Lowering<'a> {
             field,
             name,
             args.len(),
-        )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1"));
+        )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit.rs:1032:1", None, None));
         let identity = format!(
             "{}#{}.{field}",
             Path::new(holder.source_file())

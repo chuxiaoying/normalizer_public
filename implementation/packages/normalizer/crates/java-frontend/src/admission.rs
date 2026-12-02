@@ -1,5 +1,6 @@
 //! First, deliberately small normalized input profile. No plugin discovery.
 //! This structural gate is not a Java type checker or a translation proof.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::exception_catalog::builtin_exception;
 pub(crate) use normalizer_ir::exception_catalog::{
@@ -354,7 +355,7 @@ fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -
                 .filter(|class| class.is_interface())
             {
                 remaining.extend(class.interfaces().iter().map(String::as_str));
-            } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:342:20") }
+            } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:342:20", None, None) }
         }
     }
     false
@@ -505,7 +506,7 @@ pub(crate) fn selected_interface_method(
         .filter_map(|name| program.find_class(name))
         .filter(|interface| plain_source_interface(interface));
     let members = effective_interface_members(program, roots)?;
-    if conflicting_default(&members, signature) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:495:8") }
+    if conflicting_default(&members, signature) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:495:8", None, None) }
     let (owner, index, method) = members.into_iter().find(|(_, _, candidate)| {
         candidate.is_default()
             && candidate.name() == signature.name()
@@ -528,7 +529,7 @@ pub(crate) fn specialized_interface<'a>(
     if members
         .iter()
         .any(|(_, _, method)| conflicting_default(&members, method))
-    { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:517:8") }
+    { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:517:8", None, None) }
     (class.type_parameters().len() == args.len() && args.iter().all(|arg|
         matches!(arg, JavaType::Class(name) if program.find_class(name).is_some()
             || matches!(name.as_str(), "String" | "java.lang.String" | "Object" | "java.lang.Object"
@@ -544,7 +545,7 @@ pub(crate) fn implements_specialization(
     let (name, args) = match ty {
         JavaType::Class(name) => (name, &[][..]),
         JavaType::Generic(name, args) => (name, args.as_slice()),
-        _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:538:1") },
+        _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:538:1", None, None) },
     };
     class.interfaces().contains(name) && class.interface_arguments(name) == args
         || args.is_empty()
@@ -2028,7 +2029,7 @@ fn statements(
                         at,
                         calls,
                         catch_admission,
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:2008:1"));
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:2008:1", None, None));
                     calls.push((SourceCall::Resolved(close), 0));
                     if catches.is_empty()
                         && !closed_terminal_block(body)
@@ -2242,7 +2243,7 @@ fn statements(
 /// original RHS so dependency checking and IR lowering never replay it.
 pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        normalizer_feedback::unexpected("unobserved path R23")
+        raise(Unexpected, "unobserved path R23", None, None)
     };
     (matches!(left.as_ref(), E::ArrayAccess { .. })
         && matches!(op, B::Add | B::Sub | B::Mul | B::Div | B::Mod))
@@ -2251,7 +2252,7 @@ pub(crate) fn array_compound_rhs(value: &E) -> Option<(B, &E)> {
 
 pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
     let E::BinOp { op, left, right } = value else {
-        normalizer_feedback::unexpected("unobserved path R24")
+        raise(Unexpected, "unobserved path R24", None, None)
     };
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }

@@ -1,5 +1,6 @@
 //! Bind declared application types within the source package and import scope.
 //! A simple type name never chooses a declaration in an unrelated package.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
 use normalizer_feedback::Invariant as _;
 use std::{
@@ -17,8 +18,8 @@ fn host_package(raw: &str) -> bool {
 }
 
 fn implicit_java_type(raw: &str) -> bool {
-    if raw == "java.lang.ArrayIndexOutOfBoundsException" { normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/source_link.rs:33:1"); }
-    if raw == "java.lang.NegativeArraySizeException" { normalizer_feedback::unexpected("coverage blind spot: simulator-parser/src/source_link.rs:34:1"); }
+    if raw == "java.lang.ArrayIndexOutOfBoundsException" { raise(Unexpected, "coverage blind spot: simulator-parser/src/source_link.rs:33:1", None, None); }
+    if raw == "java.lang.NegativeArraySizeException" { raise(Unexpected, "coverage blind spot: simulator-parser/src/source_link.rs:34:1", None, None); }
     matches!(
         raw.strip_prefix("java.lang."),
         Some(

@@ -17,6 +17,7 @@
 //! 完成、任务与复合时序绑定使用各自的构造器。
 //! 业务 Pojo 必须用 HeapRef，禁止用 SymVar 表达。
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncKey;
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
 use crate::symvar::{ScalarSymbolType, SymVarOrigin};
@@ -820,7 +821,7 @@ fn evaluate_boolean_facts(
 /// root inputs. Decline rather than model partial reads or independent atoms.
 pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
     let size = active.size().saturating_add(expr.size());
-    if size > 48 { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:823:8") }
+    if size > 48 { raise(Unexpected, "coverage blind spot: math/src/builder.rs:823:8", None, None) }
     let mut inputs = Vec::new();
     let mut closed = true;
     for formula in [active, expr] {
@@ -829,7 +830,7 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
                 return false;
             }
             if node.as_bool().is_some() {
-                normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16")
+                raise(Unexpected, "coverage blind spot: math/src/builder.rs:833:16", None, None)
             }
             if (match node.as_sym_var() {
                 Some(crate::SymVarOrigin::Parameter {
@@ -938,7 +939,7 @@ fn prove_path_implication(active: &Expr, expr: &Expr) -> bool {
     if active == expr {
         return true;
     }
-    if Expr::any_may_observe_sql_unknown([active, expr]) { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:911:8") }
+    if Expr::any_may_observe_sql_unknown([active, expr]) { raise(Unexpected, "coverage blind spot: math/src/builder.rs:911:8", None, None) }
     if active.as_bool() == Some(true) {
         // Include an un-folded literal NOT/AND/OR, without recursively
         // launching normalization from a proof about the whole domain.

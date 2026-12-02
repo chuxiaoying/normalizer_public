@@ -1,6 +1,7 @@
 //! CF-11 for complete CASE over closed, already acquired Boolean parameters.
 //! Enumerate guards by cost on the actual remaining truth set, and use the
 //! same structural key for guards and complete result trees.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, BinOpKind as Op, Expr, SortContext, SymVarOrigin, UnaryOpKind};
 use normalizer_feedback::Invariant as _;
 use num_bigint::BigUint;
@@ -34,7 +35,7 @@ fn boolean(expr: &Expr, param: &mut impl FnMut(&str) -> Truth, all: &Truth) -> O
         Op::Ne => Some(left ^ right),
         Op::And => Some(left & right),
         Op::Or => Some(left | right),
-        _ => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean_domains.rs:37:1") },
+        _ => { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean_domains.rs:37:1", None, None) },
     }
 }
 

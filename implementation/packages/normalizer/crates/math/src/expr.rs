@@ -11,6 +11,7 @@
 //! - 未通过注册表的 Func 不能出现在 Expr 中
 //! - SymVar 的 origin 不能凭空构造
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncKey;
 use crate::symvar::SymVarOrigin;
 use std::collections::hash_map::DefaultHasher;
@@ -604,7 +605,7 @@ impl Expr {
                     use crate::domains::relation::RelationExpr;
                     match relation {
                         RelationExpr::Vector { .. } => true,
-                        RelationExpr::Project { input, .. } => normalizer_feedback::unexpected("coverage blind spot: math/src/expr.rs:608:1"),
+                        RelationExpr::Project { input, .. } => raise(Unexpected, "coverage blind spot: math/src/expr.rs:608:1", None, None),
 RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_vector(input),
                         _ => false,
                     }

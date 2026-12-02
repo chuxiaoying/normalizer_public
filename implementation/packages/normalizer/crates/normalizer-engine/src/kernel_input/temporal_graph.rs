@@ -1,4 +1,5 @@
 //! One identity and publication graph for independent member choices.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::member_choice::{Candidates, Fallback, Occurrence};
 use super::*;
 use crate::formatting::sql::scoped_relation::{ChoiceOuter, ChoiceShape, Operand, Slot};
@@ -162,7 +163,7 @@ fn closed_computed_value(
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
                 let RelationExpr::Base { name, alias, snapshot: None } = relation else {
-                    normalizer_feedback::unexpected("positional operand outside its observed array source");
+                    raise(Unexpected, "positional operand outside its observed array source", None, None);
                 };
                 normalizer_feedback::expect_condition(sources.arrays.contains(name), true, "unobserved condition R398");
                 normalizer_feedback::expect_condition(alias == "value", true, "unobserved condition R402");
@@ -205,7 +206,7 @@ fn closed_computed_value(
                             else {
                                 return false;
                             };
-                            if !columns.contains_key(&branch.column) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:213:32") }
+                            if !columns.contains_key(&branch.column) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:213:32", None, None) }
                             let mut scoped = rows.to_vec();
                             scoped.push(RowSlot::Table {
                                 alias: &branch.table.name,
@@ -277,7 +278,7 @@ fn closed_computed_value(
         } else {
             acquired(part)
                 || part.as_lit().is_some_and(|lit| {
-                    match lit { math::Lit::StrUnits(_) => normalizer_feedback::unexpected("unobserved path R532"), _ => true }
+                    match lit { math::Lit::StrUnits(_) => raise(Unexpected, "unobserved path R532", None, None), _ => true }
                 })
                 || part.as_binop().is_some()
                 || matches!(
@@ -347,7 +348,7 @@ pub(super) fn publish(
                 (need(
                     domains.get(name) == Some(owner),
                     "record choice fallback needs its published record parameter",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:364:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:364:1", None, None));
                 Operand::Parameter(
                     names
                         .get(name)
@@ -371,7 +372,7 @@ pub(super) fn publish(
                     (need(
                         b::path_implies(guard, prior_guard),
                         "relation operand is not available on its path",
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:388:1"));
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:388:1", None, None));
                     Operand::Prior(slot)
                 } else if let Some(n) = operand.as_lit().and_then(math::Lit::as_integer) {
                     Operand::Integer(n)
@@ -395,7 +396,7 @@ pub(super) fn publish(
                     (need(
                         primitive_type == "integer",
                         "temporal acquired value must be a declared number",
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:412:1"));
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:412:1", None, None));
                     Operand::Acquired(acquired_path(*binding_id, path).ok_or_else(|| {
                         fail("temporal input requires an acquired declared integer")
                     })?)
@@ -545,7 +546,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     };
     let left = integer_definition_id(selected)?;
     let right = integer_definition_id(otherwise)?;
-    if left == right { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:562:8") }
+    if left == right { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:562:8", None, None) }
     let Definition::Choice(left) = definitions.get(left as usize)?;
     let Definition::Choice(right) = definitions.get(right as usize)?;
     if left.members != right.members {
@@ -553,7 +554,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     }
     let (Fallback::Integer(left_empty), Fallback::Integer(right_empty)) =
         (&left.empty, &right.empty)
-    else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:570:9") };
+    else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:570:9", None, None) };
     // The guard and both alternative fallbacks must use entry values only,
     // never an observation or another choice in a different scope.
     fn closed(value: &Expr) -> bool {
@@ -567,11 +568,12 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
                         name,
                         primitive_type,
                     }) => {
-                        let ("integer" | "boolean") = primitive_type.as_str() else {
-                            normalizer_feedback::unexpected("unexpected primitive in a closed temporal condition");
-                        };
-                        normalizer_feedback::expect_condition(!name.starts_with('$'), true, "unobserved condition R415");
-                        !name.contains(['.', '[', ']'])
+                        if let "integer" | "boolean" = primitive_type.as_str() {
+                            normalizer_feedback::expect_condition(!name.starts_with('$'), true, "unobserved condition R415");
+                            !name.contains(['.', '[', ']'])
+                        } else {
+                            raise(Unexpected, "unexpected primitive in a closed temporal condition", None, None)
+                        }
                     }
                     _ => false,
                 });

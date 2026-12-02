@@ -1,4 +1,5 @@
 //! Language-neutral instruction and boundary data shared by compilers and the engine.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::executable::{RegionExit, ValueType as Ty};
 use math::{builder as b, Expr};
 use normalizer_feedback::Invariant as _;
@@ -621,7 +622,7 @@ impl DeclaredPortType {
                 if fields
                     .iter()
                     .any(|(name, field)| !crate::executable::valid_record_field(name, field)) =>
-            { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:617:20") }
+            { raise(Unexpected, "coverage blind spot: normalizer-ir/src/carrier.rs:617:20", None, None) }
             Self::Source(typ) => Ok(typ.clone()),
         }
     }

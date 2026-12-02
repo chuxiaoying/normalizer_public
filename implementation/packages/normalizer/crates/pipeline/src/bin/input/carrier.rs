@@ -1,4 +1,5 @@
 //! Filesystem transport for the private typed carrier; no source interpretation.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_engine::kernel_input::{fail, need, Loaded, Project};
 use std::{
     io::{self, Read},
@@ -36,7 +37,7 @@ fn check_file_size(size: u64) -> io::Result<()> {
 fn read_snapshot(path: &Path) -> io::Result<String> {
     let file = std::fs::File::open(path)?;
     let metadata = file.metadata()?;
-    if !metadata.is_file() { normalizer_feedback::unexpected("coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8") }
+    if !metadata.is_file() { raise(Unexpected, "coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8", None, None) }
     check_file_size(metadata.len())?;
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.

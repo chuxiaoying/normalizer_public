@@ -1,4 +1,5 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaStatement as S, JavaType, JavaUnaryOp as U,
@@ -61,7 +62,7 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
                     .as_deref()
                     .is_none_or(|body| closed_assignment_counter(body, counter, mutable_counter))
         }
-        _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:64:1") },
+        _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:64:1", None, None) },
     })
 }
 
@@ -143,7 +144,7 @@ fn update_stride(update: &E, is_subject: impl Fn(&E) -> bool) -> Option<i128> {
         E::UnaryOp { op, operand } if is_subject(operand) => match op {
             U::PostInc | U::PreInc => 1,
             U::PostDec | U::PreDec => -1,
-            _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:146:1") },
+            _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:146:1", None, None) },
         },
         E::Assign { target, value, .. } if is_subject(target) => {
             assignment_stride(value, &is_subject)?
@@ -198,7 +199,7 @@ fn updated_subject(update: &E) -> Option<&E> {
     match update {
         E::UnaryOp { operand, .. } => Some(operand),
         E::Assign { target, .. } => Some(target),
-        _ => { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:201:1") },
+        _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:201:1", None, None) },
     }
 }
 
@@ -377,7 +378,7 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
                         else_block.as_deref().unwrap_or_default(),
                         counter,
                         bound,
-                    )).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/fixed_for.rs:381:1"))
+                    )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:381:1", None, None))
             }
             S::Assign {
                 target: E::Ident(name),

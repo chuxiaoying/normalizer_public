@@ -1,3 +1,4 @@
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::FormatCtx;
 use math::{builder as b, BinOpKind, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
@@ -171,9 +172,9 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
         if let Some((arms, otherwise)) = node.as_total_case_when() {
             let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));
             for (test, selected) in arms {
-                if !receipts_available(test, Some(&remaining), ctx) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:176:20") }
+                if !receipts_available(test, Some(&remaining), ctx) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:176:20", None, None) }
                 let (arm_domain, next) = super::observation_arm_domains(&remaining, test);
-                if !receipts_available(selected, Some(&arm_domain), ctx) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:181:20") }
+                if !receipts_available(selected, Some(&arm_domain), ctx) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:181:20", None, None) }
                 remaining = next;
             }
             available = receipts_available(otherwise, Some(&remaining), ctx);
@@ -285,7 +286,7 @@ fn plan_short_circuit(
     let mut terms = Vec::new();
     collect(op, left, &mut terms);
     collect(op, right, &mut terms);
-    if terms.iter().any(|expr| expr.may_observe_sql_unknown()) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:296:8") }
+    if terms.iter().any(|expr| expr.may_observe_sql_unknown()) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/business_value.rs:296:8", None, None) }
     let and = op == BinOpKind::And;
     let stop = b::lit_bool(!and);
     let mut remaining = domain.cloned().unwrap_or_else(|| b::lit_bool(true));

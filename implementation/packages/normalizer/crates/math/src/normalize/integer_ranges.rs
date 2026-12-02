@@ -1,5 +1,6 @@
 //! Exact finite partition of a proven integer subject. No sampling of
 //! inputs: every comparison endpoint partitions the entire integer domain.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, BinOpKind as B, Expr, Lit};
 use num_bigint::BigInt;
 
@@ -648,7 +649,7 @@ pub(super) fn case_ranges(branches: &[(Expr, Expr)]) -> Option<(Vec<(Expr, Expr)
                 segment.1 = end;
                 continue;
             }
-        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/integer_ranges.rs:646:16") }
+        } else { raise(Unexpected, "coverage blind spot: math/src/normalize/integer_ranges.rs:646:16", None, None) }
         segments.push((start, end, last.clone()));
     }
     // The first and final cells are unbounded. A shared value outside

@@ -1,5 +1,6 @@
 //! Opaque immutable inputs and their typed projections.
 //! The caller must supply a checked structural type.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive, SymVarOrigin, UnaryOpKind};
 use normalizer_feedback::Invariant as _;
@@ -211,7 +212,7 @@ fn direct_parameter(name: &str) -> bool {
 }
 
 fn total_guard(expr: &Expr) -> bool {
-    if expr.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:214:8") }
+    if expr.as_bool().is_some() { raise(Unexpected, "coverage blind spot: math/src/domains/composite.rs:214:8", None, None) }
     if let Some(SymVarOrigin::Parameter {
         name,
         primitive_type,
@@ -268,7 +269,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
             let base = *guard.get_or_insert(candidate);
             let (then_value, else_value) = if base == candidate {
                 (then_value, else_value)
-            } else if crate::normalize(b::not(candidate.clone())) == *base { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:273:23") } else {
+            } else if crate::normalize(b::not(candidate.clone())) == *base { raise(Unexpected, "coverage blind spot: math/src/domains/composite.rs:273:23", None, None) } else {
                 return None;
             };
             varying += 1;

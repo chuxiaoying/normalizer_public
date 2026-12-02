@@ -4,6 +4,7 @@
 //! relation aggregate queries that are already represented as `ExprKind` nodes;
 //! it must not introduce parallel Bool/Count expression systems.
 
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::builder;
 use crate::domains::relation::RelationExpr;
 use crate::expr::{Expr, RelationAggregateKind};
@@ -202,13 +203,13 @@ fn relation_profile_size(relation: &RelationExpr) -> usize {
         RelationExpr::Empty | RelationExpr::Base { .. } | RelationExpr::RecordProjection { .. } => {
             1
         }
-        RelationExpr::Vector { value, .. } => { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:205:1") },
-        RelationExpr::Project { value, input, .. } => normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:210:1"),
+        RelationExpr::Vector { value, .. } => { raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:205:1", None, None) },
+        RelationExpr::Project { value, input, .. } => raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:210:1", None, None),
 RelationExpr::Select {
             predicate: value,
             input,
         } => {
-            normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/relation.rs:211:1")
+            raise(Unexpected, "coverage blind spot: math/src/normalize/relation.rs:211:1", None, None)
         }
         RelationExpr::Distinct(input) => 1 + relation_profile_size(input),
         RelationExpr::ProjectedUnion(columns) => 1 + columns.iter().len(),

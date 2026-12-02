@@ -1,4 +1,5 @@
 //! Source-level entry identity and bindings for the business PERS document.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{ExecutionResult, Loaded, Result};
 use math::{Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
@@ -174,7 +175,7 @@ impl EntryContext {
         let leaf = self
             .state_shape_at(root, fields)?
             .ok_or("expected a scalar state field")?;
-        if self.types.contains_key(leaf.trim_end_matches('?')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:171:12") }
+        if self.types.contains_key(leaf.trim_end_matches('?')) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:171:12", None, None) }
         Ok(leaf)
     }
 
@@ -182,7 +183,7 @@ impl EntryContext {
     // can instead be a typed leaf without recursively unfolding its shape.
     fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
         let state = self.environment.get(root).ok_or("undeclared state root")?;
-        if state.source.is_empty() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12") }
+        if state.source.is_empty() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12", None, None) }
         if state.fields.is_empty() {
             let domain = state.ty.as_deref().ok_or("undeclared state field")?;
             return self
@@ -207,17 +208,17 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             if !self.matches_adapter_domain(&parameter.ty, domain) {
-                normalizer_feedback::unexpected(format_args!(
+                raise(Unexpected, format_args!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,
-                ));
+                ), None, None);
             }
         }
         if !self.matches_adapter_domain(&signature.returns, &self.returns) {
-            normalizer_feedback::unexpected(format_args!(
+            raise(Unexpected, format_args!(
                 "adapter result disagrees with declared domain {}",
                 self.returns
-            ));
+            ), None, None);
         }
         Ok(())
     }
@@ -227,7 +228,7 @@ impl EntryContext {
         let Some(domain) = path
             .next()
             .and_then(|name| self.parameter_binding(name).ok().map(|(_, ty)| ty))
-        else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:234:13") };
+        else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:234:13", None, None) };
         self.declared_field_type(domain, path)
             .is_some_and(|domain| match primitive {
                 "integer" => domain == "number",
@@ -260,7 +261,7 @@ impl EntryContext {
                     }) }
             }),
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
-            Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1"),
+            Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1", None, None),
         }
     }
 
@@ -370,7 +371,7 @@ impl EntryContext {
                         );
                         if layout
                             .is_some_and(|ty| !self.types.contains_key(ty.trim_end_matches('?')))
-                        { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28") }
+                        { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28", None, None) }
                         let public = self.qualified("E", root);
                         let display = if path.is_empty() {
                             public
@@ -513,7 +514,7 @@ impl EntryContext {
         let table_available = |source: &str, snapshot, active: &Expr| {
             result.realtime_effects.events().iter().any(|event| {
                 let EffectOperation::Acquire { acquisition: Acquisition::Sql { source: acquired, .. }, binding_id } = &event.operation else {
-                    normalizer_feedback::unexpected("a table snapshot requires an SQL acquisition");
+                    raise(Unexpected, "a table snapshot requires an SQL acquisition", None, None);
                 };
                 if *binding_id != snapshot { return false; }
                 normalizer_feedback::expect_condition(acquired == source, true, "unobserved condition R340");
@@ -663,7 +664,7 @@ impl EntryContext {
                                         .entry(alias.clone())
                                         .or_default()
                                         .extend(columns.keys().cloned());
-                                } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40") }
+                                } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40", None, None) }
                             }
                         }
                         if let (Some((source, group)), Some((Sum, inner, _, _))) = (
@@ -812,7 +813,7 @@ impl EntryContext {
                     render_value(&aggregate, Some(record))?
                 } else if self.returns == "void" {
                     if !returned.is_null() {
-                        normalizer_feedback::unexpected("non-void return for void entry");
+                        raise(Unexpected, "non-void return for void entry", None, None);
                     }
                     "void".into()
                 } else {
@@ -854,7 +855,7 @@ impl EntryContext {
         }
         if let Some(observations) = observations {
             for (identity, acquisition) in &observations.acquisitions {
-                if doc["E"].get(identity).is_some() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:870:20") }
+                if doc["E"].get(identity).is_some() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:870:20", None, None) }
                 doc["E"][identity] = acquisition.clone();
             }
             if !observations.effects.is_empty() {

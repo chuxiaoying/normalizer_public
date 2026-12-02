@@ -1,5 +1,6 @@
 //! CF-02: structural keys for already bound IR. Constructing a key does not
 //! prove equivalence or normalize a child. Callers prove movement separately.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::{
     decimal,
     primitive::registry,
@@ -606,8 +607,8 @@ impl Keys<'_> {
                                     0,
                                 );
                             }
-                        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:595:28") }
-                    } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:589:28") }
+                        } else { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:595:28", None, None) }
+                    } else { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:589:28", None, None) }
                 }
                 let ty = result
                     .map(|result| result.algebra_name().into())
@@ -779,7 +780,7 @@ impl Keys<'_> {
                     1,
                 )
             }
-            Relation(relation) => { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:787:1") },
+            Relation(relation) => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:787:1", None, None) },
             RelationAggregate {
                 kind,
                 relation,
@@ -809,7 +810,7 @@ impl Keys<'_> {
 
     fn relation(&mut self, relation: &RelationExpr) -> Rc<CanonicalKey> {
         let (operation, payload, children) = match relation {
-            RelationExpr::Empty => { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:817:1") },
+            RelationExpr::Empty => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:817:1", None, None) },
             RelationExpr::Base {
                 name,
                 alias,
@@ -1347,7 +1348,7 @@ pub fn canonical_let_plan(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut selected,
-    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:1348:1"));
+    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:1348:1", None, None));
     let (key, definitions) = search.best;
     Ok(ValuePlan {
         key,

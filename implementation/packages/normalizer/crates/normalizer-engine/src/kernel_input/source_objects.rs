@@ -1,6 +1,7 @@
 //! Typed business object identities share the execution store. A borrowed
 //! object's scalar content keeps its input origin, while writes to a fresh
 //! object are projected only when its content crosses the entry boundary.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
 
@@ -220,7 +221,7 @@ impl Engine<'_> {
                 (need(
                     context.nominal_fields(target).is_some(),
                     "undeclared borrowed reference layout",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:223:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:223:1", None, None));
                 self.source_objects
                     .executable_reference_fields
                     .insert((id, field.clone()), (target.into(), target != domain));
@@ -260,7 +261,7 @@ impl Engine<'_> {
                 BorrowedRoot::State(binding, Vec::new()),
                 false,
                 fields,
-            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:263:1"));
+            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:263:1", None, None));
         }
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
@@ -353,7 +354,7 @@ impl Engine<'_> {
             BorrowedRoot::Parameter(name.to_owned()),
             nullable,
             fields,
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:356:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:356:1", None, None));
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 

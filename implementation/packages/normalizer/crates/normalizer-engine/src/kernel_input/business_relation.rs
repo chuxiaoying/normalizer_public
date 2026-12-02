@@ -1,6 +1,7 @@
 //! Composition of typed local queries with the current Java/action frame.
 //! A view binds projected row fields. Later clauses substitute those values
 //! into the shared relation algebra, preserving the original table source.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use math::domains::relation::TableSource;
 use normalizer_feedback::Invariant as _;
@@ -202,7 +203,7 @@ impl<'a> Engine<'a> {
         };
         fn closed(expr: &Expr, table: &str, columns: &TableColumns, entry: &Engine<'_>) -> bool {
             if let Some(literal) = expr.as_lit() {
-                return match literal { math::Lit::Int(_) | math::Lit::Bool(_) | math::Lit::Str(_) | math::Lit::Null => true, math::Lit::BigInt(_) | math::Lit::StrUnits(_) => normalizer_feedback::unexpected("unobserved path R530") };
+                return match literal { math::Lit::Int(_) | math::Lit::Bool(_) | math::Lit::Str(_) | math::Lit::Null => true, math::Lit::BigInt(_) | math::Lit::StrUnits(_) => raise(Unexpected, "unobserved path R530", None, None) };
             }
             if let Some(row) = expr.as_row_value() {
                 return row
@@ -478,7 +479,7 @@ impl<'a> Engine<'a> {
                 (need(
                     value.as_row_value().is_some(),
                     "SQL NULL predicate requires a table column",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:476:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:476:1", None, None));
                 let op = if *negated { b::ne } else { b::eq };
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
@@ -736,7 +737,7 @@ impl<'a> Engine<'a> {
                 (need(
                     **element == Ty::Integer,
                     "nested sum requires exact integer elements",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:734:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:734:1", None, None));
                 let fresh = |prefix: &str| {
                     let mut name = prefix.to_owned();
                     while env.contains_key(&name)
@@ -766,7 +767,7 @@ impl<'a> Engine<'a> {
                 (need(
                     query.clauses.is_empty(),
                     "nested sum outer clauses require a group-valued operation",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1", None, None));
                 let element = Self::query_value(value, alias, &row, &inner_locals)?;
                 need(element.ty() == Ty::Integer, "sum requires exact integers")?;
 
@@ -1571,7 +1572,7 @@ pub(super) fn is_table_expression(
                         );
                     }
                     true
-                } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41") }), true, "unobserved condition R370"); } condition })
+                } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41", None, None) }), true, "unobserved condition R370"); } condition })
                 || record_inputs.contains_key(name)
         })
     };
@@ -1603,7 +1604,7 @@ pub(super) fn is_table_expression(
                             normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
-                    } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24") }), true, "unobserved condition R371"); } condition })
+                    } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24", None, None) }), true, "unobserved condition R371"); } condition })
                     || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
                             let mut domains = branches.iter().map(|branch| {
                                 tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)
@@ -1623,7 +1624,7 @@ pub(super) fn is_table_expression(
                 }
                 if is_scalar_array_relation(relation, arrays) { return true; }
                 let RelationExpr::RecordProjection { source, .. } = relation else {
-                    normalizer_feedback::unexpected("positional value outside the observed record and scalar arrays");
+                    raise(Unexpected, "positional value outside the observed record and scalar arrays", None, None);
                 };
                 normalizer_feedback::expect_condition(record_inputs.contains_key(source), true, "unobserved condition R378");
                 true

@@ -1,5 +1,6 @@
 //! Finite exact decimals as signed integer coefficients and powers of ten.
 //! Operations are distinct from fixed-width words and IEEE binary values.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive};
 use normalizer_feedback::Invariant as _;
@@ -31,7 +32,7 @@ fn check_expansion(digits: u32) {
 
 /// Check the actual expansion budget before narrowing a count from exact arithmetic.
 fn checked_rounding_expansion(digits: BigInt) -> u32 {
-    if digits > BigInt::from(MAX_RADIX_EXPANSION) { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/decimal.rs:34:8") }
+    if digits > BigInt::from(MAX_RADIX_EXPANSION) { raise(Unexpected, "coverage blind spot: math/src/domains/decimal.rs:34:8", None, None) }
     digits
         .try_into()
         .expect_invariant("removed places are positive and bounded by the expansion budget")

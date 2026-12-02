@@ -1,3 +1,4 @@
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use crate::kernel_input::source_arrays::LocalIntArray;
 use normalizer_feedback::Invariant as _;
@@ -160,7 +161,7 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
         if b::path_implies(domain, condition) {
             return specialize_effect_guard(yes, domain, depth - 1);
         }
-        if b::path_implies(domain, &b::not(condition.clone())) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:144:12") }
+        if b::path_implies(domain, &b::not(condition.clone())) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:144:12", None, None) }
         let yes_path = b::and(domain.clone(), condition.clone());
         let no_path = b::and(domain.clone(), b::not(condition.clone()));
         let yes = specialize_effect_guard(yes, &yes_path, depth - 1);
@@ -208,7 +209,7 @@ pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
     project_acquired_case(value, domain, |test, remaining| {
         if b::total_boolean_inputs_imply(remaining, test) {
             b::lit_bool(true)
-        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:194:19") } else {
+        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:194:19", None, None) } else {
             test.clone()
         }
     })
@@ -467,7 +468,7 @@ impl<'a> Engine<'a> {
                 (need(
                     table.contains_key(&id),
                     "reference is outside the allocated object region",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:455:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:455:1", None, None));
                 choices.push((path, reference));
                 return Ok(());
             }
@@ -481,7 +482,7 @@ impl<'a> Engine<'a> {
                     value.clone(),
                     b::and(remaining.clone(), condition.clone()),
                     choices,
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:469:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:469:1", None, None));
                 remaining = b::and(remaining, b::not(condition.clone()));
             }
             collect(table, fallback.clone(), remaining, choices)
@@ -489,7 +490,7 @@ impl<'a> Engine<'a> {
         (need(
             value.ty() == Ty::Ref,
             "local object needs an acquired reference",
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:477:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:477:1", None, None));
         let mut choices = Vec::new();
         collect(
             &self.local_object_layouts,
@@ -533,7 +534,7 @@ impl<'a> Engine<'a> {
         (need(
             value.ty() == Ty::Ref,
             "lexical cell requires an acquired reference",
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:521:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:521:1", None, None));
         let reference = value.scalar()?;
         normalizer_feedback::assert_invariant!(
             reference
@@ -660,7 +661,7 @@ impl<'a> Engine<'a> {
         (need(
             self.data_record_ids.contains(&id),
             "expected a private data-record allocation",
-        )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:648:1"));
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:648:1", None, None));
         Ok(id)
     }
 
@@ -798,7 +799,7 @@ impl<'a> Engine<'a> {
                     returns,
                     &mut env.clone(),
                     path.clone(),
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:786:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:786:1", None, None));
                 Ok((self.normal_path(path).as_bool() != Some(false)).then_some(value))
             };
             let yes = observe(present.clone(), b::and(path.clone(), guard.clone()))?;
@@ -1079,7 +1080,7 @@ impl<'a> Engine<'a> {
                     }
                     // Non-null text symbols are already acquired text, even
                     // when they occur inside a lazy nullable text choice.
-                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "text", true, "unobserved condition R266"); normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1") }, Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
+                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) => { normalizer_feedback::expect_condition(primitive_type == "text", true, "unobserved condition R266"); raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1", None, None) }, Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
                         return Some(value.clone());
                     }
                     let (arms, fallback) = value.as_total_case_when()?;
@@ -1268,7 +1269,7 @@ impl<'a> Engine<'a> {
                     (need(
                         predicate.as_bool() == Some(true),
                         "typed text projection needs the acquired matching type guard",
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1209:1"));
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1209:1", None, None));
                     Ok(text)
                 } else {
                     Ok(Value::Term(Ty::Bool, predicate))
@@ -1746,7 +1747,7 @@ impl<'a> Engine<'a> {
                 (need(
                     function.signature.parameters.len() == args.len(),
                     "executable argument count mismatch",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
                 let active = |this: &Self| {
                     this.normal_path(math::normalize(b::and(
                         path.clone(),
@@ -1870,7 +1871,7 @@ impl<'a> Engine<'a> {
                             (need(
                                 actual.ty() == *expected,
                                 "record snapshot field type disagrees with port contract",
-                            )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1799:1"));
+                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1799:1", None, None));
                             acquired_fields.push(actual.scalar()?);
                         }
                         snapshot.push(b::array_lit(acquired_fields));
@@ -2299,7 +2300,7 @@ impl<'a> Engine<'a> {
                         self.realtime_completion.continuing_guard(),
                         value,
                         slot.clone(),
-                    )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:2228:1"))
+                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:2228:1", None, None))
                 } else {
                     value
                 };

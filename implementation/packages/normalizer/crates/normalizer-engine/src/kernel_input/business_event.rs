@@ -1,5 +1,6 @@
 //! Project source ports and settled host operations from online execution.
 //! The settled action scope admits only fully awaited calls and explicit state writes.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{
     business_entry::BusinessObservations,
     business_entry::EntryContext,
@@ -54,7 +55,7 @@ fn guarded_closed_return(
         spec.exceptions.len() >= 2,
         "a closed port has multiple exception variants"
     );
-    if guard.may_observe_sql_unknown() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:57:8") }
+    if guard.may_observe_sql_unknown() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:57:8", None, None) }
     let without = |mut required: std::collections::HashSet<Expr>| {
         let mut terms = Vec::new();
         guard.for_each_conjunct(|term| {
@@ -111,7 +112,7 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
         let (BinOpKind::Eq, left, right) = test.as_binop()? else {
             return None;
         };
-        if left.is_null() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:116:12") } else if right.is_null() {
+        if left.is_null() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:116:12", None, None) } else if right.is_null() {
             left.as_heap_ref()
         } else {
             None
@@ -511,7 +512,7 @@ pub(super) fn observations(
                 (need(
                     arrays.contains(root),
                     "array write needs a declared P or E root",
-                )).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:496:1"));
+                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:496:1", None, None));
                 let Some(name) = names.get(root) else {
                     normalizer_feedback::unreachable!(
                         "a borrowed array write uses its acquired parameter or state name"
@@ -588,7 +589,7 @@ pub(super) fn observations(
                 validate_ids(value, &issued, None)?;
                 if value.as_lit().is_none() {
                     let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
-                        normalizer_feedback::unexpected("a classless throw requires a literal or parameter");
+                        raise(Unexpected, "a classless throw requires a literal or parameter", None, None);
                     };
                     normalizer_feedback::expect_condition(entry.parameter_type(name) == Some("unknown"), true, "unobserved condition R363");
                 }

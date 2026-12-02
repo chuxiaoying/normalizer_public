@@ -1,5 +1,6 @@
 //! Independent source-owned choices. Every occurrence has
 //! an identity and stays in execution order even when candidate sets agree.
+use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_ir::local::MemberChoiceFallback;
 
@@ -158,13 +159,13 @@ impl Engine<'_> {
             ..
         }) = env.get(members)
         else {
-            normalizer_feedback::unexpected("record choice needs its acquired array");
+            raise(Unexpected, "record choice needs its acquired array", None, None);
         };
         let context = self.entry_context;
         need(
             { normalizer_feedback::expect_condition((context.parameter_type(name) == Some(format!("{nominal}[]").as_str())), true, "unobserved condition R382"); normalizer_feedback::expect_condition((b::path_implies(&path, &b::not(null.clone()))), true, "unobserved condition R384"); !self.source_array_may_have_writes(name, &path) },
             "choice requires its unchanged non-null typed array",
-        ).unwrap_or_else(|_| normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:169:1"));
+        ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:169:1", None, None));
         let reference = env
             .get(empty)
             .ok_or_else(|| fail("unbound record fallback"))?
