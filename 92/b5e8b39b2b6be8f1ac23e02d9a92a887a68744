@@ -1,0 +1,21 @@
+tmp/断点账本.md
+  s_85b97adf1e602f::t_dae210a59934dd 1,3,5-9,11,13
+tmp/断点账本.tsv
+  s_85b97adf1e602f::t_85813b8263bd9b 2-676
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "92b5e8b39b2b6be8f1ac23e02d9a92a887a68744",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
