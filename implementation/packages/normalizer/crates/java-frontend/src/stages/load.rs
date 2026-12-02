@@ -52,15 +52,18 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
         let Some(file) = path.to_str() else {
             normalizer_feedback::unexpected("unobserved path R136");
         };
-        let read_error =
-            |error| PipelineError::Resolve(format!("[SOURCE-READ-FAILED] {file}: {error}"));
-        let resolved = fs::canonicalize(&path).map_err(read_error)?;
+        let Ok(resolved) = fs::canonicalize(&path) else {
+            normalizer_feedback::unexpected("could not resolve a Java source path");
+        };
         if !resolved.starts_with(&scope) {
             return Err(PipelineError::Resolve(format!(
                 "[SOURCE-OUTSIDE-ROOT] {file} resolves outside the selected source directory"
             )));
         }
-        if !fs::metadata(&resolved).map_err(read_error)?.is_file() {
+        let Ok(metadata) = fs::metadata(&resolved) else {
+            normalizer_feedback::unexpected("could not read Java source metadata");
+        };
+        if !metadata.is_file() {
             return Err(PipelineError::Resolve(format!(
                 "[SOURCE-READ-FAILED] {file} is not a regular source file"
             )));
@@ -70,7 +73,9 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
                 "[SOURCE-ALIAS] {previous} and {file} identify the same source file"
             )));
         }
-        let bytes = fs::read(resolved).map_err(read_error)?;
+        let Ok(bytes) = fs::read(resolved) else {
+            normalizer_feedback::unexpected("could not read a resolved Java source file");
+        };
         let content = std::str::from_utf8(&bytes).map_err(|_| {
             PipelineError::Resolve(format!(
                 "[SOURCE-DECODE-FAILED] failed to decode {file} as UTF-8"

@@ -1616,33 +1616,17 @@ pub(super) fn is_table_expression(
                     || (match relation { RelationExpr::Base { name, .. } => { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true }, _ => false })
             }
             NthValue => {
-                (match relation {
-                    RelationExpr::Project { input, alias, .. } => {
-                        normalizer_feedback::expect_condition(
-                            (alias == "value"),
-                            true,
-                            "unobserved condition R374",
-                        );
-                        normalizer_feedback::expect_condition(
-                            (table_source(input)),
-                            true,
-                            "unobserved condition R376",
-                        );
-                        true
-                    }
-                    _ => false,
-                }) || is_scalar_array_relation(relation, arrays)
-                    || (match relation {
-                        RelationExpr::RecordProjection { source, .. } => {
-                            normalizer_feedback::expect_condition(
-                                (record_inputs.contains_key(source)),
-                                true,
-                                "unobserved condition R378",
-                            );
-                            true
-                        }
-                        _ => false,
-                    })
+                if let RelationExpr::Project { input, alias, .. } = relation {
+                    normalizer_feedback::expect_condition(alias == "value", true, "unobserved condition R374");
+                    normalizer_feedback::expect_condition(table_source(input), true, "unobserved condition R376");
+                    return true;
+                }
+                if is_scalar_array_relation(relation, arrays) { return true; }
+                let RelationExpr::RecordProjection { source, .. } = relation else {
+                    normalizer_feedback::unexpected("positional value outside the observed record and scalar arrays");
+                };
+                normalizer_feedback::expect_condition(record_inputs.contains_key(source), true, "unobserved condition R378");
+                true
             }
         };
     }

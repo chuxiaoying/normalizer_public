@@ -586,21 +586,12 @@ pub(super) fn observations(
             }
             TerminalOutcome::ThrowValue(value) => {
                 validate_ids(value, &issued, None)?;
-                normalizer_feedback::assert_invariant!(
-                    (value.as_lit().is_some())
-                        || (match value.as_sym_var() {
-                            Some(SymVarOrigin::Parameter { name, .. }) => {
-                                normalizer_feedback::expect_condition(
-                                    entry.parameter_type(name) == Some("unknown"),
-                                    true,
-                                    "unobserved condition R363",
-                                );
-                                true
-                            }
-                            _ => false,
-                        }),
-                    "a classless throw retains its admitted literal or unknown parameter"
-                );
+                if value.as_lit().is_none() {
+                    let Some(SymVarOrigin::Parameter { name, .. }) = value.as_sym_var() else {
+                        normalizer_feedback::unexpected("a classless throw requires a literal or parameter");
+                    };
+                    normalizer_feedback::expect_condition(entry.parameter_type(name) == Some("unknown"), true, "unobserved condition R363");
+                }
                 if let Some((_, _, guard)) = exceptions
                     .iter_mut()
                     .find(|(class, payload, _)| { normalizer_feedback::expect_condition((class.is_none()), true, "unobserved condition R364"); payload.as_ref() == Some(value) })

@@ -59,26 +59,11 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
         else {
             return None;
         };
-        if {
-            normalizer_feedback::expect_condition(
-                (!(match target.as_ref() {
-                    E::Ident(receiver) => {
-                        normalizer_feedback::expect_condition(
-                            (receiver == "this"),
-                            true,
-                            "unobserved condition R51",
-                        );
-                        true
-                    }
-                    _ => false,
-                })),
-                false,
-                "unobserved condition R49",
-            );
-            field_from_argument
-                .iter()
-                .any(|(prior, _)| *prior == field.as_str())
-        } {
+        let E::Ident(receiver) = target.as_ref() else {
+            normalizer_feedback::unexpected("unobserved condition R49");
+        };
+        normalizer_feedback::expect_condition(receiver == "this", true, "unobserved condition R51");
+        if field_from_argument.iter().any(|(prior, _)| *prior == field.as_str()) {
             return None;
         }
         let (index, _) = constructor

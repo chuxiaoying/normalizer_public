@@ -512,27 +512,12 @@ impl EntryContext {
         use super::realtime_state::{Acquisition, EffectOperation};
         let table_available = |source: &str, snapshot, active: &Expr| {
             result.realtime_effects.events().iter().any(|event| {
-                (match &event.operation {
-                    EffectOperation::Acquire {
-                        acquisition:
-                            Acquisition::Sql {
-                                source: acquired, ..
-                            },
-                        binding_id,
-                    } => {
-                        if *binding_id == snapshot {
-                            normalizer_feedback::expect_condition(
-                                (acquired == source),
-                                true,
-                                "unobserved condition R340",
-                            );
-                            true
-                        } else {
-                            false
-                        }
-                    }
-                    _ => false,
-                }) && math::builder::path_implies(active, &event.guard)
+                let EffectOperation::Acquire { acquisition: Acquisition::Sql { source: acquired, .. }, binding_id } = &event.operation else {
+                    normalizer_feedback::unexpected("a table snapshot requires an SQL acquisition");
+                };
+                if *binding_id != snapshot { return false; }
+                normalizer_feedback::expect_condition(acquired == source, true, "unobserved condition R340");
+                math::builder::path_implies(active, &event.guard)
             })
         };
         super::temporal_graph::publish(

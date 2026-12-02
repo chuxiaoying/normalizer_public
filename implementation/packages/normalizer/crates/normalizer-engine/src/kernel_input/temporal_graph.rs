@@ -161,10 +161,12 @@ fn closed_computed_value(
             // A positional operand keeps its index in the enclosing scope.
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
-                closed = (match relation { RelationExpr::Base { name, alias, snapshot: None } => { normalizer_feedback::expect_condition((sources.arrays.contains(name)), true, "unobserved condition R398"); normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R402"); true }, _ => false })
-                    && select.is_some_and(|index| {
-                        closed_computed_value(index, rows, sources, acquired, acquired_table)
-                    });
+                let RelationExpr::Base { name, alias, snapshot: None } = relation else {
+                    normalizer_feedback::unexpected("positional operand outside its observed array source");
+                };
+                normalizer_feedback::expect_condition(sources.arrays.contains(name), true, "unobserved condition R398");
+                normalizer_feedback::expect_condition(alias == "value", true, "unobserved condition R402");
+                closed = select.is_some_and(|index| closed_computed_value(index, rows, sources, acquired, acquired_table));
                 return false;
             }
             let counts_rows = kind == Sum && select == Some(&b::lit_int(1));
@@ -565,16 +567,11 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
                         name,
                         primitive_type,
                     }) => {
-                        (if matches!(primitive_type.as_str(), "integer" | "boolean") {
-                            normalizer_feedback::expect_condition(
-                                (!name.starts_with('$')),
-                                true,
-                                "unobserved condition R415",
-                            );
-                            true
-                        } else {
-                            false
-                        }) && (!name.contains(['.', '[', ']']))
+                        let ("integer" | "boolean") = primitive_type.as_str() else {
+                            normalizer_feedback::unexpected("unexpected primitive in a closed temporal condition");
+                        };
+                        normalizer_feedback::expect_condition(!name.starts_with('$'), true, "unobserved condition R415");
+                        !name.contains(['.', '[', ']'])
                     }
                     _ => false,
                 });
