@@ -1,4 +1,4 @@
-intent: "宿主对象声明的文档注释含 @throws 时，本例仍要求接纳其零参 void 通知方法：登记无条件发生，通知只在派发路径出现。"
+intent: "宿主对象文档中的 @throws 并不是零参 notify 方法的显式异常合同；登记照常发生，通知只在派发路径发生，不凭对象级注释猜测额外异常。"
 entry: src/handler.ts#handle
 expected:
   schema: normalizer.pers/1

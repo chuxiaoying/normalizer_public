@@ -1,4 +1,4 @@
-intent: "以记录是否存在为条件时，即使记录内的成功标志为假，也应计入该回执实际携带的追踪码。"
+intent: "此处统计的是无错误且存在回执记录时的追踪码数，而不是成功次数；即使该记录的 ok 为假，只要两个实际判断条件都满足，仍应统计它携带的追踪码。"
 entry: src/receipt.ts#traceCount
 expected:
   schema: normalizer.pers/1

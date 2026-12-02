@@ -1,4 +1,4 @@
-intent: "可空标量回执可以作为入口的完整返回值；外部成功返回空文本引用时也应原样交付。"
+intent: "可空文本端口成功返回时，入口直接交付同一次标量回执；null 仍是合法成功值，不能改成空字符串或异常。"
 entry: src/RiskService.java#Beans.ENTRY.riskScore
 expected:
   schema: normalizer.pers/1
