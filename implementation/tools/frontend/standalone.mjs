@@ -432,6 +432,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   function scalarAt(node) {
     return scalarType(bindings?.getTypeAtLocation(node));
   }
+  function privateRecordFormal(node) {
+    const checked = bindings.getTypeAtLocation(node);
+    return checked.flags & ts.TypeFlags.Object
+      && !(checked.objectFlags & ts.ObjectFlags.Class)
+      && !checked.getCallSignatures().length && !bindings.getIndexInfosOfType(checked).length
+      && checked.getProperties().length
+      && checked.getProperties().every(field => field.declarations?.length
+        && !(field.flags & ts.SymbolFlags.Optional) && field.declarations.every(ts.isPropertySignature))
+      ? 'data-record' : undefined;
+  }
   function fieldDomain(node, member) {
     const scalar = scalarAt(node);
     if (scalar || !bindings || member === undefined) return scalar;
@@ -656,11 +666,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     const params = [...captures].map(([name, type]) => ({name, type: wire(type)}));
     for (const formal of arrow.parameters) {
-      const type = scalarAt(formal.name);
+      const scalar = scalarAt(formal.name);
+      const type = scalarDomains.includes(scalar) ? scalar : privateRecordFormal(formal.name);
       if (!ts.isIdentifier(formal.name) || formal.name.text === 'this'
           || formal.initializer || formal.questionToken || formal.dotDotDotToken
-          || !scalarDomains.includes(type))
-        fail('closed arrow needs explicit scalar positional parameters');
+          || !type)
+        fail('closed arrow needs explicit scalar or data record positional parameters');
       const name = acquisitionName();
       params.push({name, type: wire(type)});
       scoped.set(formal.name.text, {name, type});
@@ -765,13 +776,16 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const returned = helperResult(declaration);
       if (!returned) fail('unsupported local helper result');
       let key = helpers.get(declaration);
-      const defaults = [], formals = [];
+      const defaults = [], formals = [], patterns = [];
       const scope = new Map();
       for (let i = 0; i < declaration.parameters.length; i++) {
         const param = declaration.parameters[i];
-        const type = scalarAt(param.type);
-        if (!type || !ts.isIdentifier(param.name) || param.questionToken || param.dotDotDotToken)
-          fail('local helper needs named scalar parameters');
+        const destructured = ts.isObjectBindingPattern(param.name) && ts.isBlock(declaration.body);
+        const type = scalarAt(param.type) ?? privateRecordFormal(param.name);
+        if (!type || param.questionToken || param.dotDotDotToken
+            || !ts.isIdentifier(param.name) && (!destructured || type !== 'data-record')
+            || param.initializer && (destructured || patterns.length))
+          fail('local helper needs a checked scalar or data record parameter');
         const name = 'arg_' + i;
         if (param.initializer) {
           active.add(declaration);
@@ -782,14 +796,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           defaults.push([i, lowered.node]);
         }
         formals.push({name, type: wire(type)});
-        scope.set(param.name.text, {name, type});
+        if (destructured) patterns.push({pattern: param.name, name});
+        else scope.set(param.name.text, {name, type});
       }
       if (key === undefined) {
         key = 'helper_' + helpers.size;
         helpers.set(declaration, key);
         active.add(declaration);
         try {
-          const body = lowerHelperBody(declaration, ast, scope, returned);
+          const body = lowerHelperBody(declaration, ast, scope, returned, patterns);
           const sourceFile = key + '.ts';
           helperSources.set(sourceFile, ast.text);
           helperBodies.set(key, {params: formals, returns: wire(returned),
@@ -1009,17 +1024,50 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
 
   // Functions remain separate IR frames. Their return and abrupt completion
   // are interpreted by the engine only when a reached call acquires them.
-  function lowerHelperBody(declaration, ast, scope, returns) {
-    if (!ts.isBlock(declaration.body)) {
-      return returnValue(declaration.body, scope, {ast, returns, entryScope: false});
-    }
-    const [first, ...remaining] = declaration.body.statements;
-    const terminal = first && !remaining.length && ts.isReturnStatement(first) &&
-      first.expression;
+  function lowerHelperBody(declaration, ast, scope, returns, patterns) {
     const target = {ast, returns, entryScope: false};
-    if (terminal) return returnValue(terminal, scope, target);
+    if (!ts.isBlock(declaration.body)) return returnValue(declaration.body, scope, target);
+    const [first, ...remaining] = declaration.body.statements;
+    const terminal = first && !remaining.length && ts.isReturnStatement(first) && first.expression;
+    if (terminal && !patterns.length) return returnValue(terminal, scope, target);
+    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, false);
+    const steps = [];
+    for (const {pattern, name} of patterns) bindRecordPattern(pattern, variable(name), scope, steps, expressionFor);
     return internal('action', {returns: wire(returns),
-      steps: statements(declaration.body.statements, scope, target)});
+      steps: steps.concat(statements(declaration.body.statements, scope, target))});
+  }
+
+  function bindRecordPattern(pattern, acquired, scope, steps, expressionFor) {
+    const excluded = [];
+    for (const member of pattern.elements) {
+      if (!ts.isIdentifier(member.name)
+          || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
+        fail('record destructure requires explicit named fields');
+      const localName = acquisitionName();
+      if (member.dotDotDotToken) {
+        const value = internal('value.data_record', {
+          parts: [{kind: 'spread', value: acquired, except: excluded}],
+        });
+        steps.push({op: 'let', name: localName, value});
+        scope.set(member.name.text, {name: localName, type: 'data-record'});
+        continue;
+      }
+      const checked = bindings.getTypeAtLocation(member.name);
+      let type = scalarType(checked);
+      if (!type && (bindings.isArrayType(checked) || bindings.isTupleType(checked))) type = 'fixed-tuple';
+      if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
+      const field = (member.propertyName ?? member.name).text;
+      excluded.push(field);
+      let value = internal('value.field', {value: acquired, name: field});
+      if (member.initializer) {
+        const read = acquisitionName(), fieldValue = variable(read);
+        steps.push({op: 'let', name: read, value});
+        value = internal('if', {cond: internal('value.is_undefined', {value: fieldValue}),
+          then: expressionFor(member.initializer).node, else: fieldValue});
+      }
+      steps.push({op: 'let', name: localName, value});
+      scope.set(member.name.text, {name: localName, type});
+    }
   }
 
   function statements(source, scope, target) {
@@ -1045,38 +1093,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           if (ts.isIdentifier(local.name) && !local.initializer && unreferencedName(local.name, ast)) continue;
           if (ts.isObjectBindingPattern(local.name) && local.initializer) {
             const captured = expressionFor(local.initializer);
-            const name = acquisitionName(), acquired = variable(name);
+            const name = acquisitionName();
             steps.push({op: 'let', name, value: captured.node});
-            const excluded = [];
-            for (const member of local.name.elements) {
-              if (!ts.isIdentifier(member.name)
-                  || member.propertyName && !(ts.isIdentifier(member.propertyName) || ts.isStringLiteral(member.propertyName)))
-                fail('record destructure requires explicit named fields');
-              const localName = acquisitionName();
-              if (member.dotDotDotToken) {
-                const value = internal('value.data_record', {
-                  parts: [{kind: 'spread', value: acquired, except: excluded}],
-                });
-                steps.push({op: 'let', name: localName, value});
-                scope.set(member.name.text, {name: localName, type: 'data-record'});
-                continue;
-              }
-              const checked = bindings.getTypeAtLocation(member.name);
-              let type = scalarType(checked);
-              if (!type && (bindings.isArrayType(checked) || bindings.isTupleType(checked))) type = 'fixed-tuple';
-              if (!type) panic.unexpected("coverage blind spot: frontend/standalone.mjs:981:26");
-              const field = (member.propertyName ?? member.name).text;
-              excluded.push(field);
-              let value = internal('value.field', {value: acquired, name: field});
-              if (member.initializer) {
-                const read = acquisitionName(), fieldValue = variable(read);
-                steps.push({op: 'let', name: read, value});
-                value = internal('if', {cond: internal('value.is_undefined', {value: fieldValue}),
-                  then: expressionFor(member.initializer).node, else: fieldValue});
-              }
-              steps.push({op: 'let', name: localName, value});
-              scope.set(member.name.text, {name: localName, type});
-            }
+            bindRecordPattern(local.name, variable(name), scope, steps, expressionFor);
             continue;
           }
           if (ts.isIdentifier(local.name) && local.initializer && ts.isArrowFunction(unwrap(local.initializer))) {
