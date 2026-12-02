@@ -286,12 +286,13 @@ impl SourceReceiver {
                 .filter(|field| field.is_static())
             {
                 if field.name() != self.field {
-                    if !field.is_final()
-                        || !plain_or_nullable_field(root, field)
-                        || !field
-                            .initializer()
-                            .is_some_and(|arg| assembly_allocation(program, field.java_type(), arg))
-                    {
+                    // The startup block observes this allocation at its declaration.
+                    // Only the selected entry field needs stable receiver identity.
+                    let allocated = field.initializer().is_some_and(|arg| {
+                        assembly_allocation(program, field.java_type(), arg)
+                            || allocated_dependency(program, field.java_type(), arg).is_some()
+                    });
+                    if !plain_or_nullable_field(root, field) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
                     }
                 }
