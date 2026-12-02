@@ -35,7 +35,9 @@ export function closedReceiver(sf, entry, fail, {linked = false} = {}) {
     for (const property of literal.properties) {
       // An identifier and its quoted spelling name the same static member.
       const name = property.name && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))
-        ? property.name.text : undefined;
+        ? property.name.text
+        : property.name && ts.isComputedPropertyName(property.name) && ts.isStringLiteral(property.name.expression)
+          ? property.name.expression.text : undefined;
       if (name === undefined || name === '__proto__' || used.has(name)) {
         fail('object receiver requires unique plain field and method names');
       }
