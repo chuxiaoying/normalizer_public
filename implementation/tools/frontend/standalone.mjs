@@ -914,7 +914,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const numberPair = left.type === 'number' && right.type === 'number';
       const booleanEquality = operator === 'eq' && left.type === 'bool' && right.type === 'bool';
       const textEquality = operator === 'eq' && [left.type, right.type].every(isTextDomain);
-      if (!numberPair && !booleanEquality && !textEquality) {
+      const [wide, literal] = left.type === 'unknown' ? [left, right] : [right, left];
+      const wideTextEquality = operator === 'eq' && wide.type === 'unknown' && wide.node.op === 'var'
+        && literal.type === 'text' && literal.node.op === 'const';
+      if (!numberPair && !booleanEquality && !textEquality && !wideTextEquality) {
         fail('scalar operations need two numbers or, for equality, two Booleans or two text/null values');
       }
       // Native JS primitive text equality does not share Java object-identity
@@ -926,7 +929,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           lt: 'Lt', le: 'Le', gt: 'Gt', ge: 'Ge'}[comparison];
         return {type, node: internal('exact_decimal_binary', {operator: exact, ...args})};
       }
-      const node = internal(textEquality ? 'value.text_equal' : operator, args);
+      const node = wideTextEquality ? internal('wide_text_equal', {value: wide.node, text: literal.node})
+        : internal(textEquality ? 'value.text_equal' : operator, args);
       return {type, node: negate ? internal('not', {value: node}) : node};
     }
     if (expr.op === 'read') {

@@ -7,11 +7,15 @@ expected:
     parameters:
       input: {position: 0, type: unknown}
       paused: {position: 1, type: bool}
-  R: 'CASE WHEN input == "priority" THEN 13 ELSE 21 END'
+  R: |-
+    CASE
+      WHEN input == "priority" THEN 13
+      ELSE 21
+    END
   throws:
     - type: Error
       when: paused
       payload: '"paused"'
     - type: Error
-      when: 'NOT (paused) AND input != "priority" AND input != "standard"'
+      when: 'input != "priority" AND input != "standard" AND NOT (paused)'
       payload: '"unsupported"'
