@@ -123,7 +123,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     inputs.set(p.name, p.declaration);
   }
   for (const st of sf.statements) {
-    const marks = normalizerMarkers(st, fail);
+    const marks = normalizerMarkers(st, message =>
+      fail(`event host marks must attach to one declaration with a valid role: ${message}`));
     if (ts.isTypeAliasDeclaration(st) && ts.isTypeLiteralNode(st.type) && !unreferencedName(st.name, sf)) {
       const fields = Object.create(null);
       for (const field of st.type.members) {
