@@ -434,6 +434,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (ts.isObjectLiteralExpression(node)) {
       return {op: 'make-record', parts: node.properties.map(prop => {
         if (ts.isSpreadAssignment(prop)) return {kind: 'spread', value: lower(prop.expression)};
+        if (ts.isShorthandPropertyAssignment(prop) && prop.name.text !== '__proto__')
+          return {kind: 'field', name: prop.name.text, value: lower(prop.name)};
         if (!ts.isPropertyAssignment(prop) ||
             !(ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) || prop.name.text === '__proto__')
           fail('local record needs plain source fields');
