@@ -1,0 +1,30 @@
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-acquired-false-slot-preserves-the-default-for-absence/src/receipt.ts
+  s_85b97adf1e602f::t_2a3c43c4839292 1-11
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_85b97adf1e602f::t_2a3c43c4839292 161-170,172-173
+  s_85b97adf1e602f::t_fb6017c6739f23 171
+tests/e2e/cases/topics/collections/typescript-tuple-slots/receipt.ts--traceCount/an-acquired-false-slot-preserves-the-default-for-absence/case.yaml
+  s_85b97adf1e602f::t_2a3c43c4839292 1-9
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs
+  s_85b97adf1e602f::t_b3562f9815c7e2 4,68,95,101-110,113,117,122-125,130
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_0a4136650fa176 1152-1154,1200-1201
+implementation/tools/frontend/module-tuple.mjs
+  s_85b97adf1e602f::t_177a1de18a2aa2 81,84-86,105,108,137,141,143,145,230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4362ebdf52e3dd16180cd25f1901e8e8b4a310aa",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
