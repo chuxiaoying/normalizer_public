@@ -168,6 +168,28 @@ fn immutable_request_passes_the_acquired_object_and_its_instance_field_contract(
 }
 
 #[test]
+fn protected_and_cleanup_updates_remain_in_their_own_regions() {
+    let entry = lower("class Entry {
+        static int run(int units) {
+            try { units++; } finally { units--; }
+            return units;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected an unwind followed by the return")
+    };
+    let [Action::Unwind { protected, cleanup }, Action::Return { value: Node::Var { name } }] = steps.as_slice() else {
+        panic!("expected both source suites and the following return")
+    };
+    assert_eq!(name, "units");
+    for (suite, expected_delta) in [(protected, 1), (cleanup, -1)] {
+        assert!(matches!(suite.as_slice(),
+            [Action::Discard { value: Node::UpdateIntegerLocal { name, delta, .. } }]
+            if name == "units" && *delta == expected_delta));
+    }
+}
+
+#[test]
 fn request_projection_keeps_the_acquired_receiver_and_the_actual_field() {
     let entry = lower_at(
         "import normalizer.intrinsics.N;

@@ -944,69 +944,6 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     }
     Ok(parents)
 }
-/// Check the source shape of a terminal protected suite. The engine, not
-/// admission, supplies the local frame at each return or throw.
-fn closed_terminal_block(body: &[S]) -> bool {
-    fn isolated(statement: &S) -> bool {
-        match statement {
-            S::VarDecl {
-                initializer: Some(_),
-                ..
-            }
-            | S::Throw(_)
-            | S::Return(_)
-            | S::Assign {
-                target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
-                ..
-            } => true,
-            S::Block(body) => body.iter().all(isolated),
-            // This only checks that the prefix has no unhandled regional
-            // transfer. The common engine still acquires the test and
-            // proves a finite execution before offering a completion.
-            S::While { cond, body } if local_pre_test_operand(cond) => body.iter().all(isolated),
-            S::If {
-                then_block,
-                else_block,
-                ..
-            } => {
-                then_block.iter().all(isolated)
-                    && else_block
-                        .as_ref()
-                        .is_none_or(|other| other.iter().all(isolated))
-            }
-            _ => false,
-        }
-    }
-    let Some((last, prefix)) = body.split_last() else {
-        return false;
-    };
-    prefix.iter().all(isolated)
-        && match last {
-            S::Return(_) | S::Throw(_) => true,
-            S::Block(body) => closed_terminal_block(body),
-            S::If {
-                then_block,
-                else_block: Some(other),
-                ..
-            } => closed_terminal_block(then_block) && closed_terminal_block(other),
-            // With no resource setup and no continuing handler, a nested
-            // protected region cannot fall through. A finally can preserve
-            // or replace its completion, not turn it into fallthrough.
-            // Its independent admission and IR slots are checked as usual.
-            S::Try {
-                resource: None,
-                body,
-                catches,
-                ..
-            } => {
-                { normalizer_feedback::expect_condition((closed_terminal_block(body)), true, "unobserved condition R12"); catches
-                        .iter()
-                        .all(|handler| closed_terminal_block(handler.body())) }
-            }
-            _ => false,
-        }
-}
-
 pub(crate) fn rethrows_caught_value(handler: &simulator_parser::ast::CatchClause) -> bool {
     matches!(handler.body(), [S::Throw(E::Ident(name))] if name == handler.var_name())
 }
@@ -1020,45 +957,6 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
         }) if args.is_empty() => Some(class),
         _ => None,
     }
-}
-
-// A continuing protected block may update closed slots and known storage.
-// Scope, type and checked control flow are enforced separately.
-fn continuing_try_body(body: &[S]) -> bool {
-    body.iter().all(|statement| match statement {
-        S::VarDecl { initializer: Some(_), .. } | S::ExprStmt(_) => true,
-        S::Assign {
-            target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
-            ..
-        }
-        | S::Throw(_)
-        | S::ScopedLoopBreak
-        | S::ScopedLoopContinue => true,
-        S::ForEach { body, .. } => continuing_try_body(body),
-        S::If {
-            then_block,
-            else_block,
-            ..
-        } => {
-            continuing_try_body(then_block) && else_block.as_deref().is_none_or(continuing_try_body)
-        }
-        _ => false,
-    })
-}
-fn validate_protected_try(
-    body: &[S],
-    catches: &[simulator_parser::ast::CatchClause],
-    id: &str,
-) -> Result<(), String> {
-    let closed_handlers = catches.iter().all(|handler| {
-        closed_terminal_block(handler.body()) || continuing_try_body(handler.body())
-    });
-    let terminal = closed_terminal_block(body);
-    let continuing = continuing_try_body(body);
-    if closed_handlers && (terminal || continuing) {
-        return Ok(());
-    }
-    Err(error("NORM-CATCH-BODY", id))
 }
 
 /// A call-site proof stays inside the one parsed program. The transient
@@ -1973,17 +1871,9 @@ fn statements(
                         catch_admission,
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:2008:1", None, None));
                     calls.push((SourceCall::Resolved(close), 0));
-                    if catches.is_empty()
-                        && !closed_terminal_block(body)
-                        && !continuing_try_body(body)
-                    {
-                        return Err(error("NORM-CATCH-BODY", at));
-                    }
                 }
-                if resource.is_none() || !catches.is_empty() {
-                    // The parser requires a handler or finally on every resource-free try.
-                    validate_protected_try(body, catches, at)?;
-                }
+                // Protected code and handlers use the same statement contracts as other
+                // lexical scopes. Their region controls which completion runs next.
                 statements(body, at, calls, catch_admission)?;
                 let mut prior_types: Vec<String> = Vec::new();
                 for handler in catches {

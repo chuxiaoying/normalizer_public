@@ -1386,9 +1386,6 @@ impl Lowering<'_> {
                             ignored_primary,
                         }];
                     }
-                    if Self::has_unmodelled_try_assignment(&protected) {
-                        return None;
-                    }
                     if !catches.is_empty() {
                         let mut handlers = Vec::with_capacity(catches.len());
                         for catch in catches {
@@ -1421,9 +1418,6 @@ impl Lowering<'_> {
                                     lexical.remove(catch.var_name());
                                     self.statements(catch.body(), &mut lexical, returns, key)?
                                 };
-                            if Self::has_unmodelled_try_assignment(&steps) {
-                                return None;
-                            }
                             handlers.push(HandlerArm {
                                 classes,
                                 body: steps,
@@ -1438,9 +1432,6 @@ impl Lowering<'_> {
                     if let Some(cleanup) = finally_block {
                         let (cleanup, cleanup_exit) =
                             self.statements(cleanup, &mut scope.clone(), returns, key)?;
-                        if Self::has_unmodelled_try_assignment(&cleanup) {
-                            return None;
-                        }
                         (Action::Unwind { protected, cleanup }, exits || cleanup_exit)
                     } else {
                         // The parser requires a resource, a catch, or finally.
@@ -1626,26 +1617,6 @@ impl Lowering<'_> {
                 Self::leaves_current_switch(protected) || Self::leaves_current_switch(cleanup)
             }
             _ => false,
-        })
-    }
-
-    fn has_unmodelled_try_assignment(steps: &[Action]) -> bool {
-        steps.iter().any(|step| match step {
-            Action::AssignLocal { .. } => false,
-            Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
-                Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
-            }
-            Action::Scope { body } | Action::ForEachIntegerArray { body, .. } => Self::has_unmodelled_try_assignment(body),
-            Action::BoundedLoop {
-                max_iterations: 0,
-                setup,
-                update,
-                body,
-                ..
-            } => { normalizer_feedback::expect_condition((setup.is_empty()), true, "unobserved condition R126"); normalizer_feedback::expect_condition((update.is_empty()), true, "unobserved condition R128"); Self::has_unmodelled_try_assignment(body) },
-            // Nested handlers validate their own actions before handoff.
-            Action::Handle { .. } | Action::Unwind { .. } => false,
-            _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
         })
     }
 
