@@ -630,7 +630,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (source.kind === ts.SyntaxKind.NullKeyword) return internal('const', {type: 'ref?', value: null});
     if (ts.isArrowFunction(source)) return lowerClosedArrow(source, lexical, ast).node;
     if (ts.isConditionalExpression(source)) {
-      const condition = emitOperand(lowerExpression(source.condition, ast, lowerCall), lexical);
+      let condition = emitOperand(lowerExpression(source.condition, ast, lowerCall), lexical);
+      if (condition.type === 'number') {
+        const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
+        condition = {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Ne', left: condition.node, right: zero})};
+      }
       if (condition.type !== 'bool') fail('callable selection needs a Boolean guard');
       return internal('if', {
         cond: condition.node,
