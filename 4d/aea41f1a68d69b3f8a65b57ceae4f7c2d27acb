@@ -1,0 +1,35 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_6753ed5374eb4a 154,223,323,394,492,514,521,527,534-535
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/an-inaccessible-empty-constructor-cannot-bind-the-port/case.yaml
+  s_85b97adf1e602f::t_70dfc936ea58ae 1-6
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/an-inaccessible-empty-constructor-cannot-bind-the-port/src/RiskService.java
+  s_85b97adf1e602f::t_a33c0385da4593 1-29
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-binds-a-helper-with-a-visible-empty-constructor/case.yaml
+  s_85b97adf1e602f::t_e14e72a84ff8f3 1-9
+tests/e2e/cases/topics/language-entries/entry-java-instance/InstanceEntry.INSTANCE.add/startup-setter-binds-a-helper-with-a-visible-empty-constructor/src/InstanceEntry.java
+  s_85b97adf1e602f::t_1ceddddb356d7a 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4daea41f1a68d69b3f8a65b57ceae4f7c2d27acb",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
