@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/failed-downcast-cannot-complete-the-startup-setter/src/Counter.java
+  s_85b97adf1e602f::t_fda784ac4ed187 1-13
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/null-receiver-cannot-complete-the-startup-setter/src/Counter.java
+  s_85b97adf1e602f::t_8833449978987a 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "19a3f31082ee10078f45e7e4a9df7c6221877a0f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
