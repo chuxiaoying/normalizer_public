@@ -29,3 +29,14 @@ export function assertRejection({ status, stdout, stderr }, entry, fragments, ki
     assert.ok(block.includes(fragment), entry + ': missing ' + JSON.stringify(fragment) + ' in diagnostic\n' + stderr);
   }
 }
+
+export function assertCapacity(run, entry, detail) {
+  assertRejection(run, entry, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE', 'stage=analysis',
+    'panic_kind=CAPACITY', detail]);
+  const lines = run.stderr.trim().split('\n').slice(1);
+  assert.ok(lines.includes('panic_kind=CAPACITY'), entry + ': missing resource exhaustion');
+  const messages = lines.filter(line => line && !/^\w+=/.test(line));
+  const measured = / after \d+ steps \(remaining expression size \d+, peak intermediate size \d+\)$/;
+  assert.deepEqual(messages.map(line => line.replace(/; no canonical result was produced$/, '').replace(measured, '')),
+    [detail], entry + ': wrong resource exhaustion');
+}

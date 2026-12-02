@@ -1,6 +1,76 @@
-intent: "有限的布尔组合也可能超出当前定形候选预算；应明确报告没有规范结果，不交付只覆盖部分真值域的 CASE。 【设计质疑】把默认资源耗尽固定为业务预期（复核预算前提）。CF-03、CF-06 允许在确实耗尽指定资源时报告分析未完成。这里验证有限布尔真值表，用例未固定耗尽配置，却只允许失败；若同一输入在预算内完整交付也会判错。应确认它要验证的资源前提，再决定如何保留这项诊断覆盖。"
+intent: "二十个独立标志中任一为真即得一，全部为假得零。限额运行完成时核对完整结果，候选节点实际耗尽时核对未完成诊断。"
 entry: src/BooleanBudget.java#BooleanBudget.classify
-reject:
-  fragments:
-    - "[NORM-ANALYSIS-INCOMPLETE]"
-    - no canonical result was produced
+capacityDetail: normalization candidate_nodes budget exhausted
+candidateBudget: 128
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/BooleanBudget.java#BooleanBudget.classify
+    returns: number
+  P:
+    parameters:
+      flag0:
+        position: 0
+        type: bool
+      flag1:
+        position: 1
+        type: bool
+      flag2:
+        position: 2
+        type: bool
+      flag3:
+        position: 3
+        type: bool
+      flag4:
+        position: 4
+        type: bool
+      flag5:
+        position: 5
+        type: bool
+      flag6:
+        position: 6
+        type: bool
+      flag7:
+        position: 7
+        type: bool
+      flag8:
+        position: 8
+        type: bool
+      flag9:
+        position: 9
+        type: bool
+      flag10:
+        position: 10
+        type: bool
+      flag11:
+        position: 11
+        type: bool
+      flag12:
+        position: 12
+        type: bool
+      flag13:
+        position: 13
+        type: bool
+      flag14:
+        position: 14
+        type: bool
+      flag15:
+        position: 15
+        type: bool
+      flag16:
+        position: 16
+        type: bool
+      flag17:
+        position: 17
+        type: bool
+      flag18:
+        position: 18
+        type: bool
+      flag19:
+        position: 19
+        type: bool
+  R: |-
+    CASE
+      WHEN flag0 OR flag1 OR flag10 OR flag11 OR flag12 OR flag13 OR flag14 OR flag15 OR flag16 OR flag17 OR flag18 OR flag19 OR flag2 OR flag3 OR flag4 OR flag5 OR flag6 OR flag7 OR flag8 OR flag9 THEN 1
+      ELSE 0
+    END

@@ -73,8 +73,19 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId, pa
       fixture.nodePaths.every(path => typeof path === 'string' && path.trim()), file + ': expected node paths');
     keys.push('nodePaths');
   }
+  if (Object.hasOwn(fixture, 'capacityDetail')) {
+    assert.ok(expected && !profile && typeof fixture.capacityDetail === 'string'
+      && /^[A-Za-z][A-Za-z0-9_. -]+ [A-Za-z0-9_. -]+$/.test(fixture.capacityDetail),
+      file + ': a capacity case requires a complete PERS and a specific diagnostic detail');
+    if (fixture.capacityDetail === 'normalization candidate_nodes budget exhausted') {
+      assert.ok(Object.hasOwn(fixture, 'candidateBudget'), file + ': specify the candidate node limit');
+    }
+    keys.push('capacityDetail');
+  }
   if (Object.hasOwn(fixture, 'candidateBudget')) {
-    assert.equal(profile, 'math-candidate-exhaustion', file + ': candidateBudget requires math-candidate-exhaustion');
+    assert.ok(profile === 'math-candidate-exhaustion' ||
+      fixture.capacityDetail === 'normalization candidate_nodes budget exhausted',
+      file + ': candidateBudget requires a candidate exhaustion check');
     assert.ok(Number.isSafeInteger(fixture.candidateBudget) && fixture.candidateBudget >= 0,
       file + ': candidateBudget must be a nonnegative integer');
     keys.push('candidateBudget');

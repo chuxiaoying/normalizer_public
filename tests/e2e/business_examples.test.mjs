@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { loadFixtureEntries } from './harness/fixtures.mjs';
 import { loadJavaSyntaxCoverage } from './harness/java-syntax-coverage.mjs';
 import { assertPers } from './harness/pers-schema.mjs';
-import { assertRejection } from './harness/rejection.mjs';
+import { assertCapacity, assertRejection } from './harness/rejection.mjs';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import YAML from '../../implementation/tools/frontend/node_modules/yaml/dist/index.js';
@@ -35,9 +35,14 @@ for (const { seedId, entry, scene, language, cases } of entries) {
       const args = scene ? ['scenario', scene, inputRoot, '--entry', locator]
         : language === 'typescript' ? ['module', inputRoot, '--entry', locator]
         : ['source', inputRoot, locator];
+      const env = fixture.profile ? withoutProfile(process.env) : process.env;
+      const capacity = fixture.capacityDetail;
+      if (fixture.expected) assertPers(fixture.expected, fixture.file + ' expected');
       const run = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
         cwd: root, encoding: 'utf8', timeout: 120_000,
-        env: fixture.profile ? withoutProfile(process.env) : process.env,
+        maxBuffer: Math.max(1024 * 1024, 2 * Buffer.byteLength(JSON.stringify(fixture.expected ?? {}))),
+        env: capacity && fixture.candidateBudget !== undefined
+          ? { ...env, NORMALIZER_MATH_MAX_CANDIDATE_NODES: String(fixture.candidateBudget) } : env,
       });
       if (run.error) throw run.error;
       assert.equal(run.signal, null, fixture.file + ': CLI terminated by signal');
@@ -47,10 +52,11 @@ for (const { seedId, entry, scene, language, cases } of entries) {
           assertProfile(fixture.profile, { root, args, file: fixture.file, locator, rejection: fixture.reject });
         }
         assertRejection(run, locator, fragments, kind, location);
+      } else if (capacity && run.status !== 0) {
+        assertCapacity(run, locator, capacity);
       } else {
         assert.equal(run.status, 0, run.stderr.trim() || 'Normalizer failed without a diagnostic');
         const actual = YAML.parse(run.stdout);
-        assertPers(fixture.expected, fixture.file + ' expected');
         assertPers(actual, fixture.file + ' actual');
         assert.deepEqual(actual, fixture.expected);
         if (fixture.profile) assertProfile(fixture.profile, { root, args, run, file: fixture.file, nodePaths: fixture.nodePaths, candidateBudget: fixture.candidateBudget, t });
