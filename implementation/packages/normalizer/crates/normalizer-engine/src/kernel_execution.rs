@@ -1254,9 +1254,16 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(returns, b::lit_null()));
                 };
-                let (guard, text) = self.acquired_text_pattern(value)?;
+                let (guard, text) = self.acquired_text_pattern(value.clone())?;
                 let predicate = self.condition_under_path(guard, &path);
                 if projection {
+                    if predicate.as_bool() != Some(true) {
+                        if let Some(peer) =
+                            native_text_equality_peer(&value.scalar()?, &self.normal_path(path))
+                        {
+                            return Ok(Value::Term(Ty::Text, peer));
+                        }
+                    }
                     (need(
                         predicate.as_bool() == Some(true),
                         "typed text projection needs the acquired matching type guard",
@@ -2742,6 +2749,30 @@ impl<'a> Engine<'a> {
         };
         Ok((guard, Value::Term(Ty::Text, text)))
     }
+}
+
+// An exact equality with acquired non-null text proves the same value
+// and tag on that path, including after the rejecting branch has exited.
+fn native_text_equality_peer(value: &Expr, domain: &Expr) -> Option<Expr> {
+    if !math::domains::source_type_guard::is_native_unknown_parameter(value) {
+        return None;
+    }
+    let mut peer = None;
+    domain.for_each_conjunct(|guard| {
+        if let Some((BinOpKind::Eq, a, b)) = guard.as_binop() {
+            if let Some(other) = [(a, b), (b, a)].into_iter().find_map(|(subject, operand)| {
+                (subject == value
+                    && matches!(
+                        operand.as_sym_var(),
+                        Some(SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "text"
+                    ))
+                .then_some(operand)
+            }) {
+                peer = Some(other.clone());
+            }
+        }
+    });
+    peer
 }
 
 // Apply the source host's proof before entering the unconstrained math cache.
