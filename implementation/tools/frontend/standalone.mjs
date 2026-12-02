@@ -1007,7 +1007,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         const value = expressionFor(statement.expression);
         steps.push({op: 'discard', value: value.node});
       } else if (ts.isIfStatement(statement)) {
-        const cond = expressionFor(statement.expression);
+        let cond = expressionFor(statement.expression);
+        if (cond.type === 'number') {
+          const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
+          cond = {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Ne', left: cond.node, right: zero})};
+        }
         if (cond.type !== 'bool') fail('scalar branch requires a Boolean condition');
         const arm = node => !node ? [] : statements(ts.isBlock(node) ? node.statements : [node], new Map(scope), target);
         steps.push({op: 'branch', condition: cond.node, yes: arm(statement.thenStatement), no: arm(statement.elseStatement)});
