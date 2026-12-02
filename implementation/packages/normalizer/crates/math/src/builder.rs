@@ -444,8 +444,8 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
         if let Some(start) = profile_start {
             crate::profile::event_elapsed_if_slow(
                 "math.proof.conditions_cover_all",
-                &format!("conds={} result={reason}", relevant.len()),
                 start,
+                || format!("conds={} result={reason}", relevant.len()),
             );
         }
         conditions_cover_cache_insert(&relevant, true);
@@ -510,8 +510,8 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
     if let Some(start) = profile_start {
         crate::profile::event_elapsed_if_slow(
             "math.proof.conditions_cover_all",
-            &format!("conds={} result={}", relevant.len(), result),
             start,
+            || format!("conds={} result={result}", relevant.len()),
         );
     }
     profile_result(result, None);

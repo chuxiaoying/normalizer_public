@@ -95,10 +95,14 @@ pub(crate) fn cache_eviction(category: &str, before: usize, removed: usize, afte
     }
 }
 
-pub(crate) fn event_elapsed_if_slow(category: &str, detail: &str, start: Instant) {
+pub(crate) fn event_elapsed_if_slow(
+    category: &str,
+    start: Instant,
+    detail: impl FnOnce() -> String,
+) {
     let elapsed_ms = start.elapsed().as_millis();
     if elapsed_ms >= slow_threshold_ms() {
-        event(category, &format!("elapsed_ms={} {}", elapsed_ms, detail));
+        event(category, &format!("elapsed_ms={elapsed_ms} {}", detail()));
     }
 }
 

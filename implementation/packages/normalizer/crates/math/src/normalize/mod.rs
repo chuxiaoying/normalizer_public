@@ -421,10 +421,7 @@ fn normalize_with_impl(
         return Ok(expr);
     }
 
-    let profile_enabled = crate::profile::enabled();
-    let profile_start = profile_enabled.then(Instant::now);
-    let input_size = profile_enabled.then(|| expr.size());
-    let input_depth = profile_enabled.then(|| expr.depth());
+    let profile = crate::profile::enabled().then(|| (Instant::now(), expr.size(), expr.depth()));
 
     // Expr is immutable and simplify_once is pure for a fixed SortContext.
     // Reuse one memo across the whole fixed-point run so stable subtrees seen in
@@ -447,19 +444,15 @@ fn normalize_with_impl(
         }
         current = next;
     }
-    if let Some(start) = profile_start {
-        let iterations = converged.map_or_else(|| "max".to_owned(), |n| n.to_string());
-        crate::profile::event_elapsed_if_slow(
-            "math.normalize",
-            &format!(
-                "iterations={iterations} input_size={} input_depth={} output_size={} output_depth={}",
-                input_size.unwrap_or(0),
-                input_depth.unwrap_or(0),
+    if let Some((start, input_size, input_depth)) = profile {
+        crate::profile::event_elapsed_if_slow("math.normalize", start, || {
+            let iterations = converged.map_or_else(|| "max".to_owned(), |n| n.to_string());
+            format!(
+                "iterations={iterations} input_size={input_size} input_depth={input_depth} output_size={} output_depth={}",
                 current.size(),
                 current.depth()
-            ),
-            start,
-        );
+            )
+        });
     }
     if converged.is_some() {
         return Ok(current);
