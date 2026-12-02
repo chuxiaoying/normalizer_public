@@ -74,6 +74,11 @@ fn has_zero_argument_implicit_constructor(class: &JavaClass) -> bool {
     !class.is_record() || class.fields().is_empty()
 }
 
+fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
+    field.annotations().is_empty()
+        || super::official_marker(owner, field.annotations(), super::NULLABLE)
+}
+
 impl SourceReceiver {
     pub(crate) fn dependency(&self, owner: &str, member: &str) -> Option<&AssemblyLink> {
         self.links
@@ -133,8 +138,7 @@ impl SourceReceiver {
             .find(|field| {
                 !field.is_static()
                     && !field.is_final()
-                    && (field.annotations().is_empty()
-                        || super::official_marker(holder, field.annotations(), super::NULLABLE))
+                    && plain_or_nullable_field(holder, field)
                     && field.name() == name
             })
             .ok_or("static assembly setter needs a plain internal object field")?;
@@ -239,7 +243,7 @@ impl SourceReceiver {
                             "receiver constructor writes a field outside its entry contract".into(),
                         );
                     };
-                    if !declaration.annotations().is_empty() {
+                    if !plain_or_nullable_field(class, declaration) {
                         return Err(
                             "receiver constructor writes a field outside its entry contract".into(),
                         );
@@ -283,8 +287,7 @@ impl SourceReceiver {
             {
                 if field.name() != self.field {
                     if !field.is_final()
-                        || !(field.annotations().is_empty()
-                            || super::official_marker(root, field.annotations(), super::NULLABLE))
+                        || !plain_or_nullable_field(root, field)
                         || !field
                             .initializer()
                             .is_some_and(|arg| assembly_allocation(program, field.java_type(), arg))
