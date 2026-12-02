@@ -1,0 +1,8 @@
+intent: "五十级发布审批逐级要求本级放行，豁免只跳过后续审批。对最终审批取反时，达到固定点迭代上限须报告分析未完成。"
+entry: src/ReleasePolicy.java#ReleasePolicy.blocked
+reject:
+  kind: ANALYSIS_INCOMPLETE
+  fragments:
+    - "[NORM-ANALYSIS-INCOMPLETE]"
+    - normalization iteration budget exhausted after 100 steps
+    - no canonical result was produced
