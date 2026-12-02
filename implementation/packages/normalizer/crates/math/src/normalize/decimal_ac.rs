@@ -114,9 +114,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     // requiring every nonconstant operand. Only the total fragment below
     // may absorb an operand with zero or merge repeated terms.
     if !total
-        && !(expr.has_dense_number_type()
-            && expr.has_exact_numeric_order()
-            && !expr.may_observe_sql_unknown()
+        && !(super::admits_strict_dense_arithmetic(expr)
             && crate::canonical_order::comparison_operands_are_bound(expr, ctx))
     {
         return expr.clone();

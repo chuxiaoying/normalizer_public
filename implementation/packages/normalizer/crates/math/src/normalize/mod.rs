@@ -328,11 +328,15 @@ pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) ->
     try_normalize_with(expr, ctx).unwrap_or_else(|error| std::panic::panic_any(error))
 }
 
+/// Strict dense arithmetic must preserve SQL UNKNOWN observation.
+fn admits_strict_dense_arithmetic(value: &Expr) -> bool {
+    value.has_dense_number_type()
+        && value.has_exact_numeric_order()
+        && !value.may_observe_sql_unknown()
+}
+
 pub(crate) fn exact_acquired_arithmetic(value: &Expr, ctx: &dyn crate::SortContext) -> bool {
-    (integer_ac::exact_business_integer(value, ctx)
-        || (value.has_dense_number_type()
-            && value.has_exact_numeric_order()
-            && !value.may_observe_sql_unknown()))
+    (integer_ac::exact_business_integer(value, ctx) || admits_strict_dense_arithmetic(value))
         && crate::canonical_order::comparison_operands_are_bound(value, ctx)
 }
 
