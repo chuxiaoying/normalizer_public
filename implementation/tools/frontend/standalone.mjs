@@ -561,13 +561,15 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
         && (!call.questionDotToken || nonnull(callee));
       const opaqueMethod = parameterReceiver && declaration && !declaration.body;
       if (directDispatch && (opaqueMethod || libraryDeclaration(declaration))) {
-        const resolved = resolvedParameter(bindings.getTypeAtLocation(node), bindings);
+        const checked = bindings.getTypeAtLocation(node);
+        const resolved = opaqueMethod && checked.flags === ts.TypeFlags.Unknown
+          ? 'unknown' : resolvedParameter(checked, bindings);
         const type = parameter(resolved);
         // A compiler global namespace is a binding, not a receiver value.
         const global = owner?.declarations?.some(decl =>
           ts.isVariableDeclaration(decl) && ts.isSourceFile(decl.parent.parent.parent)
           && libraryDeclaration(decl));
-        if (type && ['number', 'bool', 'text', 'text?'].includes(type)) {
+        if (['number', 'bool', 'text', 'text?', 'unknown'].includes(type)) {
           const source = node.getSourceFile();
           const label = linked ? linked.sourceLabel(source) : file;
           if (label === undefined) panic.unreachable('linked call source is absent from the checked project graph');
