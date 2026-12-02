@@ -1,0 +1,16 @@
+implementation/tools/frontend/module-links.mjs
+  h_c70aa1407e9daa 11,60
+implementation/tools/frontend/ts-diagnostics.mjs
+  h_c70aa1407e9daa 24-27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9ce92e03f866c0cd128ed45d5dd8b2bcd464302a",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
