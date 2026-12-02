@@ -96,6 +96,19 @@ pub fn input(name: &str) -> Expr {
 // Provenance is kept at the intrinsic, separate from opaque function names.
 static VECTOR_LENGTH: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
+/// Project the length of an already acquired vector with known literal shapes.
+pub fn literal_vector_length(value: &Expr) -> Option<Expr> {
+    if let Some(items) = value.as_array_lit() {
+        return Some(b::lit_integer(items.len()));
+    }
+    let (arms, fallback) = value.as_total_case_when()?;
+    let lengths = arms
+        .iter()
+        .map(|(guard, vector)| Some((guard.clone(), literal_vector_length(vector)?)))
+        .collect::<Option<Vec<_>>>()?;
+    Some(b::case_when(lengths, literal_vector_length(fallback)?))
+}
+
 pub fn certified_vector_length(input: Expr) -> Expr {
     let key = *VECTOR_LENGTH.get_or_init(|| {
         crate::register_func(

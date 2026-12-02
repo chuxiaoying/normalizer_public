@@ -735,6 +735,9 @@ impl<'a> Engine<'a> {
         }
         if name == "length" && matches!(&acquired, Value::Term(Ty::Vector(_), _)) {
             let input = acquired.scalar()?;
+            if let Some(length) = math::domains::composite::literal_vector_length(&input) {
+                return Ok(Value::Term(Ty::Integer, length));
+            }
             let binding = math::domains::composite::input_name(&input)
                 .ok_or_else(|| fail("length requires a direct readonly Vector input"))?;
             need(
