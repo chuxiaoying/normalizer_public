@@ -10,4 +10,8 @@ expected:
       raw:
         position: 0
         type: text?
-  R: CASE WHEN raw == null OR raw == "" THEN "missing" ELSE raw END
+  R: |-
+    CASE
+      WHEN raw != null AND raw != "" THEN raw
+      ELSE "missing"
+    END
