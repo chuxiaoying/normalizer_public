@@ -647,13 +647,11 @@ impl Lowering<'_> {
                             },
                         )
                     }
-                    (B::Eq | B::Ne, a, z)
-                        if match a { Domain::Object(_) | Domain::Interface(_) | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R77") } && matches!(
-                            z,
-                            Domain::Object(_) | Domain::Interface(_) | Domain::NullReference
-                        ) && (a == z
-                            || a == Domain::NullReference
-                            || z == Domain::NullReference) =>
+                    (
+                        B::Eq | B::Ne,
+                        a @ (Domain::Object(_) | Domain::Interface(_) | Domain::NullReference),
+                        z @ (Domain::Object(_) | Domain::Interface(_) | Domain::NullReference),
+                    ) if a == z || a == Domain::NullReference || z == Domain::NullReference =>
                     {
                         (
                             Bool,
