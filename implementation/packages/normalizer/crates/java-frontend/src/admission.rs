@@ -1140,11 +1140,19 @@ pub(crate) struct CallSiteBindings(BTreeMap<usize, CallSiteBinding>);
 struct CallSiteBinding {
     key: String,
     has_body: bool,
+    static_primary: bool,
 }
 
 impl CallSiteBindings {
     fn site<T>(node: &T) -> usize {
         std::ptr::from_ref(node) as usize
+    }
+
+    pub(crate) fn static_primary(&self, expression: &E) -> Option<&str> {
+        self.0
+            .get(&Self::site(expression))
+            .filter(|binding| binding.static_primary)
+            .map(|binding| binding.key.as_str())
     }
 
     pub(crate) fn selected<T>(&self, node: &T) -> Option<&str> {

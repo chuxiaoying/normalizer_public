@@ -978,22 +978,23 @@ impl<'a> Engine<'a> {
         use normalizer_ir::carrier::CallPart;
         let mut values = Vec::new();
         for part in parts {
-            let (node, spread) = match part {
-                CallPart::Value { value } => (value, false),
-                CallPart::Spread { value } => (value, true),
+            let node = match part {
+                CallPart::Value { value }
+                | CallPart::Spread { value }
+                | CallPart::Discard { value } => value,
             };
             let Some((value, live)) = self.node_operand(node, env, path)? else {
                 return Ok(None);
             };
             path = live;
-            if spread {
-                values.extend(
+            match part {
+                CallPart::Value { .. } => values.push(value),
+                CallPart::Spread { .. } => values.extend(
                     Self::fixed_tuple_fields(value)?
                         .into_iter()
                         .map(|item| Value::Term(item.ty, item.value)),
-                );
-            } else {
-                values.push(value);
+                ),
+                CallPart::Discard { .. } => {}
             }
         }
         Ok(Some((values, path)))

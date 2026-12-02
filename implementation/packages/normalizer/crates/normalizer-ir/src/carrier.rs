@@ -733,6 +733,8 @@ pub enum DataPart {
 pub enum CallPart {
     Value { value: Node },
     Spread { value: Node },
+    #[serde(skip_deserializing)]
+    Discard { value: Node },
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]

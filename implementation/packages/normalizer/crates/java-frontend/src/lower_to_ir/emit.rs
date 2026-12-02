@@ -5,6 +5,7 @@ use normalizer_feedback::Invariant as _;
 mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
+use normalizer_ir::carrier::CallPart;
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -784,6 +785,16 @@ impl<'a> Lowering<'a> {
         {
             return None;
         }
+        let primary = match site {
+            J::MethodCall { target: Some(primary), .. }
+                if self.evidence.call_site_bindings.static_primary(site).is_some()
+                    && !matches!(primary.as_ref(), J::FieldAccess { .. }) =>
+            {
+                Some(self.expression(primary, scope)?.1)
+            }
+            // Class qualifiers and certified inert singleton fields need no runtime acquisition.
+            _ => None,
+        };
         // Acquire actuals in the caller's lexical scope. Only lowering the
         // callee's declarations changes the compile-time owner.
         let args = args
@@ -825,13 +836,15 @@ impl<'a> Lowering<'a> {
         self.instance = prior_instance;
         self.receiver_layout = prior_receiver_layout;
         self.state_domains = prior_state;
-        Some((
-            result?,
-            Node::Invoke {
-                function: key,
-                args,
-            },
-        ))
+        let invocation = if let Some(value) = primary {
+            let arguments = std::iter::once(CallPart::Discard { value })
+                .chain(args.into_iter().map(|value| CallPart::Value { value }))
+                .collect();
+            Node::InvokeArguments { function: key, arguments, defaults: vec![] }
+        } else {
+            Node::Invoke { function: key, args }
+        };
+        Some((result?, invocation))
     }
 
     fn local_call(

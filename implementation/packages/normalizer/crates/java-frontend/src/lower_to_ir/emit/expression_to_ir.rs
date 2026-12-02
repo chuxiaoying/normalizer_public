@@ -5,6 +5,13 @@ use super::*;
 impl Lowering<'_> {
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
+        if let J::MethodCall { method, args, .. } = expression {
+            if let Some(selected) = self.evidence.call_site_bindings.static_primary(expression) {
+                let (owner, _) = selected.rsplit_once('.')?;
+                let owner = self.program.find_class(owner)?;
+                return self.static_call(owner, method, args, expression, scope);
+            }
+        }
         Some(match expression {
             J::Ident(name) if scope.contains_key(name) => {
                 if scope[name] == Domain::LocalTextMap {

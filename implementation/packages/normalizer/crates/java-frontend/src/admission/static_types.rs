@@ -323,6 +323,7 @@ impl Admission<'_> {
             super::CallSiteBinding {
                 key: super::method_key(class, index, selected),
                 has_body: true,
+                static_primary: false,
             },
         );
         Ok(())
@@ -422,6 +423,37 @@ impl Admission<'_> {
                 .map(|(_, member)| member);
         }
         super::named_method_for_arity(owner, method, arity).map(|(_, member)| member)
+    }
+
+    fn static_primary_method(
+        &self,
+        primary: Option<&E>,
+        name: &str,
+        arity: usize,
+        scope: &Scope,
+    ) -> Option<(String, &JavaMethod)> {
+        let class = match primary? {
+            target @ E::Ident(name) if scope.contains_key(name) => {
+                self.source_class(&self.declared_type(target, scope)?)?
+            }
+            E::New { java_type: JavaType::Class(name), .. } => self.program.find_class(name)?,
+            E::FieldAccess { target, field } if self.method.is_static() => match target.as_ref() {
+                E::Ident(holder) if self.binding(holder, scope).is_none() => {
+                    let holder = self.program.find_class(holder)?;
+                    super::entry_binding::inert_call_receiver(self.program, holder, field)?
+                }
+                _ => return None,
+            },
+            _ => return None,
+        };
+        if class.is_interface() {
+            return None;
+        }
+        super::named_method_for_arity(class, name, arity).filter(|(_, member)| {
+            member.is_static()
+                && member.body().is_some()
+                && super::instance_member_visible(self.class, class, member)
+        })
     }
 
     /// Bind a closed overload by its actuals' source types before the IR
@@ -565,7 +597,8 @@ impl Admission<'_> {
                         }
                     }
                 }
-                self.exact_method(target.as_deref(), method, args, scope)
+                self.static_primary_method(target.as_deref(), method, args.len(), scope)
+                    .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                     .map(|(_, member)| member)
                     .or_else(|| self.method(target.as_deref(), method, args.len(), scope))
                     .map(|m| m.return_type().clone())
@@ -925,12 +958,16 @@ impl Admission<'_> {
                         }
                     }
                 }
-                let callee = if let Some((key, member)) =
-                    self.exact_method(target.as_deref(), method, args, scope)
+                let static_primary =
+                    self.static_primary_method(target.as_deref(), method, args.len(), scope);
+                let has_primary = static_primary.is_some();
+                let callee = if let Some((key, member)) = static_primary
+                    .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                 {
                     let binding = super::CallSiteBinding {
                         key,
                         has_body: member.body().is_some(),
+                        static_primary: has_primary,
                     };
                     self.call_sites
                         .borrow_mut()
