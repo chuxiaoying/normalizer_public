@@ -190,7 +190,14 @@ impl<'a> Engine<'a> {
         };
         fn closed(expr: &Expr, table: &str, columns: &TableColumns, entry: &Engine<'_>) -> bool {
             if let Some(literal) = expr.as_lit() {
-                normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:193:1");
+                return matches!(
+                    literal,
+                    math::Lit::Int(_)
+                        | math::Lit::BigInt(_)
+                        | math::Lit::Bool(_)
+                        | math::Lit::Str(_)
+                        | math::Lit::Null
+                );
             }
             if let Some(row) = expr.as_row_value() {
                 return row
