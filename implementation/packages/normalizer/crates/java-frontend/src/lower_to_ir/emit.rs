@@ -1453,7 +1453,10 @@ impl<'a> Lowering<'a> {
                 | Domain::NullableText
                 | Domain::NullReference
                 | Domain::Object(_)
-                | Domain::Interface(_),
+                | Domain::Interface(_)
+                | Domain::Integer
+                | Domain::NativeDecimal
+                | Domain::Bool,
                 node,
             ) if expected == Domain::WideValue =>
             {

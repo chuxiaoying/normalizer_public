@@ -361,7 +361,7 @@ impl Loaded {
             .terminal_alternatives()
             .ok_or_else(|| fail("entry has incomplete control flow"))?;
         if signature.returns == Ty::UnknownInput {
-            terminal.project_wide_text_returns();
+            terminal.project_wide_scalar_returns();
         }
         if e.realtime_effects.events().is_empty() {
             terminal.normalize_pure_return_choices(&mut e.temporal_definitions);

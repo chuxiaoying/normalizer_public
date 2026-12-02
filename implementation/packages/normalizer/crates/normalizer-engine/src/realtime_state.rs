@@ -98,10 +98,11 @@ impl TerminalAlternatives {
         }
     }
 
-    pub(super) fn project_wide_text_returns(&mut self) {
+    pub(super) fn project_wide_scalar_returns(&mut self) {
         fn project(value: &Expr) -> Expr {
-            if let Some(text) = math::domains::source_type_guard::widened_text_content(value) {
-                return text.clone();
+            use math::domains::source_type_guard::{boxed_primitive_content, widened_text_content};
+            if let Some(content) = widened_text_content(value).or_else(|| boxed_primitive_content(value)) {
+                return content.clone();
             }
             if let Some((arms, fallback)) = value.as_total_case_when() {
                 let arms = arms

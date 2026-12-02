@@ -1208,8 +1208,14 @@ impl<'a> Engine<'a> {
                     let wide = math::domains::source_type_guard::widened_text(scalar);
                     return Ok(Value::Term(Ty::UnknownInput, wide));
                 }
+                let ty = value.ty();
+                if matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool) {
+                    let primitive = super::values::primitive_value(&ty)?;
+                    let wide = math::domains::source_type_guard::box_primitive(scalar, primitive);
+                    return Ok(Value::Term(Ty::UnknownInput, wide));
+                }
                 normalizer_feedback::assert_invariant!(
-                    scalar.is_null() || value.ty() == Ty::Ref,
+                    scalar.is_null() || ty == Ty::Ref,
                     "source wide conversion preserves references and null",
                 );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
@@ -1247,6 +1253,7 @@ impl<'a> Engine<'a> {
                     Ty::UnknownInput
                         if scalar.has_heap_ref()
                             || math::domains::source_type_guard::widened_text_content(&scalar).is_some()
+                            || math::domains::source_type_guard::boxed_primitive_content(&scalar).is_some()
                             || self.source_objects.has_complete_reference_partition(&scalar) =>
                     {
                         self.source_reference_equality(scalar, b::lit_null(), true)?
@@ -2782,7 +2789,9 @@ impl<'a> Engine<'a> {
         {
             use math::domains::source_type_guard::{certified_text, is_native_text};
             (is_native_text(reference.clone()), certified_text(reference))
-        } else if self.source_objects.nominal_owner(&reference).is_some() {
+        } else if self.source_objects.nominal_owner(&reference).is_some()
+            || math::domains::source_type_guard::boxed_primitive_content(&reference).is_some()
+        {
             (b::lit_bool(false), b::lit_null())
         } else {
             return Err(fail("text membership needs a supported acquired value"));

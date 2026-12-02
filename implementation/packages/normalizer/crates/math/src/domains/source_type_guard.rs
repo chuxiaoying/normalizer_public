@@ -8,6 +8,7 @@ use crate::{builder as b, BinOpKind, Expr, Primitive};
 pub const TYPEOF: &str = "normalized.source.typeof";
 pub const TEXT_PROJECTION: &str = "normalized.source.narrow_text";
 const WIDENED_TEXT: &str = "normalized.source.widened_text";
+const BOXED_PRIMITIVE: &str = "normalized.source.boxed_primitive";
 
 /// The payload preserves text observations while the reference's identity
 /// remains unspecified. A reference comparison must not compare payloads.
@@ -22,11 +23,31 @@ pub fn widened_text(content: Expr) -> Expr {
 }
 
 pub fn widened_text_content(value: &Expr) -> Option<&Expr> {
+    marked_content(value, WIDENED_TEXT)
+}
+
+/// The wrapper proves a non-null reference, while the payload records the
+/// primitive result. Equal payloads cannot establish a Java box's identity.
+pub fn box_primitive(value: Expr, domain: Primitive) -> Expr {
+    let key = crate::register_func(
+        BOXED_PRIMITIVE,
+        vec![domain],
+        Some(Primitive::Composite),
+        FuncSemantics::pure_function(),
+    );
+    b::call(key, vec![value])
+}
+
+pub fn boxed_primitive_content(value: &Expr) -> Option<&Expr> {
+    marked_content(value, BOXED_PRIMITIVE)
+}
+
+fn marked_content<'a>(value: &'a Expr, marker: &str) -> Option<&'a Expr> {
     let (key, args) = value.as_call()?;
     let [content] = args else {
         return None;
     };
-    (crate::func_name(key) == WIDENED_TEXT).then_some(content)
+    (crate::func_name(key) == marker).then_some(content)
 }
 
 /// A known text symbol excludes null by its acquisition contract.

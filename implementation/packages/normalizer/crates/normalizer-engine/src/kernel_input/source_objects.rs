@@ -165,6 +165,7 @@ impl SourceObjects {
             || self.owns(value)
             || Self::is_open_parameter(value)
             || math::domains::source_type_guard::widened_text_content(value).is_some()
+            || math::domains::source_type_guard::boxed_primitive_content(value).is_some()
     }
 
     fn is_open_parameter(value: &Expr) -> bool {
@@ -567,7 +568,17 @@ impl Engine<'_> {
         mut right: Expr,
         different: bool,
     ) -> Result<Expr> {
-        use math::domains::source_type_guard::widened_text_content;
+        use math::domains::source_type_guard::{boxed_primitive_content, widened_text_content};
+        let boxed_peer = boxed_primitive_content(&left)
+            .map(|_| &right)
+            .or_else(|| boxed_primitive_content(&right).map(|_| &left));
+        if let Some(peer) = boxed_peer {
+            need(
+                peer.is_null() || self.source_objects.owns(peer) || widened_text_content(peer).is_some(),
+                "reference comparison of boxed primitives needs an identity contract",
+            )?;
+            return Ok(b::lit_bool(different));
+        }
         let text_pair = widened_text_content(&left)
             .map(|text| (text, &right))
             .or_else(|| widened_text_content(&right).map(|text| (text, &left)));
