@@ -539,6 +539,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         continue;
       }
       if ((synchronous || returns !== 'void') && ts.isReturnStatement(st)) {
+        const expression = st.expression && unwrapParens(st.expression);
+        if (returns === 'void' && expression && ts.isVoidExpression(expression)) {
+          steps.push({op: 'discard', value: lowerValue(expression.expression, scope)}, voidReturn());
+          continue;
+        }
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
           fail('return does not match the checked helper signature');
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
@@ -649,7 +654,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   // actual lexical scope may bypass this one TS diagnostic. All other
   // failures, including those on unreachable source branches, still reject.
   assertTypeScript(sf, checker, errors.filter(d => d.code !== 2454 || d.file !== sf || !typedIRReads.has(d.start)), fail);
-  if (result === 'void') steps.push(voidReturn());
+  if (result === 'void' && steps.at(-1)?.op !== 'return') steps.push(voidReturn());
   let environment = states;
   if (synchronous) {
     environment = Object.create(null);

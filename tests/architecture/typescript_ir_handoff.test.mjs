@@ -234,6 +234,20 @@ test('event property updates retain acquired values and guard the next write', t
   assert.deepEqual(write.value, {op: 'var', name: label.name});
 });
 
+test('an event return void evaluates its operand after preceding effects', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `/** @N entryState */
+    const counter = {count: 0};
+    export function run(): void {
+      counter.count = 3;
+      return void counter.count;
+    }`);
+  const {steps} = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['write_state', 'discard', 'return']);
+  assert.deepEqual(steps[1].value, {op: 'source.state_value', path: ['counter', 'count']});
+  assert.deepEqual(steps[2].value, {op: 'const', type: 'unit', value: null});
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {
