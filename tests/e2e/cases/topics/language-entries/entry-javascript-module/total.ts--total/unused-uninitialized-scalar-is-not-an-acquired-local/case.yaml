@@ -1,0 +1,6 @@
+intent: 没有初始化的标量声明不能充当已取得局部值；没有读取它不能把此声明形状解释为正式已取得的运输槽。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - scalar local requires a named initializer

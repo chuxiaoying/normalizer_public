@@ -1,0 +1,6 @@
+intent: 键的身份来自确定的字面文本；不能把符号输入当作已经选定的 Map 键。
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - readonly Map unconditional entries must contain literal text

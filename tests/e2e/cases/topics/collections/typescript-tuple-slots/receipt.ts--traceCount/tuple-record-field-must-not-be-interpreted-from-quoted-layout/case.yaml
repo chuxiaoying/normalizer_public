@@ -1,0 +1,3 @@
+intent: "即使引号字段在 TS 可解析，当前元组记录降级必须保持明确支持的字段形态或报告形态不支持，不得错移槽。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}

@@ -1,0 +1,3 @@
+intent: "普通对象字面量并未提供本入口所需的不变装配证据；不能把可变配置默认为固定。"
+entry: "src/main.ts#controller.read"
+reject: {"fragments": ["[NORM-TS-MODULE]", "literal as const assembly"]}

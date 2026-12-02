@@ -1,0 +1,6 @@
+intent: Promise 的成功值类型并不提供符号化完成合同；无正式完成行为时不能平移成同步入口。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - async entry requires a defined completion contract

@@ -1,0 +1,6 @@
+intent: 当前闭合模块交付需要词法局部绑定；不支持的 var 不能被静默解释成 let 再产出业务结果。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - scalar blocks require lexical locals

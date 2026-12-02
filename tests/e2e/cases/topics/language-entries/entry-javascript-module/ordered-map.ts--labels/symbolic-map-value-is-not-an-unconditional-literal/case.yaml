@@ -1,0 +1,6 @@
+intent: 无守卫的 Map 条目目前按字面文本交付；可编译的符号值不能推定为已知文本。
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - readonly Map unconditional entries must contain literal text

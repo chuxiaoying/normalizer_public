@@ -1,0 +1,6 @@
+intent: 业务布尔合取只接受声明的 Boolean；不能按 JavaScript 的真值规则把数值选择当合取。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - short circuit needs two declared Boolean values

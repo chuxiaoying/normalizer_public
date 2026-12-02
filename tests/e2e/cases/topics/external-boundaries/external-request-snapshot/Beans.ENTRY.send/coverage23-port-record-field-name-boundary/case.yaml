@@ -1,0 +1,7 @@
+intent: "端口记录字段必须能作为稳定的合同字段发布；若源码标识符不在支持的合同字段范围内，应明确拒绝，不能折叠为其他字段名。"
+entry: src/Dispatch.java#Beans.ENTRY.send
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "invalid/duplicate record field"

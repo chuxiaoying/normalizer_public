@@ -1,0 +1,6 @@
+intent: 局部闭包交付在零实参形态才建立本适配器的调用合同；非零形参需要另行关闭，不能丢实参。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local arrow requires a closed zero-argument scalar expression

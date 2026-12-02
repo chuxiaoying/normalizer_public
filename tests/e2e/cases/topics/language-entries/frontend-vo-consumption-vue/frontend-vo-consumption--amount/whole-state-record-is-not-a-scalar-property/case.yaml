@@ -1,0 +1,3 @@
+intent: "读取同一个已声明子记录长期保持源路径，但不应把整个对象冒充已支持的标量组件属性。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection result requires a supported scalar value"]}

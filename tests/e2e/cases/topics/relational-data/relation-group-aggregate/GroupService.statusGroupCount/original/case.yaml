@@ -1,5 +1,6 @@
 intent: "对未过滤的物理账单按已声明状态列分组再统计组数；状态相同的多行只贡献一组，空表结果为零。"
 entry: src/GroupService.java#GroupService.statusGroupCount
+profile: math-relation
 expected:
   schema: normalizer.pers/1
   entry:

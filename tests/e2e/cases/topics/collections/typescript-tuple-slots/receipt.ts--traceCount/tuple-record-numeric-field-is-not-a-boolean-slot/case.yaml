@@ -1,0 +1,3 @@
+intent: "回执记录字段改为数字是不同合同；不能先静默转成布尔标志后继续计算尾部。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}

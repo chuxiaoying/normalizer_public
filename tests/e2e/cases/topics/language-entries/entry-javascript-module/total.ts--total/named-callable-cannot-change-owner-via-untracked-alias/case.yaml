@@ -1,0 +1,6 @@
+intent: 普通输入对象的方法仍缺源码；取局部别名不能把它解释成正式端口或已取得闭包。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - callable inputs require a directly bound receiver

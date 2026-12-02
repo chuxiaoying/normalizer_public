@@ -1,0 +1,7 @@
+intent: "嵌套求和的外层条件属于分组域；若当前边界不支持该组合，不能把条件挪到内层计数或无声丢弃。"
+entry: src/NestedValues.java#NestedValues.total
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "nested sum outer clauses require a group-valued operation"

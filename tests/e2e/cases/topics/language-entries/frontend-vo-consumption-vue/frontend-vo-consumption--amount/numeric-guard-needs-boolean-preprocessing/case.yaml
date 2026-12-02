@@ -1,0 +1,3 @@
+intent: "组件属性的数值守卫能通过 TS 类型检查，但没有交付显式布尔语义时，归一化不应把数值本身冒充布尔。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection selection needs a supported guard"]}

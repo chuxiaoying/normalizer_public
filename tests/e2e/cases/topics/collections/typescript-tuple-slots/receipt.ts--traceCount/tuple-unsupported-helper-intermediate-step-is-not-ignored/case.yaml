@@ -1,0 +1,3 @@
+intent: "闭合元组辅助函数加入新的局部步骤时，适配器应执行实际步骤或明确拒绝；不能跳过而继续假设已取得同一回执。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "expected a tuple-producing source statement"]}

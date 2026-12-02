@@ -1,0 +1,6 @@
+intent: 文本 Map 的条目装配必须可逐项确定；符号数组不能凭类型被当作字面条目。
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - requires one built-in Map construction with literal entry assembly

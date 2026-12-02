@@ -1,0 +1,3 @@
+intent: "可编译的文本局部不是入口状态记录别名；不能把它的宿主成员当作该状态根的字段。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection property read needs a record binding: caption"]}

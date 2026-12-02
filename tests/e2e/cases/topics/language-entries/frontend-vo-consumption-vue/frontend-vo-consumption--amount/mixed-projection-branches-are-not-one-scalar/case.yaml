@@ -1,0 +1,3 @@
+intent: "已取得的布尔守卫不证明两臂属于同一业务值域；联合返回里不能压掉数值或文本中的一臂。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection selection needs a supported guard"]}

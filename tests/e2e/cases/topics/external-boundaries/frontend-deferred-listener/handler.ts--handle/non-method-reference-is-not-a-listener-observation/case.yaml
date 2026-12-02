@@ -1,0 +1,3 @@
+intent: "合法 TS 的宿主布尔方法调用不是登记的外部零参端口，也不能靠实际属性名推断该来源。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener body requires a directly observed call"]}

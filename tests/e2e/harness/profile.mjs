@@ -132,6 +132,12 @@ export function assertProfile(mode, input) {
     }), file + ': expected bounded cache eviction without altering the complete PERS');
     return;
   }
+  if (mode === 'math-relation') {
+    const { events } = profileRun(input, log => ({ NORMALIZER_MATH_PROFILE_LOG: log }));
+    assert.ok(events.some(event => /^math\.relation\.scope input_size=[1-9]\d* output_size=\d+ elapsed_us=\d+ budget_remaining=\S+ skip_reason=(?:null|no_rewrite)$/.test(event)),
+      file + ': expected a relation normalization event without changing any PERS bytes');
+    return;
+  }
   if (mode === 'math-normalize') {
     const { profiled, events } = profileRun(input, log => ({
       NORMALIZER_MATH_PROFILE_LOG: log, NORMALIZER_MATH_PROFILE_SLOW_MS: '0',

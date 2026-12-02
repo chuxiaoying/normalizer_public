@@ -1,0 +1,3 @@
+intent: "带默认初始化的回调形参与无参可选形参语义不同；当前闭合登记契约不能忽略默认初始化。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}

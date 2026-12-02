@@ -1,0 +1,3 @@
+intent: "组件可以观察已声明文本字段，但宿主文本属性不是状态记录下一层字段；拒绝虚构这条状态路径。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "missing type for arrears.summary.caption.length"]}

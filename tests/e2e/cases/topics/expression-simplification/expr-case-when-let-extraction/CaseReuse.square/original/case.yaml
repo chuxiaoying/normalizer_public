@@ -1,5 +1,6 @@
 intent: "同一取得域内重复使用含 CASE 的完整聚合且共享可降低复杂度时，提取整个聚合并复用同一 LET。"
 entry: src/CaseReuse.java#CaseReuse.square
+profile: math-relation
 expected:
   schema: normalizer.pers/1
   entry:

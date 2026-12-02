@@ -1,0 +1,7 @@
+intent: "关系的物理列判空不能误把程序参数当作该表的一列；条件不满足列绑定时必须明确拒绝。"
+entry: src/FirstFlag.java#FirstFlag.earliest
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "SQL NULL predicate requires a table column"

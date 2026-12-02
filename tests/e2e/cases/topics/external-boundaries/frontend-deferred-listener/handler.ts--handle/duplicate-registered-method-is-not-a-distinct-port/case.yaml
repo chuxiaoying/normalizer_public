@@ -1,0 +1,3 @@
+intent: "两个同名零参签名不能证明两个独立的登记边界；保留唯一可定位方法合同。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "duplicate listener host member audit.registered"]}

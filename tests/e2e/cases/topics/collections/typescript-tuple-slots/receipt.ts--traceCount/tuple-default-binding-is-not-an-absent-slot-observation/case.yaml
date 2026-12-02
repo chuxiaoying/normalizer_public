@@ -1,0 +1,3 @@
+intent: "解构默认值会把未给槽值变成已定义文本；不能忽略这个操作而按原 undefined 判断执行。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported tuple destructuring binding"]}

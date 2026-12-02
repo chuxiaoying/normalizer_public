@@ -1,0 +1,3 @@
+intent: "错误槽改成数字时是新的值域合同；不能沿用把错误当文本或 undefined 的旧元组协议。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}

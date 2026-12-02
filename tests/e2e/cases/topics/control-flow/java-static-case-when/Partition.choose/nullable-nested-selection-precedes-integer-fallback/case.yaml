@@ -1,0 +1,28 @@
+intent: "受判空保护的复合选择先匹配，未命中时进入整数回退；即使阈值相同，也不能把前置的布尔选择和后置的字段比较混作一个分区。"
+entry: src/D.java#Beans.ENTRY.run
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/D.java#Beans.ENTRY.run, returns: number}
+  P:
+    parameters:
+      flag: {position: 0, type: bool}
+      fallback: {position: 1, type: bool}
+      x: {position: 2, type: number}
+  E:
+    pair:
+      kind: state
+      source: src/D.java#Beans.ENTRY.pair
+      fields: {inner: "Box?", other: "Box?"}
+  types:
+    Box: {fields: {value: number}}
+  R: |-
+    CASE
+      WHEN CASE
+        WHEN pair.inner == null THEN false
+        WHEN flag THEN 3 < pair.inner.value
+        ELSE fallback
+      END THEN 1
+      WHEN pair.inner == null THEN 3
+      WHEN 3 >= pair.inner.value THEN 2
+      ELSE 4
+    END

@@ -1,0 +1,6 @@
+intent: 源程序里的循环必须交成支持的闭合形态；不能把含符号停止条件的循环当作一次普通顺序语句。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - unsupported statement in scalar module

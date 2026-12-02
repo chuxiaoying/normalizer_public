@@ -1,0 +1,3 @@
+intent: "比较两个现有布尔入口参数是不同的控制操作；不能当作某个回执槽等于 undefined 的测试。"
+entry: "src/receipt.ts#traceCount"
+reject: {"fragments": ["[NORM-TS-MODULE]", "undefined equality needs a tuple slot"]}

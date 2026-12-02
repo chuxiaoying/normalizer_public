@@ -1,0 +1,3 @@
+intent: "TypeScript 数值析取会返回操作数值，不是两个已取得布尔值的逻辑析取；不得偷换类型。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection logical operation requires both operands to be Boolean"]}

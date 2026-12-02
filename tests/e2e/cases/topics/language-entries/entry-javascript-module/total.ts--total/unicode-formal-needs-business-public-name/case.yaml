@@ -1,0 +1,6 @@
+intent: 合法 TypeScript 标识符并不自动满足 PERS 公开业务参数名合同；未交付合法公开名称时不得自动改名。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - unsupported business parameter name 金额

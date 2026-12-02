@@ -1,0 +1,3 @@
+intent: "另一条导出常量不构成闭合记录装配；不能因为所选方法存在就跳过未经建模的模块成员。"
+entry: "src/main.ts#controller.read"
+reject: {"fragments": ["[NORM-TS-MODULE]", "literal as const assembly"]}

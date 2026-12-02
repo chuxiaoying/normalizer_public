@@ -1,0 +1,3 @@
+intent: "专用同步登记端口的完成标记必须明确受支持，不能把未知声明当正常成功。"
+entry: "src/handler.ts#handle"
+reject: {"fragments": ["[NORM-TS-MODULE]", "listener method needs a supported explicit completion contract"]}

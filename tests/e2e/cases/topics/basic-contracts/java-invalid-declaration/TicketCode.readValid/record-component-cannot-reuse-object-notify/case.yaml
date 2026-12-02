@@ -1,0 +1,3 @@
+intent: "记录组件会形成同名访问器；不得占用 Object 的 notify 成员名，即使该记录没有被入口调用。"
+entry: "src/TicketCode.java#TicketCode.readValid"
+reject: {"fragments": ["[SOURCE-PARSE-FAILED]", "[JAVA-RECORD]", "invalid or repeated component name"]}

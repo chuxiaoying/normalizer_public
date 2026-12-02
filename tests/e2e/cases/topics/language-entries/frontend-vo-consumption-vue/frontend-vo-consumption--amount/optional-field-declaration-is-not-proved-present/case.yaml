@@ -1,0 +1,3 @@
+intent: "在状态初值里写了某个字段不证明其入口态合同必有该字段；显式可选字段不得被视作每次都有。"
+entry: "src/ArrearsPage.ts#amount"
+reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a declared, present state field"]}

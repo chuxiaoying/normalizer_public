@@ -1,0 +1,7 @@
+intent: "连接计数若不能表达已排序输入，应拒绝该关系组合；不能默默删去来源声明的顺序后执行另一条查询。"
+entry: src/JoinService.java#JoinService.openBillCount
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[NORM-PROJECT]"
+    - "join count requires unordered input rows"

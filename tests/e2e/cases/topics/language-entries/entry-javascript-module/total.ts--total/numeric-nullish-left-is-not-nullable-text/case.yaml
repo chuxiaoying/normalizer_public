@@ -1,0 +1,6 @@
+intent: 只有已认可的可空值域支持该空合并入口；数值并非可空文本，不能借宿主假值行为改变结果。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - nullish fallback requires supported nullable operands

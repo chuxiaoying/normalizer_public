@@ -1,0 +1,6 @@
+intent: 分支守卫须以明确业务布尔值交付；不能直接将 JS 数值真值转换当作业务选择条件。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - scalar branch requires a Boolean condition

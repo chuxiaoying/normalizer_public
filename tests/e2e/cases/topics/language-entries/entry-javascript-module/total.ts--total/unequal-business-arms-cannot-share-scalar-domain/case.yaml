@@ -1,0 +1,6 @@
+intent: 分支可合并的前提是分支值具有约定的共同载体；数字零和文本零不能恢复为同一个业务值。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - conditional requires a Boolean and two matching business value types

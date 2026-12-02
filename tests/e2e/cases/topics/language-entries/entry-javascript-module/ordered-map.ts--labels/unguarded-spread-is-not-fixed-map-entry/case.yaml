@@ -1,0 +1,6 @@
+intent: 展开的 Map 条目须保留来源条件；任意向量展开不等于互补判空的字面条目集合。
+entry: src/ordered-map.ts#labels
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - readonly Map requires explicitly null-guarded literal text entries
