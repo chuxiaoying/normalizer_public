@@ -21,19 +21,15 @@ function compileProjection(projection) {
   function read(target) {
     const [binding, ...fields] = target;
     const alias = bindings.get(binding);
-    if (alias && !alias.statePath) {
-      throw new Error(`SCENARIO_MODULE_INPUT: projection property read needs a record binding: ${binding}`);
-    }
-    const statePath = [...(alias?.statePath ?? [binding]), ...fields];
+    const statePath = [...(alias?.statePath ?? alias?.body?.path ?? [binding]), ...fields];
     const [root, ...path] = statePath;
     const key = JSON.stringify(statePath);
-    const label = path.reduce((prefix, part) =>
-      /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(part) ? prefix + '.' + part : prefix + '[' + JSON.stringify(part) + ']', root);
     const state = projection.states.get(root);
     if (!state) throw new Error(`SCENARIO_MODULE_INPUT: projection read has no declared state root: ${root}`);
     let type = state.fields;
     for (const name of path) {
-      if (!type || typeof type !== 'object' || !Object.hasOwn(type, name)) throw new Error(`SCENARIO_MODULE_INPUT: missing type for ${label}`);
+      // A scalar's native members are expressions, outside the declared state path.
+      if (typeof type === 'string') return unsupported(target.join('.'));
       type = type[name];
     }
     if (typeof type === 'object') return { statePath };
@@ -42,6 +38,10 @@ function compileProjection(projection) {
       retainStateField(environment, root, path, state.source, type);
     }
     return { type, body: { op: 'source.state_value', path: statePath } };
+  }
+
+  function unsupported(text) {
+    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${text}`);
   }
 
   function compile(expr) {
@@ -76,7 +76,7 @@ function compileProjection(projection) {
       }
       throw new Error('SCENARIO_MODULE_INPUT: projection selection needs a supported guard and branches of the same supported scalar type');
     }
-    throw new Error(`SCENARIO_MODULE_INPUT: unsupported projection expression: ${expectValue(expr.text, 'unexpected missing projection text')}`);
+    return unsupported(expectValue(expr.text, 'unexpected missing projection text'));
   }
 
   const steps = [];
@@ -91,7 +91,7 @@ function compileProjection(projection) {
     const { type, body } = value;
     const name = `projection_${bindings.size}`;
     steps.push({ op: 'let', name, value: body });
-    bindings.set(local.name, { type, name });
+    bindings.set(local.name, { type, name, body });
   }
   const returned = compile(projection.expression);
   if (!returned.type || !Object.hasOwn(carriers, returned.type)) {

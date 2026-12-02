@@ -4,6 +4,5 @@ const arrears = { summary: { caption: "" } };
 /** @N componentProp PayableCard#balance.amount */
 export function amount(): number {
   const caption = arrears.summary.caption;
-  if (caption === "🦊") return caption.length;
-  return caption.length === 0 ? 0 : 1;
+  return caption.length ? (caption === "🦊" ? caption.length : 1) : 0;
 }

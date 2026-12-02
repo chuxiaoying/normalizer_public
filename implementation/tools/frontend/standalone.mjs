@@ -646,7 +646,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'nominal-test') {
       const record = lowerChild(expr.value);
-      if (record.type !== 'data-record') fail('nominal membership needs an acquired object reference');
       return {type: 'bool', node: internal('nominal_type_test', {value: record.node, accepted: [expr.name]})};
     }
     if (expr.op === 'optional-field-fallback') {
