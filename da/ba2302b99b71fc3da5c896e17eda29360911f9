@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_95cd337e064e17 1939-1948
+  s_85b97adf1e602f::t_601cb59a619ddd 1937-1938
+  s_85b97adf1e602f::t_e6155c54159a49 1949-1951
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-null-record-cannot-be-snapshotted/case.yaml
+  s_85b97adf1e602f::t_e5f41f292c0e24 1-8
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-null-record-cannot-be-snapshotted/src/Dispatch.java
+  s_85b97adf1e602f::t_adb0e156a2a7da 1-26
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-presence-guard-allows-the-borrowed-request/case.yaml
+  s_85b97adf1e602f::t_d51a0c947b6a7e 1-26
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/a-presence-guard-allows-the-borrowed-request/src/Dispatch.java
+  s_85b97adf1e602f::t_429d1bb32b8f60 1-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "daba2302b99b71fc3da5c896e17eda29360911f9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
