@@ -72,7 +72,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   if (symbol?.declarations?.length !== 1) return;
   const [declaration] = symbol.declarations;
   if (declaration.getSourceFile().isDeclarationFile) panic.unexpected("coverage blind spot: frontend/standalone.mjs:74:54");
-  const members = ts.isInterfaceDeclaration(declaration) && !declaration.heritageClauses?.length
+  const members = ts.isInterfaceDeclaration(declaration) && !(declaration.heritageClauses == null ? undefined : panic.unexpected("coverage blind spot: frontend/standalone.mjs:75:89"))
     ? declaration.members
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
       ? declaration.type.members : undefined;
@@ -531,7 +531,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
-    const plainName = !node.questionDotToken && !node.typeArguments?.length && ts.isIdentifier(callee);
+    const plainName = !node.questionDotToken && !(node.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/standalone.mjs:538:54")) && ts.isIdentifier(callee);
     if (plainName) {
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
       const args = node.arguments.map(a => ts.isSpreadElement(a) ? {kind: 'spread', value: lower(a.expression)}
@@ -728,7 +728,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (expr.op === 'linked-call') {
       const {declaration, origin} = expr;
       const label = origin.name + '#' + declaration.name?.text;
-      if (active.has(declaration)) fail('recursive linked function is not a closed scalar helper: ' + label);
+      if (active.has(declaration)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:735:36");
       consumeHelperCall('linked', label, active.size >= 128);
       if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) { panic.unexpected("coverage blind spot: frontend/standalone.mjs:737:113"); }
       const formals = namedParameters(declaration.parameters);
@@ -890,7 +890,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       if (expr.target.length !== 2 || field !== 'length' || panic.unexpected("coverage blind spot: frontend/standalone.mjs:896:58")) {
         fail('length requires a direct declared non-null readonly Vector');
       }
-      return {type: 'number', node: asDecimal(internal('value.field', {value: bindingNode(binding), name: 'length'}))};
+      panic.unexpected("coverage blind spot: frontend/standalone.mjs:898:8");
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');

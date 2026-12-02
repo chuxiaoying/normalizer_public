@@ -20,6 +20,19 @@ for (const file of process.argv.slice(2)) {
       console.log([file, exact.getStart(source), exact.end, n.getStart(source), n.end,
         types.get(n.expression.name.text), n.expression.getText(source)].join('\t'));
     }
+    if (file === 'implementation/tools/diagnostics/internal.mjs' && ts.isCallExpression(n)
+        && n.expression.getText(source) === 'reportFailure'
+        && n.arguments.length === 1 && ts.isNewExpression(n.arguments[0])
+        && n.arguments[0].expression.getText(source) === 'PanicFailure'
+        && ts.isStringLiteral(n.arguments[0].arguments?.[0])
+        && n.arguments[0].arguments[0].text === 'UNEXPECTED') {
+      // A generic diagnostics catch cannot throw again: this branch passes a
+      // typed failure directly to the common emitter and immediately returns.
+      const statement=n.parent;
+      const exact=ts.isReturnStatement(statement) ? statement : n;
+      console.log([file, exact.getStart(source), exact.end, n.getStart(source), n.end,
+        'UNEXPECTED', 'reportFailure(PanicFailure)'].join('\t'));
+    }
     ts.forEachChild(n, visit);
   }
   visit(source);

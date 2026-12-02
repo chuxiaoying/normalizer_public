@@ -51,7 +51,7 @@ function compileProjection(projection) {
       if (binding?.statePath) return read([expr.name]);
       if (binding) return { type: binding.type, body: { op: 'var', name: binding.name } };
       if (projection.states.has(expr.name)) return read([expr.name]);
-      throw new Error(`SCENARIO_MODULE_INPUT: unbound projection local ${expr.name}`);
+      panic.unexpected("coverage blind spot: scenarios/module-project.mjs:53:70");
     }
     if (expr.op === 'literal') {
       const type = { number: 'number', boolean: 'bool', string: 'text' }[expr.type];

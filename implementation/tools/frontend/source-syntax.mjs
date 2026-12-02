@@ -132,7 +132,7 @@ export function nativeTextErrorConstructor(expression, checker) {
   if (!expression) panic.unreachable('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
   if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)
-      || thrown.typeArguments?.length || thrown.arguments?.length !== 1) return;
+      || (thrown.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/source-syntax.mjs:135:30")) || thrown.arguments?.length !== 1) return;
   const name = thrown.expression.text;
   if (name === 'Error' || name === 'TypeError') return {name, message: thrown.arguments[0]};
 }

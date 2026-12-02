@@ -52,6 +52,10 @@ export function reportFailure(error) {
     process.stderr.write('@normalizer-diagnostic ' + JSON.stringify({code, message, location, target, tool_code}) + '\n');
   } else {
     // Transitional bridge for stage diagnostics that predate typed evidence.
-    process.stderr.write(String(error?.message ?? error) + '\n');
+    const message = error?.message;
+    if (message == null) {
+      return reportFailure(new PanicFailure('UNEXPECTED', "coverage blind spot: diagnostics/internal.mjs:54:48"));
+    }
+    process.stderr.write(String(message) + '\n');
   }
 }

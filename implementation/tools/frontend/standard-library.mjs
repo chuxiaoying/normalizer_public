@@ -41,7 +41,7 @@ export function standardCalls(checker, fail) {
       return;
     }
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
-    if (node.typeArguments?.length) panic.unreachable('the checked official namespace has no generic members');
+    if ((node.typeArguments == null ? undefined : panic.unexpected("coverage blind spot: frontend/standard-library.mjs:44:27"))) panic.unreachable('the checked official namespace has no generic members');
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
         || node.arguments.some(ts.isSpreadElement)) {
