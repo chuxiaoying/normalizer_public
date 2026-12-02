@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs
+  s_85b97adf1e602f::t_ca80744c63dcf0 5,175-176,184-185
+  s_85b97adf1e602f::t_f6cf41e769435c 141-142,146-174,177-183,186-196
+  s_bf25257a817dfa::t_70ad2d04d7d28d 197
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e84fc61f2dde756261f27bc58cd818b52ab780b8",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
