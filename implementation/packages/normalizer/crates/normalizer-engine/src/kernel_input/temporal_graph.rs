@@ -282,14 +282,7 @@ fn closed_computed_value(
         } else {
             acquired(part)
                 || part.as_lit().is_some_and(|lit| {
-                    lit.as_integer().is_some()
-                        || matches!(
-                            lit,
-                            math::Lit::Bool(_)
-                                | math::Lit::Str(_)
-                                | math::Lit::StrUnits(_)
-                                | math::Lit::Null
-                        )
+                    lit.as_integer().is_some() || normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:288:1")
                 })
                 || part.as_binop().is_some()
                 || matches!(

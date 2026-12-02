@@ -1787,11 +1787,8 @@ fn uses_inferred_name(expr: &E, name: &str) -> bool {
     match expr {
         E::Ident(source) => source == name,
         E::InstanceOf { value: target, .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1800:1"),
-E::FieldAccess { target, .. } | E::UnaryOp {
-            operand: target, ..
-        } | E::Cast {
-            operand: target, ..
-        } | E::ArrayAllocation { length: target, .. } => used(target),
+E::Cast { .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:1798:1"),
+        E::FieldAccess { target, .. } | E::UnaryOp { operand: target, .. } | E::ArrayAllocation { length: target, .. } => used(target),
         E::BinOp { left, right, .. }
         | E::Assign {
             target: left,

@@ -10,7 +10,7 @@ use std::{
 
 fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), PipelineError> {
     let path_error =
-        |error| PipelineError::Resolve(format!("[SOURCE-WALK-FAILED] {}: {error}", dir.display()));
+        |_error| -> PipelineError { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/stages/load.rs:13:1") };
     for entry in fs::read_dir(dir).map_err(path_error)? {
         let entry = entry.map_err(path_error)?;
         let kind = entry.file_type().map_err(path_error)?;

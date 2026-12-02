@@ -256,7 +256,7 @@ impl EntryContext {
                     })
             }),
             Ty::Ref => self.types.contains_key(domain.trim_end_matches('?')),
-            Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => false,
+            Ty::Task(_) | Ty::LocalRelation | Ty::LocalTextMap => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:273:1"),
         }
     }
 

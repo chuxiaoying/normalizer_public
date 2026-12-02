@@ -1021,12 +1021,7 @@ impl<'a> Engine<'a> {
                     }
                     // Non-null text symbols are already acquired text, even
                     // when they occur inside a lazy nullable text choice.
-                    if matches!(
-                        value.as_sym_var(),
-                        Some(SymVarOrigin::Parameter { primitive_type, .. }
-                            | SymVarOrigin::External { primitive_type, .. })
-                            if primitive_type == "text"
-                    ) {
+                    if (match value.as_sym_var() { Some(SymVarOrigin::External { primitive_type, .. }) if primitive_type == "text" => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:1031:1"), Some(SymVarOrigin::Parameter { primitive_type, .. }) => primitive_type == "text", _ => false }) {
                         return Some(value.clone());
                     }
                     let (arms, fallback) = value.as_total_case_when()?;

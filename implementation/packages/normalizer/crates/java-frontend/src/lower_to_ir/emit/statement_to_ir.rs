@@ -1398,11 +1398,7 @@ impl Lowering<'_> {
                             {
                                 Some(Node::Const(b::lit_null().admit(Ty::Text)))
                             }
-                            Some(value) => Some(self.destination_expression(
-                                value,
-                                scope,
-                                Domain::NullableText,
-                            )?),
+                            Some(value) => Some(self.destination_expression(value, scope, Domain::NullableText).unwrap_or_else(|| normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1417:1"))),
                         };
                         (class.to_owned(), payload)
                     } else if matches!(expression, J::Lit(JavaLit::Null)) {
@@ -1628,13 +1624,8 @@ impl Lowering<'_> {
                 if slot.is_none_or(|slot|slot==name))
                     || groups.iter().any(|group| assigns(&group.body))
             }
+            Action::ClosedInductionLoop { .. } => normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1650:1"),
             Action::BoundedLoop {
-                setup,
-                update,
-                body,
-                ..
-            }
-            | Action::ClosedInductionLoop {
                 setup,
                 update,
                 body,

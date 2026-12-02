@@ -51,13 +51,13 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
             value.as_lit(),
             Some(math::Lit::Int(_) | math::Lit::BigInt(_))
         ) || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-        if {
+        if (if {
             // Integer parameter symbols come from a validated entry
             // parameter or one of its declared scalar fields.
             normalizer_feedback::assert_eq_invariant!(primitive_type, "integer", "integer sum needs integer inputs");
             normalizer_feedback::assert_invariant!(integer_input(name), "integer input must be declared");
             true
-        });
+        } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:54:12") }));
         if admitted && value != &b::lit_int(0) {
             out.push(value.clone());
         }
@@ -190,14 +190,7 @@ impl<'a> Engine<'a> {
         };
         fn closed(expr: &Expr, table: &str, columns: &TableColumns, entry: &Engine<'_>) -> bool {
             if let Some(literal) = expr.as_lit() {
-                return matches!(
-                    literal,
-                    math::Lit::Int(_)
-                        | math::Lit::BigInt(_)
-                        | math::Lit::Bool(_)
-                        | math::Lit::Str(_)
-                        | math::Lit::Null
-                );
+                normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:193:1");
             }
             if let Some(row) = expr.as_row_value() {
                 return row
@@ -1559,14 +1552,14 @@ pub(super) fn is_table_expression(
     let table_source = |relation: &RelationExpr| {
         relation_base(relation).is_some_and(|(name, alias)| {
             (name == alias && tables.contains_key(name))
-                || (alias == "value" && {
+                || (alias == "value" && (if {
                     if !arrays.contains(name) {
                         normalizer_feedback::unreachable!(
                             "the value row alias belongs to a declared scalar array"
                         );
                     }
                     true
-                })
+                } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41") }))
                 || record_inputs.contains_key(name)
         })
     };
@@ -1590,7 +1583,7 @@ pub(super) fn is_table_expression(
             Exists => table_source(relation),
             Count => {
                 (value.is_some()
-                    && {
+                    && (if {
                         let source = match relation {
                             RelationExpr::Distinct(input) => input,
                             other => other,
@@ -1599,7 +1592,7 @@ pub(super) fn is_table_expression(
                             normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
-                    })
+                    } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24") }))
                     || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
                             let mut domains = branches.iter().map(|branch| {
                                 tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)

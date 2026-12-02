@@ -586,7 +586,7 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 .iter()
                 .map(|item| {
                     let rendered = format_expr_with_ctx(item, ctx);
-                    if ctx.business_inputs.is_some() && item.as_case_when().is_some() {
+                    if (if ctx.business_inputs.is_some() { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql.rs:589:24") }) && item.as_case_when().is_some() {
                         format!("({rendered})")
                     } else {
                         rendered

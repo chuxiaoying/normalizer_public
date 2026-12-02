@@ -634,11 +634,7 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
             || value.as_binop().is_some_and(|(op, _, _)| {
                 matches!(op, And | Or) || op.swapped_comparison().is_some()
             })
-            || matches!(value.as_sym_var(),
-                Some(math::SymVarOrigin::Parameter { primitive_type, .. }
-                    | math::SymVarOrigin::External { primitive_type, .. }
-                    | math::SymVarOrigin::Temporal { primitive_type, .. })
-                if primitive_type == "boolean")
+            || match value.as_sym_var() { Some(math::SymVarOrigin::Temporal { primitive_type, .. }) if primitive_type == "boolean" => normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:642:1"), Some(math::SymVarOrigin::Parameter { primitive_type, .. } | math::SymVarOrigin::External { primitive_type, .. }) => primitive_type == "boolean", _ => false }
     }
     fn proof_guard(value: &Expr, budget: &mut usize) -> Expr {
         if *budget == 0 || !value.has_case_when() {
