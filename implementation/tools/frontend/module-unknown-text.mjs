@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // A checked native TypeScript type-test boundary. A conversion is transparent
 // only when the branch already proves the same acquired native value.
 import ts from 'typescript';
@@ -28,7 +29,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const bound = node => node && ts.isIdentifier(node) && bindings.get(checker.getSymbolAtLocation(node));
   const literal = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
   const guardDepth = depth => {
-    if (depth > 96) throw new Error('[NORM-ANALYSIS-INCOMPLETE] native text decision nesting budget exceeded at ' + location);
+    if (depth > 96) panic.capacity('native text decision nesting budget exceeded at ' + location, {location});
   };
   const value = (node, depth) => {
     guardDepth(depth);

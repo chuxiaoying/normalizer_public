@@ -9,9 +9,34 @@ export class DiagnosticFailure extends Error {
   }
 }
 
+class PanicFailure extends Error {
+  constructor(panic_kind, message, {location, target} = {}) {
+    super(message);
+    this.panic_kind = panic_kind;
+    this.location = location;
+    this.target = target;
+  }
+}
+
+function stop(kind, message, context) {
+  throw new PanicFailure(kind, message, context);
+}
+
+// Rust and Node hand the same evidence to the sole public renderer.
+// Neither producer chooses the public diagnostic code.
+export const panic = Object.freeze({
+  unreachable: (message, context) => stop('UNREACHABLE', message, context),
+  capacity: (message, context) => stop('CAPACITY', message, context),
+});
+
 const inputIo = new Set(['ENOENT', 'EACCES', 'ENOTDIR', 'EISDIR', 'ENOSPC', 'EPERM']);
 
 export function reportFailure(error) {
+  if (error instanceof PanicFailure) {
+    const {panic_kind, message, location, target} = error;
+    process.stderr.write('@normalizer-diagnostic ' + JSON.stringify({panic_kind, message, location, target}) + '\n');
+    return;
+  }
   let diagnostic = error;
   if (!(error instanceof DiagnosticFailure) && inputIo.has(error?.code)) {
     const temporary = ['mkdtemp', 'unlink', 'rmdir'].includes(error.syscall);

@@ -18,7 +18,7 @@ pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
         MapText::Local(name) => {
             // 局部 Map 操作数经过准入后，只能绑定到文本。
             let Some(Value::Term(Ty::Text, value)) = env.get(name) else {
-                unreachable!("local map operand must bind acquired text")
+                normalizer_feedback::unreachable!("local map operand must bind acquired text")
             };
             Ok(value.clone())
         }

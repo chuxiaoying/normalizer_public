@@ -6,9 +6,8 @@ mod diagnostics;
 #[path = "input/manifests.rs"]
 mod manifests;
 
-use math::domains::decimal::DecimalResourceLimit;
-use normalizer_engine::formatting::sql::LetPlanLimit;
 use normalizer_engine::kernel_input::Loaded;
+use normalizer_feedback::PanicFeedback;
 
 fn source_request(error: String, locator: &str) -> String {
     if locator.contains('#') && !locator.chars().any(char::is_control) {
@@ -20,9 +19,9 @@ fn source_request(error: String, locator: &str) -> String {
 
 fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
-    let (mode, operands) = args
-        .split_first()
-        .unwrap_or_else(|| unreachable!("the private executor always receives a request verb"));
+    let (mode, operands) = args.split_first().unwrap_or_else(|| {
+        normalizer_feedback::unreachable!("the private executor always receives a request verb")
+    });
     let mode = mode.as_str();
     if matches!(mode, "--source" | "--project" | "--check-input-manifests") {
         math::normalize::validate_budget_environment()
@@ -34,9 +33,7 @@ fn run() -> Result<(), String> {
             let text = std::io::read_to_string(std::io::stdin()).map_err(|e| e.to_string())?;
             eprint!("{}", diagnostics::render(&text, format == "json"));
         }
-        ("--check-input-manifests", [root]) => {
-            manifests::check(std::path::Path::new(root))?
-        }
+        ("--check-input-manifests", [root]) => manifests::check(std::path::Path::new(root))?,
         ("--project", [path, entry]) => {
             print!(
                 "{}",
@@ -56,54 +53,28 @@ fn run() -> Result<(), String> {
                 .map_err(|e| source_request(e, entry))?;
             print!("{result}");
         }
-        _ => unreachable!("the public CLI and TypeScript adapter emit only known kernel requests"),
+        _ => normalizer_feedback::unreachable!(
+            "the public CLI and TypeScript adapter emit only known kernel requests"
+        ),
     }
     Ok(())
 }
 fn main() {
-    // A proven analysis limit aborts execution rather than publishing a
-    // partial normal form. Keep unexpected panics on the ordinary error path.
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |panic| {
-        if !panic.payload().is::<math::NormalizationLimit>()
-            && !panic.payload().is::<DecimalResourceLimit>()
-            && !panic.payload().is::<LetPlanLimit>()
-            && !panic.payload().is::<normalizer_engine::AnalysisAbort>()
-        {
+        if !panic.payload().is::<PanicFeedback>() {
             default_hook(panic);
         }
     }));
     match std::panic::catch_unwind(run) {
         Ok(Ok(())) => (),
-        Ok(Err(e)) => {
-            eprintln!("{e}");
+        Ok(Err(error)) => {
+            eprintln!("{error}");
             std::process::exit(1);
         }
         Err(payload) => {
-            if let Some(abort) = payload.downcast_ref::<normalizer_engine::AnalysisAbort>() {
-                diagnostics::emit(
-                    "NORM-OUT-OF-SOURCE",
-                    "Panic: not-support; unsupported non-external call without source",
-                    Some(&abort.location),
-                    Some(&abort.target),
-                );
-                std::process::exit(1);
-            }
-            let limit = payload
-                .downcast_ref::<math::NormalizationLimit>()
-                .map(ToString::to_string)
-                .or_else(|| {
-                    payload
-                        .downcast_ref::<DecimalResourceLimit>()
-                        .map(ToString::to_string)
-                })
-                .or_else(|| {
-                    payload
-                        .downcast_ref::<LetPlanLimit>()
-                        .map(ToString::to_string)
-                });
-            if let Some(limit) = limit {
-                diagnostics::emit("NORM-ANALYSIS-INCOMPLETE", &limit, None, None);
+            if let Some(feedback) = payload.downcast_ref::<PanicFeedback>() {
+                diagnostics::emit_panic(feedback);
             } else {
                 eprintln!("[NORM-ENGINE-FAILURE] no successful result produced");
             }

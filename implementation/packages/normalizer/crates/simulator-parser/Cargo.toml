@@ -5,4 +5,5 @@ edition = "2021"
 description = "Java source → AST parser. Produces an opaque JavaProgram."
 
 [dependencies]
+normalizer-feedback = { path = "../normalizer-feedback" }
 normalizer-ir = { path = "../normalizer-ir" }

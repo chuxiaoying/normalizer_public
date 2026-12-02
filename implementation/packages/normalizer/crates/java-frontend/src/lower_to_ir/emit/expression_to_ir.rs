@@ -28,7 +28,9 @@ impl Lowering<'_> {
             }
             J::Ident(name) if name == "this" && self.owner.full_name() == self.entry_owner => {
                 if !self.instance {
-                    unreachable!("source parsing rejects this in a static body");
+                    normalizer_feedback::unreachable!(
+                        "source parsing rejects this in a static body"
+                    );
                 }
                 let idx = self
                     .program
@@ -137,7 +139,7 @@ impl Lowering<'_> {
                     ) =>
             {
                 let J::ArrayInitializer { elements, .. } = target.as_ref() else {
-                    unreachable!();
+                    normalizer_feedback::unreachable!();
                 };
                 let rows = elements
                     .iter()
@@ -177,7 +179,9 @@ impl Lowering<'_> {
                 if let Domain::GenericTextProduct(layout) = shape {
                     let declaration = self.program.classes().get(layout)?;
                     if !declaration.fields().iter().any(|f| f.name() == field) {
-                        unreachable!("generic product field was resolved in source admission");
+                        normalizer_feedback::unreachable!(
+                            "generic product field was resolved in source admission"
+                        );
                     }
                     return Some((
                         Domain::NullableText,
@@ -190,15 +194,14 @@ impl Lowering<'_> {
                 }
                 if let Domain::ProjectedRecord(layout) = shape {
                     let record = self.program.classes().get(layout)?;
-                    let field_info = record
-                        .fields()
-                        .iter()
-                        .find(|f| {
-                            if f.is_static() {
-                                unreachable!("projected record has only instance fields");
-                            }
-                            f.name() == field
-                        })?;
+                    let field_info = record.fields().iter().find(|f| {
+                        if f.is_static() {
+                            normalizer_feedback::unreachable!(
+                                "projected record has only instance fields"
+                            );
+                        }
+                        f.name() == field
+                    })?;
                     let domain = self.field_domain(record, field_info)?;
                     if !matches!(
                         domain,
@@ -254,14 +257,18 @@ impl Lowering<'_> {
                 java_type: java_type @ JavaType::Generic(..),
                 args,
             } => {
-                let java_type = self.evidence.product_constructor_bindings
+                let java_type = self
+                    .evidence
+                    .product_constructor_bindings
                     .selected(expression)
                     .unwrap_or(java_type);
                 let domain = self.local_domain(java_type)?;
                 let proof =
                     crate::admission::generic_product::instantiated(self.program, java_type)?;
                 if proof.arity() != args.len() {
-                    unreachable!("source admission checked the generic product constructor arity");
+                    normalizer_feedback::unreachable!(
+                        "source admission checked the generic product constructor arity"
+                    );
                 }
                 let arguments = args
                     .iter()
@@ -308,7 +315,9 @@ impl Lowering<'_> {
 
             J::Assign { target, value, .. } => {
                 let J::Ident(name) = target.as_ref() else {
-                    unreachable!("assignment expression admission requires a lexical slot target");
+                    normalizer_feedback::unreachable!(
+                        "assignment expression admission requires a lexical slot target"
+                    );
                 };
                 let domain = *scope.get(name)?;
                 if !matches!(domain, Integer | Bool) {
@@ -386,7 +395,9 @@ impl Lowering<'_> {
                     Domain::Object(_) | Domain::NullReference | Domain::KnownWideReference
                 ) {
                     let JavaType::Class(name) = target else {
-                        unreachable!("instanceof admission requires a nominal Java target");
+                        normalizer_feedback::unreachable!(
+                            "instanceof admission requires a nominal Java target"
+                        );
                     };
                     self.program.find_class(name)?;
                     let accepted = self
@@ -413,7 +424,9 @@ impl Lowering<'_> {
                 operand,
             } => {
                 if target != "long" {
-                    unreachable!("source expression admission only lowers the primitive long cast");
+                    normalizer_feedback::unreachable!(
+                        "source expression admission only lowers the primitive long cast"
+                    );
                 }
                 let (Integer, operand) = self.expression(operand, scope)? else {
                     return None;
@@ -768,7 +781,9 @@ impl Lowering<'_> {
                             },
                         )
                     }
-                    _ => unreachable!("exact decimal intrinsic arity was validated in source admission"),
+                    _ => normalizer_feedback::unreachable!(
+                        "exact decimal intrinsic arity was validated in source admission"
+                    ),
                 }
             }
             J::MethodCall {
@@ -828,7 +843,7 @@ impl Lowering<'_> {
                     if !scope.contains_key(name) && self.owner.fields().iter().any(|f|f.is_static() && f.name()==name)) =>
             {
                 let J::Ident(field) = receiver.as_ref() else {
-                    unreachable!()
+                    normalizer_feedback::unreachable!()
                 };
                 return self.static_receiver_call(self.owner, field, method, args, scope);
             }
@@ -841,22 +856,32 @@ impl Lowering<'_> {
                     if matches!(target.as_ref(), J::Ident(_))) =>
             {
                 let J::FieldAccess { target, field } = receiver.as_ref() else {
-                    unreachable!()
+                    normalizer_feedback::unreachable!()
                 };
                 let J::Ident(holder) = target.as_ref() else {
-                    unreachable!()
+                    normalizer_feedback::unreachable!()
                 };
                 // Admission rejects a lexical binding shadowing this exact owner.
                 if scope.contains_key(holder) {
-                    unreachable!("source admission rejected the shadowed static receiver owner");
+                    normalizer_feedback::unreachable!(
+                        "source admission rejected the shadowed static receiver owner"
+                    );
                 }
                 // StaticReceiver admission resolves this exact qualifier and
                 // proves the field is a statically assembled singleton.
                 let owner = self.program.find_class(holder).unwrap_or_else(|| {
-                    unreachable!("source admission resolved the static receiver owner")
+                    normalizer_feedback::unreachable!(
+                        "source admission resolved the static receiver owner"
+                    )
                 });
-                if !owner.fields().iter().any(|f| f.is_static() && f.name() == field) {
-                    unreachable!("source admission resolved the static receiver field");
+                if !owner
+                    .fields()
+                    .iter()
+                    .any(|f| f.is_static() && f.name() == field)
+                {
+                    normalizer_feedback::unreachable!(
+                        "source admission resolved the static receiver field"
+                    );
                 }
                 return self.static_receiver_call(owner, field, method, args, scope);
             }
@@ -871,7 +896,9 @@ impl Lowering<'_> {
                     Domain::Interface(layout) => {
                         self.virtual_call(Domain::Interface(layout), value, method, args, scope)
                     }
-                    _ => unreachable!("an admitted assembly dependency has a source object or interface domain"),
+                    _ => normalizer_feedback::unreachable!(
+                        "an admitted assembly dependency has a source object or interface domain"
+                    ),
                 };
             }
             J::MethodCall {
@@ -898,7 +925,9 @@ impl Lowering<'_> {
                     returns,
                     Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_)
                 ) {
-                    unreachable!("external return family was checked before expression lowering");
+                    normalizer_feedback::unreachable!(
+                        "external return family was checked before expression lowering"
+                    );
                 }
                 if declared.params.len() != args.len() {
                     return None;
@@ -952,7 +981,9 @@ impl Lowering<'_> {
                         && self.program.find_class(name).is_some()) =>
             {
                 let J::Ident(name) = receiver.as_ref() else {
-                    unreachable!("a class-qualified receiver matched by the guard must be an identifier");
+                    normalizer_feedback::unreachable!(
+                        "a class-qualified receiver matched by the guard must be an identifier"
+                    );
                 };
                 let owner = self.program.find_class(name)?;
                 return self.static_call(owner, method, args, scope);
@@ -965,7 +996,9 @@ impl Lowering<'_> {
             {
                 let (Domain::OpenInterface(layout), acquired) = self.expression(receiver, scope)?
                 else {
-                    unreachable!("a scoped open-interface identifier lowers with its bound domain");
+                    normalizer_feedback::unreachable!(
+                        "a scoped open-interface identifier lowers with its bound domain"
+                    );
                 };
                 let interface = self.program.classes().get(layout)?;
                 let (_, _, declaration) = crate::admission::interface_member(
@@ -1013,7 +1046,11 @@ impl Lowering<'_> {
                     method,
                     args.len(),
                 )
-                .unwrap_or_else(|| unreachable!("source admission resolved the qualified interface super call"));
+                .unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "source admission resolved the qualified interface super call"
+                    )
+                });
                 let values = args
                     .iter()
                     .zip(signature.params())
@@ -1049,7 +1086,9 @@ impl Lowering<'_> {
                 let (layout, projected) = match kind {
                     Domain::Object(i) => (i, false),
                     Domain::ProjectedRecord(i) => (i, true),
-                    _ => unreachable!("record accessor receiver lowers with its selected carrier domain"),
+                    _ => normalizer_feedback::unreachable!(
+                        "record accessor receiver lowers with its selected carrier domain"
+                    ),
                 };
                 let declaration = self.program.classes().get(layout)?;
                 let component = declaration.fields().iter().find(|f| f.name() == method)?;
@@ -1083,7 +1122,9 @@ impl Lowering<'_> {
             {
                 let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
                 else {
-                    unreachable!("a scoped projected-record identifier lowers with its bound domain");
+                    normalizer_feedback::unreachable!(
+                        "a scoped projected-record identifier lowers with its bound domain"
+                    );
                 };
                 let owner = self.program.classes().get(layout)?;
                 let (_, declaration) = crate::admission::named_method_for_arity(owner, method, 0)?;
@@ -1145,10 +1186,18 @@ impl Lowering<'_> {
                 method,
                 args,
             } if matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::Object(_))))
-                || matches!(receiver.as_ref(), J::New { java_type: JavaType::Class(_), .. }) =>
+                || matches!(
+                    receiver.as_ref(),
+                    J::New {
+                        java_type: JavaType::Class(_),
+                        ..
+                    }
+                ) =>
             {
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
-                    unreachable!("an object slot or a successful class construction has an object domain");
+                    normalizer_feedback::unreachable!(
+                        "an object slot or a successful class construction has an object domain"
+                    );
                 };
                 let selected = self
                     .evidence

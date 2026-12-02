@@ -3,6 +3,7 @@
 //! into the shared relation algebra, preserving the original table source.
 use super::*;
 use math::domains::relation::TableSource;
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::local::relation::{
     Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
 };
@@ -50,13 +51,13 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
             value.as_lit(),
             Some(math::Lit::Int(_) | math::Lit::BigInt(_))
         ) || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-                if {
-                    // Integer parameter symbols come from a validated entry
-                    // parameter or one of its declared scalar fields.
-                    assert_eq!(primitive_type, "integer", "integer sum needs integer inputs");
-                    assert!(integer_input(name), "integer input must be declared");
-                    true
-                });
+        if {
+            // Integer parameter symbols come from a validated entry
+            // parameter or one of its declared scalar fields.
+            normalizer_feedback::assert_eq_invariant!(primitive_type, "integer", "integer sum needs integer inputs");
+            normalizer_feedback::assert_invariant!(integer_input(name), "integer input must be declared");
+            true
+        });
         if admitted && value != &b::lit_int(0) {
             out.push(value.clone());
         }
@@ -70,7 +71,7 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
     addends
         .into_iter()
         .reduce(b::add)
-        .expect("closed sum is present")
+        .expect_invariant("closed sum is present")
 }
 
 pub(super) fn scalar_binary(op: Op) -> fn(Expr, Expr) -> Expr {
@@ -96,7 +97,11 @@ fn owned_column_domain<'a>(
     // Physical row fields are created under their source table, and local
     // projections retain that source. Each caller has already selected the
     // matching base binding; a different Rows value cannot escape as a scalar.
-    assert_eq!(owner, table, "physical column keeps its source binding");
+    normalizer_feedback::assert_eq_invariant!(
+        owner,
+        table,
+        "physical column keeps its source binding"
+    );
     columns.get(column).map(String::as_str)
 }
 
@@ -529,7 +534,9 @@ impl<'a> Engine<'a> {
         let projection =
             |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
                 let Some(Value::Rows(rows)) = env.get(source) else {
-                    unreachable!("projected union needs a declared table row source")
+                    normalizer_feedback::unreachable!(
+                        "projected union needs a declared table row source"
+                    )
                 };
                 let mut input = &rows.input;
                 let mut filters = Vec::new();
@@ -547,7 +554,7 @@ impl<'a> Engine<'a> {
                     snapshot,
                 } = input
                 else {
-                    unreachable!("projected union needs bound table rows")
+                    normalizer_feedback::unreachable!("projected union needs bound table rows")
                 };
                 need(
                     rows.ordering.is_empty() && self.source_relations.tables.contains_key(name),
@@ -758,9 +765,9 @@ impl<'a> Engine<'a> {
                 let summed =
                     r::relation_sum(outer, r::relation_sum(inner_relation, element.scalar()?));
                 let summed = if query.accumulate {
-                    let prior = env
-                        .get(&query.binding)
-                        .unwrap_or_else(|| unreachable!("+= needs an initialized local"));
+                    let prior = env.get(&query.binding).unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!("+= needs an initialized local")
+                    });
                     need(prior.ty() == Ty::Integer, "+= requires a number")?;
                     add_closed_integer_sum(prior.scalar()?, summed, |name| {
                         self.declared_relation_input(name, "integer")
@@ -852,7 +859,9 @@ impl<'a> Engine<'a> {
                         let declared = super::business_sql::column_type(&ty, false)
                             .filter(|declared| *declared == domain)
                             .unwrap_or_else(|| {
-                                unreachable!("join column type differs from its physical declaration")
+                                normalizer_feedback::unreachable!(
+                                    "join column type differs from its physical declaration"
+                                )
                             });
                         let table = TableSource {
                             name: name.clone(),
@@ -943,7 +952,11 @@ impl<'a> Engine<'a> {
                     alias.push('_');
                 }
                 let fields = source_layout
-                    .unwrap_or_else(|| unreachable!("collection requires a checked element layout"))
+                    .unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!(
+                            "collection requires a checked element layout"
+                        )
+                    })
                     .fields
                     .clone();
                 let fields = fields
@@ -952,7 +965,7 @@ impl<'a> Engine<'a> {
                         // Java row layouts and public type registration both
                         // succeed before this Sequence(Ref) reaches the engine.
                         // Other frontends use typed record vectors instead.
-                        assert!(
+                        normalizer_feedback::assert_invariant!(
                             matches!(ty, Ty::Integer | Ty::Bool | Ty::Text),
                             "checked collection row fields have scalar domains"
                         );
@@ -1005,7 +1018,7 @@ impl<'a> Engine<'a> {
                             })
                             .flatten();
                         let field = match kind {
-                            Ty::Integer => unreachable!(
+                            Ty::Integer => normalizer_feedback::unreachable!(
                                 "an admitted external record vector has no integer field"
                             ),
                             Ty::Decimal => b::acquired_decimal_row(path),
@@ -1105,9 +1118,9 @@ impl<'a> Engine<'a> {
                 )?;
                 let sum = r::relation_sum(rows.input, value.scalar()?);
                 let sum = if query.accumulate {
-                    let prior = env
-                        .get(&query.binding)
-                        .unwrap_or_else(|| unreachable!("+= needs an initialized local"));
+                    let prior = env.get(&query.binding).unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!("+= needs an initialized local")
+                    });
                     need(
                         matches!(prior.ty(), Ty::Integer | Ty::Decimal),
                         "+= requires a number",
@@ -1425,10 +1438,9 @@ impl<'a> Engine<'a> {
         if row.index.is_none() {
             need(b::path_implies(path, &exists), "selected row may be absent")?;
         }
-        let field = row
-            .fields
-            .get(field)
-            .unwrap_or_else(|| unreachable!("selected field belongs to the checked row layout"));
+        let field = row.fields.get(field).unwrap_or_else(|| {
+            normalizer_feedback::unreachable!("selected field belongs to the checked row layout")
+        });
         let ty = field.ty();
         let select = field.scalar()?;
         need(
@@ -1546,7 +1558,9 @@ pub(super) fn is_table_expression(
             (name == alias && tables.contains_key(name))
                 || (alias == "value" && {
                     if !arrays.contains(name) {
-                        unreachable!("the value row alias belongs to a declared scalar array");
+                        normalizer_feedback::unreachable!(
+                            "the value row alias belongs to a declared scalar array"
+                        );
                     }
                     true
                 })
@@ -1579,7 +1593,7 @@ pub(super) fn is_table_expression(
                             other => other,
                         };
                         if !table_source(source) {
-                            unreachable!("a projected count keeps its admitted row source");
+                            normalizer_feedback::unreachable!("a projected count keeps its admitted row source");
                         }
                         true
                     })

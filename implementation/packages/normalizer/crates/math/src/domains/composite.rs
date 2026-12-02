@@ -2,6 +2,7 @@
 //! The caller must supply a checked structural type.
 use super::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive, SymVarOrigin, UnaryOpKind};
+use normalizer_feedback::Invariant as _;
 
 pub fn output_name(name: &str) -> &str {
     match name {
@@ -24,7 +25,11 @@ fn field_intrinsics(
 /// Evidence of a complete immutable field intrinsic actually registered by
 /// this factory. A matching function name or pure return type is insufficient.
 pub fn field_intrinsic_result(key: crate::FuncKey) -> Option<Primitive> {
-    field_intrinsics().read().unwrap().get(&key).copied()
+    field_intrinsics()
+        .read()
+        .unwrap_invariant()
+        .get(&key)
+        .copied()
 }
 
 /// Read a checked field projection without assuming the shape of a generic Call.
@@ -32,10 +37,10 @@ pub fn field_projection(expr: &Expr) -> Option<(&Expr, &str, Primitive)> {
     let (key, args) = expr.as_call()?;
     let result = field_intrinsic_result(key)?;
     let [record, field] = args else {
-        unreachable!("a registered field intrinsic has exactly two arguments");
+        normalizer_feedback::unreachable!("a registered field intrinsic has exactly two arguments");
     };
     let crate::Lit::Str(name) = field.as_lit()? else {
-        unreachable!("a registered field intrinsic has a literal field name");
+        normalizer_feedback::unreachable!("a registered field intrinsic has a literal field name");
     };
     Some((record, name.as_str(), result))
 }
@@ -47,7 +52,10 @@ fn field_key(registered: &str, result: Primitive) -> crate::FuncKey {
         Some(result),
         FuncSemantics::pure_function(),
     );
-    field_intrinsics().write().unwrap().insert(key, result);
+    field_intrinsics()
+        .write()
+        .unwrap_invariant()
+        .insert(key, result);
     key
 }
 
@@ -112,10 +120,10 @@ pub fn input_name(expr: &Expr) -> Option<&str> {
         return None;
     }
     let [name] = args else {
-        unreachable!("value.input is constructed with one name")
+        normalizer_feedback::unreachable!("value.input is constructed with one name")
     };
     let Some(crate::Lit::Str(name)) = name.as_lit() else {
-        unreachable!("value.input is constructed with a string literal")
+        normalizer_feedback::unreachable!("value.input is constructed with a string literal")
     };
     Some(name)
 }

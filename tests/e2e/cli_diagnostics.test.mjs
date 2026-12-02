@@ -78,6 +78,7 @@ test('a Java business throw succeeds, unlike a reachable call without source', t
   assert.match(business.stdout, /throws:[\s\S]*IllegalArgumentException/);
   assert.doesNotMatch(business.stdout, /^R:/m);
   const blocked = failure(command('blocked'), 'NORM-OUT-OF-SOURCE', 'ABORT');
+  assert.equal(blocked.panic_kind, 'NOT_SUPPORT');
   assert.match(blocked.location, /Entry\.blocked/);
   assert.equal(blocked.target, 'Entry.read');
   assert.match(blocked.details.join('\n'), /Panic: not-support/);
@@ -103,6 +104,7 @@ test('TypeScript unavailable calls keep both arms in IR and abort only when reac
   };
   const reached = command('reached');
   const diagnostic = failure(reached.result, 'NORM-OUT-OF-SOURCE', 'ABORT');
+  assert.equal(diagnostic.panic_kind, 'NOT_SUPPORT');
   assert.equal(diagnostic.stage, 'execution');
   assert.equal(diagnostic.target, 'source.read');
   assert.match(reached.profile, /status=begin_entry_execute/);
@@ -173,6 +175,7 @@ test('explicit, implicit and resolved TypeScript any stop before execution', t =
   for (const [file, tool] of [['explicit', undefined], ['implicit', 'TS7006'], ['resolved', undefined]]) {
     const result = run([json, 'module', path, '--entry', 'src/' + file + '.ts#run']);
     const diagnostic = failure(result, 'NORM-TS-ANY', 'PREPROCESS_REQUIRED');
+    assert.equal(diagnostic.panic_kind, undefined);
     assert.equal(diagnostic.stage, 'admission');
     assert.equal(diagnostic.tool_code, tool);
     assert.match(diagnostic.details.join('\n'), new RegExp('Panic: not-support;.*' + file));

@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+normalizer-feedback = { path = "../normalizer-feedback" }
 normalizer-engine = { path = "../normalizer-engine" }
 math = { path = "../math" }
 java-frontend = { path = "../java-frontend" }

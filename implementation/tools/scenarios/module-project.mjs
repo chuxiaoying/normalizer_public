@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 import { readSourceText } from '../frontend/source-text.mjs';
 // Compile a synchronous component projection to the shared symbolic kernel.
 // Each binding denotes a read of a plain field during this render observation.
@@ -127,7 +128,7 @@ function projectionContract(modulePath, moduleText, name) {
 export function lowerScenario({ scene, root, file, name }) {
   const build = {event: eventContract, projection: projectionContract}[frontendScenario(scene)];
   const isTypeScript = path => extname(path) === '.ts' && !path.endsWith('.d.ts');
-  if (!build) throw new Error('invariant: dispatched scenario has no adapter: ' + scene);
+  if (!build) panic.unreachable('dispatched scenario has no adapter: ' + scene);
   if (!isTypeScript(file)) throw new Error('SCENARIO_MODULE_INPUT: scenario requires a prepared executable .ts entry');
   const module = projectSources(root)(file);
   if (!isTypeScript(module.path)) throw new Error('SCENARIO_MODULE_INPUT: scenario entry must resolve to an executable .ts file');

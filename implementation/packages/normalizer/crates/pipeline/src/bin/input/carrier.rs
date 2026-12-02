@@ -45,7 +45,8 @@ fn read_snapshot(path: &Path) -> io::Result<String> {
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.
     let mut bytes = Vec::new();
-    file.take(MAX_PROJECT_FILE_BYTES + 1).read_to_end(&mut bytes)?;
+    file.take(MAX_PROJECT_FILE_BYTES + 1)
+        .read_to_end(&mut bytes)?;
     check_file_size(bytes.len() as u64)?;
     String::from_utf8(bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
@@ -77,7 +78,9 @@ pub(super) fn read_project(path: &Path) -> Result<Loaded> {
             origin_path = Some(path);
         }
         if origin.excerpt.trim().is_empty() {
-            unreachable!("the TypeScript adapter emits nonempty declaration excerpts");
+            normalizer_feedback::unreachable!(
+                "the TypeScript adapter emits nonempty declaration excerpts"
+            );
         }
         need(
             original.contains(&origin.excerpt),

@@ -1,4 +1,5 @@
 //! Admission checks on the submitted project, before language adaptation.
+use normalizer_feedback::Invariant as _;
 use roxmltree::{Document, Node};
 use serde_json::Value;
 use std::{
@@ -100,7 +101,7 @@ fn maven(mut text: String, mut path: PathBuf, root: &Path) -> Result<(), String>
         let relative = child(parent, "relativePath")
             .map(|p| p.text().unwrap_or("").trim())
             .unwrap_or("../pom.xml");
-        let mut target = path.parent().unwrap().join(relative);
+        let mut target = path.parent().unwrap_invariant().join(relative);
         if relative.is_empty() {
             return Err("Maven parent must be present in the input directory".into());
         }
@@ -160,7 +161,7 @@ pub fn check(directory: &Path) -> Result<(), String> {
                     .map_err(|why| {
                         format!(
                             "[NORM-INPUT-MANIFEST] {}: {why}. 分析工程须零包依赖，见第四章 AI-11。",
-                            path.strip_prefix(&root).unwrap().display()
+                            path.strip_prefix(&root).unwrap_invariant().display()
                         )
                     })?;
             } else if path.symlink_metadata().map_err(|e| e.to_string())?.is_dir() {

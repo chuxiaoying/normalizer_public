@@ -1,6 +1,7 @@
 //! Typed normal and exceptional views of the same external occurrence.
 use super::{values, Ty};
 use math::{builder as b, domains::completion, Expr};
+use normalizer_feedback::Invariant as _;
 use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -40,7 +41,7 @@ impl PortSpec {
             return response.clone();
         }
         self.tagged_value(response)
-            .expect("certified closed response type")
+            .expect_invariant("certified closed response type")
     }
     pub fn throw_variants(&self, response: &Expr) -> Vec<(String, Expr)> {
         self.exceptions

@@ -2,6 +2,7 @@
 //! published. The certified callee gets ordinary Java argument evaluation
 //! and completion; defining the lambda does not run that callee.
 use crate::ast::*;
+use normalizer_feedback::Invariant as _;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Names = BTreeSet<String>;
@@ -153,17 +154,15 @@ fn lower(
     let mut found = false;
     scan(
         body,
-        &mut |expr| {
-            match expr {
-                JavaExpr::LocalLambda { .. } | JavaExpr::LocalBoundMethodReference { .. } => {
-                    found = true
-                }
-                JavaExpr::InstanceOf {
-                    binding: Some(name),
-                    ..
-                } => *declarations.entry(name.clone()).or_default() += 1,
-                _ => {}
+        &mut |expr| match expr {
+            JavaExpr::LocalLambda { .. } | JavaExpr::LocalBoundMethodReference { .. } => {
+                found = true
             }
+            JavaExpr::InstanceOf {
+                binding: Some(name),
+                ..
+            } => *declarations.entry(name.clone()).or_default() += 1,
+            _ => {}
         },
         &mut |_| {},
     );
@@ -182,23 +181,21 @@ fn lower(
     let mut writes = Names::new();
     scan(
         body,
-        &mut |expr| {
-            match expr {
-                JavaExpr::Assign { target, .. }
-                | JavaExpr::UnaryOp {
-                    op:
-                        JavaUnaryOp::PreInc
-                        | JavaUnaryOp::PreDec
-                        | JavaUnaryOp::PostInc
-                        | JavaUnaryOp::PostDec,
-                    operand: target,
-                } => {
-                    if let JavaExpr::Ident(name) = target.as_ref() {
-                        writes.insert(name.clone());
-                    }
+        &mut |expr| match expr {
+            JavaExpr::Assign { target, .. }
+            | JavaExpr::UnaryOp {
+                op:
+                    JavaUnaryOp::PreInc
+                    | JavaUnaryOp::PreDec
+                    | JavaUnaryOp::PostInc
+                    | JavaUnaryOp::PostDec,
+                operand: target,
+            } => {
+                if let JavaExpr::Ident(name) = target.as_ref() {
+                    writes.insert(name.clone());
                 }
-                _ => {}
             }
+            _ => {}
         },
         &mut |_| {},
     );
@@ -469,7 +466,9 @@ fn initialize_captured_blanks(
         let at = found.ok_or_else(|| error("captured blank local is not definitely assigned"))?;
         let value = match &body[at] {
             stmt if simple_initial_assignment(stmt, &name).is_some() => {
-                simple_initial_assignment(stmt, &name).unwrap().clone()
+                simple_initial_assignment(stmt, &name)
+                    .unwrap_invariant()
+                    .clone()
             }
             If {
                 cond,

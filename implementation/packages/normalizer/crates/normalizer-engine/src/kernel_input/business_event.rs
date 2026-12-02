@@ -53,7 +53,10 @@ fn guarded_closed_return(
                 terms.push(term.clone());
             }
         });
-        let remainder = terms.into_iter().reduce(b::and).unwrap_or_else(|| b::lit_bool(true));
+        let remainder = terms
+            .into_iter()
+            .reduce(b::and)
+            .unwrap_or_else(|| b::lit_bool(true));
         (required.is_empty() && b::path_implies(&remainder, issued_on)).then_some(remainder)
     };
     let normal = spec.normal_condition(response);
@@ -301,7 +304,9 @@ pub(super) fn observations(
                             .iter()
                             .map(|(receipt, guard)| {
                                 let Some(receipt) = ctx.receipt_name(*receipt) else {
-                                    unreachable!("SQL acquisition dependencies name earlier ledger receipts");
+                                    normalizer_feedback::unreachable!(
+                                        "SQL acquisition dependencies name earlier ledger receipts"
+                                    );
                                 };
                                 validate_ids(guard, &issued, None)?;
                                 let mut dependency = json!({"result": receipt});
@@ -476,7 +481,9 @@ pub(super) fn observations(
                     "array write needs a declared P or E root",
                 )?;
                 let Some(name) = names.get(root) else {
-                    unreachable!("a borrowed array write uses its acquired parameter or state name");
+                    normalizer_feedback::unreachable!(
+                        "a borrowed array write uses its acquired parameter or state name"
+                    );
                 };
                 let value = ctx.with_business_evaluation_guard(&event.guard, |ctx| {
                     crate::formatting::sql::business_value::format_value(value, ctx)
@@ -731,8 +738,13 @@ pub(super) fn observations(
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {
-                    if !returned.as_array_lit().is_some_and(|values| values.len() == fields.len()) {
-                        unreachable!("normalization preserves the projected array and its field count");
+                    if !returned
+                        .as_array_lit()
+                        .is_some_and(|values| values.len() == fields.len())
+                    {
+                        normalizer_feedback::unreachable!(
+                            "normalization preserves the projected array and its field count"
+                        );
                     }
                     crate::formatting::sql::business_value::format_record(&returned, fields, ctx)
                 } else if entry.return_type() == "void" {

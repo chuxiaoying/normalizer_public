@@ -8,6 +8,7 @@ use crate::domains::{
 use crate::expr::{BinOpKind, Expr, ExprKind, RelationAggregateKind, UnaryOpKind};
 use crate::sort_context::{HeapBindingIdentity, ObservationIdentity, SortContext};
 use crate::symvar::SymVarOrigin;
+use normalizer_feedback::Invariant as _;
 use num_bigint::{BigInt, BigUint, Sign};
 use std::{cell::RefCell, cmp::Ordering, collections::HashMap, rc::Rc};
 
@@ -110,7 +111,7 @@ impl CanonicalKey {
                 // Every built CASE has at least one result (a THEN or ELSE).
                 let first = values
                     .next()
-                    .expect("a CASE key has at least one result slot")
+                    .expect_invariant("a CASE key has at least one result slot")
                     .operand_kind();
                 if values.all(|value| value.operand_kind() == first) {
                     first
@@ -338,7 +339,11 @@ impl Keys<'_> {
                 let key = self.expr_uncached(&current);
                 self.memo.insert(current, key);
             }
-            return self.memo.get(expression).expect("key was built").clone();
+            return self
+                .memo
+                .get(expression)
+                .expect_invariant("key was built")
+                .clone();
         }
         let key = self.expr_uncached(expression);
         self.memo.insert(expression.clone(), key.clone());
@@ -392,7 +397,7 @@ impl Keys<'_> {
                 crate::Lit::Int(_) | crate::Lit::BigInt(_) => literal(
                     "number",
                     vec![Payload::Number(Exact(
-                        value.as_integer().expect("integer literal"),
+                        value.as_integer().expect_invariant("integer literal"),
                         0,
                     ))],
                 ),
@@ -577,7 +582,9 @@ impl Keys<'_> {
                 let (name, parameters, result) = registry::func_signature(*key);
                 if crate::domains::completion::output_name(&name) == "completion.value" {
                     let ([receipt], Some(ty)) = (args.as_slice(), result) else {
-                        unreachable!("completion value constructors require one operand and a return type");
+                        normalizer_feedback::unreachable!(
+                            "completion value constructors require one operand and a return type"
+                        );
                     };
                     if let Some(SymVarOrigin::External {
                         binding_id,
@@ -639,7 +646,9 @@ impl Keys<'_> {
                 ) {
                     let (operation, receipt, exception) =
                         crate::domains::completion::class_observation(&name, args)
-                            .expect("completion class must be a resolved declaration label");
+                            .expect_invariant(
+                                "completion class must be a resolved declaration label",
+                            );
                     // PERS-07: the receipt is the only evaluated operand.
                     // The class label describes the contract of the operation.
                     let children = vec![Some(self.expr(receipt))];
@@ -754,7 +763,7 @@ impl Keys<'_> {
                         || self.expr(&branches[decision_count].1),
                         |arms| arms[decision_count].1.clone(),
                     );
-                    let key = Rc::get_mut(&mut case).expect("new CASE key");
+                    let key = Rc::get_mut(&mut case).expect_invariant("new CASE key");
                     key.arms += &fallback.arms;
                     key.operations += &fallback.operations;
                     key.tail = Some(fallback);
@@ -1093,7 +1102,9 @@ fn value_key_with_lets(
     }
     let mut key = inline.as_ref().clone();
     for (index, expr) in children.into_iter().enumerate() {
-        let old = inline.children[index].as_ref().expect("eager key slot");
+        let old = inline.children[index]
+            .as_ref()
+            .expect_invariant("eager key slot");
         let new = value_key_with_lets(expr, old, bindings, uses, ctx);
         key.arms -= &old.arms;
         key.arms += &new.arms;
@@ -1215,7 +1226,7 @@ impl LetSearch<'_> {
                     0,
                     0,
                 );
-                let result = Rc::get_mut(&mut key).expect("new LET key");
+                let result = Rc::get_mut(&mut key).expect_invariant("new LET key");
                 result.arms += &value.arms;
                 result.operations += &value.operations;
                 result.tail = Some(value);
@@ -1295,7 +1306,9 @@ pub fn canonical_let_plan(
                 .0 += 1;
         }
         for (index, child) in let_eager_children(expr).into_iter().enumerate() {
-            let slot = key.children[index].as_ref().expect("eager key slot");
+            let slot = key.children[index]
+                .as_ref()
+                .expect_invariant("eager key slot");
             occurrences(child, slot, eligible, counts);
         }
     }

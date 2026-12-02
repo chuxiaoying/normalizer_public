@@ -8,6 +8,7 @@
 use crate::ast::*;
 use crate::java_unicode::Surrogates;
 use crate::parser::{parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser};
+use normalizer_feedback::Invariant as _;
 
 pub(crate) fn parse_method_body_text(
     body_text: &str,
@@ -128,8 +129,9 @@ impl<'a> Parser<'a> {
             let opener = self.pos;
             self.skip_block_comment()?;
             let source = &self.source[start..self.pos - 2];
-            let directive = normalizer_ir::local::parse(source)
-                .map_err(|error| self.err_at(opener, &format!("invalid @normalizer-ir: {error}")))?;
+            let directive = normalizer_ir::local::parse(source).map_err(|error| {
+                self.err_at(opener, &format!("invalid @normalizer-ir: {error}"))
+            })?;
             return Ok(JavaStatement::LocalIr(directive));
         }
 
@@ -1226,7 +1228,7 @@ impl<'a> Parser<'a> {
     /// direct token operand of unary minus. They are not positive literals.
     fn try_parse_negative_min_literal(&mut self) -> Option<JavaExpr> {
         let save = self.pos;
-        debug_assert_eq!(self.peek(), Some(b'-'));
+        normalizer_feedback::debug_assert_eq_invariant!(self.peek(), Some(b'-'));
         self.pos += 1;
         self.skip_ws();
         let start = self.pos;
@@ -1603,7 +1605,7 @@ impl<'a> Parser<'a> {
             // Scanning validates the first escape byte before stripping indentation.
             // Neither it nor its backslash is incidental whitespace.
             let (escaped, width) = decode_literal_escape(bytes)
-                .expect("text block scanner validated each retained escape");
+                .expect_invariant("text block scanner validated each retained escape");
             offset += width;
             units.extend_from_slice(escaped.encode_utf16(&mut [0; 2]));
         }
@@ -1653,7 +1655,7 @@ impl<'a> Parser<'a> {
                 let value = self.source[self.pos..]
                     .chars()
                     .next()
-                    .expect("text block scanner is on a character boundary");
+                    .expect_invariant("text block scanner is on a character boundary");
                 self.pos += value.len_utf8();
                 for &unit in value.encode_utf16(&mut [0; 2]).iter() {
                     push(unit);
@@ -1686,7 +1688,9 @@ impl<'a> Parser<'a> {
         else {
             // The balanced source scan already checked the closing delimiter.
             // Literal readers advance by whole scalars or source escapes.
-            unreachable!("validated Java literal must contain its closing delimiter");
+            normalizer_feedback::unreachable!(
+                "validated Java literal must contain its closing delimiter"
+            );
         };
         match value {
             '\n' | '\r' => Err(self.err("line terminator in Java literal")),
@@ -1775,7 +1779,10 @@ impl<'a> Parser<'a> {
     }
 
     fn decimal_exponent_limit(&self, start: usize) -> ParseError {
-        self.err_at(start, "exact decimal exponent exceeds source resource limits")
+        self.err_at(
+            start,
+            "exact decimal exponent exceeds source resource limits",
+        )
     }
 
     fn read_decimal_literal(

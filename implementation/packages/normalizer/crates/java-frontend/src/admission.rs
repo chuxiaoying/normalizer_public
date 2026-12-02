@@ -1,5 +1,6 @@
 //! First, deliberately small normalized input profile. No plugin discovery.
 //! This structural gate is not a Java type checker or a translation proof.
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::exception_catalog::builtin_exception;
 pub(crate) use normalizer_ir::exception_catalog::{
     builtin_exception_name, builtin_exception_names, native_text_exception_type, subtype,
@@ -1136,7 +1137,9 @@ impl FreshCallBindings {
     }
 
     pub(crate) fn selected(&self, expression: &E) -> Option<&str> {
-        self.0.get(&Self::site(expression)).map(|binding| binding.key.as_str())
+        self.0
+            .get(&Self::site(expression))
+            .map(|binding| binding.key.as_str())
     }
 }
 
@@ -1208,7 +1211,7 @@ pub(crate) fn interface_super_qualifier(target: &E) -> Option<&str> {
         return None;
     }
     let E::Ident(owner) = target.as_ref() else {
-        unreachable!("call collection checked the qualified super owner");
+        normalizer_feedback::unreachable!("call collection checked the qualified super owner");
     };
     Some(owner)
 }
@@ -1491,16 +1494,17 @@ pub(crate) fn validate_with_receiver(
         statements(body, id, &mut calls, &mut catches)?;
         let entry_owner = entry.rsplit_once('.').map(|(owner, _)| owner);
         let closed_receiver = receiver.is_some() && entry_owner == Some(owner.full_name().as_str());
-        let (method_call_bindings, local_receiver_owners, product_bindings) = static_types::validate(
-            program,
-            owner,
-            m,
-            id,
-            body,
-            &layouts,
-            closed_receiver,
-            receiver,
-        )?;
+        let (method_call_bindings, local_receiver_owners, product_bindings) =
+            static_types::validate(
+                program,
+                owner,
+                m,
+                id,
+                body,
+                &layouts,
+                closed_receiver,
+                receiver,
+            )?;
         fresh_call_bindings.0.extend(method_call_bindings.0);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
@@ -1898,7 +1902,7 @@ impl CatchAdmission<'_> {
     fn bind(&mut self, at: &str, raw: &str) -> Result<String, String> {
         let owner = at
             .rsplit_once('.')
-            .expect("source method has a declaring class")
+            .expect_invariant("source method has a declaring class")
             .0;
         let name = exception_name(raw, owner, self.parents).ok_or_else(|| {
             let problem = if self.program.find_class(raw).is_some()
@@ -1953,20 +1957,36 @@ fn statements(
                 | normalizer_ir::local::LocalIr::MemberChoice { .. },
             ) => {}
             S::For { .. } if fixed_for::RectangularCounter::from_for(stmt).is_some() => {}
-            S::For { init, cond, update, body }
-                if fixed_for::BoundedControlFor::from_header(
-                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
-                ).is_some() => {}
+            S::For {
+                init,
+                cond,
+                update,
+                body,
+            } if fixed_for::BoundedControlFor::from_header(
+                init.as_deref(),
+                cond.as_ref(),
+                update.as_ref(),
+                body,
+            )
+            .is_some() => {}
             S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
-            S::For { init, cond, update, body }
-                if fixed_for::FixedFieldFor::from_header(
-                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
-                ).is_some() =>
+            S::For {
+                init,
+                cond,
+                update,
+                body,
+            } if fixed_for::FixedFieldFor::from_header(
+                init.as_deref(),
+                cond.as_ref(),
+                update.as_ref(),
+                body,
+            )
+            .is_some() =>
             {
                 // The proof admits a literal store and a constant update.
                 // The typed source pass checks both field lvalues.
-                expr(cond.as_ref().unwrap(), at, calls)?;
+                expr(cond.as_ref().unwrap_invariant(), at, calls)?;
                 statements(body, at, calls, catch_admission)?;
             }
             S::For {
@@ -2145,7 +2165,10 @@ fn statements(
             }
             S::ObjectSuperConstructor => (),
             S::ThisConstructor(args) => {
-                let owner = at.rsplit_once('.').expect("constructor key has an owner").0;
+                let owner = at
+                    .rsplit_once('.')
+                    .expect_invariant("constructor key has an owner")
+                    .0;
                 for a in args {
                     expr(a, at, calls)?;
                 }

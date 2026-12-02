@@ -1,5 +1,6 @@
 //! Transitional Java front end for closed scalar functions and simple bound receivers.
 //! This pass only reads declarations and emits the common execution nodes.
+use normalizer_feedback::Invariant as _;
 mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
@@ -92,10 +93,15 @@ impl Domain {
             | Self::NullReference
             | Self::OrderedRow(_)
             | Self::GenericTextProduct(_) => "ref?",
-            Self::ProjectedRecord(_) => unreachable!("external record is a typed local projection"),
+            Self::ProjectedRecord(_) => {
+                normalizer_feedback::unreachable!("external record is a typed local projection")
+            }
             // Rows and local text maps stay inside local relation lowering and
             // never reach a serialized signature or field type.
-            Self::Rows(_) | Self::LocalTextMap | Self::WideValue | Self::KnownWideReference
+            Self::Rows(_)
+            | Self::LocalTextMap
+            | Self::WideValue
+            | Self::KnownWideReference
             | Self::OpenInterface(_) => "unknown",
         }
     }
@@ -126,7 +132,9 @@ impl Domain {
             | Self::NullReference
             | Self::OrderedRow(_)
             | Self::GenericTextProduct(_) => Ty::Ref,
-            Self::ProjectedRecord(_) => unreachable!("external record retains its contract layout"),
+            Self::ProjectedRecord(_) => {
+                normalizer_feedback::unreachable!("external record retains its contract layout")
+            }
             // Array, relation and map domains are local lowering artefacts; a
             // serialized value never carries them at these call sites.
             Self::Array
@@ -210,7 +218,9 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
             remainder: op == B::Mod,
             zero_exception: "java.lang.ArithmeticException".into(),
         },
-        _ => unreachable!("only arithmetic operators reach exact_integer_arithmetic"),
+        _ => normalizer_feedback::unreachable!(
+            "only arithmetic operators reach exact_integer_arithmetic"
+        ),
     })
 }
 
@@ -450,7 +460,10 @@ impl<'a> Lowering<'a> {
         // A caller may supply a broader diagnostic after a nested expression fails.
         let mut rejection = self.rejection.borrow_mut();
         if rejection.is_none() {
-            *rejection = Some(Rejection { code, detail: detail.into() });
+            *rejection = Some(Rejection {
+                code,
+                detail: detail.into(),
+            });
         }
         None
     }
@@ -620,7 +633,7 @@ impl<'a> Lowering<'a> {
                 ))
             })
             .collect::<Option<Scope>>()
-            .expect("the function guard proved every parameter");
+            .expect_invariant("the function guard proved every parameter");
         if let Some(layout) = self.receiver_layout {
             scope.insert("this".into(), Domain::Object(layout));
         }
@@ -671,7 +684,8 @@ impl<'a> Lowering<'a> {
                             let (prologue, rest) = statements.split_at(index + 1);
                             // statements() rejects a terminal step before the final super(),
                             // and super() itself is nonterminal on every successful lowering.
-                            let (actions, _) = self.statements(prologue, &mut lexical, returns, key)?;
+                            let (actions, _) =
+                                self.statements(prologue, &mut lexical, returns, key)?;
                             steps.extend(actions);
                             remaining = rest;
                         }
@@ -793,9 +807,9 @@ impl<'a> Lowering<'a> {
         }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .expect("a source file lives under the project root")
+            .expect_invariant("a source file lives under the project root")
             .to_str()
-            .expect("a source path under the project root is UTF-8");
+            .expect_invariant("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, false);
@@ -873,9 +887,9 @@ impl<'a> Lowering<'a> {
         }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .expect("a source file lives under the project root")
+            .expect_invariant("a source file lives under the project root")
             .to_str()
-            .expect("a source path under the project root is UTF-8");
+            .expect_invariant("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
@@ -904,9 +918,9 @@ impl<'a> Lowering<'a> {
         let method = crate::admission::method_for_key(owner, target)?;
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .expect("a source file lives under the project root")
+            .expect_invariant("a source file lives under the project root")
             .to_str()
-            .expect("a source path under the project root is UTF-8");
+            .expect_invariant("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
@@ -1013,9 +1027,9 @@ impl<'a> Lowering<'a> {
             "{}#{}.{field}",
             Path::new(holder.source_file())
                 .strip_prefix(self.root)
-                .expect("a source file lives under the project root")
+                .expect_invariant("a source file lives under the project root")
                 .to_str()
-                .expect("a source path under the project root is UTF-8"),
+                .expect_invariant("a source path under the project root is UTF-8"),
             holder.full_name()
         );
         if self
@@ -1039,9 +1053,9 @@ impl<'a> Lowering<'a> {
             .collect::<Option<Vec<_>>>()?;
         let source = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .expect("a source file lives under the project root")
+            .expect_invariant("a source file lives under the project root")
             .to_str()
-            .expect("a source path under the project root is UTF-8");
+            .expect_invariant("a source path under the project root is UTF-8");
         let old_owner = std::mem::replace(&mut self.owner, owner);
         let old_file = std::mem::replace(&mut self.source, source);
         let old_instance = std::mem::replace(&mut self.instance, true);
@@ -1157,9 +1171,9 @@ impl<'a> Lowering<'a> {
             .collect::<Option<Vec<_>>>()?;
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
-            .expect("a source file lives under the project root")
+            .expect_invariant("a source file lives under the project root")
             .to_str()
-            .expect("a source path under the project root is UTF-8");
+            .expect_invariant("a source path under the project root is UTF-8");
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
@@ -1298,7 +1312,10 @@ impl<'a> Lowering<'a> {
             }
             JavaType::Generic(owner, _) => {
                 if let Some(interface) = crate::admission::specialized_interface(self.program, ty) {
-                    let declaration = self.program.classes().iter()
+                    let declaration = self
+                        .program
+                        .classes()
+                        .iter()
                         .position(|c| c.full_name() == interface.full_name())?;
                     let witness = self.program.classes().iter().position(|c| {
                         !c.is_interface()
@@ -1307,7 +1324,10 @@ impl<'a> Lowering<'a> {
                     return Some(Domain::SpecializedInterface(declaration, witness));
                 }
                 crate::admission::generic_product::instantiated(self.program, ty)?;
-                let class = self.program.classes().iter()
+                let class = self
+                    .program
+                    .classes()
+                    .iter()
                     .position(|class| class.full_name() == *owner)?;
                 return Some(Domain::GenericTextProduct(class));
             }
@@ -1387,7 +1407,9 @@ impl<'a> Lowering<'a> {
         let name = match expression {
             J::Ident(name) => {
                 if scope.contains_key(name) {
-                    unreachable!("local reads and writes resolve before entry state fields");
+                    normalizer_feedback::unreachable!(
+                        "local reads and writes resolve before entry state fields"
+                    );
                 }
                 name
             }

@@ -10,6 +10,7 @@ use super::{
     port_completion::PortSpec,
 };
 use math::{builder as b, Expr};
+use normalizer_feedback::Invariant as _;
 use std::sync::Arc;
 
 pub(crate) use normalizer_ir::executable::RegionExit;
@@ -478,7 +479,9 @@ impl Completion {
             })
             .collect::<Vec<_>>();
         if alternatives.len() == 1 && alternatives[0].guard.as_bool() == Some(true) {
-            return outcome_to_completion(alternatives.into_iter().next().unwrap().outcome);
+            return outcome_to_completion(
+                alternatives.into_iter().next().unwrap_invariant().outcome,
+            );
         }
         let covered =
             covers_terminal_domain(alternatives.iter().map(|alternative| &alternative.guard));

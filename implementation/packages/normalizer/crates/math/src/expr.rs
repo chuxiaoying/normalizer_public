@@ -193,9 +193,14 @@ impl BinOpKind {
             Self::Add => IntegerRingOperator::Add,
             Self::Sub => IntegerRingOperator::Sub,
             Self::Mul => IntegerRingOperator::Mul,
-            Self::Eq | Self::Ne | Self::Lt | Self::Le | Self::Gt | Self::Ge | Self::And | Self::Or => {
-                return None
-            }
+            Self::Eq
+            | Self::Ne
+            | Self::Lt
+            | Self::Le
+            | Self::Gt
+            | Self::Ge
+            | Self::And
+            | Self::Or => return None,
         })
     }
 
@@ -611,7 +616,9 @@ impl Expr {
                 selected.has_dense_number_type()
                     && selected.has_exact_numeric_order()
                     && match default_expr {
-                        Some(_) => unreachable!("a SUM aggregate cannot carry an explicit default"),
+                        Some(_) => normalizer_feedback::unreachable!(
+                            "a SUM aggregate cannot carry an explicit default"
+                        ),
                         None => immutable_vector(relation),
                     }
             }

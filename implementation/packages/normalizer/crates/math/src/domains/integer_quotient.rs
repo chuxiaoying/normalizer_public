@@ -15,7 +15,9 @@ fn key() -> FuncKey {
             Some(Primitive::Number),
             FuncSemantics::pure_function().with_evaluator(Arc::new(|args| {
                 let [dividend, divisor] = args else {
-                    unreachable!("registered integer quotient always has two operands");
+                    normalizer_feedback::unreachable!(
+                        "registered integer quotient always has two operands"
+                    );
                 };
                 let quotient = dividend.as_integer()?.checked_div(&divisor.as_integer()?)?;
                 b::lit_integer(quotient).as_lit().cloned()

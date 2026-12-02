@@ -2,6 +2,7 @@
 //! Operations are distinct from fixed-width words and IEEE binary values.
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, BinOpKind, Expr, Primitive};
+use normalizer_feedback::Invariant as _;
 use num_bigint::{BigInt, Sign};
 use std::cmp::Ordering;
 
@@ -14,20 +15,8 @@ const ROUND: &str = "decimal.round";
 // This caps work for expansion, not the business value or its scale.
 const MAX_RADIX_EXPANSION: u32 = 1_000_000;
 
-/// A known decimal representation or work limit, not an engine failure.
-#[derive(Debug)]
-pub struct DecimalResourceLimit(&'static str);
-
-impl std::fmt::Display for DecimalResourceLimit {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{}; no canonical result was produced", self.0)
-    }
-}
-
-impl std::error::Error for DecimalResourceLimit {}
-
 fn resource_limit(detail: &'static str) -> ! {
-    std::panic::panic_any(DecimalResourceLimit(detail))
+    normalizer_feedback::capacity(format_args!("{detail}; no canonical result was produced"))
 }
 
 fn expansion_limit() -> ! {
@@ -47,7 +36,7 @@ fn checked_rounding_expansion(digits: BigInt) -> u32 {
     }
     digits
         .try_into()
-        .expect("removed places are positive and bounded by the expansion budget")
+        .expect_invariant("removed places are positive and bounded by the expansion budget")
 }
 
 fn combined_scale(left: u32, right: u32) -> u32 {
@@ -87,7 +76,9 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
         (PRODUCT, [a, b]) => Some(View::Multiply(a, b)),
         (ROUND, [value, scale, mode]) => {
             let Some(crate::Lit::Str(mode)) = mode.as_lit() else {
-                unreachable!("decimal round intrinsic must carry a literal rounding mode");
+                normalizer_feedback::unreachable!(
+                    "decimal round intrinsic must carry a literal rounding mode"
+                );
             };
             Some(View::Round(
                 value,
@@ -95,7 +86,9 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
                 match mode.as_str() {
                     "HALF_UP" => Mode::HalfUp,
                     "HALF_EVEN" => Mode::HalfEven,
-                    _ => unreachable!("decimal round intrinsic must carry an admitted rounding mode"),
+                    _ => normalizer_feedback::unreachable!(
+                        "decimal round intrinsic must carry an admitted rounding mode"
+                    ),
                 },
             ))
         }
@@ -325,7 +318,7 @@ pub fn round_at(value: Expr, scale: Expr, mode: Mode) -> Expr {
         }
         let scale: u32 = scale
             .try_into()
-            .expect("scale is nonnegative and smaller than the literal precision");
+            .expect_invariant("scale is nonnegative and smaller than the literal precision");
         return literal(quotient, scale);
     }
     apply(

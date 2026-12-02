@@ -1,6 +1,7 @@
 //! Source-level entry identity and bindings for the business PERS document.
 use super::{ExecutionResult, Loaded, Result};
 use math::{Expr, SymVarOrigin};
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::carrier::{EntryContext as Data, Field, Record};
 use serde_json::json;
 use std::collections::BTreeMap;
@@ -368,13 +369,12 @@ impl EntryContext {
                     .source_identity_states
                     .iter()
                     .filter_map(|(id, (binding, path))| {
-                        let root = result
-                            .source_state_bindings
-                            .get(binding)
-                            .expect("invariant: observed state identity lost its source binding");
-                        let layout = self
-                            .state_shape_at(root, path)
-                            .expect("invariant: observed state identity lost its declared path");
+                        let root = result.source_state_bindings.get(binding).expect_invariant(
+                            "invariant: observed state identity lost its source binding",
+                        );
+                        let layout = self.state_shape_at(root, path).expect_invariant(
+                            "invariant: observed state identity lost its declared path",
+                        );
                         if layout
                             .is_some_and(|ty| !self.types.contains_key(ty.trim_end_matches('?')))
                         {

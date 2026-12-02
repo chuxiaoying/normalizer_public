@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
     "crates/math",
+    "crates/normalizer-feedback",
     "crates/normalizer-ir",
     "crates/simulator-parser",
     "crates/pipeline",

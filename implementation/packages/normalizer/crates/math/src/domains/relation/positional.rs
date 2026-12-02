@@ -66,7 +66,7 @@ pub fn field_at(source: &str, index: Expr, field: &str, ty: Primitive) -> Expr {
     let (slot, name) = match ty {
         Primitive::Number => (&INTEGER_FIELD, "value.ordered_integer_field"),
         Primitive::Boolean => (&BOOLEAN_FIELD, "value.ordered_boolean_field"),
-        _ => unreachable!("validated ordered field domain"),
+        _ => normalizer_feedback::unreachable!("validated ordered field domain"),
     };
     let key = key(
         slot,
@@ -130,7 +130,9 @@ pub fn field_projection(expression: &Expr) -> Option<(&str, &Expr, &str, Primiti
     };
     let (source, index, field) = (&args[0], &args[1], &args[2]);
     let (Some(Lit::Str(source)), Some(Lit::Str(field))) = (source.as_lit(), field.as_lit()) else {
-        unreachable!("ordered field projection must carry literal source and field names");
+        normalizer_feedback::unreachable!(
+            "ordered field projection must carry literal source and field names"
+        );
     };
     Some((source, index, field, ty))
 }

@@ -6,6 +6,7 @@
 
 use crate::ast::*;
 use crate::java_unicode::{self, Surrogates};
+use normalizer_feedback::Invariant as _;
 /// 解析选项。
 ///
 /// Parser 只负责 Java 语言语法；代码生成必须由引擎外的预处理完成。
@@ -1086,7 +1087,9 @@ fn parse_class_body(
                     return Err(p.err("[JAVA-CONSTRUCTOR] expected constructor body"));
                 };
                 if compact {
-                    let statements = body.as_mut().expect("constructor body was parsed");
+                    let statements = body
+                        .as_mut()
+                        .expect_invariant("constructor body was parsed");
                     if !compact_record_body(statements) {
                         return Err(p.err_at(save,
                             "[JAVA-RECORD] compact construction cannot assign a component field or return explicitly; keep only the admitted parameter program"));

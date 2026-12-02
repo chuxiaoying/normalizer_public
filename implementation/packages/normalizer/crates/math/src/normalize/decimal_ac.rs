@@ -3,6 +3,7 @@
 //! additional contraction. Host floating-point values do not use these laws.
 use crate::domains::decimal::{self, Operator, View, VALUE_TAG};
 use crate::{builder as b, BinOpKind as B, Expr, Lit, SortContext, SymVarOrigin};
+use normalizer_feedback::Invariant as _;
 
 fn shape(value: &Expr, ctx: &dyn SortContext) -> Option<bool> {
     if matches!(decimal::view(value), Some(View::Literal(..))) {
@@ -158,5 +159,5 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     terms
         .into_iter()
         .reduce(|left, right| b::binop_public(op, left, right))
-        .expect("sum or product has at least one term")
+        .expect_invariant("sum or product has at least one term")
 }

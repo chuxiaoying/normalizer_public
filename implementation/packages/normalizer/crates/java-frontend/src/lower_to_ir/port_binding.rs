@@ -1,6 +1,7 @@
 //! Java admission binds source declarations into checked immutable port types.
 use super::*;
 use crate::admission::source_ports::SourcePort;
+use normalizer_feedback::Invariant as _;
 
 fn scalar_domain(ty: &JavaType) -> Option<Ty> {
     match ty {
@@ -73,7 +74,7 @@ pub(super) fn contracts(
                 .collect::<Result<_>>()?;
             let origin = Origin {
                 path: p.source_path.clone(),
-                excerpt: p.endpoint.rsplit('.').next().unwrap().into(),
+                excerpt: p.endpoint.rsplit('.').next().unwrap_invariant().into(),
             };
             let port = Port::from_source(
                 origin,

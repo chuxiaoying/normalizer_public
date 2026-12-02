@@ -2,6 +2,7 @@
 //! object's scalar content keeps its input origin, while writes to a fresh
 //! object are projected only when its content crosses the entry boundary.
 use super::*;
+use normalizer_feedback::Invariant as _;
 
 #[derive(Clone)]
 enum Origin {
@@ -232,7 +233,11 @@ impl Engine<'_> {
         }
         let origin = match origin {
             BorrowedRoot::Parameter(path) => Origin::Parameter { path, nullable },
-            BorrowedRoot::State(binding, path) => Origin::State { binding, path, nullable },
+            BorrowedRoot::State(binding, path) => Origin::State {
+                binding,
+                path,
+                nullable,
+            },
         };
         self.source_objects
             .objects
@@ -291,12 +296,16 @@ impl Engine<'_> {
             ),
             // The sole slot installer registers this exact borrowed owner
             // before returning; failed installation stops execution.
-            _ => unreachable!("registered child slot has no borrowed owner"),
+            _ => normalizer_feedback::unreachable!("registered child slot has no borrowed owner"),
         };
         let fields = self
             .entry_context
             .nominal_fields(&nominal)
-            .unwrap_or_else(|| unreachable!("registered borrowed child must retain its checked nominal layout"))
+            .unwrap_or_else(|| {
+                normalizer_feedback::unreachable!(
+                    "registered borrowed child must retain its checked nominal layout"
+                )
+            })
             .clone();
         let child = self.heap.new_path_object().id();
         self.install_borrowed_executable_layout(child, &nominal, origin, nullable, &fields)?;
@@ -304,14 +313,19 @@ impl Engine<'_> {
         self.local_object_layouts
             .get_mut(&parent)
             .and_then(|layout| layout.get_mut(field))
-            .unwrap_or_else(|| unreachable!("registered borrowed child must retain its parent field slot"))
+            .unwrap_or_else(|| {
+                normalizer_feedback::unreachable!(
+                    "registered borrowed child must retain its parent field slot"
+                )
+            })
             .value = b::heap_ref(child);
         Ok(())
     }
 
     pub(super) fn executable_assembly_object(&mut self, identity: &str, nominal: &str) -> Value {
         let id = self.acquire_source_state_root_id(format!("assembly:{identity}"));
-        if let std::collections::btree_map::Entry::Vacant(slot) = self.source_objects.objects.entry(id)
+        if let std::collections::btree_map::Entry::Vacant(slot) =
+            self.source_objects.objects.entry(id)
         {
             slot.insert((nominal.to_owned(), Origin::Assembly));
             self.local_object_layouts.insert(id, BTreeMap::new());
@@ -403,7 +417,9 @@ impl Engine<'_> {
         // Field access, port snapshots and result snapshots already separate
         // heap-backed receivers from null or unsupported source values.
         let Some(id) = reference.as_heap_ref() else {
-            unreachable!("checked source receiver is not an acquired heap object");
+            normalizer_feedback::unreachable!(
+                "checked source receiver is not an acquired heap object"
+            );
         };
         if matches!(self.source_objects.objects[&id].1, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
@@ -459,7 +475,9 @@ impl Engine<'_> {
     ) -> Result<Value> {
         // Every caller forwards a reference already paired with its heap ID.
         let Some(id) = reference.as_heap_ref() else {
-            unreachable!("source field read requires its checked heap reference");
+            normalizer_feedback::unreachable!(
+                "source field read requires its checked heap reference"
+            );
         };
         let initial = self.local_object_layouts[&id]
             .get(name)
@@ -487,8 +505,8 @@ impl Engine<'_> {
         if left_partition && right_partition {
             let order = self.execution_order(true);
             let key = |(guard, _): &(Expr, Expr)| math::canonical_order_key(guard, &order);
-            let a = left.as_case_when().unwrap().iter().map(key);
-            let z = right.as_case_when().unwrap().iter().map(key);
+            let a = left.as_case_when().unwrap_invariant().iter().map(key);
+            let z = right.as_case_when().unwrap_invariant().iter().map(key);
             if a.cmp(z).is_gt() {
                 std::mem::swap(&mut left, &mut right);
             }
@@ -711,7 +729,11 @@ impl Engine<'_> {
         let metadata = self
             .entry_context
             .nominal_fields(self.entry_context.return_type())
-            .unwrap_or_else(|| unreachable!("an executable return layout has its declared nominal fields"))
+            .unwrap_or_else(|| {
+                normalizer_feedback::unreachable!(
+                    "an executable return layout has its declared nominal fields"
+                )
+            })
             .clone();
         let projected = fields
             .iter()
@@ -730,7 +752,9 @@ impl Engine<'_> {
                         Ok((guard.clone(), value))
                     })
                     .collect::<Result<Vec<_>>>()?;
-                let (_, last) = values.pop().expect("snapshot has a normal domain");
+                let (_, last) = values
+                    .pop()
+                    .expect_invariant("snapshot has a normal domain");
                 let result = if values.is_empty() {
                     last
                 } else {

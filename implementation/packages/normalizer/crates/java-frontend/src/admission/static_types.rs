@@ -1,5 +1,6 @@
 //! Source-level type and name evidence. This pass sees all branches and methods;
 //! a concrete execution path is not evidence that the other source compiles.
+use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp as B, JavaClass, JavaExpr as E, JavaLit, JavaMethod, JavaProgram, JavaStatement as S,
     JavaType, JavaUnaryOp as U,
@@ -96,7 +97,7 @@ impl Kind {
 fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -> bool {
     use num_bigint::BigInt as Integer;
     let value = Integer::parse_bytes(digits.as_bytes(), radix)
-        .expect("source parser has checked the numeric token");
+        .expect_invariant("source parser has checked the numeric token");
     let zero = Integer::from(0);
     if value == zero {
         return true;
@@ -796,7 +797,9 @@ impl Admission<'_> {
                 }
                 if let Some(E::FieldAccess { target, field }) = target.as_deref() {
                     let E::Ident(owner) = target.as_ref() else {
-                        unreachable!("call collection checked the field receiver owner");
+                        normalizer_feedback::unreachable!(
+                            "call collection checked the field receiver owner"
+                        );
                     };
                     if owner == "this" {
                         self.check_receiver_use(field)?;
@@ -885,8 +888,10 @@ impl Admission<'_> {
                 for arg in args {
                     let kind = self.expression(arg, scope)?;
                     let exact = kind == Kind::Text
-                        && self.declared_type(arg, scope).as_ref().is_none_or(|ty|
-                            super::platform_string_type(self.program, ty));
+                        && self
+                            .declared_type(arg, scope)
+                            .as_ref()
+                            .is_none_or(|ty| super::platform_string_type(self.program, ty));
                     if !exact && kind != Kind::Null {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -896,12 +901,17 @@ impl Admission<'_> {
                     exact_text_actuals.push(exact);
                 }
                 let inferred = super::generic_product::infer_text_diamond(
-                    self.program, owner, target, &exact_text_actuals,
+                    self.program,
+                    owner,
+                    target,
+                    &exact_text_actuals,
                 )
-                .ok_or_else(|| self.diagnostic(
-                    "NORM-SOURCE-TYPE",
-                    &format!("generic constructor {owner} needs a proved String instantiation"),
-                ))?;
+                .ok_or_else(|| {
+                    self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!("generic constructor {owner} needs a proved String instantiation"),
+                    )
+                })?;
                 self.check_constructor_visibility(&inferred, args.len())?;
                 self.product_constructors
                     .borrow_mut()
@@ -1406,7 +1416,11 @@ impl Admission<'_> {
         let actual = self.expression_in_context(
             value,
             scope,
-            if is_compound { None } else { target_type.as_ref() },
+            if is_compound {
+                None
+            } else {
+                target_type.as_ref()
+            },
         )?;
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
@@ -1734,7 +1748,7 @@ impl Admission<'_> {
                     if super::fixed_for::BoundedControlFor::from_header(
                         Some(init.as_ref()), cond.as_ref(), Some(update), body,
                     ).is_some() {
-                        let condition = cond.as_ref().expect("closed induction condition");
+                        let condition = cond.as_ref().expect_invariant("closed induction condition");
                         self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
                     }
                     if let (Some(_), E::Assign { target, value, is_compound }) =
@@ -1749,7 +1763,7 @@ impl Admission<'_> {
                     self.block(body, &mut loop_scope)?;
                     if assignment.is_some() {
                         let header = super::fixed_for::FixedFor::from_header(Some(init), cond.as_ref(), Some(update))
-                            .expect("structural admission proved the fixed assignment counter");
+                            .expect_invariant("structural admission proved the fixed assignment counter");
                         self.prove_initialized_counter(&header, body, scope)?;
                     }
                 }
@@ -1943,7 +1957,11 @@ pub(super) fn validate(
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
 ) -> Result<
-    (super::FreshCallBindings, BTreeMap<usize, String>, super::ProductConstructorBindings),
+    (
+        super::FreshCallBindings,
+        BTreeMap<usize, String>,
+        super::ProductConstructorBindings,
+    ),
     String,
 > {
     if class.is_record()

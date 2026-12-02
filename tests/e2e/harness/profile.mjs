@@ -66,7 +66,7 @@ export function assertProfile(mode, input) {
     });
     if (limited.error) throw limited.error;
     assert.equal(limited.signal, null, file + ': CLI terminated by signal');
-    assertRejection(limited, file, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE',
+    assertRejection(limited, file, ['[NORM-ANALYSIS-INCOMPLETE]', 'kind=ANALYSIS_INCOMPLETE', 'panic_kind=CAPACITY',
       candidate ? 'normalization candidate_nodes budget exhausted'
         : nested ? 'normalization steps budget exhausted' : 'normalization steps budget exhausted after 0 steps']);
     return;

@@ -1,6 +1,7 @@
 //! rebuild-with-children 骨架 —— 递归化简子节点后重建同型节点。
 
 use crate::expr::{Expr, ExprKind};
+use normalizer_feedback::Invariant as _;
 
 /// 递归化简所有子表达式，用原节点的身份/运算符/FuncKey 原样重建。
 pub(crate) fn rebuild_with_children_simplified(
@@ -157,7 +158,10 @@ fn rebuild_relation_with_children_simplified(
                 branch.filters = branch.filters.iter().map(recurse).collect();
                 branch
             });
-            RelationExpr::projected_union(mapped.next().expect("nonempty projected union"), mapped)
+            RelationExpr::projected_union(
+                mapped.next().expect_invariant("nonempty projected union"),
+                mapped,
+            )
         }
         RelationExpr::Grouped(_) | RelationExpr::RecordProjection { .. } => relation.clone(),
     }

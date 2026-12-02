@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+normalizer-feedback = { path = "../normalizer-feedback" }
 normalizer-ir = { path = "../normalizer-ir" }
 num-bigint = "0.4"
 simulator-parser = { path = "../simulator-parser" }

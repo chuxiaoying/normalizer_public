@@ -1,5 +1,6 @@
 use super::*;
 use crate::kernel_input::source_arrays::LocalIntArray;
+use normalizer_feedback::Invariant as _;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Arithmetic {
@@ -124,7 +125,9 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
     // The caller screens the whole guard; recursion only descends through
     // CASE and AND/OR children, never into a sealed SQL relation or null test.
     if value.may_observe_sql_unknown() {
-        unreachable!("effect guard specialization requires a screened two-valued guard");
+        normalizer_feedback::unreachable!(
+            "effect guard specialization requires a screened two-valued guard"
+        );
     }
     if b::path_implies(domain, value) {
         return b::lit_bool(true);
@@ -410,9 +413,9 @@ impl<'a> Engine<'a> {
         fields: &BTreeMap<String, AdmittedConstant>,
     ) -> Result<i64> {
         need(
-            fields.values().all(|constant| {
-                matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
-            }),
+            fields
+                .values()
+                .all(|constant| matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)),
             "local object layout needs closed scalar fields",
         )?;
         let id = self.heap.new_path_object().id();
@@ -512,7 +515,7 @@ impl<'a> Engine<'a> {
             "lexical cell requires an acquired reference",
         )?;
         let reference = value.scalar()?;
-        assert!(
+        normalizer_feedback::assert_invariant!(
             reference
                 .as_heap_ref()
                 .is_some_and(|id| self.lexical_cells.contains(&id)),
@@ -534,7 +537,9 @@ impl<'a> Engine<'a> {
             .as_heap_ref()
             .filter(|id| self.closure_captures.contains_key(id))
             .unwrap_or_else(|| {
-                unreachable!("source callback references are allocated closures or null")
+                normalizer_feedback::unreachable!(
+                    "source callback references are allocated closures or null"
+                )
             });
         Ok((reference, Some(id)))
     }
@@ -667,7 +672,7 @@ impl<'a> Engine<'a> {
                     .entry_context
                     .source_parameter_field_type(input, name)
                     .unwrap_or_else(|| {
-                        unreachable!(
+                        normalizer_feedback::unreachable!(
                             "an acquired record parameter field has its checked source domain"
                         )
                     });
@@ -675,7 +680,9 @@ impl<'a> Engine<'a> {
                 // parameter path, as in the Java source route.
                 let sort = match (fields.get(name), domain) {
                     (Some(Ty::Integer), "number") => {
-                        unreachable!("a source record parameter uses decimal numeric fields")
+                        normalizer_feedback::unreachable!(
+                            "a source record parameter uses decimal numeric fields"
+                        )
                     }
                     (Some(Ty::Decimal), "number") => Some(ScalarSymbolType::ExactDecimal),
                     (Some(Ty::Bool), "bool") => Some(ScalarSymbolType::Boolean),
@@ -815,7 +822,7 @@ impl<'a> Engine<'a> {
                     return Err(fail("spread requires an acquired numeric tuple"));
                 };
                 if !matches!(*item, Ty::Integer | Ty::Decimal) {
-                    unreachable!("source vector spread has numeric elements");
+                    normalizer_feedback::unreachable!("source vector spread has numeric elements");
                 }
                 let array = value.scalar()?;
                 let items = array
@@ -870,12 +877,10 @@ impl<'a> Engine<'a> {
                 crate::preprocess::out_of_source(location, target)
             }
             Node::ReadClock => Ok(self.observe_clock(path)),
-            Node::ExactNumericTruth { digits, .. } => {
-                Ok(Value::Term(
-                    Ty::Bool,
-                    b::lit_bool(digits.bytes().any(|digit| digit != b'0')),
-                ))
-            }
+            Node::ExactNumericTruth { digits, .. } => Ok(Value::Term(
+                Ty::Bool,
+                b::lit_bool(digits.bytes().any(|digit| digit != b'0')),
+            )),
 
             Node::ReadState { path: fields } => self.read_declared_state(fields, &path),
             Node::ObserveTuple(observation) => self.observe_tuple(observation, env, path),
@@ -900,7 +905,7 @@ impl<'a> Engine<'a> {
                 };
                 let a = left.scalar()?;
                 let z = right.scalar()?;
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     (left.ty() == Ty::Text || a.is_null())
                         && (right.ty() == Ty::Text || z.is_null()),
                     "source text comparison operands are text or null",
@@ -1056,7 +1061,7 @@ impl<'a> Engine<'a> {
             }
             Node::TrimText { value } => {
                 let text = self.node(value, env, path)?;
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     text.ty() == Ty::Text || text.scalar().is_ok_and(|value| value.is_null()),
                     "source trim operand is text or null",
                 );
@@ -1108,7 +1113,7 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::UnknownInput, b::lit_null()));
                 };
                 let scalar = value.scalar()?;
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     value.ty() == Ty::UnknownInput || scalar.is_null() || value.ty() == Ty::Ref,
                     "source wide conversion preserves references and null",
                 );
@@ -1149,7 +1154,9 @@ impl<'a> Engine<'a> {
                     }
                     Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
                     Ty::Ref => self.source_reference_equality(scalar, b::lit_null(), true)?,
-                    _ => unreachable!("source presence test has a reference-like operand"),
+                    _ => normalizer_feedback::unreachable!(
+                        "source presence test has a reference-like operand"
+                    ),
                 };
                 Ok(Value::Term(
                     Ty::Bool,
@@ -1159,7 +1166,9 @@ impl<'a> Engine<'a> {
             Node::WideTextLiteralEqual { value, literal } => {
                 let Some((value, literal, path)) = self.node_pair(value, literal, env, path)?
                 else {
-                    unreachable!("native wide-text comparison has acquired inputs on a live path");
+                    normalizer_feedback::unreachable!(
+                        "native wide-text comparison has acquired inputs on a live path"
+                    );
                 };
                 let test = b::eq(value.scalar()?, literal.scalar()?);
                 Ok(Value::Term(
@@ -1191,7 +1200,9 @@ impl<'a> Engine<'a> {
                     "unconditional throw must own the entry domain",
                 )?;
                 let Some(Value::Term(Ty::UnknownInput, value)) = env.get(name) else {
-                    unreachable!("the native throw carries the checked entry parameter");
+                    normalizer_feedback::unreachable!(
+                        "the native throw carries the checked entry parameter"
+                    );
                 };
                 self.realtime_completion = realtime_state::Completion::ThrowValue(value.clone());
                 Ok(Value::Term(Ty::Unit, b::lit_null()))
@@ -1219,7 +1230,9 @@ impl<'a> Engine<'a> {
             Node::Undefined => Ok(Value::Term(Ty::Unit, b::lit_null())),
             Node::IsUndefined { value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
-                    unreachable!("destructure default tests an acquired field on a live path");
+                    normalizer_feedback::unreachable!(
+                        "destructure default tests an acquired field on a live path"
+                    );
                 };
                 Ok(Value::Term(Ty::Bool, b::lit_bool(value.ty() == Ty::Unit)))
             }
@@ -1290,7 +1303,7 @@ impl<'a> Engine<'a> {
                     )?;
                     self.local_object_layouts
                         .get_mut(&id)
-                        .expect("admitted data record")
+                        .expect_invariant("admitted data record")
                         .remove(&key);
                     Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
                 } else if matches!(record.ty(), Ty::Record(_)) {
@@ -1382,7 +1395,7 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
                     "source decimal product operands are exact decimals",
                 );
@@ -1422,7 +1435,7 @@ impl<'a> Engine<'a> {
                     "affine recurrence requires an acquired integer",
                 )?;
                 if *step <= 0 || increment % step != 0 {
-                    unreachable!("affine proof certifies the step and slope");
+                    normalizer_feedback::unreachable!("affine proof certifies the step and slope");
                 }
                 let slope = increment / step;
                 let input = value.scalar()?;
@@ -1528,11 +1541,15 @@ impl<'a> Engine<'a> {
                                 fail("virtual dispatch needs a closed acquired implementation")
                             })?;
                     let target = targets.get(nominal).unwrap_or_else(|| {
-                        unreachable!("source virtual receiver has its nominal target mapping")
+                        normalizer_feedback::unreachable!(
+                            "source virtual receiver has its nominal target mapping"
+                        )
                     });
                     let (name, callee) =
                         program.functions.get_key_value(target).unwrap_or_else(|| {
-                            unreachable!("source virtual targets are linked executable bodies")
+                            normalizer_feedback::unreachable!(
+                                "source virtual targets are linked executable bodies"
+                            )
                         });
                     need(
                         callee.signature.returns == *returns,
@@ -1562,10 +1579,15 @@ impl<'a> Engine<'a> {
                 defaults,
             } => {
                 let program = self.executable;
-                let (name, function) = program
-                    .functions
-                    .get_key_value(function)
-                    .unwrap_or_else(|| unreachable!("source call targets a linked executable body"));
+                let (name, function) =
+                    program
+                        .functions
+                        .get_key_value(function)
+                        .unwrap_or_else(|| {
+                            normalizer_feedback::unreachable!(
+                                "source call targets a linked executable body"
+                            )
+                        });
                 let returns = &function.signature.returns;
                 let Some((mut values, mut path)) = self.call_arguments(arguments, env, path)?
                 else {
@@ -1613,10 +1635,15 @@ impl<'a> Engine<'a> {
             }
             Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
                 let program = self.executable;
-                let (name, function) = program
-                    .functions
-                    .get_key_value(function)
-                    .unwrap_or_else(|| unreachable!("source call targets a linked executable body"));
+                let (name, function) =
+                    program
+                        .functions
+                        .get_key_value(function)
+                        .unwrap_or_else(|| {
+                            normalizer_feedback::unreachable!(
+                                "source call targets a linked executable body"
+                            )
+                        });
                 let returns = &function.signature.returns;
                 need(
                     function.signature.parameters.len() == args.len(),
@@ -1643,7 +1670,11 @@ impl<'a> Engine<'a> {
                 let path = if matches!(n, Node::InvokeObject { .. }) {
                     let receiver = values
                         .first()
-                        .unwrap_or_else(|| unreachable!("source instance calls include a receiver"))
+                        .unwrap_or_else(|| {
+                            normalizer_feedback::unreachable!(
+                                "source instance calls include a receiver"
+                            )
+                        })
                         .clone();
                     let live = self.executable_object_accesses(receiver, path)?;
                     math::normalize(
@@ -1667,10 +1698,9 @@ impl<'a> Engine<'a> {
                 args,
                 record_arguments,
             } => {
-                let typed = self
-                    .checked_ports
-                    .get(contract)
-                    .unwrap_or_else(|| unreachable!("source external call has a checked contract"));
+                let typed = self.checked_ports.get(contract).unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!("source external call has a checked contract")
+                });
                 let signature = typed.declaration.parameters.clone();
                 let returns = typed.completion.returns.clone();
                 need(
@@ -1685,7 +1715,11 @@ impl<'a> Engine<'a> {
                 let resolved = self
                     .entry_context
                     .bound_external_location(contract)
-                    .unwrap_or_else(|| unreachable!("source external call has a bound endpoint"));
+                    .unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!(
+                            "source external call has a bound endpoint"
+                        )
+                    });
                 need(
                     resolved == endpoint,
                     "external endpoint disagrees with its bound declaration",
@@ -1715,7 +1749,9 @@ impl<'a> Engine<'a> {
                     let raw = value.scalar()?;
                     if let Some(owner) = record_arguments.get(&index) {
                         let Ty::Record(fields) = ty else {
-                            unreachable!("source record snapshot has a record contract");
+                            normalizer_feedback::unreachable!(
+                                "source record snapshot has a record contract"
+                            );
                         };
                         let actual = self.source_objects.nominal_owner(&raw);
                         need(
@@ -1799,12 +1835,16 @@ impl<'a> Engine<'a> {
                     };
                     path = active;
                     let Value::LocalIntArray(row) = row else {
-                        unreachable!("an inline matrix row is a lowered integer array allocation");
+                        normalizer_feedback::unreachable!(
+                            "an inline matrix row is a lowered integer array allocation"
+                        );
                     };
                     let identity = match row {
                         LocalIntArray::Concrete(array) => array.reference(),
                         LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
-                            unreachable!("a live inline matrix row has a concrete allocation")
+                            normalizer_feedback::unreachable!(
+                                "a live inline matrix row has a concrete allocation"
+                            )
                         }
                     };
                     self.realtime_store.store_guarded(
@@ -1836,12 +1876,16 @@ impl<'a> Engine<'a> {
                     // Length is a total observation of this acquired identity
                     // only when the carrier is intrinsically non-null.
                     if null.as_bool() == Some(false) {
-                        self.source_relations.acquired_lengths.insert(length.clone());
+                        self.source_relations
+                            .acquired_lengths
+                            .insert(length.clone());
                     }
                     self.source_nonnull_array_path(active, null);
                     length
                 } else {
-                    unreachable!("the Java adapter emits length only for an acquired array or row relation");
+                    normalizer_feedback::unreachable!(
+                        "the Java adapter emits length only for an acquired array or row relation"
+                    );
                 };
                 Ok(Value::Term(
                     Ty::Integer,
@@ -1951,7 +1995,9 @@ impl<'a> Engine<'a> {
                 let mut layout = BTreeMap::new();
                 for (field, argument) in field_arguments {
                     let Some(value) = acquired.get(*argument) else {
-                        unreachable!("record field indices refer to checked constructor arguments");
+                        normalizer_feedback::unreachable!(
+                            "record field indices refer to checked constructor arguments"
+                        );
                     };
                     need(
                         layout.insert(field.clone(), value.clone()).is_none(),
@@ -1979,7 +2025,9 @@ impl<'a> Engine<'a> {
                         .get_mut(&id)
                         .and_then(|layout| layout.get_mut(field))
                     else {
-                        unreachable!("Java lowers each initializer with its declared field");
+                        normalizer_feedback::unreachable!(
+                            "Java lowers each initializer with its declared field"
+                        );
                     };
                     need(
                         value.ty() == slot.ty,
@@ -1997,7 +2045,9 @@ impl<'a> Engine<'a> {
             } => {
                 let checked = self.executable;
                 let Some((name, function)) = checked.functions.get_key_value(initializer) else {
-                    unreachable!("a constructor invocation carries its compiled function key");
+                    normalizer_feedback::unreachable!(
+                        "a constructor invocation carries its compiled function key"
+                    );
                 };
                 let id = self.allocate_executable_object(nominal, fields)?;
                 let reference = Value::Term(Ty::Ref, b::heap_ref(id));
@@ -2023,7 +2073,9 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Ref, b::lit_null()));
                 };
                 let Value::Rows(rows) = rows else {
-                    unreachable!("source ordered row indexing has a bound relation");
+                    normalizer_feedback::unreachable!(
+                        "source ordered row indexing has a bound relation"
+                    );
                 };
                 need(
                     index.ty() == Ty::Integer,
@@ -2131,9 +2183,9 @@ impl<'a> Engine<'a> {
                 if path.as_bool() == Some(false) {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 }
-                let slot = env
-                    .get_mut(name)
-                    .unwrap_or_else(|| unreachable!("a source increment has a bound local slot"));
+                let slot = env.get_mut(name).unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!("a source increment has a bound local slot")
+                });
                 need(
                     slot.ty() == Ty::Integer,
                     "increment requires an integer local slot",
@@ -2162,7 +2214,9 @@ impl<'a> Engine<'a> {
             }
             Node::ReadCell { cell } => {
                 let Some((cell, path)) = self.node_operand(cell, env, path)? else {
-                    unreachable!("a source listener reads its bound cell on a continuing path");
+                    normalizer_feedback::unreachable!(
+                        "a source listener reads its bound cell on a continuing path"
+                    );
                 };
                 let cell = self.checked_lexical_cell(cell)?;
                 Ok(Value::Term(
@@ -2177,10 +2231,15 @@ impl<'a> Engine<'a> {
                 arity,
             } => {
                 let program = self.executable;
-                let (name, target) = program
-                    .functions
-                    .get_key_value(function)
-                    .unwrap_or_else(|| unreachable!("a source closure carries its registered function key"));
+                let (name, target) =
+                    program
+                        .functions
+                        .get_key_value(function)
+                        .unwrap_or_else(|| {
+                            normalizer_feedback::unreachable!(
+                                "a source closure carries its registered function key"
+                            )
+                        });
                 need(
                     captures.len().checked_add(*arity) == Some(target.signature.parameters.len()),
                     "closure captures and invocation arity do not match its function",
@@ -2211,7 +2270,7 @@ impl<'a> Engine<'a> {
             }
             Node::SameClosure { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
-                    unreachable!("a source listener compares its bound cell and callback on a continuing path");
+                    normalizer_feedback::unreachable!("a source listener compares its bound cell and callback on a continuing path");
                 };
                 let left = self.checked_callback(left)?.1;
                 let right = self.checked_callback(right)?.1;
@@ -2245,7 +2304,9 @@ impl<'a> Engine<'a> {
                 self.execute_call_frame(name, function, captures, path)
             }
             Node::Var { name } => Ok(env.get(name).cloned().unwrap_or_else(|| {
-                unreachable!("a source variable has an acquired frame slot: {name}")
+                normalizer_feedback::unreachable!(
+                    "a source variable has an acquired frame slot: {name}"
+                )
             })),
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
             Node::If {
@@ -2298,7 +2359,7 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     left.ty() == Ty::Bool && right.ty() == Ty::Bool,
                     "source eager Boolean operands have Boolean types",
                 );
@@ -2381,7 +2442,7 @@ impl<'a> Engine<'a> {
                     Node::Le { .. } => BinOpKind::Le,
                     _ => BinOpKind::Eq,
                 };
-                assert!(
+                normalizer_feedback::assert_invariant!(
                     op == BinOpKind::Eq || l.ty() == Ty::Integer,
                     "source ordered comparisons use exact integers",
                 );
@@ -2436,7 +2497,9 @@ impl<'a> Engine<'a> {
             Value::Term(Ty::Integer, expr) | Value::IntegerFloor { value: expr, .. } => {
                 Value::Term(Ty::Decimal, expr)
             }
-            _ => unreachable!("checked widening requires an exact integer value"),
+            _ => normalizer_feedback::unreachable!(
+                "checked widening requires an exact integer value"
+            ),
         }
     }
 

@@ -45,7 +45,9 @@ pub(crate) fn fold_default_if_blank(key: crate::FuncKey, args: &[Expr]) -> Optio
         return None;
     }
     let [value, fallback] = args else {
-        unreachable!("defaultIfBlank intrinsic must have exactly two operands");
+        normalizer_feedback::unreachable!(
+            "defaultIfBlank intrinsic must have exactly two operands"
+        );
     };
     if value == fallback {
         return Some(value.clone());
@@ -117,7 +119,9 @@ pub fn trim(value: Expr) -> Expr {
                 .with_null_behavior(vec![0], Lit::Null)
                 .with_evaluator(std::sync::Arc::new(|args| {
                     let [text] = args else {
-                        unreachable!("registered text trim always has one operand");
+                        normalizer_feedback::unreachable!(
+                            "registered text trim always has one operand"
+                        );
                     };
                     let units = text.text_units()?;
                     let first = units.iter().position(|&unit| unit > 0x20);

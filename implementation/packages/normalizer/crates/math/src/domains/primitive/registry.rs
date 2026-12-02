@@ -2,6 +2,7 @@
 //! A Call carries the key returned by registration, not a host method name.
 
 use crate::expr::Lit;
+use normalizer_feedback::Invariant as _;
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock, RwLock};
 
@@ -115,7 +116,7 @@ fn verify_repeated_contract(
         (Some(registered), Some(supplied)) => Arc::ptr_eq(registered, supplied),
         _ => false,
     };
-    assert!(
+    normalizer_feedback::assert_invariant!(
         entry.return_type == return_type
             && entry.semantics.null_behavior == semantics.null_behavior
             && same_evaluator,
@@ -139,19 +140,18 @@ pub fn register_func(
     let reg = registry();
     // Recheck under the writer so concurrent first registrations share a key.
     {
-        let current = reg.read().unwrap();
+        let current = reg.read().unwrap_invariant();
         if let Some(key) = current.existing_key(&key_hint, return_type, &semantics) {
             return key;
         }
     }
-    let mut writer = reg.write().unwrap();
+    let mut writer = reg.write().unwrap_invariant();
     if let Some(key) = writer.existing_key(&key_hint, return_type, &semantics) {
         return key;
     }
-    let key = FuncKey(
-        u32::try_from(writer.entries.len())
-            .expect("[NORM-ANALYSIS-INCOMPLETE] primitive contract registry exhausted"),
-    );
+    let key = FuncKey(u32::try_from(writer.entries.len()).unwrap_or_else(|_| {
+        normalizer_feedback::capacity("primitive contract registry exhausted")
+    }));
     writer.entries.push(FuncEntry {
         name: name.to_owned(),
         param_types,
@@ -164,13 +164,13 @@ pub fn register_func(
 
 /// 查询 FuncKey 对应的函数名（用于 Display）。
 pub fn func_name(key: FuncKey) -> String {
-    let r = registry().read().unwrap();
+    let r = registry().read().unwrap_invariant();
     r.entries[key.0 as usize].name.clone()
 }
 
 /// 查询 FuncKey 对应的返回类型（None = Pending / Void）。
 pub fn func_return_type(key: FuncKey) -> Option<crate::primitive_enum::Primitive> {
-    let r = registry().read().unwrap();
+    let r = registry().read().unwrap_invariant();
     r.entries[key.0 as usize].return_type
 }
 
@@ -178,14 +178,14 @@ pub fn func_return_type(key: FuncKey) -> Option<crate::primitive_enum::Primitive
 ///
 /// 对外暴露：math::constant_fold 需要 pub 访问；外部测试也可读取（读不可改）。
 pub fn func_semantics(key: FuncKey) -> FuncSemantics {
-    let r = registry().read().unwrap();
+    let r = registry().read().unwrap_invariant();
     r.entries[key.0 as usize].semantics.clone()
 }
 
 pub(crate) fn func_signature(
     key: FuncKey,
 ) -> (String, Vec<crate::Primitive>, Option<crate::Primitive>) {
-    let registry = registry().read().unwrap();
+    let registry = registry().read().unwrap_invariant();
     let entry = &registry.entries[key.0 as usize];
     (
         entry.name.clone(),

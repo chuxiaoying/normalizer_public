@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 // JavaScript/TypeScript syntax front-end. It lowers a deliberately explicit
 // event subset to the language-neutral IR; it does not execute code or infer
 // framework/template semantics.
@@ -90,7 +91,7 @@ export function exactIntegerLiteral(node, sf) {
       if (trimmed > BigInt(trailingZeroes)) return undefined;
       value = BigInt(digits.slice(0, digits.length - Number(trimmed)));
     } else {
-      if (radix > 1_000_000n) throw new Error('[NORM-ANALYSIS-INCOMPLETE] exact integer expansion budget exceeded');
+      if (radix > 1_000_000n) panic.capacity('exact integer expansion budget exceeded');
       value = BigInt(digits + '0'.repeat(Number(radix)));
     }
   }
@@ -114,7 +115,7 @@ export function exactDecimalToken(node, sf) {
   const [, whole, fraction = '', exponent = '0'] = parts;
   const power = BigInt(exponent) - BigInt(fraction.length);
   if (power < -1_000_000n || power > 1_000_000n)
-    throw new Error('[NORM-ANALYSIS-INCOMPLETE] exact decimal literal expansion budget exceeded');
+    panic.capacity('exact decimal literal expansion budget exceeded');
   return {digits: (whole + fraction).replace(/^0+/, '') || '0', power: Number(power), negative};
 }
 

@@ -1,6 +1,7 @@
 //! Bind declared application types within the source package and import scope.
 //! A simple type name never chooses a declaration in an unrelated package.
 use crate::ast::*;
+use normalizer_feedback::Invariant as _;
 use std::{
     cell::RefCell,
     collections::{BTreeMap, BTreeSet},
@@ -181,7 +182,7 @@ impl JavaProgram {
             for import in &class.imports {
                 let (_, short) = import
                     .rsplit_once('.')
-                    .expect("parsed single-type import is qualified");
+                    .expect_invariant("parsed single-type import is qualified");
                 if qualify_names
                     && (imports.get(short).is_some_and(|prior| prior != import)
                         || units.iter().any(|(defined, file)| {

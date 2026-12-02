@@ -1,7 +1,7 @@
 import { readSourceText } from './source-text.mjs';
 // Standalone TypeScript source, checked and lowered without executing user code.
 // It parses, never executes, the module and uses the shared PERS kernel.
-import { DiagnosticFailure } from '../diagnostics/internal.mjs';
+import { DiagnosticFailure, panic } from '../diagnostics/internal.mjs';
 import { dirname } from 'node:path';
 import ts from 'typescript';
 import { closedReceiver } from './module-receiver.mjs';
@@ -55,7 +55,7 @@ function declaredRecord(node, checker) {
   const visit = (type, active) => {
     if (active.has(type)) return;
     if (--remaining < 0 || active.size > 96)
-      throw new Error('[NORM-ANALYSIS-INCOMPLETE] named record shape expansion exceeds its analysis budget');
+      panic.capacity('named record shape expansion exceeds its analysis budget');
     active.add(type);
     try { return resolvedRecord(type, checker, node, nested => visit(nested, active)); }
     finally { active.delete(type); }
@@ -236,7 +236,7 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
 
 function compile(source, file, entry, physicalPath, linked) {
   if (entry.includes('.')) {
-    if (!linked) throw new Error('invariant: object receiver requires the admitted TypeScript project graph');
+    if (!linked) panic.unreachable('object receiver requires the admitted TypeScript project graph');
     const {ast: sf} = linked;
     const {fn, fields, assembly} = closedReceiver(sf, entry, fail, {linked: true});
     const formals = namedParameters(fn.parameters);
@@ -726,7 +726,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const label = origin.name + '#' + declaration.name?.text;
       if (active.has(declaration)) fail('recursive linked function is not a closed scalar helper: ' + label);
       if (--linkedCallBudget < 0 || active.size >= 128) {
-        throw new Error('[NORM-ANALYSIS-INCOMPLETE] linked helper expansion budget exceeded at ' + label);
+        panic.capacity('linked helper expansion budget exceeded at ' + label, {location: label});
       }
       if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) {
         fail('linked helper has no synchronous completion contract: ' + label);
@@ -1071,7 +1071,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     while (outstanding.length) {
       const next = outstanding.pop();
       if (--remainingNodes < 0) {
-        throw new Error('[NORM-ANALYSIS-INCOMPLETE] linked result size budget exceeded at ' + file + '#' + entry);
+        panic.capacity('linked result size budget exceeded at ' + file + '#' + entry, {location: file, target: entry});
       }
       if (next !== null && typeof next === 'object') {
         for (const value of Object.values(next)) outstanding.push(value);

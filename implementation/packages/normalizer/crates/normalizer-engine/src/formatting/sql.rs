@@ -10,6 +10,7 @@
 //! - Call(key, args) → "funcName(arg1, arg2)"（用 math::func_name 反查）
 //! - HeapRef(id) → verified business identity, or internal debug representation
 
+use normalizer_feedback::Invariant as _;
 pub(crate) mod business_value;
 mod relation_query;
 pub(crate) mod scoped_relation;
@@ -18,16 +19,6 @@ use crate::canonical_names::CanonicalNames;
 use std::collections::HashMap;
 
 use math::{BinOpKind, Expr, Lit, RelationAggregateKind, SymVarOrigin, UnaryOpKind};
-
-/// The complete search for a canonical LET plan exceeded its candidate budget.
-#[derive(Debug)]
-pub struct LetPlanLimit(&'static str);
-
-impl std::fmt::Display for LetPlanLimit {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(self.0)
-    }
-}
 
 /// Formatting context shared by one business result and its boundary events.
 pub struct FormatCtx {
@@ -208,7 +199,7 @@ impl FormatCtx {
         *self
             .temporal_names
             .get(id)
-            .expect("closed temporal definition")
+            .expect_invariant("closed temporal definition")
     }
 
     fn relation_slot(&mut self, slot: usize) -> String {
@@ -219,7 +210,7 @@ impl FormatCtx {
                 .relation_scope
                 .members
                 .get(&slot)
-                .expect("choice must be bound in its certified acquisition domain")
+                .expect_invariant("choice must be bound in its certified acquisition domain")
                 .clone(),
         }
     }
@@ -298,7 +289,7 @@ impl FormatCtx {
         let plan = math::canonical_let_plan(&payload, &compare, &keys.prefix, |expr| {
             business_value::closed_candidate(expr, self)
         })
-        .unwrap_or_else(|failure| std::panic::panic_any(LetPlanLimit(failure)));
+        .unwrap_or_else(|failure| normalizer_feedback::capacity(failure));
         if let Some(cache) = cache {
             cache.borrow_mut().insert(location, plan.clone());
         }
@@ -697,7 +688,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
     let Some((key, args)) = expr.as_call() else {
         return format_scalar_array_observation(expr, ctx)
             .or_else(|| relation_query::render(expr, ctx))
-            .expect("[NORM-BUSINESS-EXPRESSION] relation has no canonical PERS renderer");
+            .expect_invariant(
+                "[NORM-BUSINESS-EXPRESSION] relation has no canonical PERS renderer",
+            );
     };
     let registered_name = math::func_name(key);
     if math::domains::integer_quotient::is_quotient(expr) {
@@ -887,7 +880,7 @@ fn format_binop_child_with_precedence(
 // their relation; scalar/selected Boolean projections reject SQL UNKNOWN
 // before crossing that boundary. IS [NOT] NULL is itself two-valued.
 fn observation_arm_domains(remaining: &Expr, guard: &Expr) -> (Expr, Expr) {
-    assert!(
+    normalizer_feedback::assert_invariant!(
         !guard.may_observe_sql_unknown(),
         "business CASE guards are two-valued"
     );
@@ -903,7 +896,7 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
         // Nested CASE rendering sets the relation and evaluation domains to
         // the same arm before recursively formatting either its value or guard.
         (Some(a), Some(z)) if a != z => {
-            unreachable!("nested CASE domains must be synchronized")
+            normalizer_feedback::unreachable!("nested CASE domains must be synchronized")
         }
         (Some(domain), _) | (_, Some(domain)) => domain.clone(),
         _ => math::builder::lit_bool(true),
@@ -946,7 +939,7 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
                     if {
                         // A bare indexed sequence comes from a declared
                         // numeric array parameter or state root.
-                        assert!(ctx.scalar_arrays.contains(name), "indexed array must be declared");
+                        normalizer_feedback::assert_invariant!(ctx.scalar_arrays.contains(name), "indexed array must be declared");
                         true
                     })
         })
@@ -983,12 +976,12 @@ fn format_lit(lit: &Lit) -> String {
     match lit {
         Lit::Int(n) => n.to_string(),
         Lit::BigInt(n) => n.to_string(),
-        Lit::Str(s) => serde_json::to_string(s).expect("string literal serialization"),
+        Lit::Str(s) => serde_json::to_string(s).expect_invariant("string literal serialization"),
         Lit::StrUnits(units) => {
             use std::fmt::Write;
             let mut quoted = String::from('"');
             for unit in units {
-                write!(quoted, "\\u{unit:04X}").expect("write into string");
+                write!(quoted, "\\u{unit:04X}").expect_invariant("write into string");
             }
             quoted.push('"');
             quoted
@@ -1024,7 +1017,8 @@ fn format_sym_var(origin: &SymVarOrigin, ctx: &mut FormatCtx) -> String {
             }
             let n = if ctx.business_inputs.is_some() {
                 ctx.e_slot(*binding_id)
-                    .expect("PERS invariant: unbound receipt or acquisition") as u64
+                    .expect_invariant("PERS invariant: unbound receipt or acquisition")
+                    as u64
             } else {
                 *binding_id
             };

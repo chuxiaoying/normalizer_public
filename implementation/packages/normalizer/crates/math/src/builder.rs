@@ -20,6 +20,7 @@
 use crate::domains::primitive::registry::FuncKey;
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
 use crate::symvar::{ScalarSymbolType, SymVarOrigin};
+use normalizer_feedback::Invariant as _;
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 use std::sync::atomic::AtomicU64;
@@ -442,11 +443,9 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
 
     let publish_coverage = |reason: &str| {
         if let Some(start) = profile_start {
-            crate::profile::event_elapsed_if_slow(
-                "math.proof.conditions_cover_all",
-                start,
-                || format!("conds={} result={reason}", relevant.len()),
-            );
+            crate::profile::event_elapsed_if_slow("math.proof.conditions_cover_all", start, || {
+                format!("conds={} result={reason}", relevant.len())
+            });
         }
         conditions_cover_cache_insert(&relevant, true);
         profile_result(true, None);
@@ -508,11 +507,9 @@ pub fn conditions_cover_all(conds: &[Expr]) -> bool {
     };
     conditions_cover_cache_insert(&relevant, result);
     if let Some(start) = profile_start {
-        crate::profile::event_elapsed_if_slow(
-            "math.proof.conditions_cover_all",
-            start,
-            || format!("conds={} result={result}", relevant.len()),
-        );
+        crate::profile::event_elapsed_if_slow("math.proof.conditions_cover_all", start, || {
+            format!("conds={} result={result}", relevant.len())
+        });
     }
     profile_result(result, None);
     result
@@ -851,7 +848,10 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
             }
             closed = node.as_not().is_some()
                 || node.as_binop().is_some_and(|(op, ..)| {
-                    matches!(op, BinOpKind::And | BinOpKind::Or | BinOpKind::Eq | BinOpKind::Ne)
+                    matches!(
+                        op,
+                        BinOpKind::And | BinOpKind::Or | BinOpKind::Eq | BinOpKind::Ne
+                    )
                 });
             closed
         });
@@ -973,7 +973,13 @@ fn prove_path_implication(active: &Expr, expr: &Expr) -> bool {
         crate::profile::count(
             &PATH_IMPLIES_BUDGET_SKIPS,
             "math.proof.path_implies.budget_skip",
-            |_| format!("active_size={} expr_size={} {skip}", active.size(), expr.size()),
+            |_| {
+                format!(
+                    "active_size={} expr_size={} {skip}",
+                    active.size(),
+                    expr.size()
+                )
+            },
         );
         return finish(false, Some(skip.reason()));
     }
@@ -1104,14 +1110,14 @@ fn compile_boolean_truth_table_expr(
                 let key = comparison_atom_key(left, right);
                 let idx = *atom_index
                     .get(key.as_str())
-                    .expect("comparison atom must have been collected");
+                    .expect_invariant("comparison atom must have been collected");
                 return CompiledBoolExpr::Atom(idx);
             }
             BinOpKind::Ne => {
                 let key = comparison_atom_key(left, right);
                 let idx = *atom_index
                     .get(key.as_str())
-                    .expect("comparison atom must have been collected");
+                    .expect_invariant("comparison atom must have been collected");
                 return CompiledBoolExpr::Not(Box::new(CompiledBoolExpr::Atom(idx)));
             }
             _ => {}
@@ -1121,7 +1127,7 @@ fn compile_boolean_truth_table_expr(
     let key = boolean_atom_key(expr);
     let idx = *atom_index
         .get(key.as_str())
-        .expect("boolean atom must have been collected");
+        .expect_invariant("boolean atom must have been collected");
     CompiledBoolExpr::Atom(idx)
 }
 

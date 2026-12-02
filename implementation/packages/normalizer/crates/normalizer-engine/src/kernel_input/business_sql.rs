@@ -73,9 +73,9 @@ impl Engine<'_> {
         for (column, operand) in write.operands() {
             let (ty, value) = match operand {
                 ScalarOperand::Local(name) => {
-                    let value = env
-                        .get(name)
-                        .unwrap_or_else(|| unreachable!("unbound SQL operand {name}"));
+                    let value = env.get(name).unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!("unbound SQL operand {name}")
+                    });
                     (value.ty(), value.scalar()?)
                 }
                 ScalarOperand::Integer(n) => (Ty::Integer, b::lit_integer(n.clone())),
@@ -171,7 +171,9 @@ impl SqlEffect {
                             "number" => "number",
                             "text" => "text",
                             "text?" => "text?",
-                            _ => unreachable!("SQL assignment checked scalar column type"),
+                            _ => normalizer_feedback::unreachable!(
+                                "SQL assignment checked scalar column type"
+                            ),
                         };
                         let slot = b::sql_column(
                             &self.statement.table,

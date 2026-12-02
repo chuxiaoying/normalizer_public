@@ -20,6 +20,7 @@ use super::logical_chain::{flatten_and, flatten_or, rebuild_and, rebuild_or};
 use crate::expr::{BinOpKind, Expr, ExprKind, Lit, RelationAggregateKind, UnaryOpKind};
 use crate::{builder, domains::completion::different_throw_tags};
 use implication::*;
+use normalizer_feedback::Invariant as _;
 
 pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -> Expr {
     if let Some((op @ (BinOpKind::And | BinOpKind::Or), _, _)) = expr.as_binop() {
@@ -493,7 +494,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
     // domain rather than applying a lattice successor.
     if let Some(solved) = solve_ordered_comparison_conjunction(&out, ctx) {
         if solved.len() == 1 {
-            return Some(solved.into_iter().next().unwrap());
+            return Some(solved.into_iter().next().unwrap_invariant());
         }
         // The interval solver produces lower/upper bounds in semantic order.
         // Peer Boolean terms still use the one shared canonical ordering;
@@ -771,7 +772,7 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
         return Some(builder::lit_bool(true));
     }
     if out.len() == 1 {
-        return Some(out.into_iter().next().unwrap());
+        return Some(out.into_iter().next().unwrap_invariant());
     }
     // Resolution can emit true directly; every ordinary factor already
     // went through the first pass and is handled by shared OR absorption.
@@ -872,7 +873,7 @@ fn simplify_not(operand: &Expr, ctx: &dyn crate::sort_context::SortContext) -> O
         return Some(outcome);
     }
     if let Some(inverse) = operand.comparison_complement_operator() {
-        let (_, left, right) = operand.as_binop().expect("comparison contract");
+        let (_, left, right) = operand.as_binop().expect_invariant("comparison contract");
         return Some(builder::binop_public(inverse, left.clone(), right.clone()));
     }
     if let Some((inverse, left, right)) = inverse_acquired_comparison(operand, ctx) {
@@ -1132,7 +1133,9 @@ fn interval_to_constraints(subject: &Expr, interval: Interval) -> Vec<Expr> {
                 let last = high - i32::from(!upper.inclusive);
                 match first.cmp(&last) {
                     std::cmp::Ordering::Greater => {
-                        unreachable!("contradictory integer bounds were rejected by the AND context")
+                        normalizer_feedback::unreachable!(
+                            "contradictory integer bounds were rejected by the AND context"
+                        )
                     }
                     std::cmp::Ordering::Equal => {
                         return vec![builder::eq(subject.clone(), builder::lit_integer(first))]
@@ -1281,7 +1284,7 @@ impl NumberBound {
             return left.cmp(right);
         }
         crate::domains::decimal::compare_literals(&self.expression(), &other.expression())
-            .expect("NumberBound can contain only exact numeric literals")
+            .expect_invariant("NumberBound can contain only exact numeric literals")
     }
 }
 

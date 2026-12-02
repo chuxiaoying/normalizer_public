@@ -17,6 +17,7 @@ ROLES = {
     "simulator-parser": "parser",
     "normalizer-ir": "ir",
     "math": "algebra",
+    "normalizer-feedback": "feedback",
 }
 ALLOWED = {
     "cli": {"frontend", "engine", "ir", "algebra", "parser"},
@@ -25,7 +26,12 @@ ALLOWED = {
     "engine": {"ir", "algebra"},
     "ir": {"algebra"},
     "algebra": set(),
+    "feedback": set(),
 }
+# This leaf carries failure evidence only; it cannot depend on a runtime role.
+for role in ALLOWED.keys() - {"feedback"}:
+    ALLOWED[role].add("feedback")
+
 IMPORT = re.compile(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]""")
 
 

@@ -1,6 +1,7 @@
 //! Action lowering uses the SAME project loader, type environment and value
 //! simulator as pure definitions. Only the effect carrier lives in the executor.
 use super::*;
+use normalizer_feedback::Invariant as _;
 pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
 use realtime_state::Completion;
 
@@ -30,7 +31,9 @@ impl Project {
             // additional declaration is a checked native text constructor.
             match (ty.as_str(), name.as_str()) {
                 ("unit", _) | ("text", "Error" | "TypeError") => {}
-                _ => unreachable!("source exception declarations carry a class or native text"),
+                _ => normalizer_feedback::unreachable!(
+                    "source exception declarations carry a class or native text"
+                ),
             }
         }
         let mut ports = BTreeMap::new();
@@ -40,7 +43,7 @@ impl Project {
                 "invalid port/endpoint",
             )?;
             if !matches!(p.effect.as_str(), "sync" | "async-barrier") {
-                unreachable!("source adapters emit supported port effects");
+                normalizer_feedback::unreachable!("source adapters emit supported port effects");
             }
             let validate = |ty: &Ty| -> Result<()> {
                 need(ty.port_value(), "port value requires a closed immutable data type, not void or an object reference")
@@ -106,7 +109,7 @@ fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, ScalarSymbolT
         "number" => (Ty::Integer, ScalarSymbolType::Integer),
         "text" => (Ty::Text, ScalarSymbolType::Text),
         "text?" => (Ty::Text, ScalarSymbolType::NullableText),
-        _ => unreachable!("bound scalar state has a checked domain"),
+        _ => normalizer_feedback::unreachable!("bound scalar state has a checked domain"),
     }
 }
 
@@ -176,9 +179,9 @@ impl Engine<'_> {
         name: &str,
         acquired: Value,
     ) -> Result<()> {
-        let slot = env
-            .get_mut(name)
-            .unwrap_or_else(|| unreachable!("source assignment has an initialized local slot"));
+        let slot = env.get_mut(name).unwrap_or_else(|| {
+            normalizer_feedback::unreachable!("source assignment has an initialized local slot")
+        });
         need(
             slot.ty() == acquired.ty(),
             "assignment value does not match the frame slot type",
@@ -250,11 +253,9 @@ impl Engine<'_> {
         let guard = self.action_path.clone();
         let entry = self.selected_entry.id;
         let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
-        let checked = self
-            .checked_ports
-            .get(id)
-            .cloned()
-            .unwrap_or_else(|| unreachable!("bound synchronous call must name a checked port"));
+        let checked = self.checked_ports.get(id).cloned().unwrap_or_else(|| {
+            normalizer_feedback::unreachable!("bound synchronous call must name a checked port")
+        });
         let contract = &checked.declaration;
         if !identifier(site)
             || contract.endpoint != target
@@ -263,7 +264,9 @@ impl Engine<'_> {
             || checked.completion.returns != Ty::Unit
             || checked.completion.throwing()
         {
-            unreachable!("bound synchronous call must preserve its declared void port");
+            normalizer_feedback::unreachable!(
+                "bound synchronous call must preserve its declared void port"
+            );
         }
         let binding = self.fresh_binding();
         self.realtime_effects.record_port(
@@ -509,7 +512,9 @@ impl Engine<'_> {
         for group in groups {
             if group.fallback {
                 if fallback || !group.labels.is_empty() || !group.text_labels.is_empty() {
-                    unreachable!("the sole default group carries no case labels");
+                    normalizer_feedback::unreachable!(
+                        "the sole default group carries no case labels"
+                    );
                 }
                 fallback = true;
             }
@@ -614,12 +619,16 @@ impl Engine<'_> {
                         primary.outcome.clone()
                     }
                     (CompletionOutcome::ThrowValue(_), _) => {
-                        unreachable!("Java resource bodies throw classed exceptions");
+                        normalizer_feedback::unreachable!(
+                            "Java resource bodies throw classed exceptions"
+                        );
                     }
                     (_, CompletionOutcome::Throw { .. } | CompletionOutcome::ThrowValue(_)) => {
                         secondary.outcome.clone()
                     }
-                    _ => unreachable!("a closed resource call resumes normally or propagates its throw"),
+                    _ => normalizer_feedback::unreachable!(
+                        "a closed resource call resumes normally or propagates its throw"
+                    ),
                 };
                 combined.push(CompletionAlternative {
                     guard: both,
@@ -937,7 +946,7 @@ impl Engine<'_> {
             // Dispatch enters with a live path; a false induction condition
             // exits below before the loop can reach another iteration.
             if live.as_bool() == Some(false) {
-                unreachable!("induction iteration must enter on a live path");
+                normalizer_feedback::unreachable!("induction iteration must enter on a live path");
             }
             // The source proof admits only an acquired integer comparison;
             // its closed setup and update cannot introduce an abrupt test.
@@ -980,9 +989,13 @@ impl Engine<'_> {
                     }
                     CompletionOutcome::Continue
                     | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
-                    _ => unreachable!("source scalar induction permits only loop transfers"),
+                    _ => normalizer_feedback::unreachable!(
+                        "source scalar induction permits only loop transfers"
+                    ),
                 },
-                _ => unreachable!("source scalar induction has one definite body outcome"),
+                _ => normalizer_feedback::unreachable!(
+                    "source scalar induction has one definite body outcome"
+                ),
             }
             self.action_path = live.clone();
             self.action_steps(update, &mut frame, returns)?;
@@ -1010,7 +1023,9 @@ impl Engine<'_> {
                     Ok((guard.clone(), value.scalar()?))
                 })
                 .collect::<Result<Vec<_>>>()?;
-            let (_, last) = alternatives.pop().expect("nonempty induction completion");
+            let (_, last) = alternatives
+                .pop()
+                .expect_invariant("nonempty induction completion");
             let result = if alternatives.is_empty() {
                 last
             } else {
@@ -1110,7 +1125,9 @@ impl Engine<'_> {
                         ..
                     }) = env.get(source)
                     else {
-                        unreachable!("eager projection has a bound record array");
+                        normalizer_feedback::unreachable!(
+                            "eager projection has a bound record array"
+                        );
                     };
                     let path =
                         self.source_nonnull_array_path(self.action_path.clone(), null.clone());
@@ -1136,7 +1153,9 @@ impl Engine<'_> {
                 } => {
                     let value = source_map::text_operand(value, env)?;
                     let Some(Value::LocalTextMap(map)) = env.get_mut(binding) else {
-                        unreachable!("map put uses the initialized local map binding");
+                        normalizer_feedback::unreachable!(
+                            "map put uses the initialized local map binding"
+                        );
                     };
                     let previous = self
                         .realtime_completion
@@ -1157,7 +1176,9 @@ impl Engine<'_> {
                 } => {
                     let fallback = source_map::text_operand(fallback, env)?;
                     let Some(Value::LocalTextMap(map)) = env.get(source) else {
-                        unreachable!("map get reads the initialized local map binding");
+                        normalizer_feedback::unreachable!(
+                            "map get reads the initialized local map binding"
+                        );
                     };
                     let value = map.get_or(key, fallback);
 
@@ -1168,7 +1189,8 @@ impl Engine<'_> {
                     self.source_integer_range(range, env, &self.action_path.clone())?;
                 }
                 Action::WriteState { target, value } => {
-                    let (root, fields) = split_declared_state_path(target, "empty state write path")?;
+                    let (root, fields) =
+                        split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
                     let domain = context.state_field(root, fields).map_err(|detail| {
                         crate::preprocess::required(
@@ -1279,12 +1301,14 @@ impl Engine<'_> {
                                 "reference field writes require an invocation-local receiver",
                             )?;
                         }
-                        let id = reference.as_heap_ref().unwrap();
+                        let id = reference.as_heap_ref().unwrap_invariant();
                         let layout =
                             self.local_object_layouts[&id]
                                 .get(field)
                                 .unwrap_or_else(|| {
-                                    unreachable!("object writes use their declared layout field")
+                                    normalizer_feedback::unreachable!(
+                                        "object writes use their declared layout field"
+                                    )
                                 });
                         need(
                             runtime_type == layout.ty,
@@ -1471,7 +1495,9 @@ impl Engine<'_> {
                 }
                 Action::InvokeDiscard { call } => {
                     if !matches!(call, Node::Invoke { .. }) {
-                        unreachable!("a source void invocation carries an executable call");
+                        normalizer_feedback::unreachable!(
+                            "a source void invocation carries an executable call"
+                        );
                     }
                     let result = self.action_value(call, env)?;
                     need(
@@ -1486,7 +1512,9 @@ impl Engine<'_> {
                         || checked.completion.returns != Ty::Unit
                         || checked.completion.throwing()
                     {
-                        unreachable!("detached calls require a bound nonthrowing void async port");
+                        normalizer_feedback::unreachable!(
+                            "detached calls require a bound nonthrowing void async port"
+                        );
                     }
                     let guard = self.normal_path(self.action_path.clone());
                     let args = self.normalize_acquired_port_arguments(args, &guard);
@@ -1568,7 +1596,9 @@ impl Engine<'_> {
                             .is_some_and(|ty| ty == "text")
                         && payload.is_some();
                     if !(self.project.type_only_exception(class) || native_text) {
-                        unreachable!("a source throw carries its bound exception class");
+                        normalizer_feedback::unreachable!(
+                            "a source throw carries its bound exception class"
+                        );
                     }
                     let payload = match payload {
                         None => None,
@@ -1576,7 +1606,9 @@ impl Engine<'_> {
                             if !(crate::exception_catalog::native_text_exception_type(class)
                                 || native_text)
                             {
-                                unreachable!("a source throw payload has a bound text constructor");
+                                normalizer_feedback::unreachable!(
+                                    "a source throw payload has a bound text constructor"
+                                );
                             }
                             let observed = self.action_value(payload, env)?;
                             need(
@@ -1603,7 +1635,9 @@ impl Engine<'_> {
                 }
                 Action::ThrowValue { value } => {
                     let Node::Const(_) = value else {
-                        unreachable!("sync scope admits only literal throw operands");
+                        normalizer_feedback::unreachable!(
+                            "sync scope admits only literal throw operands"
+                        );
                     };
                     let value = self.action_value(value, env)?.scalar()?;
                     need(
@@ -1617,12 +1651,11 @@ impl Engine<'_> {
                     break;
                 }
                 Action::Rethrow => {
-                    let caught = self
-                        .caught_exceptions
-                        .as_ref()
-                        .unwrap_or_else(|| {
-                            unreachable!("a source rethrow is inside its catch handler")
-                        });
+                    let caught = self.caught_exceptions.as_ref().unwrap_or_else(|| {
+                        normalizer_feedback::unreachable!(
+                            "a source rethrow is inside its catch handler"
+                        )
+                    });
                     self.realtime_completion = self.realtime_completion.replace_continue(
                         realtime_state::Completion::from_alternatives(caught.clone()),
                     );
@@ -1644,7 +1677,11 @@ mod adapter_state_domain_tests {
         for (domain, dense, expected) in [
             ("bool", false, (Ty::Bool, ScalarSymbolType::Boolean)),
             ("number", false, (Ty::Integer, ScalarSymbolType::Integer)),
-            ("number", true, (Ty::Decimal, ScalarSymbolType::ExactDecimal)),
+            (
+                "number",
+                true,
+                (Ty::Decimal, ScalarSymbolType::ExactDecimal),
+            ),
             ("text", false, (Ty::Text, ScalarSymbolType::Text)),
             ("text?", false, (Ty::Text, ScalarSymbolType::NullableText)),
         ] {

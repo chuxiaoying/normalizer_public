@@ -2,6 +2,7 @@
 //! evidence precedes sorting; Add also represents Java text concatenation.
 //! No source names, fixture names or rendered expressions choose rewrite rules.
 use crate::{builder as b, expr::ExprKind, BinOpKind as B, Expr, Lit, SortContext, SymVarOrigin};
+use normalizer_feedback::Invariant as _;
 use num_bigint::BigInt;
 use num_traits::{One, Zero};
 
@@ -229,7 +230,7 @@ fn simplify_admitted(
         return leaves
             .into_iter()
             .reduce(|left, right| b::binop_public(op, left, right))
-            .expect("binary exact arithmetic has operands");
+            .expect_invariant("binary exact arithmetic has operands");
     }
     if op == B::Add {
         if let Some(offset) =
@@ -333,7 +334,7 @@ fn simplify_admitted(
     // This shared structural comparator is legal only after the proof above.
     terms.sort_by(|left, right| crate::canonical_order_compare(left, right, ctx));
     let combine: fn(Expr, Expr) -> Expr = if op == B::Add { b::add } else { b::mul };
-    terms.into_iter().reduce(combine).unwrap()
+    terms.into_iter().reduce(combine).unwrap_invariant()
 }
 
 fn literal_offset(value: &Expr) -> Option<(&Expr, BigInt)> {
@@ -387,7 +388,9 @@ mod tests {
 
     #[test]
     fn nonnumeric_temporal_bindings_do_not_become_integers() {
-        let context = BoundTemporal { slots: BTreeMap::from([(7, 0)]) };
+        let context = BoundTemporal {
+            slots: BTreeMap::from([(7, 0)]),
+        };
         let integer = b::integer_temporal_result(7);
         assert!(total_with_temporals(&integer, &context));
         assert!(exact_business_integer(&integer, &context));

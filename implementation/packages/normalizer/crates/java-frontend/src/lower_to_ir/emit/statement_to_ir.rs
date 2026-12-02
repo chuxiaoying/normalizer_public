@@ -113,7 +113,9 @@ impl Lowering<'_> {
                                     // The enclosing guard derives `expected` from
                                     // `declared_row_owner`, which is always
                                     // `Domain::Object` for a first-row relation.
-                                    _ => unreachable!("first-row expected domain is Object by construction"),
+                                    _ => normalizer_feedback::unreachable!(
+                                        "first-row expected domain is Object by construction"
+                                    ),
                                 },
                                 _ => Domain::Integer,
                             };
@@ -343,7 +345,8 @@ impl Lowering<'_> {
                         None
                     };
                     use normalizer_ir::local::relation::ScalarFirstDestination;
-                    let (layout, first_destination) = match (&query.operation, destination, source) {
+                    let (layout, first_destination) = match (&query.operation, destination, source)
+                    {
                         (
                             Operation::OnRows(
                                 RowOperation::Count { .. }
@@ -795,7 +798,7 @@ impl Lowering<'_> {
                         S::SwitchBreak => RegionExit::Switch,
                         S::ScopedLoopBreak | S::LoopBreak => RegionExit::LoopBreak,
                         S::ScopedLoopContinue | S::LoopContinue => RegionExit::LoopNext,
-                        _ => unreachable!(),
+                        _ => normalizer_feedback::unreachable!(),
                     };
                     (Action::LeaveRegion { target }, true)
                 }
@@ -935,13 +938,24 @@ impl Lowering<'_> {
                     let (body, exits) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::Scope { body }, exits)
                 }
-                S::For { init, cond, update, body }
-                    if crate::admission::fixed_for::FixedFieldFor::from_header(
-                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
-                    ).is_some() =>
+                S::For {
+                    init,
+                    cond,
+                    update,
+                    body,
+                } if crate::admission::fixed_for::FixedFieldFor::from_header(
+                    init.as_deref(),
+                    cond.as_ref(),
+                    update.as_ref(),
+                    body,
+                )
+                .is_some() =>
                 {
                     let proof = crate::admission::fixed_for::FixedFieldFor::from_header(
-                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                        init.as_deref(),
+                        cond.as_ref(),
+                        update.as_ref(),
+                        body,
                     )?;
                     let reference = |name: &str| Some(Node::Var { name: name.into() });
                     // FixedFieldFor proves a closed integer initializer and
@@ -1053,13 +1067,24 @@ impl Lowering<'_> {
                         false,
                     )
                 }
-                S::For { init, cond, update, body }
-                    if crate::admission::fixed_for::BoundedControlFor::from_header(
-                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
-                    ).is_some() =>
+                S::For {
+                    init,
+                    cond,
+                    update,
+                    body,
+                } if crate::admission::fixed_for::BoundedControlFor::from_header(
+                    init.as_deref(),
+                    cond.as_ref(),
+                    update.as_ref(),
+                    body,
+                )
+                .is_some() =>
                 {
                     let proof = crate::admission::fixed_for::BoundedControlFor::from_header(
-                        init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                        init.as_deref(),
+                        cond.as_ref(),
+                        update.as_ref(),
+                        body,
                     )?;
                     let mut lexical = scope.clone();
                     let setup = self
@@ -1177,7 +1202,9 @@ impl Lowering<'_> {
                             .statements(std::slice::from_ref(r), &mut lexical, returns, key)?
                             .0;
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {
-                            unreachable!("resource setup binds the same concrete class it constructs");
+                            normalizer_feedback::unreachable!(
+                                "resource setup binds the same concrete class it constructs"
+                            );
                         };
                         let (function, _) = self.lower_receiver_callable(layout, &close)?;
                         let release = Node::InvokeObject {
@@ -1325,7 +1352,9 @@ impl Lowering<'_> {
                     // is not a platform string; only the scope collision below
                     // needs a local rejection.
                     if !crate::admission::platform_string_type(self.program, pattern.target) {
-                        unreachable!("admission refuses a non-text direct pattern")
+                        normalizer_feedback::unreachable!(
+                            "admission refuses a non-text direct pattern"
+                        )
                     }
                     if scope.contains_key(pattern.name) {
                         return None;
@@ -1533,7 +1562,9 @@ impl Lowering<'_> {
             } => assigns(setup) || assigns(update) || assigns(body),
             Action::ResourceScope { setup, body, .. } => {
                 if assigns(setup) {
-                    unreachable!("Java resource setup is a single local declaration");
+                    normalizer_feedback::unreachable!(
+                        "Java resource setup is a single local declaration"
+                    );
                 }
                 assigns(body)
             }

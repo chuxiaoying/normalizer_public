@@ -99,13 +99,15 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                     && digits.bytes().all(|byte| byte.is_ascii_digit())
                     && (!digits.starts_with('0') || value == "0"))
                 {
-                    unreachable!("source adapters emit canonical exact integers");
+                    normalizer_feedback::unreachable!(
+                        "source adapters emit canonical exact integers"
+                    );
                 }
-                b::lit_integer(
-                    value
-                        .parse::<math::Integer>()
-                        .unwrap_or_else(|_| unreachable!("validated decimal digits must parse as an exact integer")),
-                )
+                b::lit_integer(value.parse::<math::Integer>().unwrap_or_else(|_| {
+                    normalizer_feedback::unreachable!(
+                        "validated decimal digits must parse as an exact integer"
+                    )
+                }))
             }
             (Ty::Decimal, value) => {
                 let token: ExactDecimalToken =
@@ -128,14 +130,20 @@ impl TryFrom<WireConstant> for AdmittedConstant {
             (Ty::Text, serde_json::Value::Null) => {
                 // parse_ir_type produces Text only for the nullable wire token.
                 if raw.typ != "text?" {
-                    unreachable!("parsed wire text must come from the nullable text token");
+                    normalizer_feedback::unreachable!(
+                        "parsed wire text must come from the nullable text token"
+                    );
                 }
                 b::lit_null()
             }
             (Ty::Text, value) => serde_json::from_value::<WireText>(value)
-                .unwrap_or_else(|_| unreachable!("source adapters emit text or UTF-16 units"))
+                .unwrap_or_else(|_| {
+                    normalizer_feedback::unreachable!("source adapters emit text or UTF-16 units")
+                })
                 .to_expression(),
-            _ => unreachable!("source adapters pair constant types with their wire values"),
+            _ => normalizer_feedback::unreachable!(
+                "source adapters pair constant types with their wire values"
+            ),
         };
         Ok(Self { ty, value })
     }
@@ -602,9 +610,9 @@ impl DeclaredPortType {
             // Source records have one level of scalar fields. Retain the
             // field-name admission formerly enforced by the wire parser.
             Self::Source(Ty::Record(fields))
-                if fields.iter().any(|(name, field)| {
-                    !crate::executable::valid_record_field(name, field)
-                }) =>
+                if fields
+                    .iter()
+                    .any(|(name, field)| !crate::executable::valid_record_field(name, field)) =>
             {
                 Err("invalid/duplicate record field".to_owned())
             }
@@ -620,7 +628,9 @@ impl<'de> Deserialize<'de> for ImmutablePortObservation {
     fn deserialize<D: serde::Deserializer<'de>>(decoder: D) -> std::result::Result<Self, D::Error> {
         match String::deserialize(decoder)?.as_str() {
             "immutable_value" => Ok(Self),
-            _ => unreachable!("source adapters declare immutable port observations"),
+            _ => normalizer_feedback::unreachable!(
+                "source adapters declare immutable port observations"
+            ),
         }
     }
 }
@@ -937,9 +947,8 @@ where
     }
     let LocatedSource { text, location } = LocatedSource::deserialize(decoder)?;
     match crate::local::parse(&text) {
-        Ok(local) => {
-            accept(local).ok_or_else(|| serde::de::Error::custom(format!("{expected} at {location}")))
-        }
+        Ok(local) => accept(local)
+            .ok_or_else(|| serde::de::Error::custom(format!("{expected} at {location}"))),
         Err(error) => Err(serde::de::Error::custom(format!(
             "{expected} at {location}: {error}"
         ))),
@@ -998,7 +1007,9 @@ pub fn expression_is_closed(node: &Node) -> bool {
         Node::TextNullFallback { value, fallback } => {
             expression_is_closed(value) && expression_is_closed(fallback)
         }
-        _ => unreachable!("the TypeScript adapters emit closed observation expressions"),
+        _ => normalizer_feedback::unreachable!(
+            "the TypeScript adapters emit closed observation expressions"
+        ),
     }
 }
 
@@ -1062,7 +1073,9 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 validate_sync_scope(no)?;
             }
             Action::Scope { body } => validate_sync_scope(body)?,
-            _ => unreachable!("the TypeScript adapter emits admitted synchronous actions"),
+            _ => normalizer_feedback::unreachable!(
+                "the TypeScript adapter emits admitted synchronous actions"
+            ),
         }
     }
     Ok(())
@@ -1085,7 +1098,9 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             }
             Action::TaskInvoke { name, args, .. } if args.iter().all(expression_is_closed) => {
                 if tasks.insert(name, false).is_some() {
-                    unreachable!("each task invocation receives a fresh transport binding");
+                    normalizer_feedback::unreachable!(
+                        "each task invocation receives a fresh transport binding"
+                    );
                 }
             }
             Action::TaskWait {
@@ -1097,7 +1112,9 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
                     .ok_or("wait requires a locally started task")?;
                 *waited = true;
             }
-            _ => unreachable!("the TypeScript adapter emits closed settled actions"),
+            _ => normalizer_feedback::unreachable!(
+                "the TypeScript adapter emits closed settled actions"
+            ),
         }
     }
     if tasks.values().any(|waited| !*waited) {

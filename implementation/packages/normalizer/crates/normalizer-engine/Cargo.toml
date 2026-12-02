@@ -4,6 +4,7 @@ version.workspace = true
 edition.workspace = true
 
 [dependencies]
+normalizer-feedback = { path = "../normalizer-feedback" }
 normalizer-ir = { path = "../normalizer-ir" }
 math = { path = "../math" }
 serde = { version = "1", features = ["derive"] }

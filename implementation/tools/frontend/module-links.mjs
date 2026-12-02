@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 import { readSourceText } from './source-text.mjs';
 // Compile only a proven graph of project-owned, executable TypeScript modules.
 // The host does not resolve arbitrary packages, run decorators/initializers,
@@ -34,7 +35,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     if (visiting.has(input.declared)) fail('cyclic project module dependency: ' + input.name);
     if (modules.has(input.declared)) return;
     if (paths.has(input.path)) fail('ambiguous project module alias: ' + input.name);
-    if (modules.size >= 128) throw new Error('[NORM-ANALYSIS-INCOMPLETE] project module graph budget exceeded at ' + input.name);
+    if (modules.size >= 128) panic.capacity('project module graph budget exceeded at ' + input.name, {location: input.name});
     paths.set(input.path, input.name);
     const source = readSourceText(input.path, input.name);
     const ast = parseSourceModule(input.declared, source, message => fail(input.name + ': ' + message), ts.ScriptKind.TS, input.name);

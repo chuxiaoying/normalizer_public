@@ -32,7 +32,9 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
         // checked Record. Scalar receipt paths cannot acquire that type.
         if let Some(math::SymVarOrigin::External { binding_id, .. }) = value.as_sym_var() {
             if ty != Ty::Integer {
-                unreachable!("direct source record receipts have integer numeric fields");
+                normalizer_feedback::unreachable!(
+                    "direct source record receipts have integer numeric fields"
+                );
             }
             return Ok(Value::Term(
                 ty,

@@ -2,6 +2,7 @@
 //! Enumerate guards by cost on the actual remaining truth set, and use the
 //! same structural key for guards and complete result trees.
 use crate::{builder as b, BinOpKind as Op, Expr, SortContext, SymVarOrigin, UnaryOpKind};
+use normalizer_feedback::Invariant as _;
 use num_bigint::BigUint;
 use num_traits::{One, Zero};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -241,7 +242,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
                 },
                 &Truth::zero(),
             )
-            .expect("closed Boolean guard");
+            .expect_invariant("closed Boolean guard");
             collect_names(result, names);
         }
         if let Some(fallback) = fallback {
@@ -284,7 +285,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         .collect();
     let active = match parent {
         Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all)
-            .expect("parent was checked while collecting Boolean parameters"),
+            .expect_invariant("parent was checked while collecting Boolean parameters"),
         None => all.clone(),
     };
     if active.is_zero() {

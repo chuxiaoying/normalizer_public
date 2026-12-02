@@ -11,6 +11,7 @@
 //!
 //! 新增规则 = 修改本模块。外部无法注入规则（杜绝"散落的化简规则"）。
 
+use normalizer_feedback::Invariant as _;
 mod arithmetic;
 pub use arithmetic::fold_allocated_reference_comparison;
 mod binop_casewhen;
@@ -201,7 +202,9 @@ pub fn validate_budget_environment() -> Result<(), String> {
 
 pub(crate) fn env_budget(name: &str, default: usize) -> usize {
     configured_budget(name)
-        .unwrap_or_else(|error| unreachable!("analysis starts with validated budgets: {error}"))
+        .unwrap_or_else(|error| {
+            normalizer_feedback::unreachable!("analysis starts with validated budgets: {error}")
+        })
         .unwrap_or(default)
 }
 
@@ -247,7 +250,9 @@ fn stop_candidate_search(observed_nodes: usize) {
         let mut active = active.borrow_mut();
         let Some(budget) = active.as_mut() else {
             // Canonical candidate search runs inside the budgeted normalization scope.
-            unreachable!("canonical candidate search without an active normalization budget");
+            normalizer_feedback::unreachable!(
+                "canonical candidate search without an active normalization budget"
+            );
         };
         budget.peak_nodes = budget.peak_nodes.max(observed_nodes);
         if budget.exhausted_kind().is_none() {
@@ -272,9 +277,9 @@ fn fixed_point_limit(
 ) -> NormalizationLimit {
     ACTIVE_BUDGET.with(|slot| {
         let slot = slot.borrow();
-        let budget = slot
-            .as_ref()
-            .unwrap_or_else(|| unreachable!("fixed-point normalization requires an active budget"));
+        let budget = slot.as_ref().unwrap_or_else(|| {
+            normalizer_feedback::unreachable!("fixed-point normalization requires an active budget")
+        });
         NormalizationLimit {
             iterations,
             remaining_size: current.size(),
@@ -303,7 +308,9 @@ where
         }
         let scope = BudgetScope::install(NormalizeBudget::default());
         let result = run();
-        let budget = slot.take().expect("normalization budget scope missing");
+        let budget = slot
+            .take()
+            .expect_invariant("normalization budget scope missing");
         drop(scope);
         match budget.failure {
             Some(BudgetFailure::Deferred { error, .. }) => Err(error),
@@ -355,7 +362,7 @@ impl std::error::Error for NormalizationLimit {}
 ///
 /// 反复应用化简规则直到不动点（最多 MAX_ITERATIONS 轮）。
 pub fn normalize_with(expr: Expr, ctx: &dyn crate::sort_context::SortContext) -> Expr {
-    try_normalize_with(expr, ctx).unwrap_or_else(|error| std::panic::panic_any(error))
+    try_normalize_with(expr, ctx).unwrap_or_else(|error| normalizer_feedback::capacity(error))
 }
 
 /// Strict dense arithmetic must preserve SQL UNKNOWN observation.
@@ -415,7 +422,7 @@ pub fn order_acquired_integer_sum(value: Expr, ctx: &dyn crate::SortContext) -> 
     terms
         .into_iter()
         .reduce(crate::builder::add)
-        .expect("an addition has operands")
+        .expect_invariant("an addition has operands")
 }
 
 /// Checked normalization for callers that need to report resource failure.
@@ -519,7 +526,7 @@ pub fn normalize(expr: Expr) -> Expr {
                 }
             });
             if let Some(error) = root_error {
-                std::panic::panic_any(error);
+                normalizer_feedback::capacity(error);
             }
             return key;
         }
@@ -649,8 +656,7 @@ fn admit_cache(
             .borrow()
             .as_ref()
             .is_some_and(|budget| budget.failure.is_some())
-    })
-    {
+    }) {
         return;
     }
     let weight = key.size().saturating_add(output.size());
@@ -727,12 +733,15 @@ mod cache_budget_tests {
 
         admit_cache(&TEST_CACHE, "test", normal.clone(), &output);
         ACTIVE_BUDGET.with(|slot| {
-            slot.borrow_mut().as_mut().unwrap().defer(NormalizationLimit {
-                iterations: MAX_ITERATIONS,
-                remaining_size: 1,
-                budget_kind: None,
-                peak_intermediate_size: 1,
-            });
+            slot.borrow_mut()
+                .as_mut()
+                .unwrap()
+                .defer(NormalizationLimit {
+                    iterations: MAX_ITERATIONS,
+                    remaining_size: 1,
+                    budget_kind: None,
+                    peak_intermediate_size: 1,
+                });
         });
         admit_cache(&TEST_CACHE, "test", deferred.clone(), &output);
         ACTIVE_BUDGET.with(|slot| {

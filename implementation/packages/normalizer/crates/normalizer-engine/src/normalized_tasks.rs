@@ -5,7 +5,7 @@ use realtime_state::Completion;
 impl Engine<'_> {
     fn settled_task_observation(&self, bind: u64) -> Result<(Completion, Expr)> {
         let spec = self.pending_completions.get(&bind).unwrap_or_else(|| {
-            unreachable!("a task handle retains its registered completion")
+            normalizer_feedback::unreachable!("a task handle retains its registered completion")
         });
         let response = b::external_completion(bind);
         let mut outcome = Completion::Continue;
@@ -54,10 +54,12 @@ impl Engine<'_> {
 
     pub(super) fn task_wait(&mut self, name: &str, task: &Node, env: &mut Env) -> Result<()> {
         let Value::Term(Ty::Task(ty), handle) = self.action_value(task, env)? else {
-            unreachable!("a settled wait reads its checked task binding");
+            normalizer_feedback::unreachable!("a settled wait reads its checked task binding");
         };
         let Some(SymVarOrigin::Temporal { binding_id, .. }) = handle.as_sym_var() else {
-            unreachable!("a pending task handle carries its temporal binding identity");
+            normalizer_feedback::unreachable!(
+                "a pending task handle carries its temporal binding identity"
+            );
         };
         let (completion, value) = self.settled_task_observation(*binding_id)?;
         self.realtime_completion = self.realtime_completion.replace_continue(completion);

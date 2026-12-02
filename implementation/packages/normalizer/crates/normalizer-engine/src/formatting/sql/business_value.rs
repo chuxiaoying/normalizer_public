@@ -1,5 +1,6 @@
 use super::FormatCtx;
 use math::{builder as b, BinOpKind, Expr, SymVarOrigin};
+use normalizer_feedback::Invariant as _;
 fn direct_input(value: &Expr, ctx: &FormatCtx) -> bool {
     matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
     if matches!(primitive_type.as_str(), "integer" | "boolean" | "text")
@@ -8,8 +9,8 @@ fn direct_input(value: &Expr, ctx: &FormatCtx) -> bool {
             // Source output is closed against these inputs before it is
             // normalized and handed to the business value planner.
             let inputs = ctx.business_inputs.as_ref()
-                .expect("business value needs declared inputs");
-            assert!(inputs.contains_key(name), "business value input must be declared");
+                .expect_invariant("business value needs declared inputs");
+            normalizer_feedback::assert_invariant!(inputs.contains_key(name), "business value input must be declared");
             true
         })
 }
@@ -193,7 +194,9 @@ pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &Form
                 ("completion.value", [response]) => {
                     let Some(SymVarOrigin::External { binding_id, .. }) = response.as_sym_var()
                     else {
-                        unreachable!("a completion value keeps its external receipt operand");
+                        normalizer_feedback::unreachable!(
+                            "a completion value keeps its external receipt operand"
+                        );
                     };
                     if let Some(normal) = ctx.business_normal_completions.get(binding_id) {
                         available &= proves(normal);
@@ -338,13 +341,13 @@ fn protected_failure_prefix(
             }
             // These CASE tests come from business guards; physical SQL
             // predicates stay inside their relation or fail Boolean projection.
-            assert!(
+            normalizer_feedback::assert_invariant!(
                 !test.may_observe_sql_unknown(),
                 "failure prefix CASE tests are two-valued"
             );
             // The caller admitted this CASE as safe in the same first-match
             // domain; recursive AND decomposition makes the same guarantee.
-            assert!(
+            normalizer_feedback::assert_invariant!(
                 receipts_available(test, Some(&remaining), ctx),
                 "failure prefix tests must have acquired receipts"
             );
@@ -424,7 +427,9 @@ pub(crate) fn format_guarded_boolean(
                     return None;
                 }
                 let (math::UnaryOpKind::Not, failure) = normal.as_unary_op()? else {
-                    unreachable!("a normal-completion predicate cannot be a numeric negation");
+                    normalizer_feedback::unreachable!(
+                        "a normal-completion predicate cannot be a numeric negation"
+                    );
                 };
                 let (_, class) = math::domains::completion::throw_tag(failure)?;
                 Some((id, vec![class]))
@@ -450,7 +455,9 @@ pub(crate) fn format_record(
     ctx: &mut FormatCtx,
 ) -> String {
     with_value_plan(expression, ctx, |value, ctx| {
-        let values = value.as_array_lit().expect("declared record projection");
+        let values = value
+            .as_array_lit()
+            .expect_invariant("declared record projection");
         if ctx.relation_scope.member_order.len() > 1 {
             let pairs = fields
                 .iter()

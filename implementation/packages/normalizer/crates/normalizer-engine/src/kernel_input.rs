@@ -218,9 +218,14 @@ impl Loaded {
 
     pub fn from_carrier(project: Project) -> Result<Self> {
         if project.entries.len() != project.entry_contexts.len()
-            || !project.entries.iter().all(|name| project.entry_contexts.contains_key(name))
+            || !project
+                .entries
+                .iter()
+                .all(|name| project.entry_contexts.contains_key(name))
         {
-            unreachable!("the source adapters construct one context for the selected entry");
+            normalizer_feedback::unreachable!(
+                "the source adapters construct one context for the selected entry"
+            );
         }
         if !is_kernel_input_schema(&project.schema) {
             return Err(fail("unsupported schema"));
@@ -228,9 +233,13 @@ impl Loaded {
         need(!project.entries.is_empty(), "no entries")?;
         let declared = project.entries.iter().collect::<BTreeSet<_>>();
         if declared.len() != project.entries.len()
-            || !declared.iter().all(|entry| project.functions.contains_key(*entry))
+            || !declared
+                .iter()
+                .all(|entry| project.functions.contains_key(*entry))
         {
-            unreachable!("the source adapters construct one executable body for the selected entry");
+            normalizer_feedback::unreachable!(
+                "the source adapters construct one executable body for the selected entry"
+            );
         }
         Ok(Self { project })
     }
@@ -278,13 +287,19 @@ impl Loaded {
             realtime_throws: Vec::new(),
         }
     }
-    fn execute_entry(&self, entry: &str, context: &business_entry::EntryContext) -> Result<ExecutionResult> {
+    fn execute_entry(
+        &self,
+        entry: &str,
+        context: &business_entry::EntryContext,
+    ) -> Result<ExecutionResult> {
         let started = Instant::now();
         let executable = self.project.check_executable()?;
         let (name, function) = executable
             .functions
             .get_key_value(entry)
-            .unwrap_or_else(|| unreachable!("validated entry must have an executable body"));
+            .unwrap_or_else(|| {
+                normalizer_feedback::unreachable!("validated entry must have an executable body")
+            });
         let signature = &function.signature;
         context.validate_ir_signature(signature)?;
         if signature.returns == Ty::UnknownInput {
@@ -323,7 +338,9 @@ impl Loaded {
                 let mut acquired = symbolic(&p.name, &p.ty)?;
                 if nullable {
                     let Value::Sequence { null, .. } = &mut acquired else {
-                        unreachable!("nullable array binding has an acquired source sequence");
+                        normalizer_feedback::unreachable!(
+                            "nullable array binding has an acquired source sequence"
+                        );
                     };
                     *null = engine.nullable_source_array_root(&p.name);
                 }
@@ -471,9 +488,12 @@ fn symbolic(name: &str, t: &Ty) -> Result<Value> {
         Ty::Decimal => Value::Term(t.clone(), b::param(name, ScalarSymbolType::ExactDecimal)),
         Ty::CalendarDate => Value::Term(t.clone(), b::param(name, ScalarSymbolType::CalendarDate)),
         Ty::Text => Value::Term(t.clone(), b::param(name, ScalarSymbolType::Text)),
-        Ty::Ref | Ty::Unit | Ty::Task(_) | Ty::OrderedTextMap | Ty::LocalTextMap | Ty::LocalRelation => {
-            return Err(fail("this value type has no input symbol contract"))
-        }
+        Ty::Ref
+        | Ty::Unit
+        | Ty::Task(_)
+        | Ty::OrderedTextMap
+        | Ty::LocalTextMap
+        | Ty::LocalRelation => return Err(fail("this value type has no input symbol contract")),
     })
 }
 type Env = BTreeMap<String, Value>;
@@ -497,9 +517,9 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             return Ok(Value::LocalTextMap(yes.join(c, no)))
         }
         (Value::LocalIntArray(yes), Value::LocalIntArray(no)) => {
-            return Ok(Value::LocalIntArray(source_arrays::LocalIntArray::select_symbolic(
-                c, yes, no,
-            )))
+            return Ok(Value::LocalIntArray(
+                source_arrays::LocalIntArray::select_symbolic(c, yes, no),
+            ))
         }
         other => other,
     };

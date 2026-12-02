@@ -1,5 +1,7 @@
 //! Public CLI presentation boundary. Legacy stage messages are decoded only
 //! here, never used to decide source-language control flow.
+use normalizer_feedback::Invariant as _;
+use normalizer_feedback::{PanicFeedback, PanicKind};
 use serde::{Deserialize, Serialize};
 
 const CATALOG: &str = include_str!(concat!(
@@ -25,12 +27,12 @@ fn definitions() -> impl Iterator<Item = Definition<'static>> {
         }
         let mut fields = line.split('|');
         Some(Definition {
-            code: fields.next().expect("diagnostic code"),
-            kind: fields.next().expect("diagnostic kind"),
-            stage: fields.next().expect("diagnostic stage"),
-            summary: fields.next().expect("diagnostic summary"),
-            action: fields.next().expect("diagnostic action"),
-            design: fields.next().expect("diagnostic reference"),
+            code: fields.next().expect_invariant("diagnostic code"),
+            kind: fields.next().expect_invariant("diagnostic kind"),
+            stage: fields.next().expect_invariant("diagnostic stage"),
+            summary: fields.next().expect_invariant("diagnostic summary"),
+            action: fields.next().expect_invariant("diagnostic action"),
+            design: fields.next().expect_invariant("diagnostic reference"),
         })
     })
 }
@@ -62,6 +64,10 @@ struct Diagnostic {
     design: &'static str,
     result: &'static str,
     #[serde(skip_serializing_if = "Option::is_none")]
+    panic_kind: Option<PanicKind>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    implementation_location: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     location: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     target: Option<String>,
@@ -85,7 +91,9 @@ fn location(message: &str) -> Option<&str> {
 
 #[derive(Deserialize)]
 struct PrivateFailure {
-    code: String,
+    code: Option<String>,
+    panic_kind: Option<PanicKind>,
+    implementation_location: Option<String>,
     message: String,
     location: Option<String>,
     target: Option<String>,
@@ -108,6 +116,8 @@ fn record(
         action: def.action,
         design: def.design,
         result: "not-produced",
+        panic_kind: None,
+        implementation_location: None,
         location,
         target,
         cause_code,
@@ -128,10 +138,22 @@ fn diagnose(raw: &str) -> Diagnostic {
     {
         // Closed Node and Rust producers emit codes from this same catalog.
         // An unregistered private code is an internal protocol violation.
-        let def = definition(&frame.code)
-            .unwrap_or_else(|| unreachable!("private diagnostic codes are registered"));
+        let code = frame
+            .panic_kind
+            .map(panic_code)
+            .or(frame.code.as_deref())
+            .unwrap_or_else(|| {
+                normalizer_feedback::unreachable!(
+                    "private diagnostic must include a code or Panic type"
+                )
+            });
+        let def = definition(code).unwrap_or_else(|| {
+            normalizer_feedback::unreachable!("private diagnostic codes are registered")
+        });
         let mut diagnostic = record(def, frame.location, frame.target, None, vec![frame.message]);
         diagnostic.tool_code = frame.tool_code;
+        diagnostic.panic_kind = frame.panic_kind;
+        diagnostic.implementation_location = frame.implementation_location;
         return diagnostic;
     }
     let (code, mut first_detail) = strip_known_envelope(first);
@@ -139,7 +161,7 @@ fn diagnose(raw: &str) -> Diagnostic {
         // Node and the launcher already classify I/O at the source.
         // Untagged failures are not a second transport protocol.
         first_detail = first;
-        definition("NORM-ENGINE-FAILURE").expect("fallback diagnostic")
+        definition("NORM-ENGINE-FAILURE").expect_invariant("fallback diagnostic")
     });
     // Older semantically tagged errors keep their detail. The renderer owns
     // the only public kind field; do not echo the legacy prefix twice.
@@ -181,14 +203,30 @@ fn diagnose(raw: &str) -> Diagnostic {
     )
 }
 
-pub(super) fn emit(code: &str, message: &str, location: Option<&str>, target: Option<&str>) {
-    // The Rust kernel and Node adapter pass the same private evidence format.
-    // Only render() emits the public contract.
+fn panic_code(kind: PanicKind) -> &'static str {
+    match kind {
+        PanicKind::Unreachable => "NORM-ENGINE-FAILURE",
+        PanicKind::NotSupport => "NORM-OUT-OF-SOURCE",
+        PanicKind::Capacity => "NORM-ANALYSIS-INCOMPLETE",
+    }
+}
+
+pub(super) fn emit_panic(feedback: &PanicFeedback) {
+    // JS sends the same private frame. Only render() decides its public code.
+    let implementation_location = std::env::var_os("NORMALIZER_DIAGNOSTIC_DEBUG").map(|_| {
+        let at = feedback.implementation_location;
+        let file = at
+            .file()
+            .rsplit_once("/crates/")
+            .map_or(at.file(), |(_, suffix)| suffix);
+        format!("{}:{}:{}", file, at.line(), at.column())
+    });
     let frame = serde_json::json!({
-        "code": code,
-        "message": message,
-        "location": location,
-        "target": target,
+        "panic_kind": feedback.kind,
+        "message": feedback.reason,
+        "location": feedback.location,
+        "target": feedback.target,
+        "implementation_location": implementation_location,
     });
     eprintln!("@normalizer-diagnostic {frame}");
 }
@@ -198,10 +236,16 @@ pub(super) fn render(raw: &str, json: bool) -> String {
     if json {
         return format!(
             "{}\n",
-            serde_json::to_string(&d).expect("serialize diagnostic")
+            serde_json::to_string(&d).expect_invariant("serialize diagnostic")
         );
     }
     let mut rendered = format!("[{}] kind={} stage={}\n", d.code, d.kind, d.stage);
+    if let Some(kind) = d.panic_kind {
+        rendered.push_str(&format!("panic_kind={}\n", kind.label()));
+    }
+    if let Some(location) = d.implementation_location.as_deref() {
+        rendered.push_str(&format!("implementation_location={location}\n"));
+    }
     if let Some(cause) = d.cause_code {
         rendered.push_str(&format!("cause={cause}\n"));
     }

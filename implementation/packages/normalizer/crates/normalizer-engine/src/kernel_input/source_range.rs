@@ -35,7 +35,7 @@ fn expression(
             // unreachable marker rather than a reachable rejection.
             let (root, rest) = names
                 .split_first()
-                .unwrap_or_else(|| unreachable!("empty range operand"));
+                .unwrap_or_else(|| normalizer_feedback::unreachable!("empty range operand"));
             let value = env
                 .get(root)
                 .cloned()
@@ -205,8 +205,10 @@ impl Position<'_, '_> {
         let active_nonempty = self.engine.normalize_execution_value(nonempty.clone());
         need(
             (direct_or_reversed_from_zero && upper_bounded_by(self.upper, &length, &active))
-                || b::path_implies(&active_nonempty, &math::normalize(b::ge(low, b::lit_int(0))))
-                    && upper_bounded_by(&high_exclusive, &length, &active_nonempty),
+                || b::path_implies(
+                    &active_nonempty,
+                    &math::normalize(b::ge(low, b::lit_int(0))),
+                ) && upper_bounded_by(&high_exclusive, &length, &active_nonempty),
             "index projection cannot prove its subscript stays within the sequence",
         )?;
         let index = integer(expression(index, env, None, &nonempty)?)?;

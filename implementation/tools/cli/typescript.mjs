@@ -1,5 +1,5 @@
 // CLI orchestration: dispatcher, transport, and one authoritative diagnostic channel.
-import { reportFailure } from '../diagnostics/internal.mjs';
+import { panic, reportFailure } from '../diagnostics/internal.mjs';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,16 +24,16 @@ try {
   const [kernel, mode, ...args] = process.argv.slice(2);
   if (mode === 'module') {
     const [root, flag, entry] = args;
-    if (flag !== '--entry' || !entry || args.length !== 3) throw new Error('invalid module invocation');
+    if (flag !== '--entry' || !entry || args.length !== 3) panic.unreachable('invalid module invocation');
     process.exitCode = execute(kernel, lowerModule(root, entry));
   } else if (mode === 'scenario') {
     const [scene, root, flag, locator] = args;
-    if (flag !== '--entry' || !locator || args.length !== 4) throw new Error('invalid scenario invocation');
+    if (flag !== '--entry' || !locator || args.length !== 4) panic.unreachable('invalid scenario invocation');
     const fail = message => { throw new Error('SCENARIO_MODULE_INPUT: ' + message); };
     const {file, name} = entryLocator(locator, fail);
     process.exitCode = execute(kernel, lowerScenario({scene, root, file, name}));
   } else {
-    throw new Error('invalid TypeScript CLI mode');
+    panic.unreachable('invalid TypeScript CLI mode');
   }
 } catch (error) {
   reportFailure(error);

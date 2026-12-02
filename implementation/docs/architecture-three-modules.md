@@ -14,6 +14,8 @@
 
 `python3 implementation/tools/architecture/check_boundaries.py` 检查 Rust 直接和传递依赖、TypeScript 适配禁止依赖 CLI 传输和执行设施。
 
+`normalizer-feedback` 是只承载主动中止证据的基础包，不是运行模块，也不依赖任一运行层。前端与执行引擎可以报告中止；只由 [CLI 诊断层](cli-diagnostics.md#主动-panic-反馈)决定如何发布。
+
 **前端可以证明类型和绑定，不能试跑。** 即使分支守卫是字面量，也交付守卫和两个分支。前端可以验收循环形状与候选边界，不能在前端试跑循环证明哪个分支会退出。能绑定却没有实现的调用保留在 IR，只有引擎真正到达时才能报执行中止。元组保留槽位及观察描述，真假判断、计数和最终投影由引擎计算。
 
 **代码按产物分层。** Java 的 `simulator-parser` 产出 AST；`java-frontend/src/admission/` 检查类型、绑定和输入合同，不输出运行值；`lower_to_ir/` 产出 IR，其中语句和表达式各有独立翻译文件。TypeScript 的 `source-syntax.mjs` 只读源码形状，模块和场景适配器分别翻译为 IR。Java 前端不直接依赖数学库，只能经 IR 的窄接口编码字面量。静态判断若导出的是「该条件为真」「该循环已退出」或「该调用已发生」，而不是类型、绑定或一个 IR 节点，就放错了位置。

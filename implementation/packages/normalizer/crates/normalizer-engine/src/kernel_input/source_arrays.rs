@@ -1,6 +1,7 @@
 //! Indexed operations on a directly bound exact-integer array. A Java alias
 //! retains the original base relation; indexed writes share its store.
 use super::*;
+use normalizer_feedback::Invariant as _;
 
 #[derive(Clone, PartialEq)]
 pub(super) enum LocalIntArray {
@@ -54,7 +55,9 @@ impl LocalIntArray {
             // Failed allocations and operands have no continuing value and
             // are excluded by node_operand or the action's continuing path.
             Self::Selection { .. } | Self::Unreachable => {
-                unreachable!("a live local array observation has a concrete identity")
+                normalizer_feedback::unreachable!(
+                    "a live local array observation has a concrete identity"
+                )
             }
         }
     }
@@ -101,7 +104,9 @@ fn exact_java_int(value: Value) -> Result<i32> {
     let folded = math::normalize(value.scalar()?);
     let value = literal_integer(&folded)
         .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
-    i32::try_from(value).map_err(|_| unreachable!("local array operand exceeds Java int range"))
+    i32::try_from(value).map_err(|_| {
+        normalizer_feedback::unreachable!("local array operand exceeds Java int range")
+    })
 }
 
 fn array_root(value: Value) -> Result<(String, Expr)> {
@@ -699,7 +704,7 @@ impl Engine<'_> {
                 ConcreteLocalArray::Initialized { .. } => {
                     arms.pop()
                         .unwrap_or_else(|| {
-                            unreachable!(
+                            normalizer_feedback::unreachable!(
                                 "an initialized array has a live slot on its in-bounds domain"
                             )
                         })
@@ -763,18 +768,18 @@ impl Engine<'_> {
             ConcreteLocalArray::Initialized { .. } => (0..array.length()).collect(),
             // Only written positions can depart from zero, even when the
             // allocated array would be too large to enumerate.
-            ConcreteLocalArray::Zeroed { .. } => self
-                .realtime_store
-                .entries()
-                .iter()
-                .filter(|entry| entry.reference == *reference)
-                .map(|entry| {
-                    entry
-                        .field
-                        .parse::<i64>()
-                        .expect("invariant: local array store contains a non-index field")
-                })
-                .collect(),
+            ConcreteLocalArray::Zeroed { .. } => {
+                self.realtime_store
+                    .entries()
+                    .iter()
+                    .filter(|entry| entry.reference == *reference)
+                    .map(|entry| {
+                        entry.field.parse::<i64>().expect_invariant(
+                            "invariant: local array store contains a non-index field",
+                        )
+                    })
+                    .collect()
+            }
         }
     }
 

@@ -1,6 +1,7 @@
 //! Java's Unicode translation precedes comments, line terminators and tokens.
 //! Keep physical offsets for diagnostics; the translated source is not a rewrite
 //! by the business preprocessing layer.
+use normalizer_feedback::Invariant as _;
 pub(super) struct Translation {
     pub(super) text: String,
     origins: Vec<usize>,
@@ -115,7 +116,7 @@ pub(super) fn translate(source: &str) -> Result<Option<Translation>, (usize, &'s
             let c = source[pos..]
                 .chars()
                 .next()
-                .expect("nonempty UTF-8 source remainder");
+                .expect_invariant("nonempty UTF-8 source remainder");
             units.extend(c.encode_utf16(&mut [0; 2]).iter().map(|&u| (u, start)));
             pos += c.len_utf8();
             odd_slashes = c == '\\' && !odd_slashes;

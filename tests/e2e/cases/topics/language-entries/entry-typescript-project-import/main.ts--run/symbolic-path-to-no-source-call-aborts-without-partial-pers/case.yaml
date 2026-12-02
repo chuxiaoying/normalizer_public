@@ -5,3 +5,4 @@ reject:
     - "[NORM-OUT-OF-SOURCE]"
     - "target=text[\"trim\"]"
     - "Panic: not-support"
+    - "panic_kind=NOT_SUPPORT"
