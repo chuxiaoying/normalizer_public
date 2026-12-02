@@ -1,0 +1,14 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  h_c70aa1407e9daa 289-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "34ff669ab025f984c0a38efc884aad16db8a6704",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
