@@ -1183,7 +1183,7 @@ impl Engine<'_> {
                     source_layout,
                     first_destination,
                 } => {
-                    self.execute_checked_query(
+                    self.execute_bound_query(
                         query,
                         layout.as_deref(),
                         source_layout.as_deref(),

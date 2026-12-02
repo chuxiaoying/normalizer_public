@@ -544,6 +544,27 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
         other => other,
     };
+    // A selected count keeps the weaker of the two lower bounds, and only
+    // where its selected arm supplied evidence. An integer literal has its
+    // own exact bound on every path.
+    let floor = if matches!(yes, Value::IntegerFloor { .. })
+        || matches!(no, Value::IntegerFloor { .. })
+    {
+        let evidence = |value: &Value| match value {
+            Value::IntegerFloor { lower, domain, .. } => Some((lower.clone(), domain.clone())),
+            _ => value
+                .certified_integer_floor(&b::lit_bool(true))
+                .map(|lower| (lower, b::lit_bool(true))),
+        };
+        evidence(&yes).zip(evidence(&no)).map(
+            |((yes_floor, yes_domain), (no_floor, no_domain))| {
+                let domain = realtime_state::join_value(c.clone(), yes_domain, no_domain);
+                (yes_floor.min(no_floor), domain)
+            },
+        )
+    } else {
+        None
+    };
     let (yes, no) = (yes.scalar()?, no.scalar()?);
     if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
@@ -551,5 +572,8 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
     }
     let value = realtime_state::join_value(c, yes, no);
-    Ok(Value::Term(ty, value))
+    Ok(match floor {
+        Some((lower, domain)) => Value::IntegerFloor { value, lower, domain },
+        None => Value::Term(ty, value),
+    })
 }

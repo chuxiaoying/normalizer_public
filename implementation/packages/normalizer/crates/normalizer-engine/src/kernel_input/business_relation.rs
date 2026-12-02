@@ -653,7 +653,7 @@ impl<'a> Engine<'a> {
         self.execute_bound_query(query, None, None, None, env, guard)
     }
 
-    pub(super) fn execute_checked_query(
+    pub(super) fn execute_bound_query(
         &mut self,
         query: &Query,
         layout: Option<&RowLayout>,
@@ -662,18 +662,23 @@ impl<'a> Engine<'a> {
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
-        self.execute_bound_query(query, layout, source_layout, first_destination, env, guard)
+        let value = self.evaluate_query(query, layout, source_layout, first_destination, env, guard)?;
+        if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&query.binding) {
+            return self.assign_local_value(env, &query.binding, value);
+        }
+        env.insert(query.binding.clone(), value);
+        Ok(())
     }
 
-    fn execute_bound_query(
+    fn evaluate_query(
         &mut self,
         query: &Query,
         checked_layout: Option<&RowLayout>,
         source_layout: Option<&RowLayout>,
         first_destination: Option<normalizer_ir::local::relation::ScalarFirstDestination>,
-        env: &mut Env,
+        env: &Env,
         guard: &Expr,
-    ) -> Result<()> {
+    ) -> Result<Value> {
         if let Some(Value::Sequence { name, null, .. }) = env.get(&query.source) {
             need(
                 b::path_implies(guard, &math::normalize(b::not(null.clone()))),
@@ -716,8 +721,7 @@ impl<'a> Engine<'a> {
                     r::relation_nth_value(relation, index)
                 };
                 let value = math::normalize(b::case_when(vec![(none, default.scalar()?)], nth));
-                env.insert(query.binding.clone(), Value::Term(Ty::Integer, value));
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, value));
             }
             Operation::NestedSum {
                 alias,
@@ -784,11 +788,7 @@ impl<'a> Engine<'a> {
                 } else {
                     summed
                 };
-                env.insert(
-                    query.binding.clone(),
-                    Value::Term(Ty::Integer, math::normalize(summed)),
-                );
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, math::normalize(summed)));
             }
             Operation::JoinCount {
                 source: other,
@@ -927,8 +927,7 @@ impl<'a> Engine<'a> {
                     },
                     b::lit_int(1),
                 ));
-                env.insert(query.binding.clone(), Value::Term(Ty::Integer, result));
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, result));
             }
             Operation::OnRows(operation) => operation,
         };
@@ -1115,8 +1114,7 @@ impl<'a> Engine<'a> {
                         .acquired_lengths
                         .insert(math::normalize(rows.length_expr()));
                 }
-                env.insert(query.binding.clone(), Value::Rows(Box::new(rows)));
-                return Ok(());
+                return Ok(Value::Rows(Box::new(rows)));
             }
             RowOperation::Sum(expr) => {
                 let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
@@ -1314,15 +1312,13 @@ impl<'a> Engine<'a> {
                         index: None,
                     },
                 );
-                env.insert(query.binding.clone(), Value::Term(Ty::Ref, b::heap_ref(id)));
-                return Ok(());
+                return Ok(Value::Term(Ty::Ref, b::heap_ref(id)));
             }
             RowOperation::EagerPath { .. } | RowOperation::Count { distinct: true } => {
                 return Err(fail("incompatible query operation and projection"))
             }
         };
-        env.insert(query.binding.clone(), result);
-        Ok(())
+        Ok(result)
     }
 
     /// A non-null literal fallback cannot satisfy the null test. Under the
