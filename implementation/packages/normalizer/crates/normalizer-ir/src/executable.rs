@@ -148,15 +148,17 @@ fn structural_type(s: &str) -> Result<Option<ValueType>> {
     if let Some(t) = s.strip_prefix("record<").and_then(|s| s.strip_suffix('>')) {
         let mut fields = BTreeMap::new();
         let mut start = 0;
-        let mut depth = 0usize;
+        // parse_wire bounds the number of opening delimiters.
+        let mut depth = 0i32;
         let mut declarations = Vec::new();
         for (index, c) in t.char_indices() {
             match c {
                 '<' => depth += 1,
                 '>' => {
-                    depth = depth
-                        .checked_sub(1)
-                        .ok_or_else(|| "unbalanced record field type".to_owned())?;
+                    depth -= 1;
+                    if depth < 0 {
+                        break;
+                    }
                 }
                 ',' if depth == 0 => {
                     declarations.push(&t[start..index]);
