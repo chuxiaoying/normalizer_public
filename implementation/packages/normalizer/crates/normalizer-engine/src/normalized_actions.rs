@@ -40,7 +40,7 @@ impl Project {
         let mut ports = BTreeMap::new();
         for (name, p) in &self.ports {
             need(
-                name.split('.').all(identifier) && !p.endpoint.trim().is_empty(),
+                name.split('.').all(source_identifier) && !p.endpoint.trim().is_empty(),
                 "invalid port/endpoint",
             )?;
             if !matches!(p.effect.as_str(), "sync" | "async-barrier") {
@@ -59,7 +59,7 @@ impl Project {
             let mut parameters = Vec::with_capacity(p.params.len());
             for a in &p.params {
                 need(
-                    identifier(&a.name) && names.insert(&a.name),
+                    source_identifier(&a.name) && names.insert(&a.name),
                     "invalid port parameter",
                 )?;
                 let ty = a.typ.resolve()?;

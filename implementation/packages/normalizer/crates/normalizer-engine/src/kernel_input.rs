@@ -431,8 +431,14 @@ pub fn identifier(s: &str) -> bool {
             .all(|(i, c)| c == b'_' || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit()))
     }
 }
-// Source-language lexical bindings admit '$'; wire keys and state paths use
-// the narrower identifier grammar independently of local/formal names.
+// Source-declared members and formals use the source spelling, including '$'.
+// Hygienic local slots are accepted only by binding_identifier.
+fn source_identifier(name: &str) -> bool {
+    !name.is_empty() && name.bytes().enumerate().all(|(i, c)| {
+        matches!(c, b'_' | b'$') || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit())
+    })
+}
+
 pub fn binding_identifier(s: &str) -> bool {
     // Closed bound references have hygienic synthetic slots which cannot
     // collide with a source declaration or a public entry binding.
@@ -443,12 +449,7 @@ pub fn binding_identifier(s: &str) -> bool {
     {
         return { normalizer_feedback::expect_condition((!id.is_empty()), true, "unobserved condition R302"); id.bytes().all(|b| b.is_ascii_digit()) };
     }
-    {
-        normalizer_feedback::expect_condition((!s.is_empty()), true, "unobserved condition R304");
-        s.bytes().enumerate().all(|(i, c)| {
-            matches!(c, b'_' | b'$') || c.is_ascii_alphabetic() || (i > 0 && c.is_ascii_digit())
-        })
-    }
+    source_identifier(s)
 }
 fn source_state_symbol(name: &str) -> String {
     format!("$initial_state.{name}")
