@@ -773,6 +773,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'boolean-not') {
       const operand = lowerChild(expr.operand);
+      if (operand.type === 'number') {
+        const zero = asDecimal(internal('const', {type: 'number', value: '0'}));
+        return {type: 'bool', node: internal('exact_decimal_binary', {operator: 'Eq', left: operand.node, right: zero})};
+      }
       if (operand.type !== 'bool') fail('logical negation in a standalone value requires a Boolean');
       return {type: 'bool', node: internal('not', {value: operand.node})};
     }
