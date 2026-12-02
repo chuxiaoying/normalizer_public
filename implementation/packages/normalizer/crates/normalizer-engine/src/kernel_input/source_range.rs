@@ -114,7 +114,18 @@ fn expression(
                 Op::Gt => (Ty::Bool, b::gt),
                 Op::Ge => (Ty::Bool, b::ge),
             };
-            (ty, make(left.scalar()?, right.scalar()?))
+            // Arithmetic on a range binder has already acquired an exact integer.
+            let arithmetic_position = position.filter(|_| ty == Ty::Integer);
+            let operand = |value: Value| -> Result<Expr> {
+                let value = value.scalar()?;
+                if let Some(position) = arithmetic_position {
+                    if value.as_row_value() == Some(&position.index) {
+                        return Ok(b::acquired_integer_row(&position.index));
+                    }
+                }
+                Ok(value)
+            };
+            (ty, make(operand(left)?, operand(right)?))
         }
         Scalar::NullPredicate { .. } => {
             return Err(fail("SQL NULL test does not belong to an integer range"))
