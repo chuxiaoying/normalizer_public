@@ -380,12 +380,18 @@ impl Lowering<'_> {
                     )
                 {
                     (Bool, Node::WideTextTest { value })
-                } else if crate::admission::root_object_type(self.program, target)
-                    && match domain { Domain::Text
-                            | Domain::WideValue
-                            | Domain::NullReference
-                            | Domain::Object(_) => true, _ => normalizer_feedback::unexpected("unobserved path R72") }
-                {
+                } else if crate::admission::root_object_type(self.program, target) {
+                    normalizer_feedback::expect_condition(
+                        matches!(
+                            domain,
+                            Domain::Text
+                                | Domain::WideValue
+                                | Domain::NullReference
+                                | Domain::Object(_)
+                        ),
+                        true,
+                        "unobserved path R72",
+                    );
                     (Bool, Node::ReferencePresent { value })
                 } else if matches!(
                     domain,
@@ -628,16 +634,30 @@ impl Lowering<'_> {
                     ),
                     (B::Eq | B::Ne, a, z)
                         if (matches!(a, Domain::WideValue | Domain::KnownWideReference)
-                            || matches!(z, Domain::WideValue | Domain::KnownWideReference))
-                            && match a { Domain::WideValue
-                                    | Domain::KnownWideReference
-                                    | Domain::Object(_)
-                                    | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R75") }
-                            && match z { Domain::WideValue
-                                    | Domain::KnownWideReference
-                                    | Domain::Object(_)
-                                    | Domain::NullReference => true, _ => normalizer_feedback::unexpected("unobserved path R76") } =>
+                            || matches!(z, Domain::WideValue | Domain::KnownWideReference)) =>
                     {
+                        normalizer_feedback::expect_condition(
+                            matches!(
+                                a,
+                                Domain::WideValue
+                                    | Domain::KnownWideReference
+                                    | Domain::Object(_)
+                                    | Domain::NullReference
+                            ),
+                            true,
+                            "unobserved path R75",
+                        );
+                        normalizer_feedback::expect_condition(
+                            matches!(
+                                z,
+                                Domain::WideValue
+                                    | Domain::KnownWideReference
+                                    | Domain::Object(_)
+                                    | Domain::NullReference
+                            ),
+                            true,
+                            "unobserved path R76",
+                        );
                         (
                             Bool,
                             Node::LocalReferenceEqual {

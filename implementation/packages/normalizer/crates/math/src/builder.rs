@@ -828,12 +828,36 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
             if !closed {
                 return false;
             }
-            if node.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16") }
-            if matches!(node.as_sym_var(),
-                Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-                if primitive_type == "boolean" && { normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R141"); true }
-                    && { normalizer_feedback::expect_condition((!name.contains(['.', '[', ']'])), true, "unobserved condition R143"); true })
-            {
+            if node.as_bool().is_some() {
+                normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16")
+            }
+            if (match node.as_sym_var() {
+                Some(crate::SymVarOrigin::Parameter {
+                    name,
+                    primitive_type,
+                }) => {
+                    if if primitive_type == "boolean" {
+                        normalizer_feedback::expect_condition(
+                            (!name.starts_with('$')),
+                            true,
+                            "unobserved condition R141",
+                        );
+                        true
+                    } else {
+                        false
+                    } {
+                        normalizer_feedback::expect_condition(
+                            (!name.contains(['.', '[', ']'])),
+                            true,
+                            "unobserved condition R143",
+                        );
+                        true
+                    } else {
+                        false
+                    }
+                }
+                _ => false,
+            }) {
                 if !inputs.contains(node) {
                     inputs.push(node.clone());
                 }

@@ -597,9 +597,16 @@ fn canonical_disjoint_literal_arms(
             "integer" => Label::Integer(literal.as_integer()?),
             _ => return None,
         };
-        if { let condition = selector.is_some_and(|previous| previous != subject); if !condition { normalizer_feedback::expect_condition((!labels.insert(label)), false, "unobserved condition R205"); } condition } {
-            return None;
-        }
+        normalizer_feedback::expect_condition(
+            !selector.is_some_and(|previous| previous != subject),
+            true,
+            "unexpected case selector",
+        );
+        normalizer_feedback::expect_condition(
+            labels.insert(label),
+            true,
+            "unobserved condition R205",
+        );
         selector = Some(subject);
     }
     let mut sorted = arms.to_vec();
@@ -773,9 +780,22 @@ fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Ex
         return None;
     };
     let selector = outer.as_not().unwrap_or(outer);
-    if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R207"); true } && !name.starts_with('$') && !name.contains(['.', '[', ']']))
-        || skipped.as_case_when().is_some()
+    if !(match selector.as_sym_var() {
+        Some(crate::SymVarOrigin::Parameter {
+            name,
+            primitive_type,
+        }) => {
+            ({
+                normalizer_feedback::expect_condition(
+                    (primitive_type == "boolean"),
+                    true,
+                    "unobserved condition R207",
+                );
+                !name.starts_with('$')
+            }) && (!name.contains(['.', '[', ']']))
+        }
+        _ => false,
+    }) || skipped.as_case_when().is_some()
     {
         return None;
     }
@@ -807,9 +827,22 @@ fn factor_exhaustive_selector_tail(expr: &Expr, ctx: &dyn crate::SortContext) ->
         return None;
     }
     let selector = last.0.as_not()?;
-    if !matches!(selector.as_sym_var(), Some(crate::SymVarOrigin::Parameter { name, primitive_type })
-        if { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R209"); true } && !name.starts_with('$') && !name.contains(['.', '[', ']']))
-    {
+    if !(match selector.as_sym_var() {
+        Some(crate::SymVarOrigin::Parameter {
+            name,
+            primitive_type,
+        }) => {
+            ({
+                normalizer_feedback::expect_condition(
+                    (primitive_type == "boolean"),
+                    true,
+                    "unobserved condition R209",
+                );
+                !name.starts_with('$')
+            }) && (!name.contains(['.', '[', ']']))
+        }
+        _ => false,
+    }) {
         return None;
     }
     let mut inner = Vec::with_capacity(earlier.len());

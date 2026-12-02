@@ -1883,8 +1883,20 @@ pub(crate) fn native_throw_source<'a>(
 /// A typed String cast of null selects the native text constructor. It
 /// does not require the engine to attempt a reference downcast.
 pub(crate) fn native_throw_text_null(program: &JavaProgram, value: &E) -> bool {
-    matches!(value, E::Cast { target_type, operand }
-        if { normalizer_feedback::expect_condition((platform_string_type(program, target_type)), true, "unobserved condition R19"); true } && matches!(operand.as_ref(), E::Lit(JavaLit::Null)))
+    (match value {
+        E::Cast {
+            target_type,
+            operand,
+        } => {
+            normalizer_feedback::expect_condition(
+                (platform_string_type(program, target_type)),
+                true,
+                "unobserved condition R19",
+            );
+            matches!(operand.as_ref(), E::Lit(JavaLit::Null))
+        }
+        _ => false,
+    })
 }
 
 /// Per-method exception classes for catches and terminal finally throws.
@@ -2313,7 +2325,17 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
 }
 
 fn inline_int_array_initializer(e: &E) -> bool {
-    matches!(e, E::ArrayInitializer { element_type, .. } if { normalizer_feedback::expect_condition((java_int(element_type)), true, "unobserved condition R25"); true })
+    (match e {
+        E::ArrayInitializer { element_type, .. } => {
+            normalizer_feedback::expect_condition(
+                (java_int(element_type)),
+                true,
+                "unobserved condition R25",
+            );
+            true
+        }
+        _ => false,
+    })
 }
 
 // This zero-iteration proof slice covers source local expressions. Call-

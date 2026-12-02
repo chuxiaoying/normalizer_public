@@ -50,14 +50,26 @@ fn add_closed_integer_sum(initial: Expr, sum: Expr, integer_input: impl Fn(&str)
         let admitted = matches!(
             value.as_lit(),
             Some(math::Lit::Int(_) | math::Lit::BigInt(_))
-        ) || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter {name, primitive_type})
-        if { normalizer_feedback::expect_condition((if { normalizer_feedback::expect_condition({
-            // Integer parameter symbols come from a validated entry
-            // parameter or one of its declared scalar fields.
-            normalizer_feedback::assert_eq_invariant!(primitive_type, "integer", "integer sum needs integer inputs");
-            normalizer_feedback::assert_invariant!(integer_input(name), "integer input must be declared");
-            true
-        }, true, "unobserved condition R369"); true } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:54:12") }), true, "unobserved condition R368"); true });
+        ) || (match value.as_sym_var() {
+            Some(SymVarOrigin::Parameter {
+                name,
+                primitive_type,
+            }) => {
+                // Integer parameter symbols come from a validated entry
+                // parameter or one of its declared scalar fields.
+                normalizer_feedback::assert_eq_invariant!(
+                    primitive_type,
+                    "integer",
+                    "integer sum needs integer inputs"
+                );
+                normalizer_feedback::assert_invariant!(
+                    integer_input(name),
+                    "integer input must be declared"
+                );
+                true
+            }
+            _ => false,
+        });
         if admitted && value != &b::lit_int(0) {
             out.push(value.clone());
         }
@@ -1601,13 +1613,36 @@ pub(super) fn is_table_expression(
                         })
                     || is_scalar_array_relation(relation, arrays)
                     // Java array length counts the positions of an acquired record input.
-                    || matches!(relation, RelationExpr::Base { name, .. } if { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true })
+                    || (match relation { RelationExpr::Base { name, .. } => { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true }, _ => false })
             }
             NthValue => {
-                matches!(relation, RelationExpr::Project { input, alias, .. }
-                    if { normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R374"); true } && { normalizer_feedback::expect_condition((table_source(input)), true, "unobserved condition R376"); true })
-                    || is_scalar_array_relation(relation, arrays)
-                    || matches!(relation, RelationExpr::RecordProjection { source, .. } if { normalizer_feedback::expect_condition((record_inputs.contains_key(source)), true, "unobserved condition R378"); true })
+                (match relation {
+                    RelationExpr::Project { input, alias, .. } => {
+                        normalizer_feedback::expect_condition(
+                            (alias == "value"),
+                            true,
+                            "unobserved condition R374",
+                        );
+                        normalizer_feedback::expect_condition(
+                            (table_source(input)),
+                            true,
+                            "unobserved condition R376",
+                        );
+                        true
+                    }
+                    _ => false,
+                }) || is_scalar_array_relation(relation, arrays)
+                    || (match relation {
+                        RelationExpr::RecordProjection { source, .. } => {
+                            normalizer_feedback::expect_condition(
+                                (record_inputs.contains_key(source)),
+                                true,
+                                "unobserved condition R378",
+                            );
+                            true
+                        }
+                        _ => false,
+                    })
             }
         };
     }

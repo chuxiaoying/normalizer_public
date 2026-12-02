@@ -475,15 +475,11 @@ impl<'a> Parser<'a> {
         }
         let expr = self.parse_expression()?;
         use JavaUnaryOp::{PostDec, PostInc, PreDec, PreInc};
-        match &expr {
-            JavaExpr::Assign { .. } | JavaExpr::MethodCall { .. } => {}
-            JavaExpr::New { .. }
-            | JavaExpr::UnaryOp { op: PreInc | PreDec | PostInc | PostDec, .. } => {
-                normalizer_feedback::unexpected("unobserved switch statement expression R499");
-            }
-            _ => return Err(self.err("[JAVA-SWITCH] arrow in a switch statement requires a block, throw or statement expression")),
+        match expr {
+            expr @ (JavaExpr::Assign { .. } | JavaExpr::MethodCall { .. }) => Ok(vec![self.finish_expression_statement(expr)?]),
+            JavaExpr::New { .. } | JavaExpr::UnaryOp { op: PreInc | PreDec | PostInc | PostDec, .. } => normalizer_feedback::unexpected("unobserved switch statement expression R499"),
+            _ => Err(self.err("[JAVA-SWITCH] arrow in a switch statement requires a block, throw or statement expression")),
         }
-        Ok(vec![self.finish_expression_statement(expr)?])
     }
 
     fn parse_switch_colon_group(&mut self) -> Result<(Vec<JavaStatement>, bool), ParseError> {

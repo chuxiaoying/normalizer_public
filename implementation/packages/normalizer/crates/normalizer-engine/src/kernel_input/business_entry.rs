@@ -512,10 +512,27 @@ impl EntryContext {
         use super::realtime_state::{Acquisition, EffectOperation};
         let table_available = |source: &str, snapshot, active: &Expr| {
             result.realtime_effects.events().iter().any(|event| {
-                matches!(&event.operation, EffectOperation::Acquire {
-                    acquisition: Acquisition::Sql { source: acquired, .. }, binding_id
-                } if *binding_id == snapshot && { normalizer_feedback::expect_condition((acquired == source), true, "unobserved condition R340"); true })
-                    && math::builder::path_implies(active, &event.guard)
+                (match &event.operation {
+                    EffectOperation::Acquire {
+                        acquisition:
+                            Acquisition::Sql {
+                                source: acquired, ..
+                            },
+                        binding_id,
+                    } => {
+                        if *binding_id == snapshot {
+                            normalizer_feedback::expect_condition(
+                                (acquired == source),
+                                true,
+                                "unobserved condition R340",
+                            );
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    _ => false,
+                }) && math::builder::path_implies(active, &event.guard)
             })
         };
         super::temporal_graph::publish(
@@ -738,10 +755,7 @@ impl EntryContext {
                         || node.as_call().is_some_and(|(key, args)| match math::func_name(key).as_str() {
                             math::domains::text::DEFAULT_IF_BLANK_KEY | math::domains::text::TRIM_KEY => true,
                             math::domains::source_type_guard::TYPEOF | math::domains::source_type_guard::TEXT_PROJECTION =>
-                                matches!(args, [value] if matches!(value.as_sym_var(),
-                                    Some(SymVarOrigin::Parameter { name, primitive_type })
-                                    if (primitive_type == "opaque_reference" || { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); true })
-                                         && { normalizer_feedback::expect_condition((self.parameter_type(name) == Some("unknown")), true, "unobserved condition R350"); true })),
+                                (match args { [value] => match value.as_sym_var() { Some(SymVarOrigin::Parameter { name, primitive_type }) => { if !(primitive_type == "opaque_reference") { normalizer_feedback::expect_condition((math::domains::source_type_guard::is_native_unknown_parameter(value)), true, "unobserved condition R348"); } normalizer_feedback::expect_condition((self.parameter_type(name) == Some("unknown")), true, "unobserved condition R350"); true }, _ => false }, _ => false }),
                             _ => false,
                         }),
                 }

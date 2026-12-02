@@ -255,10 +255,18 @@ fn normal_boolean_parameter_partition(
     if normal.next().is_some() || first_value == last_value {
         return None;
     }
-    normalizer_feedback::assert_invariant!(
-        { normalizer_feedback::expect_condition(!first.may_observe_sql_unknown(), true, "unobserved condition R456"); true } && { normalizer_feedback::expect_condition(!last.may_observe_sql_unknown(), true, "unobserved condition R457"); true },
-        "source completions use host Boolean guards"
-    );
+    {
+        normalizer_feedback::expect_condition(
+            !first.may_observe_sql_unknown(),
+            true,
+            "unobserved condition R456",
+        );
+        normalizer_feedback::expect_condition(
+            !last.may_observe_sql_unknown(),
+            true,
+            "unobserved condition R457",
+        );
+    };
     let mut inputs = std::collections::BTreeMap::new();
     let mut completion_guard = false;
     for test in [first, last] {

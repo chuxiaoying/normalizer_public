@@ -171,8 +171,12 @@ fn diagnose(raw: &str) -> Diagnostic {
                 && !line.starts_with("result="); if condition { normalizer_feedback::expect_condition(!line.starts_with("note: run with `RUST_BACKTRACE"), true, "unobserved condition R490"); } condition }
         })
         .collect();
-    if def.code == "NORM-ENGINE-FAILURE" && first.starts_with("thread ") {
-        normalizer_feedback::unexpected("unobserved path R478");
+    if def.code == "NORM-ENGINE-FAILURE" {
+        normalizer_feedback::expect_condition(
+            !first.starts_with("thread "),
+            true,
+            "unobserved path R478",
+        );
     }
     let cause_code = details.iter().find_map(|line| {
         // Recognize a leading cause, not arbitrary bracketed source text.

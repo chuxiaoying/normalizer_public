@@ -104,20 +104,31 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 }))
             }
             (Ty::Decimal, value) => {
-                let token: ExactDecimalToken = serde_json::from_value(value)
-                    .expect_invariant("the TypeScript adapter emits a complete exact decimal token");
-                normalizer_feedback::assert_invariant!(
-                    { normalizer_feedback::expect_condition(!token.digits.is_empty(), true, "unobserved condition R471"); true }
-                        && { normalizer_feedback::expect_condition(token.digits.bytes().all(|digit| digit.is_ascii_digit()), true, "unobserved condition R472"); true }
-                        && { normalizer_feedback::expect_condition(token.power.unsigned_abs() <= 1_000_000, true, "unobserved condition R473"); true },
-                    "the TypeScript adapter emits decimal digits within the expansion budget"
+                let token: ExactDecimalToken = serde_json::from_value(value).expect_invariant(
+                    "the TypeScript adapter emits a complete exact decimal token",
                 );
-                let number = math::domains::decimal::from_radix_digits(
-                    &token.digits,
-                    10,
-                    token.power,
-                )
-                .expect_invariant("validated decimal digits must parse as an exact coefficient");
+                {
+                    normalizer_feedback::expect_condition(
+                        !token.digits.is_empty(),
+                        true,
+                        "unobserved condition R471",
+                    );
+                    normalizer_feedback::expect_condition(
+                        token.digits.bytes().all(|digit| digit.is_ascii_digit()),
+                        true,
+                        "unobserved condition R472",
+                    );
+                    normalizer_feedback::expect_condition(
+                        token.power.unsigned_abs() <= 1_000_000,
+                        true,
+                        "unobserved condition R473",
+                    );
+                };
+                let number =
+                    math::domains::decimal::from_radix_digits(&token.digits, 10, token.power)
+                        .expect_invariant(
+                            "validated decimal digits must parse as an exact coefficient",
+                        );
                 if token.negative {
                     math::domains::decimal::negate(number)
                 } else {

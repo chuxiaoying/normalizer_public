@@ -220,10 +220,18 @@ impl Loaded {
         let [entry] = project.entries.as_slice() else {
             normalizer_feedback::unreachable!("the source adapters select exactly one entry");
         };
-        normalizer_feedback::assert_invariant!(
-            { normalizer_feedback::expect_condition(project.entry_contexts.len() == 1, true, "unobserved condition R294"); true } && { normalizer_feedback::expect_condition(project.entry_contexts.contains_key(entry), true, "unobserved condition R295"); true },
-            "the source adapters construct one context for the selected entry"
-        );
+        {
+            normalizer_feedback::expect_condition(
+                project.entry_contexts.len() == 1,
+                true,
+                "unobserved condition R294",
+            );
+            normalizer_feedback::expect_condition(
+                project.entry_contexts.contains_key(entry),
+                true,
+                "unobserved condition R295",
+            );
+        };
         normalizer_feedback::assert_invariant!(
             project.functions.contains_key(entry),
             "the source adapters construct one executable body for the selected entry"
@@ -357,9 +365,26 @@ impl Loaded {
         if matches!(&signature.returns, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal))
         {
             terminal.normalize_settled_number_vector(|slot| {
-                matches!(slot.as_sym_var(), Some(SymVarOrigin::External { path, primitive_type, .. })
-                    if { normalizer_feedback::expect_condition((path.is_empty()), true, "unobserved condition R296"); true } && { normalizer_feedback::expect_condition((primitive_type == "integer"), true, "unobserved condition R298"); true })
-                    && e.acquired_integer_receipt(slot, &b::lit_bool(true))
+                (match slot.as_sym_var() {
+                    Some(SymVarOrigin::External {
+                        path,
+                        primitive_type,
+                        ..
+                    }) => {
+                        normalizer_feedback::expect_condition(
+                            (path.is_empty()),
+                            true,
+                            "unobserved condition R296",
+                        );
+                        normalizer_feedback::expect_condition(
+                            (primitive_type == "integer"),
+                            true,
+                            "unobserved condition R298",
+                        );
+                        true
+                    }
+                    _ => false,
+                }) && e.acquired_integer_receipt(slot, &b::lit_bool(true))
             });
         }
         e.emit_profile_metrics("completed");
@@ -439,8 +464,17 @@ fn temporal_definition_id(expr: &Expr) -> Option<u64> {
 }
 
 fn is_record_choice(expr: &Expr) -> bool {
-    matches!(expr.as_sym_var(), Some(SymVarOrigin::Temporal { primitive_type, .. })
-        if { normalizer_feedback::expect_condition((primitive_type == b::RECORD_TEMPORAL_TAG), true, "unobserved condition R306"); true })
+    (match expr.as_sym_var() {
+        Some(SymVarOrigin::Temporal { primitive_type, .. }) => {
+            normalizer_feedback::expect_condition(
+                (primitive_type == b::RECORD_TEMPORAL_TAG),
+                true,
+                "unobserved condition R306",
+            );
+            true
+        }
+        _ => false,
+    })
 }
 
 fn record_choice_projection(expr: &Expr) -> Option<&Expr> {

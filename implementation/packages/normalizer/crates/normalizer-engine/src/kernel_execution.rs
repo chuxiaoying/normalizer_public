@@ -111,9 +111,28 @@ impl math::SortContext for ExecutionOrder<'_> {
     }
 
     fn is_total_receipt_value(&self, binding: u64) -> bool {
-        self.effects.events().iter().any(|event| event.guard.as_bool() == Some(true)
-            && matches!(&event.operation, super::realtime_state::EffectOperation::Port { receipt, completion, .. }
-                if receipt.binding_id() == binding && { normalizer_feedback::expect_condition((!completion.throwing()), true, "unobserved condition R257"); true }))
+        self.effects.events().iter().any(|event| {
+            event.guard.as_bool() == Some(true)
+                && (match &event.operation {
+                    super::realtime_state::EffectOperation::Port {
+                        receipt,
+                        completion,
+                        ..
+                    } => {
+                        if receipt.binding_id() == binding {
+                            normalizer_feedback::expect_condition(
+                                (!completion.throwing()),
+                                true,
+                                "unobserved condition R257",
+                            );
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    _ => false,
+                })
+        })
     }
 }
 
@@ -920,8 +939,18 @@ impl<'a> Engine<'a> {
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    (left.ty() == Ty::Text || a.is_null())
-                        && (right.ty() == Ty::Text || { normalizer_feedback::expect_condition(z.is_null(), true, "unobserved condition R259"); true }),
+                    if (left.ty() == Ty::Text || a.is_null()) {
+                        if !(right.ty() == Ty::Text) {
+                            normalizer_feedback::expect_condition(
+                                z.is_null(),
+                                true,
+                                "unobserved condition R259",
+                            );
+                        }
+                        true
+                    } else {
+                        false
+                    },
                     "source text comparison operands are text or null",
                 );
                 let equal = match (a.is_null(), z.is_null()) {
@@ -938,7 +967,25 @@ impl<'a> Engine<'a> {
                 let a = left.scalar()?;
                 let z = right.scalar()?;
                 normalizer_feedback::assert_invariant!(
-                    left.ty() == Ty::Text && right.ty() == Ty::Text && { normalizer_feedback::expect_condition(!a.is_null(), true, "unobserved condition R260"); true } && { normalizer_feedback::expect_condition(!z.is_null(), true, "unobserved condition R261"); true },
+                    if if left.ty() == Ty::Text && right.ty() == Ty::Text {
+                        normalizer_feedback::expect_condition(
+                            !a.is_null(),
+                            true,
+                            "unobserved condition R260",
+                        );
+                        true
+                    } else {
+                        false
+                    } {
+                        normalizer_feedback::expect_condition(
+                            !z.is_null(),
+                            true,
+                            "unobserved condition R261",
+                        );
+                        true
+                    } else {
+                        false
+                    },
                     "native text concatenation requires two non-null text values"
                 );
                 Ok(Value::Term(
@@ -968,11 +1015,22 @@ impl<'a> Engine<'a> {
                     }
                     // Add is shared with arithmetic. Prove that both already
                     // acquired operands are text, not merely non-null.
-                    matches!(
-                        value.as_binop(),
-                        Some((BinOpKind::Add, left, right))
-                            if { normalizer_feedback::expect_condition((intrinsically_present_text(left)), true, "unobserved condition R262"); true } && { normalizer_feedback::expect_condition((intrinsically_present_text(right)), true, "unobserved condition R264"); true }
-                    )
+                    (match value.as_binop() {
+                        Some((BinOpKind::Add, left, right)) => {
+                            normalizer_feedback::expect_condition(
+                                (intrinsically_present_text(left)),
+                                true,
+                                "unobserved condition R262",
+                            );
+                            normalizer_feedback::expect_condition(
+                                (intrinsically_present_text(right)),
+                                true,
+                                "unobserved condition R264",
+                            );
+                            true
+                        }
+                        _ => false,
+                    })
                 }
                 fn present(value: &Expr, path: Expr) -> bool {
                     let path = math::normalize(path);
@@ -1070,10 +1128,15 @@ impl<'a> Engine<'a> {
             }
             Node::TrimText { value } => {
                 let text = self.node(value, env, path)?;
-                normalizer_feedback::assert_invariant!(
-                    text.ty() == Ty::Text || { normalizer_feedback::expect_condition(text.scalar().is_ok_and(|value| value.is_null()), true, "unobserved condition R267"); true },
-                    "source trim operand is text or null",
-                );
+                {
+                    if !(text.ty() == Ty::Text) {
+                        normalizer_feedback::expect_condition(
+                            text.scalar().is_ok_and(|value| value.is_null()),
+                            true,
+                            "unobserved condition R267",
+                        );
+                    }
+                };
                 Ok(Value::Term(
                     Ty::Text,
                     math::domains::text::trim(text.scalar()?),
@@ -1108,8 +1171,16 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    (text.ty() == Ty::Text || { normalizer_feedback::expect_condition(text.scalar().is_ok_and(|value| value.is_null()), true, "unobserved condition R268"); true })
-                        && fallback.ty() == Ty::Text,
+                    {
+                        if !(text.ty() == Ty::Text) {
+                            normalizer_feedback::expect_condition(
+                                text.scalar().is_ok_and(|value| value.is_null()),
+                                true,
+                                "unobserved condition R268",
+                            );
+                        }
+                        fallback.ty() == Ty::Text
+                    },
                     "standard defaultIfBlank requires text operands"
                 );
                 Ok(Value::Term(
@@ -1409,10 +1480,18 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
-                normalizer_feedback::assert_invariant!(
-                    { normalizer_feedback::expect_condition(left.ty() == Ty::Decimal, true, "unobserved condition R269"); true } && { normalizer_feedback::expect_condition(right.ty() == Ty::Decimal, true, "unobserved condition R270"); true },
-                    "source decimal product operands are exact decimals",
-                );
+                {
+                    normalizer_feedback::expect_condition(
+                        left.ty() == Ty::Decimal,
+                        true,
+                        "unobserved condition R269",
+                    );
+                    normalizer_feedback::expect_condition(
+                        right.ty() == Ty::Decimal,
+                        true,
+                        "unobserved condition R270",
+                    );
+                };
                 let value = math::domains::decimal::multiply(left.scalar()?, right.scalar()?);
                 Ok(Value::Term(
                     Ty::Decimal,
@@ -1424,7 +1503,14 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Decimal, b::lit_null()));
                 };
                 normalizer_feedback::assert_invariant!(
-                    { normalizer_feedback::expect_condition(value.ty() == Ty::Decimal, true, "unobserved condition R271"); true } && scale.ty() == Ty::Integer,
+                    {
+                        normalizer_feedback::expect_condition(
+                            value.ty() == Ty::Decimal,
+                            true,
+                            "unobserved condition R271",
+                        );
+                        scale.ty() == Ty::Integer
+                    },
                     "round requires an exact decimal and integer scale"
                 );
                 let value =
@@ -2378,10 +2464,18 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                normalizer_feedback::assert_invariant!(
-                    { normalizer_feedback::expect_condition(left.ty() == Ty::Bool, true, "unobserved condition R280"); true } && { normalizer_feedback::expect_condition(right.ty() == Ty::Bool, true, "unobserved condition R281"); true },
-                    "source eager Boolean operands have Boolean types",
-                );
+                {
+                    normalizer_feedback::expect_condition(
+                        left.ty() == Ty::Bool,
+                        true,
+                        "unobserved condition R280",
+                    );
+                    normalizer_feedback::expect_condition(
+                        right.ty() == Ty::Bool,
+                        true,
+                        "unobserved condition R281",
+                    );
+                };
                 let (left, right) = (left.scalar()?, right.scalar()?);
                 let value = match operator {
                     Op::And => b::and(left, right),
@@ -2461,10 +2555,15 @@ impl<'a> Engine<'a> {
                     Node::Le { .. } => BinOpKind::Le,
                     _ => BinOpKind::Eq,
                 };
-                normalizer_feedback::assert_invariant!(
-                    op == BinOpKind::Eq || { normalizer_feedback::expect_condition(l.ty() == Ty::Integer, true, "unobserved condition R282"); true },
-                    "source ordered comparisons use exact integers",
-                );
+                {
+                    if !(op == BinOpKind::Eq) {
+                        normalizer_feedback::expect_condition(
+                            l.ty() == Ty::Integer,
+                            true,
+                            "unobserved condition R282",
+                        );
+                    }
+                };
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
                     return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
                 }

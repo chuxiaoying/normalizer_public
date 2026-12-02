@@ -4,6 +4,7 @@ use std::{fmt, panic::Location};
 
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+#[repr(u8)]
 pub enum PanicKind {
     Unreachable,
     NotSupport,
@@ -13,12 +14,8 @@ pub enum PanicKind {
 
 impl PanicKind {
     pub const fn label(self) -> &'static str {
-        match self {
-            Self::Unreachable => "UNREACHABLE",
-            Self::NotSupport => "NOT_SUPPORT",
-            Self::Capacity => "CAPACITY",
-            Self::Unexpected => "UNEXPECTED",
-        }
+        const LABELS: [&str; 4] = ["UNREACHABLE", "NOT_SUPPORT", "CAPACITY", "UNEXPECTED"];
+        LABELS[self as usize]
     }
 }
 

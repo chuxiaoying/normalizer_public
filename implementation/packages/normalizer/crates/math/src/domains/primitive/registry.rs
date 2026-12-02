@@ -115,14 +115,28 @@ fn verify_repeated_contract(
     // Evaluator-bearing builtins each register exactly once through their own
     // OnceLock. An evaluator on either side of a repeated signature means
     // two declarations collided, not a supported dynamic registration.
-    normalizer_feedback::assert_invariant!(
-        { normalizer_feedback::expect_condition((entry.return_type == return_type), true, "unobserved condition R166"); true }
-            && { normalizer_feedback::expect_condition((entry.semantics.null_behavior == semantics.null_behavior), true, "unobserved condition R168"); true }
-            && { normalizer_feedback::expect_condition((entry.semantics.evaluator.is_none()), true, "unobserved condition R170"); true }
-            && { normalizer_feedback::expect_condition((semantics.evaluator.is_none()), true, "unobserved condition R172"); true },
-        "[NORM-INVARIANT] conflicting contracts for canonical operation {}",
-        entry.name
-    );
+    {
+        normalizer_feedback::expect_condition(
+            (entry.return_type == return_type),
+            true,
+            "unobserved condition R166",
+        );
+        normalizer_feedback::expect_condition(
+            (entry.semantics.null_behavior == semantics.null_behavior),
+            true,
+            "unobserved condition R168",
+        );
+        normalizer_feedback::expect_condition(
+            (entry.semantics.evaluator.is_none()),
+            true,
+            "unobserved condition R170",
+        );
+        normalizer_feedback::expect_condition(
+            (semantics.evaluator.is_none()),
+            true,
+            "unobserved condition R172",
+        );
+    };
 }
 
 /// 注册有明确值合同的原生运算。

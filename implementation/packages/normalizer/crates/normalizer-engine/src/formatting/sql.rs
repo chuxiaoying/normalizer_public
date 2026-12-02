@@ -586,7 +586,12 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 .iter()
                 .map(|item| {
                     let rendered = format_expr_with_ctx(item, ctx);
-                    if { normalizer_feedback::expect_condition((if { normalizer_feedback::expect_condition(ctx.business_inputs.is_some(), true, "unobserved condition R226"); true } { true } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/formatting/sql.rs:589:24") }), true, "unobserved condition R225"); true } && item.as_case_when().is_some() {
+                    normalizer_feedback::expect_condition(
+                        ctx.business_inputs.is_some(),
+                        true,
+                        "unobserved condition R226",
+                    );
+                    if item.as_case_when().is_some() {
                         format!("({rendered})")
                     } else {
                         rendered

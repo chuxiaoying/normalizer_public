@@ -138,7 +138,8 @@ fn equality_contract(op: BinOpKind, left: &CanonicalKey, right: &CanonicalKey) -
     }
 }
 
-#[derive(Clone)]
+// Decimal literals are canonical on entry: no fractional zero suffix and integer scale zero.
+#[derive(Clone, Eq, PartialEq)]
 struct Exact(BigInt, u32);
 impl Ord for Exact {
     fn cmp(&self, other: &Self) -> Ordering {
@@ -175,12 +176,6 @@ impl PartialOrd for Exact {
         Some(self.cmp(other))
     }
 }
-impl PartialEq for Exact {
-    fn eq(&self, other: &Self) -> bool {
-        normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:180:1")
-    }
-}
-impl Eq for Exact {}
 
 fn named(name: &str) -> Operation {
     Operation::Named(name.into())

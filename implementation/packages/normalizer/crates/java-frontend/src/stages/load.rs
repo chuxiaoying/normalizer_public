@@ -9,11 +9,16 @@ use std::{
 };
 
 fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), PipelineError> {
-    let path_error =
-        |_error| -> PipelineError { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/stages/load.rs:13:1") };
-    for entry in fs::read_dir(dir).map_err(path_error)? {
-        let entry = entry.map_err(path_error)?;
-        let kind = entry.file_type().map_err(path_error)?;
+    let Ok(entries) = fs::read_dir(dir) else {
+        normalizer_feedback::unexpected("cannot read the selected Java directory");
+    };
+    for entry in entries {
+        let Ok(entry) = entry else {
+            normalizer_feedback::unexpected("cannot read a Java source entry");
+        };
+        let Ok(kind) = entry.file_type() else {
+            normalizer_feedback::unexpected("cannot determine the Java source entry type");
+        };
         let path = entry.path();
         if kind.is_dir() {
             collect_java_paths(&path, paths)?;
@@ -30,9 +35,9 @@ fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), Pipeli
 }
 
 pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError> {
-    let scope = fs::canonicalize(root).map_err(|error| {
-        normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/stages/load.rs:34:1")
-    })?;
+    let Ok(scope) = fs::canonicalize(root) else {
+        normalizer_feedback::unexpected("the selected Java directory has no canonical path");
+    };
     let mut paths = Vec::new();
     collect_java_paths(root, &mut paths)?;
     if paths.is_empty() {
@@ -44,10 +49,11 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
     let mut program = JavaProgram::new();
     let mut sources = BTreeMap::new();
     for path in paths {
-        let file = path.to_str().ok_or_else(|| {
-            normalizer_feedback::unexpected("unobserved path R136")
-        })?;
-        let read_error = |error| PipelineError::Resolve(format!("[SOURCE-READ-FAILED] {file}: {error}"));
+        let Some(file) = path.to_str() else {
+            normalizer_feedback::unexpected("unobserved path R136");
+        };
+        let read_error =
+            |error| PipelineError::Resolve(format!("[SOURCE-READ-FAILED] {file}: {error}"));
         let resolved = fs::canonicalize(&path).map_err(read_error)?;
         if !resolved.starts_with(&scope) {
             return Err(PipelineError::Resolve(format!(

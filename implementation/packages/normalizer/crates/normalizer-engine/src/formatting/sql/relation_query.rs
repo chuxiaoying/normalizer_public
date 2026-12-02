@@ -87,10 +87,18 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
                 input,
                 alias,
             } => {
-                normalizer_feedback::assert_invariant!(
-                    { normalizer_feedback::expect_condition(alias == "value", true, "unobserved condition R233"); true } && { normalizer_feedback::expect_condition(r::order_components(input).is_some(), true, "unobserved condition R234"); true },
-                    "source indexed table projection carries its value binding and declared order"
-                );
+                {
+                    normalizer_feedback::expect_condition(
+                        alias == "value",
+                        true,
+                        "unobserved condition R233",
+                    );
+                    normalizer_feedback::expect_condition(
+                        r::order_components(input).is_some(),
+                        true,
+                        "unobserved condition R234",
+                    );
+                };
                 relation = input;
                 value = Some(projection);
                 nth = Some(index);

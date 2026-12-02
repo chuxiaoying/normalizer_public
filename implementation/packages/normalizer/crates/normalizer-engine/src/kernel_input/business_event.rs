@@ -225,10 +225,32 @@ pub(super) fn observations(
                 closed &= identities.contains_key(&id);
                 heap_operands.entry(id).or_default().0 += 1;
             }
-            if let Some((math::BinOpKind::Eq | math::BinOpKind::Ne, left, right)) = node.as_binop() {
-                let allowed = |value: &Expr| value.is_null() || value.as_heap_ref().is_some_and(|id| identities.contains_key(&id))
-                    || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                        if primitive_type == "opaque_reference" && { normalizer_feedback::expect_condition((entry.parameter_type(name) == Some("unknown")), true, "unobserved condition R359"); true });
+            if let Some((math::BinOpKind::Eq | math::BinOpKind::Ne, left, right)) = node.as_binop()
+            {
+                let allowed = |value: &Expr| {
+                    value.is_null()
+                        || value
+                            .as_heap_ref()
+                            .is_some_and(|id| identities.contains_key(&id))
+                        || (match value.as_sym_var() {
+                            Some(SymVarOrigin::Parameter {
+                                name,
+                                primitive_type,
+                            }) => {
+                                if primitive_type == "opaque_reference" {
+                                    normalizer_feedback::expect_condition(
+                                        (entry.parameter_type(name) == Some("unknown")),
+                                        true,
+                                        "unobserved condition R359",
+                                    );
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
+                            _ => false,
+                        })
+                };
                 if allowed(left) && allowed(right) {
                     for id in [left, right].iter().filter_map(|value| value.as_heap_ref()) {
                         heap_operands.entry(id).or_default().1 += 1;
@@ -544,10 +566,11 @@ pub(super) fn observations(
                     need(valid, "exception payload outside closed typed entry")?;
                     validate_ids(value, &issued, None)?;
                 } else {
-                    need(
-                        { normalizer_feedback::expect_condition((project.type_only_exception(class)), true, "unobserved condition R361"); true },
-                        "undeclared type-only exception",
-                    )?;
+                    normalizer_feedback::expect_condition(
+                        project.type_only_exception(class),
+                        true,
+                        "unobserved condition R361",
+                    );
                 }
                 if let Some((_, _, guard)) = exceptions.iter_mut().find(|(name, existing, _)| {
                     name.as_deref() == Some(class) && existing == payload
@@ -564,9 +587,18 @@ pub(super) fn observations(
             TerminalOutcome::ThrowValue(value) => {
                 validate_ids(value, &issued, None)?;
                 normalizer_feedback::assert_invariant!(
-                    value.as_lit().is_some()
-                        || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, .. })
-                    if { normalizer_feedback::expect_condition(entry.parameter_type(name) == Some("unknown"), true, "unobserved condition R363"); true }),
+                    (value.as_lit().is_some())
+                        || (match value.as_sym_var() {
+                            Some(SymVarOrigin::Parameter { name, .. }) => {
+                                normalizer_feedback::expect_condition(
+                                    entry.parameter_type(name) == Some("unknown"),
+                                    true,
+                                    "unobserved condition R363",
+                                );
+                                true
+                            }
+                            _ => false,
+                        }),
                     "a classless throw retains its admitted literal or unknown parameter"
                 );
                 if let Some((_, _, guard)) = exceptions

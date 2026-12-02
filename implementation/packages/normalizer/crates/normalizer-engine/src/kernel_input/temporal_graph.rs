@@ -161,8 +161,7 @@ fn closed_computed_value(
             // A positional operand keeps its index in the enclosing scope.
             // Its absence is handled by the surrounding fallback CASE.
             if kind == NthValue {
-                closed = matches!(relation, RelationExpr::Base { name, alias, snapshot: None }
-                    if { normalizer_feedback::expect_condition((sources.arrays.contains(name)), true, "unobserved condition R398"); true } && { normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R402"); true })
+                closed = (match relation { RelationExpr::Base { name, alias, snapshot: None } => { normalizer_feedback::expect_condition((sources.arrays.contains(name)), true, "unobserved condition R398"); normalizer_feedback::expect_condition((alias == "value"), true, "unobserved condition R402"); true }, _ => false })
                     && select.is_some_and(|index| {
                         closed_computed_value(index, rows, sources, acquired, acquired_table)
                     });
@@ -558,10 +557,27 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     fn closed(value: &Expr) -> bool {
         let mut proved = true;
         value.walk(&mut |node| {
-            proved &= node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
-                || matches!(node.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
-                    if matches!(primitive_type.as_str(), "integer" | "boolean")
-                        && { normalizer_feedback::expect_condition((!name.starts_with('$')), true, "unobserved condition R415"); true } && !name.contains(['.', '[', ']']));
+            proved &= node.as_lit().is_some()
+                || node.as_binop().is_some()
+                || node.as_unary_op().is_some()
+                || (match node.as_sym_var() {
+                    Some(SymVarOrigin::Parameter {
+                        name,
+                        primitive_type,
+                    }) => {
+                        (if matches!(primitive_type.as_str(), "integer" | "boolean") {
+                            normalizer_feedback::expect_condition(
+                                (!name.starts_with('$')),
+                                true,
+                                "unobserved condition R415",
+                            );
+                            true
+                        } else {
+                            false
+                        }) && (!name.contains(['.', '[', ']']))
+                    }
+                    _ => false,
+                });
         });
         proved
     }

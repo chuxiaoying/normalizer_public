@@ -260,61 +260,36 @@ impl Engine<'_> {
             normalizer_feedback::unreachable!("bound synchronous call must name a checked port")
         });
         let contract = &checked.declaration;
-        if {
-            let condition = {
-                let condition = {
-                    let condition = {
-                        let condition = {
-                            let condition = !identifier(site);
-                            if !condition {
-                                normalizer_feedback::expect_condition(
-                                    (contract.endpoint != target),
-                                    false,
-                                    "unobserved condition R423",
-                                );
-                            }
-                            condition
-                        };
-                        if !condition {
-                            normalizer_feedback::expect_condition(
-                                (contract.effect != "sync"),
-                                false,
-                                "unobserved condition R425",
-                            );
-                        }
-                        condition
-                    };
-                    if !condition {
-                        normalizer_feedback::expect_condition(
-                            (!contract.parameters.is_empty()),
-                            false,
-                            "unobserved condition R427",
-                        );
-                    }
-                    condition
-                };
-                if !condition {
-                    normalizer_feedback::expect_condition(
-                        (checked.completion.returns != Ty::Unit),
-                        false,
-                        "unobserved condition R429",
-                    );
-                }
-                condition
-            };
-            if !condition {
-                normalizer_feedback::expect_condition(
-                    (checked.completion.throwing()),
-                    false,
-                    "unobserved condition R431",
-                );
-            }
-            condition
-        } {
-            normalizer_feedback::unreachable!(
-                "bound synchronous call must preserve its declared void port"
-            );
-        }
+        normalizer_feedback::expect_condition(
+            identifier(site),
+            true,
+            "unexpected synchronous port site",
+        );
+        normalizer_feedback::expect_condition(
+            contract.endpoint == target,
+            true,
+            "unobserved condition R423",
+        );
+        normalizer_feedback::expect_condition(
+            contract.effect == "sync",
+            true,
+            "unobserved condition R425",
+        );
+        normalizer_feedback::expect_condition(
+            contract.parameters.is_empty(),
+            true,
+            "unobserved condition R427",
+        );
+        normalizer_feedback::expect_condition(
+            checked.completion.returns == Ty::Unit,
+            true,
+            "unobserved condition R429",
+        );
+        normalizer_feedback::expect_condition(
+            !checked.completion.throwing(),
+            true,
+            "unobserved condition R431",
+        );
         let binding = self.fresh_binding();
         self.realtime_effects.record_port(
             guard,

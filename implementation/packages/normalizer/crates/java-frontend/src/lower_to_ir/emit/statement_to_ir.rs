@@ -166,8 +166,21 @@ impl Lowering<'_> {
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
                     if scope.get(binding) != Some(&Domain::LocalTextMap)
-                        || !matches!(
-                        index.checked_sub(1).and_then(|i|statements.get(i)),Some(S::VarDecl {name,initializer:None,..}) if { normalizer_feedback::expect_condition((name==binding), true, "unobserved condition R106"); true })
+                        || !(match index.checked_sub(1).and_then(|i| statements.get(i)) {
+                            Some(S::VarDecl {
+                                name,
+                                initializer: None,
+                                ..
+                            }) => {
+                                normalizer_feedback::expect_condition(
+                                    (name == binding),
+                                    true,
+                                    "unobserved condition R106",
+                                );
+                                true
+                            }
+                            _ => false,
+                        })
                     {
                         return None;
                     }
@@ -707,10 +720,32 @@ impl Lowering<'_> {
                         }
                         // Non-integer compound write families keep their
                         // pre-existing admitted stable receiver contract.
-                        if { let condition = *is_compound
-                            && !matches!(target.as_ref(),J::Ident(name) if scope.contains_key(name)
-                                || { normalizer_feedback::expect_condition((self.receiver_layout.is_some_and(|layout|self.layout_field(layout,name).is_some())), true, "unobserved condition R112"); true }); if condition { normalizer_feedback::expect_condition((self.entry_field(target, scope).is_none()), true, "unobserved condition R114"); } condition }
-                        {
+                        if {
+                            let condition = *is_compound
+                                && !(match target.as_ref() {
+                                    J::Ident(name) => {
+                                        if !(scope.contains_key(name)) {
+                                            normalizer_feedback::expect_condition(
+                                                (self.receiver_layout.is_some_and(|layout| {
+                                                    self.layout_field(layout, name).is_some()
+                                                })),
+                                                true,
+                                                "unobserved condition R112",
+                                            );
+                                        }
+                                        true
+                                    }
+                                    _ => false,
+                                });
+                            if condition {
+                                normalizer_feedback::expect_condition(
+                                    (self.entry_field(target, scope).is_none()),
+                                    true,
+                                    "unobserved condition R114",
+                                );
+                            }
+                            condition
+                        } {
                             return None;
                         }
                         let value = (Self::assignment(

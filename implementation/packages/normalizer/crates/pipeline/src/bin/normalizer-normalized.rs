@@ -68,11 +68,14 @@ fn main() {
             std::process::exit(1);
         }
         Err(payload) => {
-            if let Some(feedback) = payload.downcast_ref::<PanicFeedback>() {
-                diagnostics::emit_panic(feedback);
-            } else {
-                diagnostics::emit_panic(&PanicFeedback { kind: normalizer_feedback::PanicKind::Unexpected, reason: "untyped kernel panic".into(), location: None, target: None, implementation_location: std::panic::Location::caller() });
-            }
+            let fallback = PanicFeedback {
+                kind: normalizer_feedback::PanicKind::Unexpected,
+                reason: "untyped kernel panic".into(),
+                location: None,
+                target: None,
+                implementation_location: std::panic::Location::caller(),
+            };
+            diagnostics::emit_panic(payload.downcast_ref::<PanicFeedback>().unwrap_or(&fallback));
             std::process::exit(1);
         }
     }
