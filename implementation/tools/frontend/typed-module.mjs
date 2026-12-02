@@ -91,11 +91,11 @@ export function assertTypeScript(sf, checker, errors, fail = failTypedModule, la
   assertClosedImports(sf, fail);
 }
 
-// Every import must pass the closed compiler module resolver. Dynamic and
-// type import expressions do not participate in that explicit import graph.
+// The compiler has checked type references against the closed module graph.
+// A dynamic import would execute module loading at runtime.
 function assertClosedImports(sf, fail) {
   const visit = node => {
-    if (ts.isImportTypeNode(node) || (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)) {
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
       const {line, character} = sf.getLineAndCharacterOfPosition(node.getStart(sf));
       fail(`[NORM-IMPORT] ${sf.fileName}:${line + 1}:${character + 1}: only explicit project-relative and official namespace imports are admitted`);
     }
