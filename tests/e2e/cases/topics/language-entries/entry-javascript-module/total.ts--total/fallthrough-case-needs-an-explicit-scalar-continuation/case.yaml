@@ -1,4 +1,4 @@
-intent: 当前交付形态要求每个 switch 臂有显式终结；不能擅自制造或丢掉贯穿多个标签的源程序路径。
+intent: "当前交付形态要求每个 switch 臂有显式终结；不能擅自制造或丢掉贯穿多个标签的源程序路径。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。case 2 和 case 3 共享同一返回 9，默认臂返回 0。原生 switch 的穿透行为已确定，无须为每个标签补独立 return。"
 entry: src/total.ts#total
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: "可空文本列是合法关系声明；连接计数不能支持该列时应指出可空列约束，不能暗自按永不为空处理。"
+intent: "可空文本列是合法关系声明；连接计数不能支持该列时应指出可空列约束，不能暗自按永不为空处理。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。RA-10 明确讨论连接筛选遇 NULL 时的 UNKNOWN。这里两侧连接键均为整数，可空的是 WHERE 中的 status；不应从拒绝静默丢失 NULL 推出所有源列都必须非空。"
 entry: src/JoinService.java#JoinService.openBillCount
 reject:
   kind: PREPROCESS_REQUIRED

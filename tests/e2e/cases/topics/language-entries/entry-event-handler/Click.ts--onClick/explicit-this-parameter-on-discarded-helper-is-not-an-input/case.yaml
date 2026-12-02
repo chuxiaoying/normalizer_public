@@ -1,4 +1,4 @@
-intent: 即使忽略方法返回，显式 this 仍不占实际实参；运行时不能通过计数凭空给它补充业务输入。
+intent: "即使忽略方法返回，显式 this 仍不占实际实参；运行时不能通过计数凭空给它补充业务输入。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。use(this:void) 是已交付的零运行时实参空函数。丢弃其返回后仍写入 8；按一个必需实参拒绝没有依据。"
 entry: src/Click.ts#onClick
 reject:
   fragments:

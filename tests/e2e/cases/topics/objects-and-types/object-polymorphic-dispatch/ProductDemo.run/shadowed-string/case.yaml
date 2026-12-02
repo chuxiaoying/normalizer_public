@@ -1,4 +1,4 @@
-intent: "同名源码 String 类不能冒充平台文本合同；类型实参按真实声明绑定，null 值也不提供放行的额外依据。"
+intent: "同名源码 String 类不能冒充平台文本合同；类型实参按真实声明绑定，null 值也不提供放行的额外依据。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。工程内 Product<String> 的 String 绑定本地声明，构造实参 null 赋给该引用字段，入口返回 x。没有观察要求把该字段解释成平台文本。"
 entry: src/ProductDemo.java#ProductDemo.run
 reject:
   fragments:

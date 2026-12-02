@@ -1,4 +1,4 @@
-intent: "用 0 和 2 表示存在性时不是二值指示的特殊情形；按普通完整 CASE 比较结构，不把非零常量改成布尔真或一。 【设计质疑】CF-04、CF-08 对这组已取得标签的判空都比较两棵完整 CASE。把非空臂从 1 换成 2，只改变该臂的数值，两例仍由同一个 == 守卫胜出。意图中的“二值指示的特殊情形”暗示 0/1 另有选向规则，此例及其对照均未给出这种依据。"
+intent: "用 0 和 2 表示存在性时不是二值指示的特殊情形；按普通完整 CASE 比较结构，不把非零常量改成布尔真或一。"
 entry: src/CanonicalCount.java#CanonicalCount.present
 expected:
   schema: normalizer.pers/1

@@ -1,3 +1,3 @@
-intent: "扩展操作 map_empty 必须绑定到一个实际具体的局部映射载体；项目源码中同名空接口依然不是可创建的容器。"
+intent: "扩展操作 map_empty 必须绑定到一个实际具体的局部映射载体；项目源码中同名空接口依然不是可创建的容器。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。源码的 CaptionMap 声明了 marker(int)，并非意图所说的空接口。RA-02 规定 map_empty 建立本地映射；本例若要验证载体资格，应围绕实际接口及其方法说明，不能据“空接口”裁定去留。"
 entry: "src/Caption.java#Caption.select"
 reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}

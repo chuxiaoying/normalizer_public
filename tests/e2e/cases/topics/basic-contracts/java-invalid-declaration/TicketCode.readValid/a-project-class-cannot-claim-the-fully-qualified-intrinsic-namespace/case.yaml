@@ -1,4 +1,4 @@
-intent: "内建类型的完整限定名受保护，工程类即使通过多层嵌套拼出 normalizer.intrinsics.N，也应触发遮蔽诊断。 【设计质疑】AI-01 按实际绑定的声明判定来源。本例声明的是工程嵌套类 normalizer$intrinsics$N，入口也未导入或使用 normalizer.intrinsics.N。仅因嵌套路径的点号写法相同就拒绝整个工程，需要单独的名称保留规则支持。"
+intent: "内建类型的完整限定名受保护，工程类即使通过多层嵌套拼出 normalizer.intrinsics.N，也应触发遮蔽诊断。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-01 按实际绑定的声明判定来源。本例声明的是工程嵌套类 normalizer$intrinsics$N，入口也未导入或使用 normalizer.intrinsics.N。仅因嵌套路径的点号写法相同就拒绝整个工程，需要单独的名称保留规则支持。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

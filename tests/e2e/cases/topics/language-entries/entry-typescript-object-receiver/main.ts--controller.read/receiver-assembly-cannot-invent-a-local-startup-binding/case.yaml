@@ -1,4 +1,4 @@
-intent: 对象装配要求初始化依赖本身已取得；不能从其他全局对象的字段猜成当前首次装配的局部值。
+intent: "对象装配要求初始化依赖本身已取得；不能从其他全局对象的字段猜成当前首次装配的局部值。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。values 是先行声明的只读本地对象，values.units 在装配阶段已有来源。不能因跨了字面量声明而把绑定报告为不存在。"
 entry: src/main.ts#controller.read
 reject:
   fragments:

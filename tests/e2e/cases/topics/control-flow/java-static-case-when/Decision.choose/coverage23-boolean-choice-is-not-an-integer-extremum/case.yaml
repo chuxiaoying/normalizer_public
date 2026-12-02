@@ -1,4 +1,4 @@
-intent: "布尔条件选择保留两个布尔候选，禁止把布尔值当作整数来应用最小值或最大值改写。"
+intent: "布尔条件选择保留两个布尔候选，禁止把布尔值当作整数来应用最小值或最大值改写。 【设计质疑】定形、求值或观察的预期缺少依据（复核断言）。MA-03、CF-02 要比较等价的纯布尔结果。三个形参都已取得，select && left 或 !select && right 的析取不含 CASE 臂；预期却只接受含两臂的 CASE。应从完整候选及其成本裁定，禁止按整数取极值并不能唯一推出这个写法。"
 entry: "src/Decision.java#Decision.choose"
 expected:
   schema: normalizer.pers/1

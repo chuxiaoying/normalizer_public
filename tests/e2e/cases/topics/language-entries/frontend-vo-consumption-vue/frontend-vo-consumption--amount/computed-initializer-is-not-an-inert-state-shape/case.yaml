@@ -1,3 +1,3 @@
-intent: "状态初值要求只表达已知字段类型和布局；计算式不是受支持的惰性形状证据，不能被静默略过。"
+intent: "状态初值要求只表达已知字段类型和布局；计算式不是受支持的惰性形状证据，不能被静默略过。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。标记状态的初值 2+1 是有界的原生计算，入口恒返回 5。要求初始化器只能是字面量，应说明它违反哪项状态取得合同。"
 entry: "src/ArrearsPage.ts#amount"
 reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "state field requires a plain initializer"]}

@@ -1,4 +1,4 @@
-intent: "byte 的复合赋值通过源码检查后，归一化应保留精确业务数值，即使结果超过 byte 上限也不回绕。"
+intent: "byte 的复合赋值通过源码检查后，归一化应保留精确业务数值，即使结果超过 byte 上限也不回绕。 【设计质疑】定形、求值或观察的预期缺少依据（复核断言）。BF-02 区分普通整数加一与业务能观察到的窄化。此处 127 写回 byte 后立即返回，独立 Java 执行得到 -128，expected.R 固定 128；同库 short 后缀递增用例则要求保留窄化后的负值。应先裁定窄槽写回的合同。"
 entry: src/AssignmentConversion.java#AssignmentConversion.read
 expected:
   schema: normalizer.pers/1

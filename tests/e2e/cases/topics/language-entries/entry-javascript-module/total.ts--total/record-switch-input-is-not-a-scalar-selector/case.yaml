@@ -1,4 +1,4 @@
-intent: 同型对象可以进行源语言身份选择，但不能被当成标量开关的数值或文本比较。
+intent: "同型对象可以进行源语言身份选择，但不能被当成标量开关的数值或文本比较。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。switch(box) 的 case box 与同一已取得对象作身份比较，必命中 3；并未要求对对象的内部载荷作标量排序。"
 entry: src/total.ts#total
 reject:
   fragments:

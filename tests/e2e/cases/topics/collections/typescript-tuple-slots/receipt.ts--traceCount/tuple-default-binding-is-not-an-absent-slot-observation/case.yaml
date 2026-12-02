@@ -1,3 +1,3 @@
-intent: "解构默认值会把未给槽值变成已定义文本；不能忽略这个操作而按原 undefined 判断执行。"
+intent: "解构默认值会把未给槽值变成已定义文本；不能忽略这个操作而按原 undefined 判断执行。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。error 的解构默认值是源码给出的文本。槽值为 undefined 时会取得 fallback，随后按该值执行；应说明为什么必须拒绝整个绑定。"
 entry: "src/receipt.ts#traceCount"
 reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported tuple destructuring binding"]}

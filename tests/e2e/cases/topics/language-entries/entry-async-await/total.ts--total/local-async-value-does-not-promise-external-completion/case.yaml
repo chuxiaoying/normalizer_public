@@ -1,4 +1,4 @@
-intent: 普通本地 async 调用缺少该入口承诺的可观察外部完成；await 不能照搬成回执动作。
+intent: "普通本地 async 调用缺少该入口承诺的可观察外部完成；await 不能照搬成回执动作。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。local 的源码给出正常完成值 2*n，total 实际等待该本地完成。它不产生外部动作，但源码并未缺失，不能从无外部回执推出入口必须拒绝。"
 entry: src/total.ts#total
 reject:
   fragments:

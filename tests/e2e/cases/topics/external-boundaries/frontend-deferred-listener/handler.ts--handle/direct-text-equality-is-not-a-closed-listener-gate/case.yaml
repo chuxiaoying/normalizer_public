@@ -1,3 +1,3 @@
-intent: "布尔变量与字面值的直接等值不是本监听器已定义的派发条件形状；不能据邻近文本选择的实现推断它就是固定布尔量。"
+intent: "布尔变量与字面值的直接等值不是本监听器已定义的派发条件形状；不能据邻近文本选择的实现推断它就是固定布尔量。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。deliver === true 与直接读取已声明布尔形参 deliver 命中同一派发域；本例的拒绝断言固定了监听器匹配器的写法。"
 entry: "src/handler.ts#handle"
 reject: {"fragments": ["[NORM-TS-MODULE]", "listener dispatch condition must have a declared Boolean"]}

@@ -1,4 +1,4 @@
-intent: "CF-04 入口布尔量决定两个不同返回值时，完整二分 CASE 须保留守卫及两条可达路径。"
+intent: "CF-04 入口布尔量决定两个不同返回值时，完整二分 CASE 须保留守卫及两条可达路径。 【设计质疑】定形、求值或观察的预期缺少依据（先裁定表达式格式）。CF-06 比较表达式字符串。这里只看 R：布尔入参为真返回第二个入参，为假返回该数加一；本例固定单行 CASE，与 coverage23-local-increment-stays-on-the-continuing-arm 的同形表达式排版不同。需给出统一渲染条件，保留各自的求值场景。"
 entry: src/Unknown.java#Unknown.choose
 expected:
   schema: normalizer.pers/1

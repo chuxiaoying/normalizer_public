@@ -1,3 +1,3 @@
-intent: "额外常量不能替代由 let 声明的回调槽结构；保持登记与状态准备的实际边界。"
+intent: "额外常量不能替代由 let 声明的回调槽结构；保持登记与状态准备的实际边界。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。spare 是没有被读取的局部布尔常量。源码仍执行同一个登记调用和条件派发；没有任何一步把 spare 当回调槽。"
 entry: "src/handler.ts#handle"
 reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}

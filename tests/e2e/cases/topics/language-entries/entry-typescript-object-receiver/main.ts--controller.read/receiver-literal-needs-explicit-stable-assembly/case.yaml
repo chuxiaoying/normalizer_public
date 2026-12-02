@@ -1,3 +1,3 @@
-intent: "普通对象字面量并未提供本入口所需的不变装配证据；不能把可变配置默认为固定。"
+intent: "普通对象字面量并未提供本入口所需的不变装配证据；不能把可变配置默认为固定。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。导出对象及方法可定位，源码没有重新赋值。此入口只读取初值 7；须说明缺少 as const 如何改变这次实际来源，才能把工具限制写为设计要求。"
 entry: "src/main.ts#controller.read"
 reject: {"fragments": ["[NORM-TS-MODULE]", "literal as const assembly"]}

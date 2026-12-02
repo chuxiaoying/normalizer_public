@@ -1,4 +1,4 @@
-intent: 事件局部必须以明确已取得的 transport 名交付；解构不能凭类型自动视作单槽绑定。
+intent: "事件局部必须以明确已取得的 transport 名交付；解构不能凭类型自动视作单槽绑定。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。局部解构直接从 {units:2} 取出同名字段再写入 count，绑定和值均已给定；没有丢失输入或来源。"
 entry: src/Click.ts#onClick
 reject:
   fragments:

@@ -1,4 +1,4 @@
-intent: 当前闭合模块交付需要词法局部绑定；不支持的 var 不能被静默解释成 let 再产出业务结果。
+intent: "当前闭合模块交付需要词法局部绑定；不支持的 var 不能被静默解释成 let 再产出业务结果。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。var hold 在同一函数内初始化并立即读回，没有提升、遮蔽或跨作用域歧义。要求改写成 let 才能交付是额外限制。"
 entry: src/total.ts#total
 reject:
   fragments:

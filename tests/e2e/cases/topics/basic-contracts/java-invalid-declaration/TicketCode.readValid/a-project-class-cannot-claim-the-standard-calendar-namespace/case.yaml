@@ -1,4 +1,4 @@
-intent: "工程嵌套类型的所属路径若与 java.time.LocalDate 完全重合，应拒绝其占用标准日期类型的名称。 【设计质疑】AI-01 按实际绑定的声明判定来源。本例声明的是工程嵌套类 java$time$LocalDate，入口也未导入或使用 java.time.LocalDate。仅因嵌套路径的点号写法相同就拒绝整个工程，需要单独的名称保留规则支持。"
+intent: "工程嵌套类型的所属路径若与 java.time.LocalDate 完全重合，应拒绝其占用标准日期类型的名称。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-01 按实际绑定的声明判定来源。本例声明的是工程嵌套类 java$time$LocalDate，入口也未导入或使用 java.time.LocalDate。仅因嵌套路径的点号写法相同就拒绝整个工程，需要单独的名称保留规则支持。"
 entry: src/TicketCode.java#TicketCode.readValid
 reject:
   fragments:

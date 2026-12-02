@@ -1,4 +1,4 @@
-intent: "具名状态记录的字段与同名参数的标量是独立来源；任选后备使用状态字段和入参的和，不能合并两种来源。"
+intent: "具名状态记录的字段与同名参数的标量是独立来源；任选后备使用状态字段和入参的和，不能合并两种来源。 【设计质疑】定形、求值或观察的预期缺少依据（复核断言）。P 与 E 同时声明 seed，CF-02 要求保留来源身份；expected 把状态写作 E.seed.value，却把同名形参裸写为 seed。需与同库 P.quota/E.quota 的消歧约定统一，或给出可唯一解析的省略规则。"
 entry: src/StatePick.java#StatePick.INSTANCE.choose
 expected:
   schema: normalizer.pers/1

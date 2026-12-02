@@ -1,3 +1,3 @@
-intent: "已取得的布尔守卫不证明两臂属于同一业务值域；联合返回里不能压掉数值或文本中的一臂。"
+intent: "已取得的布尔守卫不证明两臂属于同一业务值域；联合返回里不能压掉数值或文本中的一臂。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。所选组件属性同步、无参，实际条件是已声明的布尔字段 ready，结果在数字 3 和文本之间选择。若联合返回超出公开值域，应核对返回合同；reject.fragments 却指定守卫不支持，此理由与源码不符。"
 entry: "src/ArrearsPage.ts#amount"
 reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection selection needs a supported guard"]}

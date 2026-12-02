@@ -1,3 +1,3 @@
-intent: "组件可以观察已声明文本字段，但宿主文本属性不是状态记录下一层字段；拒绝虚构这条状态路径。"
+intent: "组件可以观察已声明文本字段，但宿主文本属性不是状态记录下一层字段；拒绝虚构这条状态路径。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。caption 本身是已声明的状态叶，length 是读到文本后的原生运算。不能因状态布局未声明名为 length 的子字段而拒绝这次求值。"
 entry: "src/ArrearsPage.ts#amount"
 reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "missing type for arrears.summary.caption.length"]}

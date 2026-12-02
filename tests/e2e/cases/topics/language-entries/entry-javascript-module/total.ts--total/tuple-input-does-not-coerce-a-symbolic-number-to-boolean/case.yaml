@@ -1,4 +1,4 @@
-intent: 专用 tuple 语句入口的输入必须是明确的业务 Boolean；不能把数字静默转为真假。
+intent: "专用 tuple 语句入口的输入必须是明确的业务 Boolean；不能把数字静默转为真假。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。源码解构 [n,4] 后直接相加，根本没有真假测试。只接纳布尔入口的限制无法由本例的数值语义推出。"
 entry: src/total.ts#total
 reject:
   fragments:

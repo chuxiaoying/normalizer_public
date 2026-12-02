@@ -1,3 +1,3 @@
-intent: "读取同一个已声明子记录长期保持源路径，但不应把整个对象冒充已支持的标量组件属性。"
+intent: "读取同一个已声明子记录长期保持源路径，但不应把整个对象冒充已支持的标量组件属性。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。AI-10 将属性入口约束为同步且无参。它从已有状态取出具体的 summary 记录；把整个记录作为属性值与伪装成标量是两件事。需要给出所有组件属性只能返回标量的合同依据。"
 entry: "src/ArrearsPage.ts#amount"
 reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection result requires a supported scalar value"]}

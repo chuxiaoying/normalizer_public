@@ -1,4 +1,4 @@
-intent: "本地方法确切返回字符串标签并不会认证入口的宽类型；只有真实 typeof 路径才能把 value 作为文本交付。"
+intent: "本地方法确切返回字符串标签并不会认证入口的宽类型；只有真实 typeof 路径才能把 value 作为文本交付。 【设计质疑】静态准入或 PERS 公开合同不一致（复核断言）。按 AI-11，分析副本先通过严格静态校验。独立 TypeScript 检查在 return value 报 TS2322：label() 的字面量返回类型没有让这一写法收窄 unknown。用例却要求成功发布 text；需调整测试输入或预期。"
 entry: src/value.ts#read
 expected:
   schema: normalizer.pers/1

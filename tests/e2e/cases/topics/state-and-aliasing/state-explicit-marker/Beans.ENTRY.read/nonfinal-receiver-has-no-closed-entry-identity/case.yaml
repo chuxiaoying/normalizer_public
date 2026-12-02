@@ -1,3 +1,3 @@
-intent: "实例入口定位符要求静态 final 的明确装配；同名可重绑字段即使有无参对象初始化，也不能用当前猜测的接收者生成 PERS。"
+intent: "实例入口定位符要求静态 final 的明确装配；同名可重绑字段即使有无参对象初始化，也不能用当前猜测的接收者生成 PERS。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。Beans.ENTRY 有显式构造，交付源码里没有重绑。AI-03 以实际可定位的接收对象为条件；仅因字段未声明 final 就强制拒绝，需要补足装配依据。"
 entry: "src/Beans.java#Beans.ENTRY.read"
 reject: {"fragments": ["[NORM-ENTRY]", "receiver field must be static final with a matching explicit constructor"]}

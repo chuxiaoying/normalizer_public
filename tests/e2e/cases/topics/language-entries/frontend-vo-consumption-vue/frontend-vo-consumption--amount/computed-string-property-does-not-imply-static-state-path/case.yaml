@@ -1,3 +1,3 @@
-intent: "计算出的键若没有被所选投影适配器降低成已验证的静态字段路径，应报告该表达式需要预处理，而非任意选择记录成员。"
+intent: "计算出的键若没有被所选投影适配器降低成已验证的静态字段路径，应报告该表达式需要预处理，而非任意选择记录成员。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。字段变量在使用前已绑定常量 \"payable\"，可确定读取既有状态的同一成员。没有猜动态路径的必要。"
 entry: "src/ArrearsPage.ts#amount"
 reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "unsupported projection expression"]}

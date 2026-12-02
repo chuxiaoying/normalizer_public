@@ -1,4 +1,4 @@
-intent: "合法的 TypeScript 中文入口形参应按声明名称和位置进入业务参数合同；写入公式继续引用原名，不引入替代符号。"
+intent: "合法的 TypeScript 中文入口形参应按声明名称和位置进入业务参数合同；写入公式继续引用原名，不引入替代符号。 【设计质疑】静态准入或 PERS 公开合同不一致（先裁定公开合同）。CF-06 要求完整预期可以通过正式 PERS 验收。唯一入口形参“数量”作为 P 的键时不满足公开 identifier。另有独立模块因中文形参要求拒绝；应先统一同一 P 合同，再处理两个场景的断言。"
 entry: src/Entry.ts#onLoad
 expected:
   schema: normalizer.pers/1

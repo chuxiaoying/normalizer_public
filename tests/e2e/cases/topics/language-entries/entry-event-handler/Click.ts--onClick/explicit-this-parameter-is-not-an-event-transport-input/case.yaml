@@ -1,4 +1,4 @@
-intent: TypeScript 的显式 this 伪形参不是调用者实参；不支持这类接收者时要拒绝，而非偷补一个值。
+intent: "TypeScript 的显式 this 伪形参不是调用者实参；不支持这类接收者时要拒绝，而非偷补一个值。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。read(this:void) 没有运行时实参，在函数体中返回 8。把 this 伪形参计为缺少的实参，与源码调用约定冲突。"
 entry: src/Click.ts#onClick
 reject:
   fragments:

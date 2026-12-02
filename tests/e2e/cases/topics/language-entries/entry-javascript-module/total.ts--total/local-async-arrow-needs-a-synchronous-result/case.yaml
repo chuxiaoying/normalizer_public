@@ -1,4 +1,4 @@
-intent: 本地闭包取得不能把异步 Promise 当成立即返回的标量；没有明示完成合同就应拒绝。
+intent: "本地闭包取得不能把异步 Promise 当成立即返回的标量；没有明示完成合同就应拒绝。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。read 绑定异步箭头函数，但入口一次也没有调用它，直接返回 x。这里没有发生需要解释的异步完成。"
 entry: src/total.ts#total
 reject:
   fragments:

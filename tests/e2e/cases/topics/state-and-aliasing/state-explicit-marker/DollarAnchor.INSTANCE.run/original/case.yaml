@@ -1,4 +1,4 @@
-intent: "前导美元字符的源码状态名须保留原声明绑定；它作为真实快照与独立实参相加，不能只因其名称前缀推成合成回执。"
+intent: "前导美元字符的源码状态名须保留原声明绑定；它作为真实快照与独立实参相加，不能只因其名称前缀推成合成回执。 【设计质疑】静态准入或 PERS 公开合同不一致（先裁定公开合同）。CF-06 要求完整预期可以通过正式 PERS 验收。E 的源码状态键 $a 不满足 state 的键模式，也并非动态取得的 $a_i。需协调原名与机器身份表示，不能把真实状态误作合成观察。"
 entry: src/DollarAnchor.java#DollarAnchor.INSTANCE.run
 expected:
   schema: normalizer.pers/1

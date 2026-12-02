@@ -1,3 +1,3 @@
-intent: "闭合元组辅助函数加入新的局部步骤时，适配器应执行实际步骤或明确拒绝；不能跳过而继续假设已取得同一回执。"
+intent: "闭合元组辅助函数加入新的局部步骤时，适配器应执行实际步骤或明确拒绝；不能跳过而继续假设已取得同一回执。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。handled 直接接收 failed，分支随即读取 handled。多一步可追溯的局部赋值不能使同一元组来源失效。"
 entry: "src/receipt.ts#traceCount"
 reject: {"fragments": ["[NORM-TS-MODULE]", "expected a tuple-producing source statement"]}

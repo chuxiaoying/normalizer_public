@@ -1,4 +1,4 @@
-intent: "可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。 【设计质疑】SE-02 可以解释空 close 正常结束后仍返回 x。AI-06 明确保留会产生业务效果的资源清理，本例的 close 为空，输入仍直接实现 JDK AutoCloseable 并要求交付 PERS。这里待说明的是空清理时保留该宿主接口的 AI-01 准入依据。"
+intent: "可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。SE-02 可以解释空 close 正常结束后仍返回 x。AI-06 明确保留会产生业务效果的资源清理，本例的 close 为空，输入仍直接实现 JDK AutoCloseable 并要求交付 PERS。这里待说明的是空清理时保留该宿主接口的 AI-01 准入依据。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 expected:
   schema: normalizer.pers/1

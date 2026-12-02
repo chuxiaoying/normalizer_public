@@ -1,3 +1,3 @@
-intent: "认定为直接字段产品前须考虑父类型构造，不得通过泛型替换忽略父构造抛出；合法输入应被显式执行或请求消解，不应生成无条件正常返回。"
+intent: "认定为直接字段产品前须考虑父类型构造，不得通过泛型替换忽略父构造抛出；合法输入应被显式执行或请求消解，不应生成无条件正常返回。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言）。AI-01、AI-11、SE-01 区分实际类型绑定、静态准入与可达求值。入口根本没有构造 Package 或 BaseConfig，直接返回 value。父构造中的异常属于实际创建它时的路径；此处类形状拒绝缺少依据。"
 entry: "src/TicketCode.java#TicketCode.readValid"
 reject: {"fragments": ["[NORM-CLASS-SHAPE]", "Package"]}

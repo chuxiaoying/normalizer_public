@@ -1,3 +1,3 @@
-intent: "即使引号字段在 TS 可解析，当前元组记录降级必须保持明确支持的字段形态或报告形态不支持，不得错移槽。"
+intent: "即使引号字段在 TS 可解析，当前元组记录降级必须保持明确支持的字段形态或报告形态不支持，不得错移槽。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。同一对象字面量的 ok 和 \"ok\" 绑定同一属性。值、槽位及读取均相同，拒绝带引号的写法无法由元组合同推出。"
 entry: "src/receipt.ts#traceCount"
 reject: {"fragments": ["[NORM-TS-MODULE]", "tuple requires literal slots"]}

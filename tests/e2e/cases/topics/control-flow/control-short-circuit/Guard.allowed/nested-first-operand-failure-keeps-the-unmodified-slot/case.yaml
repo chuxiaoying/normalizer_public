@@ -1,4 +1,4 @@
-intent: "左项抛出后，处理器读取尚未被右项更新的局部；左项正常完成时才保留右项递增。"
+intent: "左项抛出后，处理器读取尚未被右项更新的局部；左项正常完成时才保留右项递增。 【设计质疑】定形、求值或观察的预期缺少依据（先裁定表达式格式）。CF-06 比较表达式字符串。这里只看 R：布尔入参为真返回第二个入参，为假返回该数加一；本例固定单行 CASE，与 coverage23-local-increment-stays-on-the-continuing-arm 的同形表达式排版不同。需给出统一渲染条件，保留各自的求值场景。"
 entry: src/Guard.java#Guard.allowed
 expected:
   schema: normalizer.pers/1
