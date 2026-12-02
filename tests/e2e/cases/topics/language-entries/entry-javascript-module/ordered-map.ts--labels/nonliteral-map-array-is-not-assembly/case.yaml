@@ -1,6 +1,13 @@
-intent: "文本 Map 的条目装配必须可逐项确定；符号数组不能凭类型被当作字面条目。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。rows 是本地已初始化且从未写入的空列表，构造得到空 Map。意图称它为符号数组，与源码不符；要求 new Map 直接出现条目字面量也不是有序构造的必要条件。"
+intent: "用本地已初始化的空条目序列构造有序映射，结果没有成员。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - requires one built-in Map construction with literal entry assembly
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: MAP([])

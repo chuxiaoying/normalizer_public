@@ -1,3 +1,13 @@
-intent: "对象接收者入口不消费该本地扩展指令；适配器不能悄悄将它当普通注释并提交不符设计意图的输出。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、AI-11 要求检查指令及目标绑定。此例写的是已登记的区间 count，但目标是方法形参；应按该目标的绑定与赋值合同裁定。断言却要求“对象接收者模块禁止所有指令”，超出了这个输入能证明的范围。"
+intent: "同作用域内的扩展赋值可以更新形参的局部槽。单元素半开区间计数为一，入口签名仍保留原形参。"
 entry: "src/main.ts#controller.read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "closed receiver modules do not admit @normalizer-ir directives"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/main.ts#controller.read
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+  R: "8"

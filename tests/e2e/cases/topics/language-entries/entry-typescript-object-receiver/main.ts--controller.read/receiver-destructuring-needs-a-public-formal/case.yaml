@@ -1,6 +1,7 @@
-intent: "已确定 this 的对象方法仍需要明确的业务形参绑定；在入口不静默解构成其他 P。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。AI-03、PERS-01 要保留一个真实的对象实参及其位置。这里以 {units} 解构该实参并直接返回字段；如果公开参数的命名还需要合同，应与“不能静态绑定该字段”分别裁定。"
+intent: "入口直接解构匿名记录，源码只声明了成员绑定，缺少可原样发布的完整记录形参名。交付前需给该实参明确的入口身份。"
 entry: src/main.ts#controller.read
 reject:
   fragments:
-  - '[NORM-TS-MODULE]'
-  - expected named required parameters
+    - "[NORM-TS-MODULE]"
+    - src/main.ts
+    - parameter

@@ -1,6 +1,25 @@
-intent: "当前连接合同要求每个 WHERE 子句只筛选一侧行；若该处另写跨两侧的比较，应拒绝而非擅自搬进 ON 改写交付结构。 【设计质疑】关系或映射扩展额外限制（复核断言及理由）。RA-10 要求保留 WHERE 与 ON 各自的位置。这里可以在 WHERE 原位判断 a.id != b.account_id，它与 ON 的等式不可能同时为真；单个 WHERE 条件只能引用一侧行的限制尚缺设计依据。"
+intent: "内连接要求两键相等，WHERE 又要求同一对键不等，没有配对能通过。物理表读取保留，计数恒为零。"
 entry: src/JoinService.java#JoinService.openBillCount
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - join WHERE may filter one row per clause
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    account:
+      kind: table
+      source: account
+      columns:
+        id: number
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        status: text
+  R: "0"

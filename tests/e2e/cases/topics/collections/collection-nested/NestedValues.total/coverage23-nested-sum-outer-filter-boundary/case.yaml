@@ -1,7 +1,16 @@
-intent: "嵌套求和的外层条件属于分组域；若当前边界不支持该组合，不能把条件挪到内层计数或无声丢弃。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。外层实际条件仅是 where true，行域和嵌套求和均未改变。第五章给 sum 列出行内子句及二维求和；强制报 outer clauses 错误需要说明此组合为何超出该语法。"
+intent: "外层恒真筛选保留两个已取得数组及其全部成员。嵌套求和分别取两组的和，再合并贡献。"
 entry: src/NestedValues.java#NestedValues.total
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "nested sum outer clauses require a group-valued operation"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedValues.java#NestedValues.total
+    returns: number
+  P:
+    parameters:
+      firstShift:
+        position: 0
+        type: number[]
+      secondShift:
+        position: 1
+        type: number[]
+  R: COALESCE(SUM(SELECT value FROM firstShift), 0) + COALESCE(SUM(SELECT value FROM secondShift), 0)

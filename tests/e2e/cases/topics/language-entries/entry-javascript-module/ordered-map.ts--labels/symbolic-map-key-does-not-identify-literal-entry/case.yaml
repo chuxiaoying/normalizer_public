@@ -1,6 +1,13 @@
-intent: "键的身份来自确定的字面文本；不能把符号输入当作已经选定的 Map 键。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。唯一一项的键是已取得的入口文本 label，值固定为 ready，没有键冲突、插入歧义或动态取数。要求键必须为字面量，需区分原生有序 Map 与 RA-02 局部映射指令。"
+intent: "单个有序条目的键来自文本形参，值取固定文本。键的来源保留到公开映射。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - readonly Map unconditional entries must contain literal text
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: MAP([[label, "ready"]])

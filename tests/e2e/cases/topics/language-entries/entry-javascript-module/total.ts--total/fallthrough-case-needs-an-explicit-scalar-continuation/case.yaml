@@ -1,6 +1,17 @@
-intent: "当前交付形态要求每个 switch 臂有显式终结；不能擅自制造或丢掉贯穿多个标签的源程序路径。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。case 2 和 case 3 共享同一返回 9，默认臂返回 0。原生 switch 的穿透行为已确定，无须为每个标签补独立 return。"
+intent: "穿透到同一返回语句的两个 switch 标签共享结果。数值不是整数专域，只有恰好等于二或三时才取九。"
 entry: src/total.ts#total
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - switch clause requires a returning body
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      n:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN n == 2 OR n == 3 THEN 9
+      ELSE 0
+    END

@@ -1,3 +1,24 @@
-intent: "带条件的异常文本只在实际失败路径求值；不能把未验证的宿主成员保留为未知异常载荷。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。label 被声明为 string，length 为原生文本属性，分支的两个消息均为文本。要求对整个入口报 unsupported，需要指出实际缺少的宿主调用或类型。"
+intent: "严格类型检查失败的路径按实参文本选择异常消息。空消息选缺省，非空消息原样成为载荷，正常路径返回已经缩窄的文本。"
 entry: "src/value.ts#read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/value.ts#read
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: unknown
+      label:
+        position: 1
+        type: text
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: |-
+        CASE
+          WHEN label == "" THEN "Expected text"
+          ELSE label
+        END
+  R: value

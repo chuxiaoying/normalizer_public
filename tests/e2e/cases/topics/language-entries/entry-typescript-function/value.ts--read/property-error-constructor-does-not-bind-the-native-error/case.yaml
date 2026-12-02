@@ -1,3 +1,17 @@
-intent: "不按名称后缀替宿主属性调用擅建异常类合同；缺少批准的原生声明绑定时应报告真实来源。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核绑定与拒绝依据）。AI-01 按实际绑定区分声明。globalThis.TypeError 与自定义对象上的同名属性应分别判断；本例没有重绑定 globalThis。应核实实际平台构造器的准入，不能只因限定拼写把它当成不明来源。"
+intent: "全局限定的 TypeError 绑定到标准异常构造器。未通过文本检查时，原异常类型与文本载荷均须保留。"
 entry: "src/value.ts#read"
-reject: {"fragments": ["[NORM-TS-MODULE]", "native error needs its checked platform constructor and a text argument"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/value.ts#read
+    returns: text
+  P:
+    parameters:
+      value:
+        position: 0
+        type: unknown
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Expected text"'

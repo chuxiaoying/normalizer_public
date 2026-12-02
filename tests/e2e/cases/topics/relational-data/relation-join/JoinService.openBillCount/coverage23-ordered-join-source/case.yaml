@@ -1,7 +1,35 @@
-intent: "连接计数若不能表达已排序输入，应拒绝该关系组合；不能默默删去来源声明的顺序后执行另一条查询。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。这里只统计内连接配对的数量，左侧按自身整数 id 排序不改变配对数。要求所有来源都无序，需要给出 RA-10 之外实际受影响的观察或输入资格。"
+intent: "按整数键排序左表不改变内连接的配对数。只观察计数时保留原连接条件和两表来源。"
 entry: src/JoinService.java#JoinService.openBillCount
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join count requires unordered input rows"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    account:
+      kind: table
+      source: account
+      columns:
+        id: number
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        status: text
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM account AS a
+        JOIN bill AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )

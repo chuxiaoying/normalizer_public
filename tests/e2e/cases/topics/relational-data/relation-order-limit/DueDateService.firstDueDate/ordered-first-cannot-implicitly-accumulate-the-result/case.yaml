@@ -1,7 +1,8 @@
-intent: "有序首项交付的是一个选择结果而非累加，不能用仅为求和定义的复合赋值隐式增加旧值。 【设计质疑】关系或映射扩展额外限制（复核诊断断言）。RA-02 明列 first 只能用 =，所以此处拒绝有依据。reject.fragments 却硬性要求 “only sum supports +=”，与同章允许的区间 count 累加冲突。保留 first 的负例，单独矫正诊断要求与注释。"
+intent: "有序首项的扩展操作把所选值赋给目标，只支持直接赋值。把 first 写作累加操作须在指令处拒绝。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
 reject:
   fragments:
     - "[SOURCE-PARSE-FAILED]"
     - kind=PREPROCESS_REQUIRED
-    - only sum supports +=
+    - first
+    - +=

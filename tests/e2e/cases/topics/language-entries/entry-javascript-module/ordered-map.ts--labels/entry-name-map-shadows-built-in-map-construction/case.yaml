@@ -1,6 +1,13 @@
-intent: "入口的局部名称 Map 不能授权构造宿主内建；必须通过真实编译器绑定证明有序文本 Map。 【设计质疑】关系或映射扩展额外限制（复核断言）。AI-01 按实际绑定识别类型。构造式是 globalThis.Map，名为 Map 的文本形参仅出现在条目值位置。即使要另审全局接收者资格，也不能把形参遮蔽写成此处构造器绑定不明的依据。"
+intent: "形参与全局构造器按实际作用域分别绑定。构造的映射保留名为 Map 的文本实参作为值。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - readonly Map requires an unshadowed built-in Map
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      Map:
+        position: 0
+        type: text
+  R: MAP([["key", Map]])

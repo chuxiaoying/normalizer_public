@@ -1,6 +1,13 @@
-intent: "展开的 Map 条目须保留来源条件；任意向量展开不等于互补判空的字面条目集合。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。rows 是一项本地已构造列表，键为 x、值为 label，展开保持既有顺序。没有可空插入或未知条数，强制要求互补判空形式缺少依据。"
+intent: "展开本地条目序列保持原顺序和绑定，构造结果保留传入的文本值。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - readonly Map requires explicitly null-guarded literal text entries
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: MAP([["x", label]])

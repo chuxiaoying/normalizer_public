@@ -1,7 +1,13 @@
-intent: "空映射定义必须紧接对应的载体声明，不能在查键之后重新借用此前已绑定的声明再初始化一次。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。RA-02 要求同作用域绑定，并在首读前完成初始化。本例在已经读取映射后第二次执行 map_empty，可以讨论是否允许重复定义；它没有隔开首次声明与首次定义，不能据此要求二者在源码中必须紧邻。"
+intent: "对空映射的首次查键取得缺省值。之后重新建立空映射不改变先前已经取得的结果。"
 entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "could not build a checked executable"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      marker:
+        position: 0
+        type: number
+  R: '"none"'

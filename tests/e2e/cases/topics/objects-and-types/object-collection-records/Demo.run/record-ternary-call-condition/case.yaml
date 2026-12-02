@@ -1,7 +1,17 @@
-intent: "记录构造器局部条件须能按已交付的构造规则取得；包含未被该条件形态接纳的方法调用时，应定位拒绝而不是猜测条件并存储分量。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。AI-05 和 SE-01 要求展开可见且有界的原生方法。守卫调用的 Demo.f 直接返回形参，构造器能按其真实结果选择保存 x 或 1，未见必须预处理这种调用的依据。"
+intent: "记录构造器调用本地恒等方法取得守卫。正数保存原分量，其他整数保存一，之后的读取使用构造时选定的值。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-RECORD-CONSTRUCTOR]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Point.Point
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      a:
+        position: 0
+        type: number
+  R: |-
+    CASE
+      WHEN a > 0 THEN a
+      ELSE 1
+    END

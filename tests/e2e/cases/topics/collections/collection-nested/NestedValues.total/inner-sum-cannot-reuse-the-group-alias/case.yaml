@@ -1,8 +1,13 @@
-intent: "嵌套求和的组别名与元素别名必须不同，重用组名会使内层绑定无效，应在解析时报告。 【设计质疑】关系或映射扩展额外限制（复核断言及理由）。第五章为外、内两层分别绑定别名，并指定内层遍历外层当前项。若先绑定内层来源，再让内层投影使用自己的元素名，两处同名仍有确定解释。要求两个名字的拼写必须不同，需明确同一条嵌套指令的遮蔽规则。"
+intent: "内层遍历先绑定外层当前组，再在内层投影作用域绑定元素。同名别名不改变这两个词法位置。"
 entry: src/NestedValues.java#NestedValues.total
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/NestedValues.java
-  fragments:
-    - "[SOURCE-PARSE-FAILED]"
-    - "nested sum requires a scalar sum from the outer row with a distinct alias"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/NestedValues.java#NestedValues.total
+    returns: number
+  P:
+    parameters:
+      groups:
+        position: 0
+        type: number[][]
+  R: COALESCE(SUM(SELECT COALESCE(SUM(SELECT value FROM grp AS value), 0) FROM groups AS grp), 0)

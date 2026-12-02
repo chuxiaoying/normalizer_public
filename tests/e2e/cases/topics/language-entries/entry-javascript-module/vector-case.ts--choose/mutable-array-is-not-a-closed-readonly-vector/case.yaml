@@ -1,6 +1,17 @@
-intent: "仅声明为可变数组的入口参数不满足该入口对非空只读向量的类型要求。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言及理由）。RA-11 允许按已取得序列的基数判断空与非空。本例只读取 values.length，没有写入或可能改变数组的调用；要求参数必须声明 readonly 才可分析，尚缺此入口所依据的设计条件。"
+intent: "原生可变数值数组在本入口只有长度被读取。空数组取十一，非空数组取七，保留入口序列来源。"
 entry: src/vector-case.ts#choose
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - expected declared business scalar or non-null readonly Vector for values
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: |-
+    CASE
+      WHEN 0 == LENGTH(values) THEN 11
+      ELSE 7
+    END

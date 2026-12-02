@@ -1,3 +1,7 @@
-intent: "在状态初值里写了某个字段不证明其入口态合同必有该字段；显式可选字段不得被视作每次都有。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。可选字段 payable 被 ?? 保护，不存在时有明确缺省 0。只有未受保护地把可选值当成已得数字才缺证据。若当前状态布局无法表达可选性，需先裁定布局合同。"
+intent: "可选状态字段缺席时应取缺省，存在时应保留数值。入口状态合同必须能区分字段缺席与已声明的必有字段。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState requires a declared, present state field"]}
+reject:
+  fragments:
+    - "[NORM-SCENARIO-INPUT]"
+    - src/ArrearsPage.ts
+    - payable

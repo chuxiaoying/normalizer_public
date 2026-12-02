@@ -1,6 +1,13 @@
-intent: "无守卫的 Map 条目目前按字面文本交付；可编译的符号值不能推定为已知文本。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。stage 是确定的键，值就是已取得的文本入参 label；保持符号值无需把它猜成常量。CF-12 的有序构造未要求无守卫成员的值必须写成字面量。"
+intent: "无条件插入的条目可以保存已取得的文本参数，固定键与符号值各自保留。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-  - '[NORM-TS-MODULE]'
-  - readonly Map unconditional entries must contain literal text
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      label:
+        position: 0
+        type: text
+  R: MAP([["stage", label]])

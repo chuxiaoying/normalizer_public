@@ -1,7 +1,28 @@
-intent: "本投影并集合同要求已声明的无序只读物理表，调用者提交的发票数组不是可替代的表分支。 【设计质疑】关系或映射扩展额外限制（复核断言及理由）。RA-12 按各支实际投影值去重。这里已经把提交的发票行投影成 account 列，计数也不观察先后；要求每支都来自物理表，尚缺区别这两种已绑定列的设计依据。"
+intent: "调用方提交的行与物理表快照分别投影到账户字段。跨来源的相同账户只计一次，提交参数保留自身身份。"
 entry: src/InvoiceReport.java#InvoiceReport.accounts
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - "kind=PREPROCESS_REQUIRED"
-    - "projected union requires an unordered read-only table"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/InvoiceReport.java#InvoiceReport.accounts
+    returns: number
+  P:
+    parameters:
+      submitted:
+        position: 0
+        type: Invoice[]
+  types:
+    Invoice:
+      fields:
+        account: number
+  E:
+    posted_invoice:
+      kind: table
+      source: posted_invoice
+      columns:
+        account: number
+  R: |-
+    SELECT COUNT(*) FROM (
+      SELECT account FROM posted_invoice
+      UNION
+      SELECT account FROM submitted
+    ) AS accounts

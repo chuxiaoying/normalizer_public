@@ -1,6 +1,16 @@
-intent: "局部映射载体只允许由规定的映射操作使用，即使普通 Java 自赋值不改变内容，也不符合载体约束。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。RA-02 限定扩展映射操作的语法及写入绑定。这里的普通 Java 自赋值保持原绑定和映射内容；由操作清单推不出必须拒绝该宿主语句，需说明它违反哪项载体合同（SE-01）。"
+intent: "局部映射自赋值保持同一绑定。后续查键仍区分键不存在与键存在但值为 null。"
 entry: src/Caption.java#Caption.select
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - local map carrier can only be used through declared map operators
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Caption.java#Caption.select
+    returns: text?
+  P:
+    parameters:
+      cleared:
+        position: 0
+        type: bool
+      fallback:
+        position: 1
+        type: text
+  R: CASE WHEN cleared THEN null ELSE fallback END

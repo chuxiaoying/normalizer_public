@@ -1,6 +1,29 @@
-intent: "条件插入的受支持形式要求被判空的输入就是写入值；即使替换为非空字面量，也不能按原守卫与输入的对应关系展开。 【设计质疑】关系或映射扩展额外限制（复核断言及理由）。CF-12 规定原位条件插入及迭代顺序，没有要求插入值来自守卫所检查的变量。本例检查 b 非空后写入恒非空的文本字面量，类型与插入顺序均明确；需说明禁止这种不同值的依据。"
+intent: "可空输入决定是否插入 b，插入值取源码给出的文本常量。各路径都保留真实键值和成员顺序。"
 entry: src/ordered-map.ts#labels
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - readonly Map requires each null guard to protect the inserted value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ordered-map.ts#labels
+    returns: map<text,text>
+  P:
+    parameters:
+      a:
+        position: 0
+        type: text?
+      b:
+        position: 1
+        type: text?
+      c:
+        position: 2
+        type: text?
+  R: |-
+    CASE
+      WHEN a == null AND b == null AND c == null THEN MAP([])
+      WHEN b == null AND c == null THEN MAP([["a", a]])
+      WHEN a == null AND c == null THEN MAP([["b", "b"]])
+      WHEN c == null THEN MAP([["a", a], ["b", "b"]])
+      WHEN a == null AND b == null THEN MAP([["c", c]])
+      WHEN b == null THEN MAP([["a", a], ["c", c]])
+      WHEN a == null THEN MAP([["b", "b"], ["c", c]])
+      ELSE MAP([["a", a], ["b", "b"], ["c", c]])
+    END

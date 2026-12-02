@@ -1,7 +1,19 @@
-intent: "本地映射承载只能交给声明的映射算子。试图用它直接做空比较以生成状态赋值的右值时，应拒绝这次归一化，而不是按普通引用求值后发布写回执。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。RA-02 为映射扩展规定了操作数和键类型，未说明已由 map_empty 取得的载体连普通 Java 判空都必须拒绝。应指出此比较具体破坏哪项映射合同；若写入发生，PERS-02 记录状态写动作。"
+intent: "已建立的局部映射有确定的非空身份。按该身份选出的数值写入已有状态一次，随后读回同一个值。"
 entry: src/Counter.java#Beans.ENTRY.read
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - '[NORM-PROJECT]'
-    - 'local map carrier can only be used through declared map operators'
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: number
+  P:
+    parameters: {}
+  E:
+    value:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.value
+      type: number
+  S:
+    - write:
+        target: value
+        value: "1"
+  R: "1"

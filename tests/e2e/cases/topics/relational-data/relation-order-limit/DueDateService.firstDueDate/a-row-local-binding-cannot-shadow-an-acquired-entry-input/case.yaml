@@ -1,6 +1,29 @@
-intent: "逐行计算名不得遮蔽已取得的入口账户号；无法保留外层过滤的唯一参数绑定时应拒绝冲突。 【设计质疑】关系或映射扩展额外限制（复核断言及理由）。按 RA-02，前一条指令的过滤已绑定入口 accountId，后一条指令的 let 只在其行内生效，yield 读取该行内值。两个位置各有唯一来源，仅因拼写相同而拒绝缺少作用域依据。"
+intent: "外层筛选先读取入口账户，随后行内的同名绑定只在该行有效。首项按真实排序取得行内计算的到期值。"
 entry: src/DueDateService.java#DueDateService.firstDueDate
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - duplicate local query binding
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/DueDateService.java#DueDateService.firstDueDate
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        due_date: number
+        id: number
+  R: |-
+    COALESCE(
+      FIRST(bill.due_date + 1
+        FROM bill
+        WHERE bill.account_id == accountId
+        ORDER BY bill.due_date, bill.id
+      ),
+      0
+    )

@@ -1,7 +1,35 @@
-intent: "可空文本列是合法关系声明；连接计数不能支持该列时应指出可空列约束，不能暗自按永不为空处理。 【设计质疑】关系或映射扩展额外限制（复核断言）。RA-02、RA-07 及 CF-12 应结合实际操作与绑定范围裁决。RA-10 明确讨论连接筛选遇 NULL 时的 UNKNOWN。这里两侧连接键均为整数，可空的是 WHERE 中的 status；不应从拒绝静默丢失 NULL 推出所有源列都必须非空。"
+intent: "内连接的整数键判定配对，WHERE 对可空状态的比较只选中真值。未知状态保留在表合同中，不能算入 OPEN 的计数。"
 entry: src/JoinService.java#JoinService.openBillCount
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - "join count currently requires non-nullable columns"
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/JoinService.java#JoinService.openBillCount
+    returns: number
+  P:
+    parameters:
+      accountId:
+        position: 0
+        type: number
+  E:
+    account:
+      kind: table
+      source: account
+      columns:
+        id: number
+    bill:
+      kind: table
+      source: bill
+      columns:
+        account_id: number
+        status: text?
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM account AS a
+        JOIN bill AS b ON a.id == b.account_id
+        WHERE a.id == accountId
+          AND b.status == "OPEN"
+      ),
+      0
+    )
