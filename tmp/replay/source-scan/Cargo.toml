@@ -1,0 +1,7 @@
+[package]
+name = "coverage-source-scan"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+syn = { version = "=2.0.117", features = ["full", "visit", "parsing"] }
+proc-macro2 = { version = "=1.0.106", features = ["span-locations"] }

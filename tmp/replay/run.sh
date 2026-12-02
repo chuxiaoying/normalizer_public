@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage: bash run.sh FROZEN_CHECKOUT EMPTY_OUTPUT_DIR
+Run with Rust 1.90.0, matching llvm-profdata/llvm-cov, Node 24.22.3, npm,
+Git and Python 3 available on PATH. An optional LLVM_TOOLS directory
+overrides PATH for llvm-profdata and llvm-cov. CARGO_HOME is honored.
+EOF
+}
+if [[ $# -ne 2 ]]; then usage >&2; exit 2; fi
+script=$(cd "$(dirname "$0")" && pwd)
+root=$(cd "$1" && pwd)
+mkdir -p "$2"
+out=$(cd "$2" && pwd)
+baseline=7547444fbc50b9be8a40b26e14b4ea8d2b29cbf8
+if [[ "$(git -C "$root" rev-parse HEAD)" != "$baseline" ]]; then
+  printf 'Expected baseline %s\n' "$baseline" >&2; exit 2
+fi
+git -C "$root" diff --exit-code HEAD --
+if [[ -n "$(find "$out" -mindepth 1 -maxdepth 1 -print -quit)" ]]; then
+  printf 'Output directory must start empty: %s\n' "$out" >&2; exit 2
+fi
+if [[ -n "${LLVM_TOOLS:-}" ]]; then export PATH="$LLVM_TOOLS:$PATH"; fi
+for bin in cargo rustc llvm-profdata llvm-cov node python3; do command -v "$bin" >/dev/null; done
+if [[ "$(rustc --version)" != "rustc 1.90.0 "* ]]; then
+  printf 'The original Rust release is 1.90.0\n' >&2; exit 2
+fi
+mkdir -p "$out"/{rust,v8}
+{ printf '%s\n' "$baseline"; rustc -vV; llvm-cov --version; node -v; } > "$out/baseline.txt"
+export CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS="${CARGO_BUILD_JOBS:-2}"
+(
+  unset LLVM_PROFILE_FILE NODE_V8_COVERAGE RUSTFLAGS
+  cd "$script/source-scan"
+  CARGO_TARGET_DIR="$out/scan-target" cargo build --locked
+) > "$out/scan-build.log" 2>&1
+cd "$root"
+git ls-files -z 'implementation/packages/normalizer/crates/*/src/**/*.rs' \
+  'implementation/packages/normalizer/crates/*/src/*.rs' |
+  xargs -0 "$out/scan-target/debug/coverage-source-scan" > "$out/panic-spans.tsv"
+export CARGO_TARGET_DIR="$out/target" RUSTC_BOOTSTRAP=1
+export RUSTFLAGS='-C instrument-coverage -Z coverage-options=branch'
+(
+  unset LLVM_PROFILE_FILE NODE_V8_COVERAGE
+  cargo build --locked --manifest-path implementation/packages/normalizer/Cargo.toml \
+    -p pipeline --bin normalizer-normalized
+) > "$out/build.log" 2>&1
+python3 "$script/collect_v8.py" "$root" "$out" > "$out/v8-collect.log" 2>&1 &
+collector=$!
+trap 'kill "$collector" 2>/dev/null || :' EXIT
+rc=0
+LLVM_PROFILE_FILE="$out/rust/%4m.profraw" NODE_V8_COVERAGE="$out/v8" \
+  implementation/tools/normalizer test business-examples > "$out/e2e.tap" 2>&1 || rc=$?
+printf '%s\n' "$rc" > "$out/e2e.exit"
+wait "$collector"
+# The official command installs its locked JS dependencies if necessary.
+git ls-files -z 'implementation/tools/*.mjs' 'implementation/tools/**/*.mjs' |
+  xargs -0 node "$script/js_panic.cjs" > "$out/js-panic-spans.tsv"
+bash "$script/summarize.sh" "$root" "$out"
+git diff --exit-code HEAD --
