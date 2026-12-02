@@ -56,8 +56,9 @@ impl Engine<'_> {
             }
             Plan::Literal { items } => {
                 let mut scope = env.clone();
-                for (name, ty, value) in observe_slots(items, &observation.observations)? {
-                    Self::bind_local(&mut scope, &name, Value::Term(ty, value))?;
+                for binding in &observation.observations {
+                    let (name, value) = bind_observation(items, binding);
+                    Self::bind_local(&mut scope, name, value)?;
                 }
                 self.node(&observation.body, &mut scope, path)
             }
@@ -65,43 +66,50 @@ impl Engine<'_> {
     }
 }
 
-fn observe_slots(items: &[Slot], observations: &[TupleBinding]) -> Result<Vec<(String, Ty, Expr)>> {
-    observations
-        .iter()
-        .map(|binding| {
-            let field = match binding {
-                TupleBinding::IsUndefined { name, index } => {
-                    let flag = matches!(items.get(*index), None | Some(Slot::Undefined));
-                    (name, Ty::Bool, b::lit_bool(flag))
-                }
-                TupleBinding::SlotTruth { name, index } => {
-                    let flag = match items.get(*index) {
-                        None | Some(Slot::Undefined) => false,
-                        Some(Slot::Text { value }) => !value.is_empty(),
-                        Some(Slot::Record { .. }) => true,
-                    };
-                    (name, Ty::Bool, b::lit_bool(flag))
-                }
-                TupleBinding::OptionalFlag { name, index, field } => {
-                    let flag = match items.get(*index) {
-                        None | Some(Slot::Undefined) => false,
-                        Some(Slot::Record { fields }) => match fields.get(field) {
-                            None => false,
-                            Some(ScalarField::Flag(value)) => *value,
-                            Some(ScalarField::Text(_)) => {
-                                return Err("optional tuple property is not Boolean".into())
-                            }
-                        },
-                        _ => return Err("optional tuple receiver is not a record".to_owned()),
-                    };
-                    (name, Ty::Bool, b::lit_bool(flag))
-                }
-                TupleBinding::RestLength { name, from } => {
-                    let count = items.len().saturating_sub(*from);
-                    (name, Ty::Integer, b::lit_integer(count))
-                }
+// A literal plan captures the receiver. Its field is read only if the
+// observation body reaches the corresponding Boolean operand.
+#[derive(Clone, PartialEq)]
+pub(super) struct FieldRead {
+    receiver: Option<std::rc::Rc<Slot>>,
+    field: String,
+}
+
+impl FieldRead {
+    pub(super) fn evaluate(&self) -> Result<Expr> {
+        let flag = match self.receiver.as_deref() {
+            None | Some(Slot::Undefined) => false,
+            Some(Slot::Record { fields }) => match fields.get(&self.field) {
+                None => false,
+                Some(ScalarField::Flag(value)) => *value,
+                Some(ScalarField::Text(_)) => return Err("optional tuple property is not Boolean".into()),
+            },
+            Some(Slot::Text { .. }) => return Err("optional tuple receiver is not a record".into()),
+        };
+        Ok(b::lit_bool(flag))
+    }
+}
+
+fn bind_observation<'a>(items: &[Slot], binding: &'a TupleBinding) -> (&'a str, Value) {
+    match binding {
+        TupleBinding::IsUndefined { name, index } => {
+            let flag = matches!(items.get(*index), None | Some(Slot::Undefined));
+            (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
+        }
+        TupleBinding::SlotTruth { name, index } => {
+            let flag = match items.get(*index) {
+                None | Some(Slot::Undefined) => false,
+                Some(Slot::Text { value }) => !value.is_empty(),
+                Some(Slot::Record { .. }) => true,
             };
-            Ok((field.0.clone(), field.1, field.2))
-        })
-        .collect()
+            (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
+        }
+        TupleBinding::OptionalFlag { name, index, field } => (name, Value::TupleFlag(FieldRead {
+            receiver: items.get(*index).cloned().map(std::rc::Rc::new),
+            field: field.clone(),
+        })),
+        TupleBinding::RestLength { name, from } => {
+            let count = items.len().saturating_sub(*from);
+            (name, Value::Term(Ty::Integer, b::lit_integer(count)))
+        }
+    }
 }

@@ -150,6 +150,24 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.deepEqual(Object.entries(tuple.no.items[1].fields), [['ok', true]]);
 });
 
+test('a narrowed tuple field stays in the taken arm of a short circuit', t => {
+  const file = 'src/Ready.ts';
+  const root = project(t, file, `type Reply = ["" | { ready: boolean }];
+    function read(empty: boolean): Reply { if (empty) return [""]; return [{ ready: true }]; }
+    export function run(empty: boolean): number {
+      const [reply] = read(empty);
+      return reply && reply.ready ? 1 : 0;
+    }`);
+  const { observations, body } = bodyOf(lowerModule(root, file + '#run')).steps.at(-1).value;
+  const [slot, field] = observations;
+  assert.equal(slot.kind, 'slot_truth');
+  assert.equal(field.field, 'ready');
+  assert.deepEqual(body.cond, {
+    op: 'if', cond: { op: 'var', name: slot.name }, then: { op: 'var', name: field.name },
+    else: { op: 'const', type: 'bool', value: false },
+  });
+});
+
 test('tuple rest conditions use the acquired tail length', t => {
   const file = 'src/Tail.ts';
   const root = project(t, file, `type Receipt = [string, ...string[]];

@@ -52,6 +52,7 @@ fn parse_ir_type(source: &str) -> Result<Ty> {
 #[derive(Clone, PartialEq)]
 enum Value {
     Term(Ty, Expr),
+    TupleFlag(tuple_observation::FieldRead),
     /// A host-proven lower bound, never inferred from the displayed Expr.
     IntegerFloor {
         value: Expr,
@@ -90,6 +91,7 @@ impl Value {
     fn ty(&self) -> Ty {
         match self {
             Self::Term(t, _) => t.clone(),
+            Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,
             Self::LocalTextMap(_) => Ty::LocalTextMap,
@@ -114,6 +116,7 @@ impl Value {
     fn scalar(&self) -> Result<Expr> {
         match self {
             Self::Term(_, e) | Self::IntegerFloor { value: e, .. } => Ok(e.clone()),
+            Self::TupleFlag(read) => read.evaluate(),
             _ => Err(fail("expected scalar")),
         }
     }

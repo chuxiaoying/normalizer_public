@@ -171,7 +171,7 @@ export function compileTypedTuple(checker, sf, fn) {
           ? n('not', {value: tested}) : tested;
       }
     }
-    if (ts.isPropertyAccessExpression(expr) && expr.questionDotToken) {
+    if (ts.isPropertyAccessExpression(expr)) {
       const item = position(expr.expression);
       const type = checker.getTypeAtLocation(expr);
       if (!item || item.rest) fail('optional tuple condition needs a tuple slot');
