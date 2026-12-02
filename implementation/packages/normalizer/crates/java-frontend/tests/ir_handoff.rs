@@ -1268,6 +1268,43 @@ fn a_conditionless_for_keeps_its_first_body_and_abrupt_completion_in_ir() {
 }
 
 #[test]
+fn a_local_sam_alias_passes_the_original_bound_receiver_snapshot() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Rate {
+             final int base;
+             Rate(int base) { this.base = base; }
+             int quote(int value) { return base + value; }
+         }
+         class Entry {
+             static int run(int input) {
+                 Rate rate = new Rate(2);
+                 Reader original = rate::quote;
+                 Reader alias = original;
+                 rate = new Rate(8);
+                 return alias.get(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source bindings and invocation");
+    };
+    let [Action::Let { name: receiver, .. },
+        Action::Let { name: snapshot, value: Node::Var { name: source } },
+        Action::Branch { .. },
+        Action::AssignLocal { name: reassigned, .. },
+        Action::Return { value: Node::Invoke { args, .. } }] = steps.as_slice()
+    else {
+        panic!("expected one snapshot, the later receiver write and the alias call");
+    };
+    assert_eq!(receiver, "rate");
+    assert_eq!(source, receiver);
+    assert_eq!(reassigned, receiver);
+    assert!(matches!(args.as_slice(), [Node::Var { name: argument }, Node::Var { name: captured }]
+        if argument == "input" && captured == snapshot));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

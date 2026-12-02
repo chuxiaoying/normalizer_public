@@ -18,6 +18,7 @@ struct SourceSignature {
 
 #[derive(Clone)]
 struct Callable {
+    interface: String,
     member: String,
     helper: String,
     arity: usize,
@@ -279,6 +280,26 @@ fn link_block(
         if let JavaStatement::VarDecl {
             java_type: JavaType::Class(target),
             name,
+            initializer: Some(JavaExpr::Ident(source)),
+            ..
+        } = &stmt
+        {
+            if let Some(callable) = scope.callables.get(source) {
+                if target != &callable.interface {
+                    return Err(error("local closure alias must use its declared SAM type"));
+                }
+                if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
+                    return Err(error("local closure may not be shadowed or rebound"));
+                }
+                // An alias shares the existing invocation and its acquired captures.
+                scope.callables.insert(name.clone(), callable.clone());
+                scope.local_names.insert(name.clone());
+                continue;
+            }
+        }
+        if let JavaStatement::VarDecl {
+            java_type: JavaType::Class(target),
+            name,
             initializer: Some(JavaExpr::LocalBoundMethodReference { receiver, member }),
             ..
         } = &stmt
@@ -356,6 +377,7 @@ fn link_block(
             scope.callables.insert(
                 name.clone(),
                 Callable {
+                    interface: target.clone(),
                     member: sam.name.clone(),
                     helper,
                     arity: sam.params.len(),
@@ -377,11 +399,11 @@ fn link_block(
             if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
-            let sam = match ty {
-                JavaType::Class(owner) => linker.interfaces.get(owner),
-                _ => None,
-            }
-            .ok_or_else(|| error("local closure target must be a source-declared scalar SAM"))?;
+            let JavaType::Class(target) = ty else {
+                return Err(error("local closure target must be a source-declared scalar SAM"));
+            };
+            let sam = linker.interfaces.get(target)
+                .ok_or_else(|| error("local closure target must be a source-declared scalar SAM"))?;
             let formals: Names = lambda_params.iter().cloned().collect();
             if formals.len() != lambda_params.len()
                 || lambda_params.len() != sam.params.len()
@@ -442,6 +464,7 @@ fn link_block(
             scope.callables.insert(
                 name.clone(),
                 Callable {
+                    interface: target.clone(),
                     member: sam.name.clone(),
                     helper,
                     arity: lambda_params.len(),
