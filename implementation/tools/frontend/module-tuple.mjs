@@ -105,17 +105,30 @@ export function compileTypedTuple(checker, sf, fn) {
       return {kind: 'literal', items: expression.elements.map(slot)};
     }
   }
-  function plan(statements, after) {
+  let nextBinding = helperParams.length;
+  function plan(statements, locals, after) {
     const [head, ...tail] = statements;
     // Falling off a selected block completes that block normally. Only
     // an exhausted outer function has no continuation.
     if (!head) return after ? after() : {kind: 'no_result'};
-    const next = () => plan(tail, after);
-    if (ts.isBlock(head)) return plan([...head.statements], next);
+    const next = () => plan(tail, locals, after);
+    if (ts.isBlock(head)) return plan([...head.statements], locals, next);
+    if (ts.isVariableStatement(head) && (head.declarationList.flags & ts.NodeFlags.Const)
+        && head.declarationList.declarations.every(decl => ts.isIdentifier(decl.name))) {
+      const inner = new Map(locals);
+      const bindings = [];
+      for (const decl of head.declarationList.declarations) {
+        const value = simpleBool(decl.initializer, inner);
+        const name = `<bound:${nextBinding++}>`;
+        inner.set(decl.name.text, variable(name));
+        bindings.push({name, value});
+      }
+      return bindings.reduceRight((body, binding) => ({kind: 'bind', ...binding, body}), plan(tail, inner, after));
+    }
     if (ts.isIfStatement(head)) {
-      const cond = simpleBool(head.expression, scope);
+      const cond = simpleBool(head.expression, locals);
       const arm = statement => !statement ? next()
-        : plan(ts.isBlock(statement) ? [...statement.statements] : [statement], next);
+        : plan(ts.isBlock(statement) ? [...statement.statements] : [statement], locals, next);
       return {kind: 'branch', cond, yes: arm(head.thenStatement), no: arm(head.elseStatement)};
     }
     return tupleReturn(head) ?? fail('expected a tuple-producing source statement');
@@ -206,7 +219,7 @@ export function compileTypedTuple(checker, sf, fn) {
     return restLength(expr) ?? fail('expected a numeric tuple observation');
   }
   const body = numeric(ret.expression);
-  const tuple = plan([...helper.body.statements]);
+  const tuple = plan([...helper.body.statements], scope);
   if (!tuple) panic.unexpected('a checked tuple plan must return a plan object');
   const observation = n('value.observe_tuple', {tuple, observations: [...observed.values()], body});
   return {params, excerpt: fn.getText(sf), result: argumentsSetup.length ? n('action', {

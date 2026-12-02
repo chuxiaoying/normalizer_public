@@ -1130,6 +1130,11 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Plan {
     NoResult,
+    Bind {
+        name: String,
+        value: Box<Node>,
+        body: Box<Plan>,
+    },
     Literal {
         items: Vec<Slot>,
     },

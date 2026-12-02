@@ -122,7 +122,8 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   type Reply = { ok: boolean, weight: number };
   type Receipt = [error: string | undefined, result?: Reply, ...trace: number[]];
   function receipt(failed: boolean): Receipt {
-    if (failed) return ["offline"];
+    const handled = failed;
+    if (handled) return ["offline"];
     return [undefined, { "ok": true, weight: -0.25 }, 9007199254740993];
   }
   export function run(failed: boolean, detailed: boolean): number {
@@ -141,9 +142,13 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.equal(finish.op, 'return');
   assert.equal(finish.value.op, 'value.observe_tuple');
   assert.deepEqual(finish.value.body.cond.cond.cond, { op: 'eq', left: failed, right: detailed });
-  const { tuple } = finish.value;
+  const captured = finish.value.tuple;
+  assert.equal(captured.kind, 'bind');
+  assert.deepEqual(captured.value, { op: 'var', name: acquire.name });
+  const tuple = captured.body;
   assert.equal(tuple.kind, 'branch');
-  assert.deepEqual(tuple.cond, { op: 'var', name: acquire.name });
+  assert.deepEqual(tuple.cond, { op: 'var', name: captured.name });
+  assert.notEqual(captured.name, acquire.name);
   assert.equal(tuple.yes.kind, 'literal');
   assert.equal(tuple.no.kind, 'literal');
   assert.equal(tuple.no.items.length, 3);

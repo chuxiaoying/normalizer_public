@@ -29,6 +29,13 @@ impl Engine<'_> {
         self.budget();
         match plan {
             Plan::NoResult => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/tuple_observation.rs:30:1", None, None) },
+            Plan::Bind { name, value, body } => {
+                normalizer_ir::carrier::assert_closed_expression(value);
+                let mut scope = env.clone();
+                let acquired = self.node(value, &mut scope, path.clone())?;
+                Self::bind_local(&mut scope, name, acquired)?;
+                self.tuple_plan(body, observation, &scope, path)
+            }
             Plan::Branch { cond, yes, no } => {
                 (need(
                     expression_is_closed(cond),
