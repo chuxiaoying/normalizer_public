@@ -1204,6 +1204,10 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::UnknownInput, b::lit_null()));
                 };
                 let scalar = value.scalar()?;
+                if value.ty() == Ty::Text && !scalar.is_null() {
+                    let wide = math::domains::source_type_guard::widened_text(scalar);
+                    return Ok(Value::Term(Ty::UnknownInput, wide));
+                }
                 normalizer_feedback::assert_invariant!(
                     scalar.is_null() || value.ty() == Ty::Ref,
                     "source wide conversion preserves references and null",
@@ -1240,7 +1244,11 @@ impl<'a> Engine<'a> {
                 };
                 let scalar = value.scalar()?;
                 let test = match value.ty() {
-                    Ty::UnknownInput if scalar.has_heap_ref() => {
+                    Ty::UnknownInput
+                        if scalar.has_heap_ref()
+                            || math::domains::source_type_guard::widened_text_content(&scalar).is_some()
+                            || self.source_objects.has_complete_reference_partition(&scalar) =>
+                    {
                         self.source_reference_equality(scalar, b::lit_null(), true)?
                     }
                     Ty::Text | Ty::UnknownInput => b::ne(scalar, b::lit_null()),
@@ -2767,6 +2775,8 @@ impl<'a> Engine<'a> {
             (b::lit_bool(false), reference)
         } else if value.ty() == Ty::Text {
             (b::ne(reference.clone(), b::lit_null()), reference)
+        } else if let Some(text) = math::domains::source_type_guard::widened_text_content(&reference) {
+            (b::not(self.widened_text_null(text)), text.clone())
         } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "opaque_reference")
             || math::domains::source_type_guard::is_native_unknown_parameter(&reference)
         {
@@ -2874,8 +2884,23 @@ impl Engine<'_> {
             crate::profile::event("kernel_execution.metrics", &self.profile_metrics(status));
         }
     }
-    /// Reuse a resolved FIRST null test wherever native text tests it.
-    /// The relation was already acquired; the test cannot move a read.
+    /// Preserve the acquired text's nullability after widening, including
+    /// the original guard on each arm of a text choice.
+    pub(super) fn widened_text_null(&self, text: &Expr) -> Expr {
+        if let Some((arms, fallback)) = text.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, value)| (guard.clone(), self.widened_text_null(value)))
+                .collect();
+            return b::case_when(arms, self.widened_text_null(fallback));
+        }
+        if math::domains::source_type_guard::is_nonnull_text_symbol(text) {
+            return b::lit_bool(false);
+        }
+        self.text_null_condition(text.clone(), false)
+    }
+
+    /// Reuse a previously acquired FIRST null test without moving the read.
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {

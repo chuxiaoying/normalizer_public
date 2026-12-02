@@ -7,6 +7,34 @@ use crate::{builder as b, BinOpKind, Expr, Primitive};
 
 pub const TYPEOF: &str = "normalized.source.typeof";
 pub const TEXT_PROJECTION: &str = "normalized.source.narrow_text";
+const WIDENED_TEXT: &str = "normalized.source.widened_text";
+
+/// The payload preserves text observations while the reference's identity
+/// remains unspecified. A reference comparison must not compare payloads.
+pub fn widened_text(content: Expr) -> Expr {
+    let key = crate::register_func(
+        WIDENED_TEXT,
+        vec![Primitive::String],
+        Some(Primitive::Composite),
+        FuncSemantics::pure_function(),
+    );
+    b::call(key, vec![content])
+}
+
+pub fn widened_text_content(value: &Expr) -> Option<&Expr> {
+    let (key, args) = value.as_call()?;
+    let [content] = args else {
+        return None;
+    };
+    (crate::func_name(key) == WIDENED_TEXT).then_some(content)
+}
+
+/// A known text symbol excludes null by its acquisition contract.
+pub fn is_nonnull_text_symbol(value: &Expr) -> bool {
+    value
+        .as_sym_var()
+        .is_some_and(|symbol| symbol.primitive_type() == crate::ScalarSymbolType::Text.tag())
+}
 
 pub fn is_native_text(value: Expr) -> Expr {
     has_native_type(value, b::lit_str("string"))

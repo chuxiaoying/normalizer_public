@@ -160,8 +160,11 @@ impl SourceObjects {
         bindings
     }
 
-    fn knows_identity(&self, value: &Expr) -> bool {
-        value.is_null() || self.owns(value) || Self::is_open_parameter(value)
+    fn knows_reference_operand(&self, value: &Expr) -> bool {
+        value.is_null()
+            || self.owns(value)
+            || Self::is_open_parameter(value)
+            || math::domains::source_type_guard::widened_text_content(value).is_some()
     }
 
     fn is_open_parameter(value: &Expr) -> bool {
@@ -169,11 +172,11 @@ impl SourceObjects {
             if primitive_type == "opaque_reference")
     }
 
-    pub(super) fn has_complete_identity_partition(&self, value: &Expr) -> bool {
+    pub(super) fn has_complete_reference_partition(&self, value: &Expr) -> bool {
         value.as_total_case_when().is_some_and(|(arms, fallback)| {
             arms.iter()
-                .all(|(_, identity)| self.knows_identity(identity))
-                && self.knows_identity(fallback)
+                .all(|(_, identity)| self.knows_reference_operand(identity))
+                && self.knows_reference_operand(fallback)
         })
     }
 
@@ -510,8 +513,8 @@ impl Engine<'_> {
         // Both operands have been evaluated. Ordering the two comparison
         // partitions by their guard keys never changes source evaluation
         // order or the first-match order within either partition.
-        let left_partition = self.source_objects.has_complete_identity_partition(&left);
-        let right_partition = self.source_objects.has_complete_identity_partition(&right);
+        let left_partition = self.source_objects.has_complete_reference_partition(&left);
+        let right_partition = self.source_objects.has_complete_reference_partition(&right);
         if left_partition && right_partition {
             let order = self.execution_order(true);
             let key = |(guard, _): &(Expr, Expr)| math::canonical_order_key(guard, &order);
@@ -524,11 +527,13 @@ impl Engine<'_> {
         let selected = match (left.as_total_case_when(), right.as_total_case_when()) {
             (Some(arms), _)
                 if left_partition
-                    && (self.source_objects.knows_identity(&right) || right_partition) =>
+                    && (self.source_objects.knows_reference_operand(&right) || right_partition) =>
             {
                 Some((arms, &right, true))
             }
-            (None, Some(arms)) if right_partition && self.source_objects.knows_identity(&left) => {
+            (None, Some(arms))
+                if right_partition && self.source_objects.knows_reference_operand(&left) =>
+            {
                 Some((arms, &left, false))
             }
             _ => None,
@@ -562,6 +567,19 @@ impl Engine<'_> {
         mut right: Expr,
         different: bool,
     ) -> Result<Expr> {
+        use math::domains::source_type_guard::widened_text_content;
+        let text_pair = widened_text_content(&left)
+            .map(|text| (text, &right))
+            .or_else(|| widened_text_content(&right).map(|text| (text, &left)));
+        if let Some((text, nominal)) = text_pair {
+            need(
+                nominal.is_null() || self.source_objects.owns(nominal),
+                "reference comparison of widened text needs an identity contract",
+            )?;
+            let nominal_null = b::or(b::lit_bool(nominal.is_null()), self.source_object_null(nominal));
+            let equal = b::and(self.widened_text_null(text), nominal_null);
+            return Ok(if different { b::not(equal) } else { equal });
+        }
         // Both local allocations and statically proved assembly sites have
         // exact allocation identities. This proves nothing about a borrowed
         // reference's aliasing; the observation rules below still govern it.

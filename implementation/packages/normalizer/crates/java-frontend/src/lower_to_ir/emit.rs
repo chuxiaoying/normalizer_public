@@ -1456,14 +1456,20 @@ impl<'a> Lowering<'a> {
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }
-            (Domain::Text, node) => Some(node),
-            (Domain::NullReference | Domain::Object(_) | Domain::Interface(_), node)
-                if expected == Domain::WideValue =>
+            (
+                Domain::Text
+                | Domain::NullableText
+                | Domain::NullReference
+                | Domain::Object(_)
+                | Domain::Interface(_),
+                node,
+            ) if expected == Domain::WideValue =>
             {
                 Some(Node::AsWideValue {
                     value: Box::new(node),
                 })
             }
+            (Domain::Text, node) => Some(node),
             (Domain::Integer, node) if expected == Domain::NativeDecimal => {
                 Some(Node::WidenInteger {
                     value: Box::new(node),
