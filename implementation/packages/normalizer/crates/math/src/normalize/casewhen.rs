@@ -597,11 +597,9 @@ fn canonical_disjoint_literal_arms(
             "integer" => Label::Integer(literal.as_integer()?),
             _ => return None,
         };
-        normalizer_feedback::expect_condition(
-            !selector.is_some_and(|previous| previous != subject),
-            true,
-            "unexpected case selector",
-        );
+        if selector.is_some_and(|previous| previous != subject) {
+            return None;
+        }
         normalizer_feedback::expect_condition(
             labels.insert(label),
             true,
