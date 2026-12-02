@@ -214,14 +214,14 @@ impl EntryContext {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
             if !self.matches_adapter_domain(&parameter.ty, domain) {
-                return Err(format!(
+                normalizer_feedback::unexpected(format_args!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,
                 ));
             }
         }
         if !self.matches_adapter_domain(&signature.returns, &self.returns) {
-            return Err(format!(
+            normalizer_feedback::unexpected(format_args!(
                 "adapter result disagrees with declared domain {}",
                 self.returns
             ));
