@@ -378,6 +378,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return {op: 'invoke', function: key, args};
   }
+  function logicalGuard(left, acquired, operator) {
+    const type = checker.getTypeAtLocation(left);
+    const nullish = operator === ts.SyntaxKind.QuestionQuestionEqualsToken;
+    if (nullish && scalarDomain(type)) return {op: 'const', type: 'bool', value: false};
+    const nullable = type.isUnion() && type.types.some(t => t.flags & ts.TypeFlags.Null);
+    if (!(type.types ?? [type]).every(t =>
+      t.flags & (ts.TypeFlags.Null | ts.TypeFlags.StringLike))) fail('logical assignment needs text or nullable text');
+    const eq = value => ({op: 'value.text_equal', left: acquired, right: {op: 'const', type: 'text?', value}});
+    return nullish ? eq(null) : nullable ? {op: 'or', left: eq(null), right: eq('')} : eq('');
+  }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
       statements = block.statements, returns = result) {
     const scope = new Map(enclosing);
@@ -484,24 +494,30 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           target.unshift(name);
           root = unwrapParens(root.expression);
         }
-        const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken]
-          .includes(st.expression.operatorToken.kind);
+        const {left, right, operatorToken} = st.expression;
+        const operator = operatorToken.kind;
+        const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken].includes(operator);
         const assignedValue = () => {
-          const {left, right, operatorToken} = st.expression;
-          if (logical || operatorToken.kind === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
-          if (![left, right].every(value => checker.getTypeAtLocation(value).flags & ts.TypeFlags.NumberLike)) {
-            fail('numeric compound assignment requires two checked numeric operands');
+          if (logical || operator === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
+          const domains = [left, right].map(value => scalarDomain(checker.getTypeAtLocation(value)));
+          const [leftDomain, rightDomain] = domains;
+          if (leftDomain !== rightDomain || !['number', 'text'].includes(leftDomain)) {
+            fail('compound addition requires two checked numeric or text operands');
           }
           // The target path has a fixed, checked root. JS reads its old
-          // value before the RHS; the one following write publishes the sum.
+          // value before the RHS; the following write publishes the result.
           const operands = {left: lowerValue(left, scope), right: lowerValue(right, scope)};
+          if (leftDomain === 'text') return {op: 'value.text_concat', ...operands};
           return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
           if (slot?.recordFields && symbol(root) === slot.declaration) {
-            if (logical || target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
-            const value = assignedValue();
+            if (target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
+            const previous = variable(slot.recordFields.get(target[0]));
+            const value = logical
+              ? {op: 'if', cond: logicalGuard(left, previous, operator), then: assignedValue(), else: previous}
+              : assignedValue();
             const key = local();
             steps.push({op: 'let', name: key, value});
             slot.recordFields.set(target[0], key);
@@ -515,14 +531,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         target.unshift(root.text);
         const value = assignedValue();
         if (logical) {
-          const type = checker.getTypeAtLocation(st.expression.left);
-          const nullable = type.isUnion() && type.types.some(t => t.flags & ts.TypeFlags.Null);
-          if (!(type.types ?? [type]).every(t =>
-            t.flags & (ts.TypeFlags.Null | ts.TypeFlags.StringLike))) fail('logical state assignment needs text or nullable text');
           const key = local(), acquired = variable(key);
-          const eq = value => ({op: 'value.text_equal', left: acquired, right: {op: 'const', type: 'text?', value}});
-          const condition = st.expression.operatorToken.kind === ts.SyntaxKind.QuestionQuestionEqualsToken
-            ? eq(null) : nullable ? {op: 'or', left: eq(null), right: eq('')} : eq('');
+          const condition = logicalGuard(left, acquired, operator);
           steps.push({op: 'let', name: key, value: {op: 'source.state_value', path: target}},
             {op: 'guarded', condition, body: [{op: 'write_state', target, value}]});
         } else steps.push({ op: 'write_state', target, value });

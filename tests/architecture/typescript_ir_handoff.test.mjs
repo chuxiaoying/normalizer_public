@@ -206,6 +206,34 @@ test('event calls share their source helper but keep their resolved value domain
   assert.deepEqual(writeCount.value, {op: 'var', name: count.name});
 });
 
+test('event property updates retain acquired values and guard the next write', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `/** @N entryState */
+    const counter = {count: 0, label: ""};
+    export function run(): void {
+      counter.label += "x";
+      counter.count ??= 4;
+      const row = {label: ""};
+      row.label ||= "ready";
+      counter.label = row.label;
+    }`);
+  const {steps} = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['write_state', 'let', 'guarded', 'let', 'let', 'write_state', 'return']);
+  const [append, count, guard, oldLabel, label, write] = steps;
+  assert.deepEqual(append.value, {op: 'value.text_concat',
+    left: {op: 'source.state_value', path: ['counter', 'label']},
+    right: {op: 'const', type: 'text?', value: 'x'}});
+  assert.deepEqual(count.value, {op: 'source.state_value', path: ['counter', 'count']});
+  assert.deepEqual(guard.condition, {op: 'const', type: 'bool', value: false});
+  assert.deepEqual(guard.body[0].target, ['counter', 'count']);
+  const previous = {op: 'var', name: oldLabel.name};
+  assert.equal(label.value.op, 'if');
+  assert.deepEqual(label.value.cond, {op: 'value.text_equal', left: previous,
+    right: {op: 'const', type: 'text?', value: ''}});
+  assert.deepEqual(label.value.else, previous);
+  assert.deepEqual(write.value, {op: 'var', name: label.name});
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {
