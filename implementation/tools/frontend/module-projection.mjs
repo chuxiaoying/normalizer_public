@@ -54,7 +54,13 @@ function literalShape(node, type, checker, originPath) {
       fields[name] = literalShape(property.initializer,
         checker.getTypeOfSymbolAtLocation(field, property.name), checker, originPath);
     }
-    if (properties.size !== Object.keys(fields).length) fail('@entryState record does not match its declared fields');
+    if (properties.size !== Object.keys(fields).length) {
+      const root = ts.findAncestor(node, ts.isVariableDeclaration);
+      const onlyOptional = [...properties].every(([key, field]) => Object.hasOwn(fields, key)
+        || field.flags & ts.SymbolFlags.Optional);
+      if (!onlyOptional || !unreferencedName(root.name, node.getSourceFile()))
+        fail('@entryState record does not match its declared fields');
+    }
     return fields;
   }
   const kind = node?.kind;
