@@ -1,0 +1,6 @@
+intent: "入口装配必须满足设值方法的参数类型；布尔值无法初始化数值状态，因而无法建立这一入口。"
+entry: src/Counter.java#Beans.ENTRY.read
+reject:
+  fragments:
+    - "[NORM-ENTRY]"
+    - "static assembly setter requires a compatible entry-state literal"

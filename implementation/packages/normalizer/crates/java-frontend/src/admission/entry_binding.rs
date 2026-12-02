@@ -104,23 +104,17 @@ impl SourceReceiver {
         method: &str,
         args: &[JavaExpr],
     ) -> Result<()> {
-        let (JavaExpr::Ident(receiver), [JavaExpr::Ident(operand)]) = (receiver, args) else {
+        let (JavaExpr::Ident(receiver), [argument]) = (receiver, args) else {
             return Err(
-                "static assembly setter needs two previously assembled named objects".into(),
+                "static assembly setter needs a named receiver and one argument".into(),
             );
         };
         let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied() else {
             return Err("static assembly setter receiver used before its declaration".into());
         };
-        let Some(JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
-            return Err("static assembly setter dependency used before its declaration".into());
-        };
         let holder = program
             .find_class(owner)
             .ok_or("missing static assembly setter owner")?;
-        let dependency = program
-            .find_class(target)
-            .ok_or("missing statically assembled dependency")?;
         let (key, name) = crate::admission::named_method_for_arity(holder, method, 1)
             .filter(|(_, setter)| {
                 !setter.is_static()
@@ -135,13 +129,28 @@ impl SourceReceiver {
         let assigned = holder
             .fields()
             .iter()
-            .find(|field| {
-                !field.is_static()
-                    && !field.is_final()
-                    && plain_or_nullable_field(holder, field)
-                    && field.name() == name
-            })
+            .find(|field| !field.is_static() && !field.is_final() && field.name() == name)
             .ok_or("static assembly setter needs a plain internal object field")?;
+        let JavaExpr::Ident(operand) = argument else {
+            // A verified startup write leaves the invocation's E snapshot independent.
+            return (receiver == &self.field
+                && super::entry_state(holder, assigned)
+                && matches!(
+                    assembly_argument(program, assigned.java_type(), argument),
+                    Some(AssemblyArgument::Literal)
+                ))
+            .then_some(())
+            .ok_or_else(|| "static assembly setter requires a compatible entry-state literal".into());
+        };
+        if !plain_or_nullable_field(holder, assigned) {
+            return Err("static assembly setter needs a plain internal object field".into());
+        }
+        let Some(JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
+            return Err("static assembly setter dependency used before its declaration".into());
+        };
+        let dependency = program
+            .find_class(target)
+            .ok_or("missing statically assembled dependency")?;
         if initialized.get(operand.as_str()).copied() != Some(assigned.java_type())
             || !dependency.fields().is_empty()
         {
