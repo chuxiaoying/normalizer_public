@@ -775,7 +775,9 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       return {type: 'bool', node: internal('not', {value: operand.node})};
     }
     if (expr.op === 'binary' && ['??', '||', '&&'].includes(expr.operator)) {
-      const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      const left = lowerChild(expr.left);
+      if (expr.operator === '??' && left.type === 'number') return left;
+      const right = lowerChild(expr.right);
       if (expr.operator === '??' && isTextDomain(left.type) && isTextDomain(right.type)) {
         return {type: right.type, node: internal('value.text_null_fallback', {
           value: left.node, fallback: right.node,
