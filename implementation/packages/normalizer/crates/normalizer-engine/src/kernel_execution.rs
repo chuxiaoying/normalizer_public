@@ -1727,19 +1727,16 @@ impl<'a> Engine<'a> {
                             b::path_implies(&guard, &b::not(null)),
                             "record snapshot requires a proved non-null object",
                         )?;
-                        let fields = fields
-                            .iter()
-                            .map(|(field, expected)| {
-                                let actual =
-                                    self.read_guarded_source_scalar(&raw, field, &guard)?;
-                                need(
-                                    actual.ty() == *expected,
-                                    "record snapshot field type disagrees with port contract",
-                                )?;
-                                actual.scalar()
-                            })
-                            .collect::<Result<Vec<_>>>()?;
-                        snapshot.push(b::array_lit(fields));
+                        let mut acquired_fields = Vec::with_capacity(fields.len());
+                        for (field, expected) in &fields {
+                            let actual = self.read_guarded_source_scalar(&raw, field, &guard)?;
+                            need(
+                                actual.ty() == *expected,
+                                "record snapshot field type disagrees with port contract",
+                            )?;
+                            acquired_fields.push(actual.scalar()?);
+                        }
+                        snapshot.push(b::array_lit(acquired_fields));
                     } else {
                         snapshot.push(raw);
                     }
