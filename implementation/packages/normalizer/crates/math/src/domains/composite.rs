@@ -184,66 +184,82 @@ pub(crate) fn fold_vector_length_predicate(expr: &Expr) -> Option<Expr> {
     (canonical != *expr).then_some(canonical)
 }
 
-// Only acquired, total values are eligible for changing a Vector's CASE
-// geometry. A numeric type alone does not make an E/T, call, or heap
-// observation total. This deliberately small proof covers literal and input
-// expressions without assigning new meaning to field or receipt reads.
-fn total_number(expr: &Expr) -> bool {
-    if expr.as_lit().and_then(crate::Lit::as_integer).is_some()
-        || matches!(
-            super::decimal::view(expr),
-            Some(super::decimal::View::Literal(..))
-        )
-    {
-        return true;
-    }
-    if let Some(SymVarOrigin::Parameter {
-        name,
-        primitive_type,
-    }) = expr.as_sym_var()
-    {
-        return matches!(
-            primitive_type.as_str(),
-            "integer" | super::decimal::VALUE_TAG
-        ) && direct_parameter(name);
-    }
-    if let Some((BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul, left, right)) = expr.as_binop() {
-        return total_number(left) && total_number(right);
-    }
-    expr.as_total_case_when().is_some_and(|(arms, fallback)| {
-        total_number(fallback)
-            && arms
-                .iter()
-                .all(|(guard, value)| total_guard(guard) && total_number(value))
-    })
-}
-
 // The host also uses Parameter storage for synthetic observations and field
 // paths. Do not mistake those private names for acquired input declarations.
 fn direct_parameter(name: &str) -> bool {
     !name.starts_with('$') && !name.contains(['.', '[', ']'])
 }
 
-fn total_guard(expr: &Expr) -> bool {
-    if expr.as_bool().is_some() { raise(Unexpected, "coverage blind spot: math/src/domains/composite.rs:214:8", None, None) }
-    if let Some(SymVarOrigin::Parameter {
-        name,
-        primitive_type,
-    }) = expr.as_sym_var()
-    {
-        return { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R162"); direct_parameter(name) };
-    }
-    if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
-        return total_guard(operand);
-    }
-    match expr.as_binop() {
-        Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
-            total_guard(left) && total_guard(right)
+/// A change to a Vector's CASE layout may reuse only total values. Receipt
+/// identity and acquisition are checked by the caller on the observation path.
+struct VectorProof<F>(F);
+
+impl<F: Fn(&Expr, &Expr) -> bool> VectorProof<F> {
+    fn number(&self, expr: &Expr, path: &Expr) -> bool {
+        if expr.as_lit().and_then(crate::Lit::as_integer).is_some()
+            || matches!(
+                super::decimal::view(expr),
+                Some(super::decimal::View::Literal(..))
+            )
+        {
+            return true;
         }
-        Some((op, left, right)) => { normalizer_feedback::expect_condition((op.swapped_comparison().is_some()), true, "unobserved condition R164"); {
-            total_number(left) && total_number(right)
-        } },
-        _ => false,
+        if let Some(SymVarOrigin::Parameter {
+            name,
+            primitive_type,
+        }) = expr.as_sym_var()
+        {
+            return matches!(primitive_type.as_str(), "integer" | super::decimal::VALUE_TAG)
+                && direct_parameter(name);
+        }
+        if let Some((BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul, left, right)) = expr.as_binop() {
+            return self.number(left, path) && self.number(right, path);
+        }
+        self.case(expr, path, Self::number) || (self.0)(expr, path)
+    }
+
+    fn guard(&self, expr: &Expr, path: &Expr) -> bool {
+        if expr.as_bool().is_some() {
+            return true;
+        }
+        if let Some(SymVarOrigin::Parameter {
+            name,
+            primitive_type,
+        }) = expr.as_sym_var()
+        {
+            return primitive_type == "boolean" && direct_parameter(name);
+        }
+        if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
+            return self.guard(operand, path);
+        }
+        match expr.as_binop() {
+            Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
+                self.guard(left, path) && self.guard(right, path)
+            }
+            Some((op, left, right)) if op.swapped_comparison().is_some() => {
+                (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
+                    && self.guard(left, path)
+                    && self.guard(right, path))
+                    || (self.number(left, path) && self.number(right, path))
+            }
+            _ => self.case(expr, path, Self::guard),
+        }
+    }
+
+    fn case(&self, expr: &Expr, path: &Expr, prove: fn(&Self, &Expr, &Expr) -> bool) -> bool {
+        let Some((arms, fallback)) = expr.as_total_case_when() else {
+            return false;
+        };
+        let mut active = path.clone();
+        for (guard, value) in arms {
+            if !self.guard(guard, &active)
+                || !prove(self, value, &b::and(active.clone(), guard.clone()))
+            {
+                return false;
+            }
+            active = b::and(active, b::not(guard.clone()));
+        }
+        prove(self, fallback, &active)
     }
 }
 
@@ -259,23 +275,29 @@ fn binary_slot(item: &Expr) -> Option<(&Expr, &Expr, &Expr)> {
 /// entire decision is shared by multiple slots, one outer CASE instead strictly
 /// reduces the primary complexity measure (number of conditional arms).
 pub fn number_vector(items: Vec<Expr>) -> Expr {
-    if let Some(shared) = shared_vector_choice(&items) {
+    let proof = VectorProof(|_: &Expr, _: &Expr| false);
+    if let Some(shared) = shared_vector_choice(&items, &proof, &b::lit_bool(true)) {
         return shared;
     }
     b::array_lit(items)
 }
 
-fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
+fn shared_vector_choice<F: Fn(&Expr, &Expr) -> bool>(
+    items: &[Expr],
+    proof: &VectorProof<F>,
+    path: &Expr,
+) -> Option<Expr> {
     let mut guard = None;
     let mut varying = 0;
     let mut yes = Vec::with_capacity(items.len());
     let mut no = Vec::with_capacity(items.len());
     for item in items {
         if let Some((candidate, then_value, else_value)) = binary_slot(item) {
-            if !total_guard(candidate)
-                || ![then_value, else_value]
-                    .into_iter()
-                    .all(|value| !value.has_case_when() && total_number(value))
+            if !proof.guard(candidate, path)
+                || then_value.has_case_when()
+                || else_value.has_case_when()
+                || !proof.number(then_value, &b::and(path.clone(), candidate.clone()))
+                || !proof.number(else_value, &b::and(path.clone(), b::not(candidate.clone())))
             {
                 return None;
             }
@@ -290,7 +312,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
             no.push(else_value.clone());
         } else {
             // A nested conditional decision would be replicated across arms.
-            if item.has_case_when() || !total_number(item) {
+            if item.has_case_when() || !proof.number(item, path) {
                 return None;
             }
             yes.push(item.clone());
@@ -309,30 +331,42 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
 /// identity); this proof additionally rules out partial or effectful operands.
 /// Multiple varying slots retain the one shared selector.
 pub fn number_vector_choice(guard: &Expr, yes: &Expr, no: &Expr) -> Option<Expr> {
-    if !yes.as_array_lit()?.iter().chain(no.as_array_lit()?).all(total_number) {
+    let pure = |_: &Expr, _: &Expr| false;
+    let proof = VectorProof(pure);
+    let path = b::lit_bool(true);
+    if !yes
+        .as_array_lit()?
+        .iter()
+        .chain(no.as_array_lit()?)
+        .all(|item| proof.number(item, &path))
+    {
         return None;
     }
     let value = b::case_when(vec![(guard.clone(), yes.clone())], no.clone());
-    settled_number_vector_choice(&value, |_| false)
+    settled_number_vector_choice(&value, pure)
 }
 
-/// The two vector expressions were settled under their respective guards.
-/// Only unchanged slots move across that decision; the varying slot keeps
-/// exactly the same lazy CASE. The engine certifies any moved observations.
+/// Reuse one decision for multiple slots, or keep a decision inside the only
+/// varying slot. The engine certifies observations on their execution paths.
 pub fn settled_number_vector_choice(
     value: &Expr,
-    acquired: impl Fn(&Expr) -> bool,
+    acquired: impl Fn(&Expr, &Expr) -> bool,
 ) -> Option<Expr> {
-    let ([(guard, yes)], no) = value.as_total_case_when()? else {
-        return None;
-    };
-    if !total_guard(guard) {
-        return None;
-    }
-    let candidate =
+    let proof = VectorProof(acquired);
+    let path = b::lit_bool(true);
+    let candidate = if let Some(items) = value.as_array_lit() {
+        shared_vector_choice(items, &proof, &path)?
+    } else {
+        let ([(guard, yes)], no) = value.as_total_case_when()? else {
+            return None;
+        };
+        if !proof.guard(guard, &path) {
+            return None;
+        }
         factor_one_vector_slot(guard, yes.as_array_lit()?, no.as_array_lit()?, |item| {
-            total_number(item) || acquired(item)
-        })?;
+            proof.number(item, &path)
+        })?
+    };
     crate::canonical_order::canonical_cost_compare(&candidate, value, &crate::DefaultSortContext)
         .is_lt()
         .then_some(candidate)

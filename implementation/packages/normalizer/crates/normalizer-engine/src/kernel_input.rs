@@ -368,8 +368,8 @@ impl Loaded {
         }
         if matches!(&signature.returns, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal))
         {
-            terminal.normalize_settled_number_vector(|slot| {
-                e.acquired_number_receipt(slot, &b::lit_bool(true))
+            terminal.normalize_settled_number_vector(|slot, path| {
+                e.acquired_number_receipt(slot, path)
             });
         }
         e.emit_profile_metrics("completed");

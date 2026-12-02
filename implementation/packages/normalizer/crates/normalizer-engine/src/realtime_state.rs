@@ -121,7 +121,10 @@ impl TerminalAlternatives {
         }
     }
 
-    pub(super) fn normalize_settled_number_vector(&mut self, is_acquired: impl Fn(&Expr) -> bool) {
+    pub(super) fn normalize_settled_number_vector(
+        &mut self,
+        is_acquired: impl Fn(&Expr, &Expr) -> bool,
+    ) {
         if let Some(value) = self.total_return_value().and_then(|value| {
             math::domains::composite::settled_number_vector_choice(value, is_acquired)
         }) {
