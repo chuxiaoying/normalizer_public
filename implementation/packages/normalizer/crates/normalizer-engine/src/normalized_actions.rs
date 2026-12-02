@@ -253,8 +253,24 @@ impl Engine<'_> {
         Ok(values)
     }
 
-    fn call_closed_sync(&mut self, port: Option<&str>, target: &str, site: &str) -> Result<()> {
-        let guard = self.action_path.clone();
+    fn call_closed_sync(
+        &mut self,
+        port: Option<&str>,
+        target: &str,
+        site: &str,
+        args: &[Node],
+        env: &mut Env,
+    ) -> Result<()> {
+        let mut guard = self.action_path.clone();
+        let mut acquired = Vec::with_capacity(args.len());
+        for arg in args {
+            let Some((value, live)) = self.node_operand(arg, env, guard)? else {
+                return Ok(());
+            };
+            acquired.push(value);
+            guard = live;
+        }
+        // JavaScript evaluates the arguments before invoking even a bodyless method.
         let entry = self.selected_entry.id;
         let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
         let checked = self.checked_ports.get(id).cloned().unwrap_or_else(|| {
@@ -276,17 +292,18 @@ impl Engine<'_> {
             true,
             "unobserved condition R425",
         );
-        normalizer_feedback::expect_condition(
-            contract.parameters.is_empty(),
-            true,
-            "unobserved condition R427",
-        );
+        need(acquired.len() == contract.parameters.len(), "invalid call site/arity")?;
+        let mut values = Vec::with_capacity(acquired.len());
+        for (value, expected) in acquired.into_iter().zip(&contract.parameters) {
+            need(value.ty() == *expected, "port argument type mismatch")?;
+            values.push(value.scalar()?);
+        }
         normalizer_feedback::expect_condition(
             checked.completion.returns == Ty::Unit,
             true,
             "unobserved condition R429",
         );
-        self.observe_sync_port(id, site, None, Vec::new(), guard)?;
+        self.observe_sync_port(id, site, None, values, guard)?;
         Ok(())
     }
 
@@ -1390,8 +1407,8 @@ impl Engine<'_> {
                             .store_guarded(guard, reference, field, value.clone());
                     }
                 }
-                Action::CallSync { port, target, site } => {
-                    self.call_closed_sync(port.as_deref(), target, site)?;
+                Action::CallSync { port, target, site, args } => {
+                    self.call_closed_sync(port.as_deref(), target, site, args, env)?;
                 }
                 Action::Guarded { condition, body } => {
                     self.action_branch(condition, body, &[], env, returns, None)?;

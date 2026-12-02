@@ -788,6 +788,8 @@ pub enum Action {
         port: Option<String>,
         target: String,
         site: String,
+        #[serde(default)]
+        args: Vec<Node>,
     },
     Guarded {
         condition: Node,
