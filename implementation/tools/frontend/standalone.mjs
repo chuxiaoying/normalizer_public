@@ -974,6 +974,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       } else if (ts.isReturnStatement(statement) && statement.expression) {
         steps.push({op: 'return', value: returnValue(statement.expression, scope, target)});
       } else if (ts.isThrowStatement(statement)) {
+        if (ts.isStringLiteralLike(unwrap(statement.expression))) {
+          steps.push({op: 'throw_value', value: expressionFor(statement.expression).node});
+          continue;
+        }
         const thrown = nativeTextErrorConstructor(statement.expression, bindings);
         if (!thrown) fail('native error needs its checked platform constructor and a text argument');
         const payload = expressionFor(thrown.message);
