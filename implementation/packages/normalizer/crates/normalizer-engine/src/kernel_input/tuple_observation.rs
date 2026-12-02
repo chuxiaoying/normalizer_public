@@ -81,9 +81,10 @@ impl FieldRead {
             Some(Slot::Record { fields }) => match fields.get(&self.field) {
                 None => false,
                 Some(ScalarField::Flag(value)) => *value,
+                Some(ScalarField::Number(number)) => return Ok(number_truth(number)),
                 Some(ScalarField::Text(_)) => return Err("optional tuple property is not Boolean".into()),
             },
-            Some(Slot::Text { .. }) => return Err("optional tuple receiver is not a record".into()),
+            Some(Slot::Text { .. } | Slot::Number { .. }) => return Err("optional tuple receiver is not a record".into()),
         };
         Ok(b::lit_bool(flag))
     }
@@ -100,6 +101,7 @@ fn bind_observation<'a>(items: &[Slot], binding: &'a TupleBinding) -> (&'a str, 
                 None | Some(Slot::Undefined) => false,
                 Some(Slot::Text { value }) => !value.is_empty(),
                 Some(Slot::Record { .. }) => true,
+                Some(Slot::Number { value }) => return (name, Value::Term(Ty::Bool, number_truth(value))),
             };
             (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
         }
@@ -112,4 +114,9 @@ fn bind_observation<'a>(items: &[Slot], binding: &'a TupleBinding) -> (&'a str, 
             (name, Value::Term(Ty::Integer, b::lit_integer(count)))
         }
     }
+}
+
+fn number_truth(number: &AdmittedConstant) -> Expr {
+    use math::domains::decimal::{binary, Operator};
+    binary(Operator::Ne, number.value.clone(), b::lit_int(0))
 }

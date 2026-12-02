@@ -1144,6 +1144,9 @@ pub enum Plan {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Slot {
     Undefined,
+    Number {
+        value: AdmittedConstant,
+    },
     Text {
         value: String,
     },
@@ -1155,6 +1158,7 @@ pub enum Slot {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum ScalarField {
+    Number(AdmittedConstant),
     Flag(bool),
     Text(String),
 }

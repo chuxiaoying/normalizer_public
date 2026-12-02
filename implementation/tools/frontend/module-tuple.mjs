@@ -1,8 +1,8 @@
 // Shared module front end for a typed, nonescaping tuple and its observations.
 // The emitted plan keeps source branches and literal slots; the kernel executes it.
 import ts from 'typescript';
-import { expectCondition, expectValue, panic } from '../diagnostics/internal.mjs';
-import { exactIntegerLiteral, unwrapParens as unwrap } from './source-syntax.mjs';
+import { expectCondition, panic } from '../diagnostics/internal.mjs';
+import { exactDecimalToken, exactIntegerLiteral, unwrapParens as unwrap } from './source-syntax.mjs';
 import {failTypedModule, typedParameterNames, typedIdentifier} from './typed-module.mjs';
 
 const n = (op, fields) => ({op, ...fields});
@@ -72,10 +72,18 @@ export function compileTypedTuple(checker, sf, fn) {
     op: 'let', name: `<bound:${i}>`, value: simpleBool(call.arguments[i], inputScope),
   }));
   const scope = new Map(helperParams.map((name, i) => [name, variable(argumentsSetup[i].name)]));
+  function tupleNumber(expr) {
+    const integer = exactIntegerLiteral(expr, sf);
+    if (integer !== undefined) return {type: 'number', value: integer};
+    const decimal = exactDecimalToken(expr, sf);
+    if (decimal) return {type: 'decimal', value: decimal};
+  }
   function slot(expr) {
     expr = unwrap(expr);
     if (builtinUndefined(expr)) return {kind: 'undefined'};
     if (ts.isStringLiteral(expr)) return {kind: 'text', value: expr.text};
+    const number = tupleNumber(expr);
+    if (number) return {kind: 'number', value: number};
     const invalidSlot = 'tuple requires literal slots or distinct literal scalar record fields';
     if (!ts.isObjectLiteralExpression(expr)) fail(invalidSlot);
     const fields = Object.create(null);
@@ -87,7 +95,7 @@ export function compileTypedTuple(checker, sf, fn) {
       if (ts.isStringLiteral(value)) fields[prop.name.text] = value.text;
       else if ([ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword].includes(value.kind)) {
         fields[prop.name.text] = value.kind === ts.SyntaxKind.TrueKeyword;
-      } else fail(invalidSlot);
+      } else fields[prop.name.text] = tupleNumber(value) ?? fail(invalidSlot);
     }
     return {kind: 'record', fields};
   }
@@ -180,11 +188,11 @@ export function compileTypedTuple(checker, sf, fn) {
           && (receiver.types ?? [receiver]).every(part => part.flags & ts.TypeFlags.StringLike)) {
         return observe('slot_truth', {index: item.index});
       }
-      const alternatives = expectValue(type.types, 'unexpected missing tuple alternatives');
-      const boolean = flags => Boolean(flags & ts.TypeFlags.BooleanLike);
-      if (!alternatives.some(alt => boolean(alt.flags))
-          || !alternatives.every(alt => boolean(alt.flags) || alt.flags & ts.TypeFlags.Undefined)) {
-        fail('optional tuple condition must be a Boolean flag');
+      const alternatives = type.types ?? [type];
+      const scalar = ts.TypeFlags.BooleanLike | ts.TypeFlags.NumberLike;
+      if (!alternatives.some(alt => alt.flags & scalar)
+          || !alternatives.every(alt => alt.flags & (scalar | ts.TypeFlags.Undefined))) {
+        fail('tuple condition requires a Boolean or numeric field');
       }
       return observe('optional_flag', {index: item.index, field: expr.name.text});
     }

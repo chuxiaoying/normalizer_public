@@ -119,11 +119,11 @@ test('VO consumption retains both state reads under a literal guard', t => {
 test('tuple helper acquires arguments and hands off both return plans', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function unrelated(value: boolean): boolean { return !value; }
-  type Reply = { ok: boolean };
-  type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]];
+  type Reply = { ok: boolean, weight: number };
+  type Receipt = [error: string | undefined, result?: Reply, ...trace: number[]];
   function receipt(failed: boolean): Receipt {
     if (failed) return ["offline"];
-    return [undefined, { "ok": true }, "sent"];
+    return [undefined, { "ok": true, weight: -0.25 }, 9007199254740993];
   }
   export function run(failed: boolean, detailed: boolean): number {
     const [error, result, ...trace] = receipt(failed && detailed);
@@ -147,7 +147,10 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.equal(tuple.yes.kind, 'literal');
   assert.equal(tuple.no.kind, 'literal');
   assert.equal(tuple.no.items.length, 3);
-  assert.deepEqual(Object.entries(tuple.no.items[1].fields), [['ok', true]]);
+  assert.deepEqual(Object.entries(tuple.no.items[1].fields), [
+    ['ok', true], ['weight', { type: 'decimal', value: { digits: '25', power: -2, negative: true } }],
+  ]);
+  assert.deepEqual(tuple.no.items[2], { kind: 'number', value: { type: 'number', value: '9007199254740993' } });
 });
 
 test('a narrowed tuple field stays in the taken arm of a short circuit', t => {
