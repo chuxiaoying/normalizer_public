@@ -1,0 +1,32 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 354-361
+  s_85b97adf1e602f::t_5a6f9a10894193 353
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 1951
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 457-464,622
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 191
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 161
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 1616-1618
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_85b97adf1e602f::t_8f34db4c0993e7 838
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0d44160b378a43d667d10516985eedbdfe56edf0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
