@@ -139,9 +139,11 @@ pub fn check(directory: &Path) -> Result<(), String> {
     let mut directories = vec![root.clone()];
     while let Some(dir) = directories.pop() {
         let mut paths = fs::read_dir(dir)
-            .map_err(|e| e.to_string())?
-            .map(|entry| entry.map(|e| e.path()))
-            .collect::<Result<Vec<_>, _>>()
+            .and_then(|entries| {
+                entries
+                    .map(|entry| entry.map(|e| e.path()))
+                    .collect::<Result<Vec<_>, _>>()
+            })
             .map_err(|e| e.to_string())?;
         paths.sort();
         for path in paths {
