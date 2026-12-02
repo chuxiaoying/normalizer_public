@@ -433,7 +433,19 @@ impl Admission<'_> {
         arity: usize,
         scope: &Scope,
     ) -> Option<(String, &JavaMethod)> {
-        let class = match primary? {
+        let primary = primary?;
+        let assembled_member = super::source_ports::receiver(primary)
+            .filter(|field| !matches!(primary, E::Ident(_)) || !scope.contains_key(*field))
+            .is_some_and(|field| {
+                self.closed_receiver && !self.method.is_static()
+                    && self.assembly.is_some_and(|assembly| {
+                        assembly.dependency(&self.class.full_name(), field).is_some()
+                    })
+            });
+        let class = match primary {
+            target if assembled_member => {
+                self.source_class(&self.declared_type(target, scope)?)?
+            }
             target @ E::Ident(name) if scope.contains_key(name) => {
                 self.source_class(&self.declared_type(target, scope)?)?
             }

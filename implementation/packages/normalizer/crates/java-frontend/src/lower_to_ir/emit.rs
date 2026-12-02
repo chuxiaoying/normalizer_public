@@ -324,9 +324,9 @@ fn lower_graph<'a>(
                     return None;
                 }
                 lowering.state_domains.insert(field.name().into(), domain);
-            } else if let Some(literal) = receiver.assembled_scalar(field.name()) {
+            } else if let Some(initializer) = receiver.assembled_scalar(field.name()) {
                 let domain = lowering.field_domain(owner, field)?;
-                let value = lowering.destination_expression(literal, &Scope::new(), domain)?;
+                let value = lowering.destination_expression(initializer, &Scope::new(), domain)?;
                 lowering.assembled_scalars.insert(field.name().into(), (domain, value));
             } else if let Some(link) = receiver.dependency(&owner.full_name(), field.name()) {
                 let target = program.find_class(&link.target_class)?;
@@ -789,7 +789,8 @@ impl<'a> Lowering<'a> {
         let primary = match site {
             J::MethodCall { target: Some(primary), .. }
                 if self.evidence.call_site_bindings.static_primary(site).is_some()
-                    && !matches!(primary.as_ref(), J::FieldAccess { .. }) =>
+                    && (self.bound_assembly(primary, scope).is_some()
+                        || !matches!(primary.as_ref(), J::FieldAccess { .. })) =>
             {
                 Some(self.expression(primary, scope)?.1)
             }

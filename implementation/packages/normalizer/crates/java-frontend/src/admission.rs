@@ -615,16 +615,27 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
                 return false;
             };
             let parameter = |name: &str| constructor.params().iter().any(|(_, binding)| binding == name);
+            let mut locals = BTreeSet::new();
             let mut count = 0;
             for stmt in body {
                 if matches!(stmt, S::ThisConstructor(_)) {
                     count += 1;
                     continue;
                 }
+                if let S::VarDecl { java_type, name, initializer: Some(value), .. } = stmt {
+                    if !entry_binding::startup_scalar_type(java_type)
+                        || parameter(name)
+                        || !static_types::early_construction_expr(value, &|name| parameter(name) || locals.contains(name))
+                        || !locals.insert(name.as_str())
+                    {
+                        return false;
+                    }
+                    continue;
+                }
                 let S::Assign { target, value, is_compound: false } = stmt else {
                     return false;
                 };
-                if !static_types::early_construction_expr(value, &parameter) {
+                if !static_types::early_construction_expr(value, &|name| parameter(name) || locals.contains(name)) {
                     return false;
                 }
                 let assigned = match target {
@@ -637,7 +648,7 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
                         // admission and does not initialize this field.
                         continue;
                     }
-                    E::Ident(name) if !parameter(name) => name,
+                    E::Ident(name) if !parameter(name) && !locals.contains(name.as_str()) => name,
                     _ => return false,
                 };
                 // The type checker proves conversion, and the engine

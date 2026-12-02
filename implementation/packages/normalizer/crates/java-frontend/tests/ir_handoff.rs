@@ -1,5 +1,5 @@
 //! Inspect the actual public Java lowering handoff, without linking or running the engine.
-use normalizer_ir::carrier::{Action, LoweredEntry, Node};
+use normalizer_ir::carrier::{Action, CallPart, LoweredEntry, Node};
 use normalizer_ir::executable::RegionExit;
 use std::{
     fs,
@@ -119,6 +119,59 @@ fn startup_interface_calls_keep_the_selected_allocation_identity() {
             if identity == expected_identity && nominal == "Second"));
         assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "units"));
     }
+}
+
+#[test]
+fn an_assembled_final_field_keeps_its_constructor_local_separate_from_the_reader() {
+    let lowered = lower_at(
+        "class Entry {
+            static final Entry INSTANCE = new Entry();
+            private final int seed;
+            Entry() { int base = 2; seed = base + 1; }
+            int run(int base) { return seed + base; }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    )
+    .expect("the constructor's local computation is a closed field initializer");
+    let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source field read and method argument");
+    };
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "base"));
+    let Node::LetValue { name, initializer, body, .. } = left.as_ref() else {
+        panic!("expected the constructor's local declaration before the field value");
+    };
+    assert_ne!(name, "base");
+    assert!(matches!(initializer.as_ref(), Node::Const(value)
+        if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "2"));
+    assert!(matches!(body.as_ref(), Node::Add { left, right }
+        if matches!(left.as_ref(), Node::Var { name: local } if local == name)
+            && matches!(right.as_ref(), Node::Const(value)
+                if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "1")));
+    assert!(lowered.context.environment.is_empty());
+}
+
+#[test]
+fn a_static_call_through_an_assembled_field_acquires_the_primary_before_its_actual() {
+    let lowered = lower_at(
+        "class Price { static int quote(int input) { return input * 2; } }
+         class Entry {
+            static final Entry INSTANCE = new Entry(new Price());
+            private final Price price;
+            Entry(Price price) { this.price = price; }
+            int run(int input) { return this.price.quote(input); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    )
+    .expect("a source field can be the primary of a static call");
+    let Node::InvokeArguments { function, arguments, .. } = &lowered.functions[&lowered.entry].body
+    else {
+        panic!("expected acquisition of the original primary before the static call");
+    };
+    assert_eq!(function, "Price.quote");
+    assert!(matches!(arguments.as_slice(),
+        [CallPart::Discard { value: Node::AssemblyReference { identity, nominal, .. } },
+         CallPart::Value { value: Node::Var { name } }]
+        if identity == "Entry.INSTANCE:argument:0" && nominal == "Price" && name == "input"));
 }
 
 #[test]

@@ -2,7 +2,8 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 type Result<T> = std::result::Result<T, String>;
 use simulator_parser::{
-    JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement, JavaType,
+    JavaBinOp, JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement,
+    JavaType,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -89,6 +90,33 @@ fn startup_throws_admitted(program: &JavaProgram, owner: &JavaClass, method: &Ja
 fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
     field.annotations().is_empty()
         || super::official_marker(owner, field.annotations(), super::NULLABLE)
+}
+
+pub(super) fn startup_scalar_type(ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long" | "boolean"))
+}
+
+fn startup_scalar_expression(value: &JavaExpr, slots: &BTreeMap<&str, String>) -> Option<JavaExpr> {
+    Some(match value {
+        JavaExpr::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Bool(_)) => value.clone(),
+        JavaExpr::Ident(name) => JavaExpr::Ident(slots.get(name.as_str())?.clone()),
+        JavaExpr::BinOp {
+            op: op @ (JavaBinOp::Add | JavaBinOp::Sub | JavaBinOp::Mul),
+            left,
+            right,
+        } => JavaExpr::BinOp {
+            op: *op,
+            left: Box::new(startup_scalar_expression(left, slots)?),
+            right: Box::new(startup_scalar_expression(right, slots)?),
+        },
+        _ => return None,
+    })
+}
+
+fn startup_slot(name: &str) -> String {
+    // Constructor bindings execute within a field projection, outside the
+    // constructor's frame. A source local in the reader can have the same name.
+    format!("constructor:{name}")
 }
 
 impl SourceReceiver {
@@ -229,32 +257,81 @@ impl SourceReceiver {
                 return Err("receiver constructor may throw".into());
             }
             let mut seen = BTreeSet::new();
+            let mut slots = BTreeMap::new();
+            let mut declarations = Vec::new();
             for stmt in constructor
                 .body()
                 .ok_or("missing receiver constructor body")?
             {
-                let JavaStatement::Assign {
-                    target: JavaExpr::FieldAccess { target, field },
-                    value: JavaExpr::Ident(parameter),
-                    is_compound: false,
+                if let JavaStatement::VarDecl {
+                    java_type, name, initializer: Some(value), is_final, nullable,
                 } = stmt
-                else {
+                {
+                    let value = startup_scalar_expression(value, &slots)
+                        .ok_or("receiver constructor needs closed scalar declarations")?;
+                    let slot = startup_slot(name);
+                    if !startup_scalar_type(java_type)
+                        || slots.insert(name, slot.clone()).is_some()
+                    {
+                        return Err("receiver constructor needs closed scalar declarations".into());
+                    }
+                    declarations.push(JavaStatement::VarDecl {
+                        java_type: java_type.clone(),
+                        name: slot,
+                        initializer: Some(value),
+                        is_final: *is_final,
+                        nullable: *nullable,
+                    });
+                    continue;
+                }
+                let JavaStatement::Assign { target, value, is_compound: false } = stmt else {
                     return Err("only direct receiver constructor assignments are supported".into());
                 };
-                if !matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this") {
-                    return Err("ambiguous receiver field initialization".into());
-                }
+                let field = match target {
+                    JavaExpr::FieldAccess { target, field }
+                        if matches!(target.as_ref(), JavaExpr::Ident(name) if name == "this") => field,
+                    JavaExpr::Ident(field)
+                        if !slots.contains_key(field.as_str())
+                            && !params.iter().any(|(_, name)| name == field) =>
+                    {
+                        field
+                    }
+                    _ => return Err("ambiguous receiver field initialization".into()),
+                };
                 let declaration = class
                     .fields()
                     .iter()
                     .find(|f| f.name() == field && !f.is_static())
                     .ok_or("missing receiver field declaration")?;
-                let index = params
-                    .iter()
-                    .position(|(ty, name)| name == parameter && ty == declaration.java_type())
-                    .ok_or(
-                        "receiver constructor must assign a parameter of the declared field type",
-                    )?;
+                let parameter = match value {
+                    JavaExpr::Ident(parameter) => params
+                        .iter()
+                        .position(|(ty, name)| name == parameter && ty == declaration.java_type()),
+                    _ => None,
+                };
+                let Some(index) = parameter else {
+                    if !declaration.is_final()
+                        || !plain_or_nullable_field(class, declaration)
+                        || !startup_scalar_type(declaration.java_type())
+                    {
+                        return Err(
+                            "receiver constructor must assign a parameter of the declared field type".into(),
+                        );
+                    }
+                    if !seen.insert(field.as_str()) {
+                        return Err("ambiguous receiver field initialization".into());
+                    }
+                    let value = startup_scalar_expression(value, &slots)
+                        .ok_or("receiver constructor needs a closed scalar field initializer")?;
+                    let value = declarations.iter().rev().fold(value, |value, declaration| {
+                        JavaExpr::ScopedLocalValue {
+                            declaration: Box::new(declaration.clone()),
+                            value: Box::new(value),
+                        }
+                    });
+                    fields.scalars.insert(field.clone(), value);
+                    continue;
+                };
                 if !seen.insert(field.as_str())
                     && (declaration.is_final()
                         || super::source_ports::marked(class, declaration)
