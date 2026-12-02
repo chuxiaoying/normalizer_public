@@ -29,7 +29,7 @@ fn run() -> Result<(), String> {
     }
     match (mode, operands) {
         ("--list-diagnostics", []) => print!("{}", diagnostics::markdown()),
-        ("--format-diagnostic", [format]) => {
+        ("--format-diagnostic", [format]) if matches!(format.as_str(), "human" | "json") => {
             let text = std::io::read_to_string(std::io::stdin()).map_err(|e| e.to_string())?;
             eprint!("{}", diagnostics::render(&text, format == "json"));
         }

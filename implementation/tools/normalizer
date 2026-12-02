@@ -175,7 +175,7 @@ fi
 
 if run_analysis "$@" >"$scratch/result" 2>"$scratch/diagnostic"; then
   if [[ ! -s "$scratch/result" ]]; then
-    printf '[NORM-ENGINE-FAILURE] analysis returned success without PERS\n' >"$scratch/diagnostic"
+    printf '%s\n' '@normalizer-diagnostic {"panic_kind":"UNREACHABLE","message":"analysis returned success without PERS"}' >"$scratch/diagnostic"
   else
     cat "$scratch/result" 2>"$scratch/transport" ||
       early_error NORM-RESULT-TRANSPORT 1 "unable to write PERS to stdout: $(cat "$scratch/transport")"

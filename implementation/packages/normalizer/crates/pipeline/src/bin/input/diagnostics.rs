@@ -132,21 +132,21 @@ fn diagnose(raw: &str) -> Diagnostic {
         .lines()
         .filter(|line| !line.trim().is_empty() && !line.trim_start().starts_with("[normalizer:"));
     let first = lines.next().unwrap_or_default().trim_start();
-    if let Some(frame) = first
-        .strip_prefix("@normalizer-diagnostic ")
-        .and_then(|value| serde_json::from_str::<PrivateFailure>(value).ok())
-    {
-        // Closed Node and Rust producers emit codes from this same catalog.
-        // An unregistered private code is an internal protocol violation.
+    if let Some(payload) = first.strip_prefix("@normalizer-diagnostic ") {
+        // A producer that claims the private protocol cannot fall through to
+        // the legacy human-text path. Render one typed invariant diagnostic.
+        let Ok(frame) = serde_json::from_str::<PrivateFailure>(payload) else {
+            return protocol_violation("malformed private diagnostic frame");
+        };
         let code = match (frame.panic_kind, frame.code.as_deref()) {
             (Some(PanicKind::NotSupport), Some("NORM-TS-ANY")) => "NORM-TS-ANY",
             (Some(kind), None) => panic_code(kind),
             (None, Some(code)) => code,
-            _ => normalizer_feedback::unreachable!("invalid code for the private Panic type"),
+            _ => return protocol_violation("invalid code for the private Panic type"),
         };
-        let def = definition(code).unwrap_or_else(|| {
-            normalizer_feedback::unreachable!("private diagnostic codes are registered")
-        });
+        let Some(def) = definition(code) else {
+            return protocol_violation("private diagnostic codes must be registered");
+        };
         let mut diagnostic = record(def, frame.location, frame.target, None, vec![frame.message]);
         diagnostic.tool_code = frame.tool_code;
         diagnostic.panic_kind = frame.panic_kind;
@@ -198,6 +198,14 @@ fn diagnose(raw: &str) -> Diagnostic {
         cause_code,
         details.into_iter().map(str::to_owned).collect(),
     )
+}
+
+fn protocol_violation(reason: &str) -> Diagnostic {
+    let kind = PanicKind::Unreachable;
+    let def = definition(panic_code(kind)).expect_invariant("internal failure is registered");
+    let mut diagnostic = record(def, None, None, None, vec![reason.to_owned()]);
+    diagnostic.panic_kind = Some(kind);
+    diagnostic
 }
 
 fn panic_code(kind: PanicKind) -> &'static str {
