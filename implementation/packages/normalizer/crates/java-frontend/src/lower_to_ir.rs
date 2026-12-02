@@ -1,7 +1,7 @@
 //! Link, admit and lower Java; execution is owned by normalizer-engine.
 use normalizer_ir::carrier::{
     Action, DispatchGroup, ExactDecimalOperator, Function, HandlerArm, LoweredEntry, Node, Origin,
-    Parameter, Port,
+    Parameter, Port, RecordSnapshot,
 };
 use normalizer_ir::diagnostic::required;
 use normalizer_ir::executable::ValueType as Ty;

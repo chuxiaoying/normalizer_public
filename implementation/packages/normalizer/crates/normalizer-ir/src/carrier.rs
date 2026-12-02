@@ -208,6 +208,21 @@ pub enum EagerBooleanOperator {
     Xor,
 }
 
+/// How a checked call observes an acquired object as a by-value request.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(from = "String")]
+pub enum RecordSnapshot {
+    Nominal(String),
+    /// Each admitted runtime owner maps public request keys to its actual storage fields.
+    Projected(BTreeMap<String, BTreeMap<String, String>>),
+}
+
+impl From<String> for RecordSnapshot {
+    fn from(owner: String) -> Self {
+        Self::Nominal(owner)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
@@ -442,7 +457,7 @@ pub enum Node {
         endpoint: String,
         args: Vec<Node>,
         #[serde(default)]
-        record_arguments: BTreeMap<usize, String>,
+        record_arguments: BTreeMap<usize, RecordSnapshot>,
     },
     NewIntegerArray {
         values: Vec<Node>,

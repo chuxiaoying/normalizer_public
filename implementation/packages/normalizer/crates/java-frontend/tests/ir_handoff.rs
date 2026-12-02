@@ -164,7 +164,39 @@ fn immutable_request_passes_the_acquired_object_and_its_instance_field_contract(
     };
     assert_eq!(endpoint, "src/Entry.java#Beans.ENTRY.port.send");
     assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "packet"));
-    assert_eq!(record_arguments.get(&0).map(String::as_str), Some("Packet"));
+    assert!(matches!(record_arguments.get(&0), Some(normalizer_ir::carrier::RecordSnapshot::Nominal(owner)) if owner == "Packet"));
+}
+
+#[test]
+fn request_projection_keeps_the_acquired_receiver_and_the_actual_field() {
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+        interface Quantity { int units(); }
+        class Packet implements Quantity {
+            private final int stock;
+            Packet(int stock) { this.stock = stock; }
+            public int units() { return stock; }
+        }
+        class Entry {
+            @N.External private final Port port;
+            Entry(Port port) { this.port = port; }
+            int run(int units) { Quantity q = new Packet(units); return port.send(q); }
+        }
+        class Port { native int send(Quantity request); }
+        class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected construction and call")
+    };
+    let [Action::Let { name, .. }, Action::Return { value: Node::ExternalCall { args, record_arguments, .. } }] = steps.as_slice() else {
+        panic!("expected one acquired argument")
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name: value }] if value == name));
+    let normalizer_ir::carrier::RecordSnapshot::Projected(owners) = &record_arguments[&0] else {
+        panic!("expected a source-proved projection")
+    };
+    assert_eq!(owners["Packet"]["units"], "stock");
 }
 
 #[test]

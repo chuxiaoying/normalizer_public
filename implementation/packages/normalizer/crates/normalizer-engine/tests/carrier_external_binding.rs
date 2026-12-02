@@ -57,7 +57,7 @@ fn invoke_config(
         endpoint: "Remote.read".into(),
         args: vec![argument],
         record_arguments: if record || invalid_snapshot {
-            BTreeMap::from([(0, "Record".into())])
+            BTreeMap::from([(0, "Record".to_owned().into())])
         } else {
             BTreeMap::new()
         },
@@ -150,6 +150,17 @@ fn external_record_snapshot_checks_each_field_against_the_contract() {
     .unwrap();
     let expected = "P:\n  parameters: {}\nR: $e_0\nS:\n- call:\n    args:\n    - |-\n      {\n        count: 3\n      }\n    external: Remote.read\n    result: $e_0\n    returns: number\nentry:\n  function: src/Probe.java#Probe.run\n  returns: number\nschema: normalizer.pers/1\n";
     assert_eq!(output, expected);
+}
+
+#[test]
+fn wire_call_keeps_the_nominal_record_argument() {
+    let call: Node = serde_yaml::from_str(
+        "op: external_call\ncontract: remote\nendpoint: Remote.read\nargs: []\nrecord_arguments: {0: Record}\n",
+    ).unwrap();
+    assert!(matches!(
+        call, Node::ExternalCall { record_arguments, .. }
+        if matches!(record_arguments.get(&0), Some(normalizer_ir::carrier::RecordSnapshot::Nominal(owner)) if owner == "Record")
+    ));
 }
 
 #[test]

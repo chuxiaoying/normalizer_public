@@ -1,6 +1,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_ir::carrier::RecordSnapshot;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Arithmetic {
@@ -697,15 +698,14 @@ impl<'a> Engine<'a> {
         Ok(id)
     }
 
-    fn read_source_field_choices(
+    fn read_source_field_choices<'b>(
         &mut self,
-        choices: &[(Expr, Expr)],
-        field: &str,
+        choices: impl ExactSizeIterator<Item = (&'b Expr, &'b Expr, &'b str)>,
         expected: &Ty,
         type_mismatch: impl FnOnce() -> String,
     ) -> Result<Expr> {
         let mut terms = Vec::with_capacity(choices.len());
-        for (guard, reference) in choices {
+        for (guard, reference, field) in choices {
             let observed = self.read_guarded_source_scalar(reference, field, guard)?;
             if observed.ty() != *expected {
                 return Err(type_mismatch());
@@ -1928,7 +1928,7 @@ impl<'a> Engine<'a> {
                 }
                 let mut snapshot = Vec::with_capacity(values.len());
                 for (index, (value, ty)) in values.into_iter().enumerate() {
-                    if let Some(owner) = record_arguments.get(&index) {
+                    if let Some(binding) = record_arguments.get(&index) {
                         let Ty::Record(fields) = ty else {
                             normalizer_feedback::unreachable!(
                                 "source record snapshot has a record contract"
@@ -1939,6 +1939,7 @@ impl<'a> Engine<'a> {
                             "source record snapshot arguments are acquired references"
                         );
                         let choices = self.local_object_choices(value, guard.clone())?;
+                        let mut projections = Vec::with_capacity(choices.len());
                         for (active, reference) in &choices {
                             let null = self.source_object_null(reference);
                             if reference.is_null() || !b::path_implies(active, &b::not(null)) {
@@ -1950,14 +1951,33 @@ impl<'a> Engine<'a> {
                                     "核实端口形参的非空合同，并在调用处保留实际的空值分支。",
                                 ));
                             }
-                            need(
-                                self.source_objects.nominal_owner(reference) == Some(owner),
-                                "record snapshot requires its acquired nominal object",
-                            )?;
+                            let actual = self.source_objects.nominal_owner(reference);
+                            let names = match binding {
+                                RecordSnapshot::Nominal(owner) => {
+                                    need(actual == Some(owner), "record snapshot requires its acquired nominal object")?;
+                                    None
+                                }
+                                RecordSnapshot::Projected(owners) => {
+                                    let names = actual.and_then(|owner| owners.get(owner)).ok_or_else(|| {
+                                        let parameter = &self.project.ports[contract].params[index].name;
+                                        crate::preprocess::required(
+                                            "NORM-EXTERNAL-TYPE", endpoint,
+                                            &format!("external parameter {parameter} lacks an immutable request projection for its acquired object"),
+                                            "核实具体对象在端口交接时公开的字段和读取规则。",
+                                        )
+                                    })?;
+                                    Some(names)
+                                }
+                            };
+                            projections.push((active, reference, names));
                         }
                         let mut acquired_fields = Vec::with_capacity(fields.len());
                         for (field, expected) in &fields {
-                            let value = self.read_source_field_choices(&choices, field, expected, || {
+                            let reads = projections.iter().map(|&(path, reference, names)| {
+                                let name = names.map_or(field, |names| &names[field]);
+                                (path, reference, name.as_str())
+                            });
+                            let value = self.read_source_field_choices(reads, expected, || {
                                 fail("record snapshot field type disagrees with port contract")
                             })?;
                             acquired_fields.push(value);
@@ -2298,7 +2318,8 @@ impl<'a> Engine<'a> {
                     return Ok(value);
                 }
                 let choices = self.executable_object_accesses(value, path)?;
-                let observed = self.read_source_field_choices(&choices, field, returns, || {
+                let reads = choices.iter().map(|(path, reference)| (path, reference, field.as_str()));
+                let observed = self.read_source_field_choices(reads, returns, || {
                     normalizer_feedback::unreachable!("object field result disagrees with its layout")
                 })?;
                 Ok(Value::Term(returns.clone(), observed))

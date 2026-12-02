@@ -257,6 +257,7 @@ struct PortUse {
     domain: Domain,
     location: String,
     contract: Port,
+    record_arguments: BTreeMap<usize, RecordSnapshot>,
 }
 
 pub(super) struct LoweredGraph {
@@ -480,7 +481,7 @@ fn lower_graph<'a>(
     }
     let mut ports = BTreeMap::new();
     for (id, used) in std::mem::take(&mut lowering.used_ports) {
-        let PortUse { domain, location, contract } = used;
+        let PortUse { domain, location, contract, .. } = used;
         if let Domain::ProjectedRecord(layout) = domain {
             lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
         }

@@ -339,7 +339,7 @@ fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -
 // Collect effective declarations by signature, not by declaration order.
 // A more-specific abstract declaration shadows a default just as a more-
 // specific default does. Unrelated maximal declarations are not discarded.
-fn effective_interface_members<'a>(
+pub(crate) fn effective_interface_members<'a>(
     program: &'a JavaProgram,
     roots: impl IntoIterator<Item = &'a JavaClass>,
 ) -> Option<Vec<InterfaceMember<'a>>> {

@@ -68,37 +68,78 @@ fn domain(
     }
 }
 
-pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
-    let params = p
-        .params
-        .iter()
-        .map(|parameter| {
-            let source_type = &parameter.java_type;
+fn interface_request(
+    program: &JavaProgram,
+    java_type: &JavaType,
+    interface: &simulator_parser::JavaClass,
+) -> Result<(Ty, RecordSnapshot)> {
+    let members = crate::admission::effective_interface_members(program, [interface])
+        .unwrap_or_default();
+    need(!members.is_empty(), "external request interface needs observable components")?;
+    let mut fields = BTreeMap::new();
+    for (_, _, member) in &members {
+        let ty = scalar_domain(member.return_type(), program)
+            .filter(|_| member.arity() == 0)
+            .ok_or_else(|| fail("external request components require scalar, zero-argument accessors"))?;
+        fields.insert(member.name().to_owned(), ty);
+    }
+
+    let mut projections = BTreeMap::new();
+    for owner in program.classes().iter().filter(|owner| {
+        !owner.is_interface() && crate::admission::implements_specialization(program, owner, java_type)
+    }) {
+        let names: Option<BTreeMap<_, _>> = members.iter().map(|(_, _, signature)| {
+            let (name, _) = crate::admission::source_record_accessor(owner, signature.name(), 0)?;
+            let field = owner.fields().iter().find(|field| field.name() == name && field.is_final())?;
+            Some((signature.name().to_owned(), field.name().to_owned()))
+        }).collect();
+        if let Some(names) = names {
+            projections.insert(owner.full_name(), names);
+        }
+    }
+    Ok((Ty::Record(fields), RecordSnapshot::Projected(projections)))
+}
+
+pub(super) fn contract(
+    program: &JavaProgram,
+    p: &SourcePort,
+) -> Result<(Port, BTreeMap<usize, RecordSnapshot>)> {
+    let mut params = Vec::with_capacity(p.params.len());
+    let mut record_arguments = BTreeMap::new();
+    for (index, parameter) in p.params.iter().enumerate() {
+        let source_type = &parameter.java_type;
+        let class = match source_type {
+            JavaType::Class(name) => program.find_class(name),
+            _ => None,
+        };
+        let ty = if let Some(interface) = class.filter(|class| class.is_interface()) {
+            let (ty, snapshot) = interface_request(program, source_type, interface)?;
+            record_arguments.insert(index, snapshot);
+            ty
+        } else {
             let ty = domain(source_type, program, None)?;
-            let immutable_value = matches!(source_type, JavaType::Class(name)
-                if program.find_class(name).is_some_and(|class| {
-                    class.fields().iter().all(|field| field.is_static() || field.is_final())
-                }));
-            need(
-                matches!(ty, Ty::Integer | Ty::Decimal | Ty::CalendarDate | Ty::Bool | Ty::Text)
-                    || matches!(ty, Ty::Record(_)) && immutable_value,
-                "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
-            )?;
-            Ok(Parameter {
-                name: parameter.name.clone(),
-                typ: ty,
-            })
-        })
-        .collect::<Result<_>>()?;
+            if let Ty::Record(_) = ty {
+                let owner = class.expect_invariant("a request record was bound from a source class");
+                need(
+                    owner.fields().iter().all(|field| field.is_static() || field.is_final()),
+                    "source port arguments must be immutable scalars or immutable records; a mutable object does not declare when its request fields are read",
+                )?;
+                record_arguments.insert(index, owner.full_name().into());
+            }
+            ty
+        };
+        params.push(Parameter { name: parameter.name.clone(), typ: ty });
+    }
     let origin = Origin {
         path: p.source_path.clone(),
         excerpt: p.endpoint.rsplit('.').next().unwrap_invariant().into(),
     };
-    Ok(Port::from_source(
+    let port = Port::from_source(
         origin,
         p.endpoint.clone(),
         params,
         domain(&p.returns, program, Some(&mut BTreeSet::new()))?,
         p.throws.clone(),
-    ))
+    );
+    Ok((port, record_arguments))
 }

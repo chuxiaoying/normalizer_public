@@ -903,13 +903,8 @@ impl Lowering<'_> {
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
                 let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
-                let returns = if let Some(used) = self.used_ports.get(&contract) {
-                    if used.location != endpoint {
-                        return None;
-                    }
-                    used.domain
-                } else {
-                    let port = port_binding::contract(self.program, declared)
+                if !self.used_ports.contains_key(&contract) {
+                    let (port, record_arguments) = port_binding::contract(self.program, declared)
                         .map_err(|error| {
                             self.rejection.borrow_mut().get_or_insert(error);
                         })
@@ -922,31 +917,24 @@ impl Lowering<'_> {
                         })?
                     };
                     self.used_ports.insert(contract.clone(), PortUse {
-                        domain, location: endpoint.clone(), contract: port,
+                        domain, location: endpoint.clone(), contract: port, record_arguments,
                     });
-                    domain
-                };
-                if declared.params.len() != args.len() {
+                }
+                let used = &self.used_ports[&contract];
+                if used.location != endpoint || declared.params.len() != args.len() {
                     return None;
                 }
-                let mut record_arguments = BTreeMap::new();
+                let returns = used.domain;
+                let record_arguments = used.record_arguments.clone();
                 let args = args
                     .iter()
                     .zip(&declared.params)
-                    .enumerate()
-                    .map(|(index, (arg, parameter))| {
+                    .map(|(arg, parameter)| {
                         let domain = if parameter.nullable_text {
                             Domain::NullableText
                         } else {
                             self.local_domain(&parameter.java_type)?
                         };
-                        if let Domain::Object(layout) = domain {
-                            let class = self.program.classes().get(layout)?;
-                            record_arguments.insert(index, class.full_name());
-                        } else if !matches!(domain, Integer | Bool | Text | Domain::NullableText
-                            | Domain::Decimal | Domain::NativeDecimal | Domain::Date) {
-                            return None;
-                        }
                         self.destination_expression(arg, scope, domain)
                     })
                     .collect::<Option<Vec<_>>>()?;
