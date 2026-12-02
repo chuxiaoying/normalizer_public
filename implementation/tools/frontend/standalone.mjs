@@ -1095,7 +1095,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
 function projectInput(file, entry, params, returnDomain, orderedMap, returns, body, excerpt, typed = {}) {
   const binding = 'run';
   const moduleFile = 'Module.ts';
-  const wireType = param => param.record ? param.record.wire : typed.numericWire ? valueType(param.domain) : param.domain === 'number' ? 'number' : valueType(param.domain);
+  const wireType = param => param.record ? param.record.wire : valueType(param.domain);
   return {binding, moduleFile, helperSources: typed.helperSources, project: {
     schema: 'normalizer.kernel-input/1', entries: [binding],
     ...(typed.ports && {ports: typed.ports}),
