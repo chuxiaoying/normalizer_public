@@ -55,6 +55,10 @@ pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool 
             left,
             right,
         } => total_with_temporals(left, ctx) && total_with_temporals(right, ctx),
+        ExprKind::Call { args, .. } if crate::domains::integer_quotient::is_quotient(value) => {
+            args[1].as_lit().and_then(Lit::as_integer).is_some_and(|d| !d.is_zero())
+                && total_with_temporals(&args[0], ctx)
+        }
         // A numeric result annotation does not prove totality. In particular,
         // E/T and CASE values may exist only on an acquisition/completion domain.
         // Word and IEEE operations retain their own explicit operator contracts.

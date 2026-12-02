@@ -629,7 +629,8 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                 }
                 Some(View::Round(value, ..)) => value.has_exact_numeric_order(),
                 None => {
-                    crate::domains::composite::vector_length_input(self).is_some()
+                    crate::domains::integer_quotient::is_quotient(self)
+                        || crate::domains::composite::vector_length_input(self).is_some()
                         || crate::domains::composite::is_decimal_field(self)
                         || crate::domains::completion::is_decimal_value(self)
                 }
