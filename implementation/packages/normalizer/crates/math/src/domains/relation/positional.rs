@@ -2,7 +2,8 @@
 use super::RelationExpr;
 use crate::domains::integer_quotient::on_nonzero_path;
 use crate::domains::primitive::registry::FuncSemantics;
-use crate::{builder as b, BinOpKind, Expr, FuncKey, Lit, Primitive};
+use crate::expr::IntegerRingOperator;
+use crate::{builder as b, Expr, FuncKey, Lit, Primitive};
 use std::sync::OnceLock;
 
 static RANGE: OnceLock<FuncKey> = OnceLock::new();
@@ -228,10 +229,10 @@ pub fn integer_polynomial(value: &Expr, row: &str) -> Option<[Expr; 3]> {
     let (op, lhs, rhs) = value.as_binop()?;
     let left = integer_polynomial(lhs, row)?;
     let right = integer_polynomial(rhs, row)?;
-    let combine = match op {
-        BinOpKind::Add => b::add,
-        BinOpKind::Sub => b::sub,
-        BinOpKind::Mul => {
+    let combine = match op.integer_ring_operator()? {
+        IntegerRingOperator::Add => b::add,
+        IntegerRingOperator::Sub => b::sub,
+        IntegerRingOperator::Mul => {
             let mut coefficients = [zero(), zero(), zero()];
             for (a, l) in left.iter().enumerate() {
                 for (z, r) in right.iter().enumerate() {
@@ -245,7 +246,6 @@ pub fn integer_polynomial(value: &Expr, row: &str) -> Option<[Expr; 3]> {
             }
             return Some(coefficients);
         }
-        _ => return None,
     };
     Some(std::array::from_fn(|i| {
         crate::normalize(combine(left[i].clone(), right[i].clone()))

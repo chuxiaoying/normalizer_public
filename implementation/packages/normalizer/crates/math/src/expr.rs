@@ -117,6 +117,14 @@ pub enum BinOpKind {
     Or,
 }
 
+/// Binary operations of the exact integer ring, without comparisons or logic.
+#[derive(Clone, Copy)]
+pub(crate) enum IntegerRingOperator {
+    Add,
+    Sub,
+    Mul,
+}
+
 /// The closed comparison subset of binary operators.
 #[derive(Clone, Copy)]
 pub(crate) enum Comparison {
@@ -180,6 +188,17 @@ impl From<Comparison> for BinOpKind {
 }
 
 impl BinOpKind {
+    pub(crate) fn integer_ring_operator(self) -> Option<IntegerRingOperator> {
+        Some(match self {
+            Self::Add => IntegerRingOperator::Add,
+            Self::Sub => IntegerRingOperator::Sub,
+            Self::Mul => IntegerRingOperator::Mul,
+            Self::Eq | Self::Ne | Self::Lt | Self::Le | Self::Gt | Self::Ge | Self::And | Self::Or => {
+                return None
+            }
+        })
+    }
+
     pub(crate) fn comparison(self) -> Option<Comparison> {
         use BinOpKind::*;
         Some(match self {

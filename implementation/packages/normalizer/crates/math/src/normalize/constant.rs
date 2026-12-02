@@ -1,7 +1,7 @@
 //! 常量折叠规则。
 
 use crate::builder;
-use crate::expr::{BinOpKind, Expr, ExprKind, Lit, UnaryOpKind};
+use crate::expr::{BinOpKind, Expr, ExprKind, IntegerRingOperator, Lit, UnaryOpKind};
 
 /// 常量折叠和已认证 Vector 的自然域边界事实。
 pub(crate) fn fold(expr: &Expr) -> Expr {
@@ -57,11 +57,11 @@ fn fold_binop(op: BinOpKind, a: &Lit, b: &Lit) -> Option<Expr> {
     use BinOpKind::*;
     use Lit::*;
     if let (Some(x), Some(y)) = (a.as_integer(), b.as_integer()) {
-        return match op {
-            Add => Some(builder::lit_integer(x + y)),
-            Sub => Some(builder::lit_integer(x - y)),
-            Mul => Some(builder::lit_integer(x * y)),
-            _ => op
+        return match op.integer_ring_operator() {
+            Some(IntegerRingOperator::Add) => Some(builder::lit_integer(x + y)),
+            Some(IntegerRingOperator::Sub) => Some(builder::lit_integer(x - y)),
+            Some(IntegerRingOperator::Mul) => Some(builder::lit_integer(x * y)),
+            None => op
                 .comparison_test()
                 .map(|compare| builder::lit_bool(compare(&x, &y))),
         };
