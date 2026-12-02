@@ -707,9 +707,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (expr.op === 'closure-call') {
       const binding = lexical.get(expr.name);
-      if (!binding?.closureReturn || expr.args.length) fail('closed local arrow call requires its acquired zero-argument closure');
+      if (!binding?.closureReturn) fail('closed local arrow call requires an acquired closure');
       return {type: binding.closureReturn, node: internal('invoke_closure', {
-        callee: variable(binding.name), missing: 'TypeError', returns: wire(binding.closureReturn),
+        callee: variable(binding.name), arguments: argumentsFor(expr.args),
+        missing: 'TypeError', returns: wire(binding.closureReturn),
       })};
     }
     if (expr.op === 'source-call') {
@@ -1016,8 +1017,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           }
           if (ts.isIdentifier(local.name) && local.initializer && ts.isArrowFunction(unwrap(local.initializer))) {
             const arrow = unwrap(local.initializer);
-            if (arrow.parameters.length)
-              fail('local arrow requires a closed zero-argument scalar expression');
             const {returned, node} = lowerClosedArrow(arrow, scope, ast, entryScope);
             const name = acquisitionName();
             steps.push({op: 'let', name, value: node});

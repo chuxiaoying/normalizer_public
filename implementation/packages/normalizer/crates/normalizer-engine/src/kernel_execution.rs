@@ -2378,10 +2378,14 @@ impl<'a> Engine<'a> {
             }
             Node::InvokeClosure {
                 callee,
+                arguments,
                 missing,
                 returns,
             } => {
                 let Some((value, path)) = self.node_operand(callee, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let Some((actuals, path)) = self.call_arguments(arguments, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
                 let Some(id) = self.checked_callback(value)?.1 else {
@@ -2395,12 +2399,13 @@ impl<'a> Engine<'a> {
                 let CheckedClosure {
                     name,
                     function,
-                    captures,
+                    mut captures,
                 } = self
                     .closure_captures
                     .get(&id)
                     .expect_invariant("a checked callback retains its registered closure")
                     .clone();
+                captures.extend(actuals);
                 normalizer_feedback::assert_invariant!(
                     function.signature.returns == *returns,
                     "callback result disagrees with its call site"

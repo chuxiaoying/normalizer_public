@@ -876,6 +876,7 @@ fn callback_preserves_the_allocated_closure_and_null_failure() {
         )
     };
     let invoke = |callee| Node::InvokeClosure {
+        arguments: vec![],
         callee: Box::new(callee),
         missing: "java.lang.NullPointerException".into(),
         returns: Ty::Integer,
@@ -989,6 +990,7 @@ fn eager_boolean_evaluates_both_operands() {
         run(integer(1)).unwrap()
     );
     let abort = || Node::InvokeClosure {
+        arguments: vec![],
         callee: Box::new(Node::Const(AdmittedConstant {
             ty: Ty::Ref,
             value: math::builder::lit_null(),
@@ -1148,6 +1150,7 @@ fn lexical_cell_retains_the_stored_closure() {
         )
     };
     let call = |cell| Node::InvokeClosure {
+        arguments: vec![],
         callee: Box::new(Node::ReadCell {
             cell: Box::new(cell),
         }),

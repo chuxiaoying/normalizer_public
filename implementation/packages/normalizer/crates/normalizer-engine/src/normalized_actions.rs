@@ -1535,6 +1535,7 @@ impl Engine<'_> {
                 } => {
                     let call = Node::InvokeClosure {
                         callee: Box::new(callee.clone()),
+                        arguments: vec![],
                         missing: missing.clone(),
                         returns: returns.clone(),
                     };

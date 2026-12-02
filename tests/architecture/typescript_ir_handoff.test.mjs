@@ -367,3 +367,24 @@ test('local helper retains its own branch, message operand, and return in a sepa
   assert.deepEqual(branch.yes[0].payload, { op: 'var', name: invoked.params[1].name });
   assert.deepEqual(invoked.body.steps[1].value, { op: 'var', name: invoked.params[0].name });
 });
+
+test('a direct local closure keeps captures separate from ordered arguments', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(seed: number, value: number): number {
+    const apply = (first: number, second: number) => seed + first - second;
+    return apply(value, 4);
+  }`);
+  const handoff = lowerModule(root, file + '#run');
+  const {steps} = bodyOf(handoff);
+  const allocation = steps[0].value;
+  const call = steps[1].value;
+  assert.equal(allocation.op, 'allocate_closure');
+  assert.equal(allocation.arity, 2);
+  assert.ok(allocation.captures.some(capture => capture.op === 'var' && capture.name === 'seed'));
+  assert.equal(call.op, 'invoke_closure');
+  assert.deepEqual(call.callee, {op: 'var', name: steps[0].name});
+  assert.deepEqual(call.arguments, [
+    {kind: 'value', value: {op: 'var', name: 'value'}},
+    {kind: 'value', value: {op: 'widen_integer', value: {op: 'const', type: 'number', value: '4'}}},
+  ]);
+});

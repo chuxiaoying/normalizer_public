@@ -549,6 +549,8 @@ pub enum Node {
     },
     InvokeClosure {
         callee: Box<Node>,
+        #[serde(default)]
+        arguments: Vec<CallPart>,
         missing: String,
         #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
