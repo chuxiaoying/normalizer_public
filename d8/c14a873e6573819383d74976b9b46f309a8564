@@ -1,0 +1,19 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/coverage23-native-unknown-text-partition-respects-an-unrelated-guard/case.yaml
+  s_bf25257a817dfa::t_0f365511a7ce6f 10-14,20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d8c14a873e6573819383d74976b9b46f309a8564",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
