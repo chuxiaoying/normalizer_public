@@ -597,8 +597,8 @@ rust-branch	implementation/packages/normalizer/crates/pipeline/src/bin/input/dia
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	479	1	479			0	expr,	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	703	1	703			0	)?;	待处置	尚未修改源码
 rust-line	implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs	2054	1	2054			0	0x2000..=0x2006 | 0x2008..=0x200a | 0x2028 | 0x2029 | 0x205f | 0x3000)	新增正式用例已触达	incidental-em-space-not-nonbreaking 定向正式 CLI 绿例；LLVM DA:2054,3，Java 源码运行对照也通过。
-rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	33	1	33			0	"| ""ArrayIndexOutOfBoundsException"""	待处置	尚未修改源码
-rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	34	1	34			0	"| ""NegativeArraySizeException"""	待处置	尚未修改源码
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	33	1	33			0	"| ""ArrayIndexOutOfBoundsException"""	新增正式用例已触达	qualified-java-lang-array-failures-match-local-catch 正式 CLI 绿例；LLVM DA:33,4。
+rust-line	implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs	34	1	34			0	"| ""NegativeArraySizeException"""	新增正式用例已触达	qualified-java-lang-array-failures-match-local-catch 正式 CLI 绿例；LLVM DA:34,2。
 js-block	implementation/tools/cli/invoke-kernel.mjs	13	53	13	57	(267, 720, 'invokeKernel')	0	: ''	待处置	尚未修改源码
 js-block	implementation/tools/cli/typescript.mjs	35	4	35	10	(0, 1835, '')	0	else	已有合法断点	else 体原本就是统一 UNREACHABLE，不叠加第四类
 js-function	implementation/tools/diagnostics/internal.mjs	30	16	30	75	(885, 944, 'unreachable')	0	(message, context) => stop('UNREACHABLE', message, context)	已有合法断点	仅构造既有 UNREACHABLE 诊断反馈，不改原三类

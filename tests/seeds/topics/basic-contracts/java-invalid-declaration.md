@@ -123,3 +123,5 @@ R: value + 1
 ### 类型参数遮蔽同名类
 
 声明无界类型参数 `Pricing` 后，同名类即使声明了静态 `quote()`，`Pricing.quote()` 也不能退回到该类绑定。拒绝无法绑定的调用，不产出 PERS。
+
+已经准入的 Java 内建异常使用全限定名时，类型身份不变。以 `java.lang.NegativeArraySizeException` 和 `java.lang.ArrayIndexOutOfBoundsException` 为对照：源码抛出哪一种，就进入对应的 catch，不能因两者都来自 `java.lang` 而合并。
