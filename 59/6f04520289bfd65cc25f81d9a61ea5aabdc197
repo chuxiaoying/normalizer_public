@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs
+  s_85b97adf1e602f::t_352cafd1310446 26-37,40,47,49,96,99,106,110-111,114,121-123
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_bfcb5d813c670d 1034-1052
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "596f04520289bfd65cc25f81d9a61ea5aabdc197",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
