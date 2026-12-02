@@ -2457,6 +2457,13 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Char(_) | JavaLit::Decimal { .. }) => {
             ()
         }
+        E::ScopedLocalValue { declaration, value } => {
+            let S::VarDecl { initializer: Some(initializer), .. } = declaration.as_ref() else {
+                return Err(error("NORM-EXPRESSION", at));
+            };
+            expr(initializer, at, calls)?;
+            expr(value, at, calls)?;
+        }
         E::Cast {
             target_type,
             operand,

@@ -432,6 +432,13 @@ pub enum Node {
         name: String,
     },
     Const(AdmittedConstant),
+    #[serde(skip_deserializing)]
+    LetValue {
+        name: String,
+        initializer: Box<Node>,
+        body: Box<Node>,
+        returns: Ty,
+    },
     If {
         cond: Box<Node>,
         then: Box<Node>,

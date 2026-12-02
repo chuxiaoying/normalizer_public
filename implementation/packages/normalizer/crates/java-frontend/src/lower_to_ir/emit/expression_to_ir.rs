@@ -76,6 +76,29 @@ impl Lowering<'_> {
             }
         }
         Some(match expression {
+            J::ScopedLocalValue { declaration, value } => {
+                let mut nested = scope.clone();
+                let (actions, _) = self.statements(
+                    std::slice::from_ref(declaration.as_ref()),
+                    &mut nested,
+                    Domain::Unit,
+                    self.entry_target,
+                )?;
+                let [Action::Let { name, value: initializer }]: [Action; 1] =
+                    actions.try_into().ok()? else {
+                    return None;
+                };
+                let (domain, body) = self.expression(value, &nested)?;
+                (
+                    domain,
+                    Node::LetValue {
+                        name,
+                        initializer: Box::new(initializer),
+                        body: Box::new(body),
+                        returns: domain.ty(),
+                    },
+                )
+            }
             J::Ident(name) if scope.contains_key(name) => {
                 if scope[name] == Domain::LocalTextMap {
                     return self.refuse(

@@ -1082,6 +1082,44 @@ fn closure_capture_keeps_the_original_blank_slot_initializer_in_ir() {
 }
 
 #[test]
+fn closure_capture_keeps_nested_branches_and_branch_local_initializers_in_ir() {
+    let lowered = lower(
+        "interface Reader { int get(); }
+         class Entry {
+            static int run(boolean priority, boolean alternate, int supplied) {
+                int fee;
+                if (priority) { int base = supplied + 1; fee = base + 2; }
+                else { if (alternate) { fee = 5; } else { fee = 6; } }
+                Reader reader = () -> fee;
+                return reader.get();
+            }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the caller's initializer and closure call");
+    };
+    let [Action::Let { name, value: Node::If { cond, then, otherwise } }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("expected assignment before the invocation");
+    };
+    assert_eq!(name, "fee");
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "priority"));
+    let Node::LetValue { name, initializer, body, .. } = then.as_ref() else {
+        panic!("expected the acquired branch local");
+    };
+    assert_eq!(name, "base");
+    assert!(matches!(initializer.as_ref(), Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == "supplied")));
+    assert!(matches!(body.as_ref(), Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == "base")));
+    assert!(matches!(otherwise.as_ref(), Node::If { cond, then, otherwise }
+        if matches!(cond.as_ref(), Node::Var { name } if name == "alternate")
+            && matches!(then.as_ref(), Node::Const(_))
+            && matches!(otherwise.as_ref(), Node::Const(_))));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

@@ -418,11 +418,9 @@ fn make_helper(
     method
 }
 
-/// Keep the assignment at its original execution point. A blank declaration
-/// is carried to exactly one simple assignment, or to a complete if/else
-/// whose arms each consist of just that assignment. Prior unrelated
-/// statements stay in place. A unique declaration and a no-use prefix show
-/// that moving the declaration itself is not observable in this subset.
+/// Keep initialization at its original execution point. A blank local may
+/// acquire its value through complete nested branches, with any branch
+/// declarations kept in that branch's lexical scope.
 fn initialize_captured_blanks(
     body: &mut Vec<JavaStatement>,
     captures: &Names,
@@ -469,37 +467,11 @@ fn initialize_captured_blanks(
             }
         }
         let at = found.ok_or_else(|| error("captured blank local is not definitely assigned"))?;
-        let value = match &body[at] {
-            stmt if simple_initial_assignment(stmt, &name).is_some() => {
-                simple_initial_assignment(stmt, &name)
-                    .unwrap_invariant()
-                    .clone()
-            }
-            If {
-                cond,
-                then_block,
-                else_block: Some(other),
-            } => {
-                let ([yes], [no]) = (then_block.as_slice(), other.as_slice()) else {
-                    return Err(error("captured blank local is not definitely assigned by a closed initialization"));
-                };
-                if mentions(cond, &name) {
-                    return Err(error("captured blank local is read before assignment"));
-                }
-                let yes = simple_initial_assignment(yes, &name).ok_or_else(|| {
-                    error("captured blank local is not definitely assigned in both if arms")
-                })?;
-                let no = simple_initial_assignment(no, &name).ok_or_else(|| {
-                    error("captured blank local is not definitely assigned in both if arms")
-                })?;
-                JavaExpr::Ternary {
-                    cond: Box::new(cond.clone()),
-                    then_expr: Box::new(yes.clone()),
-                    else_expr: Box::new(no.clone()),
-                }
-            }
-            _ => return Err(error("captured blank local is not definitely assigned")),
-        };
+        let value = captured_initialization(
+            &body[at],
+            &name,
+            "captured blank local is not definitely assigned",
+        )?;
         body[at] = VarDecl {
             java_type: ty,
             name,
@@ -510,6 +482,60 @@ fn initialize_captured_blanks(
         body.remove(index);
     }
     Ok(())
+}
+
+fn captured_initialization(
+    stmt: &JavaStatement,
+    name: &str,
+    missing_assignment: &str,
+) -> Result<JavaExpr, String> {
+    if let Some(value) = simple_initial_assignment(stmt, name) {
+        return Ok(value.clone());
+    }
+    let JavaStatement::If {
+        cond,
+        then_block,
+        else_block: Some(other),
+    } = stmt
+    else {
+        return Err(error(missing_assignment));
+    };
+    if mentions(cond, name) {
+        return Err(error("captured blank local is read before assignment"));
+    }
+    Ok(JavaExpr::Ternary {
+        cond: Box::new(cond.clone()),
+        then_expr: Box::new(captured_arm(then_block, name)?),
+        else_expr: Box::new(captured_arm(other, name)?),
+    })
+}
+
+fn captured_arm(body: &[JavaStatement], name: &str) -> Result<JavaExpr, String> {
+    let missing = "captured blank local is not definitely assigned in both if arms";
+    let (last, prefix) = body.split_last().ok_or_else(|| error(missing))?;
+    let mut value = captured_initialization(last, name, missing)?;
+    for declaration in prefix.iter().rev() {
+        let JavaStatement::VarDecl {
+            java_type,
+            name: local,
+            initializer: Some(initializer),
+            ..
+        } = declaration
+        else {
+            return Err(error("captured blank local needs closed branch-local declarations"));
+        };
+        if local == name || mentions(initializer, name) {
+            return Err(error("captured blank local is read before assignment"));
+        }
+        if !scalar(java_type) {
+            return Err(error("captured blank local needs scalar branch-local declarations"));
+        }
+        value = JavaExpr::ScopedLocalValue {
+            declaration: Box::new(declaration.clone()),
+            value: Box::new(value),
+        };
+    }
+    Ok(value)
 }
 
 fn mentions(value: &JavaExpr, name: &str) -> bool {
@@ -815,6 +841,10 @@ fn walk_expr<E>(
     visit(expr)?;
     match expr {
         Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
+        ScopedLocalValue { declaration, value } => {
+            walk(std::slice::from_mut(declaration.as_mut()), visit, &mut |_| {})?;
+            walk_expr(value, visit)?;
+        }
         LocalLambda { value, .. }
         | FieldAccess { target: value, .. }
         | UnaryOp { operand: value, .. }

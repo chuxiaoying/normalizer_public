@@ -2615,6 +2615,24 @@ impl<'a> Engine<'a> {
                 )
             })),
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
+            Node::LetValue {
+                name,
+                initializer,
+                body,
+                returns,
+            } => {
+                let Some((value, live)) = self.node_operand(initializer, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                let previous = env.insert(name.clone(), value);
+                normalizer_feedback::assert_invariant!(
+                    previous.is_none(),
+                    "a scoped expression declares a fresh lexical slot"
+                );
+                let result = self.node(body, env, live);
+                env.remove(name);
+                result
+            }
             Node::If {
                 cond,
                 then,

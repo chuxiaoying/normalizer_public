@@ -532,6 +532,11 @@ impl CatchClause {
 /// Java 表达式。
 #[derive(Debug, Clone)]
 pub enum JavaExpr {
+    /// A linked block local whose scope ends after acquiring the value.
+    ScopedLocalValue {
+        declaration: Box<JavaStatement>,
+        value: Box<JavaExpr>,
+    },
     /// Source-only lambda syntax; the linker must certify it before execution.
     LocalLambda {
         parameters: Vec<String>,

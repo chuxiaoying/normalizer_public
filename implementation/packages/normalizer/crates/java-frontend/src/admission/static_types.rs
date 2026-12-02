@@ -537,6 +537,12 @@ impl Admission<'_> {
         Some(field)
     }
 
+    fn scoped_declaration(&self, declaration: &S, scope: &Scope) -> Result<Scope, String> {
+        let mut nested = scope.clone();
+        self.block(std::slice::from_ref(declaration), &mut nested)?;
+        Ok(nested)
+    }
+
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         if let Some(field) = self.constant_field(expr, scope) {
             return Some(field.java_type().clone());
@@ -544,6 +550,9 @@ impl Admission<'_> {
         match expr {
             E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
+            E::ScopedLocalValue { declaration, value } => {
+                self.declared_type(value, &self.scoped_declaration(declaration, scope).ok()?)
+            }
             E::New { java_type, .. } => Some(
                 self.product_constructors
                     .borrow()
@@ -784,6 +793,13 @@ impl Admission<'_> {
                         self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
                     );
                 }
+            }
+            E::ScopedLocalValue { declaration, value } => {
+                self.expression_in_context(
+                    value,
+                    &self.scoped_declaration(declaration, scope)?,
+                    target,
+                )?
             }
             E::Lit(JavaLit::Bool(_)) => Kind::Bool,
             E::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Char(_)) => Kind::Number,
@@ -1343,6 +1359,9 @@ impl Admission<'_> {
         match expr {
             E::Lit(JavaLit::Int(_) | JavaLit::Char(_)) => Some(IntegerWidth::IntFamily),
             E::Lit(JavaLit::Long(_)) => Some(IntegerWidth::Long),
+            E::ScopedLocalValue { declaration, value } => {
+                self.integer_width(value, &self.scoped_declaration(declaration, scope).ok()?)
+            }
             E::UnaryOp {
                 op: U::Neg,
                 operand,
@@ -1980,6 +1999,11 @@ E::Cast { .. } => raise(Unexpected, "coverage blind spot: java-frontend/src/admi
             else_expr,
             ..
         } => used(cond) || used(then_expr) || used(else_expr),
+        E::ScopedLocalValue { declaration, value } => {
+            matches!(declaration.as_ref(),
+                S::VarDecl { initializer: Some(initializer), .. } if used(initializer))
+                || used(value)
+        }
         E::LocalLambda { .. } | E::LocalBoundMethodReference { .. } => {
             raise(Unexpected, format_args!(
                 "source linking eliminates temporary local callable expressions"
