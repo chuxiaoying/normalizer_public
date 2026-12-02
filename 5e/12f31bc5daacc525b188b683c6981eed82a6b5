@@ -1,0 +1,20 @@
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_bf25257a817dfa::t_6a4e9b9cff5053 616-619,631,633-640,644-646
+  s_bf25257a817dfa::t_a823cca59c5e96 632,643
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5e12f31bc5daacc525b188b683c6981eed82a6b5",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
