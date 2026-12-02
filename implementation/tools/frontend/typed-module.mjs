@@ -10,7 +10,7 @@ export const failTypedModule = message => { throw new Error('[NORM-TS-MODULE] ' 
 export const typedIdentifier = x => typeof x === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(x) && x !== 'undefined';
 
 export function typedModuleAst(source, physicalPath, entry) {
-  const sf = parseSourceModule(physicalPath, source, failTypedModule, ts.ScriptKind.TS);
+  const sf = parseSourceModule(physicalPath, source);
   const fn = definedModuleExport(sf, entry, failTypedModule);
   localDirectives(sf, sf).requireConsumed();
   return {sf, fn};

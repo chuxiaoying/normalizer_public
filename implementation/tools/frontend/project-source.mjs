@@ -1,3 +1,4 @@
+import { panic } from '../diagnostics/internal.mjs';
 import { realpathSync, statSync } from 'node:fs';
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 
@@ -10,7 +11,7 @@ export function projectSources(root) {
     const declared = resolve(scope, file);
     const name = relative(scope, declared);
     if (!name || isAbsolute(file) || outside(name)) {
-      throw new Error(`[SOURCE-OUTSIDE-ROOT] ${file} must be project-relative`);
+      panic.unreachable(`source resolver received a path not validated as project-relative: ${file}`);
     }
     const path = realpathSync(declared);
     if (outside(relative(scope, path))) {

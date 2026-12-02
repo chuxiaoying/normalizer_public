@@ -84,7 +84,7 @@ export function retainStateField(environment, root, path, source, type) {
 }
 
 export function readModuleProjection(modulePath, source, entryName) {
-  const sf = parseSourceModule(modulePath, source, fail, ts.ScriptKind.TS);
+  const sf = parseSourceModule(modulePath, source);
   const states = new Map();
   const fn = definedModuleExport(sf, entryName, fail);
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);

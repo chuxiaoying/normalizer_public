@@ -38,7 +38,7 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
     if (modules.size >= 128) panic.capacity('project module graph budget exceeded at ' + input.name, {location: input.name});
     paths.set(input.path, input.name);
     const source = readSourceText(input.path, input.name);
-    const ast = parseSourceModule(input.declared, source, message => fail(input.name + ': ' + message), ts.ScriptKind.TS, input.name);
+    const ast = parseSourceModule(input.declared, source, input.name);
     localDirectives(ast, ast).requireConsumed(line =>
       fail(`${input.name}:${line}: linked scalar modules do not admit @normalizer-ir directives`));
     const record = {...input, ast, dependencies: new Map()};

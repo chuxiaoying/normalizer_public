@@ -131,7 +131,7 @@ function libraryDeclaration(declaration) {
 // without supplying its implementation. Preserve its receiver as an opaque
 // input, not as an external port or a source body.
 function callableInput(parameter, checker) {
-  if (!checker) return false;
+  if (!checker) panic.unreachable('a checked standalone callable input requires its TypeScript checker');
   const type = checker.getTypeAtLocation(parameter.name);
   if (!(type.flags & ts.TypeFlags.Object)) return false;
   const members = checker.getPropertiesOfType(type);
@@ -397,7 +397,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
   }
   function scalarType(type) {
-    if (!type) return;
+    if (!type) panic.unreachable('a checked TypeScript type query must return a type');
     if (type.flags & ts.TypeFlags.NumberLike) return 'number';
     if (type.flags & ts.TypeFlags.BooleanLike) return 'bool';
     if (type.flags & ts.TypeFlags.StringLike) return 'text';

@@ -5,11 +5,10 @@ import { panic } from '../diagnostics/internal.mjs';
 import ts from 'typescript';
 import { rejectCompilerDiagnostic } from './ts-diagnostics.mjs';
 
-export function parseSourceModule(file, text, fail, kind = ts.ScriptKind.JS, label) {
-  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
+export function parseSourceModule(file, text, label) {
+  const sf = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   if (sf.parseDiagnostics.length) {
-    if (kind === ts.ScriptKind.TS) rejectCompilerDiagnostic(sf.parseDiagnostics[0], {syntax: true, label});
-    fail(ts.flattenDiagnosticMessageText(sf.parseDiagnostics[0].messageText, '\n'));
+    rejectCompilerDiagnostic(sf.parseDiagnostics[0], {syntax: true, label});
   }
   return sf;
 }
@@ -116,7 +115,9 @@ export function exactDecimalToken(node, sf) {
   const power = BigInt(exponent) - BigInt(fraction.length);
   if (power < -1_000_000n || power > 1_000_000n)
     panic.capacity('exact decimal literal expansion budget exceeded');
-  return {digits: (whole + fraction).replace(/^0+/, '') || '0', power: Number(power), negative};
+  const digits = (whole + fraction).replace(/^0+/, '');
+  if (!digits) panic.unreachable('integer literal lowering must handle a zero coefficient first');
+  return {digits, power: Number(power), negative};
 }
 
 // A source class or local binding with the same spelling is not a
@@ -128,7 +129,7 @@ export function nativeCoreIdentifier(node, checker) {
 }
 
 export function nativeTextErrorConstructor(expression, checker) {
-  if (!expression) return;
+  if (!expression) panic.unreachable('a checked throw statement must contain an expression');
   const thrown = unwrapParens(expression);
   if (!ts.isNewExpression(thrown) || !nativeCoreIdentifier(thrown.expression, checker)
       || thrown.typeArguments?.length || thrown.arguments?.length !== 1) return;

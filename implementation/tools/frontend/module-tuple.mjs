@@ -1,6 +1,7 @@
 // Shared module front end for a typed, nonescaping tuple and its observations.
 // The emitted plan keeps source branches and literal slots; the kernel executes it.
 import ts from 'typescript';
+import { panic } from '../diagnostics/internal.mjs';
 import { exactIntegerLiteral, unwrapParens as unwrap } from './source-syntax.mjs';
 import {failTypedModule, typedParameterNames, typedIdentifier} from './typed-module.mjs';
 
@@ -181,7 +182,7 @@ export function compileTypedTuple(checker, sf, fn) {
   }
   const body = numeric(ret.expression);
   const tuple = direct ? {kind: 'literal', items: call.elements.map(slot)} : plan([...helper.body.statements]);
-  if (!tuple) fail('tuple helper requires a tuple result');
+  if (!tuple) panic.unreachable('a checked tuple plan must return a plan object');
   const observation = n('value.observe_tuple', {tuple, observations: [...observed.values()], body});
   return {params, excerpt: fn.getText(sf), result: argumentsSetup.length ? n('action', {
     returns: 'number', steps: [...argumentsSetup, {op: 'return', value: observation}],
