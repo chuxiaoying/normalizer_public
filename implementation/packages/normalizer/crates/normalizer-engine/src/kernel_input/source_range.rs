@@ -138,6 +138,7 @@ fn is_sequence_length(value: &Expr) -> bool {
 struct Position<'a, 'p> {
     engine: &'a Engine<'p>,
     alias: &'a str,
+    index: String,
     lower: &'a Expr,
     upper: &'a Expr,
     path: &'a Expr,
@@ -170,22 +171,21 @@ impl Position<'_, '_> {
             math::normalize(b::sub(self.upper.clone(), b::lit_int(1))),
         );
         let last = integer(expression(index, &endpoints, None, self.path)?)?;
-        let coefficient = slope(index, self.alias)
-            .ok_or_else(|| fail("indexed projection needs a provable affine subscript"))?;
-        let (low, high) = if coefficient < 0 {
-            (last, first)
-        } else {
-            (first, last)
-        };
         let nonempty = math::normalize(b::and(
             self.path.clone(),
             b::lt(self.lower.clone(), self.upper.clone()),
         ));
-        let high_exclusive = math::normalize(b::add(high, b::lit_int(1)));
         let mut probe = env.clone();
-        let row = b::row_value("$position_proof");
+        let row = b::acquired_integer_row(&self.index);
         substitute(&mut probe, row.clone());
         let subscript = integer(expression(index, &probe, None, &nonempty)?)?;
+        // A constant slope determines which endpoint has the smallest subscript.
+        let coefficient = integer_polynomial(&subscript, &self.index)
+            .filter(|[_, _, quadratic]| quadratic == &b::lit_int(0))
+            .and_then(|[_, linear, _]| linear.as_lit()?.as_integer())
+            .ok_or_else(|| fail("indexed projection needs a provable affine subscript"))?;
+        let (low, high) = if coefficient < 0.into() { (last, first) } else { (first, last) };
+        let high_exclusive = math::normalize(b::add(high, b::lit_int(1)));
         let reverse = math::normalize(b::sub(b::sub(length.clone(), b::lit_int(1)), row.clone()));
         let direct_or_reversed_from_zero = self
             .lower
@@ -211,7 +211,6 @@ impl Position<'_, '_> {
                 ) && upper_bounded_by(&high_exclusive, &length, &active_nonempty),
             "index projection cannot prove its subscript stays within the sequence",
         )?;
-        let index = integer(expression(index, env, None, &nonempty)?)?;
         if fields.is_empty() && *item == Ty::Integer {
             let array = match projected_field {
                 Some(field) => RelationExpr::RecordProjection {
@@ -222,7 +221,7 @@ impl Position<'_, '_> {
             };
             return Ok(Value::Term(
                 Ty::Integer,
-                r::relation_nth_value(array, index),
+                r::relation_nth_value(array, subscript),
             ));
         }
         let [field] = fields else {
@@ -241,24 +240,8 @@ impl Position<'_, '_> {
         };
         Ok(Value::Term(
             ty,
-            math::domains::relation::positional::field_at(name, index, field, primitive),
+            math::domains::relation::positional::field_at(name, subscript, field, primitive),
         ))
-    }
-}
-
-fn slope(expr: &Scalar, alias: &str) -> Option<i64> {
-    match expr {
-        Scalar::Path(path) if path.len() == 1 && path[0] == alias => Some(1),
-        Scalar::Path(_) | Scalar::Integer(_) => Some(0),
-        Scalar::IntegerBound(_, args)
-            if args.iter().all(|value| slope(value, alias) == Some(0)) =>
-        {
-            Some(0)
-        }
-        Scalar::Binary(Op::Add, a, b) => slope(a, alias)?.checked_add(slope(b, alias)?),
-        Scalar::Binary(Op::Sub, a, b) => slope(a, alias)?.checked_sub(slope(b, alias)?),
-        Scalar::Binary(Op::Mul, a, b) if slope(a, alias)? == 0 && slope(b, alias)? == 0 => Some(0),
-        _ => None,
     }
 }
 
@@ -315,19 +298,12 @@ fn indexed_domain<'a, 'program>(
     lower: &'a Expr,
     upper: &'a Expr,
     path: &'a Expr,
-) -> Result<(RelationExpr, Env, Position<'a, 'program>, String)> {
+) -> Result<(RelationExpr, Env, Position<'a, 'program>)> {
     let alias = &scope.alias;
     let mut index = "i".to_owned();
     while engine.entry_context.parameter_type(&index).is_some() {
         index.push('_');
     }
-    let position = Position {
-        engine,
-        alias,
-        lower,
-        upper,
-        path,
-    };
     let mut local = env.clone();
     local.insert(
         alias.clone(),
@@ -342,6 +318,14 @@ fn indexed_domain<'a, 'program>(
             &index,
         )
     };
+    let position = Position {
+        engine,
+        alias,
+        index,
+        lower,
+        upper,
+        path,
+    };
     for filter in &scope.filters {
         let predicate = expression(filter, &local, Some(&position), path)?;
         need(
@@ -350,7 +334,7 @@ fn indexed_domain<'a, 'program>(
         )?;
         domain = RelationExpr::select(predicate.scalar()?, domain);
     }
-    Ok((domain, local, position, index))
+    Ok((domain, local, position))
 }
 
 impl Engine<'_> {
@@ -381,17 +365,17 @@ impl Engine<'_> {
                 count_with_acquired_length(lower, upper, acquired_length)
             }
             RangeOperation::FilteredCount(scope) => {
-                let (domain, _, _, _) = indexed_domain(self, scope, env, &lower, &upper, path)?;
+                let (domain, _, _) = indexed_domain(self, scope, env, &lower, &upper, path)?;
                 r::relation_sum(domain, b::lit_int(1))
             }
             RangeOperation::Sum => interval_sum(lower, upper),
             RangeOperation::ProjectedSum { scope, value: term } => {
-                let (domain, local, position, index) =
+                let (domain, local, position) =
                     indexed_domain(self, scope, env, &lower, &upper, path)?;
                 let value = integer(expression(term, &local, Some(&position), path)?)?;
                 if !scope.filters.is_empty() {
                     r::relation_sum(domain, value)
-                } else if let Some(coefficients) = integer_polynomial(&value, &index) {
+                } else if let Some(coefficients) = integer_polynomial(&value, &position.index) {
                     sum_polynomial(coefficients, lower, upper)
                 } else {
                     r::relation_sum(domain, value)
@@ -402,7 +386,7 @@ impl Engine<'_> {
                 value,
                 fallback,
             } => {
-                let (domain, local, position, _) =
+                let (domain, local, position) =
                     indexed_domain(self, scope, env, &lower, &upper, path)?;
                 r::relation_first_value(
                     domain,

@@ -245,7 +245,7 @@ pub fn sql_column(
     })
 }
 
-/// A member acquired from a non-null exact-integer input array.
+/// An acquired exact integer in a relation, including a finite range index.
 pub fn acquired_integer_row<T: Into<String>>(alias: T) -> Expr {
     Expr::new(ExprKind::RowValue {
         alias: alias.into(),

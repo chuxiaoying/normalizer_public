@@ -97,7 +97,14 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     if name != source {
         return None;
     }
-    let position = builder::row_value(alias);
+    // Compare with the actual bound index, retaining its acquired numeric domain.
+    let mut position = None;
+    index.walk(&mut |part| {
+        if part.as_row_value() == Some(alias) {
+            position = Some(part.clone());
+        }
+    });
+    let position = position?;
     if index != &position
         && index
             != &crate::normalize(builder::sub(
