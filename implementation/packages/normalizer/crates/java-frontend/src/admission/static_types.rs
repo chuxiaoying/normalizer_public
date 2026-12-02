@@ -635,13 +635,7 @@ impl Admission<'_> {
     fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
         let E::Ident(name) = target else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:605:13", None, None) };
         let binding = scope.get(name)?;
-        let has_slot = binding.initialized_local
-            || self
-                .method
-                .params()
-                .iter()
-                .any(|(_, parameter)| parameter == name);
-        (has_slot
+        (binding.initialized_local
             && matches!(&binding.ty, JavaType::Primitive(ty)
                 if matches!(ty.as_str(), "int" | "long" | "boolean")))
         .then_some(&binding.ty)
@@ -2043,8 +2037,11 @@ pub(super) fn validate(
         .params()
         .iter()
         .map(|(ty, name)| {
-            let mut binding = Binding::plain(ty.clone());
-            binding.initialized_final = method.is_final_parameter(name);
+            let binding = Binding {
+                ty: ty.clone(),
+                initialized_final: method.is_final_parameter(name),
+                initialized_local: true,
+            };
             (name.clone(), binding)
         })
         .collect();
