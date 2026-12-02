@@ -1,0 +1,6 @@
+intent: 跨模块解析不放宽入口形参的明确绑定约束；解构不能冒充单个具名入口。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - expected named required parameters

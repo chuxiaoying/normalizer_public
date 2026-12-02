@@ -1,0 +1,6 @@
+intent: 闭合的导入关系不证明辅助调用递归可终止；归一化适配器不能在未知深度展开。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - recursive linked function is not a closed scalar helper

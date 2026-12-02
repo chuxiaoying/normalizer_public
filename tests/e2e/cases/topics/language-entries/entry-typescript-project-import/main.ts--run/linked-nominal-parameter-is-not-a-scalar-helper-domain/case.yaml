@@ -1,0 +1,6 @@
+intent: 能解析跨文件的对象字段并不表明该 helper 同意标量载体；不能照单个字段值代替真实对象实参。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - linked helper argument is outside the declared value domain

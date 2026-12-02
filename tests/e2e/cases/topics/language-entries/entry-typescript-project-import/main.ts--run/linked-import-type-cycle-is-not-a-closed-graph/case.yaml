@@ -1,0 +1,3 @@
+intent: "两个文件的类型依赖即使不在运行时执行，也不能绕过当前纯净项目链接图的显式循环拒绝。"
+entry: "src/main.ts#run"
+reject: {"fragments": ["[NORM-TS-MODULE]", "cyclic project module dependency"]}

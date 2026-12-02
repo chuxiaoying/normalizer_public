@@ -1,0 +1,3 @@
+intent: "不按名称后缀替宿主属性调用擅建异常类合同；缺少批准的原生声明绑定时应报告真实来源。"
+entry: "src/value.ts#read"
+reject: {"fragments": ["[NORM-TS-MODULE]", "native error needs its checked platform constructor and a text argument"]}

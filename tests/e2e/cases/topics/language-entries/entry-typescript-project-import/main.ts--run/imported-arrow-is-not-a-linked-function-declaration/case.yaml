@@ -1,0 +1,6 @@
+intent: 跨文件闭合调用须绑定可执行的来源声明；静态类型可见不允许适配器挑换成普通函数声明。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-ADAPTER-UNSUPPORTED]'
+  - linked call has no closed project function

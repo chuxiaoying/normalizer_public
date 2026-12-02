@@ -1,0 +1,3 @@
+intent: "类型表达式里的 import 不是正式静态导入边，不能借另一条同源导入绕过闭合图合同。"
+entry: "src/main.ts#run"
+reject: {"fragments": ["[NORM-IMPORT]", "only explicit project-relative"]}

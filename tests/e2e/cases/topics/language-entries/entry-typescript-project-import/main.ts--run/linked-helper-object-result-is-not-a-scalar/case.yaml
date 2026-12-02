@@ -1,0 +1,6 @@
+intent: 跨模块调用的完成载体必须明确可交付；本地可解析的匿名对象返回不自动成为支持的闭合标量。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - linked helper result is outside the declared value domain

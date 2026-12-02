@@ -1,0 +1,3 @@
+intent: "未知入参的数值域测试和文本域测试不是同一个条件；结果必须保存原命中的类型标签。"
+entry: "src/value.ts#read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "CASE WHEN \"number\" == typeof(value) THEN \"numeric\" ELSE \"other\" END"}

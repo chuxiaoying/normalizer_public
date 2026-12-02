@@ -1,0 +1,6 @@
+intent: 接收者启动数据必须依支持的载体交付；未读的向量字段不能伪装成完成的闭合标量初值。
+entry: src/main.ts#controller.read
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - object receiver requires a closed pure scalar initializer

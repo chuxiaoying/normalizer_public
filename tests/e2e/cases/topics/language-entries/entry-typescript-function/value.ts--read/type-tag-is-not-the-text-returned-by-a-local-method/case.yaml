@@ -1,0 +1,13 @@
+intent: "本地方法确切返回字符串标签并不会认证入口的宽类型；只有真实 typeof 路径才能把 value 作为文本交付。"
+entry: src/value.ts#read
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/value.ts#read, returns: text }
+  P:
+    parameters:
+      value: { position: 0, type: unknown }
+  R: value
+  throws:
+    - type: TypeError
+      when: '"string" != typeof(value)'
+      payload: '"Expected text"'

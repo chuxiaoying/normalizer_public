@@ -1,0 +1,6 @@
+intent: 对象装配要求初始化依赖本身已取得；不能从其他全局对象的字段猜成当前首次装配的局部值。
+entry: src/main.ts#controller.read
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - unbound scalar value values

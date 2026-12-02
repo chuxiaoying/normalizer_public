@@ -1,0 +1,6 @@
+intent: 已确定 this 的对象方法仍需要明确的业务形参绑定；在入口不静默解构成其他 P。
+entry: src/main.ts#controller.read
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - expected named required parameters

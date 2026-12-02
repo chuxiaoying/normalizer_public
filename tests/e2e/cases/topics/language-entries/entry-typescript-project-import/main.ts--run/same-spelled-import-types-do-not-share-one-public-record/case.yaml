@@ -1,0 +1,6 @@
+intent: 跨模块同名类型的字段布局不能混叠；若要向 PERS 发布不同的名义类型，先交付可辨别的公开名称。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - same public record name resolves to different declarations or field domains

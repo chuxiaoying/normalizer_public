@@ -1,0 +1,6 @@
+intent: 跨文件辅助方法须有实际到达的完整实参；无正式默认参数适配，不能凭 TS 成功就暗中补出业务值。
+entry: src/main.ts#run
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - linked helper has wrong arity
