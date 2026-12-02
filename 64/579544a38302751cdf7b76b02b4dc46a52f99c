@@ -1,0 +1,89 @@
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/coverage23-nested-sum-outer-filter-boundary/case.yaml
+  s_85b97adf1e602f::t_21f570055a6594 1,3-16
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/inner-sum-cannot-reuse-the-group-alias/case.yaml
+  s_85b97adf1e602f::t_ea06a8ef10954a 1,3-13
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/closed-map-initialization-needs-a-concrete-carrier/case.yaml
+  s_85b97adf1e602f::t_d99373c33b2808 1
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-empty-binds-immediately-before/case.yaml
+  s_85b97adf1e602f::t_9ae4e633e92386 1,3-13
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/map-empty-mentions-the-declaration-that-is-actually-pending/case.yaml
+  s_85b97adf1e602f::t_267909034c147f 1,3-10
+tests/e2e/cases/topics/collections/java-map-present-null/Caption.select/ordinary-java-assignment-cannot-rewrite-local-map-identity/case.yaml
+  s_85b97adf1e602f::t_8b96b7a8c85ba1 1,3-16
+tests/e2e/cases/topics/control-flow/java-static-case-when/Decision.choose/coverage23-boolean-choice-is-not-an-integer-extremum/case.yaml
+  s_85b97adf1e602f::t_0331def3327f48 1,5-7,9-19
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/a-text-literal-is-not-the-input-protected-by-the-null-guard/case.yaml
+  s_85b97adf1e602f::t_0b3034867edddd 1,3-29
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/entry-name-map-shadows-built-in-map-construction/case.yaml
+  s_85b97adf1e602f::t_d10b68176124b6 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/nonliteral-map-array-is-not-assembly/case.yaml
+  s_85b97adf1e602f::t_760c773dab0b06 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/symbolic-map-key-does-not-identify-literal-entry/case.yaml
+  s_85b97adf1e602f::t_c3a946eda11a62 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/symbolic-map-value-is-not-an-unconditional-literal/case.yaml
+  s_85b97adf1e602f::t_c7cac9d12be965 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/ordered-map.ts--labels/unguarded-spread-is-not-fixed-map-entry/case.yaml
+  s_85b97adf1e602f::t_1669a86863d21e 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-defaulted-formal-is-not-a-required-business-input/case.yaml
+  s_85b97adf1e602f::t_707eb9ccc9862b 1,6-7
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/fallthrough-case-needs-an-explicit-scalar-continuation/case.yaml
+  s_85b97adf1e602f::t_debb474f8623f1 1,3-17
+tests/e2e/cases/topics/language-entries/entry-javascript-module/vector-case.ts--choose/mutable-array-is-not-a-closed-readonly-vector/case.yaml
+  s_85b97adf1e602f::t_e1a3aade71a2ff 1,3-17
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/error-message-built-from-native-string-guard-is-acquired-once/case.yaml
+  s_85b97adf1e602f::t_4a36e065c770be 1,3-24
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/property-error-constructor-does-not-bind-the-native-error/case.yaml
+  s_85b97adf1e602f::t_43e6802974f467 1,3-17
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/closed-object-entry-does-not-ignore-a-local-extension-directive/case.yaml
+  s_85b97adf1e602f::t_378d74f09a3a38 1,3-13
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/receiver-destructuring-needs-a-public-formal/case.yaml
+  s_85b97adf1e602f::t_8bb9405cf88dd2 1,5-7
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/linked-entry-destructuring-does-not-have-an-entry-binding/case.yaml
+  s_85b97adf1e602f::t_def879a9b95c27 1,5-7
+tests/e2e/cases/topics/language-entries/entry-typescript-project-import/main.ts--run/same-spelled-import-types-do-not-share-one-public-record/case.yaml
+  s_85b97adf1e602f::t_0e9d91b9ff92af 1,3-23
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/mixed-projection-branches-are-not-one-scalar/case.yaml
+  s_85b97adf1e602f::t_1ab6bfd515ac50 1,3-8
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/optional-field-declaration-is-not-proved-present/case.yaml
+  s_85b97adf1e602f::t_d10e1f5078c7f3 1,3-7
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/an-optional-host-field-cannot-be-published-as-a-required-input/case.yaml
+  s_85b97adf1e602f::t_5895925a26982e 1,6-7
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/submitted-vectors-cannot-declare-a-physical-projected-union/case.yaml
+  s_85b97adf1e602f::t_aaee0debe08b0d 1,3-35
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-ternary-call-condition/case.yaml
+  s_85b97adf1e602f::t_9377c8f87634a8 1,3-17
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/coverage23-join-with-a-nullable-source-column/case.yaml
+  s_85b97adf1e602f::t_672b69456f302b 1,3-35
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/coverage23-ordered-join-source/case.yaml
+  s_85b97adf1e602f::t_0b3b20596932fc 1,3-35
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/cross-row-comparisons-cannot-be-silently-moved-from-where-to-on/case.yaml
+  s_85b97adf1e602f::t_e589fc427e1d0b 1,3-25
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/join-on-needs-both-real-row-sources/case.yaml
+  s_85b97adf1e602f::t_20f4b9882f5f06 1,3-34
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/a-row-local-binding-cannot-shadow-an-acquired-entry-input/case.yaml
+  s_85b97adf1e602f::t_a0e3c8c5a51b40 1,3-29
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/ordered-first-cannot-implicitly-accumulate-the-result/case.yaml
+  s_85b97adf1e602f::t_a18d08988072a6 1,7-8
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/captured-quotation-is-not-a-physical-union-column/case.yaml
+  s_85b97adf1e602f::t_6fd5c5590effa5 1,3-22
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-invoice-rows-cannot-supply-a-physical-union-branch/case.yaml
+  s_85b97adf1e602f::t_125ef948ed811c 1,3-28
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/state-write-preserves-the-cause-of-an-invalid-map-read/case.yaml
+  s_85b97adf1e602f::t_fe5bcf5a488f44 1,3-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "64579544a38302751cdf7b76b02b4dc46a52f99c",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
