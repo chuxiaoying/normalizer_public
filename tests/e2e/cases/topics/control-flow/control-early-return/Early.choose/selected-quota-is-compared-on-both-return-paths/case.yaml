@@ -1,4 +1,4 @@
-intent: "比较的操作数由条件选取时，相等与不等两条返回路径的节点日志都须保留完整 CASE 操作数；开启日志应保持完整 PERS。 【设计质疑】MV-01、CF-06 约束两条路径的条件值与完整 PERS；不能从中推出节点日志必须逐条内联整个 CASE，等价的引用式日志也可表达该条件。"
+intent: "比较的操作数由条件选取时，相等与不等两条返回路径的节点日志都须保留完整 CASE 操作数；开启日志应保持完整 PERS。"
 entry: src/Quota.java#Quota.assess
 profile: kernel-node-path
 nodePaths:

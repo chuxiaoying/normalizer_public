@@ -1,4 +1,4 @@
-intent: "开启入口准备阶段的性能日志应能观察准备事件，同时保持纯入口完整 PERS 的字节一致性。 【设计质疑】CF-06 可检验启用观测前后的完整 PERS。入口准备是否单列为性能事件是工具接口选择，不能从入口的业务语义推出。"
+intent: "开启入口准备阶段的性能日志应能观察准备事件，同时保持纯入口完整 PERS 的字节一致性。"
 entry: src/HelloWorld.java#HelloWorld.addOne
 expected:
   schema: normalizer.pers/1
