@@ -195,10 +195,14 @@ impl Lowering<'_> {
                         }
                         f.name() == field
                     })?;
-                    let domain = self.field_domain(record, field_info)?;
+                    let domain = match self.field_domain(record, field_info)? {
+                        Domain::Object(child) => Domain::ProjectedRecord(child),
+                        scalar => scalar,
+                    };
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                            | Domain::ProjectedRecord(_)
                     ) {
                         return None;
                     }

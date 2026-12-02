@@ -1102,6 +1102,33 @@ fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
 }
 
 #[test]
+fn nested_receipt_reads_project_fields_from_one_acquired_record() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_at(
+        "import normalizer.intrinsics.N;
+         class Amount { int value; }
+         class Packet { Amount amount; }
+         class Port { native Packet read(); }
+         class Entry {
+             @N.External final Port port;
+             Entry(Port port) { this.port = port; }
+             int run() { return port.read().amount.value; }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let ValueType::Record(packet) = entry.ports["Entry.port.read"].returns.resolve().unwrap()
+    else { panic!("expected Packet fields") };
+    let ValueType::Record(amount) = &packet["amount"] else { panic!("expected Amount fields") };
+    assert_eq!(amount["value"], ValueType::Integer);
+    let Node::Field { value, name } = &entry.functions[&entry.entry].body
+    else { panic!("expected a leaf field") };
+    assert_eq!(name, "value");
+    assert!(matches!(value.as_ref(), Node::Field { value, name } if name == "amount"
+        && matches!(value.as_ref(), Node::ExternalCall { contract, .. } if contract == "Entry.port.read")));
+}
+
+#[test]
 fn calendar_date_is_an_immutable_port_value() {
     use normalizer_ir::executable::ValueType;
     let entry = lower_at(

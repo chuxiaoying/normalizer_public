@@ -3,17 +3,21 @@ use super::*;
 use crate::admission::source_ports::SourcePort;
 use normalizer_feedback::Invariant as _;
 
-fn scalar_domain(ty: &JavaType) -> Option<Ty> {
+fn scalar_domain(ty: &JavaType, program: &JavaProgram) -> Option<Ty> {
     match ty {
         t if crate::admission::integral(t) => Some(Ty::Integer),
         JavaType::Primitive(n) if n == "boolean" => Some(Ty::Bool),
-        JavaType::Class(n) if matches!(n.as_str(), "String" | "java.lang.String") => Some(Ty::Text),
+        t if crate::admission::platform_string_type(program, t) => Some(Ty::Text),
         _ => None,
     }
 }
 
-fn domain(ty: &JavaType, program: &JavaProgram) -> Result<Ty> {
-    if let Some(ty) = scalar_domain(ty) {
+fn domain(
+    ty: &JavaType,
+    program: &JavaProgram,
+    mut receipt_ancestors: Option<&mut BTreeSet<String>>,
+) -> Result<Ty> {
+    if let Some(ty) = scalar_domain(ty, program) {
         return Ok(ty);
     }
     match ty {
@@ -31,16 +35,33 @@ fn domain(ty: &JavaType, program: &JavaProgram) -> Result<Ty> {
                     && class.fields().iter().any(|field| !field.is_static()),
                 "port data needs source-declared instance fields",
             )?;
+            if let Some(ancestors) = receipt_ancestors.as_deref_mut() {
+                need(
+                    ancestors.insert(name.clone()),
+                    "recursive external record cannot be expanded into a finite value layout",
+                )?;
+            }
             let fields = class
                 .fields()
                 .iter()
                 .filter(|field| !field.is_static())
                 .map(|field| {
-                    let ty = scalar_domain(field.java_type())
-                        .ok_or_else(|| fail("port record field requires a supported scalar"))?;
+                    let ty = match (field.java_type(), receipt_ancestors.as_deref_mut()) {
+                        (child @ JavaType::Class(name), Some(ancestors))
+                            if program.find_class(name).is_some()
+                                && !crate::admission::source_nullable_field(class, field) =>
+                        {
+                            domain(child, program, Some(ancestors))?
+                        }
+                        (ty, _) => scalar_domain(ty, program)
+                            .ok_or_else(|| fail("port record field requires a supported scalar"))?,
+                    };
                     Ok((field.name().to_owned(), ty))
                 })
                 .collect::<Result<_>>()?;
+            if let Some(ancestors) = receipt_ancestors {
+                ancestors.remove(name);
+            }
             Ok(Ty::Record(fields))
         }
         _ => Err(fail("unsupported source port type")),
@@ -53,7 +74,7 @@ pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
         .iter()
         .map(|parameter| {
             let source_type = &parameter.java_type;
-            let ty = domain(source_type, program)?;
+            let ty = domain(source_type, program, None)?;
             let immutable_value = matches!(source_type, JavaType::Class(name)
                 if program.find_class(name).is_some_and(|class| class.is_record()));
             need(
@@ -75,7 +96,7 @@ pub(super) fn contract(program: &JavaProgram, p: &SourcePort) -> Result<Port> {
         origin,
         p.endpoint.clone(),
         params,
-        domain(&p.returns, program)?,
+        domain(&p.returns, program, Some(&mut BTreeSet::new()))?,
         p.throws.clone(),
     ))
 }
