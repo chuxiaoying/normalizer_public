@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { loadCases, parseFixtureYaml } from './catalog.mjs';
 import { diagnosticCode } from './rejection.mjs';
+import { cliCoverageModes } from './cli-coverage-profile.mjs';
 
 const sourcePath = /^src\/(?:[\w$.-]+\/)*[\w$.-]+\.(?:java|ts)$/;
 const caseName = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -54,7 +55,13 @@ function loadFixture(root, directory, language, entry, scene, inputs, caseId, pa
   assert.notEqual(Object.hasOwn(fixture, 'expected'), Object.hasOwn(fixture, 'reject'),
     file + ': declare exactly one outcome');
   const keys = ['entry', 'intent', reject ? 'reject' : 'expected'];
-  if (Object.hasOwn(fixture, 'profile')) {
+  if (Object.hasOwn(fixture, 'profile') && cliCoverageModes.has(profile)) {
+    const typed = ['cli-carrier-size-limit', 'cli-linked-module-budget', 'cli-ts-entry-symlink-non-ts', 'cli-scenario-bad-locator'].includes(profile);
+    const inputLanguage = typed ? 'typescript' : 'java';
+    assert.ok(language === inputLanguage && Boolean(scene) === (profile === 'cli-scenario-bad-locator') && Boolean(reject) === (profile === 'cli-json-diagnostic'),
+      file + ': invalid official CLI profile shape');
+    keys.push('profile');
+  } else if (Object.hasOwn(fixture, 'profile')) {
     assert.ok(language === 'java' && !scene && Boolean(reject) === (profile === 'diagnostic-debug'),
       file + ': diagnostic-debug requires a Java rejection; other profiles require a successful Java source case');
     assert.ok(['diagnostic-debug', 'kernel-input-prepare', 'kernel-node-path', 'kernel-node-receipt-paths', 'kernel-node-choice-paths', 'kernel-node-identity-paths', 'math-normalize', 'math-relation', 'math-cache-eviction', 'math-affine-budget', 'math-casewhen-group', 'math-coverage-proof', 'math-coverage-input-size', 'math-proof-budget', 'math-proof-input-size', 'math-proof-at-input-limit', 'math-path-proof', 'manifest-directory-unreadable', 'math-budget-config', 'math-step-exhaustion', 'math-nested-step-exhaustion', 'math-candidate-exhaustion', 'math-candidate-fallback'].includes(profile), file + ': unsupported profile contract');

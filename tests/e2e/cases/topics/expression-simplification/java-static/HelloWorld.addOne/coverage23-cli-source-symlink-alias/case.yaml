@@ -1,0 +1,10 @@
+intent: "同一真实 Java 文件以两个工程路径出现时不得入图两次，须拒绝重复来源。"
+entry: src/HelloWorld.java#HelloWorld.addOne
+profile: cli-source-symlink-alias
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/HelloWorld.java#HelloWorld.addOne, returns: number }
+  P:
+    parameters:
+      value: { position: 0, type: number }
+  R: value + 306

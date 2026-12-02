@@ -4,6 +4,7 @@ import { chmodSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { assertRejection } from './rejection.mjs';
+import { assertCliCoverageProfile } from './cli-coverage-profile.mjs';
 
 export function withoutProfile(env) {
   return Object.fromEntries(Object.entries(env).filter(([key]) =>
@@ -31,6 +32,7 @@ function profileRun({ root, args, run, file, t }, profileEnv) {
 
 export function assertProfile(mode, input) {
   const { run, file } = input;
+  if (assertCliCoverageProfile(mode, input, withoutProfile(process.env))) return;
   if (mode === 'math-candidate-fallback') {
     const { root, args } = input;
     const limited = spawnSync(join(root, 'implementation/tools/normalizer'), args, {
