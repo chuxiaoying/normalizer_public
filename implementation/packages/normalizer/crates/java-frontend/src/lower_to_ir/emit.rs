@@ -1515,8 +1515,13 @@ impl<'a> Lowering<'a> {
     }
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
-        // The static type check already proved array assignability, so no
-        // element-type mismatch can reach an assignment here.
+        let integral_array = |domain| matches!(domain, Domain::Array | Domain::NonIntArray(_));
+        if acquired.0 != expected && integral_array(acquired.0) && integral_array(expected) {
+            return self.refuse(
+                "NORM-PROJECT",
+                "Java array element type differs from the declared array",
+            );
+        }
         Self::assignment(self.program, acquired, expected)
     }
 

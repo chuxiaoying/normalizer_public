@@ -1242,6 +1242,16 @@ impl Admission<'_> {
         scope: &Scope,
         label: &str,
     ) -> Result<(), String> {
+        if matches!(expected, Some(JavaType::Primitive(_)))
+            && self
+                .declared_type(value, scope)
+                .is_some_and(|ty| self.root_object_target(&ty))
+        {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("{label} cannot implicitly unbox Object to a primitive"),
+            ));
+        }
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)
             && self.integer_width(value, scope) == Some(IntegerWidth::Long)
         {
