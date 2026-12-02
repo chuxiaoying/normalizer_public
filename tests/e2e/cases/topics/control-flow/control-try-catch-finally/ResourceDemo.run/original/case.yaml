@@ -1,4 +1,4 @@
-intent: "可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。 【设计质疑】第四章“宿主资源”示例先移除 JDK AutoCloseable 依赖，再用 finally 保留本地关闭行为。此例直接把实现该接口的源码作为可交付输入并要求产出 PERS；要单独说明该宿主接口何时符合 AI-01 的类型准入，以及隐式关闭按什么合同执行。"
+intent: "可分析的公开实例 close 正常结束且无可观察效果时，应保留资源体已取得的返回值。 【设计质疑】SE-02 可以解释空 close 正常结束后仍返回 x。AI-06 明确保留会产生业务效果的资源清理，本例的 close 为空，输入仍直接实现 JDK AutoCloseable 并要求交付 PERS。这里待说明的是空清理时保留该宿主接口的 AI-01 准入依据。"
 entry: src/ResourceDemo.java#ResourceDemo.run
 expected:
   schema: normalizer.pers/1

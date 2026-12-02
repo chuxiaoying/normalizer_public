@@ -1,4 +1,4 @@
-intent: "无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally。 【设计质疑】第四章“宿主资源”示例先移除 JDK AutoCloseable 依赖，再用 finally 保留本地关闭行为。此例直接把实现该接口的源码作为可交付输入并要求产出 PERS；要单独说明该宿主接口何时符合 AI-01 的类型准入，以及隐式关闭按什么合同执行。"
+intent: "无论资源体正常返回还是发生可恢复异常，已取得资源都应先 close，再执行共享 finally。"
 entry: src/FinallyService.java#FinallyService.INSTANCE.read
 expected:
   schema: normalizer.pers/1
