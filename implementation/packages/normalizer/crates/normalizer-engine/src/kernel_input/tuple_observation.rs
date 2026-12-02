@@ -1,6 +1,7 @@
 //! Shape-preserving, nonescaping tuple construction and scoped projection.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::carrier::{
     expression_is_closed, Observation, Plan, ScalarField, Slot, TupleBinding,
 };
@@ -64,7 +65,7 @@ impl Engine<'_> {
             Plan::Literal { items } => {
                 let mut scope = env.clone();
                 for binding in &observation.observations {
-                    let (name, value) = bind_observation(items, binding);
+                    let (name, value) = bind_observation(items, &observation.defaults, binding, env);
                     Self::bind_local(&mut scope, name, value)?;
                 }
                 self.node(&observation.body, &mut scope, path)
@@ -91,29 +92,42 @@ impl FieldRead {
                 Some(ScalarField::Number(number)) => return Ok(number_truth(number)),
                 Some(ScalarField::Text(_)) => return Err("optional tuple property is not Boolean".into()),
             },
-            Some(Slot::Text { .. } | Slot::Number { .. }) => return Err("optional tuple receiver is not a record".into()),
+            Some(Slot::Text { .. } | Slot::Number { .. } | Slot::BoundBoolean { .. }) => return Err("optional tuple receiver is not a record".into()),
         };
         Ok(b::lit_bool(flag))
     }
 }
 
-fn bind_observation<'a>(items: &[Slot], binding: &'a TupleBinding) -> (&'a str, Value) {
+fn bind_observation<'a>(
+    items: &[Slot],
+    defaults: &[Option<Slot>],
+    binding: &'a TupleBinding,
+    env: &Env,
+) -> (&'a str, Value) {
+    let slot = |index: usize| match items.get(index) {
+        None | Some(Slot::Undefined) => defaults.get(index).and_then(Option::as_ref),
+        present => present,
+    };
     match binding {
         TupleBinding::IsUndefined { name, index } => {
-            let flag = matches!(items.get(*index), None | Some(Slot::Undefined));
+            let flag = matches!(slot(*index), None | Some(Slot::Undefined));
             (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
         }
         TupleBinding::SlotTruth { name, index } => {
-            let flag = match items.get(*index) {
+            let flag = match slot(*index) {
                 None | Some(Slot::Undefined) => false,
                 Some(Slot::Text { value }) => !value.is_empty(),
                 Some(Slot::Record { .. }) => true,
                 Some(Slot::Number { value }) => return (name, Value::Term(Ty::Bool, number_truth(value))),
+                Some(Slot::BoundBoolean { name: source }) => {
+                    let value = env.get(source).expect_invariant("a tuple slot retains its acquired Boolean binding");
+                    return (name, value.clone());
+                }
             };
             (name, Value::Term(Ty::Bool, b::lit_bool(flag)))
         }
         TupleBinding::OptionalFlag { name, index, field } => (name, Value::TupleFlag(FieldRead {
-            receiver: items.get(*index).cloned().map(std::rc::Rc::new),
+            receiver: slot(*index).cloned().map(std::rc::Rc::new),
             field: field.clone(),
         })),
         TupleBinding::RestLength { name, from } => {

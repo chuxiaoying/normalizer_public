@@ -158,6 +158,19 @@ test('tuple helper acquires arguments and hands off both return plans', t => {
   assert.deepEqual(tuple.no.items[2], { kind: 'number', value: { type: 'number', value: '9007199254740993' } });
 });
 
+test('a tuple slot can reference an acquired Boolean and a binding can supply a default', t => {
+  const file = 'src/Available.ts';
+  const root = project(t, file, `type Result = [flag?: boolean];
+    function read(undefined: boolean): Result { return [undefined]; }
+    export function run(flag: boolean): number {
+      const [present = "fallback"] = read(flag);
+      return present ? 1 : 0;
+    }`);
+  const [argument, ret] = bodyOf(lowerModule(root, file + '#run')).steps;
+  assert.deepEqual(ret.value.tuple.items, [{ kind: 'bound_boolean', name: argument.name }]);
+  assert.deepEqual(ret.value.defaults, [{ kind: 'text', value: 'fallback' }]);
+});
+
 test('a narrowed tuple field stays in the taken arm of a short circuit', t => {
   const file = 'src/Ready.ts';
   const root = project(t, file, `type Reply = ["" | { ready: boolean }];

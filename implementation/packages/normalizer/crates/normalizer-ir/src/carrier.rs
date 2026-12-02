@@ -1149,6 +1149,9 @@ pub enum Plan {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Slot {
     Undefined,
+    BoundBoolean {
+        name: String,
+    },
     Number {
         value: AdmittedConstant,
     },
@@ -1194,6 +1197,8 @@ pub enum TupleBinding {
 #[serde(deny_unknown_fields)]
 pub struct Observation {
     pub tuple: Plan,
+    #[serde(default)]
+    pub defaults: Vec<Option<Slot>>,
     pub observations: Vec<TupleBinding>,
     pub body: Box<Node>,
 }

@@ -78,9 +78,12 @@ export function compileTypedTuple(checker, sf, fn) {
     const decimal = exactDecimalToken(expr, sf);
     if (decimal) return {type: 'decimal', value: decimal};
   }
-  function slot(expr) {
+  function slot(expr, locals) {
     expr = unwrap(expr);
     if (builtinUndefined(expr)) return {kind: 'undefined'};
+    if (ts.isIdentifier(expr) && locals.has(expr.text)) {
+      return {kind: 'bound_boolean', name: locals.get(expr.text).name};
+    }
     if (ts.isStringLiteral(expr)) return {kind: 'text', value: expr.text};
     const number = tupleNumber(expr);
     if (number) return {kind: 'number', value: number};
@@ -99,10 +102,10 @@ export function compileTypedTuple(checker, sf, fn) {
     }
     return {kind: 'record', fields};
   }
-  function tupleReturn(st) {
+  function tupleReturn(st, locals) {
     const expression = ts.isReturnStatement(st) && st.expression && unwrap(st.expression);
     if (expression && ts.isArrayLiteralExpression(expression)) {
-      return {kind: 'literal', items: expression.elements.map(slot)};
+      return {kind: 'literal', items: expression.elements.map(item => slot(item, locals))};
     }
   }
   let nextBinding = helperParams.length;
@@ -131,13 +134,15 @@ export function compileTypedTuple(checker, sf, fn) {
         : plan(ts.isBlock(statement) ? [...statement.statements] : [statement], locals, next);
       return {kind: 'branch', cond, yes: arm(head.thenStatement), no: arm(head.elseStatement)};
     }
-    return tupleReturn(head) ?? fail('expected a tuple-producing source statement');
+    return tupleReturn(head, locals) ?? fail('expected a tuple-producing source statement');
   }
 
   const positions = new Map();
+  const defaults = [];
   for (const [index, element] of decl.name.elements.entries()) {
-    if (!ts.isIdentifier(element.name) || !uid(element.name.text) || element.initializer
+    if (!ts.isIdentifier(element.name) || !uid(element.name.text)
         || positions.has(element.name.text) || inputScope.has(element.name.text)) fail('unsupported tuple destructuring binding');
+    if (element.initializer) defaults[index] = slot(element.initializer, inputScope);
     positions.set(element.name.text, {index, rest: Boolean(element.dotDotDotToken)});
   }
   const observed = new Map();
@@ -222,6 +227,7 @@ export function compileTypedTuple(checker, sf, fn) {
   const tuple = plan([...helper.body.statements], scope);
   if (!tuple) panic.unexpected('a checked tuple plan must return a plan object');
   const observation = n('value.observe_tuple', {tuple, observations: [...observed.values()], body});
+  if (defaults.length) observation.defaults = defaults;
   return {params, excerpt: fn.getText(sf), result: argumentsSetup.length ? n('action', {
     returns: 'number', steps: [...argumentsSetup, {op: 'return', value: observation}],
   }) : observation};
