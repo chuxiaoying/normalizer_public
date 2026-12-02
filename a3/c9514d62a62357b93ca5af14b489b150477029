@@ -1,0 +1,38 @@
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-port-argument-nullable/src/RiskService.java
+  s_85b97adf1e602f::t_62854be301b988 1-13
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_62854be301b988 913-919,925,938-943,950
+implementation/packages/normalizer/crates/java-frontend/src/admission/source_ports.rs
+  s_85b97adf1e602f::t_62854be301b988 49-50,54-60,101-102,104,108-123,142-143
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-receipt-nullable/case.yaml
+  s_85b97adf1e602f::t_62854be301b988 1-6
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_62854be301b988 1105-1121
+  s_85b97adf1e602f::t_7c641c0f0cc161 1104
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-port-argument-nullable/case.yaml
+  s_85b97adf1e602f::t_62854be301b988 1-6
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_85b97adf1e602f::t_62854be301b988 50-51,61
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/a-nullable-marker-cannot-make-a-primitive-receipt-nullable/src/RiskService.java
+  s_85b97adf1e602f::t_62854be301b988 1-13
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/port-nullability-is-declared-by-an-argument-free-marker/case.yaml
+  s_85b97adf1e602f::t_90c0a4ed5ac332 1-6
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/port-nullability-is-declared-by-an-argument-free-marker/src/RiskService.java
+  s_85b97adf1e602f::t_56fb78d49f1055 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a3c9514d62a62357b93ca5af14b489b150477029",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
