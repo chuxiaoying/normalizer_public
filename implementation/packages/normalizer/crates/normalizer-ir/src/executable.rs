@@ -100,6 +100,7 @@ impl ValueType {
             "date" => Self::CalendarDate,
             "seq<ref?>" => Self::Seq(Box::new(Self::Ref)),
             "seq<number>" => Self::Seq(Box::new(Self::Integer)),
+            "seq<decimal>" => Self::Seq(Box::new(Self::Decimal)),
             "seq<seq<number>>" => Self::Seq(Box::new(Self::Seq(Box::new(Self::Integer)))),
             "ref?" => Self::Ref,
             "unknown" | "ts_unknown_input" => Self::UnknownInput,

@@ -19,12 +19,15 @@ import {isOfficialNamespaceImport, standardCalls} from './standard-library.mjs';
 const domains = new Map([['number', ['int', 'number']], ['boolean', ['boolean', 'bool']], ['string', ['String', 'text']]]);
 const scalar = domain => domains.get(domain)?.[1];
 const readonlyVector = 'ReadonlyArray<number>';
+const nullableVector = 'ReadonlyArray<number>|null';
 const readonlyMap = 'ReadonlyMap<string,string>';
 const nullableText = 'string|null';
 const isTextDomain = kind => kind === 'text' || kind === 'text?';
 const parameter = domain => scalar(domain) ?? (domain === readonlyVector ? 'number[]'
+  : domain === nullableVector ? 'number[]?'
   : domain === nullableText ? 'text?' : domain === 'unknown' ? 'unknown' : null);
 const valueType = domain => domain === readonlyVector ? 'vector<decimal>'
+  : domain === nullableVector ? 'seq<decimal>'
   : domain === 'number' ? 'decimal'
   : domain === 'string' ? 'text?' : domain === 'unknown' ? 'ts_unknown_input' : parameter(domain);
 function resolvedParameter(type, checker) {
@@ -344,7 +347,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       return {publicName: name, name, domain: 'unknown', position, openReference: true};
     }
     const type = param.type && bindings.getTypeAtLocation(param.type);
-    const domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
+    let domain = type?.flags === ts.TypeFlags.Unknown ? 'unknown' : resolvedParameter(type, bindings);
+    if (!domain && type?.isUnion() && type.types.length === 2
+        && type.types.some(member => member.flags === ts.TypeFlags.Null)
+        && type.types.some(member => resolvedParameter(member, bindings) === readonlyVector)
+        && unreferencedName(param.name, sf)) domain = nullableVector;
     const record = parameter(domain) ? undefined : declaredRecord(param.type, bindings);
     if (!parameter(domain) && !record)
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
