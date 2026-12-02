@@ -302,7 +302,7 @@ impl Lowering<'_> {
                 ..
             }) => Self::constant(
                 Domain::NativeDecimal,
-                b::from_radix_digits(digits, *radix, *power)?,
+                b::from_radix_digits(digits, *radix, (*power)?)?,
             ),
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),

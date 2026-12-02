@@ -264,6 +264,18 @@ fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
 }
 
 #[test]
+fn a_zero_significand_with_a_large_exponent_retains_its_decimal_ir_type() {
+    use normalizer_ir::executable::ValueType;
+
+    let entry = lower("class Entry { static double run() { return 0.0e3000000000; } }");
+    let Node::Const(value) = &entry.functions[&entry.entry].body else {
+        panic!("expected the exact source literal");
+    };
+    assert_eq!(value.ty, ValueType::Decimal);
+    assert_eq!(value.value.as_lit().unwrap().as_integer().unwrap(), 0.into());
+}
+
+#[test]
 fn literal_condition_preserves_both_arms_and_the_unavailable_call() {
     let lowered = lower(
         "class Entry {

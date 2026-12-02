@@ -664,7 +664,8 @@ pub enum JavaLit {
     Decimal {
         digits: String,
         radix: u32,
-        power: i32,
+        // None denotes a nonzero exponent outside the source carrier range.
+        power: Option<i32>,
         single: bool,
     },
     Bool(bool),

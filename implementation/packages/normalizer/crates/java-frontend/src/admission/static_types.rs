@@ -95,7 +95,7 @@ impl Kind {
 
 // This is only Java compile-time admission. Business execution never
 // transforms a literal through either IEEE representation.
-fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -> bool {
+fn native_literal_compiles(digits: &str, radix: u32, power: Option<i32>, single: bool) -> bool {
     use num_bigint::BigInt as Integer;
     let value = Integer::parse_bytes(digits.as_bytes(), radix)
         .expect_invariant("source parser has checked the numeric token");
@@ -103,17 +103,33 @@ fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -
     if value == zero {
         return true;
     }
+    let (max, precision, tiny): (usize, usize, usize) = if single {
+        (128, 24, 150)
+    } else {
+        (1024, 53, 1075)
+    };
+    // Both exponent bases are at least two. Beyond these binary bounds,
+    // the source value necessarily rounds to infinity or to zero; computing
+    // the exact power is only needed near or inside the admissible range.
+    let Some(power) = power else {
+        // An exponent outside i32 cannot be balanced by a coefficient
+        // smaller than this. A larger input needs more scale capacity.
+        if value.bits() + tiny as u64 >= i32::MAX as u64 {
+            normalizer_feedback::capacity("Java floating literal exceeds the supported exact scale");
+        }
+        return false;
+    };
+    if power >= max as i32
+        || (power < 0 && u64::from(power.unsigned_abs()) >= value.bits() + tiny as u64)
+    {
+        return false;
+    }
     let one = Integer::from(1);
     let factor = Integer::from(if radix == 16 { 2 } else { 10 }).pow(power.unsigned_abs());
     let (num, den) = if power < 0 {
         (value, factor)
     } else {
         (value * factor, one.clone())
-    };
-    let (max, precision, tiny): (usize, usize, usize) = if single {
-        (128, 24, 150)
-    } else {
-        (1024, 53, 1075)
     };
     // At the exact midpoints, ties-to-even chooses infinity or zero.
     let overflow_midpoint = (&one << max) - (&one << (max - precision - 1));
