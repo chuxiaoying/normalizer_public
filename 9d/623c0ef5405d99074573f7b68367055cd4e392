@@ -1,0 +1,20 @@
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_8f60b44f208c52 46-55
+  s_bf25257a817dfa::t_43869c2e9afdc1 34,38,64,136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "9d623c0ef5405d99074573f7b68367055cd4e392",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
