@@ -1031,3 +1031,22 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
         if name == "current" && matches!(value.as_ref(), Node::Var { name } if name == "replacement")));
     assert!(matches!(right.as_ref(), Node::Var { name } if name == "current"));
 }
+
+#[test]
+fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
+    let entry = lower(
+        "class Entry {
+            static long run(int units) {
+                if (0 >= units) return 7;
+                if (2 == units) return 11;
+                if (1 >= units) return 9;
+                return run(units - 3) + 6;
+            }
+        }",
+    );
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::AffineRecurrence { value, boundary: 0, base: 7, step: 3, increment: 6 }
+            if matches!(value.as_ref(), Node::Var { name } if name == "units")
+    ));
+}

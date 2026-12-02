@@ -23,23 +23,30 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
     }
     let is_parameter = |expr: &E| matches!(expr, E::Ident(value) if value == name);
     let literal = |expr: &E| super::integer_token(expr).map(i128::from);
+    // Return the boundary of an upper interval or a single point, in either
+    // operand order. The parameter's integer domain is already established.
+    let base_guard = |cond: &E| {
+        let E::BinOp { op, left, right } = cond else {
+            return None;
+        };
+        match op {
+            B::Eq | B::Le if is_parameter(left) => Some((*op == B::Le, literal(right)?)),
+            B::Eq | B::Ge if is_parameter(right) => Some((*op == B::Ge, literal(left)?)),
+            _ => None,
+        }
+    };
     let (first, rest) = method.body()?.split_first()?;
     let S::If {
-        cond: E::BinOp {
-            op: B::Le,
-            left,
-            right,
-        },
+        cond,
         then_block,
         else_block: None,
     } = first
     else {
         return None;
     };
-    if !is_parameter(left) {
+    let (true, boundary) = base_guard(cond)? else {
         return None;
-    }
-    let boundary = literal(right)?;
+    };
     let [S::Return(Some(base))] = then_block.as_slice() else {
         return None;
     };
@@ -86,34 +93,33 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence> {
         return None;
     }
     let mut covered = std::collections::BTreeSet::new();
+    let mut next_point = boundary + 1;
     for statement in explicit {
         let S::If {
-            cond:
-                E::BinOp {
-                    op: B::Eq,
-                    left,
-                    right,
-                },
+            cond,
             then_block,
             else_block: None,
         } = statement
         else {
             return None;
         };
-        if !is_parameter(left) {
-            return None;
-        }
-        let point = literal(right)?;
+        let (upper, point) = base_guard(cond)?;
         let [S::Return(Some(value))] = then_block.as_slice() else {
             return None;
         };
+        // Earlier returns have consumed the whole lower half-line. An upper
+        // guard selects a single additional point only if no lower gap remains.
         if point <= boundary
             || point >= boundary + step
+            || (upper && point != next_point)
             || !covered.insert(point)
             || (literal(value)? - base).checked_mul(step)?
                 != (point - boundary).checked_mul(increment)?
         {
             return None;
+        }
+        while covered.contains(&next_point) {
+            next_point += 1;
         }
     }
     Some(AffineRecurrence {
