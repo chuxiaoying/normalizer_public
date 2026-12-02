@@ -65,13 +65,19 @@ pub enum BudgetKind {
     ProofNodes,
 }
 
-impl std::fmt::Display for BudgetKind {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(match self {
+impl BudgetKind {
+    fn label(self) -> &'static str {
+        match self {
             Self::Steps => "steps",
             Self::CandidateNodes => "candidate_nodes",
             Self::ProofNodes => "proof_nodes",
-        })
+        }
+    }
+}
+
+impl std::fmt::Display for BudgetKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.label())
     }
 }
 
@@ -328,11 +334,19 @@ pub struct NormalizationLimit {
 
 impl std::fmt::Display for NormalizationLimit {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        if let Some(kind) = self.budget_kind {
-            write!(f, "normalization {kind} budget exhausted after {} steps (remaining expression size {}, peak intermediate size {}); no canonical result was produced", self.iterations, self.remaining_size, self.peak_intermediate_size)
-        } else {
-            write!(f, "normalization iteration budget exhausted after {} steps (remaining expression size {}); no canonical result was produced", self.iterations, self.remaining_size)
+        let (label, peak) = match self.budget_kind {
+            Some(kind) => (kind.label(), Some(self.peak_intermediate_size)),
+            None => ("iteration", None),
+        };
+        write!(
+            f,
+            "normalization {label} budget exhausted after {} steps (remaining expression size {}",
+            self.iterations, self.remaining_size
+        )?;
+        if let Some(peak) = peak {
+            write!(f, ", peak intermediate size {peak}")?;
         }
+        f.write_str("); no canonical result was produced")
     }
 }
 impl std::error::Error for NormalizationLimit {}
