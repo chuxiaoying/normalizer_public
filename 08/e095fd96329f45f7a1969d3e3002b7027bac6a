@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/basic-contracts/basic-nonnull-input/Greeting.label/coverage23-nonnull-result-proves-composite-text-at-the-actual-site/case.yaml
+  s_bf25257a817dfa::t_0ad6462ff0628c 8
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/text-case-label-keeps-native-value-comparison/case.yaml
+  s_bf25257a817dfa::t_0ad6462ff0628c 13-17
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/switch-without-default-keeps-the-following-return/case.yaml
+  s_bf25257a817dfa::t_0ad6462ff0628c 13-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "08e095fd96329f45f7a1969d3e3002b7027bac6a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
