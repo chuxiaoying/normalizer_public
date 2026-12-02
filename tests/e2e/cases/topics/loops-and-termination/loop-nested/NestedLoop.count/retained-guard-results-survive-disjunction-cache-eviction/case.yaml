@@ -1,4 +1,4 @@
-intent: "按源码计算有限轮次的整数守卫。守卫析取缓存回收只能触发重算，不能影响最后一次赋值或完整 PERS。"
+intent: "按源码计算有限轮次的整数守卫。守卫析取缓存回收只能触发重算，不能影响最后一次赋值或完整 PERS。 【设计质疑】MA-05、CF-02 约束证明前提和规范结果；“只能触发重算”额外限定了缓存实现，淘汰后也可通过其他合法证明路径得到同一结果。"
 entry: src/NestedLoop.java#NestedLoop.count
 profile: math-cache-eviction
 expected:

@@ -1,4 +1,4 @@
-intent: "公开数学剖析可观测确有完整的两路布尔选择；开启剖析不得改变守卫或业务输出结构。"
+intent: "公开数学剖析可观测确有完整的两路布尔选择；开启剖析不得改变守卫或业务输出结构。 【设计质疑】CF-04、CF-06 可检验完整布尔选择及输出一致性；内部剖析是否公开、用何种事件呈现该选择，需要独立的工具接口依据。"
 entry: src/ProfiledDecision.java#ProfiledDecision.classify
 profile: math-normalize
 expected:
