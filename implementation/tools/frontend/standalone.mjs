@@ -236,7 +236,7 @@ function compile(source, file, entry, physicalPath, linked) {
     const {ast: sf} = linked;
     const {fn, fields, assembly} = closedReceiver(sf, entry, fail, {linked: true});
     const formals = namedParameters(fn.parameters);
-    if (formals.error) fail(formals.error);
+    if (formals.error) fail(file + ': ' + formals.error);
     return lowerScalarBody(sf, fn, file, entry, formals.names, {receiverFields: fields, receiverAssembly: assembly, linked});
   }
   if (linked) {
