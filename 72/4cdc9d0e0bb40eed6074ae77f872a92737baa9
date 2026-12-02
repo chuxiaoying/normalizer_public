@@ -1,0 +1,57 @@
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_bf25257a817dfa::t_062059eb23acae 7,261-278,454,818-831
+implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs
+  s_bf25257a817dfa::t_aa652766003a22 94-101,108,158,169,220
+implementation/packages/normalizer/crates/math/src/normalize/integer_ranges.rs
+  s_bf25257a817dfa::t_6f290405e5bd83 152
+implementation/packages/normalizer/crates/math/src/normalize/rebuild.rs
+  s_bf25257a817dfa::t_18315eb28d8885 118
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_bf25257a817dfa::t_a98d7281467de7 786,788,832,834,958-960
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/business_value.rs
+  s_bf25257a817dfa::t_e704f0172aaac3 52,63
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_bf25257a817dfa::t_0df25a53f53bca 78,204,226-227,235,240
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_d8dcc61c066f86 4,701,727
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_e1e030b37f2fe6 6,150,401,600,603-606,864,869-871,1200,1207-1209,1380,1383,1503,1510,1515-1516,1576-1580,1592-1593,1622
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_bf25257a817dfa::t_af99ec1a499ae5 142
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_bf25257a817dfa::t_45528150d358d5 5,88,96,101,120,158,167
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_bf25257a817dfa::t_8ca475685520a6 1207,1244
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/table-and-sequence-keep-distinct-bindings-even-when-the-row-alias-matches/case.yaml
+  s_85b97adf1e602f::t_018935c301f644 1-18
+tests/e2e/cases/topics/collections/collection-empty-and-singleton/FirstValue.firstRequired/table-and-sequence-keep-distinct-bindings-even-when-the-row-alias-matches/src/Namesake.java
+  s_85b97adf1e602f::t_0421a73193e369 1-19
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-rows-cannot-stand-for-a-namesake-union-table/case.yaml
+  s_bf25257a817dfa::t_ccd7a0ac22f381 1-8
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/submitted-rows-cannot-stand-for-a-namesake-union-table/src/BillReport.java
+  s_bf25257a817dfa::t_56a6b981eec557 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "724cdc9d0e0bb40eed6074ae77f872a92737baa9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
