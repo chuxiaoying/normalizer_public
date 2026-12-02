@@ -533,7 +533,6 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (awaited) fail('await requires a defined completion contract');
     const callee = unwrap(node.expression);
-    if (!node.questionDotToken) expectCondition(node.typeArguments == null, 'unexpected helper type arguments');
     const plainName = !node.questionDotToken && ts.isIdentifier(callee);
     if (plainName) {
       const declaration = bindings?.getSymbolAtLocation(callee)?.valueDeclaration;
