@@ -1,0 +1,34 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_74801af1e396a2 1105-1130
+  s_85b97adf1e602f::t_034ee2ff5444d3 1104
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/port_binding.rs
+  s_85b97adf1e602f::t_e058ef3b02af07 17-20,38-43,49-58,62-64,77,99
+  s_85b97adf1e602f::t_4a07ad52ff3e64 6,10,15-16
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_e058ef3b02af07 198-199,201
+  s_85b97adf1e602f::t_4b366af4e12bcd 200,205
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/a-required-recursive-value-cannot-describe-a-finite-port-receipt/case.yaml
+  s_85b97adf1e602f::t_2b7ea8b4c23b21 1-7
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/a-required-recursive-value-cannot-describe-a-finite-port-receipt/src/ExternalTypeDemo.java
+  s_85b97adf1e602f::t_20e2b87e221f8c 1-9
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/sibling-fields-of-the-same-source-type-keep-distinct-receipt-paths/case.yaml
+  s_85b97adf1e602f::t_d8c59e8569151c 1-12
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Beans.ENTRY.label/sibling-fields-of-the-same-source-type-keep-distinct-receipt-paths/src/ExternalTypeDemo.java
+  s_85b97adf1e602f::t_8c73029d24c65c 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a27ec7f0ff5cf2e50815b12ba32368d8be9645e7",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
