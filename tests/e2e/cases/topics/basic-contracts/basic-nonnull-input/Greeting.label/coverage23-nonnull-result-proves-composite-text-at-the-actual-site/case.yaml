@@ -5,8 +5,4 @@ expected:
   entry: {function: src/Greeting.java#Greeting.label, returns: text}
   P:
     parameters: {present: {position: 0, type: bool}, head: {position: 1, type: text}, tail: {position: 2, type: text}}
-  R: |-
-    CASE
-      WHEN present THEN head + tail
-      ELSE "-"
-    END
+  R: CASE WHEN present THEN head + tail ELSE "-" END

@@ -10,4 +10,8 @@ expected:
       text:
         position: 0
         type: text
-  R: CASE WHEN text == "yes" THEN 2 ELSE 0 END
+  R: |-
+    CASE
+      WHEN text == "yes" THEN 2
+      ELSE 0
+    END
