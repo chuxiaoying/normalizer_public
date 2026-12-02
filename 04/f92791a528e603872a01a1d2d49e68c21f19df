@@ -1,0 +1,65 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_57357ac0478533 1886-1899,2328-2338
+implementation/packages/normalizer/crates/java-frontend/src/admission/generic_product.rs
+  s_85b97adf1e602f::t_94803b86045aec 62-78,80-81
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_1561ffffaf5668 383-394,637-642,645-653,656-660
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_2c5f83c950ded7 169-183,723-748
+implementation/packages/normalizer/crates/java-frontend/src/stages/load.rs
+  s_85b97adf1e602f::t_20e23d33213ddf 12-21,38-40,52-56
+implementation/packages/normalizer/crates/math/src/builder.rs
+  s_85b97adf1e602f::t_37d8be134e6808 831-860
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_85b97adf1e602f::t_59d1667c0657ce 141-142
+implementation/packages/normalizer/crates/math/src/domains/primitive/registry.rs
+  s_85b97adf1e602f::t_74d4a2e9b1ec36 118-139
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_2fe6dbc38bddc1 600-609,783-798,830-845
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_85b97adf1e602f::t_2e29c7fbf0789d 589-594
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_85b97adf1e602f::t_435cceb21649be 90-101
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_98015bafbec195 114-135,942-953,970-988,1018-1033,1131-1139,1174-1183,1483-1494,1506-1513,2467-2478,2558-2566
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_d867399df483fd 223-234,368-387,467-477
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_928ce390d2c648 515-535,758
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_ff5b5bd28e8b89 228-253,569-573,590-601
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_270f594124312d 53-72,1616,1619-1645
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_85b97adf1e602f::t_91cb1437e6047c 164,560-580
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_4ec77681217a22 263-292
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_492e2b88a34891 258-269
+implementation/packages/normalizer/crates/normalizer-feedback/src/lib.rs
+  s_85b97adf1e602f::t_2d0bb741ff2646 7,17-18
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_dcbba2f26426dd 107-108,110-131
+implementation/packages/normalizer/crates/pipeline/src/bin/input/diagnostics.rs
+  s_85b97adf1e602f::t_218a9aded09a1a 174-179
+implementation/packages/normalizer/crates/pipeline/src/bin/normalizer-normalized.rs
+  s_85b97adf1e602f::t_7d283dec01f8a9 71-78
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_85b97adf1e602f::t_12f915802aa0e5 478-481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "04f92791a528e603872a01a1d2d49e68c21f19df",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
