@@ -79,7 +79,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const {checker, errors} = typeScriptProgram(physicalPath, sf, fail, {
     allowOfficial: sf.statements.some(isOfficialNamespaceImport),
   });
-  const symbol = node => checker.getSymbolAtLocation(node)?.valueDeclaration;
+  const symbol = node => {
+    const shorthand = node.parent && ts.isShorthandPropertyAssignment(node.parent)
+      && node.parent.name === node;
+    return (shorthand ? checker.getShorthandAssignmentValueSymbol(node.parent)
+      : checker.getSymbolAtLocation(node))?.valueDeclaration;
+  };
   function formalDomain(declaration, ordinary) {
     const declared = checker.getTypeAtLocation(declaration.type);
     const alternatives = declared.isUnion() ? declared.types : [declared];
@@ -182,8 +187,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       });
     }
   }
+  const sourceNames = new Set();
+  function collectSourceNames(node) {
+    if (ts.isIdentifier(node)) sourceNames.add(node.text);
+    ts.forEachChild(node, collectSourceNames);
+  }
+  collectSourceNames(sf);
   let serial = 0;
-  const local = () => 'observed_' + serial++;
+  const local = () => {
+    let name;
+    do {
+      name = 'observed_' + serial++;
+    } while (sourceNames.has(name));
+    return name;
+  };
   const variable = (name) => ({ op: 'var', name });
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
@@ -365,7 +382,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const dec = st.declarationList.declarations[0];
         if (!ts.isIdentifier(dec.name)) fail('event local requires a named binding');
         const name = dec.name.text;
-        if (scope.has(name) || inputs.has(name) || name.startsWith('observed_')) {
+        if (scope.has(name) || inputs.has(name)) {
           fail('event local must have a fresh transport binding: ' + name);
         }
         const init = dec.initializer;
@@ -383,12 +400,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           // not become a write to the module's entry-state object.
           const recordFields = new Map();
           for (const property of init.properties) {
-            if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)
+            const initializer = ts.isShorthandPropertyAssignment(property) ? property.name
+              : ts.isPropertyAssignment(property) ? property.initializer : undefined;
+            if (!initializer || !ts.isIdentifier(property.name)
                 || property.name.text === '__proto__' || recordFields.has(property.name.text)) {
               fail('local record requires plain unique initialized fields');
             }
             const key = local();
-            steps.push({op: 'let', name: key, value: lowerValue(property.initializer, scope)});
+            steps.push({op: 'let', name: key, value: lowerValue(initializer, scope)});
             recordFields.set(property.name.text, key);
           }
           scope.set(name, {declaration: dec, recordFields});

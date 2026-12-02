@@ -160,6 +160,25 @@ test('a record binding hands off its source fallback before any arm is selected'
   assert.deepEqual(steps[3].value, {op: 'var', name: steps[2].name});
 });
 
+test('a source event local and its shorthand field have separate execution slots', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `/** @N entryState */
+    const counter = {count: 0};
+    export function run(): void {
+      const observed_0 = 7;
+      const row = {observed_0};
+      counter.count = row.observed_0;
+    }`);
+  const {steps} = bodyOf(lowerModule(root, file + '#run'));
+  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'write_state', 'return']);
+  const [source, field, write] = steps;
+  assert.equal(source.name, 'observed_0');
+  assert.notEqual(field.name, source.name);
+  assert.deepEqual(field.value, {op: 'var', name: source.name});
+  assert.deepEqual(write.target, ['counter', 'count']);
+  assert.deepEqual(write.value, {op: 'var', name: field.name});
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {
