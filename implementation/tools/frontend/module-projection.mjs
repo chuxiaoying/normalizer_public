@@ -147,6 +147,17 @@ export function readModuleProjection(modulePath, source, entryName) {
   if (typeof prop !== 'string' || !/^[\w.-]+#[\w.-]+\.[\w-]+$/.test(prop)) fail(`missing or invalid @N componentProp on ${entryName}`);
   localDirectives(sf, sf).requireConsumed();
   const locals = [];
+  const literalKeys = new Map();
+  function lowerLiteralKey(node, lower) {
+    if (!ts.isElementAccessExpression(node) || node.questionDotToken) return;
+    const binding = checker.getSymbolAtLocation(unwrapParens(node.argumentExpression))?.valueDeclaration;
+    const key = literalKeys.get(binding);
+    if (key === undefined) return;
+    const base = lower(node.expression);
+    if (base.op === 'read' || base.op === 'var') {
+      return {op: 'read', target: [...(base.target ?? [base.name]), key]};
+    }
+  }
   for (const st of statements.slice(0, -1)) {
     if (!ts.isVariableStatement(st)
         || ![ts.NodeFlags.Const, ts.NodeFlags.Let].includes(st.declarationList.flags & ts.NodeFlags.BlockScoped)) {
@@ -154,10 +165,12 @@ export function readModuleProjection(modulePath, source, entryName) {
     }
     for (const declaration of st.declarationList.declarations) {
       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) fail('projection local requires a named initializer');
-      locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf)});
+      const initial = unwrapParens(declaration.initializer);
+      if (ts.isStringLiteral(initial)) literalKeys.set(declaration, initial.text);
+      locals.push({name: declaration.name.text, value: lowerExpression(declaration.initializer, sf, lowerLiteralKey)});
     }
   }
   return { function: `${modulePath}#${entryName}`, prop, states, locals,
     excerpt: sf.text.slice(fn.getStart(sf), fn.body.getStart(sf)).trimEnd(),
-    expression: lowerExpression(returned.expression, sf) };
+    expression: lowerExpression(returned.expression, sf, lowerLiteralKey) };
 }
