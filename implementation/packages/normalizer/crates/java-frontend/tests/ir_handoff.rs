@@ -1136,3 +1136,19 @@ fn a_source_helper_on_a_port_class_remains_a_local_function() {
     assert!(entry.functions.contains_key("Client.fee"));
     assert_eq!(entry.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
 }
+
+#[test]
+fn an_instance_calls_its_lexical_static_helper_with_only_the_source_arguments() {
+    let entry = lower_at(
+        "class Entry {
+            static int fee(int amount) { return amount + 1; }
+            int run(int amount) { return fee(amount); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert!(matches!(&entry.functions[&entry.entry].body,
+        Node::Invoke { function, args } if function == "Entry.fee"
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "amount")
+    ));
+}

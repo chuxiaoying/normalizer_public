@@ -1205,6 +1205,16 @@ impl Lowering<'_> {
                 .collect();
                 (returns, self.receiver_layout?.invoke(function, args))
             }
+            J::MethodCall { target, method, args }
+                if self.instance && !self.owner.is_interface()
+                    && (target.is_none()
+                        || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this"))
+                    && crate::admission::named_method_for_arity(self.owner, method, args.len())
+                        .is_some_and(|(_, declared)| declared.is_static()) =>
+            {
+                // An unqualified static member has no receiver in its callee frame.
+                return self.static_call(self.owner, method, args, scope);
+            }
             J::MethodCall {
                 target: None,
                 method,
