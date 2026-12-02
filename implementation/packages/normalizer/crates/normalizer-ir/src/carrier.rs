@@ -1,6 +1,7 @@
 //! Language-neutral instruction and boundary data shared by compilers and the engine.
 use crate::executable::{RegionExit, ValueType as Ty};
 use math::{builder as b, Expr};
+use normalizer_feedback::Invariant as _;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 type Result<T> = std::result::Result<T, String>;
@@ -110,17 +111,20 @@ impl TryFrom<WireConstant> for AdmittedConstant {
                 }))
             }
             (Ty::Decimal, value) => {
-                let token: ExactDecimalToken =
-                    serde_json::from_value(value).map_err(|_| "invalid exact decimal token")?;
-                if token.digits.is_empty()
-                    || !token.digits.bytes().all(|digit| digit.is_ascii_digit())
-                    || token.power.unsigned_abs() > 1_000_000
-                {
-                    return Err("invalid exact decimal coefficient or power".to_owned());
-                }
-                let number =
-                    math::domains::decimal::from_radix_digits(&token.digits, 10, token.power)
-                        .ok_or("invalid exact decimal coefficient")?;
+                let token: ExactDecimalToken = serde_json::from_value(value)
+                    .expect_invariant("the TypeScript adapter emits a complete exact decimal token");
+                normalizer_feedback::assert_invariant!(
+                    !token.digits.is_empty()
+                        && token.digits.bytes().all(|digit| digit.is_ascii_digit())
+                        && token.power.unsigned_abs() <= 1_000_000,
+                    "the TypeScript adapter emits decimal digits within the expansion budget"
+                );
+                let number = math::domains::decimal::from_radix_digits(
+                    &token.digits,
+                    10,
+                    token.power,
+                )
+                .expect_invariant("validated decimal digits must parse as an exact coefficient");
                 if token.negative {
                     math::domains::decimal::negate(number)
                 } else {
@@ -651,14 +655,6 @@ pub struct Port {
 }
 
 impl Port {
-    pub fn parameter_type(&self, position: usize) -> Result<Ty> {
-        self.params
-            .get(position)
-            .ok_or("missing port parameter")?
-            .typ
-            .resolve()
-    }
-
     pub fn from_source(
         origin: Origin,
         endpoint: String,

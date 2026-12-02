@@ -32,10 +32,6 @@ type Result<T> = std::result::Result<T, String>;
 /// Canonical wire schema for a closed input delivered to the normalizer core.
 pub const KERNEL_INPUT_SCHEMA: &str = "normalizer.kernel-input/1";
 
-fn is_kernel_input_schema(schema: &str) -> bool {
-    schema == KERNEL_INPUT_SCHEMA
-}
-
 pub fn fail(message: impl AsRef<str>) -> String {
     crate::preprocess::required("NORM-PROJECT", "kernel-input/1", message.as_ref(),
         "按诊断 skill 字段中的指南交付闭合、类型正确的 Java 和语义定义；缺失能力须报告，不得增加黑盒、截断集合或删除异常。")
@@ -217,30 +213,21 @@ impl Loaded {
     }
 
     pub fn from_carrier(project: Project) -> Result<Self> {
-        if project.entries.len() != project.entry_contexts.len()
-            || !project
-                .entries
-                .iter()
-                .all(|name| project.entry_contexts.contains_key(name))
-        {
-            normalizer_feedback::unreachable!(
-                "the source adapters construct one context for the selected entry"
-            );
-        }
-        if !is_kernel_input_schema(&project.schema) {
-            return Err(fail("unsupported schema"));
-        }
-        need(!project.entries.is_empty(), "no entries")?;
-        let declared = project.entries.iter().collect::<BTreeSet<_>>();
-        if declared.len() != project.entries.len()
-            || !declared
-                .iter()
-                .all(|entry| project.functions.contains_key(*entry))
-        {
-            normalizer_feedback::unreachable!(
-                "the source adapters construct one executable body for the selected entry"
-            );
-        }
+        normalizer_feedback::assert_invariant!(
+            project.schema == KERNEL_INPUT_SCHEMA,
+            "the source adapters emit the canonical kernel-input schema"
+        );
+        let [entry] = project.entries.as_slice() else {
+            normalizer_feedback::unreachable!("the source adapters select exactly one entry");
+        };
+        normalizer_feedback::assert_invariant!(
+            project.entry_contexts.len() == 1 && project.entry_contexts.contains_key(entry),
+            "the source adapters construct one context for the selected entry"
+        );
+        normalizer_feedback::assert_invariant!(
+            project.functions.contains_key(entry),
+            "the source adapters construct one executable body for the selected entry"
+        );
         Ok(Self { project })
     }
 

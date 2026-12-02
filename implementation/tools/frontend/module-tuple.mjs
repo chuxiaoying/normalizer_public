@@ -95,7 +95,7 @@ export function compileTypedTuple(checker, sf, fn) {
     const [head, ...tail] = statements;
     // Falling off a selected block completes that block normally. Only
     // an exhausted outer function has no continuation.
-    if (!head) return after?.() ?? {kind: 'no_result'};
+    if (!head) return after ? after() : {kind: 'no_result'};
     const next = () => plan(tail, after);
     if (ts.isBlock(head)) return plan([...head.statements], next);
     if (ts.isIfStatement(head)) {

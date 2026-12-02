@@ -14,7 +14,7 @@ const carriers = {
 };
 
 function compileProjection(projection) {
-  const reads = new Map();
+  const reads = new Set();
   const bindings = new Map();
   const environment = Object.create(null);
 
@@ -38,7 +38,7 @@ function compileProjection(projection) {
     }
     if (typeof type === 'object') return { statePath };
     if (!reads.has(key)) {
-      reads.set(key, { name: `state_${reads.size}`, path: ['E', root, ...path], type });
+      reads.add(key);
       retainStateField(environment, root, path, state.source, type);
     }
     return { type, body: { op: 'source.state_value', path: statePath } };

@@ -107,8 +107,8 @@ impl EntryContext {
         context
     }
 
-    // Native frontends check these bindings before lowering. Carrier callers
-    // can also supply them directly, so reject malformed bindings here.
+    // Keep source locator diagnostics distinct from positions assigned by the
+    // source adapters rather than supplied by source programs.
     fn validate_public_bindings(&self) -> Result<()> {
         let (source, target) = self
             .function
@@ -136,9 +136,10 @@ impl EntryContext {
         }
         let mut positions: Vec<_> = self.parameters.values().map(|p| p.position).collect();
         positions.sort_unstable();
-        if !positions.into_iter().eq(0..self.parameters.len()) {
-            return Err("invalid business parameter positions".into());
-        }
+        normalizer_feedback::assert_invariant!(
+            positions.into_iter().eq(0..self.parameters.len()),
+            "the source adapters assign contiguous business parameter positions"
+        );
         Ok(())
     }
 

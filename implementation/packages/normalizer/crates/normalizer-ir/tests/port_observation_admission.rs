@@ -45,13 +45,13 @@ fn source_port_record_requires_valid_field_names_and_state_types() {
         )
     };
     let valid = record("count", ValueType::Integer);
-    assert_eq!(build(valid.clone()).parameter_type(0).unwrap(), valid);
+    assert_eq!(build(valid.clone()).params[0].typ.resolve().unwrap(), valid);
     for invalid in [
         record("bad.name", ValueType::Integer),
         record("task", ValueType::Task(Box::new(ValueType::Integer))),
     ] {
         assert_eq!(
-            build(invalid).parameter_type(0).unwrap_err(),
+            build(invalid).params[0].typ.resolve().unwrap_err(),
             "invalid/duplicate record field"
         );
     }

@@ -79,18 +79,18 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const inputs = new Map(), ports = new Map(), stateDeclarations = new Map();
   const fn = definedModuleExport(sf, entryName, fail);
   const async = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
-  const synchronous = options.synchronous ?? !async;
+  // Module dispatch can require a synchronous entry; scenario dispatch
+  // otherwise follows the source declaration.
+  const synchronous = options.synchronous === true || !async;
   if (synchronous) {
     // A local directive can prove definite assignment later in this pass.
     // It cannot make another source type or syntax error valid.
     const earlyErrors = errors.filter(d => d.code !== 2454);
     if (earlyErrors.length) assertTypeScript(sf, checker, earlyErrors, fail);
-  }
-  if (synchronous) {
     if (fn.asteriskToken || async || fn.type?.kind !== ts.SyntaxKind.VoidKeyword) {
       fail('selected synchronous event requires an explicitly void exported function');
     }
-  } else if (fn.asteriskToken || !async) {
+  } else if (fn.asteriskToken) {
     fail('entry needs an exported async function');
   }
   function promiseValue(type, allowed = undefined) {

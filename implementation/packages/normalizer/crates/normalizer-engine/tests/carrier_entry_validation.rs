@@ -1207,9 +1207,15 @@ fn invalid_carrier_entry_bindings_return_diagnostics() {
             ty: "number".into(),
         },
     )]);
-    assert!(probe("src/Probe.java#Probe.run", gap, vec![], "number")
-        .unwrap_err()
-        .contains("invalid business parameter positions"));
+    let payload = std::panic::catch_unwind(|| {
+        probe("src/Probe.java#Probe.run", gap, vec![], "number")
+    })
+    .unwrap_err();
+    let feedback = payload
+        .downcast_ref::<normalizer_feedback::PanicFeedback>()
+        .unwrap();
+    assert_eq!(feedback.kind, normalizer_feedback::PanicKind::Unreachable);
+    assert!(feedback.reason.contains("contiguous business parameter positions"));
     let mismatch = BTreeMap::from([(
         "x".into(),
         PublicParameter {

@@ -73,18 +73,21 @@ fn exact_decimal_constant_checks_token_coefficient_and_power() {
         json!({"digits":"1", "power":1000001, "negative":false}),
         json!({"digits":"1", "power":-1000001, "negative":false}),
     ] {
-        assert_eq!(
-            constant("decimal", invalid).unwrap_err().to_string(),
-            "invalid exact decimal coefficient or power"
-        );
+        assert_decimal_invariant(invalid, "within the expansion budget");
     }
     for invalid in [
         json!({"digits":"1", "power":0}),
         json!({"digits":"1", "power":0, "negative":false, "extra":true}),
     ] {
-        assert_eq!(
-            constant("decimal", invalid).unwrap_err().to_string(),
-            "invalid exact decimal token"
-        );
+        assert_decimal_invariant(invalid, "complete exact decimal token");
     }
+}
+
+fn assert_decimal_invariant(value: Value, reason: &str) {
+    let payload = std::panic::catch_unwind(|| constant("decimal", value)).unwrap_err();
+    let feedback = payload
+        .downcast_ref::<normalizer_feedback::PanicFeedback>()
+        .unwrap();
+    assert_eq!(feedback.kind, normalizer_feedback::PanicKind::Unreachable);
+    assert!(feedback.reason.contains(reason));
 }

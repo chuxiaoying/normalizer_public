@@ -18,12 +18,14 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     const fields = Object.entries(record.fields).map(([key, type]) => key + ':' + kernelType(type, next));
     return `record<${fields.join(',')}>`;
   }
-  const functions = Object.fromEntries(Array.from(event.helpers, ([key, helper]) => [key, {
-    params: helper.formals.map(({name, type}) => ({name, type: kernelType(type)})),
-    returns: kernelType(helper.returns),
-    origin: {path: 'Prepared.ts', excerpt: helper.excerpt},
-    body: {op: 'action', returns: kernelType(helper.returns), steps: helper.steps},
-  }]));
+  const functions = Object.fromEntries(Array.from(event.helpers, ([key, helper]) => {
+    const params = helper.formals.map(({name, type}) => ({name, type: kernelType(type)}));
+    const returns = kernelType(helper.returns);
+    return [key, {
+      params, returns, origin: {path: 'Prepared.ts', excerpt: helper.excerpt},
+      body: {op: 'action', returns, steps: helper.steps},
+    }];
+  }));
   const ports = {};
   const exceptions = {}, externalResults = {};
   for (const port of event.ports) {
