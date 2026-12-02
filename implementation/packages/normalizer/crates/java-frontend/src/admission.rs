@@ -162,7 +162,6 @@ fn scalar(t: &JavaType) -> bool {
 pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
     class.is_interface()
         && class.fields().is_empty()
-        && (!class.methods().is_empty() || !class.interfaces().is_empty())
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
                 method.body().is_some() && !method.is_default()
@@ -939,10 +938,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
-            if !class.methods().is_empty()
-                || !class.annotations().is_empty()
-                || !class.interfaces().is_empty()
-            {
+            if !class.methods().is_empty() || !class.annotations().is_empty() {
                 return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
             }
             parents.insert(class.full_name(), parent.to_string());
