@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_4a41271d2b5258 470
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_c4e7048616f040 84-106
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-matrix-helper-uses-the-argument-despite-a-namesake-input/case.yaml
+  s_85b97adf1e602f::t_ede42b12519106 1-14
+tests/e2e/cases/topics/collections/collection-nested/NestedValues.total/a-matrix-helper-uses-the-argument-despite-a-namesake-input/src/NestedValues.java
+  s_85b97adf1e602f::t_04fbda72e96555 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1ce37e6af9e306301877d5168e7f2f84910eafbe",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
