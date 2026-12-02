@@ -1,0 +1,47 @@
+tests/e2e/cases/topics/control-flow/control-switch-branch/SwitchMode.classify/break-without-an-enclosing-transfer-target-is-invalid/case.yaml
+  s_85b97adf1e602f::t_9cb3c21869505b 1,4-5,7-8
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/adjacent-bounds-null-partition-phase5-bound-target-write/case.yaml
+  s_85b97adf1e602f::t_c90c2cbcb3178b 1
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/holder-receiver-polling/case.yaml
+  s_85b97adf1e602f::t_524adc6adb0626 1,3-15
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/polling-loop/case.yaml
+  s_85b97adf1e602f::t_707ee4f7fc1b36 1,4,6-8
+tests/e2e/cases/topics/loops-and-termination/java-loop-unknown/ReadinessService.INSTANCE.readWhenReady/loop-with-an-ordinary-local-helper-is-not-external-only/case.yaml
+  s_85b97adf1e602f::t_067b25b610aa92 1,4,6-8
+tests/e2e/cases/topics/loops-and-termination/java-loop-unknown/ReadinessService.INSTANCE.readWhenReady/ordinary-loop-with-a-computed-condition-argument-remains-unproved/case.yaml
+  s_85b97adf1e602f::t_d6cac2fa1dcf5b 1,4,6-8
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/repeated-continue-is-not-a-proof-of-a-finite-symbolic-loop/case.yaml
+  s_85b97adf1e602f::t_23e75889a1d5cc 1,3-19
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/duplicate-induction/case.yaml
+  s_85b97adf1e602f::t_20db31eb8e0480 1,4-5,7-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/field-loop-body-assigns-this/case.yaml
+  s_85b97adf1e602f::t_db06bded17c37c 1,4-5,7-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/nested-loop-body-assigns-outer-counter/case.yaml
+  s_85b97adf1e602f::t_37e9217d327cdc 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/nested-loop-body-assigns-outer-counter/src/Demo.java
+  s_85b97adf1e602f::t_f52f5b88bd716f 6
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/a-constant-bound-with-the-wrong-step-does-not-prove-termination/case.yaml
+  s_85b97adf1e602f::t_099064760e286d 1
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/out-of-range-initial-literal/case.yaml
+  s_85b97adf1e602f::t_b636ae03f30c8f 1,4-5,7-8
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/ZeroTrip.run/unguarded-accumulator-loop/case.yaml
+  s_85b97adf1e602f::t_3db61cc307e31a 1,3-17
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/ZeroTrip.run/unguarded-accumulator-loop/src/ZeroTrip.java
+  s_85b97adf1e602f::t_22ddeabe09e3e9 2-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fc8ace6162fbecaa406d862238ab925031b2b4a3",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
