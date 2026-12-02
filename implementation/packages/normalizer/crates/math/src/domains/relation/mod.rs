@@ -33,8 +33,10 @@ pub struct TableSource {
 /// A projection preserves both its acquired source and the source's domain.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct ProjectedColumn {
-    pub table: TableSource,
-    pub column: String,
+    pub name: String,
+    pub alias: String,
+    pub origin: BaseOrigin,
+    pub value: Expr,
     pub filters: Vec<Expr>,
 }
 
@@ -59,8 +61,9 @@ impl ProjectedColumns {
         }
         columns.sort_by_cached_key(|branch| {
             (
-                branch.table.clone(),
-                branch.column.clone(),
+                branch.name.clone(),
+                branch.origin,
+                canonical_order_key(&branch.value, &DefaultSortContext),
                 branch
                     .filters
                     .iter()
@@ -93,10 +96,10 @@ impl GroupedColumns {
 
 /// A base relation binds either positions in an acquired sequence or rows
 /// from one physical table read. An initial table read has no event handle.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BaseOrigin {
-    Sequence,
     Table(Option<u64>),
+    Sequence,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -223,7 +226,7 @@ impl RelationExpr {
                 input.visit_acquisitions(visit)
             }
             Self::ProjectedUnion(columns) => columns.iter().for_each(|branch| {
-                if let Some(id) = branch.table.snapshot {
+                if let BaseOrigin::Table(Some(id)) = branch.origin {
                     visit(id);
                 }
             }),

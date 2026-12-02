@@ -812,21 +812,25 @@ impl Keys<'_> {
         }
     }
 
+    fn row_source(&self, name: &str, origin: BaseOrigin) -> Rc<CanonicalKey> {
+        match origin {
+            BaseOrigin::Sequence => named_parameter_key(name, "rows"),
+            BaseOrigin::Table(None) => named_entry_snapshot_key(name, "rows"),
+            BaseOrigin::Table(Some(id)) => binding(
+                Class::Reference,
+                "rows",
+                external_identity(self.context, id, &path(name)),
+            ),
+        }
+    }
+
     fn relation(&mut self, relation: &RelationExpr) -> Rc<CanonicalKey> {
         let (operation, payload, children) = match relation {
             RelationExpr::Empty => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:817:1", None, None) },
             RelationExpr::Base { name, origin, .. } => {
                 // The source is a bound input. Local row aliases are introduced
                 // by the relation and do not participate in its source identity.
-                let source = match origin {
-                    BaseOrigin::Sequence => named_parameter_key(name, "rows"),
-                    BaseOrigin::Table(None) => named_entry_snapshot_key(name, "rows"),
-                    BaseOrigin::Table(Some(id)) => binding(
-                        Class::Reference,
-                        "rows",
-                        external_identity(self.context, *id, &path(name)),
-                    ),
-                };
+                let source = self.row_source(name, *origin);
                 ("base", vec![], vec![Some(source)])
             }
             RelationExpr::Vector { value, alias } => {
@@ -867,16 +871,18 @@ impl Keys<'_> {
                             .map(|filter| Some(self.expr(filter)))
                             .collect();
                         filters.sort();
+                        let source = self.row_source(&branch.name, branch.origin);
+                        let value = self.expr(&branch.value);
                         node(
                             Class::Relation,
                             named("projected_column"),
                             vec![],
                             vec![],
-                            vec![
-                                Payload::Table(physical(&branch.table, self.context)),
-                                Payload::Text(branch.column.clone()),
-                            ],
-                            filters,
+                            vec![],
+                            std::iter::once(Some(source))
+                                .chain(std::iter::once(Some(value)))
+                                .chain(filters)
+                                .collect(),
                             None,
                             0,
                             1,

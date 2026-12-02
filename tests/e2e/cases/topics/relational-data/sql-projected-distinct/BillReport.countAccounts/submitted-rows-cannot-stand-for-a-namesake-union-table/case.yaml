@@ -1,8 +1,0 @@
-intent: "投影并集按各分支的物理表声明取列。调用者提供的记录数组即使与已取得的表同名，也不能充当第二张表。"
-entry: src/BillReport.java#BillReport.countAccounts
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/BillReport.java
-  fragments:
-    - "[NORM-PROJECT]"
-    - projected union requires an unordered read-only table

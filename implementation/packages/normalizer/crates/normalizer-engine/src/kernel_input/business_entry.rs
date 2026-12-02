@@ -448,6 +448,34 @@ impl EntryContext {
             .is_some_and(|domain| domain == ty)
     }
 
+    fn record_input_paths(&self) -> BTreeMap<String, std::collections::BTreeSet<String>> {
+        self
+            .parameters
+            .iter()
+            .filter_map(|(name, p)| {
+                let record = self.types.get(p.ty.strip_suffix("[]")?)?;
+                let paths = record
+                    .fields
+                    .iter()
+                    .flat_map(|(member, ty)| {
+                        // A full materialized eager projection may display its
+                        // original two-segment field path in a pure aggregate.
+                        // Only the declared record field can supply that binder.
+                        let nested = self.types.get(ty.trim_end_matches('?'));
+                        std::iter::once(member.clone()).chain(nested.into_iter().flat_map(
+                            move |decl| {
+                                decl.fields
+                                    .keys()
+                                    .map(move |leaf| format!("{member}.{leaf}"))
+                            },
+                        ))
+                    })
+                    .collect::<std::collections::BTreeSet<_>>();
+                Some((name.clone(), paths))
+            })
+            .collect::<BTreeMap<_, _>>()
+    }
+
     pub(super) fn record_array_symbols(&self) -> std::collections::BTreeSet<String> {
         self.parameters
             .iter()
@@ -567,7 +595,7 @@ impl EntryContext {
             &result.temporal_definitions,
             returned,
             &self.scalar_array_symbols(),
-            &self.record_array_symbols(),
+            &self.record_input_paths(),
             &domains,
             names,
             acquired_path,
@@ -625,31 +653,7 @@ impl EntryContext {
             .collect::<BTreeMap<_, _>>();
         let arrays = self.scalar_array_symbols();
         let nested_arrays = self.nested_array_symbols();
-        let record_inputs = self
-            .parameters
-            .iter()
-            .filter_map(|(name, p)| {
-                let record = self.types.get(p.ty.strip_suffix("[]")?)?;
-                let paths = record
-                    .fields
-                    .iter()
-                    .flat_map(|(member, ty)| {
-                        // A full materialized eager projection may display its
-                        // original two-segment field path in a pure aggregate.
-                        // Only the declared record field can supply that binder.
-                        let nested = self.types.get(ty.trim_end_matches('?'));
-                        std::iter::once(member.clone()).chain(nested.into_iter().flat_map(
-                            move |decl| {
-                                decl.fields
-                                    .keys()
-                                    .map(move |leaf| format!("{member}.{leaf}"))
-                            },
-                        ))
-                    })
-                    .collect::<std::collections::BTreeSet<_>>();
-                Some((name.clone(), paths))
-            })
-            .collect::<BTreeMap<_, _>>();
+        let record_inputs = self.record_input_paths();
         let identities = self.source_identity_names(result);
         let heap_keys = self.source_identity_keys(result, &identities);
         let publication = match &output {
@@ -719,18 +723,26 @@ impl EntryContext {
                     }
                     scalar_element |=
                         super::business_relation::is_scalar_array_relation(relation, &arrays);
-                    // DISTINCT changes row multiplicity, not the source
-                    // of the aggregate's lexically bound row fields.
+                    let mut bind_record = |name: &str, alias: &str| {
+                        if let Some(fields) = record_inputs.get(name) {
+                            record_rows.entry(alias.into()).or_default().extend(fields.iter().cloned());
+                        }
+                    };
+                    // DISTINCT changes row multiplicity but preserves its binder.
                     let binding = match relation {
                         crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
                         source => source,
                     };
-                    if let Some((name, alias, BaseOrigin::Sequence)) = super::business_relation::relation_base(binding) {
-                        if let Some(fields) = record_inputs.get(name) {
-                            record_rows
-                                .entry(alias.into())
-                                .or_default()
-                                .extend(fields.iter().cloned());
+                    if let Some((name, alias, BaseOrigin::Sequence)) =
+                        super::business_relation::relation_base(binding)
+                    {
+                        bind_record(name, alias);
+                    }
+                    if let crate::kernel_input::RelationExpr::ProjectedUnion(branches) = relation {
+                        for branch in branches.iter() {
+                            if branch.origin == BaseOrigin::Sequence {
+                                bind_record(&branch.name, &branch.alias);
+                            }
                         }
                     }
                 }

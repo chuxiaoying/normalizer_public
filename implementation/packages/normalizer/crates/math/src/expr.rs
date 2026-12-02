@@ -875,10 +875,8 @@ fn walk_relation_expr<F: FnMut(&Expr) -> bool>(
         | RelationExpr::Grouped(_)
         | RelationExpr::RecordProjection { .. } => {}
         RelationExpr::ProjectedUnion(branches) => branches.iter().for_each(|branch| {
-            branch
-                .filters
-                .iter()
-                .for_each(|predicate| predicate.walk_pruned(f))
+            branch.value.walk_pruned(f);
+            branch.filters.iter().for_each(|predicate| predicate.walk_pruned(f));
         }),
         RelationExpr::Vector { value, .. } => value.walk_pruned(f),
         RelationExpr::Select { predicate, input } => {
@@ -1026,10 +1024,8 @@ impl ExprProfile {
             R::ProjectedUnion(columns) => {
                 let mut parent = Self::leaf();
                 for branch in columns.iter() {
-                    parent.vars.insert(branch.table.name.clone());
-                    parent
-                        .vars
-                        .insert(format!("{}.{}", branch.table.name, branch.column));
+                    parent.vars.insert(branch.name.clone());
+                    parent.include_child(branch.value.1.as_ref());
                     for predicate in &branch.filters {
                         parent.include_child(predicate.1.as_ref());
                     }

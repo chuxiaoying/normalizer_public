@@ -150,6 +150,7 @@ fn rebuild_relation_with_children_simplified(
         RelationExpr::ProjectedUnion(branches) => {
             let mut mapped = branches.iter().map(|branch| {
                 let mut branch = branch.clone();
+                branch.value = recurse(&branch.value);
                 branch.filters = branch.filters.iter().map(recurse).collect();
                 branch
             });

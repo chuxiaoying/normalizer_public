@@ -117,15 +117,51 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         let selection = branches
             .iter()
             .map(|branch| {
-                let from = table_reference(&branch.table.name, branch.table.snapshot, ctx)?;
-                let mut sql = format!("  SELECT {distinct}{} FROM {from}", branch.column);
+                let namespace = |name: String, namespace: &str| {
+                    let collides = branches.iter().any(|peer| {
+                        peer.name == branch.name && (peer.origin == BaseOrigin::Sequence)
+                            != (branch.origin == BaseOrigin::Sequence)
+                    });
+                    if collides && !name.starts_with(&format!("{namespace}.")) {
+                        format!("{namespace}.{name}")
+                    } else {
+                        name
+                    }
+                };
+                let from = match branch.origin {
+                    BaseOrigin::Table(Some(snapshot)) =>
+                        table_reference(&branch.name, Some(snapshot), ctx)?,
+                    BaseOrigin::Table(None) => namespace(branch.name.clone(), "E"),
+                    BaseOrigin::Sequence =>
+                        namespace(super::array_name(&branch.name, ctx), "P"),
+                };
+                let previous = ctx.projected_table.replace(branch.alias.clone());
+                let alias = format!("{}.", branch.alias);
+                let column = branch.value.as_row_value().and_then(|path| path.strip_prefix(&alias));
+                let projection = column.map(str::to_owned)
+                    .unwrap_or_else(|| crate::format_expr_with_ctx(&branch.value, ctx));
                 let mut filters: Vec<_> = branch.filters.iter().collect();
                 sort_predicates(&mut filters, ctx);
-                for (index, filter) in filters.into_iter().enumerate() {
-                    sql.push_str(if index == 0 { " WHERE " } else { " AND " });
-                    let previous = ctx.projected_table.replace(branch.table.name.clone());
-                    sql.push_str(&predicate_text(filter, ctx));
-                    ctx.projected_table = previous;
+                let mut qualifier_needed = false;
+                for value in filters.iter().copied().chain(column.is_none().then_some(&branch.value)) {
+                    value.walk(&mut |node| {
+                        qualifier_needed |= node.as_row_value().is_some_and(|path| {
+                            path.starts_with(&alias) && ctx.projected_column_label(path) == path
+                        });
+                    });
+                }
+                let predicates: Vec<_> =
+                    filters.into_iter().map(|filter| predicate_text(filter, ctx)).collect();
+                ctx.projected_table = previous;
+                let from = if branch.origin == BaseOrigin::Sequence && qualifier_needed {
+                    format!("{from} AS {}", branch.alias)
+                } else {
+                    from
+                };
+                let mut sql = format!("  SELECT {distinct}{projection} FROM {from}");
+                if !predicates.is_empty() {
+                    sql.push_str(" WHERE ");
+                    sql.push_str(&predicates.join(" AND "));
                 }
                 Some(sql)
             })

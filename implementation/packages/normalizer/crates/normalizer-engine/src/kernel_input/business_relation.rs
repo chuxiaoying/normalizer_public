@@ -596,49 +596,38 @@ impl<'a> Engine<'a> {
                 let RelationExpr::Base { name, alias, origin } = input else {
                     normalizer_feedback::unreachable!("projected union needs bound table rows")
                 };
-                let BaseOrigin::Table(snapshot) = origin else {
-                    return Err(fail("projected union requires an unordered read-only table"));
-                };
                 let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
                     return Err(fail(format!(
                         "projected union requires a declared scalar field: {source}.{field}"
                     )));
                 };
-                let columns =
-                    self.source_relations.tables.get(name).expect_invariant(
-                        "the checked projected union retains its table declaration",
-                    );
-                let (column, ty) = expression
-                    .as_row_value()
-                    .and_then(|path| path.split_once('.'))
-                    .and_then(|qualified @ (_, column)| {
-                        let declared = owned_column_domain(columns, alias, qualified)?;
-                        let domain = super::business_sql::column_type(ty, false)?;
-                        let present = declared == domain
-                            || (declared == "text?" && domain == "text" && filters.iter().any(|filter| {
-                                let mut present = false;
-                                filter.for_each_conjunct(|term| {
-                                    present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
-                                        if (left == expression && right.is_null())
-                                            || (right == expression && left.is_null()));
-                                });
-                                present
-                            }));
-                        present.then_some((column, domain))
-                    })
-                    .ok_or_else(|| {
-                        fail("projected union field must be a direct nonnullable table column")
-                    })?;
+                let domain = super::business_sql::column_type(ty, false)
+                    .ok_or_else(|| fail("projected union requires a business scalar projection"))?;
+                let requires_presence = expression.may_observe_sql_unknown()
+                    || expression.text_row_nullable() == Some(true)
+                    || expression.as_sym_var().is_some_and(|input| input.primitive_type() == "text?");
+                let present = !requires_presence || filters.iter().any(|filter| {
+                    let mut present = false;
+                    filter.for_each_conjunct(|term| {
+                        present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
+                            if (left == expression && right.is_null())
+                                || (right == expression && left.is_null()));
+                    });
+                    present
+                });
+                need(
+                    present && !expression.is_null(),
+                    "projected union requires a nonnull scalar projection",
+                )?;
                 Ok((
                     r::ProjectedColumn {
-                        table: TableSource {
-                            name: name.clone(),
-                            snapshot: *snapshot,
-                        },
-                        column: column.into(),
+                        name: name.clone(),
+                        alias: alias.clone(),
+                        origin: *origin,
+                        value: expression.clone(),
                         filters,
                     },
-                    ty,
+                    domain,
                 ))
             };
         let (first, ty) = projection(first)?;
@@ -1583,13 +1572,13 @@ pub(super) fn is_table_expression(
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
         use math::RelationAggregateKind::*;
-        // The constructor checks the common domain and the provenance of
-        // every branch. Nullable columns have an explicit non-null filter.
+        // Scalar projections and filters are checked by the outer walker.
         if let RelationExpr::ProjectedUnion(branches) = relation {
             return matches!(kind, Count | Exists)
-                && branches.iter().all(|branch| tables
-                    .get(&branch.table.name)
-                    .is_some_and(|columns| columns.contains_key(&branch.column)));
+                && branches.iter().all(|branch| match branch.origin {
+                    BaseOrigin::Table(_) => tables.contains_key(&branch.name),
+                    BaseOrigin::Sequence => record_inputs.contains_key(&branch.name),
+                });
         }
         return match kind {
             // The aggregate constructors require a projection for these kinds.

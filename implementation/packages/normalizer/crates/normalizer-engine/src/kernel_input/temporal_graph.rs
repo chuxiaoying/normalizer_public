@@ -39,7 +39,7 @@ type TableColumns = BTreeMap<String, BTreeMap<String, String>>;
 
 struct RelationSources<'a> {
     arrays: &'a BTreeSet<String>,
-    record_arrays: &'a BTreeSet<String>,
+    record_arrays: &'a BTreeMap<String, BTreeSet<String>>,
     parameters: &'a BTreeMap<String, String>,
     tables: &'a TableColumns,
 }
@@ -48,6 +48,7 @@ struct RelationSources<'a> {
 enum RowSlot<'a> {
     Scalar(&'a str),
     NestedArray(&'a str),
+    Record { alias: &'a str, fields: &'a BTreeSet<String> },
     Table {
         alias: &'a str,
         columns: &'a BTreeMap<String, String>,
@@ -58,6 +59,9 @@ impl RowSlot<'_> {
     fn binds(&self, field: &str) -> bool {
         match self {
             Self::Scalar(alias) | Self::NestedArray(alias) => field == *alias,
+            Self::Record { alias, fields } => field
+                .split_once('.')
+                .is_some_and(|(owner, field)| owner == *alias && fields.contains(field)),
             Self::Table { alias, columns } => field
                 .split_once('.')
                 .is_some_and(|(owner, field)| owner == *alias && columns.contains_key(field)),
@@ -156,7 +160,7 @@ fn closed_computed_value(
             use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
             if kind == Count
                 && matches!(relation, RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence }
-                    if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains(name)))
+                    if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains_key(name)))
                 && select.is_none()
             {
                 return false;
@@ -203,18 +207,19 @@ fn closed_computed_value(
                 }
                 RelationExpr::ProjectedUnion(branches) => {
                     closed = { normalizer_feedback::expect_condition(matches!(kind, Count | Exists), true, "projected union observes cardinality or presence"); branches.iter().all(|branch| {
-                            let Some(columns) =
-                                acquired_columns(&branch.table, sources.tables, acquired_table)
-                            else {
-                                return false;
+                            let slot = match branch.origin {
+                                BaseOrigin::Table(snapshot) => {
+                                    let table = math::domains::relation::TableSource { name: branch.name.clone(), snapshot };
+                                    acquired_columns(&table, sources.tables, acquired_table)
+                                        .map(|columns| RowSlot::Table { alias: &branch.alias, columns })
+                                }
+                                BaseOrigin::Sequence => sources.record_arrays.get(&branch.name)
+                                    .map(|fields| RowSlot::Record { alias: &branch.alias, fields }),
                             };
-                            if !columns.contains_key(&branch.column) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:213:32", None, None) }
+                            let Some(slot) = slot else { return false; };
                             let mut scoped = rows.to_vec();
-                            scoped.push(RowSlot::Table {
-                                alias: &branch.table.name,
-                                columns,
-                            });
-                            branch.filters.iter().all(|value| {
+                            scoped.push(slot);
+                            std::iter::once(&branch.value).chain(&branch.filters).all(|value| {
                                 closed_computed_value(
                                     value,
                                     &scoped,
@@ -301,7 +306,7 @@ pub(super) fn publish(
     nodes: &[Definition],
     expression: Option<&Expr>,
     arrays: &BTreeSet<String>,
-    record_arrays: &BTreeSet<String>,
+    record_arrays: &BTreeMap<String, BTreeSet<String>>,
     domains: &BTreeMap<String, String>,
     names: &BTreeMap<String, String>,
     acquired_path: impl Fn(u64, &[String]) -> Option<String>,

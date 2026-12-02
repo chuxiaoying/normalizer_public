@@ -75,7 +75,7 @@ impl SymVarOrigin {
         }
     }
 
-    pub(crate) fn primitive_type(&self) -> &str {
+    pub fn primitive_type(&self) -> &str {
         match self {
             Self::Parameter { primitive_type, .. }
             | Self::External { primitive_type, .. }
