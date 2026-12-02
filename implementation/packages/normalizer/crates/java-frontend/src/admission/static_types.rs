@@ -200,6 +200,7 @@ impl Admission<'_> {
             && !self.assembly.is_some_and(|r| {
                 r.dependency(&self.class.full_name(), field.name())
                     .is_some()
+                    || r.assembled_scalar(field.name()).is_some()
             })
     }
 

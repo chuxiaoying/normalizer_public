@@ -174,6 +174,7 @@ struct Lowering<'a> {
     entry_locator: &'a str,
     entry_owner: String,
     assembly: BTreeMap<String, BoundAssembly>,
+    assembled_scalars: BTreeMap<String, (Domain, Node)>,
     instance: bool,
     receiver_layout: Option<usize>,
     state_domains: Scope,
@@ -278,6 +279,7 @@ fn lower_graph<'a>(
         entry_locator: &entry.locator,
         entry_owner: owner.full_name(),
         assembly: BTreeMap::new(),
+        assembled_scalars: BTreeMap::new(),
         instance: entry.receiver.is_some(),
         receiver_layout: None,
         state_domains: Scope::new(),
@@ -322,6 +324,10 @@ fn lower_graph<'a>(
                     return None;
                 }
                 lowering.state_domains.insert(field.name().into(), domain);
+            } else if let Some(literal) = receiver.assembled_scalar(field.name()) {
+                let domain = lowering.field_domain(owner, field)?;
+                let value = lowering.destination_expression(literal, &Scope::new(), domain)?;
+                lowering.assembled_scalars.insert(field.name().into(), (domain, value));
             } else if let Some(link) = receiver.dependency(&owner.full_name(), field.name()) {
                 let target = program.find_class(&link.target_class)?;
                 // A dependency link is only built between object carriers, so
@@ -1402,18 +1408,25 @@ impl<'a> Lowering<'a> {
         self.field_domain(class, field)
     }
 
-    fn bound_assembly(&self, expression: &J, scope: &Scope) -> Option<&BoundAssembly> {
+    fn assembly_member<'j>(&self, expression: &'j J, scope: &Scope) -> Option<&'j str> {
         if self.receiver_layout.is_some() || self.owner.full_name() != self.entry_owner {
             return None;
         }
-        let member = match expression {
+        Some(match expression {
             J::Ident(name) if !scope.contains_key(name) => name,
             J::FieldAccess { target, field } if matches!(target.as_ref(),J::Ident(name) if name=="this") => {
                 field
             }
             _ => return None,
-        };
-        self.assembly.get(member)
+        })
+    }
+
+    fn bound_assembly(&self, expression: &J, scope: &Scope) -> Option<&BoundAssembly> {
+        self.assembly.get(self.assembly_member(expression, scope)?)
+    }
+
+    fn bound_assembled_scalar(&self, expression: &J, scope: &Scope) -> Option<&(Domain, Node)> {
+        self.assembled_scalars.get(self.assembly_member(expression, scope)?)
     }
 
     fn entry_field(&self, expression: &J, scope: &Scope) -> Option<String> {

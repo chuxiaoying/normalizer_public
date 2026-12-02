@@ -52,6 +52,34 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
+    let declarations = [
+        "class Counter {
+             final int delta;
+             Counter(int delta) { this.delta = delta; }
+             int add(int delta) { return delta + this.delta; }
+         }",
+        "record Counter(int delta) {
+             int add(int delta) { return delta + this.delta; }
+         }",
+    ];
+    for receiver in declarations {
+        let source = format!(
+            "{receiver} class Entry {{ static final Counter INSTANCE = new Counter(5); }}"
+        );
+        let lowered = lower_at(&source, "src/Entry.java#Entry.INSTANCE.add")
+            .expect("the selected assembly proves the final field");
+        let Node::Add { left, right } = &lowered.functions[&lowered.entry].body else {
+            panic!("both source operands must survive");
+        };
+        assert!(matches!(left.as_ref(), Node::Var { name } if name == "delta"));
+        assert!(matches!(right.as_ref(), Node::Const(value)
+            if value.value.as_lit().unwrap().as_integer().unwrap().to_string() == "5"));
+        assert!(lowered.context.environment.is_empty());
+    }
+}
+
+#[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
     fs::create_dir(&root).unwrap();

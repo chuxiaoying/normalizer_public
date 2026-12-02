@@ -16,6 +16,11 @@ impl Lowering<'_> {
                 (scope[name], Node::Var { name: name.clone() })
             }
             J::Ident(_) | J::FieldAccess { .. }
+                if self.bound_assembled_scalar(expression, scope).is_some() =>
+            {
+                self.bound_assembled_scalar(expression, scope)?.clone()
+            }
+            J::Ident(_) | J::FieldAccess { .. }
                 if self.bound_assembly(expression, scope).is_some() =>
             {
                 let slot = self.bound_assembly(expression, scope)?;

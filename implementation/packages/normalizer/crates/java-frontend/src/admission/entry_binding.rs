@@ -43,6 +43,7 @@ pub(crate) struct SourceReceiver {
     // The key is the real static receiver field and its injected member,
     // not the service class name (two roots may have the same class).
     links: BTreeMap<String, BTreeMap<String, AssemblyLink>>,
+    scalar_fields: BTreeMap<String, JavaExpr>,
     pub(crate) startup_setters: BTreeSet<String>,
 }
 
@@ -67,11 +68,10 @@ enum AssemblyArgument<'a> {
     Object(&'a JavaClass),
 }
 
-/// The implicit constructor of an ordinary class has no parameters. A
-/// record instead has its canonical component parameters, even though the
-/// source parser does not synthesize a constructor declaration.
-fn has_zero_argument_implicit_constructor(class: &JavaClass) -> bool {
-    !class.is_record() || class.fields().is_empty()
+#[derive(Default)]
+struct ConstructorFields {
+    dependencies: BTreeMap<String, AssemblyLink>,
+    scalars: BTreeMap<String, JavaExpr>,
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
@@ -92,6 +92,10 @@ fn plain_or_nullable_field(owner: &JavaClass, field: &JavaField) -> bool {
 }
 
 impl SourceReceiver {
+    pub(crate) fn assembled_scalar(&self, member: &str) -> Option<&JavaExpr> {
+        self.scalar_fields.get(member)
+    }
+
     pub(crate) fn dependency(&self, owner: &str, member: &str) -> Option<&AssemblyLink> {
         self.links
             .get(&self.field)?
@@ -179,7 +183,7 @@ impl SourceReceiver {
         caller: &JavaClass,
         class: &JavaClass,
         args: &[JavaExpr],
-    ) -> Result<BTreeMap<String, AssemblyLink>> {
+    ) -> Result<ConstructorFields> {
         if class.is_interface()
             || class.supertype().is_some()
             || !class.static_initializers().is_empty()
@@ -196,23 +200,26 @@ impl SourceReceiver {
             }
             Some(selected)
         } else {
-            if !has_zero_argument_implicit_constructor(class) {
-                return Err("record components require a canonical constructor; not inert receiver assembly".into());
-            }
             None
         };
         let params = constructor.map(|m| m.params()).unwrap_or_default();
-        if params.len() != args.len() {
+        let parameter_types: Vec<_> = match constructor {
+            Some(_) => params.iter().map(|(ty, _)| ty).collect(),
+            None if class.is_record() => class.fields().iter().map(JavaField::java_type).collect(),
+            None => Vec::new(),
+        };
+        if parameter_types.len() != args.len() {
             return Err("unsupported or mismatched receiver constructor arguments".into());
         }
-        let checked_args = params
-            .iter()
+        let checked_args = parameter_types
+            .into_iter()
             .zip(args)
-            .map(|((ty, _), arg)| assembly_argument(program, ty, arg))
+            .map(|(ty, arg)| assembly_argument(program, ty, arg))
             .collect::<Option<Vec<_>>>()
             .ok_or("unsupported or mismatched receiver constructor arguments")?;
         let mut attached_ports = BTreeSet::new();
-        let mut dependencies = BTreeMap::new();
+        let mut fields = ConstructorFields::default();
+        let mut stores = Vec::new();
         if let Some(constructor) = constructor {
             if !startup_throws_admitted(program, class, constructor) {
                 return Err("receiver constructor may throw".into());
@@ -246,28 +253,38 @@ impl SourceReceiver {
                     .ok_or(
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
-                if crate::admission::source_ports::marked(class, declaration) {
-                    if !matches!(checked_args[index], AssemblyArgument::Object(_)) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/entry_binding.rs:232:24", None, None) }
-                    attached_ports.insert(field.as_str());
-                } else if !crate::admission::entry_state(class, declaration) {
-                    let AssemblyArgument::Object(dependency) = checked_args[index] else {
-                        return Err(
-                            "receiver constructor writes a field outside its entry contract".into(),
-                        );
-                    };
-                    if !plain_or_nullable_field(class, declaration) {
-                        return Err(
-                            "receiver constructor writes a field outside its entry contract".into(),
+                stores.push((declaration, index));
+            }
+        } else if class.is_record() {
+            // The implicit canonical constructor stores each component
+            // from the corresponding argument in header order.
+            stores.extend(class.fields().iter().zip(0..));
+        }
+        for (declaration, index) in stores {
+            let field = declaration.name();
+            if crate::admission::source_ports::marked(class, declaration) {
+                if !matches!(checked_args[index], AssemblyArgument::Object(_)) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/entry_binding.rs:232:24", None, None) }
+                attached_ports.insert(field);
+            } else if !crate::admission::entry_state(class, declaration) {
+                let outside_contract = "receiver constructor writes a field outside its entry contract";
+                if !plain_or_nullable_field(class, declaration) {
+                    return Err(outside_contract.into());
+                }
+                match checked_args[index] {
+                    AssemblyArgument::Object(dependency) => {
+                        fields.dependencies.insert(
+                            field.to_owned(),
+                            AssemblyLink {
+                                receiver_class: class.full_name(),
+                                object: AssemblyObject::ConstructorArgument(index),
+                                target_class: dependency.full_name(),
+                            },
                         );
                     }
-                    dependencies.insert(
-                        field.to_owned(),
-                        AssemblyLink {
-                            receiver_class: class.full_name(),
-                            object: AssemblyObject::ConstructorArgument(index),
-                            target_class: dependency.full_name(),
-                        },
-                    );
+                    AssemblyArgument::Literal if declaration.is_final() => {
+                        fields.scalars.insert(field.to_owned(), args[index].clone());
+                    }
+                    AssemblyArgument::Literal => return Err(outside_contract.into()),
                 }
             }
         }
@@ -280,7 +297,7 @@ impl SourceReceiver {
         }
         // Executable uses of plain receiver fields are rejected by the
         // scope-aware source gate; an unused declaration need not become E.
-        Ok(dependencies)
+        Ok(fields)
     }
     fn certify_static_assembly(&mut self, program: &JavaProgram, root: &JavaClass) -> Result<()> {
         self.assembly_fields.insert(self.field.clone());
@@ -419,10 +436,8 @@ fn inert_singleton_target<'a>(
         return None;
     }
     let class = program.find_class(target)?;
-    if !SourceReceiver::certify(program, owner, class, args)
-        .ok()?
-        .is_empty()
-    {
+    let fields = SourceReceiver::certify(program, owner, class, args).ok()?;
+    if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
         return None;
     }
     Some(class)
@@ -651,13 +666,15 @@ impl SourceEntry {
                 field: field.name().into(),
                 assembly_fields: BTreeSet::new(),
                 links: BTreeMap::new(),
+                scalar_fields: BTreeMap::new(),
                 startup_setters: BTreeSet::new(),
             };
-            let dependencies = SourceReceiver::certify(program, class, declaration, args)
+            let fields = SourceReceiver::certify(program, class, declaration, args)
                 .map_err(|detail| fail(&detail))?;
-            if !dependencies.is_empty() {
-                receiver.links.insert(field.name().into(), dependencies);
+            if !fields.dependencies.is_empty() {
+                receiver.links.insert(field.name().into(), fields.dependencies);
             }
+            receiver.scalar_fields = fields.scalars;
             receiver
                 .certify_static_assembly(program, class)
                 .map_err(|detail| fail(&detail))?;
