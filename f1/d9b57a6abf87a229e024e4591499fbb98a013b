@@ -1,0 +1,33 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/tuple_observation.rs
+  s_bf25257a817dfa::t_41c52d2ed84e26 32-38
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_a23d9a2772e593 1133-1137
+implementation/tools/frontend/module-tuple.mjs
+  s_85b97adf1e602f::t_36e75728a8b609 108-109,114-127,129,131,222
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_c52e514e110e38 125-126,145-148,150-151
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f1d9b57a6abf87a229e024e4591499fbb98a013b",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
