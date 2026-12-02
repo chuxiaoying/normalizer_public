@@ -164,6 +164,22 @@ export function readModuleProjection(modulePath, source, entryName) {
       fail('only initialized let or const bindings may precede a component projection return');
     }
     for (const declaration of st.declarationList.declarations) {
+      if (ts.isObjectBindingPattern(declaration.name) && declaration.initializer) {
+        const base = lowerExpression(declaration.initializer, sf, lowerLiteralKey);
+        const members = declaration.name.elements;
+        if (members.length && (base.op === 'read' || base.op === 'var') && members.every(member => {
+          const field = member.propertyName ?? member.name;
+          return !member.dotDotDotToken && !member.initializer && ts.isIdentifier(member.name)
+            && (ts.isIdentifier(field) || ts.isStringLiteral(field));
+        })) {
+          const path = base.target ?? [base.name];
+          for (const member of members) {
+            const field = member.propertyName ?? member.name;
+            locals.push({name: member.name.text, value: {op: 'read', target: [...path, field.text]}});
+          }
+          continue;
+        }
+      }
       if (!ts.isIdentifier(declaration.name) || !declaration.initializer) fail('projection local requires a named initializer');
       const initial = unwrapParens(declaration.initializer);
       if (ts.isStringLiteral(initial)) literalKeys.set(declaration, initial.text);
