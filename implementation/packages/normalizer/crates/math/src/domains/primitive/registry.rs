@@ -87,6 +87,17 @@ impl FuncRegistry {
             name_arity_index: HashMap::new(),
         }
     }
+
+    fn existing_key(
+        &self,
+        signature: &(String, Vec<crate::primitive_enum::Primitive>),
+        return_type: Option<crate::Primitive>,
+        semantics: &FuncSemantics,
+    ) -> Option<FuncKey> {
+        let &key = self.name_arity_index.get(signature)?;
+        verify_repeated_contract(&self.entries[key.0 as usize], return_type, semantics);
+        Some(key)
+    }
 }
 
 fn registry() -> &'static RwLock<FuncRegistry> {
@@ -129,14 +140,12 @@ pub fn register_func(
     // Recheck under the writer so concurrent first registrations share a key.
     {
         let current = reg.read().unwrap();
-        if let Some(&key) = current.name_arity_index.get(&key_hint) {
-            verify_repeated_contract(&current.entries[key.0 as usize], return_type, &semantics);
+        if let Some(key) = current.existing_key(&key_hint, return_type, &semantics) {
             return key;
         }
     }
     let mut writer = reg.write().unwrap();
-    if let Some(&key) = writer.name_arity_index.get(&key_hint) {
-        verify_repeated_contract(&writer.entries[key.0 as usize], return_type, &semantics);
+    if let Some(key) = writer.existing_key(&key_hint, return_type, &semantics) {
         return key;
     }
     let key = FuncKey(
