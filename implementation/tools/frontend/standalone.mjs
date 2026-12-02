@@ -91,7 +91,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
   for (const member of members) {
     if (!ts.isPropertySignature(member) || member.questionToken || !ts.isIdentifier(member.name)) return;
     const key = member.name.text;
-    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key) || fields.has(key)) return;
+    if (fields.has(key)) return;
     const property = checker.getPropertyOfType(type, key);
     if (!property) panic.unexpected("coverage blind spot: frontend/standalone.mjs:88:20");
     const actual = checker.getTypeOfSymbolAtLocation(property, node);
