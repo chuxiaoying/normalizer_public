@@ -790,7 +790,7 @@ impl Lowering<'_> {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
                 }
-                S::ExprStmt(expression @ J::MethodCall { .. }) => {
+                S::ExprStmt(expression @ (J::MethodCall { .. } | J::New { .. })) => {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
                 }
