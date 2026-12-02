@@ -1,0 +1,41 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_525c3d6849e8cd 716-717
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_85b97adf1e602f::t_63ae8f796e17e0 501,505
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_6c4b1e50229afa 346,477
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_580f99b6e57830 828
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_bf8b33451efd04 34-57
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_65358bd825b580 96-99
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_a20d58da093cf6 357,1257,1328
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_85b97adf1e602f::t_84fd8fb025dd67 188
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_receiver_state.rs
+  s_85b97adf1e602f::t_58715719eed87c 38
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_d566e8a1be7f7b 1248-1250,1327-1334
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/decimal-state-write-keeps-the-acquired-fraction/case.yaml
+  s_85b97adf1e602f::t_1537a7feed2e1f 1-13
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/decimal-state-write-keeps-the-acquired-fraction/src/Counter.java
+  s_85b97adf1e602f::t_ffff68877a9bff 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "bf1e8a17968c3f47f11ac61519daabba809a7719",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
