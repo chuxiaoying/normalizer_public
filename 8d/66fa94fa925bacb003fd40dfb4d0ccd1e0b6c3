@@ -1,0 +1,22 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  h_c70aa1407e9daa 119
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  h_c70aa1407e9daa 670-677
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  h_c70aa1407e9daa 368-391
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-short-slot-cannot-implicitly-narrow-a-variable-int/case.yaml
+  h_c70aa1407e9daa 1-6
+tests/e2e/cases/topics/unified-canonical-form/canonical-constant-array/CanonicalArray.digits/a-short-slot-cannot-implicitly-narrow-a-variable-int/src/CanonicalArray.java
+  h_c70aa1407e9daa 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8d66fa94fa925bacb003fd40dfb4d0ccd1e0b6c3",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
