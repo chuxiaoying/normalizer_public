@@ -51,10 +51,7 @@ CANONICAL_PERS_SCHEMA = "normalizer.pers/1"
 
 
 def _lines(path: Path) -> int:
-    try:
-        return len(path.read_text().splitlines())
-    except UnicodeDecodeError:
-        return 0
+    return len(path.read_text(encoding="utf-8").splitlines())
 
 
 def _local_dependencies(manifest: Path) -> list[str]:
@@ -149,11 +146,12 @@ def _protocol_usage(root: Path) -> tuple[list[Path], list[str], list[dict]]:
     obsolete_active: list[str] = []
     violations: list[dict] = []
     for path in active_files:
+        relative = str(path.relative_to(root))
         try:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
+            violations.append({"path": relative, "reason": "active protocol material is not UTF-8"})
             continue
-        relative = str(path.relative_to(root))
         schemas = {match[1] for match in OBSOLETE_PROTOCOL.finditer(text)}
         if schemas:
             obsolete_active.append(relative)
@@ -281,8 +279,8 @@ def score(report: dict) -> dict:
     missing = len(report["required_paths_missing"])
     cycles = len(report["crate_cycles"])
     large_count = len(report["rust"]["files_over_3000_lines"])
-    maintenance_violations = report.get("maintenance_contract", {}).get("violations", [])
-    protocol_violations = report.get("kernel_input_contract", {}).get("violations", [])
+    maintenance_violations = report["maintenance_contract"]["violations"]
+    protocol_violations = report["kernel_input_contract"]["violations"]
     dimensions = {
         "boundary": 100 if cycles == 0 else 0,
         "discoverability": round(100 * (1 - missing / len(REQUIRED_PATHS)), 2),

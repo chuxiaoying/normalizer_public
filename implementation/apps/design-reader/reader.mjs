@@ -10,7 +10,6 @@ const appDir = await realpath(fileURLToPath(new URL('.', import.meta.url)));
 const root = await realpath(resolve(appDir, '../../..'));
 const host = '127.0.0.1';
 const defaultPort = 4176;
-const identity = `Normalizer Design Reader\n${root}`;
 let linkedSources = new Set();
 
 async function renderPage(offline) {
@@ -55,7 +54,6 @@ async function serve(open) {
     try {
       const { pathname } = new URL(req.url, address);
       if (pathname === '/' || pathname === '/index.html') return send(200, 'text/html', await renderPage(false));
-      if (pathname === '/_reader') return send(200, 'text/plain', identity);
       if (linkedSources.has(pathname)) {
         const filename = await realpath(join(root, decodeURIComponent(pathname.slice('/source/'.length))));
         const path = relative(root, filename);
@@ -88,7 +86,7 @@ async function serve(open) {
   process.once('SIGINT', close);
   process.once('SIGTERM', close);
   try {
-    await listenReader(server, { host, defaultPort, identity, appDir });
+    await listenReader(server, { host, defaultPort });
     port = server.address().port;
     address = `http://${host}:${port}`;
     console.log(address);

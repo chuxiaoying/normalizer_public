@@ -8,8 +8,12 @@ use crate::{
 };
 
 pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
+    try_simplify(expr, ctx).unwrap_or_else(|| expr.clone())
+}
+
+fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
     let ExprKind::BinOp { op, left, right } = expr.kind() else {
-        return expr.clone();
+        return None;
     };
 
     let left_case = left.as_case_when();
@@ -24,32 +28,32 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
             && left == right
             && acquired_integer(left)
         {
-            return b::lit_int(0);
+            return Some(b::lit_int(0));
         }
         if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) {
             if let Some(candidate) = reduce_same_partition(expr, *op, left, right, ctx) {
-                return candidate;
+                return Some(candidate);
             }
         }
-        return expr.clone();
+        return None;
     }
 
     if matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
         if let Some(candidate) = reduce_text_comparison(expr, *op, left, right, ctx) {
-            return candidate;
+            return Some(candidate);
         }
     }
 
     if *op == BinOpKind::Add {
         if let Some(candidate) = reduce_text_concatenation(expr, left, right, ctx) {
-            return candidate;
+            return Some(candidate);
         }
     }
 
     if matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul) || op.comparison().is_some() {
-        return reduce_integer_case(expr, *op, left, right, ctx).unwrap_or_else(|| expr.clone());
+        return reduce_integer_case(expr, *op, left, right, ctx);
     }
-    expr.clone()
+    None
 }
 
 /// Zip two complete selections only when their acquired Boolean partition is

@@ -1,12 +1,7 @@
-import { execFile } from 'node:child_process';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
-import { promisify } from 'node:util';
-
-const run = promisify(execFile);
 
 function listen(server, ...args) {
   return new Promise((resolve, reject) => {
@@ -91,48 +86,11 @@ export async function claimReader(root, stop) {
   return control;
 }
 
-// The pre-control-socket launcher ran from appDir with a relative script name.
-// Confirm its HTTP identity, listening PID, UID, command, and cwd before asking
-// it to exit. Missing process tools or ambiguous ownership mean leave it alone.
-async function stopLegacyReader(address, identity, appDir) {
-  const options = { timeout: 700, env: { ...process.env, LC_ALL: 'C' } };
-  const port = new URL(address).port;
-  const listener = async () => (await run('lsof', ['-nP', '-t', '-iTCP:' + port, '-sTCP:LISTEN'], options)).stdout.trim();
-  try {
-    const response = await fetch(address + '/_reader', { redirect: 'error', signal: AbortSignal.timeout(600) });
-    if (!response.ok || await response.text() !== identity) return false;
-    const pidText = await listener();
-    if (!/^[1-9]\d*$/.test(pidText)) return false;
-    const pid = Number(pidText);
-    if (pid <= 1 || pid === process.pid) return false;
-    const info = async () => (await run('ps', ['-p', pidText, '-o', 'uid=', '-o', 'lstart=', '-o', 'command='], options)).stdout.trim();
-    const details = await info();
-    const match = /^(\d+)\s+\S+\s+\S+\s+\d+\s+[\d:]+\s+\d+\s+(.+)$/.exec(details);
-    if (!match || Number(match[1]) !== process.getuid() ||
-        !['node reader.mjs', 'node reader.mjs --open', process.execPath + ' reader.mjs', process.execPath + ' reader.mjs --open'].includes(match[2])) return false;
-    const cwd = await run('lsof', ['-a', '-p', pidText, '-d', 'cwd', '-Fn'], options);
-    if (!cwd.stdout.split('\n').includes('n' + appDir) || await listener() !== pidText || await info() !== details) return false;
-    process.kill(pid, 'SIGTERM');
-    await delay(80);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-export async function listenReader(server, { host, defaultPort, identity, appDir }) {
+export async function listenReader(server, { host, defaultPort }) {
   try {
     await listen(server, defaultPort, host);
   } catch (error) {
     if (error.code !== 'EADDRINUSE') throw error;
-    if (await stopLegacyReader(`http://${host}:${defaultPort}`, identity, appDir)) {
-      try {
-        await listen(server, defaultPort, host);
-        return;
-      } catch (retryError) {
-        if (retryError.code !== 'EADDRINUSE') throw retryError;
-      }
-    }
     await listen(server, 0, host);
   }
 }

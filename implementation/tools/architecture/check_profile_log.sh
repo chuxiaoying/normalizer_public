@@ -23,5 +23,5 @@ NORMALIZER_PROFILE_LOG="$log" \
 test -s "$log" || { echo "profile log 为空：调试开关没有产生事件" >&2; exit 1; }
 grep -q 'kernel_execution.node' "$log" || { echo "缺少 kernel_execution.node 事件" >&2; exit 1; }
 grep -qE 'path=[^ ]+ [<>] ' "$log" || { echo "path 未按 SQL 风格格式化（未走到 format_expr_sql）" >&2; exit 1; }
-grep -qE 'path=[^ ]+ [<>] ' "$log" && ! grep -q 'path=Gt {' "$log" || { echo "path 仍是 Rust 调试格式" >&2; exit 1; }
+! grep -q 'path=Gt {' "$log" || { echo "path 仍是 Rust 调试格式" >&2; exit 1; }
 echo "profile log OK: $(grep -c 'kernel_execution.node' "$log") 条事件"

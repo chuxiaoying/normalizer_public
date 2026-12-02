@@ -611,13 +611,11 @@ fn longest_cached_disjunction_subset(conds: &[Expr]) -> Option<(Vec<usize>, Expr
             }
         }
 
-        // Canonical ordering means the new condition may be inserted anywhere,
-        // not necessarily at the end. Probe N single-missing subsets so
-        // conds=N+1 can reuse cached conds=N regardless of insertion position.
-        // This is pure proof structure reuse: cached value is the normalized OR
-        // of exactly that subset, and we still OR+normalize the missing cond.
+        // Canonical ordering can insert a new condition inside the list.
+        // Test the resulting non-prefix subsets; omitting the last condition
+        // is the longest prefix and was already checked against this cache.
         let mut candidate = Vec::with_capacity(conds.len() - 1);
-        for missing_idx in 0..conds.len() {
+        for missing_idx in 0..conds.len() - 1 {
             candidate.clear();
             for (idx, cond) in conds.iter().enumerate() {
                 if idx != missing_idx {
