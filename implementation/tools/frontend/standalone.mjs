@@ -287,7 +287,8 @@ function inertSourceClass(node) {
   return ts.isClassDeclaration(node) && node.name && !node.heritageClauses?.length
     && !node.modifiers?.length && node.members.every(member =>
       ts.isPropertyDeclaration(member) && ts.isIdentifier(member.name)
-      && !member.modifiers?.length && (!member.initializer || ts.isLiteralExpression(member.initializer)));
+      && !member.modifiers?.some(modifier => modifier.kind !== ts.SyntaxKind.ReadonlyKeyword)
+      && (!member.initializer || ts.isLiteralExpression(member.initializer)));
 }
 
 function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
