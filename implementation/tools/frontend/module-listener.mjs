@@ -43,8 +43,7 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     }
     for (const signature of root.type.members) {
       if (!ts.isMethodSignature(signature) || !ts.isIdentifier(signature.name) ||
-          signature.questionToken || signature.typeParameters?.length ||
-          signature.parameters.length || !is(signature.type, ts.SyntaxKind.VoidKeyword)) {
+          signature.questionToken || signature.parameters.length || !is(signature.type, ts.SyntaxKind.VoidKeyword)) {
         fail('listener requires a named required zero-argument void member');
       }
       // Prose JSDoc is not an external completion declaration. A reserved
@@ -53,9 +52,11 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         fail('listener method needs a supported explicit completion contract');
       }
       const target = root.name.text + '.' + signature.name.text;
+      // Every admitted signature here has the same zero-argument void contract.
+      // A repeated declaration or an unused type parameter adds no new port.
+      if (contracts.has(target)) continue;
       const port = markers.has('external') ? 'sync_' + contracts.size : null;
       const endpoint = modulePath + '#' + target;
-      if (contracts.has(target)) fail('duplicate listener host member ' + target);
       contracts.set(target, { declaration: root, signature, port, endpoint });
       if (port) {
         ports[port] = { origin: {path: 'Module.ts', excerpt: host.getText(sf)}, endpoint,
