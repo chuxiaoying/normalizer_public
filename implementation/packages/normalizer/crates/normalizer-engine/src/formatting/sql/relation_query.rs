@@ -108,35 +108,38 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             _ => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1", None, None) },
         }
     }
-    if kind == math::RelationAggregateKind::Count && value.is_none() {
-        if let RelationExpr::ProjectedUnion(branches) = relation {
-            let distinct = if branches.iter().len() == 1 {
-                "DISTINCT "
-            } else {
-                ""
-            };
-            let selection = branches
-                .iter()
-                .map(|branch| {
-                    let from = table_reference(&branch.table.name, branch.table.snapshot, ctx)?;
-                    let mut sql = format!("  SELECT {distinct}{} FROM {from}", branch.column);
-                    let mut filters: Vec<_> = branch.filters.iter().collect();
-                    sort_predicates(&mut filters, ctx);
-                    for (index, filter) in filters.into_iter().enumerate() {
-                        sql.push_str(if index == 0 { " WHERE " } else { " AND " });
-                        let previous = ctx.projected_table.replace(branch.table.name.clone());
-                        sql.push_str(&predicate_text(filter, ctx));
-                        ctx.projected_table = previous;
-                    }
-                    Some(sql)
-                })
-                .collect::<Option<Vec<_>>>()?
-                .join("\n  UNION\n");
-            return Some(format!(
-                "SELECT COUNT(*) FROM (\n{selection}\n) AS accounts"
-            ));
-        }
+    if let RelationExpr::ProjectedUnion(branches) = relation {
+        let distinct = if branches.iter().len() == 1 {
+            "DISTINCT "
+        } else {
+            ""
+        };
+        let selection = branches
+            .iter()
+            .map(|branch| {
+                let from = table_reference(&branch.table.name, branch.table.snapshot, ctx)?;
+                let mut sql = format!("  SELECT {distinct}{} FROM {from}", branch.column);
+                let mut filters: Vec<_> = branch.filters.iter().collect();
+                sort_predicates(&mut filters, ctx);
+                for (index, filter) in filters.into_iter().enumerate() {
+                    sql.push_str(if index == 0 { " WHERE " } else { " AND " });
+                    let previous = ctx.projected_table.replace(branch.table.name.clone());
+                    sql.push_str(&predicate_text(filter, ctx));
+                    ctx.projected_table = previous;
+                }
+                Some(sql)
+            })
+            .collect::<Option<Vec<_>>>()?
+            .join("\n  UNION\n");
+        let count = format!("SELECT COUNT(*) FROM (\n{selection}\n) AS accounts");
+        return Some(if kind == math::RelationAggregateKind::Exists {
+            let comparison = if empty { "==" } else { "<" };
+            format!("0 {comparison} {count}")
+        } else {
+            count
+        });
     }
+
     let one = math::builder::lit_int(1);
     let value = if kind == math::RelationAggregateKind::Exists {
         &one

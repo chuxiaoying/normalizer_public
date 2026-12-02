@@ -603,7 +603,6 @@ impl<'a> Engine<'a> {
                 let BaseOrigin::Table(snapshot) = origin else {
                     return Err(fail("projected union requires an unordered read-only table"));
                 };
-                need(rows.ordering.is_empty(), "projected union requires an unordered read-only table")?;
                 let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
                     return Err(fail(format!(
                         "projected union requires a declared scalar field: {source}.{field}"
@@ -618,8 +617,18 @@ impl<'a> Engine<'a> {
                     .and_then(|path| path.split_once('.'))
                     .and_then(|qualified @ (_, column)| {
                         let declared = owned_column_domain(columns, alias, qualified)?;
-                        (super::business_sql::column_type(ty, false) == Some(declared))
-                            .then_some((column, declared))
+                        let domain = super::business_sql::column_type(ty, false)?;
+                        let present = declared == domain
+                            || (declared == "text?" && domain == "text" && filters.iter().any(|filter| {
+                                let mut present = false;
+                                filter.for_each_conjunct(|term| {
+                                    present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
+                                        if (left == expression && right.is_null())
+                                            || (right == expression && left.is_null()));
+                                });
+                                present
+                            }));
+                        present.then_some((column, domain))
                     })
                     .ok_or_else(|| {
                         fail("projected union field must be a direct nonnullable table column")
@@ -1578,6 +1587,14 @@ pub(super) fn is_table_expression(
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
         use math::RelationAggregateKind::*;
+        // The constructor checks the common domain and the provenance of
+        // every branch. Nullable columns have an explicit non-null filter.
+        if let RelationExpr::ProjectedUnion(branches) = relation {
+            return matches!(kind, Count | Exists)
+                && branches.iter().all(|branch| tables
+                    .get(&branch.table.name)
+                    .is_some_and(|columns| columns.contains_key(&branch.column)));
+        }
         return match kind {
             // The aggregate constructors require a projection for these kinds.
             Sum => {
@@ -1606,13 +1623,6 @@ pub(super) fn is_table_expression(
                         }
                         true
                     } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24", None, None) }), true, "unobserved condition R371"); } condition })
-                    || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
-                            let mut domains = branches.iter().map(|branch| {
-                                tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)
-                            });
-                            domains.next().flatten().is_some_and(|first|
-                                matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
-                        })
                     || is_scalar_array_relation(relation, arrays)
                     // A bare count observes the outer positions regardless of element type.
                     || matches!(relation, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. }

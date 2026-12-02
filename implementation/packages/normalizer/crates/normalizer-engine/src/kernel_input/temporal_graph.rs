@@ -153,7 +153,7 @@ fn closed_computed_value(
             return false;
         }
         if let Some((kind, relation, select, fallback)) = part.as_relation_aggregate() {
-            use math::RelationAggregateKind::{Count, FirstValue, NthValue, Sum};
+            use math::RelationAggregateKind::{Count, Exists, FirstValue, NthValue, Sum};
             if kind == Count
                 && matches!(relation, RelationExpr::Base { name, alias, origin: BaseOrigin::Sequence }
                     if alias == "value" && (sources.arrays.contains(name) || sources.record_arrays.contains(name)))
@@ -202,7 +202,7 @@ fn closed_computed_value(
                     return false;
                 }
                 RelationExpr::ProjectedUnion(branches) => {
-                    closed = { normalizer_feedback::expect_condition((kind == Count), true, "unobserved condition R409"); normalizer_feedback::expect_condition((select.is_none()), true, "unobserved condition R411"); branches.iter().all(|branch| {
+                    closed = { normalizer_feedback::expect_condition(matches!(kind, Count | Exists), true, "projected union observes cardinality or presence"); branches.iter().all(|branch| {
                             let Some(columns) =
                                 acquired_columns(&branch.table, sources.tables, acquired_table)
                             else {

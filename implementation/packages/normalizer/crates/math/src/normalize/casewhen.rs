@@ -706,7 +706,11 @@ fn redundant_cardinality_arm(expr: &Expr) -> Option<Expr> {
         return None;
     };
     if let (Some(yes), Some(no)) = (yes.as_bool(), no.as_bool()) {
-        if yes != no && super::relation::relation_count_bound(guard).is_some() {
+        if yes != no
+            && (super::relation::relation_count_bound(guard).is_some()
+                || matches!(guard.as_relation_aggregate(),
+                    Some((crate::RelationAggregateKind::Exists, _, _, _))))
+        {
             return Some(if yes {
                 guard.clone()
             } else {
