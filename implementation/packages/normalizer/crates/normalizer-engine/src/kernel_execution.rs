@@ -702,18 +702,22 @@ impl<'a> Engine<'a> {
         choices: &[(Expr, Expr)],
         field: &str,
         expected: &Ty,
+        type_mismatch: impl FnOnce() -> String,
     ) -> Result<Expr> {
         let mut terms = Vec::with_capacity(choices.len());
         for (guard, reference) in choices {
             let observed = self.read_guarded_source_scalar(reference, field, guard)?;
-            normalizer_feedback::assert_invariant!(
-                observed.ty() == *expected,
-                "object field result disagrees with its layout"
-            );
+            if observed.ty() != *expected {
+                return Err(type_mismatch());
+            }
             terms.push((guard.clone(), observed.scalar()?));
         }
         let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
-        let value = if terms.is_empty() { fallback } else { b::case_when(terms, fallback) };
+        let value = if terms.is_empty() {
+            fallback
+        } else {
+            b::case_when(terms, fallback)
+        };
         Ok(self.normalize_execution_value(value))
     }
 
@@ -1953,7 +1957,10 @@ impl<'a> Engine<'a> {
                         }
                         let mut acquired_fields = Vec::with_capacity(fields.len());
                         for (field, expected) in &fields {
-                            acquired_fields.push(self.read_source_field_choices(&choices, field, expected)?);
+                            let value = self.read_source_field_choices(&choices, field, expected, || {
+                                fail("record snapshot field type disagrees with port contract")
+                            })?;
+                            acquired_fields.push(value);
                         }
                         snapshot.push(b::array_lit(acquired_fields));
                     } else {
@@ -2291,7 +2298,9 @@ impl<'a> Engine<'a> {
                     return Ok(value);
                 }
                 let choices = self.executable_object_accesses(value, path)?;
-                let observed = self.read_source_field_choices(&choices, field, returns)?;
+                let observed = self.read_source_field_choices(&choices, field, returns, || {
+                    normalizer_feedback::unreachable!("object field result disagrees with its layout")
+                })?;
                 Ok(Value::Term(returns.clone(), observed))
             }
             Node::LocalReferenceEqual {

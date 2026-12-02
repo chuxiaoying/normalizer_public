@@ -152,6 +152,20 @@ fn external_record_snapshot_checks_each_field_against_the_contract() {
     assert_eq!(output, expected);
 }
 
+#[test]
+fn external_snapshot_rejects_an_unrelated_object_with_the_same_field() {
+    let object = Node::NewObject {
+        nominal: "Other".into(),
+        fields: BTreeMap::from([(
+            "count".into(),
+            AdmittedConstant { ty: Ty::Integer, value: math::builder::lit_int(3) },
+        )]),
+        initializers: vec![],
+    };
+    let error = invoke_config(true, true, false, object, true).unwrap_err();
+    assert!(error.contains("record snapshot requires its acquired nominal object"), "{error}");
+}
+
 fn vector_with_receipt(record: bool) -> String {
     let origin = || Origin {
         path: "src/Probe.java".into(),
