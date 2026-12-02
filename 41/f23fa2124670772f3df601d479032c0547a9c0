@@ -1,0 +1,37 @@
+design/chapters/08-统一定形.md
+  s_85b97adf1e602f::t_28c2951874a812 333-334
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/node-log-distinguishes-early-return-and-continuation/case.yaml
+  s_85b97adf1e602f::t_c8e41dec448d09 1
+tests/e2e/cases/topics/control-flow/control-early-return/Early.choose/selected-quota-is-compared-on-both-return-paths/case.yaml
+  s_85b97adf1e602f::t_4cae990d09d1e5 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/authorization-is-shared-across-both-exact-gap-outcomes/case.yaml
+  s_85b97adf1e602f::t_853bbd8ac0e51d 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/distributive-zero-row-does-not-replace-the-independent-quota/case.yaml
+  s_85b97adf1e602f::t_99efd90a4ad70c 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/reduced-integer-row-with-compatible-free-values/case.yaml
+  s_85b97adf1e602f::t_cacbc2c767e2eb 1
+tests/e2e/cases/topics/expression-simplification/expr-equation-inequality-normal-form/System.consistent/same-input-with-two-unequal-flat-offsets/case.yaml
+  s_85b97adf1e602f::t_696f23546b6248 1
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/profile-logs-only-prepare-without-changing-pers/case.yaml
+  s_85b97adf1e602f::t_0186b729fb5d04 1
+tests/e2e/cases/topics/loops-and-termination/loop-nested/NestedLoop.count/retained-guard-results-survive-disjunction-cache-eviction/case.yaml
+  s_85b97adf1e602f::t_d68a852a347077 1
+tests/e2e/cases/topics/unified-canonical-form/canonical-total-boolean-order/CanonicalChecks.approved/math-profile-keeps-the-canonical-boolean-choice/case.yaml
+  s_85b97adf1e602f::t_920410549b244f 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "41f23fa2124670772f3df601d479032c0547a9c0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
