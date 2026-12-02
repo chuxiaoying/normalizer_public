@@ -2,7 +2,7 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
-import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
+import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
@@ -29,34 +29,6 @@ function closedFormals(formals, role, checker) {
     }
     return {name: p.name.text, type: hostType(p.type, checker), declaration: p};
   });
-}
-
-function closedErrorDeclaration(declared, checker, sf) {
-  if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
-      || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
-  const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
-  return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
-    && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
-      declaration => declaration.getSourceFile().isDeclarationFile);
-}
-
-function rejectionNames(method, checker, sf) {
-  const names = [];
-  for (const tag of ts.getJSDocTags(method)) {
-    if (tag.tagName.text !== 'N') continue;
-    const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
-    if (!name || names.includes(name)) fail('external method requires explicit, nonduplicate @N rejects ErrorType tags');
-    const declared = checker.resolveName(name, method, ts.SymbolFlags.Value, false)?.valueDeclaration;
-    if (!declared && name === 'ExternalFailure') {
-      names.push(name);
-      continue;
-    }
-    if (!closedErrorDeclaration(declared, checker, sf)) {
-      fail('unresolved project exception declaration ' + name);
-    }
-    names.push(name);
-  }
-  return names;
 }
 
 export function readModuleEvent(modulePath, text, entryName, physicalPath = modulePath, options = {}) {

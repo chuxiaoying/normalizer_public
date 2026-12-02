@@ -1878,7 +1878,7 @@ impl<'a> Engine<'a> {
                         snapshot.push(raw);
                     }
                 }
-                self.observe_sync_port(contract, Some(endpoint.clone()), snapshot, guard)
+                self.observe_sync_port(contract, contract, Some(endpoint.clone()), snapshot, guard)
             }
             Node::NewIntegerArray { values } => {
                 let mut acquired = Vec::with_capacity(values.len());

@@ -881,27 +881,7 @@ impl EffectSequence {
         );
     }
 
-    pub(super) fn record_source_port(
-        &mut self,
-        guard: Expr,
-        id: &str,
-        args: Vec<Expr>,
-        receipt: EffectReceipt,
-        contract: &CheckedPort,
-        source_identity: Option<String>,
-    ) {
-        self.record_port_occurrence(
-            guard,
-            id.into(),
-            id.into(),
-            args,
-            receipt,
-            contract,
-            source_identity,
-        );
-    }
-
-    fn record_port_occurrence(
+    pub(super) fn record_port_occurrence(
         &mut self,
         guard: Expr,
         id: String,

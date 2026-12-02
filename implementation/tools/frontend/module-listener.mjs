@@ -4,7 +4,7 @@ import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import ts from 'typescript';
 import { exactIntegerLiteral, textWireValue, unwrapParens } from './source-syntax.mjs';
 import { failTypedModule, libraryDeclaration, typedParameterNames } from './typed-module.mjs';
-import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
+import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 
 const fail = failTypedModule;
 const is = (node, kind) => node?.kind === kind;
@@ -23,8 +23,9 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
   const params = typedParameterNames(fn);
   const contracts = new Map(), states = new Map(), ports = {}, externalResults = {};
   const environment = Object.create(null);
+  const exceptions = {TypeError: 'unit'};
   for (const host of sf.statements) {
-    if (host === fn) continue;
+    if (host === fn || closedErrorDeclaration(host, checker, sf)) continue;
     if (!ts.isVariableStatement(host)) fail('listener requires a closed top-level host declaration');
     const markers = normalizerMarkers(host, fail);
     const root = singleAnnotatedBinding(host, 'listener host must mark one named declaration', fail);
@@ -46,22 +47,23 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
           signature.questionToken || signature.parameters.length || !is(signature.type, ts.SyntaxKind.VoidKeyword)) {
         fail('listener requires a named required zero-argument void member');
       }
-      // Prose JSDoc is not an external completion declaration. A reserved
-      // @N method marker still needs a supported explicit contract.
-      if (ts.getJSDocTags(signature).some(tag => tag.tagName.text === 'N')) {
-        fail('listener method needs a supported explicit completion contract');
-      }
+      const throws = rejectionNames(signature, checker, sf, fail);
       const target = root.name.text + '.' + signature.name.text;
-      // Every admitted signature here has the same zero-argument void contract.
-      // A repeated declaration or an unused type parameter adds no new port.
-      if (contracts.has(target)) continue;
+      const existing = contracts.get(target);
+      if (existing) {
+        if (existing.throws.length !== throws.length || !throws.every(name => existing.throws.includes(name))) {
+          fail('duplicate listener member has inconsistent completion contracts: ' + target);
+        }
+        continue;
+      }
       const port = markers.has('external') ? 'sync_' + contracts.size : null;
       const endpoint = modulePath + '#' + target;
-      contracts.set(target, { declaration: root, signature, port, endpoint });
+      contracts.set(target, { declaration: root, signature, port, endpoint, throws });
       if (port) {
         ports[port] = { origin: {path: 'Module.ts', excerpt: host.getText(sf)}, endpoint,
-          params: [], returns: 'unit', throws: [], heap_effect: 'none', argument_observation: 'immutable_value', effect: 'sync' };
+          params: [], returns: 'unit', throws, heap_effect: 'none', argument_observation: 'immutable_value', effect: 'sync' };
         externalResults[port] = 'void';
+        for (const name of throws) exceptions[name] = 'unit';
       }
     }
   }
@@ -348,6 +350,6 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
   steps.push(unitReturn());
   return {params, excerpt: fn.getText(sf), ports, externalResults, helperBodies: helpers,
     ...(Object.keys(environment).length && {environment, filterStateToObserved: true}),
-    exceptions: {TypeError: 'unit'},
+    exceptions,
     result: {op: 'action', returns: 'unit', steps}};
 }

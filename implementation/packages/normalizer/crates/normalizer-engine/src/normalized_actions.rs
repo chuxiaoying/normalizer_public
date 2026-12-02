@@ -286,20 +286,7 @@ impl Engine<'_> {
             true,
             "unobserved condition R429",
         );
-        normalizer_feedback::expect_condition(
-            !checked.completion.throwing(),
-            true,
-            "unobserved condition R431",
-        );
-        let binding = self.fresh_binding();
-        self.realtime_effects.record_port(
-            guard,
-            id,
-            site,
-            Vec::new(),
-            realtime_state::EffectReceipt::tagged(binding),
-            &checked,
-        );
+        self.observe_sync_port(id, site, None, Vec::new(), guard)?;
         Ok(())
     }
 
