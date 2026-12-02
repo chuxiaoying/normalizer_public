@@ -1,0 +1,14 @@
+implementation/tools/frontend/module-event.mjs
+  h_c70aa1407e9daa 6,123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1745ecfad14adcc6ce1c23c346ffe4d1fe5919dc",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
