@@ -617,9 +617,7 @@ impl DeclaredPortType {
                 if fields
                     .iter()
                     .any(|(name, field)| !crate::executable::valid_record_field(name, field)) =>
-            {
-                Err("invalid/duplicate record field".to_owned())
-            }
+            { normalizer_feedback::unexpected("coverage blind spot: normalizer-ir/src/carrier.rs:617:20") }
             Self::Source(typ) => Ok(typ.clone()),
         }
     }

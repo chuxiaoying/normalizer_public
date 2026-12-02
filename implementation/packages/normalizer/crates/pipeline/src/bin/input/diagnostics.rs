@@ -248,9 +248,7 @@ pub(super) fn render(raw: &str, json: bool) -> String {
     if let Some(kind) = d.panic_kind {
         rendered.push_str(&format!("panic_kind={}\n", kind.label()));
     }
-    if let Some(location) = d.implementation_location.as_deref() {
-        rendered.push_str(&format!("implementation_location={location}\n"));
-    }
+    if let Some(location) = d.implementation_location.as_deref() { normalizer_feedback::unexpected("coverage blind spot: pipeline/src/bin/input/diagnostics.rs:251:12") }
     if let Some(cause) = d.cause_code {
         rendered.push_str(&format!("cause={cause}\n"));
     }

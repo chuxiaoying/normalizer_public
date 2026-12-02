@@ -210,9 +210,7 @@ fn closed_computed_value(
                             else {
                                 return false;
                             };
-                            if !columns.contains_key(&branch.column) {
-                                return false;
-                            }
+                            if !columns.contains_key(&branch.column) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:213:32") }
                             let mut scoped = rows.to_vec();
                             scoped.push(RowSlot::Table {
                                 alias: &branch.table.name,
@@ -559,9 +557,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     };
     let left = integer_definition_id(selected)?;
     let right = integer_definition_id(otherwise)?;
-    if left == right {
-        return None;
-    }
+    if left == right { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:562:8") }
     let Definition::Choice(left) = definitions.get(left as usize)?;
     let Definition::Choice(right) = definitions.get(right as usize)?;
     if left.members != right.members {
@@ -569,9 +565,7 @@ pub(super) fn same_support_choice(value: &Expr, definitions: &mut Vec<Definition
     }
     let (Fallback::Integer(left_empty), Fallback::Integer(right_empty)) =
         (&left.empty, &right.empty)
-    else {
-        return None;
-    };
+    else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/temporal_graph.rs:570:9") };
     // The guard and both alternative fallbacks must use entry values only,
     // never an observation or another choice in a different scope.
     fn closed(value: &Expr) -> bool {

@@ -537,9 +537,7 @@ impl Completion {
         if guard.as_bool() == Some(true) || matches!(self, Self::Continue) {
             return self;
         }
-        if guard.as_bool() == Some(false) {
-            return Self::Continue;
-        }
+        if guard.as_bool() == Some(false) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:540:12") }
         let mut outcomes = self.alternatives();
         for item in &mut outcomes {
             item.guard = math::normalize(b::and(guard.clone(), item.guard.clone()));
@@ -1093,9 +1091,7 @@ impl EffectSequence {
                     );
                     domain.as_bool() != Some(false) && b::path_implies(domain, &event.guard)
                 });
-            if !acquired {
-                return None;
-            }
+            if !acquired { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/realtime_state.rs:1096:16") }
             let (_, mut classes) = Self::event_failure_contract(event)?;
             if let Some(domain) = domain.filter(|domain| !domain.may_observe_sql_unknown()) {
                 // A declared failure still exists on the original call. It

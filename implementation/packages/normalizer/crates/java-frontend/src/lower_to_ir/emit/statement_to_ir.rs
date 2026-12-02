@@ -563,9 +563,7 @@ impl Lowering<'_> {
                             }
                             (actual, value)
                         } else if matches!(actual, Domain::Rows(_)) {
-                            if self.projected_row_domain(java_type) != Some(actual) {
-                                return None;
-                            }
+                            if self.projected_row_domain(java_type) != Some(actual) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:566:32") }
                             (actual, value)
                         } else if actual == Domain::NullableText && shape == Some(Domain::Text) {
                             (actual, value)
@@ -603,9 +601,7 @@ impl Lowering<'_> {
                         }
                     }
                     if let J::ArrayAccess { target, index } = target {
-                        let (Domain::Array, array) = self.expression(target, scope)? else {
-                            return None;
-                        };
+                        let (Domain::Array, array) = self.expression(target, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:606:29") };
                         let (Domain::Integer, index) = self.expression(index, scope)? else {
                             normalizer_feedback::unreachable!(
                                 "admitted array subscript lowers to integer"
@@ -614,9 +610,7 @@ impl Lowering<'_> {
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
-                                return None;
-                            };
+                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33") };
                             // The receiver and index are acquired once. The
                             // old-slot read runs before the RHS. These nodes
                             // describe evaluation; Java lowering does none.
@@ -653,9 +647,7 @@ impl Lowering<'_> {
                                 ],
                             });
                         } else {
-                            let (Domain::Integer, value) = self.expression(value, scope)? else {
-                                return None;
-                            };
+                            let (Domain::Integer, value) = self.expression(value, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656:33") };
                             steps.push(Action::StoreArray {
                                 array,
                                 index,
@@ -700,9 +692,7 @@ impl Lowering<'_> {
                         let expected = self.layout_field(layout, field)?;
                         if *is_compound && expected == Domain::Integer {
                             let (op, rhs) = crate::admission::field_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else {
-                                return None;
-                            };
+                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:703:33") };
                             let name = fresh_assignment_slot(scope, "receiver")?;
                             let object_slot = Node::Var { name: name.clone() };
                             let old_value = Node::ObjectField {
@@ -1068,9 +1058,7 @@ impl Lowering<'_> {
                             .expect_invariant(
                                 "rectangular loop proof was selected by the arm guard",
                             );
-                    if scope.get(proof.target) != Some(&Domain::Integer) {
-                        return None;
-                    }
+                    if scope.get(proof.target) != Some(&Domain::Integer) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1071:24") }
                     let bounds = proof
                         .bounds
                         .iter()

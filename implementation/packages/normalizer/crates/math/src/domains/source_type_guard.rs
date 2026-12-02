@@ -28,9 +28,7 @@ pub fn is_positive_text_guard(expr: &Expr) -> bool {
     };
     matches!(label, crate::Lit::Str(name) if name == "string")
         && tagged.as_call().is_some_and(|(key, args)| {
-            if crate::func_name(key) != TYPEOF {
-                return false;
-            }
+            if crate::func_name(key) != TYPEOF { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/source_type_guard.rs:31:16") }
             normalizer_feedback::assert_invariant!(
                 args.len() == 1,
                 "registered native source type observation must have one operand"

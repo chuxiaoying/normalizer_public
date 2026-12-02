@@ -36,12 +36,7 @@ fn check_file_size(size: u64) -> io::Result<()> {
 fn read_snapshot(path: &Path) -> io::Result<String> {
     let file = std::fs::File::open(path)?;
     let metadata = file.metadata()?;
-    if !metadata.is_file() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "project input must be a regular file",
-        ));
-    }
+    if !metadata.is_file() { normalizer_feedback::unexpected("coverage blind spot: pipeline/src/bin/input/carrier.rs:39:8") }
     check_file_size(metadata.len())?;
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.

@@ -450,9 +450,7 @@ impl Admission<'_> {
                     .map(|f| f.java_type().clone())
             }
             E::ArrayAccess { target, .. } => {
-                let JavaType::Array(element) = self.declared_type(target, scope)? else {
-                    return None;
-                };
+                let JavaType::Array(element) = self.declared_type(target, scope)? else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:453:21") };
                 Some(*element)
             }
             E::MethodCall {
@@ -602,9 +600,7 @@ impl Admission<'_> {
     /// assignment contract here. Field and subscript targets need their
     /// own receiver and evaluation guarantees.
     fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
-        let E::Ident(name) = target else {
-            return None;
-        };
+        let E::Ident(name) = target else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/static_types.rs:605:13") };
         let binding = scope.get(name)?;
         let has_slot = binding.initialized_local
             || self

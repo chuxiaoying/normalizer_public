@@ -168,9 +168,7 @@ impl EntryContext {
         let leaf = self
             .state_shape_at(root, fields)?
             .ok_or("expected a scalar state field")?;
-        if self.types.contains_key(leaf.trim_end_matches('?')) {
-            return Err("expected a scalar state field".into());
-        }
+        if self.types.contains_key(leaf.trim_end_matches('?')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:171:12") }
         Ok(leaf)
     }
 
@@ -178,9 +176,7 @@ impl EntryContext {
     // can instead be a typed leaf without recursively unfolding its shape.
     fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
         let state = self.environment.get(root).ok_or("undeclared state root")?;
-        if state.source.is_empty() {
-            return Err("invalid state source".into());
-        }
+        if state.source.is_empty() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12") }
         if state.fields.is_empty() {
             let domain = state.ty.as_deref().ok_or("undeclared state field")?;
             return self
@@ -194,9 +190,7 @@ impl EntryContext {
                 Field::Record(record) => members = record,
                 Field::Leaf(ty) if i + 1 == fields.len() => return Ok(Some(ty.as_str())),
                 Field::Leaf(ty) => {
-                    if !self.types.contains_key(ty.trim_end_matches('?')) {
-                        return Err("scalar field has no members".into());
-                    }
+                    if !self.types.contains_key(ty.trim_end_matches('?')) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:197:24") }
                     return self
                         .declared_field_type(ty, fields[i + 1..].iter().map(String::as_str))
                         .map(Some)
@@ -234,9 +228,7 @@ impl EntryContext {
         let Some(domain) = path
             .next()
             .and_then(|name| self.parameter_binding(name).ok().map(|(_, ty)| ty))
-        else {
-            return false;
-        };
+        else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:234:13") };
         self.declared_field_type(domain, path)
             .is_some_and(|domain| match primitive {
                 "integer" => domain == "number",
@@ -356,7 +348,7 @@ impl EntryContext {
                 // Keep root integer-array aliases as well as declared nested
                 // record paths. Nested array identity is a separate contract.
                 if !self.types.contains_key(ty) && !(fields.is_none() && ty == "number[]") {
-                    return None;
+                    normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:359:1");
                 }
                 let public_root = self.qualified("P", parameter);
                 let display = fields.map_or_else(
@@ -378,9 +370,7 @@ impl EntryContext {
                         );
                         if layout
                             .is_some_and(|ty| !self.types.contains_key(ty.trim_end_matches('?')))
-                        {
-                            return None;
-                        }
+                        { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28") }
                         let public = self.qualified("E", root);
                         let display = if path.is_empty() {
                             public
@@ -672,7 +662,7 @@ impl EntryContext {
                                         .entry(alias.clone())
                                         .or_default()
                                         .extend(columns.keys().cloned());
-                                }
+                                } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40") }
                             }
                         }
                         if let (Some((source, group)), Some((Sum, inner, _, _))) = (
@@ -824,7 +814,7 @@ impl EntryContext {
                     render_value(&aggregate, Some(record))?
                 } else if self.returns == "void" {
                     if !returned.is_null() {
-                        return Err("non-void return for void entry".into());
+                        normalizer_feedback::unexpected("non-void return for void entry");
                     }
                     "void".into()
                 } else {
@@ -867,11 +857,7 @@ impl EntryContext {
         }
         if let Some(observations) = observations {
             for (identity, acquisition) in &observations.acquisitions {
-                if doc["E"].get(identity).is_some() {
-                    return Err(format!(
-                        "[NORM-BUSINESS-IDENTITY] acquired value shadows an E name {identity}"
-                    ));
-                }
+                if doc["E"].get(identity).is_some() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:870:20") }
                 doc["E"][identity] = acquisition.clone();
             }
             if !observations.effects.is_empty() {

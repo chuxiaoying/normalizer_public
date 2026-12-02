@@ -211,9 +211,7 @@ fn direct_parameter(name: &str) -> bool {
 }
 
 fn total_guard(expr: &Expr) -> bool {
-    if expr.as_bool().is_some() {
-        return true;
-    }
+    if expr.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:214:8") }
     if let Some(SymVarOrigin::Parameter {
         name,
         primitive_type,
@@ -270,9 +268,7 @@ fn shared_vector_choice(items: &[Expr]) -> Option<Expr> {
             let base = *guard.get_or_insert(candidate);
             let (then_value, else_value) = if base == candidate {
                 (then_value, else_value)
-            } else if crate::normalize(b::not(candidate.clone())) == *base {
-                (else_value, then_value)
-            } else {
+            } else if crate::normalize(b::not(candidate.clone())) == *base { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/composite.rs:273:23") } else {
                 return None;
             };
             varying += 1;

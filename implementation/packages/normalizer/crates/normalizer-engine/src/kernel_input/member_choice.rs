@@ -158,7 +158,7 @@ impl Engine<'_> {
             ..
         }) = env.get(members)
         else {
-            return Err(fail("record choice needs its acquired array"));
+            normalizer_feedback::unexpected("record choice needs its acquired array");
         };
         let context = self.entry_context;
         need(

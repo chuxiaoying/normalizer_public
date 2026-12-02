@@ -321,7 +321,7 @@ fn orient_binary_arms_against(
                 .is_lt()
             {
                 return Some(candidate);
-            }
+            } else { normalizer_feedback::unexpected("coverage blind spot: math/src/case_orientation.rs:320:16") }
         }
     }
     if yes.as_case_when().is_some() || no.as_case_when().is_some() {

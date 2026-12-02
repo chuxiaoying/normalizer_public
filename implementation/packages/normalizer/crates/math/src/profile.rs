@@ -41,9 +41,7 @@ fn slow_threshold_ms() -> u128 {
 }
 
 pub(crate) fn event(category: &str, detail: &str) {
-    let Some(path) = profile_path() else {
-        return;
-    };
+    let Some(path) = profile_path() else { normalizer_feedback::unexpected("coverage blind spot: math/src/profile.rs:44:9") };
     if let Ok(mut file) = OpenOptions::new().create(true).append(true).open(path) {
         let _ = writeln!(file, "{} {}", category, detail);
     }

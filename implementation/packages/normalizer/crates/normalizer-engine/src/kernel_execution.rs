@@ -141,9 +141,7 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
         if b::path_implies(domain, condition) {
             return specialize_effect_guard(yes, domain, depth - 1);
         }
-        if b::path_implies(domain, &b::not(condition.clone())) {
-            return specialize_effect_guard(no, domain, depth - 1);
-        }
+        if b::path_implies(domain, &b::not(condition.clone())) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:144:12") }
         let yes_path = b::and(domain.clone(), condition.clone());
         let no_path = b::and(domain.clone(), b::not(condition.clone()));
         let yes = specialize_effect_guard(yes, &yes_path, depth - 1);
@@ -191,9 +189,7 @@ pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
     project_acquired_case(value, domain, |test, remaining| {
         if b::total_boolean_inputs_imply(remaining, test) {
             b::lit_bool(true)
-        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) {
-            b::lit_bool(false)
-        } else {
+        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_execution.rs:194:19") } else {
             test.clone()
         }
     })

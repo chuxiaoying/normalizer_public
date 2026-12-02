@@ -611,8 +611,8 @@ impl Keys<'_> {
                                     0,
                                 );
                             }
-                        }
-                    }
+                        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:595:28") }
+                    } else { normalizer_feedback::unexpected("coverage blind spot: math/src/canonical_order.rs:589:28") }
                 }
                 let ty = result
                     .map(|result| result.algebra_name().into())

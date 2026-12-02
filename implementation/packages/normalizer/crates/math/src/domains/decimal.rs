@@ -31,9 +31,7 @@ fn check_expansion(digits: u32) {
 
 /// Check the actual expansion budget before narrowing a count from exact arithmetic.
 fn checked_rounding_expansion(digits: BigInt) -> u32 {
-    if digits > BigInt::from(MAX_RADIX_EXPANSION) {
-        expansion_limit();
-    }
+    if digits > BigInt::from(MAX_RADIX_EXPANSION) { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/decimal.rs:34:8") }
     digits
         .try_into()
         .expect_invariant("removed places are positive and bounded by the expansion budget")

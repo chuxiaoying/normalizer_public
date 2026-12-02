@@ -820,9 +820,7 @@ fn evaluate_boolean_facts(
 /// root inputs. Decline rather than model partial reads or independent atoms.
 pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
     let size = active.size().saturating_add(expr.size());
-    if size > 48 {
-        return false;
-    }
+    if size > 48 { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:823:8") }
     let mut inputs = Vec::new();
     let mut closed = true;
     for formula in [active, expr] {
@@ -830,9 +828,7 @@ pub fn total_boolean_inputs_imply(active: &Expr, expr: &Expr) -> bool {
             if !closed {
                 return false;
             }
-            if node.as_bool().is_some() {
-                return false;
-            }
+            if node.as_bool().is_some() { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:833:16") }
             if matches!(node.as_sym_var(),
                 Some(crate::SymVarOrigin::Parameter { name, primitive_type })
                 if primitive_type == "boolean" && !name.starts_with('$')
@@ -908,9 +904,7 @@ fn prove_path_implication(active: &Expr, expr: &Expr) -> bool {
     if active == expr {
         return true;
     }
-    if Expr::any_may_observe_sql_unknown([active, expr]) {
-        return false;
-    }
+    if Expr::any_may_observe_sql_unknown([active, expr]) { normalizer_feedback::unexpected("coverage blind spot: math/src/builder.rs:911:8") }
     if active.as_bool() == Some(true) {
         // Include an un-folded literal NOT/AND/OR, without recursively
         // launching normalization from a proof about the whole domain.

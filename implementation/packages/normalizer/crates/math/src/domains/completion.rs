@@ -28,9 +28,7 @@ pub fn class_observation<'a>(
     let [receipt, class] = args else {
         normalizer_feedback::unreachable!("registered completion observations have exactly two operands");
     };
-    let crate::Lit::Str(class) = class.as_lit()? else {
-        return None;
-    };
+    let crate::Lit::Str(class) = class.as_lit()? else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:31:9") };
     Some((operation, receipt, class))
 }
 
@@ -42,9 +40,7 @@ fn typed_throw_tag(test: &Expr) -> Option<(&Expr, u64, &str)> {
         primitive_type,
         ..
     } = receipt.as_sym_var()?
-    else {
-        return None;
-    };
+    else { normalizer_feedback::unexpected("coverage blind spot: math/src/domains/completion.rs:40:9") };
     if operation != "completion.is_throw" || primitive_type != "normalized.completion" {
         return None;
     }

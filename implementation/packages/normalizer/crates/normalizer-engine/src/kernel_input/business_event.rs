@@ -54,9 +54,7 @@ fn guarded_closed_return(
         spec.exceptions.len() >= 2,
         "a closed port has multiple exception variants"
     );
-    if guard.may_observe_sql_unknown() {
-        return None;
-    }
+    if guard.may_observe_sql_unknown() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:57:8") }
     let without = |mut required: std::collections::HashSet<Expr>| {
         let mut terms = Vec::new();
         guard.for_each_conjunct(|term| {
@@ -113,9 +111,7 @@ fn impossible_under_required_null(guard: &Expr) -> bool {
         let (BinOpKind::Eq, left, right) = test.as_binop()? else {
             return None;
         };
-        if left.is_null() {
-            right.as_heap_ref()
-        } else if right.is_null() {
+        if left.is_null() { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/kernel_input/business_event.rs:116:12") } else if right.is_null() {
             left.as_heap_ref()
         } else {
             None

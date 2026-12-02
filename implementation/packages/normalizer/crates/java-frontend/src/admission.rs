@@ -344,7 +344,7 @@ fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -
                 .filter(|class| class.is_interface())
             {
                 remaining.extend(class.interfaces().iter().map(String::as_str));
-            }
+            } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:342:20") }
         }
     }
     false
@@ -492,9 +492,7 @@ pub(crate) fn selected_interface_method(
         .filter_map(|name| program.find_class(name))
         .filter(|interface| plain_source_interface(interface));
     let members = effective_interface_members(program, roots)?;
-    if conflicting_default(&members, signature) {
-        return None;
-    }
+    if conflicting_default(&members, signature) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:495:8") }
     let (owner, index, method) = members.into_iter().find(|(_, _, candidate)| {
         candidate.is_default()
             && candidate.name() == signature.name()
@@ -517,9 +515,7 @@ pub(crate) fn specialized_interface<'a>(
     if members
         .iter()
         .any(|(_, _, method)| conflicting_default(&members, method))
-    {
-        return None;
-    }
+    { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission.rs:517:8") }
     (class.type_parameters().len() == args.len() && args.iter().all(|arg|
         matches!(arg, JavaType::Class(name) if program.find_class(name).is_some()
             || matches!(name.as_str(), "String" | "java.lang.String" | "Object" | "java.lang.Object"

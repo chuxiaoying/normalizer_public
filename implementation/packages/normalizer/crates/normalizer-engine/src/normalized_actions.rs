@@ -200,7 +200,7 @@ impl Engine<'_> {
 
     pub(super) fn choose(&mut self, condition: Expr, yes: Value, no: Value) -> Result<Value> {
         if let Some(taken) = condition.as_bool() {
-            return Ok(if taken { yes } else { no });
+            return Ok(if taken { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:203:26") } else { no });
         }
         if let Some(ty) = selected_number_type(&yes.ty(), &no.ty()) {
             // The source already compared these two exact values in this
@@ -466,9 +466,7 @@ impl Engine<'_> {
         run(self, &mut region)?;
         let local = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         for (name, value) in region {
-            let Some(slot) = env.get_mut(&name) else {
-                continue;
-            };
+            let Some(slot) = env.get_mut(&name) else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:469:17") };
             *slot = if self.preserve_exited_slots(&parent) && value != *slot {
                 self.choose(parent.continuing_guard(), value, slot.clone())?
             } else {
@@ -1526,7 +1524,7 @@ impl Engine<'_> {
                     if path.as_bool() != Some(false) {
                         self.realtime_store
                             .store_guarded(path, cell, "$value", value);
-                    }
+                    } else { normalizer_feedback::unexpected("coverage blind spot: normalizer-engine/src/normalized_actions.rs:1526:24") }
                 }
                 Action::Discard { value } => {
                     self.action_value(value, env)?;

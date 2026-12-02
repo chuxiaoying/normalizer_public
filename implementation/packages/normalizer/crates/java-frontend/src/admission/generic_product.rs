@@ -142,7 +142,7 @@ pub(super) fn infer_text_diamond(
     if let Some(target) = target {
         if instantiated(program, target).is_some_and(|target| target.name() == class.full_name()) {
             return Some(target.clone());
-        }
+        } else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:143:12") }
     }
     let mut constrained = vec![false; class.type_parameters().len()];
     for (&slot, &exact) in proof.argument_type_parameter.iter().zip(exact_text_actuals) {
@@ -157,9 +157,7 @@ pub(super) fn infer_text_diamond(
 }
 
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
-    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
-        return false;
-    };
+    let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/generic_product.rs:160:9") };
     // All presently admitted arguments resolve to the one java.lang.String
     // value type, including an unshadowed short spelling.
     a.name() == b.name()

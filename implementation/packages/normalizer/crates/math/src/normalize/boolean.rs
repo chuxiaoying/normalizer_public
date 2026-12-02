@@ -31,9 +31,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
             let (absorber, terms, rebuild): (bool, _, fn(&[Expr]) -> Expr) = if op == BinOpKind::And
             {
                 (false, flatten_and(expr), rebuild_and)
-            } else {
-                (true, flatten_or(expr), rebuild_or)
-            };
+            } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:31:81") };
             if terms.iter().any(|term| term.as_bool() == Some(absorber)) {
                 return builder::lit_bool(absorber);
             }
@@ -42,9 +40,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
                 .into_iter()
                 .filter(|term| term.as_bool().is_none())
                 .collect();
-            return if remaining.len() < len {
-                rebuild(&remaining)
-            } else {
+            return if remaining.len() < len { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:45:23") } else {
                 expr.clone()
             };
         }
@@ -251,7 +247,7 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
                 if right_or.iter().any(|right| right == left) {
                     if !common.iter().any(|expr| expr == left) {
                         common.push(left.clone());
-                    }
+                    } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:252:24") }
                 } else {
                     left_rest.push(left.clone());
                 }
@@ -373,9 +369,7 @@ fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -
                     if existing_op != BinOpKind::Eq || existing_subject != subject {
                         continue;
                     }
-                    if atom == other {
-                        return Some(builder::lit_bool(false));
-                    }
+                    if atom == other { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:376:24") }
                     skip_item = true;
                     break;
                 }
@@ -749,7 +743,7 @@ fn simplify_or_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) ->
                     .is_lt()
                 {
                     best = Some(candidate);
-                }
+                } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:748:20") }
             }
         }
     }
@@ -1479,9 +1473,7 @@ fn is_acquired_numeric_complement(a: &Expr, b: &Expr, ctx: &dyn crate::SortConte
 }
 
 fn is_complement(a: &Expr, b: &Expr) -> bool {
-    if crate::domains::completion::single_failure_complement(a, b) {
-        return true;
-    }
+    if crate::domains::completion::single_failure_complement(a, b) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/boolean.rs:1482:8") }
     // SQL UNKNOWN survives negation, so a syntactic NOT does not prove
     // excluded middle or contradiction for a nullable row predicate.
     if let ExprKind::UnaryOp {

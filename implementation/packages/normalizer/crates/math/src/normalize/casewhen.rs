@@ -24,24 +24,7 @@ pub(crate) fn simplify(
     if branches
         .iter()
         .any(|(guard, _)| guard.may_observe_sql_unknown())
-    {
-        let mut unchanged_when = Vec::new();
-        for (guard, value) in branches {
-            if guard.as_bool() == Some(false) {
-                continue;
-            }
-            unchanged_when.push((guard.clone(), value.clone()));
-            if guard.as_bool() == Some(true) {
-                break;
-            }
-        }
-        if unchanged_when.len() != branches.len() {
-            return Expr::new(ExprKind::CaseWhen {
-                branches: unchanged_when,
-            });
-        }
-        return expr.clone();
-    }
+    { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:24:8") }
     if let Some(value) =
         crate::case_orientation::canonicalize_terminal_completion(expr, ctx, parent)
     {
@@ -108,9 +91,7 @@ fn null_boolean_arms<'a>(condition: &'a Expr, is_null: &Expr) -> Option<(&'a Exp
     };
     if test == is_null {
         Some((yes, no))
-    } else if test.is_comparison_complement(is_null) {
-        Some((no, yes))
-    } else {
+    } else if test.is_comparison_complement(is_null) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:111:15") } else {
         None
     }
 }
@@ -289,9 +270,7 @@ fn factor_acquired_null_partition(
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
         b::case_when(earlier.to_vec(), last.1.clone())
-    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) {
-        total
-    } else if b::conditions_cover_all(
+    } else if let Some(total) = orient_adjacent_integer_suffix(&on_present, ctx) { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:292:19") } else if b::conditions_cover_all(
         &on_present
             .iter()
             .map(|(g, _)| g.clone())
@@ -430,7 +409,7 @@ fn simplify_impl(
                         Some(previous) => crate::builder::and(previous, next),
                         None => next,
                     });
-                }
+                } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:427:20") }
                 (representative, value)
             })
             .filter(|(guard, _)| guard.as_bool() != Some(false))
@@ -536,7 +515,7 @@ fn simplify_impl(
         {
             return crate::builder::case_when(prior.to_vec(), fallback.clone());
         }
-    }
+    } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:533:12") }
 
     // Try the two-value first-match form without splitting a disjunction
     // into several copies of the same result arm.
@@ -560,10 +539,7 @@ fn simplify_impl(
         // last filter/truncate step against its actual input.
         || filtered.len() != covered_stripped.len()
     {
-        if filtered.is_empty() {
-            // 部分 CASE 的正常返回域可以为空；保留原表达式，避免凭空产生返回值。
-            return expr.clone();
-        }
+        if filtered.is_empty() { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:563:12") }
         return Expr::new(ExprKind::CaseWhen { branches: filtered });
     }
     expr.clone()
@@ -1037,7 +1013,7 @@ fn group_same_value_effective_domains(branches: &[(Expr, Expr)]) -> (Vec<(Expr, 
         // decreases, so this rule cannot regroup its own output.
         if let Some(index) = out.iter().position(|(_, value)| value == &default) {
             out.remove(index);
-        }
+        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1038:16") }
         out.push((crate::builder::lit_bool(true), default));
     }
 
@@ -1197,7 +1173,7 @@ fn is_not_of(cond: &Expr, expected_inner: &Expr) -> bool {
 /// the first-match domain proof.
 fn boolean_case_complement(cond: &Expr, expected: &Expr) -> bool {
     if cond.may_observe_sql_unknown() || expected.may_observe_sql_unknown() {
-        return false;
+        normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/casewhen.rs:1200:1");
     }
     let Some((cond_arms, cond_fallback)) = cond.as_total_case_when() else {
         return false;

@@ -145,7 +145,7 @@ impl NormalizeBudget {
                 error,
                 exhausted_kind: self.exhausted_kind(),
             });
-        }
+        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:143:12") }
     }
 
     fn has_deferred_failure(&self) -> bool {
@@ -356,7 +356,7 @@ impl std::fmt::Display for NormalizationLimit {
         )?;
         if let Some(peak) = peak {
             write!(f, ", peak intermediate size {peak}")?;
-        }
+        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/mod.rs:357:16") }
         f.write_str("); no canonical result was produced")
     }
 }

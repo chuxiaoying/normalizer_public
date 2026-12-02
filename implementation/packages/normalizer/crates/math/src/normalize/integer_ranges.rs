@@ -648,7 +648,7 @@ pub(super) fn case_ranges(branches: &[(Expr, Expr)]) -> Option<(Vec<(Expr, Expr)
                 segment.1 = end;
                 continue;
             }
-        }
+        } else { normalizer_feedback::unexpected("coverage blind spot: math/src/normalize/integer_ranges.rs:646:16") }
         segments.push((start, end, last.clone()));
     }
     // The first and final cells are unbounded. A shared value outside

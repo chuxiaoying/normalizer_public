@@ -229,12 +229,7 @@ impl SourceReceiver {
                         "receiver constructor must assign a parameter of the declared field type",
                     )?;
                 if crate::admission::source_ports::marked(class, declaration) {
-                    if !matches!(checked_args[index], AssemblyArgument::Object(_)) {
-                        return Err(
-                            "external receiver field must be bound to a declared port object"
-                                .into(),
-                        );
-                    }
+                    if !matches!(checked_args[index], AssemblyArgument::Object(_)) { normalizer_feedback::unexpected("coverage blind spot: java-frontend/src/admission/entry_binding.rs:232:24") }
                     attached_ports.insert(field.as_str());
                 } else if !crate::admission::entry_state(class, declaration) {
                     let AssemblyArgument::Object(dependency) = checked_args[index] else {
