@@ -80,6 +80,8 @@ throws:
 
 同一个 try 即使再写一条 `catch (NullPointerException e)`，也接不到在 try 之前已经发生的 NPE。若再加参数 `selected`，在投影结束后仅当它为真才进入 try，正常域为 `CASE WHEN selected THEN -1 ELSE 7 END`（未选择时返回 7）；投影失败仍不取该结果。若该 try 的 finally 在 `replace` 为真时返回 8，则正常域为 `CASE WHEN replace THEN 8 ELSE -1 END`；finally 同样不会因更早的投影失败而凭空执行。
 
+**提前抛出不恢复到已取得的投影守卫。** 在投影前先取得 `blocked = (primary && blockedPrimary) || (!primary && blockedBackup)`，随后按 `primary` 选择两套校验：主策略只在 `blockedPrimary` 为真时抛出 `IllegalArgumentException`，备选策略只在 `blockedBackup` 为真时抛出同类异常。只在 `blocked` 为真时做完整投影并读第一项，否则返回 -1。真值在抛出之前已取得，但它为真的每一路均已因选中策略而终止，不能再读行或下标。因此拒绝域只保留 `blockedPrimary AND primary OR blockedBackup AND NOT (primary)` 的原异常，其余路径返回 -1；即使 rows 为空或包含空 ticket，也不产生投影的空引用或越界异常。依据：[按源码执行](../../../../design/chapters/01-符号执行.md#se-01-按源码执行并维护真实状态)和[共同后续才坍缩](../../../../design/chapters/02-多重宇宙.md#mv-02-共同后续才坍缩)。
+
 **下标来自调用方时，仍在取完整投影之后检查边界。** 增加 `int offset` 入参并返回 `ids[offset]`，正常结果是 `(SELECT r.ticket.id FROM rows AS r)[offset]`。只有投影成功后，`offset < 0 OR offset >= LENGTH(rows)` 才产生越界；可空 ticket 导致的前序 NPE 不归到越界。交给局部 `index = offset` 也不会换掉已取得的下标。普通的下标算式仍由内核求值，例如 `1 + 2` 索引的是原顺序里第四项。
 
 `ids.length` 恰等于成功投影的原数组长度，既不去重也不跳过行；返回长度也不能省略整批投影的空值检查。若每行 ticket 明确非空，先在源码中用 `offset < 0 || offset >= ids.length` 返回 25，再读下标，就不再有越界路径。反过来，仅在 `offset >= 0 && offset < ids.length` 时读取，否则返回 25，同样定形为 `CASE WHEN offset > -1 AND offset < LENGTH(rows) THEN (SELECT r.ticket.id FROM rows AS r)[offset] ELSE 25 END`。
