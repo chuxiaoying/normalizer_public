@@ -1,0 +1,22 @@
+implementation/tools/frontend/module-unknown-text.mjs
+  s_bf25257a817dfa::t_e0cd3eba0e810b 44-45,50,68,75
+  s_bf25257a817dfa::t_fd9ed5801e9ec3 67,69
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_fd9ed5801e9ec3 62-74
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "046f0f927a5f445f281d3dedeee936ec5f1c8a8a",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
