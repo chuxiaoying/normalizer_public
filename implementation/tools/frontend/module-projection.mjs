@@ -2,7 +2,7 @@ import { panic } from '../diagnostics/internal.mjs';
 // Prepared module declarations supply the public identity of a component prop
 // and the types of its instance state. Initial values describe field types only.
 import ts from 'typescript';
-import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule } from './source-syntax.mjs';
+import { definedModuleExport, isLocalExportList, isNullableTextType, lowerExpression, parseSourceModule, unwrapParens } from './source-syntax.mjs';
 import { checkedTypeScript } from './typed-module.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { isOfficialNamespaceImport } from './standard-library.mjs';
@@ -22,6 +22,14 @@ export function stateBinding(decl, name, originPath, checker) {
   const fields = literalShape(decl.initializer, type, checker);
   if (typeof fields !== 'object') panic.unexpected("coverage blind spot: frontend/module-projection.mjs:22:35");
   return {source: `${originPath}#${name}`, fields};
+}
+
+// These primitive arithmetic expressions only establish a field's type.
+function numericInitializer(expression) {
+  const node = unwrapParens(expression);
+  return ts.isNumericLiteral(node) || ts.isBinaryExpression(node)
+    && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken].includes(node.operatorToken.kind)
+    && numericInitializer(node.left) && numericInitializer(node.right);
 }
 
 function literalShape(node, type, checker) {
@@ -50,7 +58,7 @@ function literalShape(node, type, checker) {
     return fields;
   }
   const kind = node?.kind;
-  if (kind === ts.SyntaxKind.NumericLiteral && type.flags & ts.TypeFlags.Number) return 'number';
+  if (node && type.flags & ts.TypeFlags.Number && numericInitializer(node)) return 'number';
   if ((kind === ts.SyntaxKind.TrueKeyword || kind === ts.SyntaxKind.FalseKeyword)
       && type.flags & ts.TypeFlags.Boolean) return 'bool';
   if (kind === ts.SyntaxKind.StringLiteral
