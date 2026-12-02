@@ -24,6 +24,58 @@ fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
 }
 
 impl Lowering<'_> {
+    fn decimal_sum_projection(
+        &self,
+        query: &normalizer_ir::local::relation::Query,
+        projection: &normalizer_ir::local::relation::Scalar,
+        scope: &Scope,
+    ) -> bool {
+        use normalizer_ir::local::relation::{Clause, Op, Scalar};
+        use normalizer_feedback::Invariant as _;
+
+        fn is_decimal(value: &Scalar, path_is_decimal: &impl Fn(&[String]) -> bool) -> bool {
+            match value {
+                Scalar::Path(path) => path_is_decimal(path),
+                Scalar::Binary(Op::Add | Op::Sub | Op::Mul, left, right) => {
+                    is_decimal(left, path_is_decimal) || is_decimal(right, path_is_decimal)
+                }
+                _ => false,
+            }
+        }
+
+        let mut bindings = BTreeMap::new();
+        let path_is_decimal = |path: &[String], bindings: &BTreeMap<&str, bool>| {
+            let (root, fields) = path.split_first().expect_invariant("parsed row path has an identifier");
+            if let [name] = path {
+                if let Some(&decimal) = bindings.get(name.as_str()) {
+                    return decimal;
+                }
+            }
+            let owner = if root == &query.alias {
+                match scope.get(&query.source) {
+                    Some(Domain::Rows(layout) | Domain::RecordArray(layout)) => {
+                        Some(Domain::Object(*layout))
+                    }
+                    _ => None,
+                }
+            } else {
+                scope.get(root).copied()
+            };
+            let ty = fields.iter().fold(owner, |owner, field| match owner {
+                Some(Domain::Object(layout)) => self.layout_field(layout, field),
+                _ => None,
+            });
+            matches!(ty, Some(Domain::Decimal | Domain::NativeDecimal))
+        };
+        for clause in &query.clauses {
+            if let Clause::Let(name, value) = clause {
+                let decimal = is_decimal(value, &|path| path_is_decimal(path, &bindings));
+                bindings.insert(name.as_str(), decimal);
+            }
+        }
+        is_decimal(projection, &|path| path_is_decimal(path, &bindings))
+    }
+
     pub(super) fn statements(
         &mut self,
         statements: &[S],
@@ -341,6 +393,16 @@ impl Lowering<'_> {
                     use normalizer_ir::local::relation::{Operation, RowOperation};
                     let destination = scope.get(&query.binding).copied()?;
                     let source = scope.get(&query.source).copied();
+                    if let Operation::OnRows(RowOperation::Sum(value)) = &query.operation {
+                        if destination == Domain::Integer
+                            && self.decimal_sum_projection(query, value, scope)
+                        {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                "an integer destination cannot hold a decimal sum",
+                            );
+                        }
+                    }
                     if let (
                         Operation::OnRows(RowOperation::EagerPath { link, leaf }),
                         Domain::Array,
