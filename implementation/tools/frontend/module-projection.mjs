@@ -127,6 +127,8 @@ export function readModuleProjection(modulePath, source, entryName) {
       if (ts.isFunctionDeclaration(statement) || ts.isTypeAliasDeclaration(statement)
           || ts.isInterfaceDeclaration(statement) || isLocalExportList(statement)
           || isOfficialNamespaceImport(statement)) continue;
+      if (ts.isVariableStatement(statement) && !(statement.declarationList.flags & ts.NodeFlags.Using)
+          && statement.declarationList.declarations.every(decl => unusedPrimitive(decl, sf))) continue;
       fail('component projection cannot skip executable module initialization');
     }
     if (!ts.isVariableStatement(statement) || markers.size !== 1) fail('@N entryState only marks one state declaration');
