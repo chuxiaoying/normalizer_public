@@ -422,13 +422,24 @@ fn normalize_with_impl(
     }
 
     let profile = crate::profile::enabled().then(|| (Instant::now(), expr.size(), expr.depth()));
+    let record_outcome = |value: &Expr, iterations: Option<usize>| {
+        if let Some((start, input_size, input_depth)) = profile {
+            crate::profile::event_elapsed_if_slow("math.normalize", start, || {
+                let iterations = iterations.map_or_else(|| "max".to_owned(), |n| n.to_string());
+                format!(
+                    "iterations={iterations} input_size={input_size} input_depth={input_depth} output_size={} output_depth={}",
+                    value.size(),
+                    value.depth()
+                )
+            });
+        }
+    };
 
     // Expr is immutable and simplify_once is pure for a fixed SortContext.
     // Reuse one memo across the whole fixed-point run so stable subtrees seen in
     // earlier iterations are not rebuilt/re-simplified again in later iterations.
     let memo = RefCell::new(HashMap::new());
     let mut current = expr;
-    let mut converged = None;
     for iteration in 0..iteration_limit {
         if !consume_budget(BudgetKind::Steps, 1, || current.size()) {
             return Err(fixed_point_limit(
@@ -439,24 +450,12 @@ fn normalize_with_impl(
         }
         let next = simplify_once_memo(&current, ctx, None, &memo, use_default_simplify_once_cache);
         if next == current {
-            converged = Some(iteration + 1);
-            break;
+            record_outcome(&current, Some(iteration + 1));
+            return Ok(current);
         }
         current = next;
     }
-    if let Some((start, input_size, input_depth)) = profile {
-        crate::profile::event_elapsed_if_slow("math.normalize", start, || {
-            let iterations = converged.map_or_else(|| "max".to_owned(), |n| n.to_string());
-            format!(
-                "iterations={iterations} input_size={input_size} input_depth={input_depth} output_size={} output_depth={}",
-                current.size(),
-                current.depth()
-            )
-        });
-    }
-    if converged.is_some() {
-        return Ok(current);
-    }
+    record_outcome(&current, None);
     Err(fixed_point_limit(iteration_limit, &current, |_| None))
 }
 
