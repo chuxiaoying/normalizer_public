@@ -47,21 +47,23 @@ function resolvedParameter(type, checker) {
 function declaredRecord(node, checker) {
   if (!node || !checker || !ts.isTypeReferenceNode(node)) return;
   let remaining = 4096;
-  const visit = (type, active) => {
+  const sourceName = checker.getSymbolAtLocation(node.typeName);
+  const publicName = sourceName?.flags & ts.SymbolFlags.Alias ? sourceName.name : undefined;
+  const visit = (type, active, name) => {
     if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
     if (--remaining < 0 || active.size > 96)
       panic.capacity('named record shape expansion exceeds its analysis budget');
     active.add(type);
-    try { return resolvedRecord(type, checker, node, nested => visit(nested, active)); }
+    try { return resolvedRecord(type, checker, node, nested => visit(nested, active), name); }
     finally { active.delete(type); }
   };
-  return visit(checker.getTypeAtLocation(node), new Set());
+  return visit(checker.getTypeAtLocation(node), new Set(), publicName);
 }
 
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
 
-function resolvedRecord(type, checker, node, nestedRecord) {
+function resolvedRecord(type, checker, node, nestedRecord, publicName) {
   if (!(type.flags & ts.TypeFlags.Object)) return;
   const symbol = type.aliasSymbol ?? type.getSymbol();
   if (symbol?.declarations?.length !== 1) return;
@@ -73,7 +75,7 @@ function resolvedRecord(type, checker, node, nestedRecord) {
     ? declaration.members
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
       ? declaration.type.members : undefined;
-  const name = symbol.name;
+  const name = publicName ?? symbol.name;
   if (!members?.length || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
       || ['void','unknown','number','money','date','instant','bool','text','bytes'].includes(name)) return;
   const fields = new Map();
