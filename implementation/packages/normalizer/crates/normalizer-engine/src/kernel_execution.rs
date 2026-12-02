@@ -967,7 +967,8 @@ impl<'a> Engine<'a> {
                 let equal = match (a.is_null(), z.is_null()) {
                     (true, false) => self.text_null_condition(z, false),
                     (false, true) => self.text_null_condition(a, false),
-                    _ => self.order_execution_comparison(BinOpKind::Eq, a, z),
+                    _ => math::domains::text::equal_literal_choice(&a, &z)
+                        .unwrap_or_else(|| self.order_execution_comparison(BinOpKind::Eq, a, z)),
                 };
                 Ok(Value::Term(Ty::Bool, equal))
             }
@@ -2903,14 +2904,14 @@ impl Engine<'_> {
                 .collect();
             return b::case_when(arms, self.widened_text_null(fallback));
         }
-        if math::domains::source_type_guard::is_nonnull_text_symbol(text) {
-            return b::lit_bool(false);
-        }
         self.text_null_condition(text.clone(), false)
     }
 
     /// Reuse a previously acquired FIRST null test without moving the read.
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
+        if math::domains::source_type_guard::is_nonnull_text_symbol(&value) {
+            return b::lit_bool(different);
+        }
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {
                 self.order_execution_comparison(

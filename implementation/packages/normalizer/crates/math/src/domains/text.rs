@@ -3,8 +3,8 @@
 use crate::domains::primitive::registry::FuncSemantics;
 use crate::{builder as b, Expr, Lit, Primitive};
 
-/// Identity of native text concatenation after both operands have been
-/// acquired and, if necessary, their source spelling of null established.
+/// Compose acquired text values after the adapter's null handling.
+/// Two choices with the same guards use the same arm on each path.
 pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
     fn empty(value: &Expr) -> bool {
         match value.as_lit() {
@@ -14,12 +14,48 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
         }
     }
     if empty(&left) {
-        right
-    } else if empty(&right) {
-        left
-    } else {
-        b::add(left, right)
+        return right;
     }
+    if empty(&right) {
+        return left;
+    }
+    if let (Some((left_arms, left_else)), Some((right_arms, right_else))) =
+        (left.as_total_case_when(), right.as_total_case_when())
+    {
+        let paired = left_arms.iter().zip(right_arms);
+        if left_arms.len() == right_arms.len() && paired.clone().all(|(a, z)| a.0 == z.0) {
+            let arms = paired
+                .map(|((guard, a), (_, z))| (guard.clone(), concat_acquired(a.clone(), z.clone())))
+                .collect();
+            return b::case_when(arms, concat_acquired(left_else.clone(), right_else.clone()));
+        }
+    }
+    b::add(left, right)
+}
+
+/// A total choice among literal labels can be compared without inventing a
+/// second decision. The acquired guards preserve source order and domain.
+pub fn equal_literal_choice(left: &Expr, right: &Expr) -> Option<Expr> {
+    let (choice, label) = if let Some(literal) = left.as_lit() {
+        (right, literal)
+    } else {
+        (left, right.as_lit()?)
+    };
+    let (arms, fallback) = choice.as_total_case_when()?;
+    let label = label.text_units()?;
+    let equals = |value: &Expr| {
+        let literal = value.as_lit()?;
+        let equal = match literal {
+            Lit::Null => false,
+            text => text.text_units()? == label,
+        };
+        Some(b::lit_bool(equal))
+    };
+    let arms = arms
+        .iter()
+        .map(|(guard, value)| Some((guard.clone(), equals(value)?)))
+        .collect::<Option<_>>()?;
+    Some(b::case_when(arms, equals(fallback)?))
 }
 
 pub const TRIM_KEY: &str = "normalized.text.trim_utf16";
