@@ -545,8 +545,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     }
     if (ts.isElementAccessExpression(node) && !node.questionDotToken
         && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword) {
-      const type = fieldDomain(node, staticMemberName(node));
-      if (type) return {op: 'typed-field', record: lower(node.expression), key: lower(node.argumentExpression), type};
+      const argument = unwrap(node.argumentExpression);
+      // The parser supplies the JS numeric literal's property spelling.
+      const numericName = ts.isNumericLiteral(argument) ? argument.text : undefined;
+      const type = fieldDomain(node, numericName ?? staticMemberName(node));
+      if (type) return {op: 'typed-field', record: lower(node.expression), type, numericName,
+        key: numericName === undefined ? lower(node.argumentExpression) : undefined};
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken) {
       const optional = unwrap(node.left);
@@ -726,8 +730,11 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     })};
     if (expr.op === 'typed-field') {
       const record = lowerChild(expr.record);
-      const key = lowerChild(expr.key);
-      if (key.type !== 'text') fail('computed data member needs an acquired text key');
+      if (expr.numericName !== undefined && record.type === 'data-record') {
+        return {type: expr.type, node: internal('value.field', {value: record.node, name: expr.numericName})};
+      }
+      const key = expr.key && lowerChild(expr.key);
+      if (key?.type !== 'text') fail('computed data member needs an acquired text key');
       const node = expr.name === undefined
         ? internal('value.field_at', {value: record.node, key: key.node})
         : internal('value.field', {value: record.node, name: expr.name});

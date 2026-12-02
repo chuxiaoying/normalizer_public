@@ -121,6 +121,23 @@ test('standalone async vector carries both acquired replies through the return a
   }
 });
 
+test('a numeric record key preserves its spelling and both possible receivers', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(flag: boolean): number {
+    return (flag ? {"16": 4} : {"16": 9})[0x10];
+  }`);
+  const body = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(body.op, 'value.field');
+  assert.equal(body.name, '16');
+  assert.equal(body.value.op, 'if');
+  assert.deepEqual(body.value.cond, {op: 'var', name: 'flag'});
+  for (const [record, literal] of [[body.value.then, '4'], [body.value.else, '9']]) {
+    assert.equal(record.op, 'value.data_record');
+    assert.deepEqual(record.parts, [{kind: 'field', name: '16',
+      value: {op: 'widen_integer', value: {op: 'const', type: 'number', value: literal}}}]);
+  }
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {
