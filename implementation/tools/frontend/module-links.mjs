@@ -50,7 +50,8 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
       if (!ordinaryDeclaration(st) && !(rootReceiver && input.declared === entry.declared && ts.isVariableStatement(st))) diagnostic(record, st, 'linked modules require closed declarations without executable initialization');
       if (!ts.isImportDeclaration(st)) continue;
       const specifier = ts.isStringLiteral(st.moduleSpecifier) && st.moduleSpecifier.text;
-      if (isOfficialModuleImport(st) && !isOfficialNamespaceImport(st)) diagnostic(record, st, "[NORM-IMPORT] " + invalidOfficialImport);
+      if (isOfficialModuleImport(st) && !isOfficialNamespaceImport(st))
+        rejectImport(invalidOfficialImport, ast, st.getStart(ast), input.name);
       if (isOfficialNamespaceImport(st)) {
         record.dependencies.set(specifier, officialModulePath);
         hasOfficial = true;
