@@ -388,30 +388,13 @@ fn inert_singleton_target<'a>(
     owner: &JavaClass,
     field: &JavaField,
 ) -> Option<&'a JavaClass> {
-    if {
-        let condition = {
-            let condition = !field.is_static()
+    if !field.is_static()
         || !field.is_final()
-        || !field.annotations().is_empty()
-        || owner.is_interface();
-            if !condition {
-                normalizer_feedback::expect_condition(
-                    (owner.supertype().is_some()),
-                    false,
-                    "unobserved condition R27",
-                );
-            }
-            condition
-        };
-        if !condition {
-            normalizer_feedback::expect_condition(
-                (!owner.static_initializers().is_empty()),
-                false,
-                "unobserved condition R29",
-            );
-        }
-        condition
-    } {
+        || !plain_or_nullable_field(owner, field)
+        || owner.is_interface()
+        || owner.supertype().is_some()
+        || !owner.static_initializers().is_empty()
+    {
         return None;
     }
     let JavaType::Class(target) = field.java_type() else {
