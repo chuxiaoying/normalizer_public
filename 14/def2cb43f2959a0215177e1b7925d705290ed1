@@ -1,0 +1,81 @@
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/machine-bit-mask-is-not-inferred-from-a-business-number/case.yaml
+  s_85b97adf1e602f::t_2e8ac399f8ef28 1,3-13
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/machine-bit-mask-is-not-inferred-from-a-business-number/src/Guard.java
+  s_85b97adf1e602f::t_846b6f05dcc9fa 2-5
+tests/e2e/cases/topics/external-boundaries/external-request-snapshot/Beans.ENTRY.send/coverage23-nullable-record-port-argument-is-not-proved-present/case.yaml
+  s_85b97adf1e602f::t_07b2c645885b8b 1,5,7-8
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/optional-read-does-not-choose-a-missing-arm/case.yaml
+  s_85b97adf1e602f::t_a1ed3f4df6493e 1,3-31
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/optional-read-does-not-choose-a-missing-arm/src/Click.ts
+  s_85b97adf1e602f::t_9e0f2f873feb44 3-4
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-native-error-subclass-needs-a-closed-throw-contract/case.yaml
+  s_85b97adf1e602f::t_de035f49d7a15b 1,3-25
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/array-with-unclosed-spread-does-not-have-fixed-vector-slots/case.yaml
+  s_85b97adf1e602f::t_26f037f65a4f98 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/array-with-unclosed-spread-does-not-have-fixed-vector-slots/src/total.ts
+  s_85b97adf1e602f::t_ab96b808019d08 1-5
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/loops-need-an-explicit-closed-shape/case.yaml
+  s_85b97adf1e602f::t_f0b5201020a3f0 1,3-18
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/loops-need-an-explicit-closed-shape/src/total.ts
+  s_85b97adf1e602f::t_b191f6e46d8fea 1-6
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/numeric-template-needs-an-approved-business-text-projection/case.yaml
+  s_85b97adf1e602f::t_171819fe77562e 1,3-17
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/numeric-template-needs-an-approved-business-text-projection/src/total.ts
+  s_85b97adf1e602f::t_5b0483141bd3a6 1-4
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/optional-access-present-arm-cannot-return-a-null-field/case.yaml
+  s_85b97adf1e602f::t_12d2ffc0681383 1,3-22
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/public-nominal-record-does-not-become-private-heap-reference/case.yaml
+  s_85b97adf1e602f::t_7c12381be36596 1,3-13
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/public-nominal-record-does-not-become-private-heap-reference/src/total.ts
+  s_85b97adf1e602f::t_c2566d3f3734a5 1-6
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/read-path-to-text-length-is-not-vector-length/case.yaml
+  s_85b97adf1e602f::t_9cda08fb4a6402 1,3-18
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/read-path-to-text-length-is-not-vector-length/src/total.ts
+  s_85b97adf1e602f::t_844b06d9c99809 1-2
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/scalar-alias-is-not-a-state-record-root/case.yaml
+  s_85b97adf1e602f::t_dc24d1bde8bf77 1,3-22
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/scalar-alias-is-not-a-state-record-root/src/ArrearsPage.ts
+  s_85b97adf1e602f::t_c37176a46c7420 7-8
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/text-member-is-not-a-declared-state-leaf/case.yaml
+  s_85b97adf1e602f::t_884a4953eb48aa 1,3-22
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/text-member-is-not-a-declared-state-leaf/src/ArrearsPage.ts
+  s_85b97adf1e602f::t_15704caf012168 6-7
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/whole-state-record-is-not-a-scalar-property/case.yaml
+  s_85b97adf1e602f::t_1f4d1d00d6cce4 1,3-21
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/whole-state-record-is-not-a-scalar-property/src/ArrearsPage.ts
+  s_85b97adf1e602f::t_5e056501d95f4b 1-2,7
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/duplicate-base-point/case.yaml
+  s_85b97adf1e602f::t_48be8ba502182b 1,3-18
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/case.yaml
+  s_85b97adf1e602f::t_494394357f58b3 1,3-17
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-above-step/src/Rec.java
+  s_85b97adf1e602f::t_d3ba5c4ce68bab 2
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/case.yaml
+  s_85b97adf1e602f::t_2603c9ff0caf78 1,3-17
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/point-out-of-range/src/Rec.java
+  s_85b97adf1e602f::t_a0f3f0b1928344 2
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/case.yaml
+  s_85b97adf1e602f::t_2f35a1b7aad2c5 1,3-18
+tests/e2e/cases/topics/loops-and-termination/loop-recursive/Rec.count/wrong-base-value/src/Rec.java
+  s_85b97adf1e602f::t_31ffee4721ec6a 2
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/coverage23-borrowed-reference-write-needs-an-observation-contract/case.yaml
+  s_85b97adf1e602f::t_c9c621e65a16a6 1,3-27
+tests/e2e/cases/topics/state-and-aliasing/state-collection-mutation/Beans.ENTRY.update/coverage23-array-write-does-not-guess-input-state-alias/case.yaml
+  s_85b97adf1e602f::t_c5d0b6627aed40 1,3-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "14def2cb43f2959a0215177e1b7925d705290ed1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
