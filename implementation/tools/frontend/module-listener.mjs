@@ -284,32 +284,22 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
   callbackSteps.push({op: 'return', value: lowerReturn(returns.expression)});
   for (const slot of slots) steps.push({op: 'let', name: cells.get(slot), value: {op: 'new_cell'}});
   const registrarSteps = [];
-  for (const st of registrar.body.statements) {
+  function lowerRegistrar(st, sink) {
     const expr = statementExpression(st);
     if (expr && ts.isBinaryExpression(expr) && is(expr.operatorToken, ts.SyntaxKind.EqualsToken)
         && ts.isIdentifier(expr.left) && ts.isIdentifier(expr.right)
         && declarationOf(expr.right) === parameter) {
       const left = declarationOf(expr.left);
       if (slots.includes(left)) {
-        registrarSteps.push({op: 'store_cell', cell: variable(cells.get(left)), value: callbackArg});
+        sink.push({op: 'store_cell', cell: variable(cells.get(left)), value: callbackArg});
       } else if (left !== parameter) panic.unexpected("coverage blind spot: frontend/module-listener.mjs:224:38");
     } else if (callExpression(st) && declarationOf(callExpression(st)) === parameter) {
-      registrarSteps.push(invokeClosure(callbackArg));
-    } else if (ts.isIfStatement(st) && !st.elseStatement && ts.isBinaryExpression(st.expression)
-        && is(st.expression.operatorToken, ts.SyntaxKind.EqualsEqualsEqualsToken)
-        && ts.isIdentifier(st.expression.left) && ts.isIdentifier(st.expression.right)) {
-      const a = declarationOf(st.expression.left), b = declarationOf(st.expression.right);
-      if (!((a === parameter && b === pending) || (b === parameter && a === pending))) {
-        fail('listener registration requires a proven local callback equality');
-      }
-      const yes = [];
-      for (const branch of blockStatements(st.thenStatement)) lowerObserved(branch, yes, true);
-      registrarSteps.push({op: 'branch', condition: {op: 'same_closure', left: readCell(pending), right: callbackArg},
-        yes, no: []});
+      sink.push(invokeClosure(callbackArg));
     } else {
-      lowerObserved(st, registrarSteps, true);
+      lowerObserved(st, sink, true);
     }
   }
+  lowerStatements(registrar.body.statements, registrarSteps, lowerRegistrar, true);
   registrarSteps.push(unitReturn());
   const captureArgs = [...params.map(variable), ...Array.from(callbackCells, variable)];
   const helpers = new Map([
@@ -346,18 +336,25 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     if (ts.isBinaryExpression(node)
         && [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(node.operatorToken.kind)) {
       const left = unwrapParens(node.left), right = unwrapParens(node.right);
-      const sel = ts.isConditionalExpression(left) && ts.isStringLiteral(right) ? left
-        : ts.isConditionalExpression(right) && ts.isStringLiteral(left) ? right : null;
-      if (sel && ts.isStringLiteral(sel.whenTrue) && ts.isStringLiteral(sel.whenFalse)) {
-        const compare = sel === left ? right.text : left.text;
-        const test = {op: 'value.text_equal',
-          left: {op: 'if', cond: gate(sel.condition, inRegistrar),
-            then: value('text?', textWireValue(sel.whenTrue.text)),
-            else: value('text?', textWireValue(sel.whenFalse.text))},
-          right: value('text?', textWireValue(compare))};
-        return node.operatorToken.kind === ts.SyntaxKind.ExclamationEqualsEqualsToken
-          ? {op: 'not', value: test} : test;
+      const both = flag => [left, right].every(operand => {
+        const type = checker.getTypeAtLocation(operand);
+        return (type.isUnion() ? type.types : [type]).every(part => part.flags & flag);
+      });
+      let test;
+      if (both(ts.TypeFlags.BooleanLike)) {
+        test = {op: 'eq', left: gate(left, inRegistrar), right: gate(right, inRegistrar)};
+      } else if (both(ts.TypeFlags.StringLike)) {
+        test = {op: 'value.text_equal', left: argument(left, inRegistrar), right: argument(right, inRegistrar)};
+      } else if (inRegistrar && ts.isIdentifier(left) && ts.isIdentifier(right)) {
+        const closure = operand => {
+          const binding = declarationOf(operand);
+          if (binding === parameter) return callbackArg;
+          if (cells.has(binding)) return readCell(binding);
+        };
+        const a = closure(left), b = closure(right);
+        if (a && b) test = {op: 'same_closure', left: a, right: b};
       }
+      if (test) return is(node.operatorToken, ts.SyntaxKind.ExclamationEqualsEqualsToken) ? {op: 'not', value: test} : test;
     }
     if (is(node, ts.SyntaxKind.TrueKeyword) || is(node, ts.SyntaxKind.FalseKeyword)) return value('bool', is(node, ts.SyntaxKind.TrueKeyword));
     if (ts.isPrefixUnaryExpression(node) && node.operator === ts.SyntaxKind.ExclamationToken) {
@@ -376,14 +373,20 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
       lowerObserved(st, sink);
     }
   }
-  for (const st of dispatches) {
-    if (!ts.isIfStatement(st)) fail('listener dispatch requires an observed guarded branch');
-    const condition = gate(st.expression);
-    const yes = [], no = [];
-    for (const branch of blockStatements(st.thenStatement)) dispatch(branch, yes);
-    if (st.elseStatement) for (const branch of blockStatements(st.elseStatement)) dispatch(branch, no);
-    steps.push({op: 'branch', condition, yes, no});
+  function lowerStatements(statements, sink, lower, inRegistrar) {
+    for (const st of statements) {
+      if (ts.isIfStatement(st)) {
+        const condition = gate(st.expression, inRegistrar);
+        const yes = [], no = [];
+        lowerStatements(blockStatements(st.thenStatement), yes, lower, inRegistrar);
+        if (st.elseStatement) lowerStatements(blockStatements(st.elseStatement), no, lower, inRegistrar);
+        sink.push({op: 'branch', condition, yes, no});
+      } else {
+        lower(st, sink);
+      }
+    }
   }
+  lowerStatements(dispatches, steps, dispatch, false);
   steps.push(unitReturn());
   return {params, excerpt: fn.getText(sf), ports, externalResults, helperBodies: helpers,
     ...(Object.keys(environment).length && {environment, filterStateToObserved: true}),
