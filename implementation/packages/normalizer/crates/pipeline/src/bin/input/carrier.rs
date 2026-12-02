@@ -1,7 +1,7 @@
 //! Filesystem transport for the private typed carrier; no source interpretation.
 use normalizer_engine::kernel_input::{fail, need, Loaded, Project};
 use std::{
-    io::Read,
+    io::{self, Read},
     path::{Path, PathBuf},
 };
 type Result<T> = std::result::Result<T, String>;
@@ -22,26 +22,38 @@ fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
 // A project carries complete source-defined semantics, including unused
 // declarations. The entry closure remains lazy; input size is a resource guard.
 const MAX_PROJECT_FILE_BYTES: u64 = 32 * 1024 * 1024;
-fn read(path: &Path) -> Result<String> {
-    let file = std::fs::File::open(path).map_err(|e| fail(e.to_string()))?;
-    let metadata = file.metadata().map_err(|e| fail(e.to_string()))?;
-    need(metadata.is_file(), "project input must be a regular file")?;
-    need(
-        metadata.len() <= MAX_PROJECT_FILE_BYTES,
-        "file exceeds 32 MiB",
-    )?;
+fn check_file_size(size: u64) -> io::Result<()> {
+    if size > MAX_PROJECT_FILE_BYTES {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "file exceeds 32 MiB",
+        ));
+    }
+    Ok(())
+}
+
+fn read_snapshot(path: &Path) -> io::Result<String> {
+    let file = std::fs::File::open(path)?;
+    let metadata = file.metadata()?;
+    if !metadata.is_file() {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "project input must be a regular file",
+        ));
+    }
+    check_file_size(metadata.len())?;
     // Check the actual snapshot too; the observed length can change while
     // reading. Never pass a truncated prefix off as the complete source.
     let mut bytes = Vec::new();
-    file.take(MAX_PROJECT_FILE_BYTES + 1)
-        .read_to_end(&mut bytes)
-        .map_err(|e| fail(e.to_string()))?;
-    need(
-        bytes.len() as u64 <= MAX_PROJECT_FILE_BYTES,
-        "file exceeds 32 MiB",
-    )?;
-    String::from_utf8(bytes).map_err(|e| fail(e.to_string()))
+    file.take(MAX_PROJECT_FILE_BYTES + 1).read_to_end(&mut bytes)?;
+    check_file_size(bytes.len() as u64)?;
+    String::from_utf8(bytes).map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
 }
+
+fn read(path: &Path) -> Result<String> {
+    read_snapshot(path).map_err(|error| fail(error.to_string()))
+}
+
 pub(super) fn read_project(path: &Path) -> Result<Loaded> {
     let path = canonicalize(path)?;
     let root = path.parent().ok_or_else(|| fail("missing project root"))?;
