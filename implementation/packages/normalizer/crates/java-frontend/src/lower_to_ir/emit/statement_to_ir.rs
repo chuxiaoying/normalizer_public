@@ -1433,6 +1433,7 @@ impl Lowering<'_> {
                         Domain::WideValue
                             | Domain::KnownWideReference
                             | Domain::Text
+                            | Domain::NullableText
                             | Domain::NullReference
                     ) {
                         return None;

@@ -377,7 +377,7 @@ impl Lowering<'_> {
                 if crate::admission::platform_string_type(self.program, target)
                     && matches!(
                         domain,
-                        Domain::Text | Domain::WideValue | Domain::NullReference
+                        Domain::Text | Domain::NullableText | Domain::WideValue | Domain::NullReference
                     )
                 {
                     (Bool, Node::WideTextTest { value })
