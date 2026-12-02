@@ -11,10 +11,11 @@ fn canonicalize(path: &Path) -> Result<PathBuf> {
 }
 
 fn local_path(root: &Path, relative: &str) -> Result<PathBuf> {
-    need(
-        !Path::new(relative).is_absolute(),
-        "source must be relative",
-    )?;
+    // The frontend writes fresh private snapshots and emits relative origins.
+    // Keep the independent realpath containment check for filesystem changes.
+    if Path::new(relative).is_absolute() {
+        normalizer_feedback::unreachable!("the TypeScript adapter emits only relative source origins");
+    }
     let p = canonicalize(&root.join(relative))?;
     need(p.starts_with(root), "source escapes project")?;
     Ok(p)
