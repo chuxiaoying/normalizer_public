@@ -1,0 +1,6 @@
+intent: 仅允许明示的无附加类初始化形状；不能在入口执行前默默删去字段修饰而制造简单声明。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - standalone scalar modules require closed function declarations

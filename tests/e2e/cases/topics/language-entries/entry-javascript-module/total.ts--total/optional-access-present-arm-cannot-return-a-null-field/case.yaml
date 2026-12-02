@@ -1,0 +1,6 @@
+intent: 对象不存在与对象存在但字段仍为空是不同边界；单分支 optional 载体不能吞掉已存在对象的可空字段。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - optional access fallback needs a defined non-null field on its present arm

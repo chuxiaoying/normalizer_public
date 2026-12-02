@@ -1,0 +1,6 @@
+intent: 无明确完成载体的开放方法调用不能由静态签名编造业务值；诊断须拒绝实际调用，不凭无使用结果跳过。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - unsupported standalone scalar operation

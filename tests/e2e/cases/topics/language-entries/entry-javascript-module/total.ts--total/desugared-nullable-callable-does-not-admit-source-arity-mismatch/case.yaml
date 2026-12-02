@@ -1,0 +1,6 @@
+intent: 闭包调用要核实实际取得的参数形态；元组展开虽为空也不能默认按无实参源码形状执行。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - closed local arrow call requires its acquired zero-argument closure

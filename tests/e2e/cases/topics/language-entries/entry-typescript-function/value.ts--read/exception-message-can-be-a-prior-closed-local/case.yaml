@@ -1,0 +1,3 @@
+intent: "异常载荷可由同一路径先取得的本地纯文本提供；不得跳过局部取得，也不改变外层文本收窄。"
+entry: "src/value.ts#read"
+expected: {"schema": "normalizer.pers/1", "entry": {"function": "src/value.ts#read", "returns": "text"}, "P": {"parameters": {"value": {"position": 0, "type": "unknown"}}}, "R": "value", "throws": [{"type": "TypeError", "when": "\"string\" != typeof(value)", "payload": "\"Expected text\""}]}

@@ -1,0 +1,6 @@
+intent: 本地闭包取得不能把异步 Promise 当成立即返回的标量；没有明示完成合同就应拒绝。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local arrow requires a closed scalar expression

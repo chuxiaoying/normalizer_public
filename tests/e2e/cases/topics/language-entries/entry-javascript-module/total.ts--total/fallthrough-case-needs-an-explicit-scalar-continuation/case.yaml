@@ -1,0 +1,6 @@
+intent: 当前交付形态要求每个 switch 臂有显式终结；不能擅自制造或丢掉贯穿多个标签的源程序路径。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - switch clause requires a returning body

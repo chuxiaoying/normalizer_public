@@ -1,0 +1,6 @@
+intent: 传给闭包的记录需要已支持的参数载体；不能将非标量形参当成一个已绑定的 number 槽。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - closed arrow needs explicit scalar positional parameters

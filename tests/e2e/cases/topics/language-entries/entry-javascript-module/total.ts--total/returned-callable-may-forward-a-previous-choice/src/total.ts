@@ -1,0 +1,1 @@
+function base(flag:boolean):(()=>number)|null{return flag?()=>7:null;} function choose(flag:boolean):(()=>number)|null{return base(flag);} export function total(flag:boolean):number{return choose(flag)?.()??3;}

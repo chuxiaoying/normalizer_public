@@ -1,0 +1,6 @@
+intent: 文本长度不是只读向量数值倍数；没有适配的文本观察不能借同名属性套用向量长度合同。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - length requires a direct declared non-null readonly Vector

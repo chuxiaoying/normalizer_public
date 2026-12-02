@@ -1,0 +1,6 @@
+intent: TS 的显式 this 参数不等于合法静态装配接收者；没有已取得启动字段时，不得为普通方法发明 this 的读。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - entry receiver field is not a proved acquired scalar

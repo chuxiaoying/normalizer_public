@@ -1,0 +1,6 @@
+intent: 数字转文本需要正式业务格式约定；不能沿用原生插值格式假装已定义业务文本投影。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - template interpolation needs a checked text or Boolean value

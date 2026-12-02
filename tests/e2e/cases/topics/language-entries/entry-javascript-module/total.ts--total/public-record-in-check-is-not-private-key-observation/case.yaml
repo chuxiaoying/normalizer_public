@@ -1,0 +1,6 @@
+intent: 键动态观察的支持边界要求已取得的私有数据记录；公开名义载体不能被擅自替换成私有可变布局。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - key observations require a private data record

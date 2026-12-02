@@ -1,0 +1,6 @@
+intent: 解构取得的复合列表不能冒充闭合标量字段；未使用也不能取消交付载体检查。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - destructured field needs a supported scalar type

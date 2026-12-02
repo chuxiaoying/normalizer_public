@@ -1,0 +1,6 @@
+intent: 已取得业务记录的动态字段键必须按自己的值域交付；不允许通过 JS 数字键隐式转文字形成新路径。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - computed data member needs an acquired text key

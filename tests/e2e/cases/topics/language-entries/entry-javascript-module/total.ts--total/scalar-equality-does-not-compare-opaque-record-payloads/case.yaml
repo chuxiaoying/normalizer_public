@@ -1,0 +1,6 @@
+intent: 两个借入记录的原生身份相等不等于已闭合的数值、布尔或文本运算；不能退化为结构字段比较。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - scalar operations need two numbers

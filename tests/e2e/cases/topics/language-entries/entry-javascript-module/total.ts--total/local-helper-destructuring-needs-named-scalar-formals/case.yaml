@@ -1,0 +1,6 @@
+intent: 本地方法各实参的入口槽应可核实；解构参数不能凭字面输入被默认为该适配器支持的具名标量槽。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local helper needs named scalar parameters

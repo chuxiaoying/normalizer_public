@@ -1,0 +1,13 @@
+intent: 读取向量长度保留原取得向量的来源；不额外引入用于长度的 P。
+entry: src/vector-case.ts#choose
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/vector-case.ts#choose
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  R: values.length

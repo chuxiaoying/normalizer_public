@@ -1,0 +1,7 @@
+intent: "有合法路径选到回调时，必须先获取实际参数，无源码的 trim 不能因另一条路径没有回调而消失。"
+entry: "src/total.ts#total"
+reject:
+  kind: ABORT
+  fragments:
+    - "[NORM-OUT-OF-SOURCE]"
+    - "label.trim"

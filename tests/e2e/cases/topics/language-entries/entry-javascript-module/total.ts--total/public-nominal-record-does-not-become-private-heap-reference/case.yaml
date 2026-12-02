@@ -1,0 +1,6 @@
+intent: 类型名可见不意味着调用方的借入记录有可观察的局部对象身份；不把结构字段猜成类归属。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - nominal membership needs an acquired object reference

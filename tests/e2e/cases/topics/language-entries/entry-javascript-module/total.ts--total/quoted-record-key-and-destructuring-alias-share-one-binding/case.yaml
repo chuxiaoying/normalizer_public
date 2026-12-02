@@ -1,0 +1,10 @@
+intent: 引号字段与解构别名明确绑定到同一已取得记录；字段的拼写不改变数值来源。
+entry: src/total.ts#total
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters: {}
+  R: '9'

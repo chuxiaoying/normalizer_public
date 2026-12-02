@@ -1,0 +1,3 @@
+intent: "带条件的异常文本只在实际失败路径求值；不能把未验证的宿主成员保留为未知异常载荷。"
+entry: "src/value.ts#read"
+reject: {"fragments": ["[NORM-TS-MODULE]", "unsupported"]}

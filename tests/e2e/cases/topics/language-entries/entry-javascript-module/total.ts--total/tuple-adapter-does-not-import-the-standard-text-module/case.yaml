@@ -1,0 +1,6 @@
+intent: 官方文本命名空间不能自动打开此专用 tuple adapter；模块要按单一明确准入形态交付。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - typed listener and tuple modules do not use the official text namespace

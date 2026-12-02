@@ -1,0 +1,6 @@
+intent: 当调用臂本身仍可能返回 null 时，单纯把空合并解释为缺少被调者会错过实际返回值；该形态应明确拒绝。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - optional invocation fallback needs a non-null scalar result on its callable arm

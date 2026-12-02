@@ -1,0 +1,6 @@
+intent: 选择返回闭包的业务条件必须是显式 Boolean；不能把原生数字真值当作分支合同。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - callable selection needs a Boolean guard

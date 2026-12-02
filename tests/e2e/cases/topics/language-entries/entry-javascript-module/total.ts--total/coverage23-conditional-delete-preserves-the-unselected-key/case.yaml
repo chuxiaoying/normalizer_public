@@ -1,0 +1,9 @@
+intent: "条件删除只修改执行删除的路径；另一路的可选键仍存在。不能无条件删除，也不能用 undefined 假装键已移除。"
+entry: "src/total.ts#total"
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/total.ts#total, returns: bool}
+  P:
+    parameters:
+      remove: {position: 0, type: bool}
+  R: "NOT (remove)"

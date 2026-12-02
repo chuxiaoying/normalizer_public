@@ -1,0 +1,6 @@
+intent: 返回闭包的泛型形态必须显式关闭；不能从一次可赋值的使用推导可执行固定闭包。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local arrow requires a closed scalar expression

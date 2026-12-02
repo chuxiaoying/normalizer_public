@@ -1,0 +1,6 @@
+intent: 对象剩余项形成新的记录形状；不能把它猜成明确的已取得单字段解构。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - record destructure requires explicit named fields

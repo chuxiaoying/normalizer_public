@@ -1,0 +1,6 @@
+intent: 局部记录的各字段应有明确可校验的初始化；当前形态不支持 shorthand 时不得静默忽略字段来源。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - local record needs plain source fields

@@ -1,0 +1,6 @@
+intent: 闭包返回交付要求单一可核实选择表达式；缺少这种形态时不能只取其中一个返回。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - callable helper requires one returned closure expression

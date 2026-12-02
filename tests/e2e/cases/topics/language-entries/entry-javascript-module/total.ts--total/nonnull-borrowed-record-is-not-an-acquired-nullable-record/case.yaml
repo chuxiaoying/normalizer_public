@@ -1,0 +1,6 @@
+intent: 可选语法在 TypeScript 可作用于非空对象；这里不能把借入记录当成本地条件取得的可空数据记录。
+entry: src/total.ts#total
+reject:
+  fragments:
+  - '[NORM-TS-MODULE]'
+  - optional field requires a checked nullable data record
