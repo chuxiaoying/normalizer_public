@@ -7,7 +7,7 @@ git worktree add --detach ./frozen-normalizer "$SHA"
 bash path/to/replay/run.sh ./frozen-normalizer "$SHA" ./coverage-result [BREAKPOINT_TSV]
 ```
 
-默认账本是目标代码提交中的 `tmp/断点账本.tsv`。文件可另传，但需提供相同格式的 `baseline,class,category,path,line,column,disposition`（实际以制表符分隔）；列出的基线必须在目标 Git 历史可读。逐点对齐接受工作树与锚点基线间未经 Git diff 改写的源码行；旧坐标不精确、类别不匹配、或未标记 `governed` 的点不排除。复核表标注每个映射结果。条件式 assert/unwrap 调用本身及其正常路径不排，仅当输出能单独证明是不可达终止方向才可排方向。采用 `UNREACHABLE`、`NOT_SUPPORT`、`CAPACITY`、`UNEXPECTED` 四类分类报告。已核实的直接 Panic 终止不计入盲点，周边条件与正常分支仍单独核对。
+默认账本是目标代码提交中的 `tmp/断点账本.tsv`。文件可另传，但需提供相同格式的 `baseline,class,category,path,line,column,disposition`（实际以制表符分隔）；列出的基线必须在目标 Git 历史可读。逐点对齐接受工作树与锚点基线间未经 Git diff 改写的源码行；旧坐标不精确、类别不匹配、或未标记 `governed` 的点不排除。复核表标注每个映射结果。条件式 assert/unwrap 调用本身及其正常路径不排；若已治理的断言有独立字符串字面量作为失败消息，只排消息位置，不排判断。采用 `UNREACHABLE`、`NOT_SUPPORT`、`CAPACITY`、`UNEXPECTED` 四类分类报告。已核实的直接 Panic 终止不计入盲点，周边条件与正常分支仍单独核对。
 
 先用同一 harness 验证 Java syntax coverage 与正式种子目录计数（不跑测试），然后只启动 `implementation/tools/normalizer test business-examples`。正式命令安装锁定的前端依赖；已满足时直接复用。保留完整原始 `e2e.tap`（固定添加 `NODE_OPTIONS=--test-reporter=tap`），标红账本可由同一报告派生。最终校验实测用例数等于 harness 预计数、退出码一致并无跳过/取消/待办；失败真实触达照计。Linux、Rust 1.90.0、Node 24.22.3 为原环境；需要同工具链 LLVM 工具，可用 `LLVM_TOOLS` 指定目录。支持 Cargo 标准环境变量。
 

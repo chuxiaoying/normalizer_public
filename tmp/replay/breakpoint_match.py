@@ -23,6 +23,8 @@ def inventory_present(counts):
 def authorize(root, out):
     sites=defaultdict(list)
     for record in read_sites(out): sites[record[0]].append(record)
+    messages={(path,span,kind,name) for path,rows in sites.items()
+              for _,how,_,span,kind,name in rows if how=='panic-message'}
     ledger_counts=Counter()
     tracked=set(subprocess.check_output(['git','ls-files','-z'],cwd=root).decode().split('\0'))
     def mapping(ref, path, line):
@@ -70,8 +72,8 @@ def authorize(root, out):
                     _,how,_,span,k,name=site
                     if k!=kind:continue
                     start,end=tuple(js_coord(path,off) for off in span) if how=='js-terminal' else span
-                    if how=='conditional':
-                        if start[0]==new:conditional.add((span,k,name))
+                    if how in {'conditional', 'panic-message'}:
+                        if start<=(new,col)<end:conditional.add((span,k,name))
                     elif start<=(new,col)<end:
                         found.add((span,k,name))
                 if len(found)==1:
@@ -81,7 +83,13 @@ def authorize(root, out):
                 elif len(found)>1:
                     status='ambiguous'
                 elif len(conditional)==1:
-                    status='conditional-not-exempt'
+                    span,k,name=next(iter(conditional))
+                    key=(path,span,k,name)
+                    if key in messages:
+                        authorizations.add(key)
+                        status='mapped-panic-message-only'
+                    else:
+                        status='conditional-not-exempt'
             audit.append([kind,path,d['baseline'],line,col,new or '',status])
     if not inventory_present(ledger_counts):raise ValueError("No categorized Panic rows in final breakpoint ledger")
     return sites,authorizations,audit,ledger_counts

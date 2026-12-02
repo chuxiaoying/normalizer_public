@@ -1,5 +1,5 @@
 use proc_macro2::Span;
-use syn::{spanned::Spanned, visit::{self, Visit}, Block, Expr, Local, Macro, Stmt};
+use syn::{parse::Parser, punctuated::Punctuated, spanned::Spanned, visit::{self, Visit}, Block, Expr, Local, Macro, Stmt, Token};
 #[derive(Clone)]
 struct Site { kind: &'static str, span: Span, name: String, direct: bool }
 fn last(path: &syn::Path) -> String { path.segments.last().unwrap().ident.to_string() }
@@ -66,7 +66,27 @@ impl Scanner<'_> {
 }
 impl<'ast> Visit<'ast> for Scanner<'_> {
     fn visit_macro(&mut self,node:&'ast Macro) {
-        if let Some(s)=macro_site(node) {self.emit(if s.direct {"terminal"} else {"conditional"},s.span,&s);}
+        if let Some(s)=macro_site(node) {
+            self.emit(if s.direct {"terminal"} else {"conditional"},s.span,&s);
+            let names: Vec<_> = node.path.segments.iter().map(|x| x.ident.to_string()).collect();
+            if names.first().is_some_and(|x| x=="normalizer_feedback") && names.len()==2 {
+                let index=match s.name.as_str() {
+                    "assert_invariant"=>1,
+                    "assert_eq_invariant"=>2,
+                    _=>0,
+                };
+                if index!=0 {
+                    let parser=Punctuated::<Expr,Token![,]>::parse_terminated;
+                    if let Ok(args)=parser.parse2(node.tokens.clone()) {
+                        if let Some(Expr::Lit(lit))=args.iter().nth(index) {
+                            if matches!(lit.lit,syn::Lit::Str(_)) {
+                                self.emit("panic-message",lit.span(),&s);
+                            }
+                        }
+                    }
+                }
+            }
+        }
         visit::visit_macro(self,node);
     }
     fn visit_expr(&mut self,node:&'ast Expr) {
