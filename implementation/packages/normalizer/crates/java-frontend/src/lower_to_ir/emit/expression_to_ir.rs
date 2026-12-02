@@ -116,7 +116,7 @@ impl Lowering<'_> {
                         },
                     ));
                 }
-                if domain != Domain::Array {
+                if !matches!(domain, Domain::Array | Domain::NonIntArray(_)) {
                     return None;
                 }
                 (

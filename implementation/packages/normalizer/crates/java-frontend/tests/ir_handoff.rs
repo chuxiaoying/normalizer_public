@@ -366,6 +366,30 @@ fn nullable_local_retains_the_store_and_ordered_concatenation_in_ir() {
 }
 
 #[test]
+fn short_array_store_and_read_share_the_acquired_array() {
+    let entry = lower("class Entry {
+        static int run(int slot) {
+            short[] counts = {4, 10};
+            counts[slot] = 7;
+            return counts[slot];
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the original allocation, write and read");
+    };
+    let [Action::Let { name, value: Node::NewIntegerArray { .. } },
+        Action::StoreArray { array, index, .. },
+        Action::Return { value: Node::ArrayRead { array: receiver, index: subscript, .. } }
+    ] = steps.as_slice() else {
+        panic!("expected an ordinary indexed write and read");
+    };
+    assert!(matches!(array, Node::Var { name: target } if target == name));
+    assert_eq!(receiver.as_ref(), array);
+    assert!(matches!(index, Node::Var { name } if name == "slot"));
+    assert_eq!(subscript.as_ref(), index);
+}
+
+#[test]
 fn local_array_allocation_does_not_replace_the_bound_relation_input() {
     let lowered = lower(
         "class Entry {

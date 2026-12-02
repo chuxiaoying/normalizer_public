@@ -667,7 +667,14 @@ impl Lowering<'_> {
                         }
                     }
                     if let J::ArrayAccess { target, index } = target {
-                        let (Domain::Array, array) = self.expression(target, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:606:29", None, None) };
+                        let (domain, array) = self.expression(target, scope)?;
+                        // A simple store has passed Java assignment conversion. A compound
+                        // store to a narrow component also needs its implicit conversion.
+                        if domain != Domain::Array
+                            && !matches!(domain, Domain::NonIntArray(_) if !is_compound)
+                        {
+                            return None;
+                        }
                         let (Domain::Integer, index) = self.expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
