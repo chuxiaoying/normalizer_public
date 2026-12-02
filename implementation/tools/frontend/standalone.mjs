@@ -47,23 +47,28 @@ function resolvedParameter(type, checker) {
 function declaredRecord(node, checker) {
   if (!node || !checker || !ts.isTypeReferenceNode(node)) return;
   let remaining = 4096;
-  const sourceName = checker.getSymbolAtLocation(node.typeName);
-  const publicName = sourceName?.flags & ts.SymbolFlags.Alias ? sourceName.name : undefined;
-  const visit = (type, active, name) => {
+  const visit = (type, active) => {
     if (active.has(type)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:56:27");
     if (--remaining < 0 || active.size > 96)
       panic.capacity('named record shape expansion exceeds its analysis budget');
     active.add(type);
-    try { return resolvedRecord(type, checker, node, nested => visit(nested, active), name); }
+    try { return resolvedRecord(type, checker, node, nested => visit(nested, active)); }
     finally { active.delete(type); }
   };
-  return visit(checker.getTypeAtLocation(node), new Set(), publicName);
+  const record = visit(checker.getTypeAtLocation(node), new Set());
+  if (!record) return;
+  const sourceName = checker.getSymbolAtLocation(node.typeName);
+  const alias = sourceName?.flags & ts.SymbolFlags.Alias && admissibleRecordName(sourceName.name)
+    ? sourceName.name : undefined;
+  return {...record, alias};
 }
 
+const admissibleRecordName = name => /^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
+  && !['void','unknown','number','money','date','instant','bool','text','bytes'].includes(name);
 const recordFieldWire = field => typeof field === 'string' ? valueType(field) : field.wire;
 const recordFieldDomain = field => typeof field === 'string' ? parameter(field) : field.name;
 
-function resolvedRecord(type, checker, node, nestedRecord, publicName) {
+function resolvedRecord(type, checker, node, nestedRecord) {
   if (!(type.flags & ts.TypeFlags.Object)) return;
   const symbol = type.aliasSymbol ?? type.getSymbol();
   if (symbol?.declarations?.length !== 1) return;
@@ -75,9 +80,8 @@ function resolvedRecord(type, checker, node, nestedRecord, publicName) {
     ? declaration.members
     : ts.isTypeAliasDeclaration(declaration) && ts.isTypeLiteralNode(declaration.type)
       ? declaration.type.members : undefined;
-  const name = publicName ?? symbol.name;
-  if (!members?.length || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
-      || ['void','unknown','number','money','date','instant','bool','text','bytes'].includes(name)) return;
+  const name = symbol.name;
+  if (!members?.length || !admissibleRecordName(name)) return;
   const fields = new Map();
   for (const member of members) {
     if (!ts.isPropertySignature(member) || member.questionToken || !ts.isIdentifier(member.name)) return;
@@ -344,10 +348,22 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       fail('expected declared business scalar or non-null readonly Vector for ' + param.name.text);
     if (orderedMap && param.name.text === 'Map') fail('readonly Map requires an unshadowed built-in Map');
     const binding = param.name.text;
-    if (record) bindRecord(record);
     names.set(param.name.text, {name: binding, type: record ? record.name : parameter(domain), record});
     return {publicName: param.name.text, name: binding, domain, position, record};
   });
+  const recordParams = params.filter(param => param.record);
+  const declarations = new Map();
+  for (const {record} of recordParams) {
+    if (!declarations.has(record.name)) declarations.set(record.name, new Set());
+    declarations.get(record.name).add(record.declaration);
+  }
+  for (const {name, record} of recordParams) {
+    if (declarations.get(record.name).size > 1 && record.alias) {
+      record.name = record.alias;
+      names.get(name).type = record.name;
+    }
+    bindRecord(record);
+  }
   const active = new Set([fn]);
   let helperCallBudget = 8_192;
   const consumeHelperCall = (kind, label, depthExceeded = false) => {
