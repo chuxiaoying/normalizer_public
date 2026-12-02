@@ -556,7 +556,8 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
-            let body = self.parse_single_or_block()?;
+            let mut body = self.parse_single_or_block()?;
+            bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
                 var_type: fe.0,
                 var_name: fe.1,

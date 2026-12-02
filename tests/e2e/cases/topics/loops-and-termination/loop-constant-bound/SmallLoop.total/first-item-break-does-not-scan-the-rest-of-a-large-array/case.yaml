@@ -1,0 +1,7 @@
+intent: "首项取得后立即跳出时，增强循环只读取首个零初始化槽；剩余槽数不应影响完成或返回。"
+entry: src/SmallLoop.java#SmallLoop.total
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/SmallLoop.java#SmallLoop.total, returns: number}
+  P: {parameters: {}}
+  R: '0'

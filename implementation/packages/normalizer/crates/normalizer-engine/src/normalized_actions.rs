@@ -381,6 +381,18 @@ impl Engine<'_> {
     ) -> Result<()> {
         let value = self.action_value(condition, env)?;
         need(value.ty() == Ty::Bool, "action branch requires a Boolean")?;
+        self.action_alternatives(value.scalar()?, env, export, |engine, taken, frame| {
+            engine.action_steps(if taken { yes } else { no }, frame, returns)
+        })
+    }
+
+    pub(super) fn action_alternatives(
+        &mut self,
+        condition: Expr,
+        env: &mut Env,
+        export: Option<(&str, bool)>,
+        run: impl Fn(&mut Self, bool, &mut Env) -> Result<()>,
+    ) -> Result<()> {
         let path = math::normalize(b::and(
             self.action_path.clone(),
             self.realtime_completion.continuing_guard(),
@@ -388,27 +400,27 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        let condition = self.normalize_execution_value(value.scalar()?);
+        let condition = self.normalize_execution_value(condition);
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         if condition.as_bool().is_some() {
             self.branch_collapses += 1;
         } else {
             self.branch_splits += 1;
         }
-        let mut arm = |scope: &[Action], predicate: Expr| -> Result<(Completion, Env)> {
+        let mut arm = |taken: bool, predicate: Expr| -> Result<(Completion, Env)> {
             let mut frame = env.clone();
             let guard = math::normalize(b::and(path.clone(), predicate));
             if guard.as_bool() != Some(false) {
                 self.action_path = guard;
-                self.action_steps(scope, &mut frame, returns)?;
+                run(self, taken, &mut frame)?;
             }
             Ok((
                 std::mem::replace(&mut self.realtime_completion, Completion::Continue),
                 frame,
             ))
         };
-        let (taken, yes_frame) = arm(yes, condition.clone())?;
-        let (other, no_frame) = arm(no, b::not(condition.clone()))?;
+        let (taken, yes_frame) = arm(true, condition.clone())?;
+        let (other, no_frame) = arm(false, b::not(condition.clone()))?;
         let observes_locals = |condition: Expr, completion: &Completion| {
             (self.retain_abrupt_frame || completion.may_resume_with_locals())
                 && math::normalize(b::and(path.clone(), condition)).as_bool() != Some(false)
@@ -474,7 +486,7 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn action_region(
+    pub(super) fn action_region(
         &mut self,
         target: realtime_state::RegionExit,
         env: &mut Env,
@@ -1431,6 +1443,15 @@ impl Engine<'_> {
                             .expect_invariant("a loop frame retains its outer binding")
                             .clone();
                     }
+                }
+                Action::ForEachIntegerArray { array, item, body } => {
+                    let Some((array, live)) = self.node_operand(array, env, self.action_path.clone())? else {
+                        continue;
+                    };
+                    self.action_path = live;
+                    self.action_region(realtime_state::RegionExit::LoopBreak, env, |engine, frame| {
+                        engine.iterate_integer_array(array, item, body, frame, returns)
+                    })?;
                 }
                 Action::PostTestLoop { body, condition } => {
                     use realtime_state::RegionExit;

@@ -865,6 +865,56 @@ impl Engine<'_> {
         Ok(Value::Term(Ty::Integer, math::normalize(value)))
     }
 
+    pub(super) fn iterate_integer_array(
+        &mut self,
+        array: Value,
+        item: &str,
+        body: &[actions::Action],
+        frame: &mut Env,
+        returns: &Ty,
+    ) -> Result<()> {
+        let Value::LocalIntArray(array) = array else {
+            let (_, null) = array_root(array)?;
+            let live = self.source_nonnull_array_path(self.action_path.clone(), null);
+            if live.as_bool() == Some(false) {
+                return Ok(());
+            }
+            return Err(crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "iteration over an input array requires a closed evaluation of its body",
+                "保留输入数组及循环体，给出可整体求值的等价规则。",
+            ).into());
+        };
+        if let LocalIntArray::Selection { guard, yes, no } = array {
+            return self.action_alternatives(guard, frame, None, |engine, taken, local| {
+                let selected = if taken { &yes } else { &no };
+                engine.iterate_integer_array(Value::LocalIntArray((**selected).clone()), item, body, local, returns)
+            });
+        }
+        let array = array.concrete();
+        let reference = array.reference();
+        let entry = self.action_path.clone();
+        for slot in 0..array.length() {
+            self.action_path = self.node_live_path(entry.clone());
+            if self.action_path.as_bool() == Some(false) {
+                break;
+            }
+            self.budget();
+            let value = self.read_local_array_slot(array, &reference, slot, &self.action_path);
+            self.action_region(realtime_state::RegionExit::LoopNext, frame, |engine, outer| {
+                let mut iteration = outer.clone();
+                iteration.insert(item.to_owned(), Value::Term(Ty::Integer, value));
+                engine.action_steps(body, &mut iteration, returns)?;
+                for (name, binding) in outer {
+                    *binding = iteration.remove(name).expect_invariant("an iteration retains its outer slots");
+                }
+                Ok(())
+            })?;
+        }
+        self.action_path = entry;
+        Ok(())
+    }
+
     pub(super) fn sum_acquired_integer_array(
         &mut self,
         array: Value,

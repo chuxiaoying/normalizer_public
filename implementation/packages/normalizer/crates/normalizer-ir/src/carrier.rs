@@ -813,6 +813,12 @@ pub enum Action {
         body: Vec<Action>,
     },
     #[serde(skip_deserializing)]
+    ForEachIntegerArray {
+        array: Node,
+        item: String,
+        body: Vec<Action>,
+    },
+    #[serde(skip_deserializing)]
     PostTestLoop {
         body: Vec<Action>,
         condition: Node,

@@ -32,6 +32,30 @@ fn lower_at(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
+    let entry = lower("class Entry {
+        static int run(boolean priority) {
+            int[] debits = priority ? new int[] {4, 2} : new int[] {1};
+            int stock = 10;
+            for (int debit : debits) stock -= debit;
+            return stock;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected source actions");
+    };
+    let Action::ForEachIntegerArray { array: Node::Var { name }, item, body } = &steps[2] else {
+        panic!("expected iteration over the acquired local");
+    };
+    assert_eq!((name.as_str(), item.as_str()), ("debits", "debit"));
+    assert!(matches!(body.as_slice(),
+        [Action::AssignLocal { name, value: Node::Sub { left, right } }]
+            if name == "stock" && matches!(left.as_ref(), Node::Var { name } if name == "stock")
+                && matches!(right.as_ref(), Node::Var { name } if name == item)
+    ));
+}
+
+#[test]
 fn inferred_integral_loop_variable_uses_the_acquired_array() {
     let entry = lower("class Entry {
         static int run(char[] codes) {

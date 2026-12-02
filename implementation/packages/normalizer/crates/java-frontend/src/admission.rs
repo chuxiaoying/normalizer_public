@@ -1034,6 +1034,7 @@ fn continuing_try_body(body: &[S]) -> bool {
         | S::Throw(_)
         | S::ScopedLoopBreak
         | S::ScopedLoopContinue => true,
+        S::ForEach { body, .. } => continuing_try_body(body),
         S::If {
             then_block,
             else_block,
@@ -2155,11 +2156,12 @@ fn statements(
             }
             S::ForEach {
                 var_type,
-                var_name,
                 iterable,
                 body,
-            } if (integral(var_type) || var_type.is_inferred_local()) && array_sum(var_name, body).is_some() => {
+                ..
+            } if integral(var_type) || var_type.is_inferred_local() => {
                 expr(iterable, at, calls)?;
+                statements(body, at, calls, catch_admission)?;
             }
             S::DoWhile { cond, body } => {
                 // Acquire the body first; the shared runtime checks whether

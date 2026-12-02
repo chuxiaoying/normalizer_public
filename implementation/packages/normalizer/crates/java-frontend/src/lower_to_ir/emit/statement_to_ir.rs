@@ -1159,15 +1159,12 @@ impl Lowering<'_> {
                     body,
                     ..
                 } => {
-                    let (total, offset) = crate::admission::array_sum(var_name, body)
-                        .expect_invariant("admitted enhanced for loop has a proved array sum");
-                    if scope.get(total) != Some(&Domain::Integer) {
-                        return None;
-                    }
                     let (Domain::Array | Domain::NonIntArray(_), array) = self.expression(iterable, scope)? else {
                         return None;
                     };
-                    (
+                    let step = if let Some((total, offset)) = crate::admission::array_sum(var_name, body)
+                        .filter(|(total, _)| scope.get(*total) == Some(&Domain::Integer))
+                    {
                         Action::AssignLocal {
                             name: total.into(),
                             value: Node::SumAcquiredIntegerArray {
@@ -1175,9 +1172,14 @@ impl Lowering<'_> {
                                 initial: Box::new(Node::Var { name: total.into() }),
                                 offset,
                             },
-                        },
-                        false,
-                    )
+                        }
+                    } else {
+                        let mut lexical = scope.clone();
+                        lexical.insert(var_name.clone(), Domain::Integer);
+                        let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                        Action::ForEachIntegerArray { array, item: var_name.clone(), body }
+                    };
+                    (step, false)
                 }
                 S::For {
                     init,
@@ -1626,7 +1628,7 @@ impl Lowering<'_> {
             Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
                 Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
             }
-            Action::Scope { body } => Self::has_unmodelled_try_assignment(body),
+            Action::Scope { body } | Action::ForEachIntegerArray { body, .. } => Self::has_unmodelled_try_assignment(body),
             Action::BoundedLoop {
                 max_iterations: 0,
                 setup,
@@ -1665,7 +1667,7 @@ impl Lowering<'_> {
             Action::LocalRange { range, fresh } => {
                 !fresh && slot.is_none_or(|slot| slot == range.binding)
             }
-            Action::Scope { body } | Action::PostTestLoop { body, .. } => assigns(body),
+            Action::Scope { body } | Action::PostTestLoop { body, .. } | Action::ForEachIntegerArray { body, .. } => assigns(body),
             Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
                 assigns(yes) || assigns(no)
             }
