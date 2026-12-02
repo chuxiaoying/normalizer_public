@@ -669,6 +669,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
                         b::and(condition, yes)
                     };
                 }
+                let condition = proof_guard(condition, budget);
+                let yes = proof_guard(yes, budget);
+                let no = proof_guard(no, budget);
+                return b::or(
+                    b::and(condition.clone(), yes),
+                    b::and(b::not(condition), no),
+                );
             }
         }
         if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
@@ -716,11 +723,8 @@ fn collapse_return_values<'a>(
     // With exactly two covered outcomes the first guard and its fallback
     // really are a complete binary choice, so CF-04 applies directly.
     if let [(condition, value)] = branches.as_slice() {
-        return Some(join_value(
-            condition.clone(),
-            value.clone(),
-            last_value.clone(),
-        ));
+        let joined = join_value(condition.clone(), value.clone(), last_value.clone());
+        return Some(split_selected_text_return(&joined).unwrap_or(joined));
     }
     Some(math::normalize(b::normal_return_case_when(
         branches,
@@ -1215,6 +1219,63 @@ fn canonicalize_realtime_case(expression: Expr) -> Expr {
     // earlier arms delimit their remaining domain and priority.
     let expression = math::normalize(b::normal_return_case_when(earlier.to_vec(), last.clone()));
     factor_array_sum_delta(&expression).unwrap_or(expression)
+}
+
+// A type test and a text result can share the selector of an already
+// acquired reference. Flatten the selected text arms only as a cheaper
+// presentation of that same guarded result.
+fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
+    let ([(guard, value)], fallback) = expression.as_total_case_when()? else {
+        return None;
+    };
+    let ([(selector, yes)], no) = guard.as_total_case_when()? else {
+        return None;
+    };
+    let text_gate = |guard: &Expr| {
+        let Some((math::BinOpKind::Eq, a, z)) = guard.as_binop() else {
+            return false;
+        };
+        [(a, z), (z, a)].into_iter().any(|(tag, test)| {
+            matches!(tag.as_lit(), Some(math::Lit::Str(name)) if name == "string")
+                && test.as_call().is_some_and(|(key, args)| {
+                    math::func_name(key) == math::domains::source_type_guard::TYPEOF
+                        && matches!(args, [value] if matches!(value.as_sym_var(),
+                            Some(math::SymVarOrigin::Parameter { .. })))
+                })
+        })
+    };
+    if !matches!(selector.as_sym_var(),
+        Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "boolean")
+        || !text_gate(yes)
+        || !text_gate(no)
+    {
+        return None;
+    }
+    let (math::BinOpKind::Add, prefix, selected) = value.as_binop()? else {
+        return None;
+    };
+    let ([(value_selector, first)], second) = selected.as_total_case_when()? else {
+        return None;
+    };
+    if value_selector != selector || !prefix.as_lit().is_some_and(math::Lit::is_text) {
+        return None;
+    }
+    let candidate = math::normalize(b::case_when(
+        vec![
+            (
+                b::and(selector.clone(), yes.clone()),
+                b::add(prefix.clone(), first.clone()),
+            ),
+            (
+                b::and(b::not(selector.clone()), no.clone()),
+                b::add(prefix.clone(), second.clone()),
+            ),
+        ],
+        fallback.clone(),
+    ));
+    math::canonical_order_compare(&candidate, expression, &math::DefaultSortContext)
+        .is_lt()
+        .then_some(candidate)
 }
 
 // A successful slot replacement and its caught-failure return both observe
