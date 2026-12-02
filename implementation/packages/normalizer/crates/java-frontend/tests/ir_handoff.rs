@@ -789,6 +789,65 @@ fn fresh_receiver_construction_precedes_the_original_method_arguments_in_ir() {
 }
 
 #[test]
+fn a_field_chain_is_the_first_operand_of_the_selected_instance_call() {
+    let lowered = lower(
+        "class Rate { int quote(int units) { return units; } }
+         class Cart { Rate rate; Cart(Rate rate) { this.rate = rate; } }
+         class Desk { Cart cart; Desk(Cart cart) { this.cart = cart; } }
+         class Entry {
+             static int actual(int units) { return units + 1; }
+             static int run(Desk desk, int units) { return desk.cart.rate.quote(actual(units)); }
+         }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original instance call");
+    };
+    assert!(function.ends_with("Rate.quote"));
+    let [Node::ObjectField { object, field, .. }, Node::Invoke { function, args }] = args.as_slice()
+    else {
+        panic!("expected the field-chain receiver followed by the original actual");
+    };
+    assert_eq!(field, "rate");
+    assert!(matches!(object.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "cart" && matches!(object.as_ref(), Node::Var { name } if name == "desk")));
+    assert_eq!(function, "Entry.actual");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "units"));
+}
+
+#[test]
+fn a_conditional_interface_receiver_keeps_both_arms_and_virtual_targets() {
+    let lowered = lower(
+        "interface Rate { int quote(int units); }
+         class First implements Rate { public int quote(int units) { return units + 1; } }
+         class Second implements Rate { public int quote(int units) { return units + 2; } }
+         class Entry {
+             static int run(boolean first, int units) {
+                 Rate yes = new First();
+                 Rate no = new Second();
+                 return (first ? yes : no).quote(units);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected declarations and the original invocation");
+    };
+    let [Action::Let { .. }, Action::Let { .. },
+         Action::Return { value: Node::InvokeVirtual { targets, receiver, args, .. } }] =
+        steps.as_slice()
+    else {
+        panic!("expected conditional virtual dispatch");
+    };
+    assert_eq!(targets.keys().map(String::as_str).collect::<Vec<_>>(), ["First", "Second"]);
+    let Node::If { cond, then, otherwise } = receiver.as_ref() else {
+        panic!("expected both original receiver arms");
+    };
+    for (operand, expected) in [(cond, "first"), (then, "yes"), (otherwise, "no")] {
+        assert!(matches!(operand.as_ref(), Node::Var { name } if name == expected));
+    }
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "units"));
+}
+
+#[test]
 fn declared_record_accessor_is_not_replaced_with_its_component_in_ir() {
     let lowered = lower(
         "class Entry { static int run(int value) { return new Amount(value).primary(); } }

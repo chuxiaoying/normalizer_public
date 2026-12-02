@@ -319,7 +319,7 @@ impl Admission<'_> {
             self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
             self.compatible(Kind::declared(expected), actual, "constructor argument")?;
         }
-        self.call_sites.borrow_mut().0.insert(
+        self.call_sites.borrow_mut().methods.insert(
             super::CallSiteBindings::site(site),
             super::CallSiteBinding {
                 key: super::method_key(class, index, selected),
@@ -457,6 +457,79 @@ impl Admission<'_> {
         })
     }
 
+    fn computed_receiver_class(&self, receiver: &E, scope: &Scope) -> Option<&JavaClass> {
+        let (declaration, field) = match receiver {
+            E::Ident(field)
+                if !self.method.is_static() && !self.closed_receiver && !scope.contains_key(field) =>
+            {
+                (self.class, field)
+            }
+            E::FieldAccess { target, field } => {
+                // Closed entry fields still use their assembly or external port contract.
+                if self.closed_receiver
+                    && matches!(target.as_ref(), E::Ident(name) if name == "this")
+                {
+                    return None;
+                }
+                (self.source_class(&self.declared_type(target, scope)?)?, field)
+            }
+            E::Ternary { .. } => return self.source_class(&self.declared_type(receiver, scope)?),
+            _ => return None,
+        };
+        let member = declaration
+            .fields()
+            .iter()
+            .find(|member| member.name() == field && !member.is_static())?;
+        let JavaType::Class(owner) = member.java_type() else {
+            return None;
+        };
+        self.program.find_class(owner)
+    }
+
+    fn bind_computed_receiver<'a>(
+        &'a self,
+        class: &'a JavaClass,
+        receiver: &E,
+        expr: &E,
+        method: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Result<Option<&'a JavaMethod>, String> {
+        use super::ComputedReceiver;
+        self.expression(receiver, scope)?;
+        let unresolved = || {
+            self.diagnostic(
+                "NORM-UNBOUND-CALL",
+                &format!("unresolved member {}.{method}/{}", class.full_name(), args.len()),
+            )
+        };
+        let site = super::CallSiteBindings::site(expr);
+        let (shape, selected) = if super::implicit_record_accessor(class, method, args.len()) {
+            (ComputedReceiver::Component, None)
+        } else if class.is_interface() {
+            let (_, _, member) = super::interface_member(self.program, class, method, args.len())
+                .ok_or_else(unresolved)?;
+            (ComputedReceiver::Interface, Some(member))
+        } else {
+            let (key, member) = self
+                .exact_method(Some(receiver), method, args, scope)
+                .or_else(|| super::named_method_for_arity(class, method, args.len()))
+                .filter(|(_, member)| {
+                    !member.is_static() && super::instance_member_visible(self.class, class, member)
+                })
+                .ok_or_else(unresolved)?;
+            let binding = super::CallSiteBinding {
+                key,
+                has_body: member.body().is_some(),
+                static_primary: false,
+            };
+            self.call_sites.borrow_mut().methods.insert(site, binding);
+            (ComputedReceiver::Object, Some(member))
+        };
+        self.call_sites.borrow_mut().computed_receivers.insert(site, shape);
+        Ok(selected)
+    }
+
     /// Bind a closed overload by its actuals' source types before the IR
     /// erases distinctions such as int vs long or String vs Object.
     fn exact_method(
@@ -466,16 +539,18 @@ impl Admission<'_> {
         args: &[E],
         scope: &Scope,
     ) -> Option<(String, &JavaMethod)> {
-        let (class, must_be_static, inert) = match target {
-            None => (self.class, self.method.is_static().then_some(true), false),
-            Some(E::Ident(name)) if name == "this" => (self.class, None, false),
-            Some(E::Ident(name)) if self.binding(name, scope).is_none() => {
+        let computed = target.and_then(|receiver| self.computed_receiver_class(receiver, scope));
+        let (class, must_be_static, inert) = match (computed, target) {
+            (Some(class), _) => (class, Some(false), false),
+            (_, None) => (self.class, self.method.is_static().then_some(true), false),
+            (_, Some(E::Ident(name))) if name == "this" => (self.class, None, false),
+            (_, Some(E::Ident(name))) if self.binding(name, scope).is_none() => {
                 if self.class.fields().iter().any(|field| field.name() == name) {
                     return None;
                 }
                 (self.program.find_class(name)?, Some(true), false)
             }
-            Some(E::FieldAccess { target, field }) if self.method.is_static() => {
+            (_, Some(E::FieldAccess { target, field })) if self.method.is_static() => {
                 let E::Ident(holder) = target.as_ref() else {
                     return None;
                 };
@@ -486,7 +561,7 @@ impl Admission<'_> {
                 let class = super::entry_binding::inert_call_receiver(self.program, holder, field)?;
                 (class, Some(false), true)
             }
-            Some(target @ (E::Ident(_) | E::New { .. })) => {
+            (_, Some(target @ (E::Ident(_) | E::New { .. }))) => {
                 let ty = self.declared_type(target, scope)?;
                 (self.source_class(&ty)?, Some(false), false)
             }
@@ -565,6 +640,12 @@ impl Admission<'_> {
             }
             E::Cast { target_type, .. } => Some(target_type.clone()),
             E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
+            E::Ternary { then_expr, else_expr, .. } => {
+                let left = self.declared_type(then_expr, scope)?;
+                (matches!(left, JavaType::Class(_))
+                    && self.declared_type(else_expr, scope).as_ref() == Some(&left))
+                    .then_some(left)
+            }
             E::FieldAccess { target, field } => {
                 if field == "length"
                     && self
@@ -943,11 +1024,12 @@ impl Admission<'_> {
                         }
                     }
                 }
-                if let Some(E::FieldAccess { target, field }) = target.as_deref() {
+                let computed = target.as_deref().and_then(|receiver| {
+                    self.computed_receiver_class(receiver, scope).map(|class| (class, receiver))
+                });
+                if let Some(E::FieldAccess { target, field }) = target.as_deref().filter(|_| computed.is_none()) {
                     let E::Ident(owner) = target.as_ref() else {
-                        normalizer_feedback::unreachable!(
-                            "call collection checked the field receiver owner"
-                        );
+                        return Err(self.diagnostic("NORM-CALL-TARGET", "unbound field receiver"));
                     };
                     if owner == "this" {
                         self.check_receiver_use(field)?;
@@ -991,7 +1073,9 @@ impl Admission<'_> {
                 let static_primary =
                     self.static_primary_method(target.as_deref(), method, args.len(), scope);
                 let has_primary = static_primary.is_some();
-                let callee = if let Some((key, member)) = static_primary
+                let callee = if let Some((class, receiver)) = computed {
+                    self.bind_computed_receiver(class, receiver, expr, method, args, scope)?
+                } else if let Some((key, member)) = static_primary
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                 {
                     let binding = super::CallSiteBinding {
@@ -1001,7 +1085,7 @@ impl Admission<'_> {
                     };
                     self.call_sites
                         .borrow_mut()
-                        .0
+                        .methods
                         .insert(super::CallSiteBindings::site(expr), binding);
                     Some(member)
                 } else {
@@ -1012,8 +1096,12 @@ impl Admission<'_> {
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
                         let expected = Kind::declared(expected_type);
-                        if callee.is_local_lambda_helper() || self.method.is_local_lambda_helper() {
-                            let label = format!("argument {} of local lambda", i + 1);
+                        if computed.is_some() || callee.is_local_lambda_helper() || self.method.is_local_lambda_helper() {
+                            let label = if computed.is_some() {
+                                format!("argument {} of {method}", i + 1)
+                            } else {
+                                format!("argument {} of local lambda", i + 1)
+                            };
                             self.check_assignment_narrowing(
                                 Some(expected_type),
                                 arg,

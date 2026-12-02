@@ -57,6 +57,32 @@ impl Lowering<'_> {
         })
     }
 
+    fn record_component(
+        &self,
+        layout: usize,
+        receiver: Node,
+        method: &str,
+        projected: bool,
+    ) -> Option<(Domain, Node)> {
+        let declaration = self.program.classes().get(layout)?;
+        let component = declaration.fields().iter().find(|f| f.name() == method)?;
+        let domain = self.field_domain(declaration, component)?;
+        let value = Box::new(receiver);
+        let node = if projected {
+            Node::Field {
+                value,
+                name: method.into(),
+            }
+        } else {
+            Node::ObjectField {
+                object: value,
+                field: method.into(),
+                returns: domain.ty(),
+            }
+        };
+        Some((domain, node))
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
@@ -68,7 +94,24 @@ impl Lowering<'_> {
         if let Some((owner, field)) = constant {
             return Some((Integer, self.static_constant(owner, field)?));
         }
-        if let J::MethodCall { method, args, .. } = expression {
+        if let J::MethodCall { method, args, target } = expression {
+            if let Some(kind) = self.evidence.call_site_bindings.computed_receiver(expression) {
+                use crate::admission::ComputedReceiver;
+                let (domain, receiver) = self.expression(target.as_deref()?, scope)?;
+                return match (kind, domain) {
+                    (ComputedReceiver::Object, Domain::Object(layout)) => {
+                        let key = self.evidence.call_site_bindings.selected(expression)?.to_owned();
+                        self.local_call_bound(layout, receiver, method, args, scope, Some(key))
+                    }
+                    (ComputedReceiver::Component, Domain::Object(layout)) => {
+                        self.record_component(layout, receiver, method, false)
+                    }
+                    (ComputedReceiver::Interface, Domain::Interface(_)) => {
+                        self.virtual_call(domain, receiver, method, args, scope)
+                    }
+                    _ => None,
+                };
+            }
             if let Some(selected) = self.evidence.call_site_bindings.static_primary(expression) {
                 let (owner, _) = selected.rsplit_once('.')?;
                 let owner = self.program.find_class(owner)?;
@@ -1177,28 +1220,7 @@ impl Lowering<'_> {
                         "record accessor receiver lowers with its selected carrier domain"
                     ),
                 };
-                let declaration = self.program.classes().get(layout)?;
-                let component = declaration.fields().iter().find(|f| f.name() == method)?;
-                let domain = self.field_domain(declaration, component)?;
-                let value = Box::new(value);
-                if projected {
-                    (
-                        domain,
-                        Node::Field {
-                            value,
-                            name: method.clone(),
-                        },
-                    )
-                } else {
-                    (
-                        domain,
-                        Node::ObjectField {
-                            object: value,
-                            field: method.clone(),
-                            returns: domain.ty(),
-                        },
-                    )
-                }
+                return self.record_component(layout, value, method, projected);
             }
             J::MethodCall {
                 target: Some(receiver),

@@ -1148,7 +1148,17 @@ fn validate_protected_try(
 /// A call-site proof stays inside the one parsed program. The transient
 /// reference key is never serialized or used to order declaration identities.
 #[derive(Default)]
-pub(crate) struct CallSiteBindings(BTreeMap<usize, CallSiteBinding>);
+pub(crate) struct CallSiteBindings {
+    methods: BTreeMap<usize, CallSiteBinding>,
+    computed_receivers: BTreeMap<usize, ComputedReceiver>,
+}
+
+#[derive(Clone, Copy)]
+pub(crate) enum ComputedReceiver {
+    Object,
+    Interface,
+    Component,
+}
 
 struct CallSiteBinding {
     key: String,
@@ -1162,16 +1172,20 @@ impl CallSiteBindings {
     }
 
     pub(crate) fn static_primary(&self, expression: &E) -> Option<&str> {
-        self.0
+        self.methods
             .get(&Self::site(expression))
             .filter(|binding| binding.static_primary)
             .map(|binding| binding.key.as_str())
     }
 
     pub(crate) fn selected<T>(&self, node: &T) -> Option<&str> {
-        self.0
+        self.methods
             .get(&Self::site(node))
             .map(|binding| binding.key.as_str())
+    }
+
+    pub(crate) fn computed_receiver(&self, expression: &E) -> Option<ComputedReceiver> {
+        self.computed_receivers.get(&Self::site(expression)).copied()
     }
 }
 
@@ -1555,21 +1569,31 @@ pub(crate) fn validate_with_receiver(
                 closed_receiver,
                 receiver,
             )?;
-        call_site_bindings.0.extend(method_call_bindings.0);
+        call_site_bindings.methods.extend(method_call_bindings.methods);
+        call_site_bindings
+            .computed_receivers
+            .extend(method_call_bindings.computed_receivers);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
-            if let Some(binding) = call.site().and_then(|site| call_site_bindings.0.get(&site)) {
-                if binding.has_body {
-                    targets.push(binding.key.clone());
+            if let Some(site) = call.site() {
+                if let Some(binding) = call_site_bindings.methods.get(&site) {
+                    if binding.has_body {
+                        targets.push(binding.key.clone());
+                    }
+                    continue;
                 }
-                continue;
+                // Interface dispatch and synthetic component reads have no direct body edge.
+                if call_site_bindings.computed_receivers.contains_key(&site) {
+                    continue;
+                }
             }
             let (target_owner, target_member) = match call {
                 SourceCall::Resolved(key) => {
                     targets.push(key);
                     continue;
                 }
+                SourceCall::Computed { .. } => return Err(error("NORM-CALL-TARGET", id)),
                 SourceCall::Method {
                     owner: ref receiver_name,
                     member,
@@ -1904,6 +1928,7 @@ enum SourceCall {
         site: usize,
     },
     Constructor { owner: String, site: usize },
+    Computed { site: usize },
 }
 
 impl SourceCall {
@@ -1913,7 +1938,8 @@ impl SourceCall {
             | Self::FreshReceiver { site, .. }
             | Self::StaticReceiver { site, .. }
             | Self::Implicit { site, .. }
-            | Self::Constructor { site, .. } => Some(*site),
+            | Self::Constructor { site, .. }
+            | Self::Computed { site } => Some(*site),
             Self::Resolved(_) | Self::InterfaceSuper { .. } => None,
         }
     }
@@ -2582,28 +2608,30 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                         }
                     }
                     E::FieldAccess { target, field } => {
-                        let E::Ident(owner) = target.as_ref() else {
-                            return Err(error("NORM-CALL-TARGET", at));
-                        };
-                        if field == "super" {
-                            SourceCall::InterfaceSuper {
+                        expr(t, at, calls)?;
+                        let site = CallSiteBindings::site(e);
+                        match target.as_ref() {
+                            E::Ident(owner) if field == "super" => SourceCall::InterfaceSuper {
                                 qualifier: owner.clone(),
                                 member: method.clone(),
-                            }
-                        } else if owner == "this" {
-                            SourceCall::Method {
+                            },
+                            E::Ident(owner) if owner == "this" => SourceCall::Method {
                                 owner: field.clone(),
                                 member: method.clone(),
-                                site: CallSiteBindings::site(e),
-                            }
-                        } else {
-                            SourceCall::StaticReceiver {
+                                site,
+                            },
+                            E::Ident(owner) => SourceCall::StaticReceiver {
                                 owner: owner.clone(),
                                 field: field.clone(),
                                 member: method.clone(),
-                                site: CallSiteBindings::site(e),
-                            }
+                                site,
+                            },
+                            _ => SourceCall::Computed { site },
                         }
+                    }
+                    E::Ternary { .. } => {
+                        expr(t, at, calls)?;
+                        SourceCall::Computed { site: CallSiteBindings::site(e) }
                     }
                     t => SourceCall::Method {
                         owner: source_ports::receiver(t)
