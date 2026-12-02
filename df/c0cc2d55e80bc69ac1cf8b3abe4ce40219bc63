@@ -1,0 +1,32 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_98c80e44654c7d 131-161
+  s_bf25257a817dfa::t_5263724e275db7 130
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_ac6d328d0e2859 845,883,983,1160,1241-1242,1245,1247,1255,1267,1269
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_c6b0ac64b5f24a 437-439,443-445
+  s_bf25257a817dfa::t_ac6d328d0e2859 375
+  s_bf25257a817dfa::t_94e93856f9113f 424-426,433-436,440-442,446-457,459-461,478,482,491-493,565,926
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_38df2ee5c2083c 1189-1200,1527-1532,1577,1601,1636,1642,1654,1763,1864,1868,1873-1885,2555,2569
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_38df2ee5c2083c 447,451,464-478,481
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_ac6d328d0e2859 776,779-780,1020,1030
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dfc0cc2d55e80bc69ac1cf8b3abe4ce40219bc63",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
