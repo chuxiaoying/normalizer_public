@@ -67,7 +67,8 @@ export function checkedProjectModules(entry, projectSource, fail, {rootReceiver 
       }
       const sourcePath = posix.normalize(posix.join(posix.dirname(input.name), specifier));
       if (sourcePath === '..' || sourcePath.startsWith('../')) diagnostic(record, st, '[NORM-IMPORT] relative import escapes the project root');
-      const targetPath = sourcePath.replace(/\.js$/, '.ts');
+      let targetPath = sourcePath.replace(/\.js$/, '.ts');
+      if (!posix.extname(sourcePath) && /[^/.]$/.test(specifier)) targetPath += '.ts';
       if (!targetPath.endsWith('.ts') || targetPath.endsWith('.d.ts')) {
         diagnostic(record, st, '[NORM-IMPORT] relative import must resolve to an executable .ts source');
       }

@@ -247,7 +247,7 @@ function compile(source, file, entry, physicalPath, linked) {
     const sf = linked.ast;
     const fn = definedModuleExport(sf, entry, fail);
     const formals = namedParameters(fn.parameters);
-    if (formals.error) panic.unexpected("coverage blind spot: frontend/standalone.mjs:250:24");
+    if (formals.error) fail(file + ': ' + formals.error);
     return compileUnknownValue(sf, fn, file, entry, linked.checker, true)
       ?? lowerScalarBody(sf, fn, file, entry, formals.names, {linked});
   }
