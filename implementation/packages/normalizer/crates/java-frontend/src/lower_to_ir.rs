@@ -1,6 +1,6 @@
 //! Link, admit and lower Java; execution is owned by normalizer-engine.
 use normalizer_ir::carrier::{
-    Action, DispatchGroup, ExactDecimalOperator, Function, HandlerArm, LoweredEntry, Node, Origin,
+    Action, DispatchGroup, Function, HandlerArm, LoweredEntry, Node, Origin,
     Parameter, Port,
 };
 use normalizer_ir::diagnostic::required;

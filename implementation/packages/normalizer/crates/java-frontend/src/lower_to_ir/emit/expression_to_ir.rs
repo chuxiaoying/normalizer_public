@@ -462,19 +462,7 @@ impl Lowering<'_> {
                 let (lhs, left) = self.expression(left, scope)?;
                 let (rhs, right) = self.expression(right, scope)?;
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
-                    use ExactDecimalOperator as O;
-                    let op = match op {
-                        B::Add => O::Add,
-                        B::Sub => O::Sub,
-                        B::Mul => O::Mul,
-                        B::Eq => O::Eq,
-                        B::Ne => O::Ne,
-                        B::Lt => O::Lt,
-                        B::Le => O::Le,
-                        B::Gt => O::Gt,
-                        B::Ge => O::Ge,
-                        _ => return None,
-                    };
+                    let op = crate::decimal_bindings::native_operator(*op)?;
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
                     return Some((

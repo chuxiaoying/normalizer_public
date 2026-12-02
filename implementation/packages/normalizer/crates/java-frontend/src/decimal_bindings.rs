@@ -1,4 +1,23 @@
 //! Binding and checked rules for standard exact decimal operations.
+pub(crate) fn native_operator(
+    op: simulator_parser::JavaBinOp,
+) -> Option<normalizer_ir::carrier::ExactDecimalOperator> {
+    use normalizer_ir::carrier::ExactDecimalOperator as O;
+    use simulator_parser::JavaBinOp as B;
+    Some(match op {
+        B::Add => O::Add,
+        B::Sub => O::Sub,
+        B::Mul => O::Mul,
+        B::Eq => O::Eq,
+        B::Ne => O::Ne,
+        B::Lt => O::Lt,
+        B::Le => O::Le,
+        B::Gt => O::Gt,
+        B::Ge => O::Ge,
+        _ => return None,
+    })
+}
+
 #[derive(Clone, Copy)]
 pub(crate) enum DecimalIntrinsic {
     Multiply,

@@ -1017,14 +1017,17 @@ impl Admission<'_> {
                             "native decimal operations require numeric operands",
                         )
                     })?;
-                    return match op {
-                        B::Add | B::Sub | B::Mul => Ok(numeric),
-                        B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Ok(Kind::Bool),
-                        _ => Err(self.diagnostic(
+                    let operator = crate::decimal_bindings::native_operator(*op).ok_or_else(|| {
+                        self.diagnostic(
                             "NORM-DECIMAL-OP",
                             "当前精确业务数值入口支持加、减、乘和比较，尚无该小数运算合同",
-                        )),
-                    };
+                        )
+                    })?;
+                    return Ok(if operator.result() == normalizer_ir::executable::ValueType::Bool {
+                        Kind::Bool
+                    } else {
+                        numeric
+                    });
                 }
                 match op {
                     B::And | B::Or => {
