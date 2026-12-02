@@ -528,6 +528,10 @@ impl Admission<'_> {
                 let right = infer(else_expr)?;
                 if left == right {
                     Some(left)
+                } else if [&left, &right].into_iter().all(|ty| {
+                    matches!(super::integral_source(ty), Some(super::IntegralSource::Byte | super::IntegralSource::Short))
+                }) {
+                    Some(primitive("short"))
                 } else if self.integer_width(expr, scope) == Some(IntegerWidth::Long) {
                     Some(primitive("long"))
                 } else {
