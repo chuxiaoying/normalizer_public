@@ -179,6 +179,33 @@ test('a source event local and its shorthand field have separate execution slots
   assert.deepEqual(write.value, {op: 'var', name: field.name});
 });
 
+test('event calls share their source helper but keep their resolved value domains', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `function keep<T>(value: T): T { return value; }
+    function consume<T>(value: T): void {}
+    /** @N entryState */
+    const counter = {count: 0, label: ""};
+    export function run(): void {
+      const count = keep(4);
+      consume<boolean>(true);
+      counter.count = count;
+      counter.label = keep<string>("ready");
+    }`);
+  const handoff = lowerModule(root, file + '#run');
+  const {steps} = bodyOf(handoff);
+  assert.deepEqual(steps.map(step => step.op), ['let', 'invoke_discard', 'write_state', 'write_state', 'return']);
+  const [count, consume, writeCount, writeText] = steps;
+  const numeric = handoff.project.functions[count.value.function];
+  const text = handoff.project.functions[writeText.value.function];
+  const discarded = handoff.project.functions[consume.call.function];
+  assert.deepEqual([numeric.params[0].type, numeric.returns], ['decimal', 'decimal']);
+  assert.deepEqual([text.params[0].type, text.returns], ['text?', 'text?']);
+  assert.deepEqual([discarded.params[0].type, discarded.returns], ['bool', 'unit']);
+  assert.equal(numeric.origin.excerpt, text.origin.excerpt);
+  assert.deepEqual(consume.call.args, [{op: 'const', type: 'bool', value: true}]);
+  assert.deepEqual(writeCount.value, {op: 'var', name: count.name});
+});
+
 test('a definitely reached, bodyless callable still becomes IR before abort belongs to the engine', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(source: { read: () => number }): number {

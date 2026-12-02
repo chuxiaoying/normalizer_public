@@ -27,12 +27,12 @@ function hostType(node, checker) {
   return parameterAliases.get(type) ?? type;
 }
 
-function closedFormals(formals, role, checker) {
-  return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map(p => {
+function closedFormals(formals, role, checker, domain = p => hostType(p.type, checker)) {
+  return formals.filter(p => !(ts.isIdentifier(p.name) && p.name.text === 'this')).map((p, index) => {
     if (!ts.isIdentifier(p.name) || p.dotDotDotToken || p.questionToken || p.initializer) {
       fail(`${role} requires named required parameters, found ${p.getText()}`);
     }
-    return {name: p.name.text, type: hostType(p.type, checker), declaration: p};
+    return {name: p.name.text, type: domain(p, index), declaration: p};
   });
 }
 
@@ -85,14 +85,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return (shorthand ? checker.getShorthandAssignmentValueSymbol(node.parent)
       : checker.getSymbolAtLocation(node))?.valueDeclaration;
   };
-  function formalDomain(declaration, ordinary) {
-    const declared = checker.getTypeAtLocation(declaration.type);
+  function scalarDomain(declared) {
     const alternatives = declared.isUnion() ? declared.types : [declared];
     for (const [flag, domain] of [[ts.TypeFlags.StringLike, 'text'],
       [ts.TypeFlags.BooleanLike, 'bool'], [ts.TypeFlags.NumberLike, 'number']]) {
       if (alternatives.every(type => (type.flags & flag) !== 0)) return domain;
     }
-    return ordinary;
+  }
+  function formalDomain(declaration) {
+    return scalarDomain(checker.getTypeAtLocation(declaration.type)) ?? hostType(declaration.type, checker);
   }
   const lowerOfficial = standardCalls(checker, fail);
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
@@ -315,6 +316,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const directives = localDirectives(sf, fn.body);
   const active = new Set([fn]);
   const helperKeys = new Map(), helpers = new Map();
+  let nextHelper = 0;
   const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
   function externalCall(call) {
     if (!ts.isCallExpression(call) || call.questionDotToken || call.typeArguments?.length
@@ -326,28 +328,46 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
   }
   function localHelperCall(call, scope, discard) {
-    if (call.questionDotToken || call.typeArguments?.length || call.arguments.some(ts.isSpreadElement)) return;
+    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
     if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
-        || helper.typeParameters?.length || helper.asteriskToken || !helper.type
+        || helper.asteriskToken || !helper.type
         || helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
-    const returns = formalDomain(helper, hostType(helper.type, checker));
+    const generic = Boolean(helper.typeParameters?.length);
+    const signature = generic && checker.getResolvedSignature(call);
+    if (generic && signature?.getDeclaration() !== helper) return;
+    const resultType = generic && checker.getReturnTypeOfSignature(signature);
+    const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
+      : formalDomain(helper);
     if ((returns === 'void') !== discard || !['number', 'bool', 'text', 'void'].includes(returns)) return;
-    const params = closedFormals(helper.parameters, 'local helper', checker);
+    const domain = generic ? (_, index) => {
+      const formal = signature.parameters[index];
+      return formal && scalarDomain(checker.getTypeOfSymbolAtLocation(formal, call));
+    } : formalDomain;
+    const params = closedFormals(helper.parameters, 'local helper', checker, domain);
+    if (params.some(param => !param.type)) return;
     if (params.length !== call.arguments.length) fail('local helper argument count does not match');
     const args = call.arguments.map(argument => lowerValue(argument, scope));
-    let key = helperKeys.get(helper);
+    let instances = helperKeys.get(helper);
+    if (!instances) {
+      instances = new Map();
+      helperKeys.set(helper, instances);
+    }
+    // The front end checks the source specialization. A frame may be reused
+    // only when the instantiated arguments and result use the same domains.
+    const transport = JSON.stringify([returns, ...params.map(param => param.type)]);
+    let key = instances.get(transport);
     if (!key) {
       localDirectives(sf, helper.body).requireConsumed();
-      key = 'event_helper_' + helperKeys.size;
-      helperKeys.set(helper, key);
+      key = 'event_helper_' + nextHelper++;
+      instances.set(transport, key);
       const frame = new Map();
       const formals = params.map(param => {
         const name = local();
         frame.set(param.name, {declaration: param.declaration, transport: name});
-        return {name, type: formalDomain(param.declaration, param.type)};
+        return {name, type: param.type};
       });
       active.add(helper);
       const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements, returns);
@@ -549,11 +569,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const expr = unwrapParens(st.expression);
         const detached = ts.isVoidExpression(expr);
         const call = detached ? unwrapParens(expr.expression) : expr;
-        if (ts.isCallExpression(call) && !call.questionDotToken && !call.typeArguments?.length
+        if (ts.isCallExpression(call) && !call.questionDotToken
             && !call.arguments.some(ts.isSpreadElement)) {
           const port = externalCall(call);
           if (port && !detached && port.effect === 'sync' && !port.params.length && !port.throws.length) {
             steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf)});
+            continue;
+          }
+          const lowered = !detached && localHelperCall(call, scope, true);
+          if (lowered) {
+            steps.push({op: 'invoke_discard', call: lowered});
             continue;
           }
           const target = unwrapParens(call.expression);
@@ -575,12 +600,6 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
                   args: awaited.arguments.map(arg => lowerValue(arg, new Map()))});
                 continue;
               }
-            }
-            if (!asynchronous && !detached && helper.type?.kind === ts.SyntaxKind.VoidKeyword) {
-              const lowered = localHelperCall(call, scope, true);
-              if (!lowered) panic.unexpected('a certified local void helper must lower to an invocation');
-              steps.push({op: 'invoke_discard', call: lowered});
-              continue;
             }
           }
         }
