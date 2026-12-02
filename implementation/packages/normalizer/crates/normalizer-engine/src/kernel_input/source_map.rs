@@ -16,7 +16,7 @@ pub(super) fn text_operand(operand: &MapText, env: &Env) -> Result<Expr> {
         MapText::Null => Ok(b::lit_null()),
         MapText::Literal(text) => Ok(b::lit_str(text)),
         MapText::Local(name) => {
-            // 二道防线：准入只接收文本绑定的局部操作数（coverage-handoff/README.md#主动不可达）。
+            // 局部 Map 操作数经过准入后，只能绑定到文本。
             let Some(Value::Term(Ty::Text, value)) = env.get(name) else {
                 unreachable!("local map operand must bind acquired text")
             };
