@@ -20,6 +20,26 @@ function bodyOf({ project, entry }) {
   return project.functions[entry].body;
 }
 
+test('a listener returns the guarded host call with its actual operand and source location', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(deliver: boolean): void {
+    let pending: (() => string) | undefined;
+    function register(handler: () => string) { pending = handler; }
+    register(() => { return String(deliver); });
+    if (deliver) pending!();
+  }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const callback = Object.values(ir.functions).find(f => f.returns === 'text?');
+  assert.deepEqual(callback.body.steps.at(-1).value, {
+    op: 'source.unavailable_call', target: 'String', returns: 'text?',
+    location: 'src/Entry.ts:4:29', operands: [{op: 'var', name: 'deliver'}],
+  });
+  const dispatch = ir.functions[entry].body.steps.find(step => step.op === 'branch');
+  assert.deepEqual(dispatch.condition, {op: 'var', name: 'deliver'});
+  assert.equal(dispatch.yes[0].op, 'invoke_closure_discard');
+  assert.deepEqual(dispatch.no, []);
+});
+
 test('literal guard and its unavailable call survive the standalone handoff', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, 'export function run(raw: string): string { return false ? raw.trim() : raw; }');

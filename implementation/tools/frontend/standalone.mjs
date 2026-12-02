@@ -10,7 +10,7 @@ import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErro
 import { eventContract } from './module-event-project.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener } from './module-listener.mjs';
-import { checkedTypeScript, failTypedModule, isCompilerLibrary, typedModuleAst } from './typed-module.mjs';
+import { checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
@@ -122,11 +122,6 @@ function namedParameters(parameters) {
     names.add(param.name.text);
   }
   return {names};
-}
-
-function libraryDeclaration(declaration) {
-  const file = declaration?.getSourceFile();
-  return file?.isDeclarationFile && isCompilerLibrary(file.fileName, dirname(file.fileName));
 }
 
 // A strongly typed project interface may describe a caller-supplied callable

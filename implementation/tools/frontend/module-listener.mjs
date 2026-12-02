@@ -3,7 +3,7 @@ import { expectCondition, panic } from '../diagnostics/internal.mjs';
 // A registration writes the lexical callback; dispatch evaluates its body.
 import ts from 'typescript';
 import { exactIntegerLiteral, textWireValue, unwrapParens } from './source-syntax.mjs';
-import { failTypedModule, typedParameterNames } from './typed-module.mjs';
+import { failTypedModule, libraryDeclaration, typedParameterNames } from './typed-module.mjs';
 import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 
 const fail = failTypedModule;
@@ -124,15 +124,6 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     fail('listener needs a closed synchronous entry, callback slot and registration');
   }
   const callback = body.slice(0, -1);
-  function pureReturn(node) {
-    node = unwrapParens(node);
-    return ts.isStringLiteral(node) || ts.isConditionalExpression(node)
-      && ts.isIdentifier(unwrapParens(node.condition))
-      && fn.parameters.includes(declarationOf(unwrapParens(node.condition)))
-      && pureReturn(node.whenTrue) && pureReturn(node.whenFalse);
-  }
-  if (!pureReturn(returns.expression)) fail('listener callback return must be a closed pure value');
-
   let serial = 0;
   const steps = [];
   function statementExpression(st) {
@@ -146,7 +137,42 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     const expr = statementCall(st);
     if (expr && !expr.questionDotToken && !expr.arguments.length) return expr.expression;
   }
-  function lowerExternal(st, sink) {
+  const registrarCaptures = new Set();
+  function libraryTextCall(call, inRegistrar) {
+    if (!call || !ts.isCallExpression(call) || call.questionDotToken) return;
+    const callee = unwrapParens(call.expression);
+    if (!ts.isIdentifier(callee) && (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken)) return;
+    const signature = checker.getResolvedSignature(call);
+    if (!libraryDeclaration(signature?.getDeclaration())
+        || !(checker.getReturnTypeOfSignature(signature).flags & ts.TypeFlags.StringLike)) return;
+    const args = ts.isPropertyAccessExpression(callee) ? [callee.expression, ...call.arguments] : call.arguments;
+    const operands = args.map(arg => {
+      const node = unwrapParens(arg);
+      if (is(node, ts.SyntaxKind.TrueKeyword) || is(node, ts.SyntaxKind.FalseKeyword)) {
+        return value('bool', is(node, ts.SyntaxKind.TrueKeyword));
+      }
+      if (ts.isIdentifier(node)) {
+        const declared = declarationOf(node);
+        if (declared === parameter) return callbackArg;
+        const position = fn.parameters.indexOf(declared);
+        if (position >= 0) {
+          if (!inRegistrar) return variable(node.text);
+          registrarCaptures.add(position);
+          return variable('listener_capture_' + position);
+        }
+      }
+      fail('listener host call operand requires a bound value');
+    });
+    const at = sf.getLineAndCharacterOfPosition(call.getStart(sf));
+    return {op: 'source.unavailable_call', returns: 'text?', target: callee.getText(sf),
+      location: modulePath + ':' + (at.line + 1) + ':' + (at.character + 1), operands};
+  }
+  function lowerExternal(st, sink, inRegistrar) {
+    const unavailable = libraryTextCall(statementCall(st), inRegistrar);
+    if (unavailable) {
+      sink.push({op: 'discard', value: unavailable});
+      return;
+    }
     const raw = callExpression(st);
     const callee = raw && unwrapParens(raw);
     if (!callee || !ts.isPropertyAccessExpression(callee) || !ts.isIdentifier(callee.expression) || callee.questionDotToken) {
@@ -163,10 +189,10 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     sink.push({op: 'call_sync', port: contract?.port ?? null, target: contract?.port ? contract.endpoint : target,
       site: 'sync_call_' + serial++});
   }
-  function lowerObserved(st, sink) {
+  function lowerObserved(st, sink, inRegistrar = false) {
     const expr = statementExpression(st);
     if (!expr || !ts.isBinaryExpression(expr) || !is(expr.operatorToken, ts.SyntaxKind.EqualsToken)
-        || !ts.isPropertyAccessExpression(expr.left)) return lowerExternal(st, sink);
+        || !ts.isPropertyAccessExpression(expr.left)) return lowerExternal(st, sink, inRegistrar);
     let root = expr.left;
     const path = [];
     while (ts.isPropertyAccessExpression(root) && !root.questionDotToken) {
@@ -209,8 +235,12 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
   const lowerReturn = node => {
     node = unwrapParens(node);
     if (ts.isStringLiteral(node)) return value('text?', textWireValue(node.text));
-    return {op: 'if', cond: variable(unwrapParens(node.condition).text),
-      then: lowerReturn(node.whenTrue), else: lowerReturn(node.whenFalse)};
+    if (ts.isConditionalExpression(node) && ts.isIdentifier(unwrapParens(node.condition))
+        && fn.parameters.includes(declarationOf(unwrapParens(node.condition)))) {
+      return {op: 'if', cond: variable(unwrapParens(node.condition).text),
+        then: lowerReturn(node.whenTrue), else: lowerReturn(node.whenFalse)};
+    }
+    return libraryTextCall(node, false) ?? fail('listener callback requires a bound text return expression');
   };
   callbackSteps.push({op: 'return', value: lowerReturn(returns.expression)});
   for (const slot of slots) steps.push({op: 'let', name: cells.get(slot), value: {op: 'new_cell'}});
@@ -234,11 +264,11 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
         fail('listener registration requires a proven local callback equality');
       }
       const yes = [];
-      for (const branch of blockStatements(st.thenStatement)) lowerObserved(branch, yes);
+      for (const branch of blockStatements(st.thenStatement)) lowerObserved(branch, yes, true);
       registrarSteps.push({op: 'branch', condition: {op: 'same_closure', left: readCell(pending), right: callbackArg},
         yes, no: []});
     } else {
-      lowerObserved(st, registrarSteps);
+      lowerObserved(st, registrarSteps, true);
     }
   }
   registrarSteps.push(unitReturn());
@@ -247,13 +277,14 @@ export function compileTypedListener(checker, sf, fn, modulePath) {
     [callbackTarget, {params: params.map(name => ({name, type: 'bool'})), returns: 'text?',
       origin: {path: 'Module.ts', excerpt: arrow.getText(sf)},
       body: {op: 'action', returns: 'text?', steps: callbackSteps}}],
-    [registrarTarget, {params: [{name: callbackArg.name, type: 'ref?'}, ...Array.from(cells.values(), name => ({name, type: 'ref?'}))],
+    [registrarTarget, {params: [{name: callbackArg.name, type: 'ref?'}, ...Array.from(cells.values(), name => ({name, type: 'ref?'})),
+      ...Array.from(registrarCaptures, pos => ({name: 'listener_capture_' + pos, type: 'bool'}))],
       returns: 'unit', origin: {path: 'Module.ts', excerpt: registrar.getText(sf)},
       body: {op: 'action', returns: 'unit', steps: registrarSteps}}],
   ]);
   steps.push({op: 'invoke_discard', call: {op: 'invoke', function: registrarTarget, args: [
     {op: 'allocate_closure', function: callbackTarget, captures: captureArgs},
-    ...Array.from(cells.values(), variable),
+    ...Array.from(cells.values(), variable), ...Array.from(registrarCaptures, pos => variable(params[pos])),
   ]}});
   function numericTruthOperand(node) {
     node = unwrapParens(node);

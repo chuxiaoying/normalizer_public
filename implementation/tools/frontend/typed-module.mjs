@@ -25,6 +25,11 @@ export function isCompilerLibrary(file, directory) {
   return dirname(file) === directory && /^lib(?:[.][a-z0-9-]+)*[.]d[.]ts$/.test(basename(file));
 }
 
+export function libraryDeclaration(declaration) {
+  const file = declaration?.getSourceFile();
+  return file?.isDeclarationFile && isCompilerLibrary(file.fileName, dirname(file.fileName));
+}
+
 // ECMAScript declarations supply language types, not runtime implementations.
 // Do not let the compiler inject browser/worker declarations by default.
 export const analysisCompilerOptions = {

@@ -1,0 +1,11 @@
+intent: "登记前的空槽与新回调身份不同，受此条件保护的宿主转换不会执行。后续登记和正常派发可以完成。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/handler.ts#handle, returns: void}
+  P:
+    parameters:
+      deliver: {position: 0, type: bool}
+  S:
+    - call: {external: src/handler.ts#audit.registered, args: [], returns: void, result: $e_0}
+  R: void
