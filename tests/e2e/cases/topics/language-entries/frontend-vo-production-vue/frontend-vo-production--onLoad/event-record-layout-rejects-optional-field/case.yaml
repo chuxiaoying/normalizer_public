@@ -1,6 +1,10 @@
-intent: "事件数据的可观察记录槽需是声明的必填字段；未取得的可选成员不能被解释为已经返回的业务数。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。可选字段只在未使用的本地类型 Point 中，入口没有形参也不读取该成员；不存在把可选值作为必需数发布的路径。"
+intent: "未使用的本地记录可以含可选字段，空事件没有读取该字段或把它作为必需输入发布。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - record types require distinct named typed fields
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

@@ -1,8 +1,26 @@
-intent: "本地别名仍指向入口接收者，不能借此整体替换已声明的记录状态根；保留字段级写入边界并拒绝交付 PERS。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。alias 已绑定 this，alias.quota = input 写的是同一接收者已声明的可写字段。SE-01、PERS-02 要求保留引用身份及实际写入；仅因目标字段在 E 中是记录根而一律拒绝，依据待补。"
+intent: "通过 this 的别名给状态根赋值时，写入目标仍是该实例的原字段，写入值保留输入对象的身份。"
 entry: src/Counter.java#Beans.ENTRY.read
-reject:
-  kind: PREPROCESS_REQUIRED
-  location: src/Counter.java
-  fragments:
-    - '[NORM-PROJECT]'
-    - state path requires a scalar root or field
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Counter.java#Beans.ENTRY.read
+    returns: void
+  P:
+    parameters:
+      input:
+        position: 0
+        type: Quota
+  types:
+    Quota:
+      fields:
+        units: number
+  E:
+    quota:
+      kind: state
+      source: src/Counter.java#Beans.ENTRY.quota
+      type: Quota
+  S:
+    - write:
+        target: quota
+        value: input
+  R: void

@@ -1,6 +1,26 @@
-intent: "作用域内循环必须按正式限界形态交付；不能把仍带声明和迭代的回调循环默认为已经展开。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。源码中 i 从 0 到 1，两轮都写 5，随后写 9。应保留这些实际写入；匹配器只能识别单条赋值不能把这段有界源码变成非法输入。"
+intent: "两轮循环各写一次状态，循环后的赋值再写一次。相同写入值也保留各自的发生次数和顺序。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event statement
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "5"
+    - write:
+        target: counter.count
+        value: "5"
+    - write:
+        target: counter.count
+        value: "9"
+  R: void

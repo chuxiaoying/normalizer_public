@@ -1,6 +1,23 @@
-intent: "官方纯文本裁剪不是时钟或外部任务；事件适配器需要实际支持该语义，不能凭命名或实参形状生成宿主动作。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。N.trim 绑定到正式命名空间，输入和状态目标均为文本；AI-02、BF-05 已规定该操作，事件入口没有理由强制拒绝。"
+intent: "向文本状态写入标准 N.trim 的纯计算结果，动作引用原文本参数。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters:
+      note:
+        position: 0
+        type: text
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        label: text
+  S:
+    - write:
+        target: counter.label
+        value: N.trim(note)
+  R: void

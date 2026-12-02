@@ -1,6 +1,10 @@
-intent: "两个同路径外部声明具有不同输入合同，不能按源码顺序挑一个或合并其可观察动作。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。两个重载的形参分别是 number、string，且入口根本不调用 read。需要指明实际歧义的调用，才能把它们都当作不可绑定的业务动作。"
+intent: "入参类型可区分两个端口重载。没有发生调用时不存在待选择的重载或外部动作。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - ambiguous external method service.read
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

@@ -1,3 +1,25 @@
-intent: "带默认初始化的回调形参与无参可选形参语义不同；当前闭合登记契约不能忽略默认初始化。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。本地回调实际无参调用，默认字符串由源码给出且回调体不读取该形参。无参签名模板不能解释为什么拒绝同一实际通知。"
+intent: "无参派发使用回调源码中的默认形参。该形参未参与动作，条件通知仍发生一次。"
 entry: "src/handler.ts#handle"
-reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_1
+        when: deliver
+  R: void

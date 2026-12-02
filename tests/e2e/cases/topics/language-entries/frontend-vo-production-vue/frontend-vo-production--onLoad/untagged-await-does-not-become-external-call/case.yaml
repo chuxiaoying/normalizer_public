@@ -1,6 +1,10 @@
-intent: "外部结果必须绑定到实际声明的端口动作；本地异步函数不是正式 @N external 边界。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。read 有本地方法体且正常交付 3；await 使用本地完成，不发生端口调用。禁止伪造外调不能推出本地调用必须被拒绝。"
+intent: "事件等待本地异步函数的已知正常完成。没有外部端口接收者，也没有应发布的外部动作。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - awaited call has no bound @N external receiver
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

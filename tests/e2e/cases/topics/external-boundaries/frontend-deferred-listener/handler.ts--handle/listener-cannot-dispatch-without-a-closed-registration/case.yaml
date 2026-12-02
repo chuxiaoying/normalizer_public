@@ -1,3 +1,13 @@
-intent: "布尔守卫不证明存在被保存的回调；缺少登记器和闭合槽时不能构造派发回执。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。handle 中没有登记也没有派发，真假两条路径都正常返回 void。没有回调就没有应交付的回调动作，不足以要求入口报错。"
+intent: "没有登记和派发的入口在两条布尔路径上均正常完成，无可观察动作。"
 entry: "src/handler.ts#handle"
-reject: {"fragments": ["[NORM-TS-MODULE]", "listener needs a closed synchronous entry"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  R: void

@@ -1,6 +1,20 @@
-intent: "事件的本地数据记录需要明确字段初始化才能维护同一对象的字段版本；不支持的简写必须在预处理时展开。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。对象简写 {value} 绑定到本地值 6，后续访问同一字段。等价的显式字段写法不应成为准入条件。"
+intent: "记录字段简写绑定到已取得的局部值，事件把该字段的数值写入真实状态。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - local record requires plain unique initialized fields
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "6"
+  R: void

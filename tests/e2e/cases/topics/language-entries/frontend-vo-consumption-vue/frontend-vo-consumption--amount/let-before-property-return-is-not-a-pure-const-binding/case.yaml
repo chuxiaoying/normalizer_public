@@ -1,3 +1,17 @@
-intent: "属性投影中的临时绑定若不是已证明的只读绑定，不能仅因为本例只读一次而自动按 const 合同处理。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。局部 count 只有一次赋值，返回同一次状态读取。用 let 取代 const 在本例不引入可观察的改写，不能成为强制拒绝的条件。"
+intent: "可写局部变量只接收一次状态字段值时，返回它仍然是读取原有状态。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "only const bindings may precede a component projection return"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        summary:
+          payable: number
+  R: arrears.summary.payable

@@ -1,7 +1,21 @@
-intent: "数组槽的自增必须表达同一目标的读取、加一和写回及原有索引求值；没有可靠承接时应报表达式缺口，不能忽略更新。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。SE-01 要求维护数组写入与异常。本例只把首项加一再读长度，数组非空时写入一次，空数组则越界；现有实现缺少自增翻译，不足以把这段有界源码定义为必须预处理。"
+intent: "借入数组的首项自增后对调用方可见。非空时按原值加一写回并返回长度，空数组抛出越界异常。"
 entry: src/Demo.java#Demo.run
-reject:
-  fragments:
-    - "[NORM-EXPRESSION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=Demo.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.run
+    returns: number
+  P:
+    parameters:
+      values:
+        position: 0
+        type: number[]
+  S:
+    - write:
+        target: values[0]
+        value: 1 + FIRST(value FROM values)
+        when: 0 < LENGTH(values)
+  throws:
+    - type: java.lang.ArrayIndexOutOfBoundsException
+      when: 0 == LENGTH(values)
+  R: LENGTH(values)

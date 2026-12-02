@@ -1,3 +1,25 @@
-intent: "两个同名零参签名不能证明两个独立的登记边界；保留唯一可定位方法合同。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。两条相同的 registered():void 声明对应源码中的一次调用，参数与完成合同一致。把重复签名等同于两个发生的端口动作，需要独立依据。"
+intent: "同一端口的两条等价签名对应同一个调用合同。一次登记产生一次动作，通知仍取决于派发条件。"
 entry: "src/handler.ts#handle"
-reject: {"fragments": ["[NORM-TS-MODULE]", "duplicate listener host member audit.registered"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_1
+        when: deliver
+  R: void

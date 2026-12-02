@@ -1,6 +1,20 @@
-intent: "事件交付的显式空返回不包含表达式求值；不能把编译通过的 void 表达式静默重写为空返回。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。原码执行 return void 0，此处 0 无效果，先前对 count 的写入已发生。明确的正常完成不能因 return 后有表达式而被拒绝。"
+intent: "显式返回 void 保留此前已完成的状态写入。求值无效果的返回操作数不增加动作。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - return does not match the checked helper signature
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "3"
+  R: void

@@ -1,6 +1,20 @@
-intent: "源局部和生成的观察标识不能混淆；保留字形的冲突应明确报出，而不是静默认作观察。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。局部变量 observed_input 已绑定常量 2。PERS-08 要求从取得事件区分身份；实现生成名称的前缀不能占用原生局部名。"
+intent: "局部名称的前缀不改变来源。状态写入取得源码内的数值常量。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - event local must have a fresh transport binding
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "2"
+  R: void

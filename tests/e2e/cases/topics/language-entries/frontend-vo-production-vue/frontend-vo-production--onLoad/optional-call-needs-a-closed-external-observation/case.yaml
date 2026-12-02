@@ -1,6 +1,16 @@
-intent: "外部动作必须明示实际调用形态；可选语法不能凭同名成员推断观察已经发生。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。read 是已标记接收者的必有方法，可选调用的存在分支必定成立；不能把 ?. 当作丢失接收者或合同的证据。"
+intent: "端口合同保证方法存在，可选调用命中实际方法并发出一次请求。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - awaited call has no bound @N external receiver
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/View.ts#service.read
+        args: []
+        returns: number
+        result: $e_0
+  R: void

@@ -1,6 +1,20 @@
-intent: "应按声明字段类型核对复合操作；不能将文本追加解释成使用精确数值的状态增量。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。label 是文本，+= \"x\" 是读旧文本、拼接和一次写回。拒绝数字加法不等于应拒绝原生文本拼接。"
+intent: "文本追加须按接收状态原值在前、后缀在后的顺序计算，并写回原字段一次。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - numeric compound assignment requires two checked numeric operands
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        label: text
+  S:
+    - write:
+        target: counter.label
+        value: counter.label + "x"
+  R: void

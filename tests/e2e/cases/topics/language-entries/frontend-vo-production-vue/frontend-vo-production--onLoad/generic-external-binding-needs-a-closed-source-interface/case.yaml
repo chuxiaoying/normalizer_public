@@ -1,6 +1,10 @@
-intent: "端口接收者的交付须明确可核实的闭合接口；泛型引用不能被默默按同名类型擦除。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。端口明确绑定 Service<number>，read 的 Promise<T> 因此实例化为 Promise<number>。须指出剩下哪项合同不确定，才能要求拒绝。"
+intent: "显式实参把端口返回类型绑定为数值。没有调用该端口时，不产生动作或回执。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - '@N external requires a declared receiver with a closed interface'
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

@@ -1,3 +1,21 @@
-intent: "组件属性的数值守卫能通过 TS 类型检查，但没有交付显式布尔语义时，归一化不应把数值本身冒充布尔。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。源码检查一个已取得的数值以返回 4 或 0；要求用户预先改写真假判断，须说明 AI-05 授权处理的杂质。"
+intent: "已取得的数值字段作条件时，零与非零分别选择对应的组件属性值。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection selection needs a supported guard"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        summary:
+          payable: number
+  R: |-
+    CASE
+      WHEN 0 == arrears.summary.payable THEN 0
+      ELSE 4
+    END

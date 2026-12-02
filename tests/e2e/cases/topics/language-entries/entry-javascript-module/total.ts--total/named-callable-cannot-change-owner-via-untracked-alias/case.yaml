@@ -1,6 +1,7 @@
-intent: "普通输入对象的方法仍缺源码；取局部别名不能把它解释成正式端口或已取得闭包。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。alias 直接接收 source，接收者并未丢失。真正的缺口是 read 没有源码或外部合同，拒绝应定位这次调用，不能把直接使用原变量名当必要条件。"
+intent: "局部别名保留输入对象的身份。对它调用 read 时，所缺的是方法体或外部合同。"
 entry: src/total.ts#total
 reject:
   fragments:
-  - '[NORM-TS-MODULE]'
-  - callable inputs require a directly bound receiver
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - read

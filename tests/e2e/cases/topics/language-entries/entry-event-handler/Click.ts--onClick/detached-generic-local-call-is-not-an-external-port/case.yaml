@@ -1,6 +1,20 @@
-intent: "异步包装层中等待的本地泛型调用仍不是已声明外部边界；识别须先尊重实际调用形态，不能生成脱离等待的动作。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。launch 只等待已给源码的空函数，随后没有任何业务动作。外层不等待它就写 4；不能把没有外部端口当作该调用失败的原因。"
+intent: "后台本地任务仅等待无效果的已知函数。入口继续执行自己的计数写入，不引入端口动作。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event statement
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "4"
+  R: void

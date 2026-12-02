@@ -1,7 +1,23 @@
-intent: "静态字段不属于异常实例的载荷；含该声明的异常类型不满足本例的准入条件。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。AI-09 由显式 throws 声明失败类型，AI-08 要求被观察的载荷有真实来源。静态字段不属于实例载荷，本例也未读取它；从载荷中排除该字段，推不出必须拒绝已声明的异常类型。"
+intent: "异常类的静态字段并非本次抛出实例的载荷。外部调用仍可按声明正常返回或传播 PortError。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
-reject:
-  fragments:
-    - "[NORM-EXCEPTION-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=PortError
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayloadDemo.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: $e_0
+  S:
+    - call:
+        args:
+          - id
+        external: src/PayloadDemo.java#Service.INSTANCE.client.fetch
+        result: $e_0
+        returns: number
+  throws:
+    - type: PortError
+      when: completion.is_throw($e_0, PortError)

@@ -1,6 +1,20 @@
-intent: "源程序语句调用必须先按确切形式匹配支持的 helper；显式泛型调用不应因忽略结果被当正式外部动作。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。use<number>(4) 是源码可见的空操作，随后写入 8。它不属于外调，只说明不登记 S.call，不能据此拒绝。"
+intent: "已实例化的泛型函数作为语句调用且没有效果，状态写入仍只在后续赋值处发生。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event statement
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "8"
+  R: void

@@ -1,3 +1,10 @@
-intent: "当前初始化对象缺少声明中可能存在的字段时，不能用这份初值替代入口的完整状态布局。 【设计质疑】原生 TypeScript 被适配器额外收窄（先裁定公开合同）。状态类型声明了可选 waived，初始对象合法地省略它，属性入口返回 5 且不读取该字段。缺席没有被当成数值；若状态 schema 不表达可选字段，应把该合同问题和断言的字段不匹配分开。"
+intent: "组件属性未读取状态中缺席的可选成员，常量返回不需要伪造该成员的数值。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "@entryState record does not match its declared fields"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  R: "5"

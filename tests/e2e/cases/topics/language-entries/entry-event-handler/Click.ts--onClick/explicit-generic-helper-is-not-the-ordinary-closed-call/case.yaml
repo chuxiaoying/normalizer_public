@@ -1,6 +1,20 @@
-intent: "显式泛型形参使同名本地函数不再是此闭合作用域的普通标量方法；必须有正式支持才能调用。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。combine<number>(4) 的实现直接返回实参，显式类型实参已给定。没有缺失运行时来源，也没有新的端口动作。"
+intent: "本地泛型调用绑定了明确的类型实参和值实参，状态写入采用已求出的返回值。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event value
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "4"
+  R: void

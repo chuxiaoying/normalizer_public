@@ -1,6 +1,20 @@
-intent: "源码可引用函数对象，但函数声明并不是已经取得的事件槽；不能将其当作正常业务值发布。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。helper 已在本地声明，把其引用赋给未读的 unused 不会发起调用。不能据此中止随后写入 5。"
+intent: "取得本地函数引用并未调用它。未使用的引用不产生动作，后续计数写入保持一次。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unbound local helper
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "5"
+  R: void

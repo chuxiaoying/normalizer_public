@@ -1,3 +1,21 @@
-intent: "TypeScript 数值析取会返回操作数值，不是两个已取得布尔值的逻辑析取；不得偷换类型。 【设计质疑】原生 TypeScript 被适配器额外收窄（复核断言）。SE-01、AI-05 要求按已闭合的原生源码执行。payable || 2 在数字为零时取 2，其余返回取得的数字，结果两路都是 number。它不要求向 PERS 发布布尔 OR。"
+intent: "数值逻辑或在零时选择后备值，非零时保留原先取得的状态数值。"
 entry: "src/ArrearsPage.ts#amount"
-reject: {"fragments": ["[NORM-SCENARIO-INPUT]", "projection logical operation requires both operands to be Boolean"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/ArrearsPage.ts#amount
+    returns: number
+  P:
+    parameters: {}
+  E:
+    arrears:
+      kind: state
+      source: src/ArrearsPage.ts#arrears
+      fields:
+        summary:
+          payable: number
+  R: |-
+    CASE
+      WHEN 0 == arrears.summary.payable THEN 2
+      ELSE arrears.summary.payable
+    END

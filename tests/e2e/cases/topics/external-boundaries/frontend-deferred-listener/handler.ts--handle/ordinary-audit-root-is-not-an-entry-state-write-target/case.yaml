@@ -1,3 +1,3 @@
-intent: "合法的普通或外部记录对象写入不等于已取得的状态写入；不能把无状态合同的宿主写记为组件回执。 【设计质疑】意图措辞超出本例能证明的结论（仅复核意图）。PERS-01、PERS-02 将已有状态的写入记为 write，带完成合同的调用才产生回执。本例改写的是外部方法成员，拒绝冒充状态写入有依据，“组件回执”额外混淆了两类观察。"
+intent: "方法级外部合同只描述已绑定的调用。回调改写端口方法成员时，缺少可写状态根，不能发布为状态写入。"
 entry: "src/handler.ts#handle"
 reject: {"fragments": ["[NORM-TS-MODULE]", "listener state write has no bound @N entryState root"]}

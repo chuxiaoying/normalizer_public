@@ -1,6 +1,16 @@
-intent: "等待前持有的是任务而非业务数值；不能把任务变量的存在转换成一个数值结果。 【设计质疑】状态、动作或外部完成的边界（复核断言）。PERS-02 保留 service.read() 的真实发起时点，且入口只把任务引用赋给 alias，根本没有把任务读作数字。要求每个已发起的任务必须 await，会改变第九章规定应保留的等待边界。"
+intent: "请求在调用时已经发出。把任务对象再赋给局部别名不会新增等待、数值读取或第二次请求。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - task binding must be consumed by await
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/View.ts#service.read
+        args: []
+        returns: number
+        result: $e_0
+  R: void

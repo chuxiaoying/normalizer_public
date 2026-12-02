@@ -1,7 +1,23 @@
-intent: "应用自己定义的 Object 类型不能只凭名字或异常字段名变成端口合同的一部分；此异常声明应被拒绝，不生成未经声明的对象载荷。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。AI-09 由显式 throws 声明失败类型，AI-08 要求被观察的载荷有真实来源。本地 Object 是已交付的具名类，入口未读取 payload。拒绝把它当平台对象有依据，进一步否定整个异常声明则需要说明具体的类型或初始化冲突。"
+intent: "异常字段类型绑定到工程自己的 Object 类。没有读取该字段时，外部失败仍按实际声明的异常类型传播。"
 entry: src/PayloadDemo.java#Service.INSTANCE.run
-reject:
-  fragments:
-    - "[NORM-EXCEPTION-DECLARATION]"
-    - "kind=PREPROCESS_REQUIRED"
-    - location=PortError
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/PayloadDemo.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  R: $e_0
+  S:
+    - call:
+        args:
+          - id
+        external: src/PayloadDemo.java#Service.INSTANCE.client.fetch
+        result: $e_0
+        returns: number
+  throws:
+    - type: PortError
+      when: completion.is_throw($e_0, PortError)

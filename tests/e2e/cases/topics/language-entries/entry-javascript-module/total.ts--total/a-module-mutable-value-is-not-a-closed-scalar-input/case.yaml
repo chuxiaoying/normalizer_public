@@ -1,6 +1,16 @@
-intent: "引用模块级可变值会使结果依赖参数之外的状态，超出封闭标量模块的合同，应在入口分析时拒绝。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。SE-01 与第四章按源码确定读取的状态及来源。本例模块变量初始化为 1，整个工程没有后续写入；单凭 let 和模块作用域就要求拒绝，需要说明哪种可达状态使其值无法确定。"
+intent: "模块内数值只在初始化时赋值。加法仍由两个入口实参和这个确定的增量组成。"
 entry: src/total.ts#total
-reject:
-  fragments:
-    - "[NORM-TS-MODULE]"
-    - standalone scalar modules require closed function declarations
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/total.ts#total
+    returns: number
+  P:
+    parameters:
+      value:
+        position: 0
+        type: number
+      base:
+        position: 1
+        type: number
+  R: base + value + 1

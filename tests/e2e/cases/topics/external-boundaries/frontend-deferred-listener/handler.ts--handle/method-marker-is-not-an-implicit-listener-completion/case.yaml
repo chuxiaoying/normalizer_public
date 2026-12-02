@@ -1,3 +1,28 @@
-intent: "专用同步登记端口的完成标记必须明确受支持，不能把未知声明当正常成功。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-09 明列 ExternalFailure 为内置失败类型。这里还有显式 @N rejects 标记，不能因类型未知而拒绝；若同步 void 方法另有失败合同限制，应指出实际缺少的那项条件。"
+intent: "登记有显式的外部失败合同。失败沿入口传播，只有登记正常完成且允许派发时才发出通知。"
 entry: "src/handler.ts#handle"
-reject: {"fragments": ["[NORM-TS-MODULE]", "listener method needs a supported explicit completion contract"]}
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/handler.ts#handle
+    returns: void
+  P:
+    parameters:
+      deliver:
+        position: 0
+        type: bool
+  S:
+    - call:
+        external: src/handler.ts#audit.registered
+        args: []
+        returns: void
+        result: $e_0
+    - call:
+        external: src/handler.ts#notices.notify
+        args: []
+        returns: void
+        result: $e_1
+        when: deliver AND completion.is_return($e_0)
+  R: void
+  throws:
+    - type: ExternalFailure
+      when: completion.is_throw($e_0, ExternalFailure)

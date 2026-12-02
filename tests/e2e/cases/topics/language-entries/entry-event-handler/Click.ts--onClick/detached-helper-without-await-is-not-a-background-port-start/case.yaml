@@ -1,6 +1,20 @@
-intent: "只观察已经明确开始的正式外部任务；普通 async 计算体没有 await 端口，不能当作脱离等待的宿主动作。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。launch 立即正常结束且不产生后续动作。调用者丢弃其完成并写入 4；这一时间线无需创建后台端口才能成立。"
+intent: "立即正常结束的本地任务没有额外动作，丢弃其完成不影响调用方随后写入状态。"
 entry: src/Click.ts#onClick
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event statement
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Click.ts#onClick
+    returns: void
+  P:
+    parameters: {}
+  E:
+    counter:
+      kind: state
+      source: src/Click.ts#counter
+      fields:
+        count: number
+  S:
+    - write:
+        target: counter.count
+        value: "4"
+  R: void

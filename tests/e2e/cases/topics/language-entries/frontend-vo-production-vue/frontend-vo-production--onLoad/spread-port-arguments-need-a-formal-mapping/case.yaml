@@ -1,6 +1,17 @@
-intent: "端口每项实参必须明确绑定；展开虽然有 TypeScript 元组类型，也不能代替这个适配器要求的直接操作形态。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。接收者有 @N external，展开的元组仅含字面量 2，按位置正好绑定唯一数字形参。源码没有缺失端口或实参来源。"
+intent: "闭合元组展开后按位置绑定端口的唯一数值实参，调用由真实接收者发起一次。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - awaited call has no bound @N external receiver
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call:
+        external: src/View.ts#service.read
+        args:
+          - "2"
+        returns: number
+        result: $e_0
+  R: void

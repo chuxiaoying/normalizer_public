@@ -1,7 +1,26 @@
-intent: "入口状态的写入必须针对其声明字段；不能用借入对象替换整个状态根，即使后续只读取入参字段。 【设计质疑】状态、动作或外部完成的边界（复核断言及理由）。这里赋值的是入口实例已声明、可写的 holder 字段。SE-01 保留原生引用赋值，PERS-02 保留可观察写入；从状态根的字段展示格式推不出所有此类赋值都必须拒绝，需说明无法保留哪项身份或写入。"
+intent: "给已有状态根直接赋予输入对象时，公开写入保留实参身份，返回值从同一对象取得。"
 entry: src/Demo.java#Demo.INSTANCE.run
-reject:
-  kind: PREPROCESS_REQUIRED
-  fragments:
-    - "[NORM-PROJECT]"
-    - location=src/Demo.java#Demo.INSTANCE.run
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Demo.java#Demo.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      h:
+        position: 0
+        type: Holder
+  types:
+    Holder:
+      fields:
+        v: number
+  E:
+    holder:
+      kind: state
+      source: src/Demo.java#Demo.INSTANCE.holder
+      type: Holder
+  S:
+    - write:
+        target: holder
+        value: h
+  R: h.v

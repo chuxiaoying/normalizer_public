@@ -1,6 +1,20 @@
-intent: "实例入口调用含局部赋值的静态辅助方法时，本例要求报告需预处理；不能以相邻端口调用的回执代替辅助计算。 【设计质疑】原生 Java 与源码绑定被额外收窄（复核断言及理由）。第四章 AI-05 要求原样交付纯净、有界的原生计算。helper 仅复制形参、加一并返回，调用位置和方法体均已确定；邻接外部调用不能为要求预处理这个纯方法提供依据。"
+intent: "纯本地 helper 先把实参加一，之后外部 fetch 只调用一次。返回值由本地结果和该调用的回执共同决定。"
 entry: src/Service.java#Service.INSTANCE.run
-reject:
-  fragments:
-    - "[NORM-PROJECT]"
-    - kind=PREPROCESS_REQUIRED
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/Service.java#Service.INSTANCE.run
+    returns: number
+  P:
+    parameters:
+      id:
+        position: 0
+        type: number
+  S:
+    - call:
+        external: src/Service.java#Service.INSTANCE.client.fetch
+        args:
+          - id
+        returns: number
+        result: $e_0
+  R: id + $e_0 + 1

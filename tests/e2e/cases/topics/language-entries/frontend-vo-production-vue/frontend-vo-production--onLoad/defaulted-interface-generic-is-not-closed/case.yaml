@@ -1,6 +1,10 @@
-intent: "即使 TypeScript 已为端口泛型补默认值，正式端口合同仍须交付单一非泛型接口。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。Service<T=number> 的默认类型实参和完成域均在本地声明，入口未调用 read。缺少具体类型的拒绝理由与这份源码不符。"
+intent: "默认泛型实参已闭合端口声明。未调用该方法的空事件正常完成，不产生回执。"
 entry: src/View.ts#onLoad
-reject:
-  fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - '@N external receiver requires one source interface'
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  R: void

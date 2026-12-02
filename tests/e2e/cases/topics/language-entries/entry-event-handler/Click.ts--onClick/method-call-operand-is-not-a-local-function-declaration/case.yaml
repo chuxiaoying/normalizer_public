@@ -1,6 +1,7 @@
-intent: "属性调用虽有静态签名，若接收者正是入口输入则它不是本地源码 helper，不能借签名造出返回值。 【设计质疑】状态、动作或外部完成的边界（复核断言）。AI-01、AI-03、AI-08 及 PERS-01 至 PERS-03 按实际来源与完成建模。源码确实会调用入参的 read；AI-01 将无源码且无端口的可达调用定位到调用点。只接受事件适配阶段的 unlowered event value，未验收真正缺失的调用。"
+intent: "读取数值依赖实际调用输入对象的 read。只有签名且没有方法体或端口合同时，应在调用点中止。"
 entry: src/Click.ts#onClick
 reject:
   fragments:
-  - '[NORM-SCENARIO-INPUT]'
-  - unlowered event value
+    - "[NORM-OUT-OF-SOURCE]"
+    - "Panic: not-support"
+    - read
