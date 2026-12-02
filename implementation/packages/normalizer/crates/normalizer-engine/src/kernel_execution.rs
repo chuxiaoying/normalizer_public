@@ -1,6 +1,5 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use crate::kernel_input::source_arrays::LocalIntArray;
 use normalizer_feedback::Invariant as _;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1928,33 +1927,15 @@ impl<'a> Engine<'a> {
                 self.sum_acquired_integer_array(array, initial.scalar()?, *offset, path)
             }
             Node::InlineMatrixLength { rows } => {
-                let allocation = self.heap.new_path_object().id();
-                let outer = b::heap_ref(allocation);
+                // The outer array cannot escape this length observation. Its rows
+                // still evaluate in source order, including effects and failures.
+                self.heap.new_path_object();
                 let mut path = path;
-                for (index, row) in rows.iter().enumerate() {
-                    let Some((row, active)) = self.node_operand(row, env, path)? else {
+                for row in rows {
+                    let Some((_, active)) = self.node_operand(row, env, path)? else {
                         return Ok(Value::Term(Ty::Integer, b::lit_null()));
                     };
                     path = active;
-                    let Value::LocalIntArray(row) = row else {
-                        normalizer_feedback::unreachable!(
-                            "an inline matrix row is a lowered integer array allocation"
-                        );
-                    };
-                    let identity = match row {
-                        LocalIntArray::Concrete(array) => array.reference(),
-                        LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
-                            normalizer_feedback::unreachable!(
-                                "a live inline matrix row has a concrete allocation"
-                            )
-                        }
-                    };
-                    self.realtime_store.store_guarded(
-                        path.clone(),
-                        outer.clone(),
-                        index.to_string(),
-                        identity,
-                    );
                 }
                 Ok(Value::Term(
                     Ty::Integer,

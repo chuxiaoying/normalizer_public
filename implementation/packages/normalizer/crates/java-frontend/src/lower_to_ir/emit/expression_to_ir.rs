@@ -134,9 +134,9 @@ impl Lowering<'_> {
                     && matches!(
                         target.as_ref(),
                         J::ArrayInitializer {
-                            element_type: JavaType::Array(_),
+                            element_type: JavaType::Array(element),
                             ..
-                        }
+                        } if crate::admission::java_int(element)
                     ) =>
             {
                 let J::ArrayInitializer { elements, .. } = target.as_ref() else {
@@ -145,16 +145,8 @@ impl Lowering<'_> {
                 let rows = elements
                     .iter()
                     .map(|row| {
-                        let (Domain::Array, body) = self.expression(row, scope)? else {
-                            return None;
-                        };
-                        if !matches!(
-                            body,
-                            Node::NewIntegerArray { .. } | Node::ZeroIntegerArray { .. }
-                        ) {
-                            return None;
-                        }
-                        Some(body)
+                        let (domain, body) = self.expression(row, scope)?;
+                        matches!(domain, Domain::Array | Domain::NullReference).then_some(body)
                     })
                     .collect::<Option<Vec<_>>>()?;
                 (Integer, Node::InlineMatrixLength { rows })

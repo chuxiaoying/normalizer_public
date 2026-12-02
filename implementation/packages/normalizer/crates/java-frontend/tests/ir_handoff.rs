@@ -332,6 +332,25 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
 }
 
 #[test]
+fn inline_matrix_length_keeps_each_row_operand_in_order() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int[] cached, int capacity) {
+                return (new int[][] { cached, null, new int[capacity] }).length;
+            }
+        }",
+    );
+    let Node::InlineMatrixLength { rows } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected an outer length observation");
+    };
+    assert!(matches!(rows.as_slice(),
+        [Node::Var { name }, Node::Const(null), Node::ZeroIntegerArray { length, .. }]
+        if name == "cached" && null.value.is_null()
+            && matches!(length.as_ref(), Node::Var { name } if name == "capacity")
+    ));
+}
+
+#[test]
 fn materialized_row_count_is_an_engine_array_length_observation() {
     let lowered = lower(
         "class Row { int id; }
