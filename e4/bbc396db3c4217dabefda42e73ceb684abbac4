@@ -1,0 +1,20 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  h_c70aa1407e9daa 1238-1239,1245
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  h_c70aa1407e9daa 220-221,223-224
+implementation/tools/frontend/module-unknown-text.mjs
+  h_c70aa1407e9daa 80-89,128-130
+tests/e2e/cases/topics/language-entries/entry-typescript-function/value.ts--read/two-input-text-equality-does-not-prove-one-is-a-literal/case.yaml
+  h_c70aa1407e9daa 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e4bbc396db3c4217dabefda42e73ceb684abbac4",
+  "prompts": {},
+  "humans": {
+    "h_c70aa1407e9daa": {
+      "author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
