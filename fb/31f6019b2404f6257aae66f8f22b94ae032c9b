@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_174b163e98f141 1270-1306
+implementation/packages/normalizer/crates/simulator-parser/src/local_lambda.rs
+  s_bf25257a817dfa::t_ab6cf807db2d35 21,280-299,380,402-406,467
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fb31f6019b2404f6257aae66f8f22b94ae032c9b",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
