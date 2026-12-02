@@ -1,0 +1,25 @@
+implementation/packages/normalizer/Cargo.lock
+  s_bf25257a817dfa::t_c1fd1dc5463f1c 5-13,99,164-192
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_72957e5f2bf987 123-125
+implementation/packages/normalizer/crates/normalizer-ir/Cargo.toml
+  s_bf25257a817dfa::t_919fa30e89cfa0 13
+implementation/packages/normalizer/crates/normalizer-ir/src/executable.rs
+  s_bf25257a817dfa::t_f6e92caf3289e7 2,51-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "cb28c24b019d1ec19b5e79a1456b2601ddf8e6d6",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
