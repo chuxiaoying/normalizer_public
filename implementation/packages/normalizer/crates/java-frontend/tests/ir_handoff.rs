@@ -1153,6 +1153,46 @@ fn closure_captures_an_acquired_array_without_reallocating_it_in_the_helper() {
 }
 
 #[test]
+fn lambda_class_qualifier_and_same_named_local_keep_separate_call_bindings() {
+    let lowered = lower(
+        "interface Reader { int get(int input); }
+         class Rates { static int quote(int units) { return units + 3; } }
+         class LocalRate { int quote(int units) { return units + 9; } }
+         class Entry {
+             static int run(int input) {
+                 Reader before = units -> Rates.quote(units);
+                 LocalRate Rates = new LocalRate();
+                 Reader after = units -> Rates.quote(units);
+                 return before.get(input) + after.get(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the receiver allocation followed by both calls");
+    };
+    let [Action::Let { name, .. }, Action::Return { value: Node::Add { left, right } }] =
+        steps.as_slice()
+    else {
+        panic!("expected the source addition after allocation");
+    };
+    assert_eq!(name, "Rates");
+    let Node::Invoke { function: static_lambda, args } = left.as_ref() else {
+        panic!("expected the first lambda call");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "input"));
+    assert!(matches!(&lowered.functions[static_lambda].body, Node::Invoke { function, args }
+        if function == "Rates.quote" && matches!(args.as_slice(), [Node::Var { name }] if name == "units")));
+
+    let Node::Invoke { function: instance_lambda, args } = right.as_ref() else {
+        panic!("expected the second lambda call");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name: input }, Node::Var { name: captured }]
+        if input == "input" && captured == "Rates"));
+    assert!(matches!(&lowered.functions[instance_lambda].body, Node::InvokeObject { function, .. }
+        if function.ends_with("LocalRate.quote")));
+}
+
+#[test]
 fn native_short_circuit_keeps_the_local_update_behind_its_ir_guard() {
     let lowered = lower(
         "class Entry {

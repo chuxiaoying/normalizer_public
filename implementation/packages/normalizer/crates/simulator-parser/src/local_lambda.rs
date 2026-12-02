@@ -86,12 +86,12 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
         })
         .collect();
     let mut source_members = SourceMembers::new();
+    let mut static_members = SourceMembers::new();
     for class in program.classes.iter().filter(|class| {
         !class.is_interface && class.supertype.is_none() && class.type_parameters.is_empty()
     }) {
         for method in &class.methods {
-            if method.is_static
-                || method.is_private
+            if method.is_private
                 || method.is_native
                 || method.is_constructor
                 || method.body.is_none()
@@ -110,7 +110,12 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
                 .count()
                 == 1
             {
-                source_members.insert(
+                let members = if method.is_static {
+                    &mut static_members
+                } else {
+                    &mut source_members
+                };
+                members.insert(
                     (class.full_name(), method.name.clone(), method.params.len()),
                     SourceSignature {
                         package: class.package.clone(),
@@ -124,13 +129,21 @@ pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     for class in &mut program.classes {
         let mut helpers = Vec::new();
         for method in &mut class.methods {
+            let class_binding = |name: &str| {
+                class.fields.iter()
+                    .chain(&class.record_static_fields)
+                    .any(|field| field.name == name)
+                    || class.type_parameters.iter().chain(&method.type_parameters).any(|ty| ty == name)
+            };
             if let Some(body) = &mut method.body {
                 lower(
                     body,
                     &method.params,
                     &interfaces,
                     &source_members,
+                    &static_members,
                     &class.package,
+                    class_binding,
                     &mut helpers,
                 )?;
             }
@@ -145,22 +158,12 @@ fn lower(
     parameters: &[(JavaType, String)],
     interfaces: &BTreeMap<String, JavaMethod>,
     source_members: &SourceMembers,
+    static_members: &SourceMembers,
     caller_package: &str,
+    class_binding: impl Fn(&str) -> bool,
     helpers: &mut Vec<JavaMethod>,
 ) -> Result<(), String> {
     let mut declarations = BTreeMap::<String, usize>::new();
-    let mut captured_names = Names::new();
-    for stmt in body.iter() {
-        if let JavaStatement::VarDecl {
-            initializer: Some(JavaExpr::LocalLambda { parameters, value }),
-            ..
-        } = stmt
-        {
-            let mut free = Names::new();
-            body_reads(value, &mut free)?;
-            captured_names.extend(free.into_iter().filter(|name| !parameters.contains(name)));
-        }
-    }
     let mut found = false;
     scan(
         body,
@@ -178,6 +181,24 @@ fn lower(
     );
     if !found {
         return Ok(());
+    }
+    let mut captured_names = Names::new();
+    let mut visible_names = parameters.iter().map(|(_, name)| name.clone()).collect::<Names>();
+    for stmt in body.iter() {
+        let JavaStatement::VarDecl { name, initializer, .. } = stmt else {
+            continue;
+        };
+        visible_names.insert(name.clone());
+        if let Some(JavaExpr::LocalLambda { parameters, value }) = initializer {
+            let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
+                class_binding(owner)
+                    || visible_names.contains(owner)
+                    || parameters.iter().any(|parameter| parameter == owner)
+            });
+            let mut free = Names::new();
+            body_reads(value, &mut free, qualified.is_some())?;
+            captured_names.extend(free.into_iter().filter(|name| !parameters.contains(name)));
+        }
     }
     scan(body, &mut |_| {}, &mut |name| {
         *declarations.entry(name.to_owned()).or_default() += 1
@@ -340,15 +361,25 @@ fn lower(
                     "lambda parameters must match the interface arity and lexical bindings",
                 ));
             }
+            let qualified = qualified_static_call(value, static_members, caller_package, |owner| {
+                class_binding(owner) || owner == name || local_names.contains(owner) || formals.contains(owner)
+            });
             let mut free = Names::new();
-            body_reads(value, &mut free)?;
-            let reference = reference_body(
-                value,
-                &known,
-                &sam.return_type,
-                source_members,
-                caller_package,
-            )?;
+            body_reads(value, &mut free, qualified.is_some())?;
+            let reference = if let Some(member) = qualified {
+                if !scalar_assignable(&member.returns, &sam.return_type) {
+                    return Err(error("lambda static call result does not match its SAM"));
+                }
+                None
+            } else {
+                reference_body(
+                    value,
+                    &known,
+                    &sam.return_type,
+                    source_members,
+                    caller_package,
+                )?
+            };
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
             let mut helper_params = sam
                 .params
@@ -608,14 +639,40 @@ fn reference_body<'a>(
     Ok(Some(receiver))
 }
 
-fn body_reads(expr: &JavaExpr, out: &mut Names) -> Result<(), String> {
+fn qualified_static_call<'a>(
+    value: &JavaExpr,
+    members: &'a SourceMembers,
+    caller_package: &str,
+    shadowed: impl FnOnce(&str) -> bool,
+) -> Option<&'a SourceSignature> {
+    let JavaExpr::MethodCall {
+        target: Some(target),
+        method,
+        args,
+    } = value else {
+        return None;
+    };
+    let JavaExpr::Ident(owner) = target.as_ref() else {
+        return None;
+    };
+    if shadowed(owner) {
+        return None;
+    }
+    members
+        .get(&(owner.clone(), method.clone(), args.len()))
+        .filter(|member| member.package == caller_package)
+}
+
+fn body_reads(expr: &JavaExpr, out: &mut Names, static_qualifier: bool) -> Result<(), String> {
     if let JavaExpr::MethodCall {
         target: Some(target),
         args,
         ..
     } = expr
     {
-        reads(target, out)?;
+        if !static_qualifier {
+            reads(target, out)?;
+        }
         for arg in args {
             reads(arg, out)?;
         }
