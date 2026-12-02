@@ -1,0 +1,175 @@
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/native-close/case.yaml
+  s_85b97adf1e602f::t_0c5f9e4982ca31 1,5-7
+tests/e2e/cases/topics/control-flow/control-try-catch-finally/ResourceDemo.run/original/case.yaml
+  s_85b97adf1e602f::t_74e12f3e7f999b 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-host-conversion-is-not-a-proven-pure-callback-result/case.yaml
+  s_85b97adf1e602f::t_cd78e4672961ef 1,5-7
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/a-real-host-argument-must-not-be-omitted-from-the-contract/case.yaml
+  s_85b97adf1e602f::t_339e232457a8cf 1,3-26
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/direct-text-equality-is-not-a-closed-listener-gate/case.yaml
+  s_85b97adf1e602f::t_afcd5d7a4e0754 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/duplicate-registered-method-is-not-a-distinct-port/case.yaml
+  s_85b97adf1e602f::t_24e35f3dff489d 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/extra-constant-is-not-a-listener-slot/case.yaml
+  s_85b97adf1e602f::t_7964ca47d0c8e6 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/generically-declared-listener-port-has-no-fixed-signature/case.yaml
+  s_85b97adf1e602f::t_5ee3867a2ba647 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-cannot-dispatch-without-a-closed-registration/case.yaml
+  s_85b97adf1e602f::t_c6062a7ef860d4 1,3-13
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-default-parameter-is-not-an-unbound-optional-slot/case.yaml
+  s_85b97adf1e602f::t_e80a2d632721f5 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/listener-registration-does-not-use-an-arbitrary-boolean-equality/case.yaml
+  s_85b97adf1e602f::t_842748013f489a 1,3-25
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/method-marker-is-not-an-implicit-listener-completion/case.yaml
+  s_85b97adf1e602f::t_229d9036038a9c 1,3-28
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/non-method-reference-is-not-a-listener-observation/case.yaml
+  s_85b97adf1e602f::t_b5b73000f68331 1,3-7
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/ordinary-audit-root-is-not-an-entry-state-write-target/case.yaml
+  s_85b97adf1e602f::t_a768ec8393b739 1
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/shadowed-listener-host-does-not-inherit-external-contract/case.yaml
+  s_85b97adf1e602f::t_d2b60d9485dbc4 1,5-7
+tests/e2e/cases/topics/external-boundaries/frontend-deferred-listener/handler.ts--handle/unguarded-listener-call-is-not-an-observed-dispatch-branch/case.yaml
+  s_85b97adf1e602f::t_d9c2b725c2deac 1,3-24
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-exception/case.yaml
+  s_85b97adf1e602f::t_b58f22d16a6a8c 1,5-6
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/annotated-object-payload/case.yaml
+  s_85b97adf1e602f::t_005a90ce4c146d 1,3-23
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-constant-port/case.yaml
+  s_85b97adf1e602f::t_49f818d747f4a6 1,5-6
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/interface-exception/case.yaml
+  s_85b97adf1e602f::t_d1751c51b46188 1,3-23
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/plain-string-payload/case.yaml
+  s_85b97adf1e602f::t_d7441fc844c072 1,3-23
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-helper-with-local-assignment/case.yaml
+  s_85b97adf1e602f::t_d68235bc2a729d 1,3-20
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/static-payload/case.yaml
+  s_85b97adf1e602f::t_966ece2d04495b 1,3-23
+tests/e2e/cases/topics/external-boundaries/java-external-declaration-types/Service.INSTANCE.run/user-object-payload/case.yaml
+  s_85b97adf1e602f::t_ad167057d959bc 1,3-23
+tests/e2e/cases/topics/language-entries/entry-async-await/total.ts--total/local-async-value-does-not-promise-external-completion/case.yaml
+  s_85b97adf1e602f::t_cb93f96ce281f6 1,3-13
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/a-record-return-is-not-a-scalar-event-helper-outcome/case.yaml
+  s_85b97adf1e602f::t_ee9835ffeb1666 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/async-helper-does-not-produce-a-synchronous-event-value/case.yaml
+  s_85b97adf1e602f::t_d6b98f3cf32219 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/behavioral-return-void-expression-is-not-an-empty-return/case.yaml
+  s_85b97adf1e602f::t_13762df8215013 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/detached-generic-local-call-is-not-an-external-port/case.yaml
+  s_85b97adf1e602f::t_890d004db61f22 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/detached-helper-without-await-is-not-a-background-port-start/case.yaml
+  s_85b97adf1e602f::t_781f6a4b42ec20 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/event-helper-cannot-transfer-a-local-record-as-a-scalar/case.yaml
+  s_85b97adf1e602f::t_cac044e933b827 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-generic-helper-is-not-the-ordinary-closed-call/case.yaml
+  s_85b97adf1e602f::t_da1d90ccecee23 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-this-parameter-is-not-an-event-transport-input/case.yaml
+  s_85b97adf1e602f::t_688e38d0ec767f 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/explicit-this-parameter-on-discarded-helper-is-not-an-input/case.yaml
+  s_85b97adf1e602f::t_ca2f0594b8e608 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/generic-helper-cannot-use-inference-as-fixed-transport/case.yaml
+  s_85b97adf1e602f::t_c611fd05491b6b 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/generic-statement-helper-still-needs-a-single-closed-signature/case.yaml
+  s_85b97adf1e602f::t_602835b99bd756 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-destructuring-needs-a-transport-binding/case.yaml
+  s_85b97adf1e602f::t_893cf969d9f3b5 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-function-reference-is-not-a-business-event-value/case.yaml
+  s_85b97adf1e602f::t_d5014ea93c7d46 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-name-cannot-conflict-with-observation-prefix/case.yaml
+  s_85b97adf1e602f::t_a9d0dc0882ffe9 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/local-record-logical-update-has-no-scalar-write-contract/case.yaml
+  s_85b97adf1e602f::t_36af8b5e645204 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/method-call-operand-is-not-a-local-function-declaration/case.yaml
+  s_85b97adf1e602f::t_00c0e0a8224c23 1,5-7
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/numeric-state-nullish-update-needs-a-text-slot/case.yaml
+  s_85b97adf1e602f::t_d79d1b9412406f 1,3-16
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/ordinary-stdlib-trim-is-not-a-world-observation/case.yaml
+  s_85b97adf1e602f::t_837e5b89f7d052 1,3-23
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/property-statement-call-does-not-become-a-local-helper/case.yaml
+  s_85b97adf1e602f::t_755d62a8c41e67 1,5-7
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/record-shorthand-must-be-made-explicit/case.yaml
+  s_85b97adf1e602f::t_fbd6eb4883fe8e 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/source-generic-statement-call-is-not-an-external-action/case.yaml
+  s_85b97adf1e602f::t_2fffd1318439b4 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/text-compound-update-is-not-numeric-increment/case.yaml
+  s_85b97adf1e602f::t_e7ea136f5143f7 1,3-20
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/unlowered-event-loop-is-not-one-assignment/case.yaml
+  s_85b97adf1e602f::t_5db48e4f334f1f 1,3-26
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/a-module-mutable-value-is-not-a-closed-scalar-input/case.yaml
+  s_85b97adf1e602f::t_084f4186639d52 1,3-16
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/named-callable-cannot-change-owner-via-untracked-alias/case.yaml
+  s_85b97adf1e602f::t_236f374c314543 1,5-7
+tests/e2e/cases/topics/language-entries/entry-javascript-module/total.ts--total/unsupported-ordinary-call-falls-back-to-source-diagnostic/case.yaml
+  s_85b97adf1e602f::t_a9100b342fe6c5 1,5-7
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/computed-initializer-is-not-an-inert-state-shape/case.yaml
+  s_85b97adf1e602f::t_414405776ac917 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/computed-string-property-does-not-imply-static-state-path/case.yaml
+  s_85b97adf1e602f::t_668cb26eada780 1,3-17
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/destructured-projection-binding-needs-a-field-path-contract/case.yaml
+  s_85b97adf1e602f::t_dac0d876b46590 1,3-17
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/let-before-property-return-is-not-a-pure-const-binding/case.yaml
+  s_85b97adf1e602f::t_a32e90f6c5b317 1,3-17
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/numeric-guard-needs-boolean-preprocessing/case.yaml
+  s_85b97adf1e602f::t_968c325eb8e1dd 1,3-21
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/optional-field-omission-does-not-close-the-state-layout/case.yaml
+  s_85b97adf1e602f::t_7f3bad422d9e3e 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/scalar-entry-state-is-not-a-record/case.yaml
+  s_85b97adf1e602f::t_868d9bb6ece025 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/state-logical-value-is-not-a-boolean-operator/case.yaml
+  s_85b97adf1e602f::t_e4cf94343d10d8 1,3-21
+tests/e2e/cases/topics/language-entries/frontend-vo-consumption-vue/frontend-vo-consumption--amount/top-level-mutable-initializer-cannot-be-silently-skipped/case.yaml
+  s_85b97adf1e602f::t_5cd8cfff22cf9c 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/defaulted-interface-generic-is-not-closed/case.yaml
+  s_85b97adf1e602f::t_4d916c9472ced5 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/deferred-task-local-cannot-be-mutable/case.yaml
+  s_85b97adf1e602f::t_2ee1dd95afb6a9 1,3-16
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/event-record-layout-rejects-optional-field/case.yaml
+  s_85b97adf1e602f::t_c70e237ce4f34c 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/generic-external-binding-needs-a-closed-source-interface/case.yaml
+  s_85b97adf1e602f::t_a1041e5be30afe 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/inherited-external-contract-needs-explicit-methods/case.yaml
+  s_85b97adf1e602f::t_10993a407e3ab8 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/optional-call-needs-a-closed-external-observation/case.yaml
+  s_85b97adf1e602f::t_a05690675cfd7c 1,3-16
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/overloaded-external-operation-is-not-one-path/case.yaml
+  s_85b97adf1e602f::t_713349a31ad700 1,3-10
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/spread-port-arguments-need-a-formal-mapping/case.yaml
+  s_85b97adf1e602f::t_d8dfa856f2dba9 1,3-17
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/task-must-be-awaited-before-reading-a-number/case.yaml
+  s_85b97adf1e602f::t_a7976e6070ea0a 1,3-16
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/untagged-await-does-not-become-external-call/case.yaml
+  s_85b97adf1e602f::t_da9a8632c0a4a3 1,3-10
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/array-element-increment/case.yaml
+  s_85b97adf1e602f::t_dde98902ff7c91 1,3-21
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/Demo.run/field-loop-reversed-non-comparison/case.yaml
+  s_85b97adf1e602f::t_2e7db5ddd54da2 1,3-52
+tests/e2e/cases/topics/loops-and-termination/loop-constant-bound/SmallLoop.total/symbolic-two-unit-step-does-not-imply-termination/case.yaml
+  s_85b97adf1e602f::t_e6808d929c747a 1
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/singleton-owner-static-initializer-must-not-be-silently-skipped/case.yaml
+  s_85b97adf1e602f::t_1a868d05049b0f 1,3-12
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/Demo.INSTANCE.run/object-entry-state-assignment/case.yaml
+  s_85b97adf1e602f::t_bdbe1f2eb39747 1,3-26
+tests/e2e/cases/topics/objects-and-types/object-polymorphic-dispatch/NativeImpl.Main.run/native-implementation/case.yaml
+  s_85b97adf1e602f::t_eac5a01f12ebab 1,5-7
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/nonfinal-receiver-has-no-closed-entry-identity/case.yaml
+  s_85b97adf1e602f::t_17933120bc3472 1,3-10
+tests/e2e/cases/topics/state-and-aliasing/state-explicit-marker/Beans.ENTRY.read/receiver-alias-cannot-replace-the-declared-record-state-root/case.yaml
+  s_85b97adf1e602f::t_e403450a975ebf 1,3-26
+tests/e2e/cases/topics/unified-canonical-form/canonical-pure-fold-definitions/CanonicalFolds.INSTANCE.fromState/explicit-state-constructor-effects-are-not-inert-assembly/case.yaml
+  s_85b97adf1e602f::t_8e0f6d26928474 1,5-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "389c6f103143f1ab33f860efe7dc9aaf8dcfc0f4",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-astra"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
