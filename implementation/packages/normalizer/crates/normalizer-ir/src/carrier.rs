@@ -1458,7 +1458,7 @@ impl SettledSteps {
 impl<'de> Deserialize<'de> for SettledSteps {
     fn deserialize<D: serde::Deserializer<'de>>(reader: D) -> std::result::Result<Self, D::Error> {
         let steps = Vec::<Action>::deserialize(reader)?;
-        validate_settled_scope(&steps).map_err(serde::de::Error::custom)?;
+        validate_settled_scope(&steps, &BTreeSet::new()).map_err(serde::de::Error::custom)?;
         Ok(Self(steps))
     }
 }
@@ -1525,10 +1525,13 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
     Ok(())
 }
 
-fn validate_settled_scope(steps: &[Action]) -> Result<()> {
-    // Starting a port is an effect in its own right. The entry only observes
-    // the task's completion when the source explicitly waits for it.
-    let mut tasks = BTreeSet::new();
+fn validate_settled_scope<'a>(
+    steps: &'a [Action],
+    enclosing_tasks: &BTreeSet<&'a str>,
+) -> Result<()> {
+    // Outer tasks are visible in this block. Tasks started here do not
+    // escape it, and reaching the end does not require waiting for them.
+    let mut tasks = enclosing_tasks.clone();
     for action in steps {
         match action {
             Action::Rethrow { .. } | Action::LocalIr { .. } => {}
@@ -1540,20 +1543,20 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
             | Action::Return { value } => assert_closed_expression(value),
             Action::Guarded { condition, body } => {
                 assert_closed_expression(condition);
-                validate_settled_scope(body)?;
+                validate_settled_scope(body, &tasks)?;
             }
             Action::Branch { condition, yes, no } => {
                 assert_closed_expression(condition);
-                validate_settled_scope(yes)?;
-                validate_settled_scope(no)?;
+                validate_settled_scope(yes, &tasks)?;
+                validate_settled_scope(no, &tasks)?;
             }
             Action::Catch { body, handler, .. } => {
-                validate_settled_scope(body)?;
-                validate_settled_scope(handler)?;
+                validate_settled_scope(body, &tasks)?;
+                validate_settled_scope(handler, &tasks)?;
             }
             Action::TaskInvoke { name, args, .. } => {
                 args.iter().for_each(assert_closed_expression);
-                if !tasks.insert(name) {
+                if !tasks.insert(name.as_str()) {
                     normalizer_feedback::unreachable!(
                         "each task invocation receives a fresh transport binding"
                     );
@@ -1563,7 +1566,9 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
                 task: Node::Var { name },
                 ..
             } => {
-                tasks.get(name).ok_or("wait requires a locally started task")?;
+                tasks
+                    .get(name.as_str())
+                    .ok_or("wait requires a locally started task")?;
             }
             _ => normalizer_feedback::unreachable!(
                 "the TypeScript adapter emits closed settled actions"
