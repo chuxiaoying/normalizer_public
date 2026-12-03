@@ -72,19 +72,20 @@ pub(super) fn is_int_constant_declaration(field: &JavaField) -> bool {
         )
 }
 
-pub(super) fn prove(field: &JavaField, prior: &BTreeMap<&str, i32>) -> Option<i32> {
-    fn checked_int(expr: &E, prior: &BTreeMap<&str, i32>) -> Option<i32> {
-        match expr {
-            E::Lit(JavaLit::Int(value)) => Some(*value),
-            E::Ident(name) => prior.get(name.as_str()).copied(),
-            E::BinOp {
-                op: B::Add,
-                left,
-                right,
-            } => checked_int(left, prior)?.checked_add(checked_int(right, prior)?),
-            _ => None,
-        }
+pub(super) fn checked_int(expr: &E, prior: &BTreeMap<&str, i32>) -> Option<i32> {
+    match expr {
+        E::Lit(JavaLit::Int(value)) => Some(*value),
+        E::Ident(name) => prior.get(name.as_str()).copied(),
+        E::BinOp {
+            op: B::Add,
+            left,
+            right,
+        } => checked_int(left, prior)?.checked_add(checked_int(right, prior)?),
+        _ => None,
     }
+}
+
+pub(super) fn prove(field: &JavaField, prior: &BTreeMap<&str, i32>) -> Option<i32> {
     if is_int_constant_declaration(field) {
         // The number only proves the initializer's native source width.
         // Lowering receives the declaration and retains its original operations.

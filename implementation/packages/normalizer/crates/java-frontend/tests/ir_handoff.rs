@@ -111,6 +111,36 @@ fn replacing_an_array_state_keeps_the_old_acquisition_and_the_new_reference() {
 }
 
 #[test]
+fn closed_startup_capacity_does_not_replace_the_entry_array_length() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState int[] values;
+             int read() { return values.length; }
+         }
+         class Base {}
+         class Entry extends Base {
+             static final Receiver INSTANCE = new Receiver();
+             static {
+                 int initial = 1;
+                 int capacity = initial + 2;
+                 INSTANCE.values = new int[capacity];
+             }
+         }",
+        "src/Entry.java#Entry.INSTANCE.read",
+    )
+    .expect("closed startup bindings can construct the pre-existing receiver");
+    let state = &lowered.context.environment["values"];
+    assert_eq!(state.source, "src/Entry.java#Entry.INSTANCE.values");
+    assert_eq!(state.ty.as_deref(), Some("number[]"));
+    assert!(matches!(
+        &lowered.functions[&lowered.entry].body,
+        Node::ArrayLength { array }
+            if matches!(array.as_ref(), Node::ReadState { path } if path == &["values"])
+    ));
+}
+
+#[test]
 fn interface_typed_assembly_selects_the_concrete_source_body() {
     let source = "interface Step { int step(int input); }
         class AddTwo implements Step {

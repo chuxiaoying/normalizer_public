@@ -120,6 +120,18 @@ fn startup_slot(name: &str) -> String {
     format!("constructor:{name}")
 }
 
+/// Ancestors are initialized before a selected host's startup blocks.
+/// Admit a closed chain when it has no startup work to account for.
+fn inert_assembly_ancestors(program: &JavaProgram, host: &JavaClass) -> bool {
+    let ancestors: Vec<_> = super::source_class_chain(program, host).skip(1).collect();
+    ancestors.last().is_some_and(|root| root.supertype().is_none())
+        && ancestors.into_iter().all(|class| {
+            class.interfaces().is_empty()
+                && class.static_initializers().is_empty()
+                && class.fields().iter().all(|field| !field.is_static() || !field.has_initializer())
+        })
+}
+
 /// An identity cast preserves both the static field and the class used for member lookup.
 fn assembled_receiver<'a>(
     expression: &'a JavaExpr,
@@ -439,7 +451,7 @@ impl SourceReceiver {
         if root.static_initializers().is_empty() {
             return Ok(());
         }
-        if root.supertype().is_some() {
+        if root.supertype().is_some() && !inert_assembly_ancestors(program, root) {
             return Err("unsupported assembly host".into());
         }
         let mut initialized = std::collections::BTreeMap::new();
@@ -464,14 +476,36 @@ impl SourceReceiver {
                 self.assembly_fields.insert(field.name().into());
             }
             next = *fields_before;
+            let mut integer_locals = BTreeMap::new();
             for stmt in block {
+                if let JavaStatement::VarDecl { java_type, name, initializer: Some(value), .. } = stmt {
+                    let integer = matches!(super::integral_source(java_type), Some(super::IntegralSource::Int));
+                    let known = integer.then(|| super::static_constants::checked_int(value, &integer_locals))
+                        .flatten()
+                        .ok_or("static assembly local needs a closed int initializer")?;
+                    if integer_locals.insert(name.as_str(), known).is_some() {
+                        return Err("duplicate static assembly local".into());
+                    }
+                    continue;
+                }
                 if let JavaStatement::ExprStmt(JavaExpr::MethodCall {
                     target: Some(target),
                     method,
                     args,
                 }) = stmt
                 {
-                    self.certify_setter(program, root, &initialized, target, method, args)?;
+                    if assembled_receiver(target, &initialized)
+                        .is_some_and(|name| integer_locals.contains_key(name))
+                    {
+                        return Err("static assembly local cannot serve as a receiver".into());
+                    }
+                    let arguments = args.iter().map(|argument| match argument {
+                        JavaExpr::Ident(name) if integer_locals.contains_key(name.as_str()) => {
+                            JavaExpr::Lit(JavaLit::Int(integer_locals[name.as_str()]))
+                        }
+                        _ => argument.clone(),
+                    }).collect::<Vec<_>>();
+                    self.certify_setter(program, root, &initialized, target, method, &arguments)?;
                     continue;
                 }
                 let JavaStatement::Assign {
@@ -482,7 +516,9 @@ impl SourceReceiver {
                 else {
                     return Err("static assembly only supports direct field assignments".into());
                 };
-                let Some(receiver) = assembled_receiver(target, &initialized) else {
+                let Some(receiver) = assembled_receiver(target, &initialized)
+                    .filter(|name| !integer_locals.contains_key(name))
+                else {
                     return Err("static assembly write must target a freshly assembled root".into());
                 };
                 let Some(JavaType::Class(owner)) = initialized.get(receiver).copied()
@@ -514,7 +550,11 @@ impl SourceReceiver {
                 let assigned_type = member.java_type();
                 let valid = match value {
                     JavaExpr::Ident(name) => {
-                        initialized.get(name.as_str()).copied() == Some(assigned_type)
+                        if let Some(&value) = integer_locals.get(name.as_str()) {
+                            assembly_argument(program, root, assigned_type, &JavaExpr::Lit(JavaLit::Int(value))).is_some()
+                        } else {
+                            initialized.get(name.as_str()).copied() == Some(assigned_type)
+                        }
                     }
                     JavaExpr::ArrayAllocation {
                         element_type,
@@ -522,7 +562,8 @@ impl SourceReceiver {
                     } if matches!(assigned_type, JavaType::Array(item) if item.as_ref() == element_type)
                         && super::integral(element_type) =>
                     {
-                        matches!(length.as_ref(), JavaExpr::Lit(JavaLit::Int(n)) if *n >= 0)
+                        super::static_constants::checked_int(length, &integer_locals)
+                            .is_some_and(|length| length >= 0)
                     }
                     _ => {
                         assembly_argument(program, root, assigned_type, value).is_some()
