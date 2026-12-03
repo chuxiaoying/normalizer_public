@@ -2638,6 +2638,12 @@ impl<'a> Engine<'a> {
                 };
                 self.read_integer_array(array, index, path, out_of_bounds)
             }
+            Node::RecordArrayField { array, index, field, returns } => {
+                let Some((array, index, path)) = self.node_pair(array, index, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                self.read_record_array_field(array, index, path, field, returns)
+            }
             Node::AssignArrayElement {
                 array,
                 index,

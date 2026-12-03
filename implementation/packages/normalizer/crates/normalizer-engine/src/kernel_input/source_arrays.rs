@@ -850,6 +850,43 @@ impl Engine<'_> {
         Ok(b::case_when(checked, fallback))
     }
 
+    pub(super) fn read_record_array_field(
+        &mut self,
+        array: Value,
+        index: Value,
+        path: Expr,
+        field: &str,
+        returns: &Ty,
+    ) -> Result<Value> {
+        let Value::Sequence { item: Ty::Ref, name, null } = array else {
+            normalizer_feedback::unreachable!("an indexed record field requires its acquired record array");
+        };
+        let primitive = match returns {
+            Ty::Integer => math::Primitive::Number,
+            Ty::Bool => math::Primitive::Boolean,
+            _ => normalizer_feedback::unreachable!("the adapter types an indexed record field"),
+        };
+        let index = self.normalize_execution_value(index.scalar()?);
+        let active = self.source_nonnull_array_path(path, null);
+        let outside = if let Some(position) = literal_integer(&index) {
+            bounds_failure(&name, position)
+        } else {
+            b::or(
+                b::lt(index.clone(), b::lit_int(0)),
+                b::ge(index.clone(), borrowed_array_length(&name)),
+            )
+        };
+        let outside = self.condition_under_path(outside, &active);
+        self.throw_source_on_path(
+            b::and(active, outside),
+            "java.lang.ArrayIndexOutOfBoundsException",
+        );
+        Ok(Value::Term(
+            returns.clone(),
+            math::domains::relation::positional::field_at(&name, index, field, primitive),
+        ))
+    }
+
     pub(super) fn read_integer_array(
         &mut self,
         array: Value,

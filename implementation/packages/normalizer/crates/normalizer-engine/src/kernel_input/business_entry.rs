@@ -503,7 +503,7 @@ impl EntryContext {
 
     pub(super) fn has_record_array_field(&self, name: &str, field: &str, ty: &str) -> bool {
         self.parameter_type(name)
-            .and_then(|domain| domain.strip_suffix("[]"))
+            .and_then(|domain| domain.trim_end_matches('?').strip_suffix("[]"))
             .and_then(|record| self.declared_field_type(record, field.split('.')))
             .is_some_and(|domain| domain == ty)
     }

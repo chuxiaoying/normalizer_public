@@ -10,6 +10,6 @@ expected:
       incoming: {position: 0, type: 'BatchItem[]'}
   R: |-
     CASE
-      WHEN LENGTH(incoming) < 2 THEN 109
-      ELSE (SELECT r.id FROM incoming AS r)[1]
+      WHEN 2 > LENGTH(incoming) THEN 109
+      ELSE incoming[1].id
     END

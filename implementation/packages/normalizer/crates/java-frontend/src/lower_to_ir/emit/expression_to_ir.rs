@@ -13,6 +13,32 @@ fn literal_word_width(expression: &J) -> Option<WordWidth> {
 }
 
 impl<'a> Lowering<'a> {
+    fn array_operands(&mut self, target: &J, index: &J, scope: &Scope) -> Option<(Domain, Node, Node)> {
+        let (domain, array) = self.expression(target, scope)?;
+        let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
+            return None;
+        };
+        Some((domain, array, index))
+    }
+
+    fn array_element(domain: Domain, array: Node, index: Node) -> Option<(Domain, Node)> {
+        match domain {
+            Domain::Rows(layout) => Some((
+                Domain::OrderedRow(layout),
+                Node::OrderedRowIndex { rows: Box::new(array), index: Box::new(index) },
+            )),
+            Domain::Array | Domain::NonIntArray(_) => Some((
+                Domain::Integer,
+                Node::ArrayRead {
+                    array: Box::new(array),
+                    index: Box::new(index),
+                    out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
+                },
+            )),
+            _ => None,
+        }
+    }
+
     pub(super) fn fresh_scoped_slot(&mut self, purpose: &str) -> String {
         let slot = format!("<{purpose}:{}>", self.next_scoped_slot);
         self.next_scoped_slot += 1;
@@ -400,30 +426,8 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::ArrayAccess { target, index } => {
-                let (domain, array) = self.expression(target, scope)?;
-                let (Integer, index) = self.primitive_expression(index, scope)? else {
-                    return None;
-                };
-                if let Domain::Rows(layout) = domain {
-                    return Some((
-                        Domain::OrderedRow(layout),
-                        Node::OrderedRowIndex {
-                            rows: Box::new(array),
-                            index: Box::new(index),
-                        },
-                    ));
-                }
-                if !matches!(domain, Domain::Array | Domain::NonIntArray(_)) {
-                    return None;
-                }
-                (
-                    Integer,
-                    Node::ArrayRead {
-                        array: Box::new(array),
-                        index: Box::new(index),
-                        out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
-                    },
-                )
+                let (domain, array, index) = self.array_operands(target, index, scope)?;
+                Self::array_element(domain, array, index)?
             }
             J::FieldAccess { target, field }
                 if field == "length"
@@ -452,7 +456,27 @@ impl<'a> Lowering<'a> {
                     let domain = self.local_domain(&JavaType::Class(owner.into()))?;
                     return Some((domain, enum_member_reference(owner, field)));
                 }
-                let (shape, object) = self.expression(target, scope)?;
+                let (shape, object) = if let J::ArrayAccess { target, index } = target.as_ref() {
+                    let (domain, array, index) = self.array_operands(target, index, scope)?;
+                    if let Domain::RecordArray(layout) = domain {
+                        let field_domain = self.layout_field(layout, field)?;
+                        if !matches!(field_domain, Integer | Bool) {
+                            return None;
+                        }
+                        return Some((
+                            field_domain,
+                            Node::RecordArrayField {
+                                array: Box::new(array),
+                                index: Box::new(index),
+                                field: field.clone(),
+                                returns: field_domain.ty(),
+                            },
+                        ));
+                    }
+                    Self::array_element(domain, array, index)?
+                } else {
+                    self.expression(target, scope)?
+                };
                 if field == "length"
                     && matches!(
                         shape,

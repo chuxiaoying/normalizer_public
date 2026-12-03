@@ -1232,6 +1232,24 @@ fn record_array_count_preserves_public_fields_and_binds_scalar_columns() {
 }
 
 #[test]
+fn record_array_field_hands_off_the_actual_subscript_call() {
+    let graph = lower("class Row { int score; }
+        class Entry {
+            static int run(Row[] rows, int offset) { return rows[index(offset)].score; }
+            static int index(int offset) { return offset + 1; }
+        }");
+    let Node::RecordArrayField { array, index, field, returns } = &graph.functions[&graph.entry].body else {
+        panic!("expected an ordered field read on the original array");
+    };
+    assert_eq!(field, "score");
+    assert_eq!(*returns, normalizer_ir::executable::ValueType::Integer);
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    assert!(matches!(index.as_ref(), Node::Invoke { function, args }
+        if function.ends_with(".index")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "offset")));
+}
+
+#[test]
 fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
     let entry = lower("class Entry {
         static int run(boolean priority) {

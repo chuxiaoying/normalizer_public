@@ -620,6 +620,13 @@ pub enum Node {
         out_of_bounds: String,
     },
     #[serde(skip_deserializing)]
+    RecordArrayField {
+        array: Box<Node>,
+        index: Box<Node>,
+        field: String,
+        returns: Ty,
+    },
+    #[serde(skip_deserializing)]
     AssignArrayElement {
         array: Box<Node>,
         index: Box<Node>,
