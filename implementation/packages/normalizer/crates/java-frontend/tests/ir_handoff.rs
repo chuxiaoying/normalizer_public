@@ -471,6 +471,26 @@ fn an_interface_type_test_and_call_use_the_same_selected_receiver() {
 }
 
 #[test]
+fn virtual_object_return_reaches_the_source_null_test_as_a_wide_value() {
+    use normalizer_ir::executable::ValueType::UnknownInput;
+
+    let lowered = lower("interface Port { Object get(int x); }
+        class Impl implements Port { public Object get(int x) { return x; } }
+        class Entry {
+            static int run(int x) { Port port = new Impl(); return port.get(x) == null ? 0 : 1; }
+        }");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local receiver and the source return");
+    };
+    let [Action::Let { .. }, Action::Return { value: Node::If { cond, .. } }] = steps.as_slice() else {
+        panic!("expected the virtual result to be tested before selecting an arm");
+    };
+    assert!(matches!(cond.as_ref(), Node::LocalReferenceEqual { left, .. }
+        if matches!(left.as_ref(), Node::InvokeVirtual { targets, returns: UnknownInput, .. }
+            if targets.contains_key("Impl"))));
+}
+
+#[test]
 fn class_super_runs_the_parent_body_on_the_selected_override_receiver() {
     let lowered = lower(
         "class Base {

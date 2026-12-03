@@ -1205,7 +1205,7 @@ impl<'a> Lowering<'a> {
         let mut returns = self.local_domain(signature.return_type())?;
         if !matches!(
             returns,
-            Domain::Unit | Domain::Integer | Domain::Bool | Domain::Text | Domain::NativeDecimal
+            Domain::Unit | Domain::Integer | Domain::Bool | Domain::Text | Domain::NativeDecimal | Domain::WideValue
         ) {
             return None;
         }
