@@ -895,6 +895,24 @@ fn singleton_factory_allocation<'a>(
     Some(allocation)
 }
 
+fn inert_superclass_startup(program: &JavaProgram, owner: &JavaClass) -> bool {
+    if owner.supertype().is_none() {
+        return true;
+    }
+    // Reading the holder's static field initializes its superclass chain,
+    // but it never constructs a holder or runs any parent instance code.
+    super::source_class_chain(program, owner)
+        .skip(1)
+        .take_while(|parent| {
+            parent.static_initializers().is_empty()
+                && parent.interfaces().is_empty()
+                && parent.record_static_fields().is_empty()
+                && !parent.fields().iter().any(JavaField::is_static)
+        })
+        .last()
+        .is_some_and(|root| root.supertype().is_none())
+}
+
 fn inert_singleton_target<'a>(
     program: &'a JavaProgram,
     owner: &JavaClass,
@@ -903,8 +921,8 @@ fn inert_singleton_target<'a>(
     if !field.is_static()
         || !field.is_final()
         || !plain_or_nullable_field(owner, field)
-        || owner.supertype().is_some()
         || !owner.static_initializers().is_empty()
+        || !inert_superclass_startup(program, owner)
     {
         return None;
     }

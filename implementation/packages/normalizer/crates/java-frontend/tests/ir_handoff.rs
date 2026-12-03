@@ -676,6 +676,29 @@ fn an_assembled_final_field_keeps_its_constructor_local_separate_from_the_reader
 }
 
 #[test]
+fn a_singleton_holder_with_inert_superclasses_keeps_its_declared_field_identity() {
+    let lowered = lower(
+        "class Root {}
+         class Base extends Root {}
+         class Delegate { int read() { return 23; } }
+         class Holder extends Base {
+             static final Delegate GLOBAL = new Delegate();
+         }
+         class Entry {
+             static int run() { return Holder.GLOBAL.read(); }
+         }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call on the source singleton");
+    };
+    assert!(function.ends_with(":Delegate.read"));
+    assert!(
+        matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, fields }]
+        if identity == "src/Entry.java#Holder.GLOBAL" && nominal == "Delegate" && fields.is_empty())
+    );
+}
+
+#[test]
 fn a_source_factory_binds_the_allocated_singleton_and_its_constructor_argument() {
     let lowered = lower(
         "class Service {
