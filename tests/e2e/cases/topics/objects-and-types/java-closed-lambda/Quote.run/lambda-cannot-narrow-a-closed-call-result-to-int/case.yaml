@@ -1,0 +1,8 @@
+intent: "成员的声明返回类型为 long，即使其方法体返回 int 参数，Lambda 也不能隐式缩窄到 SAM 的 int 返回类型。"
+entry: src/Quote.java#Quote.run
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-LINK-FAILED]"
+    - "[JAVA-LOCAL-LAMBDA]"
+    - "lambda receiver call needs a visible exact scalar signature"

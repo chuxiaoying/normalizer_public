@@ -30,6 +30,14 @@ fn scalar(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long" | "boolean"))
 }
 
+fn scalar_result_compatible(actual: &JavaType, expected: &JavaType) -> bool {
+    actual == expected
+        || matches!(
+            (actual, expected),
+            (JavaType::Primitive(from), JavaType::Primitive(to)) if from == "int" && to == "long"
+        )
+}
+
 pub(crate) fn link(program: &mut JavaProgram) -> Result<(), String> {
     let interfaces: BTreeMap<_, _> = program
         .classes
@@ -573,7 +581,7 @@ fn reference_body<'a>(
         ));
     };
     if member.package != caller_package
-        || member.returns != *result
+        || !scalar_result_compatible(&member.returns, result)
         || !member.parameters.iter().zip(args).all(
             |(ty, arg)| matches!(arg, JavaExpr::Ident(formal) if formals.get(formal) == Some(ty)),
         )
