@@ -65,6 +65,21 @@ fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
 }
 
 #[test]
+fn an_interface_field_with_an_illegal_modifier_cannot_become_a_static_receiver() {
+    for modifier in ["private", "protected", "transient"] {
+        let source = format!(
+            "class Helper {{ int bump(int input) {{ return input + 2; }} }}
+             interface Globals {{ {modifier} Helper ENTRY = new Helper(); }}
+             class Entry {{ static int run(int input) {{ return Globals.ENTRY.bump(input); }} }}"
+        );
+        let Err(error) = lower_at(&source, "src/Entry.java#Entry.run") else {
+            panic!("Java must reject an explicitly {modifier} interface field");
+        };
+        assert!(error.contains("[JAVA-FIELD-MODIFIER]"), "{error}");
+    }
+}
+
+#[test]
 fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
     let lowered = lower(
         "class Tariff {

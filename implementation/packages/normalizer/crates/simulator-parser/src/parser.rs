@@ -1226,6 +1226,11 @@ fn parse_class_body(
             if is_native {
                 return Err(p.err("[JAVA-NATIVE-DECLARATION] field cannot be native"));
             }
+            if class.is_interface && (nonpublic_at.is_some() || native_modifier_conflict) {
+                return Err(p.err(
+                    "[JAVA-FIELD-MODIFIER] interface fields only allow public, static and final keyword modifiers",
+                ));
+            }
             if is_reserved_identifier(&member_name) {
                 return Err(p.err_at(
                     member_at,
