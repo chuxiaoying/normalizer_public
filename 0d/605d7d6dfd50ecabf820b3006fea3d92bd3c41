@@ -1,0 +1,36 @@
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_18b250a157b3f3 1340,1342-1344,1347-1353,1358-1372
+  s_85b97adf1e602f::t_611deef6e97288 1373-1374
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_299012a6c6c77c 122-166
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_49f19c4d38af74 489-493
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_b482f3c7285c52 2465-2468,2485-2495
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_2de600dde77dc0 1432-1468
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/an-excluded-row-arm-cannot-supply-presence/case.yaml
+  s_85b97adf1e602f::t_e560119b33ffea 1-21
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/an-excluded-row-arm-cannot-supply-presence/src/OrderedMemo.java
+  s_85b97adf1e602f::t_dc3670ecc1449e 1-29
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/different-selectors-preserve-independent-empty-and-value-routes/case.yaml
+  s_85b97adf1e602f::t_8dd625781bf227 1-39
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/different-selectors-preserve-independent-empty-and-value-routes/src/OrderedMemo.java
+  s_85b97adf1e602f::t_aa559b2dae6aad 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0d605d7d6dfd50ecabf820b3006fea3d92bd3c41",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
