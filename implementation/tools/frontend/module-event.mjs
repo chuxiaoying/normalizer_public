@@ -3,7 +3,7 @@
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
-import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
+import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, expandLiteralArguments, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
@@ -405,8 +405,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   let nextHelper = 0;
   const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
   function externalCall(call) {
-    if (!ts.isCallExpression(call) || call.typeArguments?.length
-        || call.arguments.some(ts.isSpreadElement)) return;
+    if (!ts.isCallExpression(call) || call.typeArguments?.length) return;
     const callee = unwrapParens(call.expression);
     if (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken || !ts.isIdentifier(callee.expression)) return;
     // The bound port has a required method, so optional invocation still calls it.
@@ -652,7 +651,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!action && ts.isCallExpression(argument)) {
           const port = externalCall(argument);
           if (port?.effect === 'async-barrier') {
-            const args = argument.arguments.map(arg => lowerValue(arg, scope));
+            const args = expandLiteralArguments(argument.arguments).map(arg => lowerValue(arg, scope));
             const task = local();
             steps.push({op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task});
             if (wait) {
@@ -890,7 +889,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               if (target?.effect === 'async-barrier' && target.returns === 'void' && !target.throws.length) {
                 promiseValue(helper.type, ts.SyntaxKind.VoidKeyword);
                 steps.push({op: 'start_detached', port: target.id, site: 'detached_' + st.getStart(sf),
-                  args: awaited.arguments.map(arg => lowerValue(arg, new Map()))});
+                  args: expandLiteralArguments(awaited.arguments).map(arg => lowerValue(arg, new Map()))});
                 continue;
               }
             }

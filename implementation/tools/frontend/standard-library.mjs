@@ -1,7 +1,7 @@
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
 import { expectCondition } from '../diagnostics/internal.mjs';
-import { unwrapParens } from './source-syntax.mjs';
+import { expandLiteralArguments } from './source-syntax.mjs';
 
 const specifier = '@normalizer/stdlib';
 export const officialModulePath = '/__normalizer_builtin__/stdlib.d.ts';
@@ -27,22 +27,6 @@ export function isOfficialNamespaceImport(node) {
   const clause = node.importClause;
   return !!clause && !clause.isTypeOnly && !clause.name
     && !!clause.namedBindings && ts.isNamespaceImport(clause.namedBindings);
-}
-
-function expandLiteralArguments(nodes) {
-  return nodes.flatMap(argument => {
-    if (ts.isSpreadElement(argument)) {
-      let tuple = unwrapParens(argument.expression);
-      while (ts.isSatisfiesExpression(tuple) || ts.isAssertionExpression(tuple) && ts.isConstTypeReference(tuple.type)) {
-        tuple = unwrapParens(tuple.expression);
-      }
-      // A fresh, dense literal can pass its operands in construction order.
-      if (ts.isArrayLiteralExpression(tuple) && !tuple.elements.some(ts.isOmittedExpression)) {
-        return expandLiteralArguments(tuple.elements);
-      }
-    }
-    return [argument];
-  });
 }
 
 export function standardCalls(checker, fail) {

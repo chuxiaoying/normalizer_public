@@ -666,6 +666,25 @@ test('optional invocation of a required external method keeps its single call an
   assert.deepEqual(steps[1].task, {op: 'var', name: steps[0].name});
 });
 
+test('an event port acquires the operands of a closed spread in source order', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Reader { read(first: number, second: number, third: number): Promise<number>; }
+    /** @N external */
+    declare const reader: Reader;
+    export async function load(first: number, third: number): Promise<void> {
+      const result = await reader.read(...([first, ...([2, third] as const)] as const));
+    }`);
+  const handoff = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const [call, wait] = bodyOf(handoff).steps;
+  assert.equal(call.op, 'task_invoke');
+  assert.deepEqual(call.args, [
+    {op: 'var', name: 'first'},
+    {op: 'widen_integer', value: {op: 'const', type: 'number', value: '2'}},
+    {op: 'var', name: 'third'},
+  ]);
+  assert.deepEqual(wait.task, {op: 'var', name: call.name});
+});
+
 test('an inherited generic event port uses the receiver’s instantiated signature', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `interface Base<T> { read(value: T): Promise<T>; }

@@ -70,6 +70,22 @@ export function unwrapParens(node) {
   return node;
 }
 
+export function expandLiteralArguments(nodes) {
+  return nodes.flatMap(argument => {
+    if (ts.isSpreadElement(argument)) {
+      let tuple = unwrapParens(argument.expression);
+      while (ts.isSatisfiesExpression(tuple) || ts.isAssertionExpression(tuple) && ts.isConstTypeReference(tuple.type)) {
+        tuple = unwrapParens(tuple.expression);
+      }
+      // A fresh, dense literal can pass its operands in construction order.
+      if (ts.isArrayLiteralExpression(tuple) && !tuple.elements.some(ts.isOmittedExpression)) {
+        return expandLiteralArguments(tuple.elements);
+      }
+    }
+    return [argument];
+  });
+}
+
 // The parser value of a NumericLiteral is already converted to IEEE-754.
 // Read the token spelling instead; a decimal fraction cannot masquerade
 // as an integer after host rounding.
