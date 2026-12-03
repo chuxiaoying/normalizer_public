@@ -305,13 +305,17 @@ test('a source event local and its shorthand field have separate execution slots
       counter.count = row.observed_0;
     }`);
   const {steps} = bodyOf(lowerModule(root, file + '#run'));
-  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'write_state', 'return']);
-  const [source, field, write] = steps;
+  assert.deepEqual(steps.map(step => step.op), ['let', 'let', 'let', 'write_state', 'return']);
+  const [source, field, row, write] = steps;
   assert.equal(source.name, 'observed_0');
   assert.notEqual(field.name, source.name);
   assert.deepEqual(field.value, {op: 'var', name: source.name});
+  assert.equal(row.value.op, 'construct_record');
+  assert.deepEqual(row.value.arguments, [{op: 'var', name: field.name}]);
+  assert.deepEqual(row.value.field_arguments, [['observed_0', 0]]);
   assert.deepEqual(write.target, ['counter', 'count']);
-  assert.deepEqual(write.value, {op: 'var', name: field.name});
+  assert.deepEqual(write.value, {op: 'object_field', object: {op: 'var', name: row.name},
+    field: 'observed_0', returns: 'decimal'});
 });
 
 test('event calls share their source helper but keep their resolved value domains', t => {
@@ -415,20 +419,26 @@ test('event property updates retain acquired values and guard the next write', t
       counter.label = row.label;
     }`);
   const {steps} = bodyOf(lowerModule(root, file + '#run'));
-  assert.deepEqual(steps.map(step => step.op), ['write_state', 'let', 'guarded', 'let', 'let', 'write_state', 'return']);
-  const [append, count, guard, oldLabel, label, write] = steps;
+  assert.deepEqual(steps.map(step => step.op),
+    ['write_state', 'let', 'guarded', 'let', 'let', 'guarded', 'write_state', 'return']);
+  const [append, count, guard, oldLabel, row, update, write] = steps;
   assert.deepEqual(append.value, {op: 'value.text_concat',
     left: {op: 'source.state_value', path: ['counter', 'label']},
     right: {op: 'const', type: 'text?', value: 'x'}});
   assert.deepEqual(count.value, {op: 'source.state_value', path: ['counter', 'count']});
   assert.deepEqual(guard.condition, {op: 'const', type: 'bool', value: false});
   assert.deepEqual(guard.body[0].target, ['counter', 'count']);
-  const previous = {op: 'var', name: oldLabel.name};
-  assert.equal(label.value.op, 'if');
-  assert.deepEqual(label.value.cond, {op: 'value.text_equal', left: previous,
+  assert.equal(row.value.op, 'construct_record');
+  assert.deepEqual(row.value.arguments, [{op: 'var', name: oldLabel.name}]);
+  assert.deepEqual(row.value.field_arguments, [['label', 0]]);
+  const object = {op: 'var', name: row.name};
+  const label = {op: 'object_field', object, field: 'label', returns: 'text?'};
+  assert.deepEqual(update.condition, {op: 'value.text_equal', left: label,
     right: {op: 'const', type: 'text?', value: ''}});
-  assert.deepEqual(label.value.else, previous);
-  assert.deepEqual(write.value, {op: 'var', name: label.name});
+  assert.deepEqual(update.body, [{op: 'store_object_field', object, field: 'label',
+    value: {op: 'const', type: 'text?', value: 'ready'}}]);
+  assert.deepEqual(write.target, ['counter', 'label']);
+  assert.deepEqual(write.value, label);
 });
 
 test('an event return void evaluates its operand after preceding effects', t => {
