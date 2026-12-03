@@ -337,6 +337,44 @@ test('a definitely reached, bodyless callable still becomes IR before abort belo
   assert.equal(body.steps[1].value.operator, 'Add');
 });
 
+test('a literal module binding keeps its value through shorthand despite a local shadow', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `let state = 1;
+    function unrelated(): void { let state = 2; state++; }
+    export function run(state: number): number { return state; }
+    export function total(value: number): number {
+      const row = {state};
+      return run(value) + row.state;
+    }`);
+  const {project: ir, entry} = lowerModule(root, file + '#total');
+  const [row, completion] = ir.functions[entry].body.steps;
+  assert.deepEqual(row.value.parts, [{kind: 'field', name: 'state',
+    value: {op: 'widen_integer', value: {op: 'const', type: 'number', value: '1'}}}]);
+  const helper = ir.functions[completion.value.left.function];
+  assert.equal(helper.body.op, 'var');
+  assert.equal(helper.body.name, helper.params[0].name);
+});
+
+test('a literal module binding with a later source write is rejected', t => {
+  const file = 'src/Entry.ts';
+  const writes = ['state += 2;', 'state++;', '({state} = {state: 2});',
+    '([state] = [2]);', '(state as number) = 2;', 'for (state of [2]) {}'];
+  for (const write of writes) {
+    const root = project(t, file, `let state = 1;
+      function change(): void { ${write} }
+      export function run(): number { return state; }`);
+    assert.throws(() => lowerModule(root, file + '#run'), /module binding has a write after initialization/, write);
+  }
+});
+
+test('standalone admission keeps an observable module initializer outside literal bindings', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `import * as N from '@normalizer/stdlib';
+    let startedAt = N.currentTimeMillis();
+    export function run(): number { return startedAt; }`);
+  assert.throws(() => lowerModule(root, file + '#run'), /standalone scalar modules require closed function declarations/);
+});
+
 test('VO consumption retains both state reads under a literal guard', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `/** @N entryState */

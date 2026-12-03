@@ -341,15 +341,63 @@ function inertSourceClass(node, checker) {
       && (!member.initializer || ts.isLiteralExpression(member.initializer)));
 }
 
+function addModuleLiterals(statement, source, literals) {
+  if (!ts.isVariableStatement(statement) || statement.modifiers?.length
+      || ![ts.NodeFlags.Let, ts.NodeFlags.Const].includes(statement.declarationList.flags & ts.NodeFlags.BlockScoped)) return false;
+  for (const declaration of statement.declarationList.declarations) {
+    if (!ts.isIdentifier(declaration.name) || !declaration.initializer) return false;
+    const initializer = unwrap(declaration.initializer);
+    const numeric = ts.isPrefixUnaryExpression(initializer)
+      && [ts.SyntaxKind.PlusToken, ts.SyntaxKind.MinusToken].includes(initializer.operator)
+      ? unwrap(initializer.operand) : initializer;
+    if (!ts.isNumericLiteral(numeric) && !ts.isStringLiteralLike(initializer)
+        && ![ts.SyntaxKind.TrueKeyword, ts.SyntaxKind.FalseKeyword, ts.SyntaxKind.NullKeyword].includes(initializer.kind)) return false;
+    literals.set(declaration, lowerExpression(initializer, source));
+  }
+  return true;
+}
+
+function isWrittenBinding(target) {
+  for (let parent = target.parent; ; target = parent, parent = parent.parent) {
+    if (ts.isBinaryExpression(parent)) {
+      const operator = parent.operatorToken.kind;
+      return parent.left === target && operator >= ts.SyntaxKind.FirstAssignment && operator <= ts.SyntaxKind.LastAssignment;
+    }
+    if (ts.isPrefixUnaryExpression(parent) || ts.isPostfixUnaryExpression(parent))
+      return [ts.SyntaxKind.PlusPlusToken, ts.SyntaxKind.MinusMinusToken].includes(parent.operator);
+    if (ts.isForInStatement(parent) || ts.isForOfStatement(parent)) return parent.initializer === target;
+    // Follow a binding through assignment patterns and erased TypeScript wrappers.
+    if (ts.isArrayLiteralExpression(parent) || ts.isObjectLiteralExpression(parent)
+        || ts.isPropertyAssignment(parent) && parent.initializer === target
+        || ts.isShorthandPropertyAssignment(parent) && parent.name === target) continue;
+    if ((ts.isParenthesizedExpression(parent) || ts.isAssertionExpression(parent) || ts.isNonNullExpression(parent)
+        || ts.isSatisfiesExpression(parent) || ts.isSpreadElement(parent) || ts.isSpreadAssignment(parent))
+        && parent.expression === target) continue;
+    return false;
+  }
+}
+
 function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiverAssembly = [], linked, typeChecker, officialChecker} = {}) {
   const bindings = linked?.checker ?? typeChecker;
-  // Nonstandard imports, top-level initialization and other module state
-  // require a separate certified linked graph or receiver assembly.
+  const moduleLiterals = new Map();
+  function boundModuleLiteral(name) {
+    const parent = name.parent;
+    const symbol = ts.isShorthandPropertyAssignment(parent) && parent.name === name
+      ? bindings.getShorthandAssignmentValueSymbol(parent) : bindings.getSymbolAtLocation(name);
+    return moduleLiterals.get(symbol?.valueDeclaration);
+  }
+  // A module literal is safe to use at reads only if its binding has no later writes.
   if (!receiverFields && !linked && sf.statements.some(node => !ts.isFunctionDeclaration(node) &&
       !ts.isTypeAliasDeclaration(node) && !ts.isInterfaceDeclaration(node) && !isOfficialNamespaceImport(node)
-      && !isLocalExportList(node) && !inertSourceClass(node, bindings))) {
+      && !isLocalExportList(node) && !inertSourceClass(node, bindings) && !addModuleLiterals(node, sf, moduleLiterals))) {
     fail('standalone scalar modules require closed function declarations');
   }
+  function moduleLiteralWrite(node) {
+    if (ts.isIdentifier(node) && boundModuleLiteral(node) && isWrittenBinding(node)) return node;
+    return ts.forEachChild(node, moduleLiteralWrite);
+  }
+  const write = moduleLiterals.size && ts.forEachChild(sf, moduleLiteralWrite);
+  if (write) fail('standalone scalar module binding has a write after initialization: ' + write.text);
   if (fn.asteriskToken) fail('generator entry requires a closed completion contract: ' + entry);
   const asynchronous = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   const declaredReturn = fn.type;
@@ -506,6 +554,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     return undefined;
   };
   const lowerCall = (node, lower) => {
+    if (moduleLiterals.size && ts.isIdentifier(node)) {
+      const literal = boundModuleLiteral(node);
+      if (literal) return literal;
+    }
     if (ts.isTemplateExpression(node)) return {op: 'text-template', head: node.head.text,
       spans: node.templateSpans.map(({expression, literal}) => ({value: lower(expression), tail: literal.text}))};
     if (ts.isSatisfiesExpression(node) || ts.isAssertionExpression(node) && ts.isConstTypeReference(node.type))
