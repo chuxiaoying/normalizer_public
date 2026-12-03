@@ -12,9 +12,9 @@ expected:
     prepared: {kind: state, source: src/CanonicalArray.java#CanonicalArray.INSTANCE.prepared, type: number}
   R: '2'
   S:
-    - write: {target: rejected, value: '1', when: 'review AND NOT (accepted)'}
-    - write: {target: prepared, value: '1', when: 'accepted OR NOT (review)'}
+    - write: {target: rejected, value: '1', when: 'accepted != (accepted OR review)'}
+    - write: {target: prepared, value: '1', when: 'accepted == (accepted OR review)'}
   throws:
     - type: java.lang.IllegalArgumentException
       payload: '"Review was declined"'
-      when: review AND NOT (accepted)
+      when: accepted != (accepted OR review)
