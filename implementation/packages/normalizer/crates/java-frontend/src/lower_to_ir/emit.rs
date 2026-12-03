@@ -5,6 +5,7 @@ use normalizer_feedback::Invariant as _;
 mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
+use crate::admission::BoxedScalar;
 use normalizer_ir::carrier::CallPart;
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
@@ -13,6 +14,7 @@ enum Domain {
     Unit,
     Integer,
     Bool,
+    Boxed(BoxedScalar),
     Text,
     NullableText,
     Decimal,
@@ -74,7 +76,25 @@ impl Domain {
             t if crate::admission::exact_decimal_type(t) => Some(Self::Decimal),
             t if crate::admission::calendar_date_type(t) => Some(Self::Date),
             t if crate::admission::native_decimal_type(t) => Some(Self::NativeDecimal),
-            _ => None,
+            t => crate::admission::boxed_scalar(t).map(Self::Boxed),
+        }
+    }
+
+    fn primitive_operand(self) -> Self {
+        match self {
+            Self::Boxed(BoxedScalar::Boolean) => Self::Bool,
+            Self::Boxed(BoxedScalar::Integer) => Self::Integer,
+            other => other,
+        }
+    }
+
+    fn unbox(self, value: Node) -> (Self, Node) {
+        match self {
+            Self::Boxed(scalar) => (
+                self.primitive_operand(),
+                Node::UnboxScalar { value: Box::new(value), scalar },
+            ),
+            other => (other, value),
         }
     }
 
@@ -103,6 +123,7 @@ impl Domain {
             Self::Rows(_)
             | Self::LocalTextMap
             | Self::WideValue
+            | Self::Boxed(_)
             | Self::KnownWideReference
             | Self::OpenInterface(_) => "unknown",
         }
@@ -146,6 +167,7 @@ impl Domain {
             | Self::Rows(_)
             | Self::LocalTextMap
             | Self::WideValue
+            | Self::Boxed(_)
             | Self::KnownWideReference
             | Self::OpenInterface(_) => Ty::UnknownInput,
         }
@@ -584,6 +606,7 @@ impl<'a> Lowering<'a> {
             Domain::Interface(_)
                 | Domain::SpecializedInterface(_, _)
                 | Domain::GenericTextProduct(_)
+                | Domain::Boxed(_)
         ) {
             return None;
         }
@@ -637,7 +660,7 @@ impl<'a> Lowering<'a> {
         if nullable {
             match domain {
                 Domain::Text => Some(Domain::NullableText),
-                Domain::Object(_) | Domain::Array | Domain::WideValue => Some(domain),
+                Domain::Object(_) | Domain::Array | Domain::WideValue | Domain::Boxed(_) => Some(domain),
                 _ => None,
             }
         } else {
@@ -1519,6 +1542,16 @@ impl<'a> Lowering<'a> {
     fn assignment(program: &JavaProgram, value: (Domain, Node), expected: Domain) -> Option<Node> {
         match value {
             (actual, node) if actual == expected => Some(node),
+            (Domain::Boxed(_), node) if expected == Domain::WideValue => Some(node),
+            (actual @ Domain::Boxed(_), node) if expected == actual.primitive_operand() => {
+                Some(actual.unbox(node).1)
+            }
+            (actual, node)
+                if matches!(expected, Domain::Boxed(_))
+                    && (actual == Domain::NullReference || actual == expected.primitive_operand()) =>
+            {
+                Some(Node::AsWideValue { value: Box::new(node) })
+            }
             (Domain::Object(actual), node)
                 if Self::object_implements_interface(program, actual, expected) =>
             {
@@ -1565,6 +1598,11 @@ impl<'a> Lowering<'a> {
         Self::assignment(self.program, (actual, value), expected)
     }
 
+    fn primitive_expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
+        let (domain, value) = self.expression(expression, scope)?;
+        Some(domain.unbox(value))
+    }
+
     fn destination_expression(
         &mut self,
         expression: &J,
@@ -1577,12 +1615,20 @@ impl<'a> Lowering<'a> {
             else_expr,
         } = expression
         {
-            if matches!(
-                expected,
-                Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::WideValue
-            ) {
+            if matches!(expected, Domain::Boxed(_))
+                && matches!(
+                    (then_expr.as_ref(), else_expr.as_ref()),
+                    (J::Lit(JavaLit::Null), _) | (_, J::Lit(JavaLit::Null))
+                )
+                || matches!(
+                    expected,
+                    Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::WideValue
+                )
+            {
                 // The static type check already proved the condition boolean.
-                let (_, cond) = self.expression(cond, scope)?;
+                let (Domain::Bool, cond) = self.primitive_expression(cond, scope)? else {
+                    return None;
+                };
                 let yes = self.destination_expression(then_expr, scope, expected)?;
                 let no = self.destination_expression(else_expr, scope, expected)?;
                 return Some(Node::If {

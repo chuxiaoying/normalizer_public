@@ -111,6 +111,16 @@ pub(crate) fn exact_decimal_type(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Class(name) if name == "java.math.BigDecimal")
 }
 
+pub(crate) use normalizer_ir::carrier::BoxedScalar;
+
+pub(crate) fn boxed_scalar(ty: &JavaType) -> Option<BoxedScalar> {
+    match ty {
+        JavaType::Class(name) if name == "java.lang.Boolean" => Some(BoxedScalar::Boolean),
+        JavaType::Class(name) if name == "java.lang.Integer" => Some(BoxedScalar::Integer),
+        _ => None,
+    }
+}
+
 pub(crate) fn calendar_date_type(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Class(name) if name == "java.time.LocalDate")
 }
@@ -1318,6 +1328,7 @@ pub(crate) fn validate_with_receiver(
     let is_port_interface = |name: &str| ports.values().any(|port| port.interface == name);
     let supported = |ty: &JavaType| {
         scalar(ty)
+            || boxed_scalar(ty).is_some()
             || native_decimal_type(ty)
             || exact_decimal_type(ty)
             || calendar_date_type(ty)

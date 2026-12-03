@@ -303,7 +303,7 @@ impl<'a> Lowering<'a> {
                 let domain = self.local_domain(&JavaType::Array(Box::new(JavaType::Primitive(
                     kind.clone(),
                 ))))?;
-                let (Integer, length) = self.expression(length, scope)? else {
+                let (Integer, length) = self.primitive_expression(length, scope)? else {
                     return None;
                 };
                 (
@@ -316,7 +316,7 @@ impl<'a> Lowering<'a> {
             }
             J::ArrayAccess { target, index } => {
                 let (domain, array) = self.expression(target, scope)?;
-                let (Integer, index) = self.expression(index, scope)? else {
+                let (Integer, index) = self.primitive_expression(index, scope)? else {
                     return None;
                 };
                 if let Domain::Rows(layout) = domain {
@@ -594,7 +594,7 @@ impl<'a> Lowering<'a> {
                 op: U::Not,
                 operand,
             } => {
-                let (Bool, value) = self.expression(operand, scope)? else {
+                let (Bool, value) = self.primitive_expression(operand, scope)? else {
                     return None;
                 };
                 (
@@ -682,19 +682,23 @@ impl<'a> Lowering<'a> {
                 then_expr,
                 else_expr,
             } => {
-                let (Bool, cond) = self.expression(cond, scope)? else {
+                let (Bool, cond) = self.primitive_expression(cond, scope)? else {
                     return None;
                 };
                 let (yes_type, yes) = self.expression(then_expr, scope)?;
                 let (no_type, no) = self.expression(else_expr, scope)?;
                 let domain = if yes_type == no_type {
                     yes_type
-                } else if yes_type == Domain::NullReference && matches!(no_type, Domain::Object(_))
+                } else if yes_type == Domain::NullReference
+                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_))
                 {
                     no_type
-                } else if no_type == Domain::NullReference && matches!(yes_type, Domain::Object(_))
+                } else if no_type == Domain::NullReference
+                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_))
                 {
                     yes_type
+                } else if yes_type.primitive_operand() == no_type.primitive_operand() {
+                    yes_type.primitive_operand()
                 } else if matches!(
                     (yes_type, no_type),
                     (Domain::Text | Domain::NullableText, Domain::NullReference)
@@ -718,8 +722,24 @@ impl<'a> Lowering<'a> {
             J::BinOp { op, left, right } => {
                 let (lhs, left_value) = self.expression(left, scope)?;
                 let (rhs, right_value) = self.expression(right, scope)?;
-                let (lhs, left) = self.concat_operand(left, lhs, left_value);
-                let (rhs, right) = self.concat_operand(right, rhs, right_value);
+                let (lhs, lhs_value, rhs, rhs_value) = if matches!(
+                    op,
+                    B::And | B::Or | B::EagerAnd | B::EagerOr | B::EagerXor
+                        | B::Sub | B::Mul | B::Div | B::Mod | B::Lt | B::Le | B::Gt | B::Ge
+                ) || (*op == B::Add && !matches!(lhs, Text | Domain::NullableText)
+                    && !matches!(rhs, Text | Domain::NullableText))
+                    || (matches!(op, B::Eq | B::Ne)
+                        && (matches!(lhs, Integer | Bool | Domain::NativeDecimal)
+                            || matches!(rhs, Integer | Bool | Domain::NativeDecimal)))
+                {
+                    let (lhs, left_value) = lhs.unbox(left_value);
+                    let (rhs, right_value) = rhs.unbox(right_value);
+                    (lhs, left_value, rhs, right_value)
+                } else {
+                    (lhs, left_value, rhs, right_value)
+                };
+                let (lhs, left) = self.concat_operand(left, lhs, lhs_value);
+                let (rhs, right) = self.concat_operand(right, rhs, rhs_value);
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
                     use ExactDecimalOperator as O;
                     let op = match op {
@@ -881,8 +901,8 @@ impl<'a> Lowering<'a> {
                             || matches!(z, Domain::WideValue | Domain::KnownWideReference)) =>
                     {
                         if let (
-                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference,
-                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::NullReference,
+                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::Boxed(_) | Domain::NullReference,
+                            Domain::WideValue | Domain::KnownWideReference | Domain::Object(_) | Domain::Boxed(_) | Domain::NullReference,
                         ) = (a, z) {
                             (
                                 Bool,
@@ -901,10 +921,12 @@ impl<'a> Lowering<'a> {
                         a @ (Domain::Object(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
+                        | Domain::Boxed(_)
                         | Domain::NullReference),
                         z @ (Domain::Object(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
+                        | Domain::Boxed(_)
                         | Domain::NullReference),
                     ) if a == z
                         || a == Domain::NullReference

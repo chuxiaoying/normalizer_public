@@ -1468,6 +1468,20 @@ impl<'a> Engine<'a> {
                 );
                 Ok(Value::Term(Ty::UnknownInput, scalar))
             }
+            Node::UnboxScalar { value, scalar } => {
+                let ty = scalar.result();
+                let Some((value, path)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(ty, b::lit_null()));
+                };
+                need(value.ty() == Ty::UnknownInput, "unboxing requires an acquired boxed value")?;
+                let reference = value.scalar()?;
+                let missing = self.source_reference_equality(reference.clone(), b::lit_null(), false)?;
+                let missing = self.condition_under_path(missing, &path);
+                self.throw_source_on_path(b::and(path.clone(), missing.clone()), "java.lang.NullPointerException");
+                let present = self.node_live_path(path);
+                let result = self.unboxed_payload(&reference, present)?;
+                Ok(Value::Term(ty, result))
+            }
             Node::NominalTypeTest { value, accepted } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
@@ -3421,6 +3435,39 @@ impl Engine<'_> {
                 _ => false,
             }
         })
+    }
+
+    fn unboxed_payload(&self, reference: &Expr, path: Expr) -> Result<Expr> {
+        use math::domains::source_type_guard::boxed_primitive_content;
+
+        if path.as_bool() == Some(false) {
+            return Ok(b::lit_null());
+        }
+        if let Some(payload) = boxed_primitive_content(reference) {
+            return Ok(payload.clone());
+        }
+        let (arms, fallback) = reference
+            .as_total_case_when()
+            .ok_or_else(|| fail("unboxing requires a known primitive payload on every normal path"))?;
+        let mut remaining = path;
+        let mut projected = Vec::with_capacity(arms.len());
+        for (guard, arm) in arms {
+            let test = self.condition_under_path(guard.clone(), &remaining);
+            match test.as_bool() {
+                Some(false) => continue,
+                Some(true) => {
+                    let result = self.unboxed_payload(arm, remaining)?;
+                    return Ok(self.normalize_execution_value(b::case_when(projected, result)));
+                }
+                None => {
+                    let selected = math::normalize(b::and(remaining.clone(), test.clone()));
+                    projected.push((test.clone(), self.unboxed_payload(arm, selected)?));
+                    remaining = math::normalize(b::and(remaining, b::not(test)));
+                }
+            }
+        }
+        let fallback = self.unboxed_payload(fallback, remaining)?;
+        Ok(self.normalize_execution_value(b::case_when(projected, fallback)))
     }
 
     pub(super) fn throw_source_on_path(&mut self, path: Expr, exception: &str) {

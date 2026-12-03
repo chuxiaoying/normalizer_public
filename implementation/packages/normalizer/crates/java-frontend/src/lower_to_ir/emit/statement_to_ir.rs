@@ -604,7 +604,7 @@ impl Lowering<'_> {
                             self.expression(initializer, scope)?.1,
                         )
                     } else if let Some(
-                        shape @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _)),
+                        shape @ (Domain::Interface(_) | Domain::SpecializedInterface(_, _) | Domain::Boxed(_)),
                     ) = shape
                     {
                         (
@@ -675,11 +675,11 @@ impl Lowering<'_> {
                         {
                             return None;
                         }
-                        let (Domain::Integer, index) = self.expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
+                        let (Domain::Integer, index) = self.primitive_expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33", None, None) };
+                            let (Domain::Integer, rhs) = self.primitive_expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33", None, None) };
                             // The receiver and index are acquired once. The
                             // old-slot read runs before the RHS. These nodes
                             // describe evaluation; Java lowering does none.
@@ -716,7 +716,7 @@ impl Lowering<'_> {
                                 ],
                             });
                         } else {
-                            let (Domain::Integer, value) = self.expression(value, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656:33", None, None) };
+                            let (Domain::Integer, value) = self.primitive_expression(value, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:656:33", None, None) };
                             steps.push(Action::StoreArray {
                                 array,
                                 index,
@@ -952,7 +952,7 @@ impl Lowering<'_> {
                         matches!(statement, S::DoWhile { .. }),
                     )
                     .expect_invariant("fixed while proof recomputation follows the same inputs");
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R117", None, None) };
+                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R117", None, None) };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     let setup = if matches!(statement, S::DoWhile { .. }) {
                         vec![Action::Scope { body: body.clone() }]
@@ -971,7 +971,7 @@ impl Lowering<'_> {
                     )
                 }
                 S::While { cond, body } => { normalizer_feedback::expect_condition((crate::admission::local_pre_test_operand(cond)), true, "unobserved condition R118"); {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R120", None, None) };
+                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R120", None, None) };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     // Start with the zero-iteration candidate, preserving the
                     // source body so nothing is folded away in this adapter.
@@ -987,7 +987,7 @@ impl Lowering<'_> {
                     )
                 } },
                 S::DoWhile { cond, body } => {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R121", None, None) };
+                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R121", None, None) };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (Action::PostTestLoop { body, condition }, false)
                 }
@@ -1590,7 +1590,7 @@ impl Lowering<'_> {
                     then_block,
                     else_block,
                 } => {
-                    let (Domain::Bool, condition) = self.expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R125", None, None) };
+                    let (Domain::Bool, condition) = self.primitive_expression(cond, scope)? else { raise(PanicKind::Unexpected, "unobserved path R125", None, None) };
                     let (yes, yes_exit) =
                         self.statements(then_block, &mut scope.clone(), returns, key)?;
                     let (no, no_exit) = self.statements(

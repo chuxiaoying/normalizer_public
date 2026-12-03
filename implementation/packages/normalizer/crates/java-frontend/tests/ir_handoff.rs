@@ -2766,3 +2766,35 @@ fn an_instance_calls_its_lexical_static_helper_with_only_the_source_arguments() 
             && matches!(args.as_slice(), [Node::Var { name }] if name == "amount")
     ));
 }
+
+#[test]
+fn boxed_boolean_availability_and_unboxing_remain_separate_operations() {
+    let lowered = lower("class Entry {
+        static boolean run(boolean supplied, boolean approved) {
+            Boolean flag = supplied ? approved : null;
+            return flag == null ? true : flag;
+        }
+    }");
+    let function = &lowered.functions[&lowered.entry];
+    let Node::Action { steps, .. } = &function.body else {
+        panic!("the local assignment and return must remain executable steps");
+    };
+    let [
+        Action::Let { name, value: Node::If { cond, then, otherwise } },
+        Action::Return { value: Node::If { cond: test, then: fallback, otherwise: selected } },
+    ] = steps.as_slice() else {
+        panic!("boxing and unboxing must stay in their original arms");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "supplied"));
+    assert!(matches!(then.as_ref(), Node::AsWideValue { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == "approved")));
+    assert!(matches!(otherwise.as_ref(), Node::AsWideValue { value }
+        if matches!(value.as_ref(), Node::Const(value) if value.value.is_null())));
+    assert!(matches!(test.as_ref(), Node::LocalReferenceEqual { left, right, different: false }
+        if matches!(left.as_ref(), Node::Var { name: flag } if flag == name)
+            && matches!(right.as_ref(), Node::Const(value) if value.value.is_null())));
+    assert!(matches!(fallback.as_ref(), Node::Const(_)));
+    assert!(matches!(selected.as_ref(), Node::UnboxScalar {
+        value, scalar: normalizer_ir::carrier::BoxedScalar::Boolean,
+    } if matches!(value.as_ref(), Node::Var { name: flag } if flag == name)));
+}

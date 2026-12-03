@@ -224,6 +224,22 @@ pub enum EagerBooleanOperator {
     Xor,
 }
 
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum BoxedScalar {
+    Boolean,
+    Integer,
+}
+
+impl BoxedScalar {
+    pub fn result(self) -> Ty {
+        match self {
+            Self::Boolean => Ty::Bool,
+            Self::Integer => Ty::Integer,
+        }
+    }
+}
+
 /// How a checked call observes an acquired object as a by-value request.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(from = "String")]
@@ -256,6 +272,10 @@ pub enum SignedShift {
 pub enum Node {
     AsWideValue {
         value: Box<Node>,
+    },
+    UnboxScalar {
+        value: Box<Node>,
+        scalar: BoxedScalar,
     },
     WideTextTest {
         value: Box<Node>,

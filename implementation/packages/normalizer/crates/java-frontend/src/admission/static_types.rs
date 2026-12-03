@@ -16,6 +16,8 @@ enum Kind {
     DecimalCarrier,
     CalendarDate,
     Bool,
+    BoxedBool,
+    BoxedInt,
     Text,
     Null,
     Sequence,
@@ -31,6 +33,8 @@ impl Kind {
             JavaType::Primitive(_) => Self::Number,
             t if super::exact_decimal_type(t) => Self::DecimalCarrier,
             t if super::calendar_date_type(t) => Self::CalendarDate,
+            t if super::boxed_scalar(t) == Some(super::BoxedScalar::Boolean) => Self::BoxedBool,
+            t if super::boxed_scalar(t) == Some(super::BoxedScalar::Integer) => Self::BoxedInt,
             JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String") => {
                 Self::Text
             }
@@ -46,10 +50,24 @@ impl Kind {
             Self::Float => "float",
             Self::Double => "double",
             Self::Bool => "bool",
+            Self::BoxedBool => "java.lang.Boolean",
+            Self::BoxedInt => "java.lang.Integer",
             Self::CalendarDate => "date",
             Self::Sequence => "source sequence<number>",
             _ => "source value",
         }
+    }
+
+    fn primitive_operand(self) -> Self {
+        match self {
+            Self::BoxedBool => Self::Bool,
+            Self::BoxedInt => Self::Number,
+            other => other,
+        }
+    }
+
+    fn is_boxed(self) -> bool {
+        matches!(self, Self::BoxedBool | Self::BoxedInt)
     }
 
     fn is_native_decimal(self) -> bool {
@@ -72,6 +90,7 @@ impl Kind {
     // concrete nominal type for it. Other known primitive families are disjoint.
     fn conflicts_with(self, other: Self) -> bool {
         if self == other
+            || self.primitive_operand() == other.primitive_operand()
             || self.numeric_union(other).is_some()
             || matches!(self, Self::Ref | Self::Unresolved)
             || matches!(other, Self::Ref | Self::Unresolved)
@@ -84,9 +103,9 @@ impl Kind {
             (self, other),
             (
                 Self::Null,
-                Self::Text | Self::Sequence | Self::DecimalCarrier
+                Self::Text | Self::Sequence | Self::DecimalCarrier | Self::BoxedBool | Self::BoxedInt
             ) | (
-                Self::Text | Self::Sequence | Self::DecimalCarrier,
+                Self::Text | Self::Sequence | Self::DecimalCarrier | Self::BoxedBool | Self::BoxedInt,
                 Self::Null
             )
         )
@@ -164,6 +183,7 @@ enum IntegerWidth {
 impl IntegerWidth {
     fn declared(ty: &JavaType) -> Option<Self> {
         match ty {
+            t if super::boxed_scalar(t) == Some(super::BoxedScalar::Integer) => Some(Self::IntFamily),
             JavaType::Primitive(name) if name == "long" => Some(Self::Long),
             JavaType::Primitive(name)
                 if matches!(name.as_str(), "byte" | "short" | "char" | "int") =>
@@ -688,7 +708,7 @@ impl Admission<'_> {
                     (then_expr.as_ref(), else_expr.as_ref())
                 {
                     let ty = self.declared_type(other, scope)?;
-                    return matches!(ty, JavaType::Array(_)).then_some(ty);
+                    return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()).then_some(ty);
                 }
                 let left = self.declared_type(then_expr, scope)?;
                 let right = self.declared_type(else_expr, scope)?;
@@ -1203,7 +1223,12 @@ impl Admission<'_> {
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
                         let expected = Kind::declared(expected_type);
-                        if computed.is_some() || callee.is_local_lambda_helper() || self.method.is_local_lambda_helper() {
+                        if computed.is_some()
+                            || callee.is_local_lambda_helper()
+                            || self.method.is_local_lambda_helper()
+                            || expected.is_boxed()
+                            || actual.is_boxed()
+                        {
                             let label = if computed.is_some() {
                                 format!("argument {} of {method}", i + 1)
                             } else {
@@ -1354,7 +1379,7 @@ impl Admission<'_> {
                 Kind::Sequence
             }
             E::ArrayAllocation { length, .. } => {
-                if self.expression(length, scope)? != Kind::Number
+                if self.expression(length, scope)?.primitive_operand() != Kind::Number
                     || self.integer_width(length, scope) == Some(IntegerWidth::Long)
                 {
                     return Err(self.diagnostic(
@@ -1376,7 +1401,7 @@ impl Admission<'_> {
                     return Ok(Kind::Number);
                 }
                 if matches!(op, B::EagerAnd | B::EagerOr | B::EagerXor) {
-                    return if left == Kind::Bool && right == Kind::Bool {
+                    return if left.primitive_operand() == Kind::Bool && right.primitive_operand() == Kind::Bool {
                         Ok(Kind::Bool)
                     } else {
                         Err(self.diagnostic("NORM-SOURCE-TYPE",
@@ -1504,7 +1529,18 @@ impl Admission<'_> {
                         self.diagnostic("NORM-SOURCE-TYPE", "a conditional arm cannot return void")
                     );
                 }
-                if object_target {
+                let boxed_null = match (yes, no) {
+                    (Kind::Null, boxed) | (boxed, Kind::Null) if boxed.is_boxed() => Some(boxed),
+                    (Kind::Null, primitive) | (primitive, Kind::Null) => target
+                        .map(Kind::declared)
+                        .filter(|boxed| boxed.is_boxed() && boxed.primitive_operand() == primitive),
+                    _ => None,
+                };
+                if let Some(boxed) = boxed_null {
+                    boxed
+                } else if yes != no && yes.primitive_operand() == no.primitive_operand() {
+                    yes.primitive_operand()
+                } else if object_target {
                     // A reference conditional in an Object assignment context
                     // can box either value arm. Numeric/Boolean conditionals
                     // retain their Java category; this is not a public union.
@@ -1553,7 +1589,7 @@ impl Admission<'_> {
                         "indexed receiver must be a declared array",
                     ));
                 }
-                if self.expression(index, scope)? != Kind::Number
+                if self.expression(index, scope)?.primitive_operand() != Kind::Number
                     || self.integer_width(index, scope) == Some(IntegerWidth::Long)
                 {
                     return Err(self.diagnostic(
@@ -1572,7 +1608,7 @@ impl Admission<'_> {
     }
 
     fn condition(&self, kind: Kind, label: &str) -> Result<(), String> {
-        if kind != Kind::Bool {
+        if kind.primitive_operand() != Kind::Bool {
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",
                 &format!("{label} requires boolean, got {}", kind.label()),
@@ -1700,6 +1736,31 @@ impl Admission<'_> {
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",
                 &format!("{label} {problem}"),
+            ));
+        }
+        use super::{BoxedScalar, IntegralSource};
+        let source = self.declared_type(value, scope);
+        if expected.and_then(super::boxed_scalar) == Some(BoxedScalar::Integer)
+            && (matches!(value, E::Lit(JavaLit::Char(_)))
+                || matches!(
+                    source.as_ref().and_then(super::integral_source),
+                    Some(IntegralSource::Byte | IntegralSource::Short | IntegralSource::Char)
+                ))
+        {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("{label} cannot box a different Java primitive as Integer"),
+            ));
+        }
+        if source.as_ref().and_then(super::boxed_scalar) == Some(BoxedScalar::Integer)
+            && matches!(
+                expected.and_then(super::integral_source),
+                Some(IntegralSource::Byte | IntegralSource::Short | IntegralSource::Char)
+            )
+        {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("{label} cannot narrow a Java Integer during unboxing"),
             ));
         }
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)

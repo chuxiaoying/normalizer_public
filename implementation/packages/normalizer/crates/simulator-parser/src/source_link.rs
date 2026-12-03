@@ -25,6 +25,8 @@ fn implicit_java_type(raw: &str) -> bool {
         Some(
             "String"
                 | "Object"
+                | "Boolean"
+                | "Integer"
                 | "AutoCloseable"
                 | "Throwable"
                 | "Exception"
@@ -537,13 +539,15 @@ impl Names<'_> {
             self.issue.borrow_mut().get_or_insert_with(|| {
                 format!("[NORM-IMPORT] platform type {name} is outside the source allowlist")
             });
-        } else if !self.qualify_names {
-            return;
-        } else if matches!(name.as_str(), "Object" | "String") {
+        } else if matches!(name.as_str(), "Boolean" | "Integer")
+            || (self.qualify_names && matches!(name.as_str(), "Object" | "String"))
+        {
             // The implicit java.lang import is considered only after lexical
             // and explicit application bindings. Another package's short
             // name cannot shadow it.
             *name = format!("java.lang.{name}");
+        } else if !self.qualify_names {
+            return;
         } else if !self.package.is_empty()
             && self.packages.contains_key(name)
             && !name.contains('.')
