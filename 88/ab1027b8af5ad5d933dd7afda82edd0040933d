@@ -1,0 +1,51 @@
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 539-547
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 106-111,125,460-496,498-513,3279-3283
+  s_bf25257a817dfa::t_0293ae7376a6cd 497,3284-3285
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 905-910,912-914,1123-1127,1129-1150,1152,1154-1173,1175-1177,1179-1186,1188-1192
+  s_bf25257a817dfa::t_8e8dfb6320716c 911,1122,1682
+  s_bf25257a817dfa::t_2453ebe0bad80d 988,990-1003,1068,1117-1121,1128,1151,1153,1174,1178,1187,1193-1194
+implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 7-10,12-14,16
+  s_bf25257a817dfa::t_1d07ddd8ddb910 11,15
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 271
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 807
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_8e8dfb6320716c 852
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 29-32
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_8e8dfb6320716c 218-224,1178
+  s_bf25257a817dfa::t_f9066a258ecb8e 225-229
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_8e8dfb6320716c 3780-3824,3826-3852
+  s_bf25257a817dfa::t_16c3f15b7f0c80 3779,3825
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_f9066a258ecb8e 672-673
+  s_bf25257a817dfa::t_8e8dfb6320716c 674
+  s_bf25257a817dfa::t_9b2b0f5765df56 235,1770
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/class-initialization-failure-is-remembered-on-its-own-path/case.yaml
+  s_bf25257a817dfa::t_5867a97ed7b692 1-9
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/class-initialization-failure-is-remembered-on-its-own-path/src/Calculator.java
+  s_bf25257a817dfa::t_0bd1f59745955e 1-25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "88ab1027b8af5ad5d933dd7afda82edd0040933d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
