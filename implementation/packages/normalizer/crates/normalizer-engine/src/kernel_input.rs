@@ -257,6 +257,7 @@ impl Loaded {
             source_relations: Default::default(),
             temporal_definitions: Vec::new(),
             source_array_writes: Default::default(),
+            returned_arrays: BTreeMap::new(),
             project: &self.project,
             executable,
             closure_captures: BTreeMap::new(),

@@ -649,10 +649,10 @@ impl<'a> Lowering<'a> {
         } else {
             self.local_domain(method.return_type())?
         };
-        if matches!(
-            returns,
-            Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray | Domain::RecordArray(_)
-        ) {
+        let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
+        if matches!(returns, Domain::NestedArray | Domain::RecordArray(_))
+            || (returns_integer_array && key == self.entry_target)
+        {
             return None;
         }
         let runtime_key = self.ir_function_key(key);
@@ -696,7 +696,7 @@ impl<'a> Lowering<'a> {
             }
         } else {
             match method.body()? {
-                [S::Return(Some(expression))] => {
+                [S::Return(Some(expression))] if !returns_integer_array => {
                     let (actual, value) = self.expression(expression, &scope)?;
                     if key == self.entry_target
                         && matches!((actual,returns),(Domain::ProjectedRecord(a),Domain::Object(b)) if a==b)
@@ -755,7 +755,11 @@ impl<'a> Lowering<'a> {
                         steps.push(unit_return());
                     }
                     Node::Action {
-                        returns: returns.ty(),
+                        returns: if returns_integer_array {
+                            Ty::Seq(Box::new(Ty::Integer))
+                        } else {
+                            returns.ty()
+                        },
                         steps,
                     }
                 }

@@ -107,6 +107,7 @@ pub(super) struct Engine<'a> {
     pub(super) source_relations: super::business_relation::Relations,
     pub(super) source_objects: super::source_objects::SourceObjects,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
+    pub(super) returned_arrays: BTreeMap<i64, Value>,
     // Observability counters; normalized expression depth is bounded at the
     // only deserialization boundary, and Java calls have their own active stack.
     pub(super) node_depth: usize,

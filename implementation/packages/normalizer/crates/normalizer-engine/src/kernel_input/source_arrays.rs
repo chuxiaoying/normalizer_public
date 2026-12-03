@@ -185,6 +185,47 @@ fn guarded_slot_delta(arms: &[(Expr, Expr)], original: &Expr, path: &Expr) -> Ex
 }
 
 impl Engine<'_> {
+    /// Carry acquired arrays through the same guarded completion expressions
+    /// as other references. The stored layout still points to the original
+    /// array slots, including all writes made by either frame.
+    pub(super) fn array_return_reference(&mut self, value: Value) -> Result<Expr> {
+        let reference = match &value {
+            Value::LocalIntArray(LocalIntArray::Concrete(array)) => array.reference(),
+            Value::LocalIntArray(LocalIntArray::Selection { guard, yes, no }) => {
+                let yes = self.array_return_reference(Value::LocalIntArray((**yes).clone()))?;
+                let no = self.array_return_reference(Value::LocalIntArray((**no).clone()))?;
+                return Ok(b::case_when(vec![(guard.clone(), yes)], no));
+            }
+            Value::Sequence { item: Ty::Integer, .. } => b::heap_ref(self.heap.new_path_object().id()),
+            _ => return Err(fail("integer array return requires an acquired array")),
+        };
+        let identity = reference.as_heap_ref().expect_invariant("array return has a reference");
+        self.returned_arrays.entry(identity).or_insert(value);
+        Ok(reference)
+    }
+
+    pub(super) fn returned_array(
+        &mut self,
+        reference: &Expr,
+        arrays: &BTreeMap<i64, Value>,
+    ) -> Result<Value> {
+        self.budget();
+        if let Some(identity) = reference.as_heap_ref() {
+            return arrays.get(&identity).cloned()
+                .ok_or_else(|| fail("array return reference has no acquired layout"));
+        }
+        let (arms, fallback) = reference.as_total_case_when()
+            .ok_or_else(|| fail("array return requires a reference on every normal path"))?;
+        let mut selected = self.returned_array(fallback, arrays)?;
+        for (guard, arm) in arms.iter().rev() {
+            let value = self.returned_array(arm, arrays)?;
+            if value != selected {
+                selected = select_symbolic(guard.clone(), value, selected)?;
+            }
+        }
+        Ok(selected)
+    }
+
     pub(super) fn source_local_array_initializer(
         &mut self,
         values: Vec<Value>,

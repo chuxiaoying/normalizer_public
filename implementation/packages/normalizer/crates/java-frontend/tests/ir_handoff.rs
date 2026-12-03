@@ -52,6 +52,34 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_source_call_keeps_the_returned_array_allocation_and_its_read() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int value) { int[] items = items(value); return items[1]; }
+            static int[] items(int seed) { return new int[] {3, seed}; }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected to acquire the helper result before reading it");
+    };
+    let [
+        Action::Let { name, value: Node::Invoke { function, args } },
+        Action::Return { value: Node::ArrayRead { array, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected the call and the original array read");
+    };
+    assert_eq!(name, "items");
+    assert_eq!(function, "Entry.items");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "value"));
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "items"));
+    let helper = &lowered.functions[function];
+    assert_eq!(helper.returns, "seq<number>");
+    assert!(matches!(&helper.body,
+        Node::Action { steps, .. }
+            if matches!(steps.as_slice(), [Action::Return { value: Node::NewIntegerArray { .. } }])));
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

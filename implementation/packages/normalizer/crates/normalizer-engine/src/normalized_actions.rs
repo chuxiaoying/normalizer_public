@@ -161,8 +161,12 @@ impl Engine<'_> {
             realtime_state::Completion::Continue,
         );
         let caller_action_path = std::mem::replace(&mut self.action_path, path);
+        let caller_array_returns = matches!(returns, Ty::Seq(item) if **item == Ty::Integer)
+            .then(|| std::mem::take(&mut self.returned_arrays));
         let executed = self.action_steps(steps, &mut env.clone(), returns);
         self.action_path = caller_action_path;
+        let array_returns = caller_array_returns
+            .map(|caller| std::mem::replace(&mut self.returned_arrays, caller));
         executed?;
         let local_completion = self.realtime_completion.clone();
         let terminal = local_completion
@@ -172,10 +176,11 @@ impl Engine<'_> {
         // Keep this frame's exact normal and exceptional exits intact. Only
         // Invoke resumes its caller, and only on the callee's normal paths.
         self.realtime_completion = parent_completion.replace_continue(local_completion);
-        match returned {
-            Some(value) => Ok(Value::Term(returns.clone(), value)),
+        match (returned, array_returns) {
+            (Some(value), Some(arrays)) => self.returned_array(&value, &arrays),
+            (Some(value), None) => Ok(Value::Term(returns.clone(), value)),
             // The caller has no live normal path on which to observe a value.
-            None => Ok(Value::Term(returns.clone(), b::lit_null())),
+            (None, _) => Ok(Value::Term(returns.clone(), b::lit_null())),
         }
     }
 
@@ -1684,9 +1689,17 @@ impl Engine<'_> {
                     )?;
                 }
                 Action::Return { value } => {
+                    let array_return = matches!(returns, Ty::Seq(item) if **item == Ty::Integer);
                     let v = self.action_value(value, env)?;
+                    if array_return && self.node_live_path(self.action_path.clone()).as_bool() == Some(false) {
+                        break;
+                    }
                     need(v.ty() == *returns, "action return type mismatch")?;
-                    let value = v.scalar()?;
+                    let value = if array_return {
+                        self.array_return_reference(v)?
+                    } else {
+                        v.scalar()?
+                    };
                     self.realtime_completion = self
                         .realtime_completion
                         .replace_continue(realtime_state::Completion::Return(value));
