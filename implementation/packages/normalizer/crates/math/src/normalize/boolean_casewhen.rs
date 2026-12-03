@@ -20,12 +20,13 @@ pub(super) fn total_value_with_context(expr: &Expr, ctx: &dyn crate::SortContext
                     primitive_type,
                 },
         } => {
-            !name.starts_with('$')
+            (!name.starts_with('$')
                 && !name.contains(['.', '[', ']'])
                 && matches!(
                     primitive_type.as_str(),
                     "boolean" | "integer" | "text" | "text?" | crate::domains::decimal::VALUE_TAG
-                )
+                ))
+                || (primitive_type == "boolean" && ctx.is_total_boolean_parameter_projection(name))
         }
         ExprKind::SymVar {
             origin:

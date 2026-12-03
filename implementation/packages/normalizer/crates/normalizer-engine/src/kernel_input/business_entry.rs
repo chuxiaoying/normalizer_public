@@ -35,6 +35,27 @@ impl std::ops::DerefMut for EntryContext {
     }
 }
 
+impl math::SortContext for EntryContext {
+    fn is_total_boolean_parameter_projection(&self, name: &str) -> bool {
+        let Some((root, fields)) = name.split_once('.') else {
+            return false;
+        };
+        if self.is_open_reference(root) {
+            return false;
+        }
+        let Some(mut ty) = self.parameter_type(root) else {
+            return false;
+        };
+        for field in fields.split('.') {
+            let Some(next) = self.types.get(ty).and_then(|record| record.fields.get(field)) else {
+                return false;
+            };
+            ty = next;
+        }
+        ty == "bool"
+    }
+}
+
 impl Loaded {
     /// Validate and execute the selected entry, then publish only complete PERS.
     pub fn render_entry(&self, entry: &str) -> Result<String> {
@@ -56,6 +77,18 @@ impl Loaded {
 }
 
 impl EntryContext {
+    pub(super) fn uses_total_boolean_projection(&self, value: &Expr) -> bool {
+        let mut found = false;
+        value.walk_pruned(&mut |term| {
+            if let Some(SymVarOrigin::Parameter { name, primitive_type }) = term.as_sym_var() {
+                found |= primitive_type == "boolean"
+                    && math::SortContext::is_total_boolean_parameter_projection(self, name);
+            }
+            !found
+        });
+        found
+    }
+
     pub(super) fn is_open_reference(&self, name: &str) -> bool {
         self.open_references.contains(name)
     }
@@ -643,8 +676,17 @@ impl EntryContext {
         let names = self.source_names(result)?;
         if events.is_empty() {
             if let Some(returned) = total_return {
+                let returned = if self.uses_total_boolean_projection(returned) {
+                    math::normalize::canonicalize_boolean_case_in_domain(
+                        returned.clone(),
+                        &math::builder::lit_bool(true),
+                        Some(self),
+                    )
+                } else {
+                    returned.clone()
+                };
                 return self.render_output(
-                    BusinessOutput::Pure(returned.clone()),
+                    BusinessOutput::Pure(returned),
                     result,
                     certified_composite_return,
                     names,

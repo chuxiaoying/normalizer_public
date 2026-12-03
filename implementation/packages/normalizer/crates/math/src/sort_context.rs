@@ -30,6 +30,11 @@ pub enum HeapBindingIdentity {
 
 /// Supplies the bound identities used to compare an expression.
 pub trait SortContext {
+    /// A declared Boolean input field whose entire receiver path is non-null.
+    fn is_total_boolean_parameter_projection(&self, _name: &str) -> bool {
+        false
+    }
+
     fn heap_binding_identity(&self, _id: i64) -> Option<&HeapBindingIdentity> {
         None
     }

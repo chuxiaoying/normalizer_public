@@ -645,8 +645,16 @@ pub(super) fn observations(
     };
     for (_, _, guard) in &mut exceptions {
         let stable_guard = math::normalize_with(guard.clone(), &public_guards);
+        let stable_guard = if stable_guard.has_case_when()
+            && entry.uses_total_boolean_projection(&stable_guard)
+        {
+            math::normalize_with(stable_guard, entry)
+        } else {
+            stable_guard
+        };
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
+    exceptions.retain(|(_, _, guard)| guard.as_bool() != Some(false));
     // PERS-05 applies equally to typed payloads and to type-only exits.
     // A proof about two tags concerns the same acquired receipt only.
     let reorderable = exceptions
@@ -780,7 +788,14 @@ pub(super) fn observations(
                     b::or(domain, alternative.guard.clone())
                 }),
         );
-        let returned = math::normalize::canonicalize_boolean_case_in_domain(returned, &normal_domain);
+        let projected_inputs = (entry.uses_total_boolean_projection(&returned)
+            || entry.uses_total_boolean_projection(&normal_domain))
+            .then_some(entry as &dyn math::SortContext);
+        let returned = math::normalize::canonicalize_boolean_case_in_domain(
+            returned,
+            &normal_domain,
+            projected_inputs,
+        );
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {
