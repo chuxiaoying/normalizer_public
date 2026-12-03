@@ -780,12 +780,9 @@ impl Admission<'_> {
                 let JavaType::Class(owner) = target else {
                     return None;
                 };
-                self.program
-                    .find_class(&owner)?
-                    .fields()
-                    .iter()
-                    .find(|f| f.name() == field)
-                    .map(|f| f.java_type().clone())
+                let declaration = self.program.find_class(&owner)?;
+                super::source_field(self.program, declaration, field)
+                    .map(|(_, member)| member.java_type().clone())
             }
             E::ArrayAccess { target, .. } => {
                 let JavaType::Array(element) = self.declared_type(target, scope)? else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:453:21", None, None) };
@@ -1076,10 +1073,8 @@ impl Admission<'_> {
                             return Err(self.diagnostic("NORM-RECORD-ACCESS",
                                 "a record component is private; direct access outside the owner is not supported"));
                         }
-                        if let Some(member) = declaration
-                            .fields()
-                            .iter()
-                            .find(|member| member.name() == field)
+                        if let Some((declaration, member)) =
+                            super::source_field(self.program, declaration, field)
                         {
                             if !super::source_member_visible(
                                 self.class,
@@ -1937,23 +1932,19 @@ impl Admission<'_> {
                 ));
             }
             if let Some(JavaType::Class(owner)) = self.declared_type(value, scope) {
-                if let Some(declaration) = self.program.find_class(&owner) {
+                if let Some((declaration, member)) = self
+                    .program
+                    .find_class(&owner)
+                    .and_then(|class| super::source_field(self.program, class, field))
+                {
                     let in_own_constructor = self.method.is_constructor()
                         && declaration.full_name() == self.class.full_name()
                         && matches!(value.as_ref(), E::Ident(name) if name == "this");
-                    if !in_own_constructor
-                        && declaration.fields().iter().any(|f| {
-                            f.name() == field && super::source_ports::marked(declaration, f)
-                        })
-                    {
+                    if !in_own_constructor && super::source_ports::marked(declaration, member) {
                         return Err(self.diagnostic("NORM-EXTERNAL-FIELD",
                                 &format!("external receiver {field} cannot be reassigned after its certified assembly")));
                     }
-                    if declaration.fields().iter().any(|f| {
-                        f.name() == field
-                            && f.is_final()
-                            && (!in_own_constructor || f.has_initializer())
-                    }) {
+                    if member.is_final() && (!in_own_constructor || member.has_initializer()) {
                         return Err(self.diagnostic(
                             "NORM-SOURCE-TYPE",
                             &format!("cannot update final field {field}"),

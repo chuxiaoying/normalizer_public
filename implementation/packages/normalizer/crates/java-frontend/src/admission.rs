@@ -1064,18 +1064,46 @@ pub(crate) fn source_class_chain<'a>(
     .take(program.classes().len())
 }
 
-fn has_inert_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
+pub(crate) fn source_fields<'a>(
+    program: &'a JavaProgram,
+    class: &'a JavaClass,
+) -> impl Iterator<Item = (&'a JavaClass, &'a simulator_parser::JavaField)> {
+    source_class_chain(program, class)
+        .flat_map(|owner| owner.fields().iter().map(move |field| (owner, field)))
+}
+
+pub(crate) fn source_field<'a>(
+    program: &'a JavaProgram,
+    class: &'a JavaClass,
+    name: &str,
+) -> Option<(&'a JavaClass, &'a simulator_parser::JavaField)> {
+    source_fields(program, class).find(|(_, field)| field.name() == name)
+}
+
+fn has_default_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool {
+    // The heap uses simple field names within an object. A chain with
+    // hidden fields needs distinct storage for the two declarations.
+    let mut names = class
+        .fields()
+        .iter()
+        .map(simulator_parser::JavaField::name)
+        .collect::<BTreeSet<_>>();
     source_class_chain(program, class)
         .skip(1)
         .take_while(|parent| {
             !parent.is_interface()
                 && !parent.is_record()
-                && parent.fields().is_empty()
                 && parent.methods().is_empty()
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
                 && parent.type_parameters().is_empty()
                 && parent.static_initializers().is_empty()
+                && parent.fields().iter().all(|field| {
+                    !field.is_static()
+                        && !field.has_initializer()
+                        && field.annotations().is_empty()
+                        && names.insert(field.name())
+                })
         })
         .last()
         .is_some_and(|root| root.supertype().is_none())
@@ -1106,8 +1134,9 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
-            // Empty ancestor declarations contribute nominal identity only.
-            if !declared_throws.contains(&identity) && has_inert_source_ancestors(program, class) {
+            // Ordinary ancestors with implicit constructors contribute
+            // nominal identity and default-initialized instance storage.
+            if !declared_throws.contains(&identity) && has_default_source_ancestors(program, class) {
                 continue;
             }
             if !class.methods().is_empty() || !class.annotations().is_empty() {

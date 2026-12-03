@@ -564,16 +564,14 @@ impl<'a> Lowering<'a> {
             return Some(());
         }
         let declaration = self.program.classes().get(id)?;
-        let fields = declaration
-            .fields()
-            .iter()
-            .filter(|field| !field.is_static())
-            .map(|field| {
-                let domain = self.instance_field_domain(declaration, field)?;
+        let fields = crate::admission::source_fields(self.program, declaration)
+            .filter(|(_, field)| !field.is_static())
+            .map(|(owner, field)| {
+                let domain = self.instance_field_domain(owner, field)?;
                 let ty = if let Domain::Object(child) = domain {
                     self.register_record_tree(child, context, visited)?;
                     let mut ty = self.program.classes()[child].full_name();
-                    if crate::admission::source_nullable_field(declaration, field) {
+                    if crate::admission::source_nullable_field(owner, field) {
                         ty.push('?');
                     }
                     ty
@@ -1229,11 +1227,9 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
-        let fields = owner
-            .fields()
-            .iter()
-            .map(|field| {
-                let domain = self.field_domain(owner, field)?;
+        let fields = crate::admission::source_fields(self.program, owner)
+            .map(|(declaration, field)| {
+                let domain = self.field_domain(declaration, field)?;
                 let default = match domain {
                     Domain::Integer => b::lit_int(0),
                     Domain::Bool => b::lit_bool(false),
@@ -1499,11 +1495,9 @@ impl<'a> Lowering<'a> {
 
     fn layout_field(&self, layout: usize, field: &str) -> Option<Domain> {
         let class = self.program.classes().get(layout)?;
-        let field = class
-            .fields()
-            .iter()
-            .find(|declared| declared.name() == field && !declared.is_static())?;
-        self.instance_field_domain(class, field)
+        let (declaration, member) = crate::admission::source_field(self.program, class, field)
+            .filter(|(_, member)| !member.is_static())?;
+        self.instance_field_domain(declaration, member)
     }
 
     fn assembly_member<'j>(&self, expression: &'j J, scope: &Scope) -> Option<&'j str> {

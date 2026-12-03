@@ -1449,6 +1449,63 @@ fn post_test_loop_keeps_its_guard_and_continue_transfer() {
 }
 
 #[test]
+fn an_inherited_field_is_allocated_and_accessed_on_the_child_object() {
+    let lowered = lower(
+        "class Base { int amount; }
+         class Child extends Base {}
+         class Entry {
+             static int run() {
+                 Child child = new Child();
+                 child.amount = 7;
+                 return child.amount;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected object allocation, write and read");
+    };
+    let [Action::Let {
+        name,
+        value:
+            Node::NewObject {
+                nominal,
+                fields,
+                initializers,
+            },
+    }, Action::StoreObjectField {
+        object,
+        field: written,
+        ..
+    }, Action::Return {
+        value:
+            Node::ObjectField {
+                object: read,
+                field,
+                ..
+            },
+    }] = steps.as_slice()
+    else {
+        panic!("expected one allocation followed by a field write and return");
+    };
+    assert_eq!(nominal, "Child");
+    assert_eq!(
+        fields["amount"]
+            .value
+            .as_lit()
+            .unwrap()
+            .as_integer()
+            .unwrap()
+            .to_string(),
+        "0"
+    );
+    assert!(initializers.is_empty());
+    assert_eq!(written, "amount");
+    assert_eq!(field, written);
+    assert!(matches!(object, Node::Var { name: target } if target == name));
+    assert!(matches!(read.as_ref(), Node::Var { name: target } if target == name));
+}
+
+#[test]
 fn fresh_object_field_initializer_is_an_ir_operation_not_a_folded_default() {
     let lowered = lower(
         "class Boxed { int n = -(-2); }
