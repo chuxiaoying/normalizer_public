@@ -12,7 +12,7 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN amount >= 1 AND amount < 2 THEN amount + 2
-      WHEN amount >= 2 AND amount < 3 THEN amount + 1
-      ELSE amount
+      WHEN amount < 1 OR amount >= 3 THEN amount
+      WHEN amount < 2 THEN amount + 2
+      ELSE amount + 1
     END

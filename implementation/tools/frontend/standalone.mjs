@@ -1369,6 +1369,40 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }};
   }
 
+  function unitDecimalWhile(statement, scope, expressionFor) {
+    const {expression, statement: body} = statement;
+    const test = unwrap(expression);
+    const step = ts.isBlock(body) && body.statements.length === 1 ? body.statements[0] : body;
+    if (!ts.isBinaryExpression(test) || !ts.isExpressionStatement(step)) return;
+    const update = unwrap(step.expression);
+    if (!ts.isPrefixUnaryExpression(update) && !ts.isPostfixUnaryExpression(update)) return;
+    const counter = unwrap(update.operand);
+    if (!ts.isIdentifier(counter)) return;
+    const binding = scope.get(counter.text);
+    if (binding?.type !== 'number') return;
+    const symbol = bindings.getSymbolAtLocation(counter);
+    const [left, right] = [unwrap(test.left), unwrap(test.right)];
+    const direct = ts.isIdentifier(left) && bindings.getSymbolAtLocation(left) === symbol;
+    const reverse = ts.isIdentifier(right) && bindings.getSymbolAtLocation(right) === symbol;
+    if (direct === reverse) return;
+    const comparison = {
+      [ts.SyntaxKind.LessThanToken]: ['Lt', 'Gt'],
+      [ts.SyntaxKind.LessThanEqualsToken]: ['Le', 'Ge'],
+      [ts.SyntaxKind.GreaterThanToken]: ['Gt', 'Lt'],
+      [ts.SyntaxKind.GreaterThanEqualsToken]: ['Ge', 'Le'],
+    }[test.operatorToken.kind];
+    const operator = comparison?.[direct ? 0 : 1];
+    const incrementing = operator === 'Lt' || operator === 'Le';
+    const decrementing = operator === 'Gt' || operator === 'Ge';
+    if (!(incrementing && update.operator === ts.SyntaxKind.PlusPlusToken)
+        && !(decrementing && update.operator === ts.SyntaxKind.MinusMinusToken)) return;
+    const bound = expressionFor(direct ? right : left);
+    const literal = bound.node.op === 'widen_integer' ? bound.node.value : bound.node;
+    if (bound.type !== 'number' || literal.op !== 'const') return;
+    return {op: 'unit_decimal_while', binding: binding.name, operator,
+      limit: {type: literal.type, value: literal.value}};
+  }
+
   function statements(source, scope, target, block) {
     const {ast, entryScope, localIr} = target;
     const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
@@ -1486,6 +1520,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       } else if (ts.isExpressionStatement(statement)) {
         const value = expressionFor(statement.expression);
         steps.push({op: 'discard', value: value.node});
+      } else if (ts.isWhileStatement(statement)) {
+        const loop = unitDecimalWhile(statement, scope, expressionFor);
+        if (!loop) fail('numeric while requires a unit update toward an exact literal limit');
+        steps.push(loop);
       } else if (ts.isIfStatement(statement)) {
         let cond = expressionFor(statement.expression);
         if (cond.type === 'number') {

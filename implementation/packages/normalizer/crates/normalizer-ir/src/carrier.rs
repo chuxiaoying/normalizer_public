@@ -1085,6 +1085,11 @@ pub enum Action {
         update: Vec<Action>,
         body: Vec<Action>,
     },
+    UnitDecimalWhile {
+        binding: String,
+        operator: ExactDecimalOperator,
+        limit: AdmittedConstant,
+    },
     InvokeDiscard {
         call: Node,
     },
@@ -1330,6 +1335,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::StartDetached { .. }
             | Action::Let { .. }
             | Action::AssignLocal { .. }
+            | Action::UnitDecimalWhile { .. }
             | Action::Return { .. }
             | Action::WriteState { .. }
             | Action::ThrowValue {

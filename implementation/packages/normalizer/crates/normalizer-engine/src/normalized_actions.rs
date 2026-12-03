@@ -1359,6 +1359,74 @@ impl Engine<'_> {
         Ok(())
     }
 
+    fn action_unit_decimal_while(
+        &mut self,
+        binding: &str,
+        operator: normalizer_ir::carrier::ExactDecimalOperator,
+        limit: &normalizer_ir::carrier::AdmittedConstant,
+        env: &mut Env,
+    ) -> Result<()> {
+        use math::domains::decimal::{binary, Operator};
+        let initial = &env[binding];
+        need(
+            initial.ty() == Ty::Decimal && matches!(limit.ty, Ty::Integer | Ty::Decimal),
+            "numeric while needs a number slot and an exact numeric limit",
+        )?;
+        let initial = initial.scalar()?;
+        let operator = operator.math();
+        let increasing = match operator {
+            Operator::Lt | Operator::Le => true,
+            Operator::Gt | Operator::Ge => false,
+            _ => return Err(fail("numeric while requires an ordered comparison")),
+        };
+        let shift = |count| {
+            let count = math::Integer::from(count);
+            b::lit_integer(if increasing { count } else { -count })
+        };
+        // Translating the fixed limit by the completed unit steps is
+        // exact. Each test still uses the acquired initial value.
+        let test = |count| {
+            let threshold = binary(Operator::Sub, limit.value.clone(), shift(count));
+            binary(operator, initial.clone(), threshold)
+        };
+        let path = self.action_path.clone();
+        let mut bound = 0_usize;
+        while self.condition_under_path(test(bound), &path).as_bool() != Some(false) {
+            self.budget();
+            let candidate = if bound == 0 { Some(1) } else { bound.checked_mul(2) };
+            bound = candidate.ok_or_else(|| {
+                crate::preprocess::required(
+                    "NORM-LOOP", self.selected_entry.id,
+                    "the numeric while has no proved finite bound in its active domain",
+                    "保留循环并补齐有限边界或等价语义，不得截断。",
+                )
+            })?;
+        }
+        let mut remaining = path.clone();
+        let mut exits = Vec::new();
+        for count in 0..=bound {
+            self.budget();
+            let value = || binary(Operator::Add, initial.clone(), shift(count));
+            // The proof at the upper bound covers every path that has
+            // not already exited. Earlier exits keep first-match order.
+            let predicate = if count == bound {
+                b::lit_bool(false)
+            } else {
+                self.condition_under_path(test(count), &remaining)
+            };
+            let (next, finished) = b::first_match_domains(remaining, &predicate);
+            if next.as_bool() == Some(false) {
+                let result = self.normalize_execution_value(b::case_when(exits, value()));
+                return self.assign_local_value(env, binding, Value::Term(Ty::Decimal, result));
+            }
+            if finished.as_bool() != Some(false) {
+                exits.push((b::not(predicate), value()));
+            }
+            remaining = next;
+        }
+        normalizer_feedback::unreachable!("proved numeric while has a normal exit")
+    }
+
     pub(super) fn action_steps(
         &mut self,
         steps: &[Action],
@@ -1857,6 +1925,13 @@ impl Engine<'_> {
                         env,
                         returns,
                     )?;
+                }
+                Action::UnitDecimalWhile {
+                    binding,
+                    operator,
+                    limit,
+                } => {
+                    self.action_unit_decimal_while(binding, *operator, limit, env)?;
                 }
                 Action::InvokeClosureDiscard {
                     callee,
