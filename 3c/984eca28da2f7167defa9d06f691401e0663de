@@ -1,0 +1,29 @@
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/fixed-text-or-null-uses-the-complementary-presence-guard/case.yaml
+  s_85b97adf1e602f::t_2961cbe7b447f4 1-9
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/selected-nullable-text-still-requires-a-presence-test/case.yaml
+  s_85b97adf1e602f::t_2961cbe7b447f4 1-10
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/selected-nullable-text-still-requires-a-presence-test/src/Guard.java
+  s_85b97adf1e602f::t_2961cbe7b447f4 1-8
+implementation/packages/normalizer/crates/math/src/normalize/binop_casewhen.rs
+  s_85b97adf1e602f::t_1b3952b76d1c72 7,143,174
+  s_85b97adf1e602f::t_d15f13104b8213 144,158-163
+  s_85b97adf1e602f::t_496d8bb0b66d38 166-169,171-173
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/fixed-text-or-null-uses-the-complementary-presence-guard/src/Guard.java
+  s_85b97adf1e602f::t_2961cbe7b447f4 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "3c984eca28da2f7167defa9d06f691401e0663de",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
