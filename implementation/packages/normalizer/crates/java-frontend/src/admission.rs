@@ -2113,12 +2113,12 @@ pub(crate) fn validate_with_receiver(
                 continue;
             }
             let id = method_key(c, index, m);
-            if m.is_default() {
-                let unknown = m.throws().iter()
-                    .find(|ty| exception_name(program, ty, &exceptions).is_none());
-                if let Some(unknown) = unknown {
-                    return Err(error("NORM-EXCEPTION-DECLARATION", &format!("{id} throws {unknown}")));
-                }
+            if let Some(unknown) = m
+                .throws()
+                .iter()
+                .find(|ty| exception_name(program, ty, &exceptions).is_none())
+            {
+                return Err(error("NORM-EXCEPTION-DECLARATION", &format!("{id} throws {unknown}")));
             }
             let identity = generic_identity_parameter(m).is_some();
             let shadows_source_type = !identity && m.type_parameters().iter().any(|name| {
