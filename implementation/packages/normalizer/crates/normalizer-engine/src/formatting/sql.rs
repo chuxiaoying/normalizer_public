@@ -547,6 +547,14 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 .collect::<Vec<_>>();
             return format!("MAP([{}])", rows.join(", "));
         }
+        if let Some((left, right)) = math::domains::composite::vector_concat_operands(expr) {
+            return format!("VECTOR_CONCAT({}, {})",
+                format_expr_with_ctx(left, ctx), format_expr_with_ctx(right, ctx));
+        }
+        if let Some((vector, index)) = math::domains::composite::vector_index_operands(expr) {
+            return format!("VECTOR_AT({}, {})",
+                format_expr_with_ctx(vector, ctx), format_expr_with_ctx(index, ctx));
+        }
         if let Some(vector) = math::domains::composite::vector_length_input(expr) {
             return format!("LENGTH({})", format_expr_with_ctx(vector, ctx));
         }

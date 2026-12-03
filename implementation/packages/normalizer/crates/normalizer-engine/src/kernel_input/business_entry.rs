@@ -815,6 +815,11 @@ impl EntryContext {
                         || node.as_lit().is_some() || node.as_binop().is_some() || node.as_unary_op().is_some()
                         || node.as_case_when().is_some() || math::domains::decimal::is_decimal(node)
                         || math::domains::integer_quotient::is_quotient(node)
+                        || (certified_composite_return && self.returns == "number[]"
+                            && math::domains::composite::vector_concat_operands(node).is_some())
+                        || math::domains::composite::vector_index_operands(node)
+                            .and_then(|(vector, _)| math::domains::composite::input_name(vector))
+                            .is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::vector_length_input(node)
                             .and_then(math::domains::composite::input_name).is_some_and(|name| arrays.contains(name))
                         || math::domains::composite::input_name(node).is_some_and(|name| arrays.contains(name))

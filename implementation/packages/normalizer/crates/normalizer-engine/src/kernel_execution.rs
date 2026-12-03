@@ -1165,9 +1165,6 @@ impl<'a> Engine<'a> {
         }
         if name == "length" && matches!(&acquired, Value::Term(Ty::Vector(_), _)) {
             let input = acquired.scalar()?;
-            if let Some(length) = math::domains::composite::literal_vector_length(&input) {
-                return Ok(Value::Term(Ty::Integer, length));
-            }
             Ok(Value::Term(
                 Ty::Integer,
                 math::domains::composite::certified_vector_length(input),
@@ -1175,6 +1172,85 @@ impl<'a> Engine<'a> {
         } else {
             values::field(acquired, name)
         }
+    }
+
+    fn vector_predicate_value(
+        &mut self,
+        predicate: &Node,
+        slots: (&str, &str),
+        element: Expr,
+        position: Expr,
+        env: &Env,
+        path: Expr,
+    ) -> Result<Expr> {
+        let mut scope = env.clone();
+        scope.insert(slots.0.into(), Value::Term(Ty::Decimal, element));
+        scope.insert(slots.1.into(), Value::Term(Ty::Decimal, position));
+        let Some((value, _)) = self.node_operand(predicate, &mut scope, path)? else {
+            return Err(fail("vector every predicate did not complete over its valid index domain"));
+        };
+        need(value.ty() == Ty::Bool, "vector every requires a Boolean predicate")?;
+        value.scalar()
+    }
+
+    fn vector_every(
+        &mut self,
+        vector: &Expr,
+        offset: Expr,
+        slots: (&str, &str),
+        predicate: &Node,
+        env: &Env,
+        path: Expr,
+    ) -> Result<Expr> {
+        use math::domains::composite::{
+            certified_vector_length, vector_concat_operands, vector_number_at,
+        };
+        if let Some((left, right)) = vector_concat_operands(vector) {
+            let first = self.vector_every(left, offset.clone(), slots, predicate, env, path.clone())?;
+            let continuing = math::normalize(b::and(path, first.clone()));
+            if continuing.as_bool() == Some(false) {
+                return Ok(first);
+            }
+            let offset = math::normalize(b::add(offset, certified_vector_length(left.clone())));
+            let rest = self.vector_every(right, offset, slots, predicate, env, continuing)?;
+            return Ok(math::normalize(b::and(first, rest)));
+        }
+        if let Some(items) = vector.as_array_lit() {
+            let mut passed = b::lit_bool(true);
+            for (index, element) in items.iter().enumerate() {
+                let continuing = math::normalize(b::and(path.clone(), passed.clone()));
+                if continuing.as_bool() == Some(false) {
+                    break;
+                }
+                let position = math::normalize(b::add(offset.clone(), b::lit_integer(index)));
+                let result = self.vector_predicate_value(
+                    predicate, slots, element.clone(), position, env, continuing,
+                )?;
+                passed = math::normalize(b::and(passed, result));
+            }
+            return Ok(passed);
+        }
+        let length = certified_vector_length(vector.clone());
+        let empty = math::normalize(b::eq(length.clone(), b::lit_int(0)));
+        if b::path_implies(&path, &empty) {
+            return Ok(b::lit_bool(true));
+        }
+        let index = b::acquired_integer_row(slots.1);
+        let domain = math::normalize(b::and(path, b::and(
+            b::ge(index.clone(), b::lit_int(0)), b::lt(index.clone(), length),
+        )));
+        let element = vector_number_at(vector, &index, &domain)
+            .ok_or_else(|| fail("vector every needs a symbolic element over its index domain"))?;
+        let position = math::normalize(b::add(offset, index));
+        let value = self.vector_predicate_value(
+            predicate, slots, element, position, env, domain.clone(),
+        )?;
+        if b::path_implies(&domain, &value) {
+            return Ok(b::lit_bool(true));
+        }
+        need(b::path_implies(&domain, &math::normalize(b::not(value))),
+            "vector every requires a proof over all valid indices")?;
+        Ok(empty)
     }
 
     fn invoke_acquired_closure(
@@ -2010,6 +2086,69 @@ impl<'a> Engine<'a> {
                 };
                 self.realtime_completion = realtime_state::Completion::ThrowValue(value.clone());
                 Ok(Value::Term(Ty::Unit, b::lit_null()))
+            }
+
+            Node::VectorNumberAt { vector, index } => {
+                let Some((vector, index, active)) = self.node_pair(vector, index, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(vector.ty() == Ty::Vector(Box::new(Ty::Decimal))
+                        && matches!(index.ty(), Ty::Integer | Ty::Decimal),
+                    "numeric vector projection requires an acquired numeric vector and index")?;
+                let item = math::domains::composite::vector_number_at(
+                    &vector.scalar()?, &index.scalar()?, &active,
+                ).ok_or_else(|| fail("numeric vector position needs an acquired, in-bounds integer index"))?;
+                Ok(Value::Term(Ty::Decimal, item))
+            }
+            Node::SameNumber { left, right } => {
+                let Some((left, right, active)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                need(left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    "numeric SameValue requires two acquired numbers")?;
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                if left == right && math::domains::composite::vector_index_operands(&left)
+                    .is_some_and(|(vector, _)| math::domains::composite::input_name(vector).is_some())
+                {
+                    // Two reads of the same acquired input position also
+                    // agree when its host representation carries signed zero.
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                }
+                use math::domains::decimal::{binary, Operator};
+                let equal = math::normalize(binary(Operator::Eq, left.clone(), right));
+                if b::path_implies(&active, &math::normalize(b::not(equal.clone()))) {
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(false)));
+                }
+                let nonzero = math::normalize(binary(Operator::Ne, left, b::lit_int(0)));
+                need(b::path_implies(&active, &nonzero),
+                    "numeric SameValue on distinct possible signed zeros requires source sign evidence")?;
+                Ok(Value::Term(Ty::Bool, equal))
+            }
+            Node::VectorEvery { vector, item, index, predicate } => {
+                let Some((vector, active)) = self.node_operand(vector, env, path)? else {
+                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                };
+                need(vector.ty() == Ty::Vector(Box::new(Ty::Decimal))
+                        && normalizer_ir::carrier::numeric_vector_predicate(predicate),
+                    "numeric vector every requires a pure predicate over acquired numbers")?;
+                let result = self.vector_every(
+                    &vector.scalar()?, b::lit_int(0), (item, index), predicate, env, active,
+                )?;
+                Ok(Value::Term(Ty::Bool, result))
+            }
+            Node::VectorConcat { parts } => {
+                let ty = Ty::Vector(Box::new(Ty::Decimal));
+                let mut active = path;
+                let mut vectors = Vec::with_capacity(parts.len());
+                for part in parts {
+                    let Some((value, continuing)) = self.node_operand(part, env, active)? else {
+                        return Ok(Value::Term(ty, b::lit_null()));
+                    };
+                    need(value.ty() == ty, "numeric vector spread needs an acquired numeric vector")?;
+                    active = continuing;
+                    vectors.push(value.scalar()?);
+                }
+                Ok(Value::Term(ty, math::domains::composite::concatenate_number_vectors(vectors)))
             }
 
             Node::NumberVector { items } | Node::FixedTuple { items } => {

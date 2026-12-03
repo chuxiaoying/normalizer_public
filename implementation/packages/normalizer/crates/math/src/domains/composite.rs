@@ -96,6 +96,52 @@ pub fn input(name: &str) -> Expr {
 // Provenance is kept at the intrinsic, separate from opaque function names.
 static VECTOR_LENGTH: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
 
+static VECTOR_CONCAT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+pub fn vector_concat_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
+    let (key, args) = value.as_call()?;
+    let [left, right] = args else {
+        return None;
+    };
+    (VECTOR_CONCAT.get() == Some(&key)).then_some((left, right))
+}
+
+pub fn concatenate_number_vectors(parts: Vec<Expr>) -> Expr {
+    // Flatten nested concatenations and merge adjacent literal slots, keeping
+    // unknown-length segments at their original positions.
+    let mut pending = parts;
+    pending.reverse();
+    let mut segments = Vec::new();
+    let mut literals = Vec::new();
+    while let Some(part) = pending.pop() {
+        if let Some((left, right)) = vector_concat_operands(&part) {
+            pending.push(right.clone());
+            pending.push(left.clone());
+        } else if let Some(items) = part.as_array_lit() {
+            literals.extend(items.iter().cloned());
+        } else {
+            if !literals.is_empty() {
+                segments.push(number_vector(std::mem::take(&mut literals)));
+            }
+            segments.push(part);
+        }
+    }
+    if !literals.is_empty() {
+        segments.push(number_vector(literals));
+    }
+    segments.into_iter().reduce(|left, right| {
+        let key = *VECTOR_CONCAT.get_or_init(|| {
+            crate::register_func(
+                "value.vector_concat",
+                vec![Primitive::Composite, Primitive::Composite],
+                Some(Primitive::Composite),
+                FuncSemantics::pure_function(),
+            )
+        });
+        b::call(key, vec![left, right])
+    }).unwrap_or_else(|| number_vector(Vec::new()))
+}
+
 /// Project the length of an already acquired vector with known literal shapes.
 pub fn literal_vector_length(value: &Expr) -> Option<Expr> {
     if let Some(items) = value.as_array_lit() {
@@ -110,6 +156,15 @@ pub fn literal_vector_length(value: &Expr) -> Option<Expr> {
 }
 
 pub fn certified_vector_length(input: Expr) -> Expr {
+    if let Some(length) = literal_vector_length(&input) {
+        return length;
+    }
+    if let Some((left, right)) = vector_concat_operands(&input) {
+        return crate::normalize(b::add(
+            certified_vector_length(left.clone()),
+            certified_vector_length(right.clone()),
+        ));
+    }
     let key = *VECTOR_LENGTH.get_or_init(|| {
         crate::register_func(
             "value.vector_length",
@@ -119,6 +174,72 @@ pub fn certified_vector_length(input: Expr) -> Expr {
         )
     });
     b::call(key, vec![input])
+}
+
+static VECTOR_NUMBER_AT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+pub fn vector_index_operands(value: &Expr) -> Option<(&Expr, &Expr)> {
+    let (key, args) = value.as_call()?;
+    let [vector, index] = args else {
+        return None;
+    };
+    (VECTOR_NUMBER_AT.get() == Some(&key)).then_some((vector, index))
+}
+
+fn integer_index(index: &Expr) -> bool {
+    index.as_lit().and_then(crate::Lit::as_integer).is_some()
+        || index.as_sym_var().is_some_and(|origin| origin.primitive_type() == "integer")
+        || matches!(index.kind(), crate::expr::ExprKind::RowValue {
+            acquired_number: Some(crate::expr::AcquiredRowNumber::Integer), ..
+        })
+        || vector_length_input(index).is_some()
+        || index.as_binop().is_some_and(|(op, left, right)| {
+            matches!(op, BinOpKind::Add | BinOpKind::Sub | BinOpKind::Mul)
+                && integer_index(left) && integer_index(right)
+        })
+}
+
+/// Project only an integer position proved available on this path. Split
+/// at the concatenation boundary before projecting an underlying vector.
+pub fn vector_number_at(vector: &Expr, index: &Expr, active: &Expr) -> Option<Expr> {
+    if !integer_index(index) {
+        return None;
+    }
+    if let Some(items) = vector.as_array_lit() {
+        let index = usize::try_from(index.as_lit()?.as_integer()?).ok()?;
+        return items.get(index).cloned();
+    }
+    if let Some((left, right)) = vector_concat_operands(vector) {
+        let boundary = certified_vector_length(left.clone());
+        if *index == boundary {
+            return vector_number_at(right, &b::lit_int(0), active);
+        }
+        let before = crate::normalize(b::lt(index.clone(), boundary.clone()));
+        if b::path_implies(active, &before) {
+            return vector_number_at(left, index, active);
+        }
+        if b::path_implies(active, &crate::normalize(b::not(before))) {
+            let shifted = crate::normalize(b::sub(index.clone(), boundary));
+            return vector_number_at(right, &shifted, active);
+        }
+        return None;
+    }
+    let length = certified_vector_length(vector.clone());
+    let bounds = crate::normalize(b::and(
+        b::ge(index.clone(), b::lit_int(0)), b::lt(index.clone(), length),
+    ));
+    if !b::path_implies(active, &bounds) {
+        return None;
+    }
+    let key = *VECTOR_NUMBER_AT.get_or_init(|| {
+        crate::register_func(
+            "value.vector_number_at",
+            vec![Primitive::Composite, Primitive::Number],
+            Some(Primitive::Composite),
+            FuncSemantics::pure_function(),
+        )
+    });
+    Some(b::call(key, vec![vector.clone(), index.clone()]))
 }
 
 pub fn vector_length_input(expr: &Expr) -> Option<&Expr> {

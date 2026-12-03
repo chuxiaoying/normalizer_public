@@ -451,6 +451,27 @@ pub enum Node {
     NumberVector {
         items: Vec<Node>,
     },
+    #[serde(rename = "value.vector_concat")]
+    VectorConcat {
+        parts: Vec<Node>,
+    },
+    #[serde(rename = "value.vector_number_at")]
+    VectorNumberAt {
+        vector: Box<Node>,
+        index: Box<Node>,
+    },
+    #[serde(rename = "value.vector_every")]
+    VectorEvery {
+        vector: Box<Node>,
+        item: String,
+        index: String,
+        predicate: Box<Node>,
+    },
+    #[serde(rename = "value.same_number")]
+    SameNumber {
+        left: Box<Node>,
+        right: Box<Node>,
+    },
     #[serde(rename = "value.fixed_tuple")]
     FixedTuple {
         items: Vec<Node>,
@@ -1272,6 +1293,26 @@ where
     }
 }
 
+
+/// Unknown-length iteration may abstract only a total, effect-free predicate.
+pub fn numeric_vector_predicate(node: &Node) -> bool {
+    match node {
+        Node::Const(_) | Node::Var { .. } => true,
+        Node::WidenInteger { value } | Node::Not { value }
+        | Node::ExactDecimalNegation { value } => numeric_vector_predicate(value),
+        Node::VectorNumberAt { vector, index } => {
+            numeric_vector_predicate(vector) && numeric_vector_predicate(index)
+        }
+        Node::SameNumber { left, right } | Node::ExactDecimalBinary { left, right, .. } => {
+            numeric_vector_predicate(left) && numeric_vector_predicate(right)
+        }
+        Node::If { cond, then, otherwise } => {
+            numeric_vector_predicate(cond) && numeric_vector_predicate(then)
+                && numeric_vector_predicate(otherwise)
+        }
+        _ => false,
+    }
+}
 /// Check the expression contract of TypeScript event and tuple observation producers.
 pub fn assert_closed_expression(node: &Node) {
     match node {
@@ -1291,7 +1332,21 @@ pub fn assert_closed_expression(node: &Node) {
             assert_closed_expression(left);
             assert_closed_expression(right);
         }
-        Node::NumberVector { items } => items.iter().for_each(assert_closed_expression),
+        Node::VectorNumberAt { vector, index } => {
+            assert_closed_expression(vector);
+            assert_closed_expression(index);
+        }
+        Node::SameNumber { left, right } => {
+            assert_closed_expression(left);
+            assert_closed_expression(right);
+        }
+        Node::VectorEvery { vector, predicate, .. } => {
+            assert_closed_expression(vector);
+            assert_closed_expression(predicate);
+        }
+        Node::NumberVector { items } | Node::VectorConcat { parts: items } => {
+            items.iter().for_each(assert_closed_expression);
+        }
         Node::If {
             cond,
             then,

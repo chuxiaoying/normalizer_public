@@ -665,9 +665,11 @@ impl Keys<'_> {
                     );
                 }
                 let class = if crate::domains::composite::vector_length_input(expression).is_some()
+                    || crate::domains::composite::vector_index_operands(expression).is_some()
                 {
                     Class::Read
                 } else if crate::domains::composite::ordered_text_map_entries(expression).is_some()
+                    || crate::domains::composite::vector_concat_operands(expression).is_some()
                 {
                     Class::Construct
                 } else {

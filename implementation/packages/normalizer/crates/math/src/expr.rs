@@ -643,6 +643,7 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
                 None => {
                     crate::domains::integer_quotient::is_quotient(self)
                         || crate::domains::composite::vector_length_input(self).is_some()
+                        || crate::domains::composite::vector_index_operands(self).is_some()
                         || crate::domains::composite::is_decimal_field(self)
                         || crate::domains::completion::is_decimal_value(self)
                 }

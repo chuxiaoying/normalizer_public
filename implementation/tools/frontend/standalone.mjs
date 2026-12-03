@@ -621,6 +621,12 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const declaration = localClassAtConstruction(node, node.getSourceFile());
       if (declaration) return {op: 'construct-local-class', declaration};
     }
+    if (ts.isArrayLiteralExpression(node) && node.elements.some(ts.isSpreadElement)
+        && scalarAt(node) === 'number[]') {
+      return {op: 'vector-spread', parts: node.elements.map(part => ts.isSpreadElement(part)
+        ? {spread: true, value: lower(part.expression)}
+        : {spread: false, value: lower(part)})};
+    }
     if (ts.isObjectLiteralExpression(node)) {
       return {op: 'make-record', parts: node.properties.map(prop => {
         if (ts.isSpreadAssignment(prop)) return {kind: 'spread', value: lower(prop.expression)};
@@ -657,6 +663,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       const type = fieldDomain(node, node.name.text);
       if (type) return {op: 'typed-field', record: lower(node.expression),
         key: {op: 'literal', type: 'string', value: textWireValue(node.name.text)}, type, name: node.name.text};
+    }
+    if (ts.isElementAccessExpression(node) && !node.questionDotToken
+        && scalarAt(node.expression) === 'number[]' && scalarAt(node.argumentExpression) === 'number') {
+      return {op: 'vector-number-at', vector: lower(node.expression), index: lower(node.argumentExpression)};
     }
     if (ts.isElementAccessExpression(node) && !node.questionDotToken
         && unwrap(node.expression).kind !== ts.SyntaxKind.ThisKeyword) {
@@ -714,6 +724,28 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const awaited = ts.isAwaitExpression(node);
     const call = awaited ? unwrap(node.expression) : node;
     if (!ts.isCallExpression(call)) return;
+    if (!awaited && !call.questionDotToken && ts.isPropertyAccessExpression(call.expression)
+        && !call.expression.questionDotToken && bindings
+        && libraryDeclaration(bindings.getResolvedSignature(call)?.getDeclaration())) {
+      const {expression: owner, name} = call.expression;
+      if (name.text === 'every' && scalarAt(owner) === 'number[]' && call.arguments.length === 1) {
+        const callback = unwrap(call.arguments[0]);
+        const [item, index, ...others] = ts.isArrowFunction(callback) ? callback.parameters : [];
+        if (item && !others.length && !ts.isBlock(callback.body)
+            && callback.parameters.every(param => ts.isIdentifier(param.name)
+              && !param.dotDotDotToken && !param.initializer)
+            && scalarAt(callback.body) === 'bool') {
+          return {op: 'vector-every', vector: lower(owner), item: item.name.text,
+            index: index?.name.text, predicate: lower(callback.body)};
+        }
+      }
+      const globalObject = ts.isIdentifier(owner) && owner.text === 'Object'
+        && bindings.getSymbolAtLocation(owner)?.declarations?.every(libraryDeclaration);
+      if (globalObject && name.text === 'is' && call.arguments.length === 2
+          && call.arguments.every(argument => !ts.isSpreadElement(argument) && scalarAt(argument) === 'number')) {
+        return {op: 'same-number', left: lower(call.arguments[0]), right: lower(call.arguments[1])};
+      }
+    }
     if (bindings && !call.arguments.some(ts.isSpreadElement)) {
       const callee = unwrap(call.expression);
       const prop = ts.isPropertyAccessExpression(callee) ? callee.name
@@ -1210,6 +1242,39 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
       }
       expectCondition(expr.target.length !== 2 || field !== 'length', 'unexpected direct vector length');
       fail('length requires a direct declared non-null readonly Vector');
+    }
+    if (expr.op === 'vector-number-at') {
+      const vector = lowerChild(expr.vector), index = lowerChild(expr.index);
+      if (vector.type !== 'number[]' || index.type !== 'number')
+        fail('numeric vector positions need an acquired vector and numeric index');
+      return {type: 'number', node: internal('value.vector_number_at', {vector: vector.node, index: index.node})};
+    }
+    if (expr.op === 'same-number') {
+      const left = lowerChild(expr.left), right = lowerChild(expr.right);
+      if (left.type !== 'number' || right.type !== 'number') fail('numeric SameValue needs two numbers');
+      return {type: 'bool', node: internal('value.same_number', {left: left.node, right: right.node})};
+    }
+    if (expr.op === 'vector-every') {
+      const vector = lowerChild(expr.vector);
+      if (vector.type !== 'number[]') fail('array every requires an acquired numeric vector');
+      const callback = new Map(lexical);
+      const item = acquisitionName(), index = acquisitionName();
+      callback.set(expr.item, {type: 'number', name: item});
+      if (expr.index !== undefined) callback.set(expr.index, {type: 'number', name: index});
+      const predicate = emitOperand(expr.predicate, callback, entryScope);
+      if (predicate.type !== 'bool') fail('array every requires a Boolean callback');
+      return {type: 'bool', node: internal('value.vector_every', {vector: vector.node,
+        item, index, predicate: predicate.node})};
+    }
+    if (expr.op === 'vector-spread') {
+      const parts = expr.parts.map(part => {
+        const value = lowerChild(part.value);
+        if (part.spread && value.type === 'number[]') return value.node;
+        if (!part.spread && value.type === 'number')
+          return internal('value.number_vector', {items: [value.node]});
+        fail('numeric vector spread requires numeric slots and acquired numeric vectors');
+      });
+      return {type: 'number[]', node: internal('value.vector_concat', {parts})};
     }
     if (expr.op === 'array') {
       if (expr.items.some(item => item.op === 'opaque')) fail('readonly Vector literal requires a closed list of numbers');
