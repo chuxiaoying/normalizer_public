@@ -1,0 +1,23 @@
+design/chapters/08-统一定形.md
+  s_85b97adf1e602f::t_bfb259d95babdd 422-423
+implementation/packages/normalizer/crates/math/src/normalize/boolean_domains.rs
+  s_85b97adf1e602f::t_2da63c9b2ff8b9 78-94,233-317,357,401,412-447
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_43471d6cc67f7e 734-736
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1e27442478bbf294ba54d22baf8b661247154d60",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
