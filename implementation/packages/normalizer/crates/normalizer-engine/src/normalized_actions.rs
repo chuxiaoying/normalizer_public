@@ -1173,6 +1173,7 @@ impl Engine<'_> {
         &mut self,
         max_iterations: usize,
         max_updates: usize,
+        inactive_tail: Option<&Node>,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1215,6 +1216,16 @@ impl Engine<'_> {
                 break;
             }
             if n == max_iterations {
+                if let Some(tail) = inactive_tail {
+                    let guard = self.node(tail, &mut frame, live.clone())?.scalar()?;
+                    if self.condition_under_path(guard, &live).as_bool() == Some(true) {
+                        exits.push((CompletionAlternative {
+                            guard: live,
+                            outcome: CompletionOutcome::Continue,
+                        }, frame));
+                        break;
+                    }
+                }
                 return Err(crate::preprocess::required(
                     "NORM-LOOP",
                     self.selected_entry.id,
@@ -1729,6 +1740,7 @@ impl Engine<'_> {
                 Action::ClosedInductionLoop {
                     max_iterations,
                     max_updates,
+                    inactive_tail,
                     setup,
                     condition,
                     update,
@@ -1737,6 +1749,7 @@ impl Engine<'_> {
                     self.action_induction_loop(
                         *max_iterations,
                         *max_updates,
+                        inactive_tail.as_ref(),
                         setup,
                         condition,
                         update,

@@ -1023,6 +1023,7 @@ pub enum Action {
     ClosedInductionLoop {
         max_iterations: usize,
         max_updates: usize,
+        inactive_tail: Option<Node>,
         setup: Vec<Action>,
         condition: Node,
         update: Vec<Action>,

@@ -3295,6 +3295,42 @@ fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
 }
 
 #[test]
+fn inactive_induction_tail_keeps_the_original_test_and_continues() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int limit) {
+                 int sum = 0;
+                 for (int i = 0; i < limit; i++) {
+                     if (i < 2) continue;
+                     if (i > 4) continue;
+                     sum += i;
+                 }
+                 return sum;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        max_iterations: 5, inactive_tail: Some(Node::Gt { .. }), condition, body, update, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected a separate certificate for the inactive tail");
+    };
+    assert!(matches!(condition, Node::Lt { right, .. }
+        if matches!(right.as_ref(), Node::Var { name } if name == "limit")));
+    let [Action::Branch { yes: before, .. }, Action::Branch { yes: after, .. },
+        Action::AssignLocal { name, .. }] = body.as_slice() else {
+        panic!("expected both original continue regions before the contribution");
+    };
+    assert_eq!(name, "sum");
+    for branch in [before, after] {
+        assert!(matches!(branch.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopNext }]));
+    }
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
 fn forward_counter_write_keeps_the_branch_and_native_update() {
     let lowered = lower(
         "class Entry {

@@ -89,6 +89,11 @@ impl CounterWidth {
         let (min, max) = self.bounds();
         (min..=max).contains(&value)
     }
+
+    fn covers(self, other: CounterWidth) -> bool {
+        let (min, max) = other.bounds();
+        self.contains(min) && self.contains(max)
+    }
 }
 
 fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
@@ -410,6 +415,8 @@ pub(crate) struct BoundedControlFor<'a> {
     pub candidate_limit: usize,
     pub max_updates: usize,
     pub step: i128,
+    pub inactive_tail: Option<(&'a str, &'a E)>,
+    host: CounterWidth,
 }
 
 const PREFIX_LIMIT: usize = 256;
@@ -541,6 +548,25 @@ impl<'a> AcquiredStartFor<'a> {
     }
 }
 
+// Every leading test here reads only the private counter and a constant.
+// Once a monotone test always continues, no remaining body action can run.
+fn inactive_tail<'a>(body: &'a [S], counter: &str, start: i128, step: i128) -> Option<(i128, &'a E)> {
+    for statement in body {
+        let S::If { cond, then_block, else_block: None } = statement else { return None };
+        if !matches!(then_block.as_slice(), [S::LoopContinue]) {
+            return None;
+        }
+        let (edge, op) = counter_comparison(counter, cond)?;
+        let edge = literal(edge)?;
+        match (step, op) {
+            (1, B::Ge) | (-1, B::Le) => return Some((literal_iterations(start, edge, step, false), cond)),
+            (1, B::Gt) | (-1, B::Lt) => return Some((literal_iterations(start, edge, step, true), cond)),
+            _ => {}
+        }
+    }
+    None
+}
+
 impl<'a> BoundedControlFor<'a> {
     pub fn from_header(
         init: Option<&'a S>,
@@ -585,14 +611,25 @@ impl<'a> BoundedControlFor<'a> {
                 _ => false,
             })
         }
-        if literal_end.is_none() && !mentions_break(body) {
+        let has_break = mentions_break(body);
+        let tail = if !has_break && !inclusive {
+            bound.and_then(|name| {
+                let (iterations, guard) = inactive_tail(body, counter, start, step)?;
+                host.contains(start + iterations * step).then_some((iterations, name, guard))
+            })
+        } else {
+            None
+        };
+        if literal_end.is_none() && !has_break && tail.is_none() {
             return None;
         }
-        // A literal header already proves its full trip count. Only an
-        // input-dependent header needs a bounded prefix to prove completion.
-        let candidate_count = literal_end.map_or(PREFIX_LIMIT as i128, |end| {
-            literal_iterations(start, end, step, inclusive)
-        });
+        let candidate_count = if let Some((iterations, _, _)) = tail {
+            iterations
+        } else {
+            literal_end.map_or(PREFIX_LIMIT as i128, |end| {
+                literal_iterations(start, end, step, inclusive)
+            })
+        };
         let (host_min, host_max) = host.bounds();
         let host_end = if step.is_positive() { host_max } else { host_min };
         let host_limit = literal_iterations(start, host_end, step, true);
@@ -604,7 +641,13 @@ impl<'a> BoundedControlFor<'a> {
             candidate_limit,
             max_updates,
             step,
+            inactive_tail: tail.map(|(_, bound, guard)| (bound, guard)),
+            host,
         })
+    }
+
+    pub fn covers_bound_width(&self, ty: &JavaType) -> bool {
+        declared_counter_width(ty).is_some_and(|width| self.host.covers(width))
     }
 }
 
@@ -788,10 +831,7 @@ impl<'a> RepeatedLocalWrite<'a> {
     }
 
     pub fn accepts_bound_type(&self, bound: &JavaType) -> bool {
-        declared_counter_width(bound).is_some_and(|width| {
-            let (min, max) = width.bounds();
-            self.width.contains(min) && self.width.contains(max)
-        })
+        declared_counter_width(bound).is_some_and(|width| self.width.covers(width))
     }
 }
 

@@ -2610,12 +2610,20 @@ impl Admission<'_> {
                                 "the repeated write requires a native integer bound and stable Boolean and destination locals"));
                         }
                     }
-                    if let Some(condition) = cond.as_ref().filter(|_| {
-                        super::fixed_for::BoundedControlFor::from_header(
-                            Some(init.as_ref()), cond.as_ref(), Some(update), body,
-                        ).is_some()
-                    }) {
-                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                    if let Some(header) = super::fixed_for::BoundedControlFor::from_header(
+                        Some(init.as_ref()), cond.as_ref(), Some(update), body,
+                    ) {
+                        if let Some(condition) = cond {
+                            self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        }
+                        if let Some((bound, _)) = header.inactive_tail {
+                            if !scope.get(bound).is_some_and(|slot| {
+                                slot.initialized_local && header.covers_bound_width(&slot.ty)
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "skipping an inactive loop tail needs an acquired local bound within the counter range"));
+                            }
+                        }
                     }
                     if let Some(header) = super::fixed_for::AcquiredStartFor::from_source(
                         Some(init), cond.as_ref(), Some(update), body,

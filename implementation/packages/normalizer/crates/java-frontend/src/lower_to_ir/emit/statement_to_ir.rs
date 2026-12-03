@@ -1356,11 +1356,16 @@ impl Lowering<'_> {
                             ),
                         },
                     }];
+                    let inactive_tail = match proof.inactive_tail {
+                        Some((_, guard)) => Some(self.expression(guard, &lexical)?.1),
+                        None => None,
+                    };
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
                     (
                         Action::ClosedInductionLoop {
                             max_iterations: proof.candidate_limit,
                             max_updates: proof.max_updates,
+                            inactive_tail,
                             setup,
                             condition,
                             update,
@@ -1484,6 +1489,7 @@ impl Lowering<'_> {
                         Action::ClosedInductionLoop {
                             max_iterations: count,
                             max_updates: count,
+                            inactive_tail: None,
                             setup,
                             condition,
                             update,
