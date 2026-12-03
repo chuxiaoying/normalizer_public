@@ -1,0 +1,13 @@
+intent: 对同一个外部方法分别传入数值和文本，按各次调用选中的签名保留实参和完成类型。
+entry: src/View.ts#onLoad
+expected:
+  schema: normalizer.pers/1
+  entry:
+    function: src/View.ts#onLoad
+    returns: void
+  P:
+    parameters: {}
+  S:
+    - call: {external: src/View.ts#service.read, args: ['3'], returns: number, result: $e_0}
+    - call: {external: src/View.ts#service.read, args: ['"label"'], returns: text, result: $e_1}
+  R: void

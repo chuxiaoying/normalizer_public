@@ -63,6 +63,25 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (alias?.getSourceFile() === sf && ts.isTypeAliasDeclaration(alias) && ts.isTypeLiteralNode(alias.type))
       return alias.name.text;
   }
+  function resolvedPortDomain(type) {
+    const seen = new Set();
+    let dimensions = '';
+    while (type && !seen.has(type)) {
+      const domain = isNullableTextType(type) ? 'text?'
+        : type.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(type) ?? sourceRecord(type);
+      if (domain) return domain + dimensions;
+      if (!checker.isArrayType(type)) break;
+      seen.add(type);
+      dimensions += '[]';
+      [type] = checker.getTypeArguments(type);
+    }
+    fail('external port requires a closed business type');
+  }
+  function portDomain(written, resolved) {
+    return written && checker.getTypeAtLocation(written) === resolved
+      ? hostType(written, checker)
+      : resolvedPortDomain(resolved);
+  }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
     if (synchronous && callableInput(parameter, checker, scalarDomain)) {
@@ -79,7 +98,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const lowerOfficial = standardCalls(checker, fail);
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
   const typedIRReads = new Set();
-  const inputs = new Map(), ports = new Map(), stateDeclarations = new Map();
+  const inputs = new Map(), externalReceivers = new Map(), stateDeclarations = new Map();
+  const ports = [];
   const openReceivers = new Map();
   const fn = definedModuleExport(sf, entryName, fail);
   const async = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
@@ -150,28 +170,45 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       continue;
     }
     if (!st.modifiers?.some(m => m.kind === ts.SyntaxKind.DeclareKeyword) || !declaration.type ||
-        !ts.isTypeReferenceNode(declaration.type) || declaration.type.typeArguments?.length || declaration.initializer) {
+        !ts.isTypeReferenceNode(declaration.type) || declaration.initializer) {
       fail('@N external requires a declared receiver with a closed interface');
     }
     const declarations = checker.getSymbolAtLocation(declaration.type.typeName)?.declarations;
     const iface = declarations?.length === 1 && declarations[0];
-    if (!iface || iface.getSourceFile() !== sf || !ts.isInterfaceDeclaration(iface) ||
-        iface.typeParameters?.length || iface.heritageClauses?.length) {
+    if (!iface || iface.getSourceFile() !== sf || !ts.isInterfaceDeclaration(iface)) {
       fail('@N external receiver requires one source interface');
     }
-    for (const method of iface.members) {
-      if (!ts.isMethodSignature(method) || !ts.isIdentifier(method.name) || method.questionToken || method.typeParameters?.length) {
-        fail('@N external interface requires named, required methods');
+    const receiverType = checker.getTypeAtLocation(declaration.type);
+    if (receiverType.getCallSignatures().length || receiverType.getConstructSignatures().length
+        || checker.getIndexInfosOfType(receiverType).length) {
+      fail('@N external interface requires named, required methods');
+    }
+    const methods = new Map();
+    externalReceivers.set(declaration, methods);
+    for (const member of checker.getPropertiesOfType(receiverType)) {
+      const signatures = checker.getTypeOfSymbolAtLocation(member, declaration.name).getCallSignatures();
+      if (!signatures.length) fail('@N external interface requires named, required methods');
+      for (const signature of signatures) {
+        const method = signature.getDeclaration();
+        if (!method || method.getSourceFile() !== sf || !ts.isMethodSignature(method)
+            || !ts.isIdentifier(method.name) || method.questionToken || method.typeParameters?.length) {
+          fail('@N external interface requires named, required methods');
+        }
+        const synchronousPort = method.type?.kind === ts.SyntaxKind.VoidKeyword;
+        const resultType = checker.getReturnTypeOfSignature(signature);
+        const returns = synchronousPort ? 'void'
+          : portDomain(promiseValue(method.type), checker.getAwaitedType(resultType));
+        const params = closedFormals(method.parameters, 'external port', checker, (parameter, index) =>
+          portDomain(parameter.type, checker.getTypeOfSymbolAtLocation(signature.parameters[index], declaration.name)));
+        const port = {
+          id: 'port_' + ports.length, endpoint: modulePath + '#' + root + '.' + method.name.text,
+          excerpt: method.getText(sf), params: params.map(({name, type}) => ({name, type})),
+          returns, effect: synchronousPort ? 'sync' : 'async-barrier',
+          throws: rejectionNames(method, checker, sf, fail),
+        };
+        methods.set(method, port);
+        ports.push(port);
       }
-      const path = root + '.' + method.name.text;
-      if (ports.has(path)) fail('ambiguous external method ' + path);
-      ports.set(path, {
-        id: 'port_' + ports.size, endpoint: modulePath + '#' + path, declaration, method, excerpt: method.getText(sf),
-        params: closedFormals(method.parameters, 'external port', checker).map(({name, type}) => ({name, type})),
-        returns: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'void' : hostType(promiseValue(method.type), checker),
-        effect: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'sync' : 'async-barrier',
-        throws: rejectionNames(method, checker, sf, fail),
-      });
     }
   }
   const nestedState = Object.values(states).some(state => Object.values(state.fields).some(field => typeof field === 'object'));
@@ -372,9 +409,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         || call.arguments.some(ts.isSpreadElement)) return;
     const callee = unwrapParens(call.expression);
     if (!ts.isPropertyAccessExpression(callee) || callee.questionDotToken || !ts.isIdentifier(callee.expression)) return;
-    const port = ports.get(callee.expression.text + '.' + callee.name.text);
-    if (port && symbol(callee.expression) === port.declaration
-        && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
+    const methods = externalReceivers.get(symbol(callee.expression));
+    return methods?.get(checker.getResolvedSignature(call)?.getDeclaration());
   }
   function unavailableSourceCall(call, scope) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
@@ -613,13 +649,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           continue;
         }
         if (!action && ts.isCallExpression(argument)) {
-          const callee = argument.expression;
-          const external = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
-            && !callee.questionDotToken && !argument.questionDotToken
-            && callee.expression.text + '.' + callee.name.text;
-          const port = external && ports.get(external);
-          if (port?.effect === 'async-barrier' && symbol(callee.expression) === port.declaration &&
-              checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) {
+          const port = externalCall(argument);
+          if (port?.effect === 'async-barrier') {
             const args = argument.arguments.map(arg => lowerValue(arg, scope));
             const task = local();
             steps.push({op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task});
@@ -935,7 +966,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     returns: result,
     helpers,
     synchronous,
-    ports: [...ports.values()].map(({declaration: _d, method: _m, ...port}) => port),
+    ports,
     steps,
   };
 }

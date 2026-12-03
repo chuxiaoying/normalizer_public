@@ -651,6 +651,25 @@ test('VO production keeps an external call, its wait and the dependent write in 
   assert.deepEqual(write.value, { op: 'var', name: wait.name });
 });
 
+test('an inherited generic event port uses the receiver’s instantiated signature', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Base<T> { read(value: T): Promise<T>; }
+    interface Reader extends Base<number> {}
+    /** @N external */
+    declare const reader: Reader;
+    export async function load(value: number): Promise<void> {
+      const result = await reader.read(value);
+    }`);
+  const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const [call, wait] = ir.functions[entry].body.steps;
+  assert.equal(call.op, 'task_invoke');
+  assert.deepEqual(call.args, [{op: 'var', name: 'value'}]);
+  assert.deepEqual(ir.ports[call.port].params, [{name: 'value', type: 'decimal'}]);
+  assert.equal(ir.ports[call.port].returns, 'decimal');
+  assert.equal(ir.ports[call.port].endpoint, file + '#reader.read');
+  assert.deepEqual(wait.task, {op: 'var', name: call.name});
+});
+
 test('shared event receipt records cross the handoff by name', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `type Leaf = { count: number };
