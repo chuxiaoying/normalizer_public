@@ -1,0 +1,79 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-keeps-the-original-array-length/src/Batch.java
+  s_85b97adf1e602f::t_6e665178e45259 1-16
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_ae8b646164bdc5 59-64
+  s_85b97adf1e602f::t_39a194a04913d8 166,170-171,217-221,233-234,236
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-keeps-the-original-array-length/case.yaml
+  s_85b97adf1e602f::t_6e665178e45259 1-16
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-write-still-targets-the-borrowed-array/case.yaml
+  s_85b97adf1e602f::t_2fc81791684022 16-17
+  s_85b97adf1e602f::t_38e61883be64ba 1-15,18-23
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-write-still-targets-the-borrowed-array/src/Batch.java
+  s_85b97adf1e602f::t_38e61883be64ba 1-18
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_39a194a04913d8 793-794,798
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-alias-write-is-found-by-a-proved-symbolic-index/src/Batch.java
+  s_85b97adf1e602f::t_c5bc9676dcab8c 1-7,10-14
+  s_85b97adf1e602f::t_63c1a1c66fc088 8-9
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_ae8b646164bdc5 1217-1221
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_ae8b646164bdc5 84-93,101,544-547,549-551
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-keeps-the-borrowed-array-reference/case.yaml
+  s_85b97adf1e602f::t_6e665178e45259 1-13
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/failed-projection-keeps-the-borrowed-array-reference/src/Batch.java
+  s_85b97adf1e602f::t_6e665178e45259 1-16
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/writing-one-projection-keeps-another-projections-original-slot/case.yaml
+  s_85b97adf1e602f::t_c5bc9676dcab8c 1-11,13
+  s_85b97adf1e602f::t_2fc81791684022 12,14
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_4efa15f01584e8 2059-2061,2115,2127-2130
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_46e5b423219d9f 10,23-30,39-54,85-86,104,112,322-327,523-524,528-534,746,752,781-786,788-802,826-827,930,934-942
+  s_85b97adf1e602f::t_f9c022adb46d36 31-38,525,762
+  s_85b97adf1e602f::t_d7188bd6708d3c 526-527
+  s_85b97adf1e602f::t_05c5ee5fe4db3e 173-176,744-745,747-751,753-761,763-780,787,803-806,825,828-839
+  s_85b97adf1e602f::t_810f02eb89d33b 101,103,105-108
+  s_85b97adf1e602f::t_39a194a04913d8 99,943,945-951
+  s_85b97adf1e602f::t_1227709a804bbe 11-14,91-97,109-111,113-114,329,485-486,535
+  s_85b97adf1e602f::t_e7e58da8bfaa8d 98,328,487,898-899,901-904,1064-1067,1116-1119
+  s_bf25257a817dfa::t_5c48781342f762 100,944
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/writing-one-projection-keeps-another-projections-original-slot/src/Batch.java
+  s_85b97adf1e602f::t_2fc81791684022 10-11
+  s_85b97adf1e602f::t_c5bc9676dcab8c 1-9,12-13
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_9089d32d835e8b 1363-1367
+  s_85b97adf1e602f::t_07ad85847bc0c1 180-181
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/projected-alias-write-is-found-by-a-proved-symbolic-index/case.yaml
+  s_85b97adf1e602f::t_c5bc9676dcab8c 2-12
+  s_85b97adf1e602f::t_63c1a1c66fc088 1,13-14,18
+  s_85b97adf1e602f::t_07ad85847bc0c1 15-17
+implementation/packages/normalizer/crates/math/src/normalize/boolean/implication.rs
+  s_85b97adf1e602f::t_f9c022adb46d36 4,44-47
+  s_85b97adf1e602f::t_9089d32d835e8b 38-43,48-51
+  s_85b97adf1e602f::t_07ad85847bc0c1 52-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "07a2316b491802e7fdc2dd96d38fc9187da6c14d",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
