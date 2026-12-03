@@ -2432,6 +2432,76 @@ fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
 }
 
 #[test]
+fn generic_constructor_selects_a_field_after_acquiring_both_arguments() {
+    let lowered = lower(
+        "class Choice<T> {
+             final T selected;
+             final T fallback;
+             Choice(T preferred, T fallback) {
+                 this.selected = null == preferred ? fallback : preferred;
+                 this.fallback = fallback;
+             }
+         }
+         class Entry {
+             static String alternate() { return \"regular\"; }
+             static String run(boolean priority) {
+                 Choice<String> choice = new Choice<String>(priority ? \"express\" : null, alternate());
+                 return choice.selected + choice.fallback;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the constructed product to be bound before its fields are read");
+    };
+    let Action::Let {
+        value:
+            Node::LetValue {
+                name: preferred,
+                initializer,
+                body,
+                ..
+            },
+        ..
+    } = &steps[0]
+    else {
+        panic!("expected the first constructor argument to be acquired");
+    };
+    assert!(matches!(initializer.as_ref(), Node::If { .. }));
+    let Node::LetValue {
+        name: fallback,
+        initializer,
+        body,
+        ..
+    } = body.as_ref()
+    else {
+        panic!("expected the second constructor argument to be acquired before field selection");
+    };
+    assert!(
+        matches!(initializer.as_ref(), Node::Invoke { function, .. } if function == "Entry.alternate")
+    );
+    let Node::ConstructRecord {
+        arguments,
+        field_arguments,
+        ..
+    } = body.as_ref()
+    else {
+        panic!("expected both fields on the newly constructed object");
+    };
+    assert_eq!(
+        field_arguments,
+        &[("selected".into(), 0), ("fallback".into(), 1)]
+    );
+    assert!(
+        matches!(arguments.as_slice(), [Node::If { cond, then, otherwise }, Node::Var { name }]
+        if matches!(cond.as_ref(), Node::TextNullTest { value, different: false }
+            if matches!(value.as_ref(), Node::Var { name } if name == preferred))
+            && matches!(then.as_ref(), Node::Var { name } if name == fallback)
+            && matches!(otherwise.as_ref(), Node::Var { name } if name == preferred)
+            && name == fallback)
+    );
+}
+
+#[test]
 fn generic_product_construction_preserves_the_integral_slot_and_its_actual() {
     for arguments in ["<String>", "<>"] {
         let source = format!("class Label<T> {{

@@ -3,7 +3,9 @@
 //! supply their types. Nothing is inferred from a class or field name.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
-use simulator_parser::{JavaClass, JavaExpr as E, JavaProgram, JavaStatement as S, JavaType};
+use simulator_parser::{
+    JavaBinOp, JavaClass, JavaExpr as E, JavaLit, JavaProgram, JavaStatement as S, JavaType,
+};
 
 #[derive(Debug)]
 enum ArgumentType<'a> {
@@ -14,8 +16,66 @@ enum ArgumentType<'a> {
 #[derive(Debug)]
 pub(crate) struct Product<'a> {
     class: &'a JavaClass,
-    field_from_argument: Vec<(&'a str, usize)>,
+    fields: Vec<(&'a str, FieldInitializer)>,
     argument_types: Vec<ArgumentType<'a>>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) enum FieldInitializer {
+    Argument(usize),
+    IfNull {
+        tested: usize,
+        when_null: usize,
+        otherwise: usize,
+    },
+}
+
+fn field_initializer(
+    value: &E,
+    parameters: &[(JavaType, String)],
+    field_type: &JavaType,
+) -> Option<FieldInitializer> {
+    let argument = |value: &E| {
+        let E::Ident(name) = value else { return None };
+        parameters
+            .iter()
+            .position(|(ty, parameter)| name == parameter && ty == field_type)
+    };
+    let E::Ternary {
+        cond,
+        then_expr,
+        else_expr,
+    } = value
+    else {
+        return argument(value).map(FieldInitializer::Argument);
+    };
+    let E::BinOp {
+        op: op @ (JavaBinOp::Eq | JavaBinOp::Ne),
+        left,
+        right,
+    } = cond.as_ref()
+    else {
+        return None;
+    };
+    let name = match (left.as_ref(), right.as_ref()) {
+        (E::Ident(name), E::Lit(JavaLit::Null)) | (E::Lit(JavaLit::Null), E::Ident(name)) => name,
+        _ => return None,
+    };
+    let tested = parameters
+        .iter()
+        .position(|(ty, parameter)| name == parameter && matches!(ty, JavaType::Class(_)))?;
+    let yes = argument(then_expr)?;
+    let no = argument(else_expr)?;
+    let (when_null, otherwise) = if *op == JavaBinOp::Eq {
+        (yes, no)
+    } else {
+        (no, yes)
+    };
+    Some(FieldInitializer::IfNull {
+        tested,
+        when_null,
+        otherwise,
+    })
 }
 
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
@@ -38,7 +98,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             && !class.is_abstract())
         .then_some(Product {
             class,
-            field_from_argument: Vec::new(),
+            fields: Vec::new(),
             argument_types: Vec::new(),
         });
     };
@@ -70,28 +130,21 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             _ => None,
         })
         .collect::<Option<Vec<_>>>()?;
-    let mut field_from_argument = Vec::new();
+    let mut fields = Vec::new();
     for statement in constructor.body()? {
         let S::Assign {
             target: E::FieldAccess { target, field },
-            value: E::Ident(argument),
+            value,
             is_compound: false,
         } = statement
         else {
             return None;
         };
-        let E::Ident(receiver) = target.as_ref() else {
-            raise(Unexpected, "unobserved condition R49", None, None);
-        };
-        normalizer_feedback::expect_condition(receiver == "this", true, "unobserved condition R51");
-        if field_from_argument.iter().any(|(prior, _)| *prior == field.as_str()) {
+        if !matches!(target.as_ref(), E::Ident(receiver) if receiver == "this")
+            || fields.iter().any(|(prior, _)| *prior == field.as_str())
+        {
             return None;
         }
-        let (index, _) = constructor
-            .params()
-            .iter()
-            .enumerate()
-            .find(|(_, (_, name))| name == argument)?;
         let field = class
             .fields()
             .iter()
@@ -100,18 +153,20 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             || !field.is_final()
             || field.has_initializer()
             || !field.annotations().is_empty()
-            || field.java_type() != &constructor.params()[index].0
         {
             return None;
         }
-        field_from_argument.push((field.name(), index));
+        fields.push((
+            field.name(),
+            field_initializer(value, constructor.params(), field.java_type())?,
+        ));
     }
-    if field_from_argument.len() != class.fields().len() {
+    if fields.len() != class.fields().len() {
         return None;
     }
     Some(Product {
         class,
-        field_from_argument,
+        fields,
         argument_types,
     })
 }
@@ -202,8 +257,8 @@ impl<'program> InstantiatedProduct<'program, '_> {
         self.proof.class.full_name()
     }
 
-    pub(crate) fn bindings(&self) -> &[(&'program str, usize)] {
-        &self.proof.field_from_argument
+    pub(crate) fn fields(&self) -> &[(&'program str, FieldInitializer)] {
+        &self.proof.fields
     }
 
     pub(crate) fn arity(&self) -> usize {
@@ -222,11 +277,17 @@ impl<'program> InstantiatedProduct<'program, '_> {
     }
 
     pub(crate) fn field_type(&self, field: &str) -> Option<JavaType> {
-        let (_, index) = self
+        let (_, initializer) = self
             .proof
-            .field_from_argument
+            .fields
             .iter()
             .find(|(name, _)| *name == field)?;
-        self.argument_type(*index).cloned()
+        let index = match initializer {
+            FieldInitializer::Argument(index)
+            | FieldInitializer::IfNull {
+                when_null: index, ..
+            } => *index,
+        };
+        self.argument_type(index).cloned()
     }
 }

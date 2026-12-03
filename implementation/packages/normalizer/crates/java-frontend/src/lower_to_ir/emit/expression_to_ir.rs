@@ -116,6 +116,80 @@ impl<'a> Lowering<'a> {
         }))
     }
 
+    fn construct_generic_product(
+        &mut self,
+        proof: &crate::admission::generic_product::InstantiatedProduct<'_, '_>,
+        arguments: Vec<Node>,
+    ) -> Node {
+        use crate::admission::generic_product::FieldInitializer;
+        let direct = proof
+            .fields()
+            .iter()
+            .map(|(field, initializer)| match initializer {
+                FieldInitializer::Argument(index) => Some(((*field).to_owned(), *index)),
+                FieldInitializer::IfNull { .. } => None,
+            })
+            .collect::<Option<Vec<_>>>();
+        if let Some(field_arguments) = direct {
+            return Node::ConstructRecord {
+                nominal: proof.name(),
+                arguments,
+                field_arguments,
+            };
+        }
+        // Evaluate all actuals in source order before using any of them in a field.
+        let names = arguments
+            .iter()
+            .map(|_| {
+                let name = format!("<product-argument:{}>", self.next_pattern);
+                self.next_pattern += 1;
+                name
+            })
+            .collect::<Vec<_>>();
+        let argument = |index: usize| Node::Var {
+            name: names[index].clone(),
+        };
+        let values = proof
+            .fields()
+            .iter()
+            .map(|(_, initializer)| match *initializer {
+                FieldInitializer::Argument(index) => argument(index),
+                FieldInitializer::IfNull {
+                    tested,
+                    when_null,
+                    otherwise,
+                } => Node::If {
+                    cond: Box::new(Node::TextNullTest {
+                        value: Box::new(argument(tested)),
+                        different: false,
+                    }),
+                    then: Box::new(argument(when_null)),
+                    otherwise: Box::new(argument(otherwise)),
+                },
+            })
+            .collect();
+        let product = Node::ConstructRecord {
+            nominal: proof.name(),
+            arguments: values,
+            field_arguments: proof
+                .fields()
+                .iter()
+                .enumerate()
+                .map(|(index, (field, _))| ((*field).to_owned(), index))
+                .collect(),
+        };
+        names
+            .into_iter()
+            .zip(arguments)
+            .rev()
+            .fold(product, |body, (name, initializer)| Node::LetValue {
+                name,
+                initializer: Box::new(initializer),
+                body: Box::new(body),
+                returns: Ty::Ref,
+            })
+    }
+
     pub(super) fn boolean_as_text(cond: Box<Node>) -> Box<Node> {
         Box::new(Node::If {
             cond,
@@ -559,18 +633,7 @@ impl<'a> Lowering<'a> {
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                (
-                    domain,
-                    Node::ConstructRecord {
-                        nominal: proof.name(),
-                        arguments,
-                        field_arguments: proof
-                            .bindings()
-                            .iter()
-                            .map(|(field, index)| ((*field).to_owned(), *index))
-                            .collect(),
-                    },
-                )
+                (domain, self.construct_generic_product(&proof, arguments))
             }
             J::New { java_type, args } => {
                 let Domain::Object(layout) = self.local_domain(java_type)? else {
