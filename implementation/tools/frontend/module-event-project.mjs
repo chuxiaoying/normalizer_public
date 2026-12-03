@@ -12,9 +12,10 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
   function kernelType(domain, seen = new Set()) {
     if (domain.endsWith('[]')) return `vector<${kernelType(domain.slice(0, -2), seen)}>`;
     if (Object.hasOwn(carriers, domain)) return carriers[domain];
-    const record = event.types[domain];
-    if (!record || seen.has(domain)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
-    const next = new Set(seen).add(domain);
+    const name = domain.endsWith('?') ? domain.slice(0, -1) : domain;
+    const record = event.types[name];
+    if (!record || seen.has(name)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
+    const next = new Set(seen).add(name);
     const fields = Object.entries(record.fields).map(([key, type]) => key + ':' + kernelType(type, next));
     return `record<${fields.join(',')}>`;
   }

@@ -341,6 +341,26 @@ test('event calls share their source helper but keep their resolved value domain
   assert.deepEqual(writeCount.value, {op: 'var', name: count.name});
 });
 
+test('an event write keeps the nullable source record and guards the member acquisition', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `/** @N entryState */
+    const counter = { count: 0 };
+    type Input = { units: number };
+    export async function write(input: Input | null): Promise<void> {
+      counter.count = input?.units ?? 0;
+    }`);
+  const handoff = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'write'});
+  const {entry, project: ir} = handoff;
+  assert.deepEqual(ir.entry_contexts[entry].parameters.input, {position: 0, type: 'Input?'});
+  assert.deepEqual(ir.functions[entry].params, [{name: 'input', type: 'record<units:decimal>'}]);
+  const [write] = bodyOf(handoff).steps;
+  assert.deepEqual(write.target, ['counter', 'count']);
+  assert.equal(write.op, 'write_state');
+  assert.deepEqual(write.value.cond, {op: 'reference_present', value: {op: 'var', name: 'input'}});
+  assert.deepEqual(write.value.then, {op: 'value.field', name: 'units', value: {op: 'var', name: 'input'}});
+  assert.deepEqual(write.value.else, {op: 'widen_integer', value: {op: 'const', type: 'number', value: '0'}});
+});
+
 test('an event port keeps the declared exception identity in its serialized handoff', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `class __proto__ extends Error {}

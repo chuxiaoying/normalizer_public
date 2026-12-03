@@ -57,6 +57,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function formalDomain(declaration) {
     return scalarDomain(checker.getTypeAtLocation(declaration.type)) ?? hostType(declaration.type, checker);
   }
+  function sourceRecord(declared) {
+    const [alias] = declared.aliasSymbol?.declarations ?? [];
+    if (alias?.getSourceFile() === sf && ts.isTypeAliasDeclaration(alias) && ts.isTypeLiteralNode(alias.type))
+      return alias.name.text;
+  }
+  function entryDomain(parameter) {
+    const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
+    if (declared?.isUnion() && declared.types.length === 2
+        && declared.types.some(member => member.flags & ts.TypeFlags.Null)) {
+      const name = sourceRecord(checker.getNonNullableType(declared));
+      if (name) return name + '?';
+    }
+    return hostType(parameter.type, checker);
+  }
   const lowerOfficial = standardCalls(checker, fail);
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
   const typedIRReads = new Set();
@@ -88,7 +102,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   const result = synchronous ? 'void'
     : hostType(promiseValue(fn.type, options.valueResult ? undefined : ts.SyntaxKind.VoidKeyword), checker);
-  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker).entries()) {
+  for (const [position, p] of closedFormals(fn.parameters, modulePath + '#' + entryName, checker, entryDomain).entries()) {
     parameters[p.name] = {position, type: p.type};
     inputs.set(p.name, p.declaration);
   }
@@ -208,7 +222,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         && checker.getTypeAtLocation(n.operand).flags & ts.TypeFlags.BooleanLike) {
       return {op: 'not', value: lowerValue(n.operand, scope)};
     }
-    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken) { panic.unexpected("coverage blind spot: frontend/module-event.mjs:209:102"); }
+    if ((ts.isPropertyAccessExpression(n) || ts.isElementAccessExpression(n)) && n.questionDotToken)
+      fail('optional event member access requires a checked fallback');
     const member = staticMemberName(n);
     if (member !== undefined) {
       const fields = [];
@@ -239,6 +254,32 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     if (ts.isBinaryExpression(n)) {
       const operator = n.operatorToken.kind;
+      if (operator === ts.SyntaxKind.QuestionQuestionToken) {
+        const selected = unwrapParens(n.left);
+        if ((ts.isPropertyAccessExpression(selected) || ts.isElementAccessExpression(selected)) && selected.questionDotToken) {
+          const source = unwrapParens(selected.expression);
+          const key = ts.isPropertyAccessExpression(selected) ? selected.name.text
+            : ts.isStringLiteral(selected.argumentExpression) ? selected.argumentExpression.text : undefined;
+          const owner = checker.getNonNullableType(checker.getTypeAtLocation(source));
+          const field = key !== undefined && checker.getPropertyOfType(owner, key);
+          const record = types[sourceRecord(owner)];
+          if (!ts.isIdentifier(source) || !record || !field || !Object.hasOwn(record.fields, key)
+              || !scalarDomain(checker.getTypeAtLocation(n))) {
+            fail('optional event member access needs an acquired record and a checked scalar fallback');
+          }
+          // A frame slot already holds the receiver. The missing branch never
+          // reads its member, and the selected fallback is acquired once.
+          const receiver = lowerValue(source, scope);
+          const cond = {op: 'reference_present', value: receiver};
+          const member = {op: 'value.field', value: receiver, name: key};
+          const fallback = lowerValue(n.right, scope);
+          const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
+          const then = isNullableTextType(fieldType)
+            ? {op: 'value.text_null_fallback', value: member, fallback}
+            : member;
+          return {op: 'if', cond, then, else: fallback};
+        }
+      }
       const compare = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken].includes(operator);
       const checked = (node, flag) => {
         const type = checker.getTypeAtLocation(node);

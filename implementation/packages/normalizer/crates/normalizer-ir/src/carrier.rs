@@ -1201,6 +1201,7 @@ pub fn assert_closed_expression(node: &Node) {
         | Node::ReadState { .. }
         | Node::ExactNumericTruth { .. } => {}
         Node::Field { value, .. }
+        | Node::ReferencePresent { value }
         | Node::Not { value }
         | Node::WidenInteger { value }
         | Node::ExactDecimalNegation { value } => assert_closed_expression(value),
