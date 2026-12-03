@@ -686,15 +686,19 @@ impl<'a> Lowering<'a> {
                 target_type: JavaType::Primitive(target),
                 operand,
             } => {
-                if target != "long" {
-                    normalizer_feedback::unreachable!(
-                        "source expression admission only lowers the primitive long cast"
-                    );
-                }
-                let (Integer, operand) = self.expression(operand, scope)? else {
-                    return None;
+                let value = match self.primitive_expression(operand, scope)? {
+                    (Integer, operand) => operand,
+                    (Domain::NativeDecimal, operand) => Node::DecimalToSignedInteger {
+                        value: Box::new(operand),
+                        width: match target.as_str() {
+                            "int" => WordWidth::Int32,
+                            "long" => WordWidth::Int64,
+                            _ => normalizer_feedback::unreachable!("admitted decimal cast has a signed integer target"),
+                        },
+                    },
+                    _ => return None,
                 };
-                (Integer, operand)
+                (Integer, value)
             }
             J::Ternary {
                 cond,

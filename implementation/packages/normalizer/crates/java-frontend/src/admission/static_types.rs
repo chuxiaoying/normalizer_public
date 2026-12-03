@@ -1806,11 +1806,22 @@ impl Admission<'_> {
                     }
                 }
             }
-            E::Cast { operand, .. } => {
-                if self.expression(operand, scope)?.is_native_decimal() {
-                    return Err(self.diagnostic("NORM-DECIMAL-OP", "尚无原生小数转整数的取整合同"));
+            E::Cast { target_type, operand } => {
+                let source = self.expression(operand, scope)?.primitive_operand();
+                let JavaType::Primitive(target) = target_type else {
+                    return Ok(declared());
+                };
+                match (target.as_str(), source) {
+                    ("int" | "long", Kind::Float | Kind::Double) | ("long", Kind::Number) => Kind::Number,
+                    ("int", Kind::Number) if self.integer_width(operand, scope) == Some(IntegerWidth::IntFamily) => {
+                        Kind::Number
+                    }
+                    ("int", Kind::Number) => return Err(self.diagnostic("NORM-EXPRESSION",
+                        "long-to-int narrowing requires a native integer narrowing contract")),
+                    ("int" | "long", _) => return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                        "a primitive integer cast requires a numeric operand")),
+                    _ => declared(),
                 }
-                declared()
             }
             E::ArrayAccess { target, index } => {
                 if self.expression(target, scope)? != Kind::Sequence {

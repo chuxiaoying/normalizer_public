@@ -162,6 +162,13 @@ fn coefficient(expr: &Expr) -> Option<(BigInt, u32)> {
     }
 }
 
+pub fn to_saturated_integer_literal(expr: &Expr, min: i64, max: i64) -> Option<Expr> {
+    let (value, scale) = coefficient(expr)?;
+    check_expansion(scale);
+    let whole = value / BigInt::from(10).pow(scale);
+    Some(b::lit_integer(whole.clamp(BigInt::from(min), BigInt::from(max))))
+}
+
 /// Lower integral lattice endpoint for a literal that is actually fractional.
 pub(crate) fn fractional_floor(expr: &Expr) -> Option<BigInt> {
     let View::Literal(value, scale) = view(expr)? else {

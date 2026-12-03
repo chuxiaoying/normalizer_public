@@ -3956,6 +3956,34 @@ fn headerless_induction_keeps_the_call_before_the_body_break() {
 }
 
 #[test]
+fn explicit_decimal_cast_keeps_its_acquired_operand_and_signed_target() {
+    use normalizer_ir::carrier::WordWidth;
+
+    for (target, width) in [("int", WordWidth::Int32), ("long", WordWidth::Int64)] {
+        let entry = lower(&format!(
+            "class Entry {{
+                static double allocation() {{ return -2.75; }}
+                static {target} run(boolean capped) {{
+                    double amount = capped ? 3000000000.0 : allocation();
+                    return ({target}) amount;
+                }}
+            }}"
+        ));
+        let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+            panic!("expected the source local and return");
+        };
+        let [Action::Let { value: Node::If { otherwise, .. }, .. }, Action::Return {
+            value: Node::DecimalToSignedInteger { value, width: target },
+        }] = steps.as_slice() else {
+            panic!("expected the conditional local and explicit cast");
+        };
+        assert!(matches!(otherwise.as_ref(), Node::Invoke { function, .. } if function.ends_with(".allocation")));
+        assert!(matches!(value.as_ref(), Node::Var { name } if name == "amount"));
+        assert_eq!(*target, width);
+    }
+}
+
+#[test]
 fn an_exact_floating_counter_preserves_its_storage_comparison_and_update() {
     use normalizer_ir::carrier::ExactDecimalOperator;
     let lowered = lower(

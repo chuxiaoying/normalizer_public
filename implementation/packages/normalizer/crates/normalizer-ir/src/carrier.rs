@@ -468,6 +468,13 @@ pub enum Node {
     ExactDecimalNegation {
         value: Box<Node>,
     },
+    /// Source conversion from a finite exact decimal. Truncate toward zero,
+    /// then saturate to the signed target's range.
+    #[serde(skip_deserializing)]
+    DecimalToSignedInteger {
+        value: Box<Node>,
+        width: WordWidth,
+    },
     ExactDecimalBinary {
         operator: ExactDecimalOperator,
         left: Box<Node>,

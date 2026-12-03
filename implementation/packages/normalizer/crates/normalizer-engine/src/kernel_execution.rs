@@ -1796,6 +1796,21 @@ impl<'a> Engine<'a> {
                     math::domains::decimal::negate(value.scalar()?),
                 ))
             }
+            Node::DecimalToSignedInteger { value, width } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                normalizer_feedback::assert_invariant!(
+                    value.ty() == Ty::Decimal,
+                    "saturating integer conversion requires an acquired decimal"
+                );
+                let bounds = match width {
+                    WordWidth::Int32 => (i64::from(i32::MIN), i64::from(i32::MAX)),
+                    WordWidth::Int64 => (i64::MIN, i64::MAX),
+                };
+                let result = self.decimal_to_signed_integer(&value.scalar()?, active, bounds)?;
+                Ok(Value::Term(Ty::Integer, self.normalize_execution_value(result)))
+            }
             Node::ExactDecimalBinary {
                 operator: op,
                 left,
@@ -3252,6 +3267,38 @@ impl<'a> Engine<'a> {
             remaining = later;
         }
         result_is_acquired(self, fallback, &remaining)
+    }
+
+    fn decimal_to_signed_integer(
+        &mut self, value: &Expr, path: Expr, (min, max): (i64, i64),
+    ) -> Result<Expr> {
+        self.budget();
+        if let Some(literal) = math::domains::decimal::to_saturated_integer_literal(value, min, max) {
+            return Ok(literal);
+        }
+        let (arms, fallback) = value.as_total_case_when().ok_or_else(|| {
+            crate::preprocess::required(
+                "NORM-DECIMAL-OP", self.selected_entry.id,
+                "integer conversion requires a proved finite decimal value on each acquired path",
+                "保留原显式转换，补齐其实际小数取值证明。",
+            )
+        })?;
+        let mut remaining = path;
+        let mut converted = Vec::with_capacity(arms.len());
+        for (test, arm) in arms {
+            let guard = self.condition_under_path(test.clone(), &remaining);
+            let (selected, later) = b::first_match_domains(remaining, &guard);
+            if selected.as_bool() != Some(false) {
+                let branch = self.decimal_to_signed_integer(arm, selected, (min, max))?;
+                if later.as_bool() == Some(false) {
+                    return Ok(b::case_when(converted, branch));
+                }
+                converted.push((guard, branch));
+            }
+            remaining = later;
+        }
+        let default = self.decimal_to_signed_integer(fallback, remaining, (min, max))?;
+        Ok(b::case_when(converted, default))
     }
 
     fn acquired_integer_choice_operand(&self, value: &Expr, path: &Expr) -> bool {

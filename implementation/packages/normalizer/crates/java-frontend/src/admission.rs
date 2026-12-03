@@ -2747,7 +2747,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::Cast {
             target_type,
             operand,
-        } if matches!(target_type, JavaType::Primitive(n) if n == "long") => {
+        } if matches!(target_type, JavaType::Primitive(n) if matches!(n.as_str(), "int" | "long")) => {
             expr(operand, at, calls)?
         }
         E::BinOp {
