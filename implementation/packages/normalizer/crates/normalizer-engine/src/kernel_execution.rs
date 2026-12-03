@@ -2469,7 +2469,7 @@ impl<'a> Engine<'a> {
                     index.ty() == Ty::Integer,
                     "ordered row index must be an exact integer"
                 );
-                self.index_ordered_rows(*rows, index.scalar()?, path)
+                self.index_acquired_rows(rows, index.scalar()?, &path)
             }
             Node::OrderedRowPresent { row, present } => {
                 let Some((row, path)) = self.node_operand(row, env, path)? else {

@@ -22,6 +22,40 @@ impl Rows {
     }
 }
 
+/// A Java local can choose between already acquired row sets. The
+/// selection stores their identities and leaves both query layouts intact.
+#[derive(Clone, PartialEq)]
+pub(super) enum AcquiredRows {
+    Bound(Box<Rows>),
+    Choice {
+        condition: Expr,
+        yes: Box<AcquiredRows>,
+        no: Box<AcquiredRows>,
+    },
+}
+
+impl AcquiredRows {
+    pub(super) fn select(condition: Expr, yes: Self, no: Self) -> Self {
+        if yes == no {
+            return yes;
+        }
+        Self::Choice {
+            condition,
+            yes: Box::new(yes),
+            no: Box::new(no),
+        }
+    }
+
+    pub(super) fn length_expr(&self) -> Expr {
+        match self {
+            Self::Bound(rows) => rows.length_expr(),
+            Self::Choice { condition, yes, no } => {
+                b::case_when(vec![(condition.clone(), yes.length_expr())], no.length_expr())
+            }
+        }
+    }
+}
+
 /// A selected row has already passed the same ordering admission as FIRST.
 pub(super) struct OrderedRows {
     input: RelationExpr,
@@ -591,16 +625,84 @@ impl<'a> Engine<'a> {
         }
     }
 
+    // Resolve input identities before evaluating a relation operation. A
+    // second selected input is resolved under the first input's active arm.
+    fn with_acquired_row_inputs(
+        &mut self,
+        sources: &[&str],
+        env: &Env,
+        path: &Expr,
+        evaluate: &impl Fn(&mut Self, &Env, &Expr) -> Result<Value>,
+    ) -> Result<Value> {
+        let selected = sources.iter().find_map(|&name| match env.get(name) {
+            Some(Value::Rows(AcquiredRows::Choice { condition, yes, no })) => {
+                Some((name, condition, yes.as_ref(), no.as_ref()))
+            }
+            _ => None,
+        });
+        let Some((name, condition, yes, no)) = selected else {
+            return evaluate(self, env, path);
+        };
+        self.with_row_choice(condition, path, &mut |engine, taken, active| {
+            let mut local = env.clone();
+            let source = if taken { yes } else { no };
+            local.insert(name.to_owned(), Value::Rows(source.clone()));
+            engine.with_acquired_row_inputs(sources, &local, active, evaluate)
+        })
+    }
+
+    fn with_row_choice(
+        &mut self,
+        condition: &Expr,
+        path: &Expr,
+        observe: &mut impl FnMut(&mut Self, bool, &Expr) -> Result<Value>,
+    ) -> Result<Value> {
+        self.budget();
+        let condition = self.condition_under_path(condition.clone(), path);
+        let active_path = |guard| self.normalize_execution_value(
+            self.normal_path(b::and(path.clone(), guard)),
+        );
+        let yes = active_path(condition.clone());
+        let no = active_path(b::not(condition.clone()));
+        if yes.as_bool() == Some(false) {
+            return observe(self, false, &no);
+        }
+        if no.as_bool() == Some(false) {
+            return observe(self, true, &yes);
+        }
+        let yes = observe(self, true, &yes)?;
+        let no = observe(self, false, &no)?;
+        self.choose(condition, yes, no)
+    }
+
     pub(super) fn projected_union_count(
-        &self,
+        &mut self,
         binding: &str,
         first: &(String, String),
         remaining: &[(String, String)],
         env: &mut Env,
+        path: &Expr,
     ) -> Result<()> {
+        let sources: Vec<_> = std::iter::once(first)
+            .chain(remaining)
+            .map(|(source, _)| source.as_str())
+            .collect();
+        let count = self.with_acquired_row_inputs(&sources, env, path, &|engine, local, _| {
+            engine.projected_union_value(first, remaining, local)
+        })?;
+        env.insert(binding.into(), count);
+        Ok(())
+    }
+
+    fn projected_union_value(
+        &self,
+        first: &(String, String),
+        remaining: &[(String, String)],
+        env: &Env,
+    ) -> Result<Value> {
         let projection =
             |(source, field): &(String, String)| -> Result<(r::ProjectedColumn, &str)> {
-                let Some(Value::Rows(rows)) = env.get(source) else {
+                let Some(Value::Rows(AcquiredRows::Bound(rows))) = env.get(source) else {
                     normalizer_feedback::unreachable!(
                         "projected union needs a declared table row source"
                     )
@@ -658,8 +760,7 @@ impl<'a> Engine<'a> {
             })
             .collect::<Result<Vec<_>>>()?;
         let count = r::relation_count(RelationExpr::projected_union(first, remaining));
-        env.insert(binding.into(), Value::Term(Ty::Integer, count));
-        Ok(())
+        Ok(Value::Term(Ty::Integer, count))
     }
 
     pub(super) fn eager_integer_field(
@@ -709,7 +810,13 @@ impl<'a> Engine<'a> {
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
-        let value = self.evaluate_query(query, layout, source_layout, first_destination, env, guard)?;
+        let mut sources = vec![query.source.as_str()];
+        if let Operation::JoinCount { source, .. } = &query.operation {
+            sources.push(source);
+        }
+        let value = self.with_acquired_row_inputs(&sources, env, guard, &|engine, local, active| {
+            engine.evaluate_query(query, layout, source_layout, first_destination, local, active)
+        })?;
         if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&query.binding) {
             return self.assign_local_value(env, &query.binding, value);
         }
@@ -854,7 +961,7 @@ impl<'a> Engine<'a> {
                         !env.contains_key(alias),
                         "join alias would shadow a local value",
                     )?;
-                    let Some(Value::Rows(rows)) = env.get(source) else {
+                    let Some(Value::Rows(AcquiredRows::Bound(rows))) = env.get(source) else {
                         return Err(fail("join requires two typed table bindings"));
                     };
                     let mut input = &rows.input;
@@ -984,7 +1091,7 @@ impl<'a> Engine<'a> {
         };
         let mut locals = env.clone();
         let rows = match env.get(&query.source) {
-            Some(Value::Rows(rows)) => (**rows).clone(),
+            Some(Value::Rows(AcquiredRows::Bound(rows))) => (**rows).clone(),
             Some(Value::Sequence {
                 item: Ty::Integer,
                 name,
@@ -1134,7 +1241,7 @@ impl<'a> Engine<'a> {
                         .acquired_lengths
                         .insert(math::normalize(rows.length_expr()));
                 }
-                return Ok(Value::Rows(Box::new(rows)));
+                return Ok(Value::Rows(AcquiredRows::Bound(Box::new(rows))));
             }
             RowOperation::Sum(expr) => {
                 let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
@@ -1368,6 +1475,23 @@ impl<'a> Engine<'a> {
             b::eq(first, b::lit_null())
         };
         Some(b::case_when(vec![(present, test)], b::lit_bool(different)))
+    }
+
+    pub(super) fn index_acquired_rows(
+        &mut self,
+        rows: AcquiredRows,
+        index: Expr,
+        path: &Expr,
+    ) -> Result<Value> {
+        match rows {
+            AcquiredRows::Bound(rows) => self.index_ordered_rows(*rows, index, path.clone()),
+            AcquiredRows::Choice { condition, yes, no } => {
+                self.with_row_choice(&condition, path, &mut |engine, taken, active| {
+                    let selected = if taken { yes.as_ref() } else { no.as_ref() };
+                    engine.index_acquired_rows(selected.clone(), index.clone(), active)
+                })
+            }
+        }
     }
 
     pub(super) fn index_ordered_rows(

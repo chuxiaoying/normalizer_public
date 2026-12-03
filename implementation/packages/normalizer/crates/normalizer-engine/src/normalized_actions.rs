@@ -1229,7 +1229,9 @@ impl Engine<'_> {
                     first,
                     remaining,
                 } => {
-                    self.projected_union_count(binding, first, remaining, env)?;
+                    self.projected_union_count(
+                        binding, first, remaining, env, &self.action_path.clone(),
+                    )?;
                 }
                 Action::LocalMapEmpty { binding } => {
                     Self::bind_local(env, binding, Value::LocalTextMap(Default::default()))?;

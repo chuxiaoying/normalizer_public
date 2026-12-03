@@ -60,7 +60,7 @@ enum Value {
         lower: math::Integer,
         domain: Expr,
     },
-    Rows(Box<business_relation::Rows>),
+    Rows(business_relation::AcquiredRows),
     LocalIntArray(source_arrays::LocalIntArray),
     LocalTextMap(source_map::LocalTextMap),
     EagerIntProjection {
@@ -516,6 +516,9 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         .or_else(|| (then_ty == else_ty).then_some(then_ty))
         .ok_or_else(|| fail("branch result type mismatch"))?;
     let (yes, no) = match (yes, no) {
+        (Value::Rows(yes), Value::Rows(no)) => {
+            return Ok(Value::Rows(business_relation::AcquiredRows::select(c, yes, no)));
+        }
         (Value::LocalTextMap(yes), Value::LocalTextMap(no)) => {
             return Ok(Value::LocalTextMap(yes.join(c, no)))
         }
