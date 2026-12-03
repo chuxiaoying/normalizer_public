@@ -1,0 +1,40 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/entry_binding.rs
+  s_bf25257a817dfa::t_7862ee47171436 1062
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_a9ddde9aaf7426 1471-1499
+  s_bf25257a817dfa::t_33682cf85f6d6f 207-208,227-228,1226,1333-1335,1359
+  s_bf25257a817dfa::t_15bae1ce2471f3 1470
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_7486d0fc4d6124 513-517
+  s_bf25257a817dfa::t_b4ddffd1558b64 470,472,474,529,545,556,574-576,585-591,596-598,600-606,706,810-819,832,961-967,994,1478
+  s_bf25257a817dfa::t_7862ee47171436 512,518-523,577-584,592-595,599
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_b4ddffd1558b64 568-576,582,597-610
+  s_85b97adf1e602f::t_c52c4f37591569 567,611
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_33682cf85f6d6f 1177,1181-1183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "5f8c43eec485f24ffedc3e38d2a252648df49656",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
