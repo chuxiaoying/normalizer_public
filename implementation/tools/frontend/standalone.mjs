@@ -1279,6 +1279,8 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   function lowerHelperBody(declaration, ast, scope, returns, patterns, entryScope = false) {
     const target = {ast, returns, entryScope};
     if (!ts.isBlock(declaration.body)) return returnValue(declaration.body, scope, target);
+    const base = terminatingTailBase(declaration, ast);
+    if (base) return returnValue(base, scope, target);
     const [first, ...remaining] = declaration.body.statements;
     const terminal = first && !remaining.length && ts.isReturnStatement(first) && first.expression;
     if (terminal && !patterns.length) return returnValue(terminal, scope, target);
@@ -1287,6 +1289,80 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     for (const {pattern, name} of patterns) bindRecordPattern(pattern, variable(name), scope, steps, expressionFor);
     return internal('action', {returns: wire(returns),
       steps: steps.concat(statements(declaration.body.statements, scope, target))});
+  }
+
+  function terminatingTailBase(declaration, ast) {
+    if (!ts.isFunctionDeclaration(declaration) || !declaration.name
+        || declaration.modifiers?.some(modifier => modifier.kind === ts.SyntaxKind.AsyncKeyword)) return;
+    const formals = declaration.parameters;
+    if (formals.some(param => !ts.isIdentifier(param.name) || param.dotDotDotToken || param.questionToken)) return;
+
+    const [first, second] = declaration.body.statements;
+    const returned = statement => {
+      if (statement && ts.isBlock(statement)) {
+        if (statement.statements.length !== 1) return;
+        [statement] = statement.statements;
+      }
+      return statement && ts.isReturnStatement(statement) && statement.expression
+        ? unwrap(statement.expression) : undefined;
+    };
+    let condition, yes, no;
+    const terminal = !second && returned(first);
+    if (terminal && ts.isConditionalExpression(terminal)) {
+      ({condition, whenTrue: yes, whenFalse: no} = terminal);
+      yes = unwrap(yes);
+      no = unwrap(no);
+    } else if (first && ts.isIfStatement(first) && declaration.body.statements.length <= 2) {
+      if (second && first.elseStatement) return;
+      ({expression: condition, thenStatement: yes, elseStatement: no} = first);
+      yes = returned(yes);
+      no = returned(no ?? second);
+    }
+    if (!yes || !no) return;
+
+    const isSelfCall = node => ts.isCallExpression(node) && ts.isIdentifier(unwrap(node.expression))
+      && bindings.getSymbolAtLocation(unwrap(node.expression))?.valueDeclaration === declaration;
+    if (isSelfCall(yes) === isSelfCall(no)) return;
+    const baseOnTrue = isSelfCall(no);
+    const base = baseOnTrue ? yes : no;
+    const tail = baseOnTrue ? no : yes;
+    if (tail.arguments.length !== formals.length) return;
+
+    const refersTo = (node, binding) => ts.isIdentifier(unwrap(node))
+      && bindings.getSymbolAtLocation(unwrap(node))?.valueDeclaration === binding;
+    const changed = formals.map((formal, index) => ({formal, argument: unwrap(tail.arguments[index])}))
+      .filter(({formal, argument}) => !refersTo(argument, formal));
+    if (changed.length !== 1) return;
+    const [{formal: rank, argument: step}] = changed;
+    if (scalarAt(rank.name) !== 'number' || !ts.isBinaryExpression(step) || !refersTo(step.left, rank)) return;
+    const test = unwrap(condition);
+    if (!ts.isBinaryExpression(test)) return;
+    const rankOnLeft = refersTo(test.left, rank);
+    if (rankOnLeft === refersTo(test.right, rank)) return;
+
+    const numericLiteral = expression => {
+      const value = lowerExpression(expression, ast);
+      return value.op === 'literal' && value.type === 'number' ? value : undefined;
+    };
+    const limit = rankOnLeft ? test.right : test.left;
+    if (!numericLiteral(limit)
+        && !formals.some(formal => refersTo(limit, formal) && scalarAt(formal.name) === 'number')) return;
+    const relation = test.operatorToken.kind;
+    const below = relation === ts.SyntaxKind.LessThanToken || relation === ts.SyntaxKind.LessThanEqualsToken;
+    const above = relation === ts.SyntaxKind.GreaterThanToken || relation === ts.SyntaxKind.GreaterThanEqualsToken;
+    if (!below && !above) return;
+    const belowWhenTrue = rankOnLeft ? below : above;
+    const decreasing = baseOnTrue ? belowWhenTrue : !belowWhenTrue;
+    const requiredStep = decreasing ? ts.SyntaxKind.MinusToken : ts.SyntaxKind.PlusToken;
+    const delta = numericLiteral(step.right);
+    if (step.operatorToken.kind !== requiredStep || !delta
+        || (delta.decimal ? delta.decimal.negative : BigInt(delta.value) <= 0n)) return;
+
+    const readsRank = node => refersTo(node, rank) || ts.forEachChild(node, readsRank);
+    // Each tail call changes only the finite numeric rank, by a fixed
+    // positive distance toward the base interval. The base expression
+    // sees the same remaining arguments and is reached exactly once.
+    return readsRank(base) ? undefined : base;
   }
 
   function bindRecordPattern(pattern, acquired, scope, steps, expressionFor) {
