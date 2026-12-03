@@ -1337,35 +1337,60 @@ fn adjacent_integer_complement(a: &Expr, b: &Expr) -> bool {
 
 // Selecting a field of the first row under its existence guard, and a
 // default on the empty path, is a single lazy FirstValue at the join.
-fn select_first_default(expr: &Expr) -> Option<Expr> {
+fn first_with_default(guard: &Expr, value: &Expr, default: &Expr, empty: bool) -> Option<Expr> {
     use crate::domains::relation::{order_components, relation_exists, relation_first_value};
-    let ([(guard, yes)], no) = expr.as_total_case_when()? else {
+    let (crate::RelationAggregateKind::FirstValue, ordered, Some(select), Some(_)) =
+        value.as_relation_aggregate()?
+    else {
         return None;
     };
-    for (value, default, invert) in [(yes, no, false), (no, yes, true)] {
-        let Some((crate::RelationAggregateKind::FirstValue, ordered, Some(select), Some(_))) =
-            value.as_relation_aggregate()
-        else {
-            continue;
-        };
-        let base = order_components(ordered).map_or(ordered, |(relation, _)| relation);
-        let presence = relation_exists(base.clone());
-        let test = if invert {
-            crate::normalize(crate::builder::not(presence))
-        } else {
-            crate::normalize(presence)
-        };
-        if guard == &test
-            || super::relation::sum_one_presence(guard) == Some((base, !invert))
-        {
-            return Some(relation_first_value(
-                ordered.clone(),
-                select.clone(),
-                default.clone(),
-            ));
-        }
+    let base = order_components(ordered).map_or(ordered, |(relation, _)| relation);
+    let presence = relation_exists(base.clone());
+    let predicate = crate::normalize(if empty { crate::builder::not(presence) } else { presence });
+    if guard == &predicate || super::relation::sum_one_presence(guard) == Some((base, !empty)) {
+        return Some(relation_first_value(
+            ordered.clone(), select.clone(), default.clone()
+        ));
     }
     None
+}
+
+fn select_first_default(expr: &Expr) -> Option<Expr> {
+    let (arms, otherwise) = expr.as_total_case_when()?;
+    match arms {
+        [(guard, yes)] => first_with_default(guard, yes, otherwise, false)
+            .or_else(|| first_with_default(guard, otherwise, yes, true)),
+        [(first_guard, first), (second_guard, second)] => {
+            if let Some(([(pick, first_empty)], second_empty)) =
+                first_guard.as_total_case_when()
+            {
+                if pick == second_guard {
+                    let yes = first_with_default(first_empty, second, first, true)?;
+                    let no = first_with_default(second_empty, otherwise, first, true)?;
+                    return Some(crate::builder::case_when(vec![(pick.clone(), yes)], no));
+                }
+            }
+
+            // The positive spelling returns the selected field in the first
+            // two arms and puts the shared empty result last.
+            let ([(pick, first_present)], second_present) = second_guard.as_total_case_when()?
+            else {
+                return None;
+            };
+            let (crate::BinOpKind::And, left, right) = first_guard.as_binop()? else {
+                return None;
+            };
+            let same_selection = (left == pick && right == second_guard)
+                || (right == pick && left == second_guard);
+            if same_selection {
+                let yes = first_with_default(first_present, first, otherwise, false)?;
+                let no = first_with_default(second_present, second, otherwise, false)?;
+                return Some(crate::builder::case_when(vec![(pick.clone(), yes)], no));
+            }
+            None
+        }
+        _ => None,
+    }
 }
 
 #[cfg(test)]

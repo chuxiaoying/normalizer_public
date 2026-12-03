@@ -2462,9 +2462,10 @@ impl<'a> Engine<'a> {
                 let Some((row, path)) = self.node_operand(row, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let exists = self
-                    .row_presence(&row.scalar()?)
-                    .ok_or_else(|| fail("presence check needs the acquired row selection"))?;
+                let exists = self.observe_selected_row(&row.scalar()?, path.clone(), &|reference, _| {
+                    self.row_presence(reference)
+                        .ok_or_else(|| fail("presence check needs the acquired row selection"))
+                })?;
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(
@@ -2481,14 +2482,17 @@ impl<'a> Engine<'a> {
                 let Some((row, path)) = self.node_operand(row, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let value = self
-                    .read_selected_field(&row.scalar()?, field, &path)?
-                    .ok_or_else(|| fail("projection needs its acquired selected row"))?;
-                normalizer_feedback::assert_invariant!(
-                    value.ty() == *returns,
-                    "selected row field has the wrong projection type"
-                );
-                Ok(value)
+                let value = self.observe_selected_row(&row.scalar()?, path, &|reference, active| {
+                    let projected = self
+                        .read_selected_field(reference, field, active)?
+                        .ok_or_else(|| fail("projection needs its acquired selected row"))?;
+                    normalizer_feedback::assert_invariant!(
+                        projected.ty() == *returns,
+                        "selected row field has the wrong projection type"
+                    );
+                    projected.scalar()
+                })?;
+                Ok(Value::Term(returns.clone(), value))
             }
             Node::ObjectField {
                 object,

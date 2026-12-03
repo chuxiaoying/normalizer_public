@@ -1429,6 +1429,47 @@ impl<'a> Engine<'a> {
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
     }
 
+    // Observe each acquired identity on its own path. The selection
+    // itself has already happened and does not acquire either source again.
+    pub(super) fn observe_selected_row(
+        &self,
+        reference: &Expr,
+        path: Expr,
+        observe: &impl Fn(&Expr, &Expr) -> Result<Expr>,
+    ) -> Result<Expr> {
+        let Some((arms, fallback)) = reference.as_total_case_when() else {
+            return observe(reference, &path);
+        };
+        let mut remaining = path;
+        let mut values = Vec::new();
+        for (selected, value) in arms {
+            let guard = self.condition_under_path(selected.clone(), &remaining);
+            let active = self.normalize_execution_value(
+                math::normalize::specialize_case_guards_in_path(
+                    self.normal_path(b::and(remaining.clone(), guard.clone())),
+                    selected,
+                    true,
+                ),
+            );
+            if active.as_bool() != Some(false) {
+                values.push((guard.clone(), self.observe_selected_row(value, active, observe)?));
+            }
+            remaining = self.normalize_execution_value(
+                math::normalize::specialize_case_guards_in_path(
+                    self.normal_path(b::and(remaining, b::not(guard))),
+                    selected,
+                    false,
+                ),
+            );
+        }
+        let fallback = if remaining.as_bool() == Some(false) {
+            values.pop().map_or_else(b::lit_null, |(_, value)| value)
+        } else {
+            self.observe_selected_row(fallback, remaining, observe)?
+        };
+        Ok(math::normalize(b::case_when(values, fallback)))
+    }
+
     pub(super) fn row_presence(&self, reference: &Expr) -> Option<Expr> {
         let row = self
             .source_relations

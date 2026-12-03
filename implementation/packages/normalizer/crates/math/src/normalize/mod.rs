@@ -486,6 +486,11 @@ fn normalize_with_impl(
     raise(Unexpected, "coverage blind spot: math/src/normalize/mod.rs:485:1", None, None)
 }
 
+/// Select the CASE arm proved by the already acquired facts of a read path.
+pub fn specialize_case_guards_in_path(path: Expr, selected: &Expr, taken: bool) -> Expr {
+    boolean::specialize_case_guards_in_path(path, selected, taken)
+}
+
 /// 归一化 / 化简（便捷版，使用 DefaultSortContext）。
 pub fn normalize(expr: Expr) -> Expr {
     if ACTIVE_BUDGET.with(|slot| {

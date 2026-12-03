@@ -119,6 +119,24 @@ fn simplify_or_under_and_context(
     changed.then(|| rebuild_or(&kept))
 }
 
+// Specialize a Boolean CASE only where its selector is the exact fact
+// the caller has acquired. This is evidence for a read, not a value rewrite.
+pub(super) fn specialize_case_guards_in_path(path: Expr, selected: &Expr, taken: bool) -> Expr {
+    let terms = flatten_and(&path);
+    let refined: Vec<_> = terms.into_iter().map(|term| {
+        let negated = term.as_not();
+        let case = negated.unwrap_or(&term);
+        match case.as_total_case_when() {
+            Some(([(guard, yes)], no)) if guard == selected => {
+                let branch = if taken { yes.clone() } else { no.clone() };
+                if negated.is_some() { builder::not(branch) } else { branch }
+            }
+            _ => term,
+        }
+    }).collect();
+    rebuild_and(&refined)
+}
+
 fn expr_is_true_under_and_context(expr: &Expr, context: &[Expr]) -> bool {
     if context.iter().any(|c| {
         c == expr
