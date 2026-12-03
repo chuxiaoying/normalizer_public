@@ -52,6 +52,32 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
+    let lowered = lower(
+        "class Tariff {
+            static final Tariff RETAIL = new Tariff();
+            private Tariff selected() { return this; }
+            int quote(int units) { return selected() == this ? units * 2 : units; }
+         }
+         class Entry { static int run(int units) { return Tariff.RETAIL.quote(units); } }",
+    );
+    let is_retail = |node: &Node| {
+        matches!(node, Node::AssemblyReference { identity, nominal }
+            if identity == "src/Entry.java#Tariff.RETAIL" && nominal == "Tariff")
+    };
+    assert!(is_retail(&lowered.functions["Tariff.selected"].body));
+    let Node::If { cond, .. } = &lowered.functions["Tariff.quote"].body else {
+        panic!("expected the original identity-dependent conditional");
+    };
+    let Node::LocalReferenceEqual { left, right, different: false } = cond.as_ref() else {
+        panic!("expected the original test of object identity");
+    };
+    assert!(matches!(left.as_ref(), Node::Invoke { function, args }
+        if function == "Tariff.selected" && args.is_empty()));
+    assert!(is_retail(right.as_ref()));
+}
+
+#[test]
 fn an_assembled_final_field_keeps_its_constructor_argument_in_ir() {
     let declarations = [
         "class Counter {

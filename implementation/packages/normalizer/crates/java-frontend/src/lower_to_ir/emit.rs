@@ -210,6 +210,7 @@ struct Lowering<'a> {
     public_receiver: Option<String>,
     used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
+    in_wrapper_receiver: bool,
     next_pattern: usize,
     source: &'a str,
     root: &'a Path,
@@ -329,6 +330,7 @@ fn lower_graph<'a>(
         public_receiver,
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
+        in_wrapper_receiver: false,
         next_pattern: 0,
         source,
         root: &entry.project_root,
@@ -1121,6 +1123,7 @@ impl<'a> Lowering<'a> {
         let old_receiver = self.receiver_layout.take();
         let old_state = std::mem::take(&mut self.state_domains);
         let old_public = self.public_receiver.replace(identity);
+        let old_wrapper = std::mem::replace(&mut self.in_wrapper_receiver, true);
         let returns = self.function(method, &key);
         self.owner = old_owner;
         self.source = old_file;
@@ -1128,6 +1131,7 @@ impl<'a> Lowering<'a> {
         self.receiver_layout = old_receiver;
         self.state_domains = old_state;
         self.public_receiver = old_public;
+        self.in_wrapper_receiver = old_wrapper;
         Some((
             returns?,
             Node::Invoke {
