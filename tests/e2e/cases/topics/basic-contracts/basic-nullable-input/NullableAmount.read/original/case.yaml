@@ -10,4 +10,8 @@ expected:
       amount:
         position: 0
         type: number?
-  R: CASE WHEN amount == null THEN 0 ELSE 1 END
+  R: |-
+    CASE
+      WHEN amount == null THEN 0
+      ELSE 1
+    END

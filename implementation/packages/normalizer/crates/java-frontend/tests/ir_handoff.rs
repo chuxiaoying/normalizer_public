@@ -114,6 +114,30 @@ fn nullable_record_parameter_return_keeps_the_borrowed_reference() {
 }
 
 #[test]
+fn nullable_decimal_parameter_keeps_the_presence_test() {
+    let lowered = lower(
+        "import java.math.BigDecimal;
+         import normalizer.intrinsics.N;
+         class Entry {
+             static int run(@N.Nullable BigDecimal amount) {
+                 return amount == null ? 0 : 1;
+             }
+         }",
+    );
+    assert_eq!(lowered.context.parameters["amount"].ty, "number?");
+    assert!(!lowered.context.open_references.contains("amount"));
+    let Node::If { cond, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both source return arms");
+    };
+    assert!(matches!(
+        cond.as_ref(),
+        Node::LocalReferenceEqual { left, right, different: false }
+            if matches!(left.as_ref(), Node::Var { name } if name == "amount")
+                && matches!(right.as_ref(), Node::Const(value) if value.value.is_null())
+    ));
+}
+
+#[test]
 fn borrowed_nested_field_does_not_include_a_static_singleton_in_the_layout() {
     let lowered = lower(
         "class Inner {

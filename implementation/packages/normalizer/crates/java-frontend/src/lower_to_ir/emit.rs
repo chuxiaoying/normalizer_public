@@ -17,6 +17,7 @@ enum Domain {
     Boxed(BoxedScalar),
     Text,
     NullableText,
+    NullableDecimal,
     Decimal,
     NativeDecimal,
     Date,
@@ -124,6 +125,7 @@ impl Domain {
             Self::Rows(_)
             | Self::LocalTextMap
             | Self::WideValue
+            | Self::NullableDecimal
             | Self::Boxed(_)
             | Self::KnownWideReference
             | Self::OpenInterface(_) => "unknown",
@@ -169,6 +171,7 @@ impl Domain {
             | Self::Rows(_)
             | Self::LocalTextMap
             | Self::WideValue
+            | Self::NullableDecimal
             | Self::Boxed(_)
             | Self::KnownWideReference
             | Self::OpenInterface(_) => Ty::UnknownInput,
@@ -660,6 +663,7 @@ impl<'a> Lowering<'a> {
         if nullable {
             match domain {
                 Domain::Text => Some(Domain::NullableText),
+                Domain::Decimal => Some(Domain::NullableDecimal),
                 Domain::Object(_) | Domain::Array | Domain::WideValue | Domain::Boxed(_)
                 | Domain::RecordArray(_) | Domain::ReferenceArrayView => Some(domain),
                 _ => None,

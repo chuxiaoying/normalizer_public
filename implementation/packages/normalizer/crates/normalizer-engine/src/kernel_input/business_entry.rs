@@ -211,7 +211,8 @@ impl EntryContext {
     ) -> Result<()> {
         for parameter in &signature.parameters {
             let (_, domain) = self.parameter_binding(&parameter.name)?;
-            if !self.matches_adapter_domain(&parameter.ty, domain) {
+            let nullable_decimal = parameter.ty == super::Ty::UnknownInput && domain == "number?";
+            if !nullable_decimal && !self.matches_adapter_domain(&parameter.ty, domain) {
                 raise(Unexpected, format_args!(
                     "adapter parameter {} disagrees with its declared domain {domain}",
                     parameter.name,

@@ -884,7 +884,9 @@ impl<'a> Lowering<'a> {
                             different: *op == B::Ne,
                         },
                     ),
-                    (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText) => (
+                    (B::Eq | B::Ne, Domain::NullableDecimal, Domain::NullReference)
+                    | (B::Eq | B::Ne, Domain::NullReference, Domain::NullableDecimal)
+                    | (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText) => (
                         Bool,
                         Node::LocalReferenceEqual {
                             left,
