@@ -1,7 +1,6 @@
 //! A closed family of source-owned, immutable, generic products. The constructor
 //! proof maps real source parameters to declared fields; actual type arguments
 //! supply their types. Nothing is inferred from a class or field name.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::exception_catalog::builtin_unchecked_exception;
 use simulator_parser::{
     JavaBinOp, JavaClass, JavaExpr as E, JavaLit, JavaProgram, JavaStatement as S, JavaType,
@@ -183,78 +182,112 @@ impl Product<'_> {
 }
 
 #[derive(Debug)]
-pub(crate) struct InstantiatedProduct<'program, 'arguments> {
+pub(crate) struct InstantiatedProduct<'program> {
     proof: Product<'program>,
-    arguments: &'arguments [JavaType],
+    arguments: Vec<JavaType>,
 }
 
-pub(crate) fn instantiated<'program, 'arguments>(
+pub(super) fn reference_argument(program: &JavaProgram, ty: &JavaType) -> Option<JavaType> {
+    if super::platform_string_type(program, ty) {
+        return Some(JavaType::Class("java.lang.String".into()));
+    }
+    if super::root_object_type(program, ty) {
+        return Some(JavaType::Class("java.lang.Object".into()));
+    }
+    let JavaType::Class(name) = ty else {
+        return None;
+    };
+    let class = program.find_class(name)?;
+    (!class.is_interface()).then(|| JavaType::Class(class.full_name()))
+}
+
+pub(super) fn argument_assignable(
+    program: &JavaProgram,
+    actual: &JavaType,
+    formal: &JavaType,
+) -> bool {
+    actual == formal
+        || super::root_object_type(program, formal)
+        || matches!((actual, formal), (JavaType::Class(actual), JavaType::Class(formal))
+        if program.find_class(actual).is_some_and(|class| {
+            super::source_class_chain(program, class).any(|owner| owner.full_name() == *formal)
+        }))
+}
+
+pub(crate) fn instantiated<'program>(
     program: &'program JavaProgram,
-    ty: &'arguments JavaType,
-) -> Option<InstantiatedProduct<'program, 'arguments>> {
+    ty: &JavaType,
+) -> Option<InstantiatedProduct<'program>> {
     let JavaType::Generic(name, args) = ty else {
         return None;
     };
     let class = program.find_class(name)?;
-    if args.len() != class.type_parameters().len()
-        || !args.iter().all(|arg| {
-            matches!(arg, JavaType::Class(name)
-            if name == "java.lang.String" || name == "String" && program.find_class(name).is_none())
-        })
-    {
+    if args.len() != class.type_parameters().len() {
         return None;
     }
+    let arguments = args
+        .iter()
+        .map(|arg| reference_argument(program, arg))
+        .collect::<Option<Vec<_>>>()?;
     Some(InstantiatedProduct {
         proof: prove(class)?,
-        arguments: args,
+        arguments,
     })
 }
 
-/// Infer only the exact source product already modeled by this module.
-/// A target can constrain all slots; otherwise every slot needs an exact
-/// platform String actual, not merely a null or an unknown value.
-pub(super) fn infer_text_diamond(
+/// A closed target constrains the parameters. Without one, compatible
+/// reference operands constrain a slot and an unconstrained slot uses Object.
+pub(super) fn infer_diamond(
     program: &JavaProgram,
     owner: &str,
     target: Option<&JavaType>,
-    exact_text_actuals: &[bool],
+    actuals: &[Option<JavaType>],
 ) -> Option<JavaType> {
     let class = program.find_class(owner)?;
     let proof = prove(class)?;
-    if proof.argument_types.len() != exact_text_actuals.len() {
+    if proof.argument_types.len() != actuals.len() {
         return None;
     }
-    if let Some(target) = target {
-        if instantiated(program, target).is_some_and(|target| target.name() == class.full_name()) {
-            return Some(target.clone());
-        } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/generic_product.rs:143:12", None, None) }
+    if let Some(target @ JavaType::Generic(..)) = target {
+        let target = instantiated(program, target)?;
+        return (target.name() == class.full_name()).then(|| target.source_type());
     }
-    let mut constrained = vec![false; class.type_parameters().len()];
-    for (formal, &exact) in proof.argument_types.iter().zip(exact_text_actuals) {
-        if let ArgumentType::Parameter(slot) = formal {
-            constrained[*slot] |= exact;
+    let mut slots = vec![None::<JavaType>; class.type_parameters().len()];
+    for (formal, actual) in proof.argument_types.iter().zip(actuals) {
+        if let (ArgumentType::Parameter(slot), Some(actual)) = (formal, actual) {
+            let slot = &mut slots[*slot];
+            if let Some(prior) = slot {
+                if argument_assignable(program, actual, prior) {
+                    continue;
+                }
+                if !argument_assignable(program, prior, actual) {
+                    return None;
+                }
+            }
+            *slot = Some(actual.clone());
         }
     }
-    constrained.iter().all(|exact| *exact).then(|| {
-        JavaType::Generic(
-            class.full_name(),
-            vec![JavaType::Class("java.lang.String".into()); constrained.len()],
-        )
-    })
+    let arguments = slots
+        .into_iter()
+        .map(|slot| slot.unwrap_or_else(|| JavaType::Class("java.lang.Object".into())))
+        .collect();
+    Some(JavaType::Generic(class.full_name(), arguments))
 }
 
 pub(crate) fn same_instantiation(program: &JavaProgram, a: &JavaType, b: &JavaType) -> bool {
     let (Some(a), Some(b)) = (instantiated(program, a), instantiated(program, b)) else {
         return false;
     };
-    // All presently admitted arguments resolve to the one java.lang.String
-    // value type, including an unshadowed short spelling.
-    a.name() == b.name()
+    a.name() == b.name() && a.arguments == b.arguments
 }
 
-impl<'program> InstantiatedProduct<'program, '_> {
+impl<'program> InstantiatedProduct<'program> {
     pub(crate) fn name(&self) -> String {
         self.proof.class.full_name()
+    }
+
+    pub(crate) fn source_type(&self) -> JavaType {
+        JavaType::Generic(self.name(), self.arguments.clone())
     }
 
     pub(crate) fn fields(&self) -> &[(&'program str, FieldInitializer)] {
@@ -266,7 +299,7 @@ impl<'program> InstantiatedProduct<'program, '_> {
     }
 
     pub(crate) fn argument_type(&self, index: usize) -> Option<&JavaType> {
-        self.proof.argument_type(index, self.arguments)
+        self.proof.argument_type(index, &self.arguments)
     }
 
     pub(super) fn component_type(&self, member: &str, arity: usize) -> Option<JavaType> {

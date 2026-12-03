@@ -37,7 +37,7 @@ enum Domain {
     Rows(usize),
     OrderedRow(usize),
     ProjectedRecord(usize),
-    GenericTextProduct(usize),
+    GenericProduct(GenericLayout),
     LocalTextMap,
 }
 
@@ -130,7 +130,7 @@ impl Domain {
             | Self::SpecializedInterface(_, _)
             | Self::NullReference
             | Self::OrderedRow(_)
-            | Self::GenericTextProduct(_) => "ref?",
+            | Self::GenericProduct(_) => "ref?",
             Self::ProjectedRecord(_) => {
                 normalizer_feedback::unreachable!("external record is a typed local projection")
             }
@@ -172,7 +172,7 @@ impl Domain {
             | Self::SpecializedInterface(_, _)
             | Self::NullReference
             | Self::OrderedRow(_)
-            | Self::GenericTextProduct(_) => Ty::Ref,
+            | Self::GenericProduct(_) => Ty::Ref,
             Self::ProjectedRecord(_) => {
                 normalizer_feedback::unreachable!("external record retains its contract layout")
             }
@@ -217,19 +217,25 @@ struct BoundAssembly {
 
 type Scope = BTreeMap<String, Domain>;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct GenericLayout {
+    class: usize,
+    specialization: usize,
+}
+
 #[derive(Clone, Copy)]
 enum ReceiverLayout {
     Object(usize),
     Receipt(usize),
-    GenericProduct(usize),
+    GenericProduct(GenericLayout),
     LocalSam(usize),
 }
 
 impl ReceiverLayout {
     fn layout(self) -> usize {
         match self {
-            Self::Object(layout) | Self::Receipt(layout) | Self::GenericProduct(layout)
-            | Self::LocalSam(layout) => layout,
+            Self::Object(layout) | Self::Receipt(layout) | Self::LocalSam(layout) => layout,
+            Self::GenericProduct(layout) => layout.class,
         }
     }
 
@@ -237,7 +243,7 @@ impl ReceiverLayout {
         match self {
             Self::Object(layout) => Domain::Object(layout),
             Self::Receipt(layout) => Domain::ProjectedRecord(layout),
-            Self::GenericProduct(layout) => Domain::GenericTextProduct(layout),
+            Self::GenericProduct(layout) => Domain::GenericProduct(layout),
             Self::LocalSam(layout) => Domain::Interface(layout),
         }
     }
@@ -262,6 +268,7 @@ struct Lowering<'a> {
     entry_owner: String,
     assembly: BTreeMap<String, BoundAssembly>,
     assembled_scalars: BTreeMap<String, (Domain, Node)>,
+    generic_products: std::cell::RefCell<Vec<JavaType>>,
     instance: bool,
     receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
@@ -389,6 +396,7 @@ fn lower_graph<'a>(
         entry_owner: receiver_class.full_name(),
         assembly: BTreeMap::new(),
         assembled_scalars: BTreeMap::new(),
+        generic_products: std::cell::RefCell::new(Vec::new()),
         instance: entry.receiver.is_some(),
         receiver_layout: None,
         state_domains: Scope::new(),
@@ -683,7 +691,7 @@ impl<'a> Lowering<'a> {
             domain,
             Domain::Interface(_)
                 | Domain::SpecializedInterface(_, _)
-                | Domain::GenericTextProduct(_)
+                | Domain::GenericProduct(_)
                 | Domain::Boxed(_)
                 | Domain::ReferenceArrayView
         ) {
@@ -702,7 +710,26 @@ impl<'a> Lowering<'a> {
     fn receiver_function_key(&self, receiver: ReceiverLayout, source_key: &str) -> String {
         let owner = self.program.classes()[receiver.layout()].full_name();
         let key = match receiver {
-            ReceiverLayout::Object(_) | ReceiverLayout::GenericProduct(_) => format!("owned:{owner}:{source_key}"),
+            ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
+            ReceiverLayout::GenericProduct(layout) => {
+                let products = self.generic_products.borrow();
+                let JavaType::Generic(_, arguments) = &products[layout.specialization] else {
+                    normalizer_feedback::unreachable!(
+                        "a product layout retains its type arguments"
+                    );
+                };
+                if arguments
+                    .iter()
+                    .all(|ty| crate::admission::platform_string_type(self.program, ty))
+                {
+                    format!("owned:{owner}:{source_key}")
+                } else {
+                    format!(
+                        "owned:{owner}:generic:{}:{source_key}",
+                        layout.specialization
+                    )
+                }
+            }
             ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
             ReceiverLayout::LocalSam(_) => format!("closure:{owner}:{source_key}"),
         };
@@ -1943,13 +1970,26 @@ impl<'a> Lowering<'a> {
                     })?;
                     return Some(Domain::SpecializedInterface(declaration, witness));
                 }
-                crate::admission::generic_product::instantiated(self.program, ty)?;
+                let proof = crate::admission::generic_product::instantiated(self.program, ty)?;
                 let class = self
                     .program
                     .classes()
                     .iter()
                     .position(|class| class.full_name() == *owner)?;
-                return Some(Domain::GenericTextProduct(class));
+                let source_type = proof.source_type();
+                let mut products = self.generic_products.borrow_mut();
+                let specialization = products
+                    .iter()
+                    .position(|prior| prior == &source_type)
+                    .unwrap_or_else(|| {
+                        let index = products.len();
+                        products.push(source_type);
+                        index
+                    });
+                return Some(Domain::GenericProduct(GenericLayout {
+                    class,
+                    specialization,
+                }));
             }
             JavaType::Class(name) => name,
         };
@@ -2109,7 +2149,7 @@ impl<'a> Lowering<'a> {
             (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
             (Domain::NullReference, node) if matches!(expected,
-                Domain::Object(_) | Domain::GenericTextProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
+                Domain::Object(_) | Domain::GenericProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
             ) => Some(node),
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
@@ -2119,6 +2159,7 @@ impl<'a> Lowering<'a> {
                 | Domain::NullableText
                 | Domain::NullReference
                 | Domain::Object(_)
+                | Domain::GenericProduct(_)
                 | Domain::Interface(_)
                 | Domain::Integer
                 | Domain::NativeDecimal

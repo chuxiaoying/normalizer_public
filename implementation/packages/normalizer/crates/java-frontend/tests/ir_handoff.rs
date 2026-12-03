@@ -2502,6 +2502,33 @@ fn generic_constructor_selects_a_field_after_acquiring_both_arguments() {
 }
 
 #[test]
+fn generic_product_field_reads_respect_each_instantiated_reference_type() {
+    let lowered = lower(
+        "class String {}
+         class Box<T> {
+             final T value;
+             Box(T value) { this.value = value; }
+             boolean empty() { return value == null; }
+         }
+         class Entry {
+             static boolean run() {
+                 Box<java.lang.String> text = new Box<>(\"text\");
+                 Box<String> local = new Box<>(new String());
+                 return text.empty() || local.empty();
+             }
+         }",
+    );
+    assert!(lowered.functions.values().any(|function| {
+        matches!(&function.body, Node::TextNullTest { value, .. } if
+            matches!(value.as_ref(), Node::ObjectField { returns: normalizer_ir::executable::ValueType::Text, .. }))
+    }));
+    assert!(lowered.functions.values().any(|function| {
+        matches!(&function.body, Node::LocalReferenceEqual { left, .. } if
+            matches!(left.as_ref(), Node::ObjectField { returns: normalizer_ir::executable::ValueType::Ref, .. }))
+    }));
+}
+
+#[test]
 fn generic_product_construction_preserves_the_integral_slot_and_its_actual() {
     for arguments in ["<String>", "<>"] {
         let source = format!("class Label<T> {{

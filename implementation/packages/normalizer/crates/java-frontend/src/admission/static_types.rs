@@ -926,7 +926,7 @@ impl Admission<'_> {
                     let ty = self.declared_type(other, scope)?;
                     return (matches!(ty, JavaType::Array(_)) || super::boxed_scalar(&ty).is_some()
                         || super::generic_product::instantiated(self.program, &ty).is_some()
-                        || self.source_class(&ty).is_some_and(|class| class.enum_members().is_some())
+                        || self.source_class(&ty).is_some()
                     ).then_some(ty);
                 }
                 let left = self.declared_type(then_expr, scope)?;
@@ -1640,39 +1640,38 @@ impl Admission<'_> {
                 args,
             } if type_args.is_empty() => {
                 let proof = self.program.find_class(owner).and_then(super::generic_product::prove);
-                let mut exact_text_actuals = Vec::with_capacity(args.len());
+                let mut reference_actuals = Vec::with_capacity(args.len());
                 for (index, arg) in args.iter().enumerate() {
                     let kind = self.expression(arg, scope)?;
                     if let Some(formal) = proof.as_ref().and_then(|proof| proof.argument_type(index, &[])) {
                         self.check_product_integral_argument(formal, arg, kind, scope)?;
-                        exact_text_actuals.push(false);
+                        reference_actuals.push(None);
                         continue;
                     }
-                    let exact = kind == Kind::Text
-                        && self
-                            .declared_type(arg, scope)
-                            .as_ref()
-                            .is_none_or(|ty| super::platform_string_type(self.program, ty));
-                    if !exact && kind != Kind::Null {
-                        return Err(self.diagnostic(
-                            "NORM-SOURCE-TYPE",
-                            &format!("generic constructor {owner} requires the declared String type argument"),
-                        ));
-                    }
-                    exact_text_actuals.push(exact);
+                    reference_actuals.push(self.product_reference_actual(owner, arg, kind, scope)?);
                 }
-                let inferred = super::generic_product::infer_text_diamond(
+                let inferred = super::generic_product::infer_diamond(
                     self.program,
                     owner,
                     target,
-                    &exact_text_actuals,
+                    &reference_actuals,
                 )
                 .ok_or_else(|| {
                     self.diagnostic(
                         "NORM-SOURCE-TYPE",
-                        &format!("generic constructor {owner} needs a proved String instantiation"),
+                        &format!(
+                            "generic constructor {owner} needs a proved reference instantiation"
+                        ),
                     )
                 })?;
+                let product = super::generic_product::instantiated(self.program, &inferred)
+                    .expect_invariant("diamond inference retains the checked product");
+                for (index, actual) in reference_actuals.iter().enumerate() {
+                    let formal = product
+                        .argument_type(index)
+                        .expect_invariant("diamond inference retained constructor arity");
+                    self.check_product_reference_argument(actual.as_ref(), formal)?;
+                }
                 self.check_constructor_visibility(&inferred, args.len())?;
                 self.product_constructors
                     .borrow_mut()
@@ -1699,9 +1698,9 @@ impl Admission<'_> {
                     let formal = product.argument_type(index).expect_invariant("checked generic product arity");
                     if super::integral(formal) {
                         self.check_product_integral_argument(formal, arg, actual, scope)?;
-                    } else if !matches!(actual, Kind::Text | Kind::Null) {
-                        return Err(self.diagnostic("NORM-SOURCE-TYPE",
-                            &format!("generic constructor {owner} requires the declared String type argument")));
+                    } else {
+                        let actual = self.product_reference_actual(owner, arg, actual, scope)?;
+                        self.check_product_reference_argument(actual.as_ref(), formal)?;
                     }
                 }
                 Kind::Ref
@@ -1992,6 +1991,9 @@ impl Admission<'_> {
                         Kind::Sequence
                     } else if matches!((yes, no), (Kind::Null, Kind::Text) | (Kind::Text, Kind::Null)) {
                         Kind::Text
+                    } else if matches!((yes, no), (Kind::Null, Kind::Ref) | (Kind::Ref, Kind::Null))
+                    {
+                        Kind::Ref
                     } else if yes == no {
                         yes
                     } else {
@@ -2040,6 +2042,43 @@ impl Admission<'_> {
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",
                 &format!("{label} requires boolean, got {}", kind.label()),
+            ));
+        }
+        Ok(())
+    }
+
+    fn product_reference_actual(
+        &self,
+        owner: &str,
+        expression: &E,
+        kind: Kind,
+        scope: &Scope,
+    ) -> Result<Option<JavaType>, String> {
+        if kind == Kind::Null {
+            return Ok(None);
+        }
+        self.inferred_local_type(expression, kind, scope)
+            .and_then(|ty| super::generic_product::reference_argument(self.program, &ty))
+            .map(Some)
+            .ok_or_else(|| {
+                self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("generic constructor {owner} needs a supported reference argument"),
+                )
+            })
+    }
+
+    fn check_product_reference_argument(
+        &self,
+        actual: Option<&JavaType>,
+        formal: &JavaType,
+    ) -> Result<(), String> {
+        if actual.is_some_and(|actual| {
+            !super::generic_product::argument_assignable(self.program, actual, formal)
+        }) {
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                "generic constructor argument does not match its instantiated type",
             ));
         }
         Ok(())

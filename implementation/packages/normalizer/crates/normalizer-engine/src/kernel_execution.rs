@@ -2834,7 +2834,15 @@ impl<'a> Engine<'a> {
                     path = active;
                     let ty = value.ty();
                     need(
-                        matches!(ty, Ty::Integer | Ty::Decimal | Ty::Bool | Ty::Text | Ty::Ref),
+                        matches!(
+                            ty,
+                            Ty::Integer
+                                | Ty::Decimal
+                                | Ty::Bool
+                                | Ty::Text
+                                | Ty::Ref
+                                | Ty::UnknownInput
+                        ),
                         "record argument requires a scalar value or an acquired object reference",
                     )?;
                     acquired.push(AdmittedConstant {

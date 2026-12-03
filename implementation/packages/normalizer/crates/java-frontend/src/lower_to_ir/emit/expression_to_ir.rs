@@ -101,14 +101,21 @@ impl<'a> Lowering<'a> {
         Some((domain, node))
     }
 
-    fn generic_product_field(&self, layout: usize, object: Node, field: &str) -> Option<(Domain, Node)> {
-        let class = self.program.classes().get(layout)?;
-        let declaration = class.fields().iter().find(|candidate| candidate.name() == field)?;
-        let domain = if crate::admission::integral(declaration.java_type()) {
-            Domain::Integer
-        } else {
-            Domain::NullableText
+    fn generic_product_field(
+        &self,
+        layout: GenericLayout,
+        object: Node,
+        field: &str,
+    ) -> Option<(Domain, Node)> {
+        let ty = {
+            let products = self.generic_products.borrow();
+            crate::admission::generic_product::instantiated(
+                self.program,
+                &products[layout.specialization],
+            )?
+            .field_type(field)?
         };
+        let domain = self.product_value_domain(&ty)?;
         Some((domain, Node::ObjectField {
             object: Box::new(object),
             field: field.to_owned(),
@@ -116,9 +123,16 @@ impl<'a> Lowering<'a> {
         }))
     }
 
+    fn product_value_domain(&self, ty: &JavaType) -> Option<Domain> {
+        match self.local_domain(ty)? {
+            Domain::Text => Some(Domain::NullableText),
+            domain => Some(domain),
+        }
+    }
+
     fn construct_generic_product(
         &mut self,
-        proof: &crate::admission::generic_product::InstantiatedProduct<'_, '_>,
+        proof: &crate::admission::generic_product::InstantiatedProduct<'_>,
         arguments: Vec<Node>,
     ) -> Node {
         use crate::admission::generic_product::FieldInitializer;
@@ -158,14 +172,28 @@ impl<'a> Lowering<'a> {
                     tested,
                     when_null,
                     otherwise,
-                } => Node::If {
-                    cond: Box::new(Node::TextNullTest {
-                        value: Box::new(argument(tested)),
-                        different: false,
-                    }),
-                    then: Box::new(argument(when_null)),
-                    otherwise: Box::new(argument(otherwise)),
-                },
+                } => {
+                    let ty = proof
+                        .argument_type(tested)
+                        .expect_invariant("the null guard reads its checked reference argument");
+                    let cond = if crate::admission::platform_string_type(self.program, ty) {
+                        Node::TextNullTest {
+                            value: Box::new(argument(tested)),
+                            different: false,
+                        }
+                    } else {
+                        Node::LocalReferenceEqual {
+                            left: Box::new(argument(tested)),
+                            right: Box::new(Self::constant(Domain::NullReference, b::lit_null()).1),
+                            different: false,
+                        }
+                    };
+                    Node::If {
+                        cond: Box::new(cond),
+                        then: Box::new(argument(when_null)),
+                        otherwise: Box::new(argument(otherwise)),
+                    }
+                }
             })
             .collect();
         let product = Node::ConstructRecord {
@@ -296,7 +324,7 @@ impl<'a> Lowering<'a> {
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
                     }
-                    (ComputedReceiver::Component, Domain::GenericTextProduct(layout)) => {
+                    (ComputedReceiver::Component, Domain::GenericProduct(layout)) => {
                         self.generic_product_field(layout, receiver, method)
                     }
                     (ComputedReceiver::Interface, Domain::Interface(_) | Domain::SpecializedInterface(_, _)) => {
@@ -542,7 +570,7 @@ impl<'a> Lowering<'a> {
                         },
                     ));
                 }
-                if let Domain::GenericTextProduct(layout) = shape {
+                if let Domain::GenericProduct(layout) = shape {
                     return self.generic_product_field(layout, object, field);
                 }
                 if let Domain::ProjectedRecord(layout) = shape {
@@ -625,11 +653,7 @@ impl<'a> Lowering<'a> {
                     .iter()
                     .enumerate()
                     .map(|(index, arg)| {
-                        let expected = if crate::admission::integral(proof.argument_type(index)?) {
-                            Domain::Integer
-                        } else {
-                            Domain::NullableText
-                        };
+                        let expected = self.product_value_domain(proof.argument_type(index)?)?;
                         self.destination_expression(arg, scope, expected)
                     })
                     .collect::<Option<Vec<_>>>()?;
@@ -767,7 +791,7 @@ impl<'a> Lowering<'a> {
                 if matches!(target, JavaType::Generic(..))
                     && matches!(
                         domain,
-                        Domain::GenericTextProduct(_) | Domain::NullReference
+                        Domain::GenericProduct(_) | Domain::NullReference
                     )
                 {
                     // Admission proved the instantiation. The runtime test
@@ -876,11 +900,17 @@ impl<'a> Lowering<'a> {
                 let domain = if yes_type == no_type {
                     yes_type
                 } else if yes_type == Domain::NullReference
-                    && matches!(no_type, Domain::Object(_) | Domain::Boxed(_) | Domain::GenericTextProduct(_))
+                    && matches!(
+                        no_type,
+                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_)
+                    )
                 {
                     no_type
                 } else if no_type == Domain::NullReference
-                    && matches!(yes_type, Domain::Object(_) | Domain::Boxed(_) | Domain::GenericTextProduct(_))
+                    && matches!(
+                        yes_type,
+                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_)
+                    )
                 {
                     yes_type
                 } else if let (Domain::Object(left), Domain::Object(right)) = (yes_type, no_type) {
@@ -1134,13 +1164,13 @@ impl<'a> Lowering<'a> {
                     (
                         B::Eq | B::Ne,
                         a @ (Domain::Object(_)
-                        | Domain::GenericTextProduct(_)
+                        | Domain::GenericProduct(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
                         | Domain::Boxed(_)
                         | Domain::NullReference),
                         z @ (Domain::Object(_)
-                        | Domain::GenericTextProduct(_)
+                        | Domain::GenericProduct(_)
                         | Domain::Interface(_)
                         | Domain::SpecializedInterface(_, _)
                         | Domain::Boxed(_)
@@ -1331,7 +1361,7 @@ impl<'a> Lowering<'a> {
                 let (domain, value) = self.expression(receiver, scope)?;
                 return match domain {
                     Domain::Object(layout) => self.local_call(ReceiverLayout::Object(layout), value, method, args, scope),
-                    Domain::GenericTextProduct(layout) => self.local_call_bound(
+                    Domain::GenericProduct(layout) => self.local_call_bound(
                         ReceiverLayout::GenericProduct(layout),
                         value,
                         method,
@@ -1621,8 +1651,8 @@ impl<'a> Lowering<'a> {
                 target: Some(receiver),
                 method,
                 args,
-            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::GenericTextProduct(_)))) => {
-                let (Domain::GenericTextProduct(layout), receiver) = self.expression(receiver, scope)? else {
+            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::GenericProduct(_)))) => {
+                let (Domain::GenericProduct(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!("the checked generic product slot retains its receiver domain");
                 };
                 return self.local_call_bound(
