@@ -1,0 +1,38 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/fixed_for.rs
+  s_85b97adf1e602f::t_bedd6adc5eb2e7 402,475-479,579,591,596
+  s_85b97adf1e602f::t_50b3f49752398f 408,411,415,420,425,443-457,459-461,466,472,485,510,550-559,561,602-621
+  s_85b97adf1e602f::t_defb02de326c11 622
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_50b3f49752398f 1337-1341
+  s_85b97adf1e602f::t_bedd6adc5eb2e7 1363
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_50b3f49752398f 2157-2159
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_50b3f49752398f 2598-2602
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_bedd6adc5eb2e7 1025
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_bedd6adc5eb2e7 1175,1259-1266,1731,1739
+  s_85b97adf1e602f::t_7bc4a6ef2c57fa 1183,1208-1211,1234,1236-1246,1248-1249,1251-1258,1271-1288,1292-1308,1311-1319
+  s_85b97adf1e602f::t_f59b11c879821e 1290-1291
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_85bfe72679ee51 3266-3300
+tests/e2e/cases/topics/loops-and-termination/loop-break-continue/BreakContinue.sum/prior-conditional-throw-keeps-bounded-loop-on-the-live-path/case.yaml
+  s_85b97adf1e602f::t_472f75b882ce37 10-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "8d748afa082729e6f66506de480a7a2670a064bf",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
