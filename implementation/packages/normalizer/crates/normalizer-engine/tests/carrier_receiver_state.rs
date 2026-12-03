@@ -45,6 +45,7 @@ fn write_entry_field() -> Result<String, String> {
         filter_state_to_observed: false,
         dense_state_numbers: false,
         executable_layouts: BTreeMap::new(),
+        integral_array_components: Default::default(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
     };

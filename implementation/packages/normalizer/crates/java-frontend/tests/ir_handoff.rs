@@ -1,5 +1,5 @@
 //! Inspect the actual public Java lowering handoff, without linking or running the engine.
-use normalizer_ir::carrier::{Action, CallPart, LoweredEntry, Node};
+use normalizer_ir::carrier::{Action, CallPart, LoweredEntry, Node, PrimitiveArrayComponent};
 use normalizer_ir::executable::RegionExit;
 use std::{
     fs,
@@ -29,6 +29,42 @@ fn lower_at(source: &str, locator: &str) -> Result<LoweredEntry, String> {
     fs::create_dir_all(project.0.join("src")).unwrap();
     fs::write(project.0.join("src/Entry.java"), source).unwrap();
     java_frontend::lower(&project.0, locator)
+}
+
+#[test]
+fn integral_array_components_survive_the_public_number_array_type() {
+    let lowered = lower(
+        "class Entry {
+             static long run(int[] parcels, long[] deliveries) {
+                 return (long) deliveries.length - parcels.length;
+             }
+         }",
+    );
+    let context = &lowered.context;
+    assert_eq!(context.parameters["parcels"].ty, "number[]");
+    assert_eq!(context.parameters["deliveries"].ty, "number[]");
+    let components = &context.integral_array_components.parameters;
+    assert_eq!(components["parcels"], PrimitiveArrayComponent::Int);
+    assert_eq!(components["deliveries"], PrimitiveArrayComponent::Long);
+    let Node::Sub { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected subtraction of the two source lengths");
+    };
+    for (node, expected) in [(left, "deliveries"), (right, "parcels")] {
+        assert!(matches!(node.as_ref(), Node::ArrayLength { array }
+            if matches!(array.as_ref(), Node::Var { name } if name == expected)));
+    }
+
+    let state = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState short[] values;
+             long get(long[] values) { return (long) this.values.length - values.length; }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.get",
+    ).expect("mixed components may belong to different sources with the same name");
+    assert_eq!(state.context.integral_array_components.parameters["values"], PrimitiveArrayComponent::Long);
+    assert_eq!(state.context.integral_array_components.states["values"], PrimitiveArrayComponent::Short);
 }
 
 #[test]

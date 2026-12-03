@@ -467,8 +467,10 @@ pub fn binding_identifier(s: &str) -> bool {
         normalizer_ir::executable::source_identifier(s)
     }
 }
+const SOURCE_STATE_PREFIX: &str = "$initial_state.";
+
 fn source_state_symbol(name: &str) -> String {
-    format!("$initial_state.{name}")
+    format!("{SOURCE_STATE_PREFIX}{name}")
 }
 
 fn temporal_definition_id(expr: &Expr) -> Option<u64> {

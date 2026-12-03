@@ -361,7 +361,18 @@ impl Engine<'_> {
             return true;
         }
         let arrays = self.entry_context.scalar_array_symbols();
-        arrays.contains(left) && arrays.contains(right)
+        if !arrays.contains(left) || !arrays.contains(right) {
+            return false;
+        }
+        let components = &self.entry_context.integral_array_components;
+        let component = |root: &str| {
+            if let Some(state) = root.strip_prefix(SOURCE_STATE_PREFIX) {
+                components.states.get(state)
+            } else {
+                components.parameters.get(root)
+            }
+        };
+        component(left).zip(component(right)).is_none_or(|(left, right)| left == right)
     }
 
     pub(super) fn source_array_may_have_writes(&self, root: &str, path: &Expr) -> bool {

@@ -6,7 +6,7 @@ mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
 use crate::admission::BoxedScalar;
-use normalizer_ir::carrier::CallPart;
+use normalizer_ir::carrier::{CallPart, PrimitiveArrayComponent};
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -40,15 +40,15 @@ enum Domain {
     LocalTextMap,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum PrimitiveArrayComponent {
-    Byte,
-    Short,
-    Char,
-    Long,
-}
-
 impl Domain {
+    fn integral_array_component(self) -> Option<PrimitiveArrayComponent> {
+        match self {
+            Self::Array => Some(PrimitiveArrayComponent::Int),
+            Self::NonIntArray(component) => Some(component),
+            _ => None,
+        }
+    }
+
     fn declared(ty: &JavaType, program: &JavaProgram) -> Option<Self> {
         if let JavaType::Array(item) = ty {
             use crate::admission::IntegralSource as I;
@@ -253,17 +253,6 @@ struct Lowering<'a> {
     functions: BTreeMap<String, Function>,
 }
 
-fn primitive_array_component(source: crate::admission::IntegralSource) -> &'static str {
-    use crate::admission::IntegralSource as I;
-    match source {
-        I::Int => "int",
-        I::Byte => "byte",
-        I::Short => "short",
-        I::Char => "char",
-        I::Long => "long",
-    }
-}
-
 pub(super) struct Evidence<'a> {
     pub(super) static_constants: crate::admission::static_constants::StaticConstants,
     pub(super) call_site_bindings: crate::admission::CallSiteBindings,
@@ -457,27 +446,6 @@ fn lower_graph<'a>(
             }
         }
     }
-    let scalar_array_components = entry_method
-        .params()
-        .iter()
-        .map(|(ty, _)| ty)
-        .chain(
-            owner
-                .fields()
-                .iter()
-                .filter(|field| crate::admission::entry_state(owner, field))
-                .map(|field| field.java_type()),
-        )
-        .filter_map(|ty| match ty {
-            JavaType::Array(item) if crate::admission::integral(item) => {
-                crate::admission::integral_source(item).map(primitive_array_component)
-            }
-            _ => None,
-        })
-        .collect::<BTreeSet<_>>();
-    if scalar_array_components.len() > 1 {
-        return None;
-    }
     let domain = lowering.function(entry_method, &entry.target)?;
 
     let signature = Signature {
@@ -507,11 +475,12 @@ fn lower_graph<'a>(
         signature,
     );
     for (ty, name) in entry_method.params() {
-        if matches!(
-            lowering.formal_domain(owner, entry_method, ty, name),
-            Some(Domain::WideValue | Domain::OpenInterface(_))
-        ) {
+        let domain = lowering.formal_domain(owner, entry_method, ty, name)?;
+        if matches!(domain, Domain::WideValue | Domain::OpenInterface(_)) {
             context.declare_open_reference(name.clone());
+        }
+        if let Some(component) = domain.integral_array_component() {
+            context.integral_array_components.parameters.insert(name.clone(), component);
         }
     }
     for parameter in entry_method
@@ -542,6 +511,9 @@ fn lower_graph<'a>(
                 lowering.public_domain(*domain)?,
                 *domain == Domain::NativeDecimal,
             );
+            if let Some(component) = domain.integral_array_component() {
+                context.integral_array_components.states.insert(name.clone(), component);
+            }
         }
     }
     let mut ports = BTreeMap::new();

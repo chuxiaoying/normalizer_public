@@ -1477,10 +1477,29 @@ pub struct EntryContext {
     pub dense_state_numbers: bool,
     #[serde(skip)]
     pub executable_layouts: BTreeMap<String, Vec<String>>,
+    #[serde(skip)]
+    pub integral_array_components: IntegralArrayComponents,
     #[serde(default)]
     pub open_references: BTreeSet<String>,
     #[serde(skip)]
     pub bound_port_locations: BTreeMap<String, String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PrimitiveArrayComponent {
+    Byte,
+    Short,
+    Char,
+    Int,
+    Long,
+}
+
+/// Components of acquired integral arrays, independently keyed by P and E.
+/// The public signature can represent all of these arrays as number[].
+#[derive(Clone, Default)]
+pub struct IntegralArrayComponents {
+    pub parameters: BTreeMap<String, PrimitiveArrayComponent>,
+    pub states: BTreeMap<String, PrimitiveArrayComponent>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -1552,6 +1571,7 @@ impl EntryContext {
             filter_state_to_observed: false,
             dense_state_numbers: false,
             executable_layouts: BTreeMap::new(),
+            integral_array_components: IntegralArrayComponents::default(),
             open_references: BTreeSet::new(),
             bound_port_locations: BTreeMap::new(),
         }
