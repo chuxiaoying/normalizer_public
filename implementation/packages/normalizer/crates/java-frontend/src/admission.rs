@@ -221,6 +221,7 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
             };
             has_correct_body
                 && (method.throws().is_empty()
+                    || method.is_default()
                     || method.body().is_none()
                         && method.throws().iter().all(|ty| {
                             normalizer_ir::exception_catalog::builtin_unchecked_exception(ty)
@@ -1735,6 +1736,13 @@ pub(crate) fn validate_with_receiver(
                 continue;
             }
             let id = method_key(c, index, m);
+            if m.is_default() {
+                let unknown = m.throws().iter()
+                    .find(|ty| exception_name(ty, &name, &exceptions).is_none());
+                if let Some(unknown) = unknown {
+                    return Err(error("NORM-EXCEPTION-DECLARATION", &format!("{id} throws {unknown}")));
+                }
+            }
             let shadows_source_type = m.type_parameters().iter().any(|name| {
                 let ty = JavaType::Class(name.clone());
                 supported(&ty) || program.find_class(name).is_some()
