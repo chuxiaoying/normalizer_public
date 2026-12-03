@@ -1,0 +1,24 @@
+implementation/packages/normalizer/crates/math/src/domains/relation/mod.rs
+  s_85b97adf1e602f::t_2109008767cdd6 378,389,394-396
+  s_85b97adf1e602f::t_fbcda0658ee64f 361-377,379-388,390-393,397-413,423-425,427
+implementation/packages/normalizer/crates/math/tests/join_predicate_provenance.rs
+  s_85b97adf1e602f::t_2109008767cdd6 2-4,33-40,49-50,55-59,64-73
+  s_85b97adf1e602f::t_a4f4495a36bfd3 41-48,51-54,60-63
+  s_85b97adf1e602f::t_dc181156f4852d 74-75
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "843aa2a797ea32542986df87cb8e12f42dbe573f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
