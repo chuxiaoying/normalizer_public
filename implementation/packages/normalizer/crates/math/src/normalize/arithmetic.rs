@@ -100,12 +100,21 @@ fn simplify_identity(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> 
     None
 }
 
-/// Remove one exact summand from a normalized sum without distributing any
-/// multiplication. The caller has proved both totality and exact integers.
+/// Remove one exact summand from a normalized sum. A negative literal
+/// offset can wrap that sum. The caller has proved totality and exact integers.
 fn remove_additive_term(sum: &Expr, term: &Expr) -> Option<Expr> {
-    let (BinOpKind::Add, left, right) = sum.as_binop()? else {
+    let (operator, left, right) = sum.as_binop()?;
+    if operator == BinOpKind::Sub {
+        let offset = right.as_lit()?.as_integer()?;
+        return if left == term {
+            Some(crate::builder::lit_integer(-offset))
+        } else {
+            remove_additive_term(left, term).map(|rest| crate::builder::sub(rest, right.clone()))
+        };
+    }
+    if operator != BinOpKind::Add {
         return None;
-    };
+    }
     if left == term {
         return Some(right.clone());
     }

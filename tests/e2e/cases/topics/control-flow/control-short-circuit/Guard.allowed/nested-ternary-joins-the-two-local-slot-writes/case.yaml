@@ -7,4 +7,4 @@ expected:
     parameters:
       flag: {position: 0, type: bool}
       start: {position: 1, type: number}
-  R: 'CASE WHEN flag THEN start + 1 ELSE start + -1 END'
+  R: 'CASE WHEN flag THEN start + 1 ELSE start - 1 END'

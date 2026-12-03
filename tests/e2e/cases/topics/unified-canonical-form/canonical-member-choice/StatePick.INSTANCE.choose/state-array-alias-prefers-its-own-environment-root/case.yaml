@@ -11,4 +11,4 @@ expected:
       kind: state
       source: src/StatePick.java#Beans.ENTRY.values
       type: number[]
-  R: CHOOSE(values DEFAULT backup + -2 AS member0 YIELD member0)
+  R: CHOOSE(values DEFAULT backup - 2 AS member0 YIELD member0)

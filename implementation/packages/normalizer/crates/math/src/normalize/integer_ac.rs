@@ -150,7 +150,9 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
     else {
         return expr.clone();
     };
-    if *op == B::Sub {
+    let start = std::time::Instant::now();
+    let total = total_with_temporals(expr, ctx);
+    if *op == B::Sub && (!total || right.as_lit().and_then(Lit::as_integer).is_none()) {
         match (literal_offset(left), literal_offset(right)) {
             (Some((left_base, left_offset)), Some((right_base, right_offset)))
                 if total_with_temporals(left_base, ctx)
@@ -179,9 +181,8 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
         }
         return expr.clone();
     }
-    let start = std::time::Instant::now();
-    let total = total_with_temporals(expr, ctx);
-    let output = simplify_admitted(expr, *op, left, right, total, ctx);
+    let op = if *op == B::Sub { B::Add } else { *op };
+    let output = simplify_admitted(expr, op, total, ctx);
     let skip_reason = if !total {
         Some("not_total_integer")
     } else if output == *expr {
@@ -204,8 +205,6 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext) -> Expr {
 fn simplify_admitted(
     expr: &Expr,
     op: B,
-    left: &Expr,
-    right: &Expr,
     total: bool,
     ctx: &dyn SortContext,
 ) -> Expr {
@@ -226,13 +225,6 @@ fn simplify_admitted(
             .reduce(|left, right| b::binop_public(op, left, right))
             .expect_invariant("binary exact arithmetic has operands");
     }
-    if op == B::Add {
-        if let Some(offset) =
-            combine_constant_offset(left, right).or_else(|| combine_constant_offset(right, left))
-        {
-            return offset;
-        }
-    }
     fn collect(expr: &Expr, op: B, out: &mut Vec<Expr>) {
         if let ExprKind::BinOp {
             op: inner,
@@ -244,6 +236,15 @@ fn simplify_admitted(
                 collect(left, op, out);
                 collect(right, op, out);
                 return;
+            }
+            // A child may already have chosen subtraction for its negative
+            // offset. Recover that literal before folding the enclosing sum.
+            if op == B::Add && *inner == B::Sub {
+                if let Some(offset) = right.as_lit().and_then(Lit::as_integer) {
+                    collect(left, op, out);
+                    out.push(b::lit_integer(-offset));
+                    return;
+                }
             }
         }
         out.push(expr.clone());
@@ -317,6 +318,8 @@ fn simplify_admitted(
     if op == B::Mul && constant.is_zero() {
         return b::lit_int(0);
     }
+    let negative_offset = (op == B::Add && constant.sign() == num_bigint::Sign::Minus
+        && !terms.is_empty()).then(|| std::mem::take(&mut constant));
     let identity = if op == B::Add {
         constant.is_zero()
     } else {
@@ -328,7 +331,11 @@ fn simplify_admitted(
     // This shared structural comparator is legal only after the proof above.
     terms.sort_by(|left, right| crate::canonical_order_compare(left, right, ctx));
     let combine: fn(Expr, Expr) -> Expr = if op == B::Add { b::add } else { b::mul };
-    terms.into_iter().reduce(combine).unwrap_invariant()
+    let base = terms.into_iter().reduce(combine).unwrap_invariant();
+    match negative_offset {
+        Some(offset) => apply_offset(&base, offset),
+        None => base,
+    }
 }
 
 pub(super) fn strict_leaves(value: &Expr, op: B, out: &mut Vec<Expr>) {
@@ -376,16 +383,6 @@ pub fn cancel_acquired_integer_difference(
         .then(|| b::lit_integer(left_offset - right_offset))
 }
 
-// A proven total exact integer base is evaluated once. Combine only the two
-// literal offsets; do not commute subtraction or expand a symbolic sign.
-fn combine_constant_offset(difference: &Expr, addition: &Expr) -> Option<Expr> {
-    let (B::Sub, base, subtraction) = difference.as_binop()? else {
-        return None;
-    };
-    let offset = addition.as_lit()?.as_integer()? - subtraction.as_lit()?.as_integer()?;
-    Some(apply_offset(base, offset))
-}
-
 fn apply_offset(base: &Expr, offset: BigInt) -> Expr {
     match offset.cmp(&BigInt::zero()) {
         std::cmp::Ordering::Equal => base.clone(),
@@ -411,6 +408,27 @@ mod tests {
         fn temporal_aliases(&self) -> Option<&BTreeMap<u64, usize>> {
             Some(&self.slots)
         }
+    }
+
+    #[test]
+    fn exact_integer_offsets_converge_after_reassociating() {
+        use crate::ScalarSymbolType::Integer;
+        let x = b::param("x", Integer);
+        let y = b::param("y", Integer);
+        let expected = b::sub(b::add(x.clone(), y.clone()), b::lit_int(2));
+        let negative_first = b::add(b::add(x.clone(), b::lit_int(-2)), y.clone());
+        let combined = b::add(b::sub(b::add(x.clone(), y.clone()), b::lit_int(3)), b::lit_int(1));
+        for expression in [negative_first, combined, expected.clone()] {
+            assert_eq!(crate::normalize(expression), expected);
+        }
+        let positive = b::sub(x.clone(), b::lit_int(-2));
+        assert_eq!(crate::normalize(positive), b::add(x.clone(), b::lit_int(2)));
+        let zero = b::add(b::sub(x.clone(), b::lit_int(2)), b::lit_int(2));
+        assert_eq!(crate::normalize(zero), x);
+        let subtract_summand = b::sub(expected, y.clone());
+        assert_eq!(crate::normalize(subtract_summand), b::sub(x.clone(), b::lit_int(2)));
+        let restore_summand = b::add(b::sub(x.clone(), b::sub(y.clone(), b::lit_int(2))), y);
+        assert_eq!(crate::normalize(restore_summand), b::add(x, b::lit_int(2)));
     }
 
     #[test]
