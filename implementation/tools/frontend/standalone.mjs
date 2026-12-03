@@ -488,7 +488,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (acquired.has(node)) panic.unexpected("coverage blind spot: frontend/standalone.mjs:367:29");
     const needed = node.op === 'source.unavailable_call' || node.op === 'source.clock'
       || node.op === 'throw'
-      || (node.op === 'invoke' || node.op === 'invoke_arguments')
+      || (node.op === 'invoke' || node.op === 'invoke_arguments' || node.op === 'invoke_detached')
         && requiresAcquisition(helperBodies.get(node.function)?.body)
       || Object.values(node).some(requiresAcquisition);
     acquired.set(node, needed);
@@ -815,7 +815,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
     if (bound.type !== 'callable?') panic.unexpected("coverage blind spot: frontend/standalone.mjs:620:37");
     return bound.node;
   }
-  function emitOperand(expr, lexical = names, entryScope = lexical === names) {
+  function emitOperand(expr, lexical = names, entryScope = lexical === names, unobservedAsync = false) {
     const lowerChild = child => emitOperand(child, lexical, entryScope);
     if (expr.op === 'undefined') return {type: 'undefined', node: internal('value.undefined')};
     if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
@@ -890,10 +890,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       const {declaration, ast, label, kind = 'local'} = expr;
       if (active.has(declaration)) fail('local helper needs a closed finite call graph');
       consumeHelperCall(kind, label, kind === 'linked' && active.size >= 128);
-      if (declaration.asteriskToken || declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
+      if (declaration.asteriskToken
+          || !unobservedAsync && declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword))
         fail('local helper needs a synchronous completion contract');
       const args = argumentsFor(expr.args);
-      const returned = helperResult(declaration);
+      const fulfillment = unobservedAsync && declaration.type
+        && bindings.getAwaitedType(bindings.getTypeAtLocation(declaration.type));
+      const returned = unobservedAsync ? fulfillment && scalarResult(fulfillment) : helperResult(declaration);
       if (!returned) fail('unsupported local helper result');
       let key = helpers.get(declaration);
       const defaults = [], formals = [], patterns = [];
@@ -1286,7 +1289,23 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
           }
           if (!ts.isIdentifier(local.name) || !local.initializer)
             fail('scalar local requires a named initializer');
-          const value = expressionFor(local.initializer);
+          const initializer = lowerExpression(local.initializer, ast, lowerCall);
+          const unobservedAsync = initializer.op === 'source-call'
+            && initializer.declaration.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)
+            && unreferencedName(local.name, ast);
+          const value = emitOperand(initializer, scope, entryScope, unobservedAsync);
+          if (unobservedAsync) {
+            const {function: target, arguments: operands, defaults} = value.node;
+            if (defaults.length || operands.some(arg => arg.kind !== 'value'))
+              fail('an unobserved async helper requires direct arguments and no defaults');
+            const args = operands.map(({value}) => {
+              const name = acquisitionName();
+              steps.push({op: 'let', name, value});
+              return name;
+            });
+            steps.push({op: 'invoke_detached', function: target, args});
+            continue;
+          }
           if (value.type === 'opaque-callable') fail('callable inputs require a directly bound receiver');
           const name = acquisitionName();
           steps.push({op: 'let', name, value: value.node});

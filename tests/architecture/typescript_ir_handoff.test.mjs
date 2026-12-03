@@ -850,6 +850,24 @@ test('the final await in a local async body retains its bound ordinary call', t 
   assert.equal(ir.functions[discard.value.function].returns, 'unit');
 });
 
+test('a scalar module preserves an unobserved async call and returns its original input', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    async function inner(value: number): Promise<number> { return value + 1; }
+    export function run(value: number): number {
+      const unused = inner(value);
+      return value;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [acquire, invoke, result] = ir.functions[entry].body.steps;
+  assert.deepEqual(acquire.value, {op: 'var', name: 'value'});
+  assert.equal(invoke.op, 'invoke_detached');
+  assert.deepEqual(invoke.args, [acquire.name]);
+  assert.equal(ir.functions[invoke.function].returns, 'decimal');
+  assert.deepEqual(result, {op: 'return', value: {op: 'var', name: 'value'}});
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
