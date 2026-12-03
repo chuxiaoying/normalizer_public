@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_bf25257a817dfa::t_8149531929312d 1162-1163,1169-1174,1176-1181,1208,1212
+  s_bf25257a817dfa::t_7ea408300b38f3 1182-1207,1209-1211
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql/relation_query.rs
+  s_bf25257a817dfa::t_1cae25d2362e7f 269-272,284-286
+  s_bf25257a817dfa::t_7ea408300b38f3 398-404
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/coverage23-sum-over-receipt-does-not-share-the-entry-array-binder/case.yaml
+  s_bf25257a817dfa::t_acae7bc37c3dc6 19-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7663482147f9bcbc8dcb6880478cdac631b7a2c3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
