@@ -1,0 +1,42 @@
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/index-checks-the-selected-relation-before-reading-its-first-row/case.yaml
+  s_85b97adf1e602f::t_716d1512bc4bf7 1-24
+  s_85b97adf1e602f::t_13b1a88195107d 25-26
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/join-keeps-both-bindings-selected-by-the-same-condition/src/JoinService.java
+  s_85b97adf1e602f::t_10459d8f20e4db 1-33
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/index-checks-the-selected-relation-before-reading-its-first-row/src/OrderedMemo.java
+  s_85b97adf1e602f::t_716d1512bc4bf7 1-13
+tests/e2e/cases/topics/relational-data/relation-join/JoinService.openBillCount/join-keeps-both-bindings-selected-by-the-same-condition/case.yaml
+  s_85b97adf1e602f::t_10459d8f20e4db 1-50
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/union-uses-the-selected-source-before-deduplicating/src/BillReport.java
+  s_85b97adf1e602f::t_716d1512bc4bf7 1-14
+tests/e2e/cases/topics/relational-data/sql-projected-distinct/BillReport.countAccounts/union-uses-the-selected-source-before-deduplicating/case.yaml
+  s_85b97adf1e602f::t_716d1512bc4bf7 1-29
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_ac968c30874bf5 2472
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_79ee1518038ec5 63,519-521
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_7bbaa0ec4d7721 25-58,628-677,679,684,686-702,705,763,813-819,964,1094,1244,1480-1496
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_ab67a1c8ec2d3d 1232-1234
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/simple-alias-choice-keeps-one-acquired-length/case.yaml
+  s_85b97adf1e602f::t_d04a5b45c56510 1-22
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/simple-alias-choice-keeps-one-acquired-length/src/OrderedMemo.java
+  s_85b97adf1e602f::t_0976dcf794de1c 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6b8dadb9d43a9cc37b01c21bca68d63006570d31",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
