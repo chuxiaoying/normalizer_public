@@ -1223,10 +1223,17 @@ impl<'a> Engine<'a> {
                     for (field, value) in &rows.fields {
                         let ty = value.ty();
                         let value = value.scalar()?;
-                        let (table, column) = value
+                        let Some((table, column)) = value
                             .as_row_value()
                             .and_then(|p| p.split_once('.'))
-                            .ok_or_else(|| fail("join requires direct table columns"))?;
+                        else {
+                            let projected = r::rebind_join_predicate(
+                                &value, &source_table, row_slot, alias,
+                            )
+                            .ok_or_else(|| fail("join projection must be closed over its input row"))?;
+                            names.insert(format!("{alias}.{field}"), Value::Term(ty, projected));
+                            continue;
+                        };
                         let domain = owned_column_domain(columns, name, (table, column))
                             .ok_or_else(|| fail("join requires a declared physical column"))?;
                         // Java checks every projected row against its declared
