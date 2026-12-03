@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/coverage23-settled-entry-keeps-null-or-empty-distinct-from-equal-flags/case.yaml
+  s_bf25257a817dfa::t_b0fc92936d6960 17
+implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs
+  s_bf25257a817dfa::t_b0fc92936d6960 198-199,207-208
+  s_bf25257a817dfa::t_92052f332e0f3f 280-303
+  s_bf25257a817dfa::t_cbe6658ba35741 279
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "45713aadadf62e13e1c02041a3a7a033c3e94828",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
