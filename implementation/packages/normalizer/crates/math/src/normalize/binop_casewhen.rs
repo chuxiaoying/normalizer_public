@@ -274,6 +274,21 @@ fn acquired_integer(value: &Expr) -> bool {
     acquired
 }
 
+fn acquired_text(value: &Expr) -> bool {
+    if value.as_lit().is_some_and(crate::Lit::is_text) {
+        return true;
+    }
+    if let Some(SymVarOrigin::Parameter { name, primitive_type }) = value.as_sym_var() {
+        return primitive_type == "text" && acquired_parameter(name);
+    }
+    // Registered trim is total for acquired non-null text. Other calls
+    // may depend on a completion guard and need separate evidence.
+    if let Some((key, [input])) = value.as_call() {
+        return crate::func_name(key) == crate::domains::text::TRIM_KEY && acquired_text(input);
+    }
+    false
+}
+
 fn acquired_guard(value: &Expr) -> bool {
     if value.as_bool().is_some() {
         return true;
@@ -294,6 +309,8 @@ fn acquired_guard(value: &Expr) -> bool {
         }
         Some((op, left, right)) => { normalizer_feedback::expect_condition((op.swapped_comparison().is_some()), true, "unobserved condition R188"); {
             acquired_integer(left) && acquired_integer(right)
+                || (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
+                    && acquired_text(left) && acquired_text(right))
         } },
         _ => false,
     }
