@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/temporal_graph.rs
+  s_85b97adf1e602f::t_3a53fadba130ac 159-162,340,421,458
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/member_choice.rs
+  s_85b97adf1e602f::t_3a53fadba130ac 149
+tests/e2e/cases/topics/collections/java-independent-choice/Offers.sample/obtained-record-field-can-default-a-later-integer-choice/case.yaml
+  s_85b97adf1e602f::t_942e07c5271353 13-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "ee85cfea76a266df4e507d6946c86119b83aed59",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
