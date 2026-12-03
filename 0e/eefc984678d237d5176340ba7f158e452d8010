@@ -1,0 +1,54 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_e60b244da12819 1652-1659,1664,1687,1691-1693
+  s_85b97adf1e602f::t_1b2884c670f66b 1694
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_e1238c042d9e1f 935,950,974-990,2010,2020,2074,2079-2108
+  s_85b97adf1e602f::t_7a1b3f89755670 2109-2110
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_e60b244da12819 1122-1125,1136-1137
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_3e99d14393465d 577
+  s_85b97adf1e602f::t_8b6ab8d27e12e4 570,574-576,578-580
+  s_85b97adf1e602f::t_8877b7f880a6da 581
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_e80aa3f6994ed0 1310
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_85b97adf1e602f::t_8b6ab8d27e12e4 34,54,69,456-457,487,489,626,644,647,658
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_9cb3b525abb1b5 914-916,1191-1193,1248-1249,1270-1277,1693,1715,1742-1743,2164,2431-2437,2441-2444
+  s_85b97adf1e602f::t_e80aa3f6994ed0 817-819,922-940
+  s_85b97adf1e602f::t_e60b244da12819 813-816,830
+  s_bf25257a817dfa::t_5c8c45f98fae97 941
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_ports.rs
+  s_85b97adf1e602f::t_8b6ab8d27e12e4 49
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_e60b244da12819 1076
+  s_85b97adf1e602f::t_f479d31eea9b2a 166,235,277,1070-1075,1077-1082,2123,2343,2368,2454,2641,2666-2686,3105,3140,3152
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_006538934c47fb 1976-2004
+  s_bf25257a817dfa::t_95e4d2c9a09f32 1975
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0eeefc984678d237d5176340ba7f158e452d8010",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
