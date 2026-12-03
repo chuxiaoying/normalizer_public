@@ -3521,6 +3521,41 @@ fn headerless_induction_keeps_the_call_before_the_body_break() {
 }
 
 #[test]
+fn zero_or_one_trip_comparisons_remain_executable_loop_conditions() {
+    for (condition_source, trip_limit) in [("3 == i", 1), ("i < i", 0)] {
+        let lowered = lower(&format!(
+            "class Entry {{
+                 static int run() {{
+                     int total = 0;
+                     for (int i = 3; {condition_source}; i++) total += i;
+                     return total;
+                 }}
+             }}",
+        ));
+        let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected the entry loop frame");
+        };
+        let [_, Action::ClosedInductionLoop {
+            max_iterations, condition, body, update, ..
+        }, _] = steps.as_slice() else {
+            panic!("expected the loop guard, body and update to reach the engine");
+        };
+        assert_eq!(*max_iterations, trip_limit);
+        if trip_limit == 0 {
+            assert!(matches!(condition, Node::Lt { left, right }
+                if matches!(left.as_ref(), Node::Var { name } if name == "i")
+                    && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+        } else {
+            assert!(matches!(condition, Node::Eq { left, right }
+                if matches!(left.as_ref(), Node::Const(_))
+                    && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+        }
+        assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+        assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+    }
+}
+
+#[test]
 fn opposing_local_induction_keeps_the_live_bound_in_the_condition() {
     let lowered = lower(
         "class Entry {

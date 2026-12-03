@@ -223,6 +223,7 @@ fn counter_comparison<'a>(name: &str, cond: &'a E) -> Option<(&'a E, B)> {
                 B::Le => B::Ge,
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
+                B::Eq => B::Eq,
                 _ => return None,
             },
         ))
@@ -578,16 +579,25 @@ impl<'a> BoundedControlFor<'a> {
         if !fits(start) {
             return None;
         }
-        let (bound, literal_end, step, inclusive) = if let Some(cond) = cond {
-            let (end, step, inclusive) = induction(counter, Some(cond), update)?;
-            let (bound, literal_end) = match end {
-                E::Ident(name) if name != counter => (Some(name.as_str()), None),
-                value => (None, Some(literal(value)?)),
-            };
-            (bound, literal_end, step, inclusive)
+        let step = update_stride(update?, |operand| is_counter(operand, counter))?;
+        let (bound, literal_end, inclusive, comparison_limit) = if let Some(cond) = cond {
+            let (end, op) = counter_comparison(counter, cond)?;
+            if matches!(op, B::Lt | B::Gt) && is_counter(end, counter) {
+                (None, None, false, Some(0))
+            } else if op == B::Eq && literal(end).is_some() {
+                // The first update changes an equal integer. The engine
+                // still evaluates both the entry test and the next comparison.
+                (None, None, false, Some(1))
+            } else {
+                let inclusive = comparison_includes_bound(op, step)?;
+                let (bound, literal_end) = match end {
+                    E::Ident(name) if name != counter => (Some(name.as_str()), None),
+                    value => (None, Some(literal(value)?)),
+                };
+                (bound, literal_end, inclusive, None)
+            }
         } else {
-            let step = update_stride(update?, |operand| is_counter(operand, counter))?;
-            (None, None, step, false)
+            (None, None, false, None)
         };
         // An exclusive comparison with opposing unit steps closes its gap
         // by two on every trip. The bound write must occur on every trip.
@@ -596,8 +606,11 @@ impl<'a> BoundedControlFor<'a> {
                 && matches!(body, [S::Assign { target: E::Ident(target), value, .. }]
                     if target == name && counter_assignment_stride(value, name) == Some(-step))
         });
-        if moving_bound.is_none() && !closed_loop_control(body, counter, bound, induction_value)? {
-            return None;
+        if moving_bound.is_none() {
+            let has_transfer = closed_loop_control(body, counter, bound, induction_value)?;
+            if comparison_limit.is_none() && !has_transfer {
+                return None;
+            }
         }
         fn mentions_break(body: &[S]) -> bool {
             body.iter().any(|statement| match statement {
@@ -623,13 +636,17 @@ impl<'a> BoundedControlFor<'a> {
         } else {
             None
         };
-        if literal_end.is_none() && !has_break && tail.is_none() && moving_bound.is_none() {
+        if comparison_limit.is_none() && literal_end.is_none()
+            && !has_break && tail.is_none() && moving_bound.is_none()
+        {
             return None;
         }
         let (host_min, host_max) = host.bounds();
         let host_end = if step.is_positive() { host_max } else { host_min };
         let host_limit = literal_iterations(start, host_end, step, true);
-        let candidate_count = if let Some((iterations, _, _)) = tail {
+        let candidate_count = if let Some(limit) = comparison_limit {
+            limit
+        } else if let Some((iterations, _, _)) = tail {
             iterations
         } else if moving_bound.is_some() {
             host_limit / 2
