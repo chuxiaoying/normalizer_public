@@ -1,0 +1,42 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_bf25257a817dfa::t_95c624c0643319 182-186,190-194,197-199,205-208,212-214
+  s_bf25257a817dfa::t_4b625631682213 187-189,195-196,200-204,209-211
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_ec9534a10ec325 1088-1089,1093-1100
+  s_bf25257a817dfa::t_4b625631682213 1090-1092
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_4b625631682213 420-429,434-435,437-444,447-450
+  s_bf25257a817dfa::t_1644fe88f6bd11 409-419,430-433,436,445-446,451-453
+  s_bf25257a817dfa::t_2e143cc7385d21 408
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_95c624c0643319 654,1776-1779
+  s_bf25257a817dfa::t_4b625631682213 1780-1783
+  s_bf25257a817dfa::t_ef259ca08e2b2f 1784
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_4b625631682213 708-709,713-716,718-721,1032-1041
+  s_bf25257a817dfa::t_ec9534a10ec325 710-712,717,722-723,1023-1031,1042-1045
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_ec9534a10ec325 296-300
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_bf25257a817dfa::t_4b625631682213 431-437
+  s_bf25257a817dfa::t_95c624c0643319 422-430,438-440
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_bf25257a817dfa::t_ec9534a10ec325 53-63,1965-1969
+  s_bf25257a817dfa::t_4b625631682213 1962-1964
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4c35ca099a074f3059dd1117e2e5b175d7b7f87d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
