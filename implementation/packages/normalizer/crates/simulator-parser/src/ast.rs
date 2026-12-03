@@ -400,11 +400,12 @@ impl JavaType {
     }
 }
 
-/// Source annotation marker; only the name and presence of arguments matter.
+/// Source annotation marker with a literal-only proof for warning metadata.
 #[derive(Debug, Clone)]
 pub struct AnnotationRef {
     pub(crate) name: String,
     pub(crate) has_arguments: bool,
+    pub(crate) warning_literals: bool,
 }
 
 impl AnnotationRef {

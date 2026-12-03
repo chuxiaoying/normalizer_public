@@ -1793,7 +1793,7 @@ impl<'a> Parser<'a> {
         }
     }
 
-    fn read_string_literal(&mut self) -> Result<JavaLit, ParseError> {
+    pub(super) fn read_string_literal(&mut self) -> Result<JavaLit, ParseError> {
         self.pos += 1; // try_parse_literal has already matched the opening quote.
         let mut units = Vec::new();
         loop {

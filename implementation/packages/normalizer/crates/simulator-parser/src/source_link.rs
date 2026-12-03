@@ -85,6 +85,7 @@ impl JavaProgram {
             for name in &unit.explicit {
                 let allowed = name == NORMALIZER_INTRINSICS_IMPORT
                     || name == "java.lang.Override"
+                    || name == "java.lang.SuppressWarnings"
                     || PlatformCarrier::from_qualified_name(name).is_some()
                     || visible.get(name).is_some_and(|public| {
                         *public
@@ -99,6 +100,9 @@ impl JavaProgram {
                     ));
                 }
             }
+        }
+        for class in &mut self.classes {
+            strip_constructor_warning_metadata(class, &packages);
         }
         // Static interface methods are never inherited. A class qualifier
         // needs a closed inheritance shape to rule out other overloads.
@@ -381,6 +385,62 @@ impl JavaProgram {
             }
         }
         crate::local_lambda::link(self)
+    }
+}
+
+fn strip_constructor_warning_metadata(class: &mut JavaClass, packages: &BTreeMap<String, String>) {
+    const WARNING: &str = "java.lang.SuppressWarnings";
+    if packages.contains_key(WARNING) {
+        return;
+    }
+    let owner = class.full_name();
+    let package = class.package.as_str();
+    let nested = |name: &str| {
+        std::iter::successors(Some(owner.as_str()), |scope| {
+            scope.rsplit_once('.').map(|(outer, _)| outer)
+        })
+        .take_while(|scope| *scope != package)
+        .any(|scope| packages.contains_key(&format!("{scope}.{name}")))
+    };
+    let in_package = |name: &str| {
+        let qualified = if package.is_empty() {
+            name.to_owned()
+        } else {
+            format!("{package}.{name}")
+        };
+        packages.contains_key(&qualified)
+    };
+    let imported = |name: &str| {
+        class.imports.iter().find(|path| {
+            path.rsplit_once('.')
+                .is_some_and(|(_, short)| short == name)
+        })
+    };
+    let type_parameter = |name: &str| class.type_parameters.iter().any(|ty| ty == name);
+    let implicit = !nested("SuppressWarnings")
+        && !type_parameter("SuppressWarnings")
+        && imported("SuppressWarnings")
+            .map_or_else(|| !in_package("SuppressWarnings"), |path| path == WARNING);
+    let qualified = !nested("java")
+        && !type_parameter("java")
+        && !in_package("java")
+        && imported("java").is_none();
+    for method in class
+        .methods
+        .iter_mut()
+        .filter(|method| method.is_constructor)
+    {
+        let [annotation] = method.annotations.as_slice() else {
+            continue;
+        };
+        let matched = match annotation.name.as_str() {
+            "SuppressWarnings" => implicit,
+            WARNING => qualified,
+            _ => false,
+        };
+        if matched && annotation.warning_literals {
+            method.annotations.clear();
+        }
     }
 }
 

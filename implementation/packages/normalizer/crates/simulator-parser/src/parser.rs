@@ -463,21 +463,51 @@ impl<'a> Parser<'a> {
                 .read_qualified_ident()
                 .ok_or_else(|| self.err("expected annotation name"))?;
             self.skip_ws();
-            let has_arguments = if self.peek() == Some(b'(') {
+            let (has_arguments, warning_literals) = if self.peek() == Some(b'(') {
                 self.pos += 1;
                 let inner = self.skip_balanced_body(b'(', b')', "unclosed '('")?;
                 let mut contents = Parser::new(inner, &self.file);
                 contents.skip_ws();
-                contents.peek().is_some()
+                let present = contents.peek().is_some();
+                let warnings = matches!(
+                    name.as_str(),
+                    "SuppressWarnings" | "java.lang.SuppressWarnings"
+                ) && contents.warning_annotation_literals();
+                (present, warnings)
             } else {
-                false
+                (false, false)
             };
             out.push(AnnotationRef {
                 name,
                 has_arguments,
+                warning_literals,
             });
         }
         Ok(out)
+    }
+
+    fn warning_annotation_literals(&mut self) -> bool {
+        if self.eat_keyword("value") && !self.eat_char(b'=') {
+            return false;
+        }
+        let array = self.eat_char(b'{');
+        while !array || !self.eat_char(b'}') {
+            self.skip_ws();
+            if self.peek() != Some(b'"') || self.read_string_literal().is_err() {
+                return false;
+            }
+            if !array {
+                break;
+            }
+            if !self.eat_char(b',') {
+                if !self.eat_char(b'}') {
+                    return false;
+                }
+                break;
+            }
+        }
+        self.skip_ws();
+        self.peek().is_none()
     }
 
     fn parse_program(&mut self) -> Result<JavaProgram, ParseError> {
