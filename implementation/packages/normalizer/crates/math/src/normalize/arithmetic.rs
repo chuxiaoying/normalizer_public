@@ -236,12 +236,7 @@ fn simplify_same_subject_offset_comparison(expr: &Expr) -> Option<Expr> {
     let ExprKind::BinOp { op, left, right } = expr.kind() else {
         return None;
     };
-    if !matches!(
-        op,
-        BinOpKind::Lt | BinOpKind::Gt | BinOpKind::Le | BinOpKind::Ge
-    ) {
-        return None;
-    }
+    let compare = op.comparison_test()?;
     fn decompose(e: &Expr) -> (&Expr, num_bigint::BigInt) {
         if let ExprKind::BinOp { op, left, right } = e.kind() {
             if let Some(c) = right.as_lit().and_then(Lit::as_integer) {
@@ -257,9 +252,7 @@ fn simplify_same_subject_offset_comparison(expr: &Expr) -> Option<Expr> {
     if base_l != base_r || !super::integer_ac::total_integer(base_l) {
         return None;
     }
-    Some(crate::builder::lit_bool(op.comparison_test()?(
-        &off_l, &off_r,
-    )))
+    Some(crate::builder::lit_bool(compare(&off_l, &off_r)))
 }
 
 /// `(x - y) op 0 → x op y`。
