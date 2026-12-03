@@ -567,6 +567,60 @@ impl Admission<'_> {
         super::named_method_for_arity(owner, method, arity).map(|(_, member)| member)
     }
 
+    fn concrete_port_receiver(&self, target: &E, scope: &Scope) -> Option<&JavaClass> {
+        let name = super::source_ports::receiver(target)?;
+        if self.method.is_static() || matches!(target, E::Ident(_) if scope.contains_key(name)) {
+            return None;
+        }
+        let field = self.class.fields().iter().find(|field| {
+            field.name() == name && super::source_ports::marked(self.class, field)
+        })?;
+        let declaration = super::source_ports::endpoint_declaration(self.program, field).ok()?;
+        (!declaration.is_interface()).then_some(declaration)
+    }
+
+    fn port_member<'a>(
+        &'a self,
+        declaration: &'a JavaClass,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Option<(String, &'a JavaMethod)> {
+        let declared = declaration.methods().iter().enumerate()
+            .filter(|(_, method)| {
+                !method.is_constructor()
+                    && method.name() == name
+                    && method.arity() == args.len()
+                    && super::instance_member_visible(self.class, declaration, method)
+            });
+        let interfaces = declaration.interfaces().iter()
+            .filter_map(|name| self.program.find_class(name))
+            .filter(|interface| super::plain_source_interface(interface));
+        let inherited = super::effective_interface_members(self.program, interfaces)?
+            .into_iter()
+            .filter(|(_, _, method)| {
+                method.is_default() && method.name() == name && method.arity() == args.len()
+                    && !declared.clone().any(|(_, local)| super::same_parameters(local, method))
+            });
+        let mut candidates = declared.clone()
+            .map(|(index, method)| (declaration, index, method))
+            .chain(inherited);
+        let first = candidates.next()?;
+        let (owner, index, method) = if let Some(second) = candidates.next() {
+            let actual = self.exact_argument_types(args, scope)?;
+            let mut matching = [first, second].into_iter().chain(candidates)
+                .filter(|(_, _, method)| Self::matches_argument_types(method, &actual));
+            let selected = matching.next()?;
+            if matching.next().is_some() {
+                return None;
+            }
+            selected
+        } else {
+            first
+        };
+        (!method.is_static()).then(|| (super::method_key(owner, index, method), method))
+    }
+
     fn static_primary_method(
         &self,
         primary: Option<&E>,
@@ -734,8 +788,20 @@ impl Admission<'_> {
         if candidates.clone().nth(1).is_none() {
             return None;
         }
-        let actual = args
-            .iter()
+        let actual = self.exact_argument_types(args, scope)?;
+        let mut identical = candidates.filter(|(_, method)| {
+            super::instance_member_visible(self.class, class, method)
+                && Self::matches_argument_types(method, &actual)
+        });
+        let (index, method) = identical.next()?;
+        (identical.next().is_none()
+            && must_be_static.is_none_or(|expected| method.is_static() == expected)
+            && (!inert || method.body().is_some()))
+            .then(|| (super::method_key(class, index, method), method))
+    }
+
+    fn exact_argument_types(&self, args: &[E], scope: &Scope) -> Option<Vec<JavaType>> {
+        args.iter()
             .map(|expr| {
                 let ty = match expr {
                     E::Lit(JavaLit::Bool(_)) => JavaType::Primitive("boolean".into()),
@@ -746,21 +812,12 @@ impl Admission<'_> {
                 };
                 matches!(ty, JavaType::Primitive(_) | JavaType::Class(_)).then_some(ty)
             })
-            .collect::<Option<Vec<_>>>()?;
-        let mut identical = candidates.filter(|(_, method)| {
-            method.type_parameters().is_empty()
-                && super::instance_member_visible(self.class, class, method)
-                && method
-                    .params()
-                    .iter()
-                    .zip(&actual)
-                    .all(|((formal, _), actual)| formal == actual)
-        });
-        let (index, method) = identical.next()?;
-        (identical.next().is_none()
-            && must_be_static.is_none_or(|expected| method.is_static() == expected)
-            && (!inert || method.body().is_some()))
-            .then(|| (super::method_key(class, index, method), method))
+            .collect()
+    }
+
+    fn matches_argument_types(method: &JavaMethod, actual: &[JavaType]) -> bool {
+        method.type_parameters().is_empty()
+            && method.params().iter().zip(actual).all(|((formal, _), actual)| formal == actual)
     }
 
     fn constant_field(&self, expr: &E, scope: &Scope) -> Option<&simulator_parser::ast::JavaField> {
@@ -861,6 +918,10 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(target) = target.as_deref() {
+                    if let Some(port) = self.concrete_port_receiver(target, scope) {
+                        let (_, member) = self.port_member(port, method, args, scope)?;
+                        return Some(member.return_type().clone());
+                    }
                     if let Some(component) = self.generic_component_type(target, method, args.len(), scope) {
                         return Some(component);
                     }
@@ -1337,10 +1398,18 @@ impl Admission<'_> {
                 }
                 let static_primary =
                     self.static_primary_method(target.as_deref(), method, args.len(), scope);
-                let has_primary = static_primary.is_some();
+                let concrete_port = target.as_deref()
+                    .and_then(|target| self.concrete_port_receiver(target, scope));
+                let checked_port = concrete_port.map(|port| {
+                    self.port_member(port, method, args, scope).ok_or_else(|| self.diagnostic(
+                        "NORM-UNBOUND-CALL",
+                        &format!("no checked member for {}.{method}/{}", port.full_name(), args.len()),
+                    ))
+                }).transpose()?;
+                let has_primary = checked_port.is_none() && static_primary.is_some();
                 let callee = if let Some((class, receiver)) = computed {
                     self.bind_computed_receiver(class, receiver, expr, method, args, scope)?
-                } else if let Some((key, member)) = static_primary
+                } else if let Some((key, member)) = checked_port.or(static_primary)
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                 {
                     let binding = super::CallSiteBinding {

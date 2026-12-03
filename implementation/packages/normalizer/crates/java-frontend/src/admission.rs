@@ -1300,6 +1300,13 @@ impl CallSiteBindings {
             .map(|binding| binding.key.as_str())
     }
 
+    pub(crate) fn source_body(&self, expression: &E) -> Option<&str> {
+        self.methods
+            .get(&Self::site(expression))
+            .filter(|binding| binding.has_body)
+            .map(|binding| binding.key.as_str())
+    }
+
     pub(crate) fn computed_receiver(&self, expression: &E) -> Option<ComputedReceiver> {
         self.computed_receivers.get(&Self::site(expression)).copied()
     }

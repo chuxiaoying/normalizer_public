@@ -4399,6 +4399,51 @@ fn a_source_helper_on_a_port_class_remains_a_local_function() {
 }
 
 #[test]
+fn a_port_default_and_a_native_overload_keep_the_selected_receiver_and_arguments() {
+    let source = "import normalizer.intrinsics.N;
+        interface Source { default int read(int value) { return value + 7; } }
+        class Client implements Source { native int read(long value); }
+        class Entry {
+            @N.External final Client client;
+            @N.External final Client alias;
+            Entry(Client client) { this.client = client; this.alias = client; }
+            int run(int value) { return (this.client.read(value) + alias.read(value)) + client.read(1L); }
+            static int start(int value) { return Beans.ENTRY.run(value); }
+        }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }";
+    for locator in ["src/Entry.java#Beans.ENTRY.run", "src/Entry.java#Entry.start"] {
+        let graph = lower_assembled(source, locator);
+        let body = &graph.functions[&graph.entry].body;
+        let body = match body {
+            Node::InvokeObject { function, .. } => &graph.functions[function].body,
+            body => body,
+        };
+        let Node::Add { left, right } = body else {
+            panic!("expected two local calls followed by the native call");
+        };
+        let Node::Add { left: first, right: second } = left.as_ref() else {
+            panic!("expected one source call through each field");
+        };
+        for call in [first.as_ref(), second.as_ref()] {
+            let Node::InvokeObject { function, args } = call else {
+                panic!("the default body must receive the assembled object");
+            };
+            assert!(function.ends_with(":Client:Source.read"));
+            assert!(matches!(args.as_slice(),
+                [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+                if identity == "Beans.ENTRY:argument:0" && nominal == "Client" && name == "value"));
+            assert!(matches!(graph.functions[function].body, Node::Add { .. }));
+        }
+        let Node::ExternalCall { contract, endpoint, args, .. } = right.as_ref() else {
+            panic!("the long overload must remain an external operation");
+        };
+        assert_eq!(endpoint, "src/Entry.java#Beans.ENTRY.client.read");
+        assert!(matches!(args.as_slice(), [Node::Const(_)]));
+        assert_eq!(graph.ports.keys().collect::<Vec<_>>(), [contract]);
+    }
+}
+
+#[test]
 fn an_instance_calls_its_lexical_static_helper_with_only_the_source_arguments() {
     let entry = lower_assembled(
         "class Entry {

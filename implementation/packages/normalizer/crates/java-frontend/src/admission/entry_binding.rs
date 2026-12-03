@@ -44,6 +44,7 @@ pub(crate) struct SourceReceiver {
     // not the service class name (two roots may have the same class).
     links: BTreeMap<String, BTreeMap<String, AssemblyLink>>,
     scalar_fields: BTreeMap<String, JavaExpr>,
+    pub(crate) port_arguments: BTreeMap<String, usize>,
     pub(crate) startup_setters: BTreeSet<String>,
 }
 
@@ -72,6 +73,7 @@ enum AssemblyArgument<'a> {
 struct ConstructorFields {
     dependencies: BTreeMap<String, AssemblyLink>,
     scalars: BTreeMap<String, JavaExpr>,
+    port_arguments: BTreeMap<String, usize>,
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
@@ -277,7 +279,6 @@ impl SourceReceiver {
             .collect::<Vec<_>>();
         // Validate even unused actuals, after binding ports so a null port
         // keeps its precise startup diagnostic.
-        let mut attached_ports = BTreeSet::new();
         let mut fields = ConstructorFields::default();
         let mut stores = Vec::new();
         if let Some(constructor) = constructor {
@@ -392,7 +393,7 @@ impl SourceReceiver {
                     }
                     _ => return Err("external receiver field must be bound to a declared port object".into()),
                 }
-                attached_ports.insert(field);
+                fields.port_arguments.insert(field.into(), index);
             } else if !crate::admission::entry_state(class, declaration) {
                 let outside_contract = "receiver constructor writes a field outside its entry contract";
                 if !plain_or_nullable_field(class, declaration) {
@@ -425,7 +426,7 @@ impl SourceReceiver {
         if class.fields().iter().any(|f| {
             !f.is_static()
                 && crate::admission::source_ports::marked(class, f)
-                && !attached_ports.contains(f.name())
+                && !fields.port_arguments.contains_key(f.name())
         }) {
             return Err("external receiver field must have a proven binding".into());
         }
@@ -544,14 +545,14 @@ impl SourceReceiver {
 /// whether it is the selected entry receiver. This proves startup can be
 /// ignored, not that code can read the object by guessing its declared type.
 pub(crate) fn inert_singleton(program: &JavaProgram, owner: &JavaClass, field: &JavaField) -> bool {
-    inert_singleton_target(program, owner, field).is_some()
+    inert_singleton_assembly(program, owner, field).is_some()
 }
 
-fn inert_singleton_target<'a>(
+fn inert_singleton_assembly<'a>(
     program: &'a JavaProgram,
     owner: &JavaClass,
     field: &JavaField,
-) -> Option<&'a JavaClass> {
+) -> Option<(&'a JavaClass, BTreeMap<String, usize>)> {
     if !field.is_static()
         || !field.is_final()
         || !plain_or_nullable_field(owner, field)
@@ -577,12 +578,13 @@ fn inert_singleton_target<'a>(
     if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
         return None;
     }
-    Some(class)
+    Some((class, fields.port_arguments))
 }
 
 pub(crate) struct InertCallReceiver<'a> {
     pub(crate) declared: &'a JavaClass,
     pub(crate) allocated: &'a JavaClass,
+    pub(crate) port_arguments: BTreeMap<String, usize>,
     holder: &'a JavaClass,
     field: &'a JavaField,
 }
@@ -594,7 +596,7 @@ pub(crate) fn inert_call_receiver<'a>(
     field: &str,
 ) -> Option<InertCallReceiver<'a>> {
     let field = owner.fields().iter().find(|decl| decl.name() == field)?;
-    let allocated = inert_singleton_target(program, owner, field)?;
+    let (allocated, port_arguments) = inert_singleton_assembly(program, owner, field)?;
     // A distinct static receiver may use its certified external bindings.
     // A mutable E snapshot needs a separate rooted identity and is not
     // interchangeable with the selected entry receiver's existing state.
@@ -611,6 +613,7 @@ pub(crate) fn inert_call_receiver<'a>(
     Some(InertCallReceiver {
         declared: program.find_class(declared)?,
         allocated,
+        port_arguments,
         holder: owner,
         field,
     })
@@ -857,6 +860,7 @@ impl SourceEntry {
                 assembly_fields: BTreeSet::new(),
                 links: BTreeMap::new(),
                 scalar_fields: BTreeMap::new(),
+                port_arguments: BTreeMap::new(),
                 startup_setters: BTreeSet::new(),
             };
             let fields = SourceReceiver::certify(program, class, declaration, args)
@@ -865,6 +869,7 @@ impl SourceEntry {
                 receiver.links.insert(field.name().into(), fields.dependencies);
             }
             receiver.scalar_fields = fields.scalars;
+            receiver.port_arguments = fields.port_arguments;
             receiver
                 .certify_static_assembly(program, class)
                 .map_err(|detail| fail(&detail))?;

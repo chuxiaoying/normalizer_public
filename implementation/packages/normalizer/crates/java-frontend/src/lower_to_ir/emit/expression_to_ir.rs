@@ -1141,6 +1141,9 @@ impl<'a> Lowering<'a> {
                 }) =>
             {
                 let field = crate::admission::source_ports::receiver(receiver)?;
+                if let Some(target) = self.evidence.call_site_bindings.source_body(expression) {
+                    return self.assembled_port_source_call(field, target, args, scope);
+                }
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
                 let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);

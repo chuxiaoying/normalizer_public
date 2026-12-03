@@ -242,6 +242,7 @@ struct Lowering<'a> {
     receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
     public_receiver: Option<String>,
+    port_arguments: BTreeMap<String, usize>,
     used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
     next_pattern: usize,
@@ -361,6 +362,8 @@ fn lower_graph<'a>(
         receiver_layout: None,
         state_domains: Scope::new(),
         public_receiver,
+        port_arguments: entry.receiver.as_ref()
+            .map(|receiver| receiver.port_arguments.clone()).unwrap_or_default(),
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
         next_pattern: 0,
@@ -1147,13 +1150,44 @@ impl<'a> Lowering<'a> {
         let layout = ReceiverLayout::Object(index);
         let old_public = self.public_receiver.replace(identity.clone());
         let old_wrapper = self.wrapper_receiver.replace(identity.clone());
+        let old_port_arguments = std::mem::replace(&mut self.port_arguments, receiver.port_arguments);
         let lowered = self.lower_receiver_callable(layout, &key);
         self.public_receiver = old_public;
         self.wrapper_receiver = old_wrapper;
+        self.port_arguments = old_port_arguments;
         let (function, returns) = lowered?;
         let receiver = Node::AssemblyReference { identity, nominal };
         let arguments = std::iter::once(receiver).chain(arguments).collect();
         Some((returns, layout.invoke(function, arguments)))
+    }
+
+    fn assembled_port_source_call(
+        &mut self,
+        field: &str,
+        target: &str,
+        args: &[J],
+        scope: &Scope,
+    ) -> Option<(Domain, Node)> {
+        let argument = self.port_arguments.get(field)?;
+        let (_, receiver) = self.public_receiver.as_deref()?.split_once('#')?;
+        let port = self.owner.fields().iter().find(|declared| declared.name() == field)?;
+        // Assembly certification requires an exact allocation for a concrete
+        // port type. A constructor argument shared by two fields is one object.
+        let JavaType::Class(nominal) = port.java_type() else { return None; };
+        let index = self.program.classes().iter().position(|class| class.full_name() == *nominal)?;
+        let layout = ReceiverLayout::Object(index);
+        let receiver = Node::AssemblyReference {
+            identity: format!("{receiver}:argument:{argument}"),
+            nominal: nominal.clone(),
+        };
+        let (owner, _) = target.rsplit_once('.')?;
+        let owner = self.program.find_class(owner)?;
+        let method = crate::admission::method_for_key(owner, target)?;
+        let args = args.iter().zip(method.params()).map(|(arg, (ty, name))| {
+            self.destination_expression(arg, scope, self.formal_domain(owner, method, ty, name)?)
+        }).collect::<Option<Vec<_>>>()?;
+        let (function, returns) = self.lower_receiver_callable(layout, target)?;
+        Some((returns, layout.invoke(function, std::iter::once(receiver).chain(args).collect())))
     }
 
     fn lower_instance_initialization(
