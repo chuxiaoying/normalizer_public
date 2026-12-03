@@ -1,0 +1,29 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_1000c185f3977f 122-134,136-137,564-566,582-588,595,597
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_63b17c2771257d 1336-1344,1346-1364
+implementation/packages/normalizer/crates/math/src/normalize/mod.rs
+  s_85b97adf1e602f::t_3067b361a69253 489-493
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_relation.rs
+  s_85b97adf1e602f::t_b81c8926fbc2e3 1449-1450,1452-1456,1462-1466
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/the-selected-presence-guards-the-matching-field/case.yaml
+  s_85b97adf1e602f::t_475bec7f64f5ba 1-34
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/the-selected-presence-guards-the-matching-field/src/OrderedMemo.java
+  s_85b97adf1e602f::t_c2ae239ae17ed8 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dd36967760e9afeea53692f64bc335c227244e73",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
