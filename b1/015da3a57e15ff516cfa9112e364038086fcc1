@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/math/src/normalize/arithmetic.rs
+  s_85b97adf1e602f::t_90d7577a223bdc 33,231-239,241-244,247,249-255,258-259
+implementation/packages/normalizer/crates/math/src/normalize/decimal_ac.rs
+  s_85b97adf1e602f::t_03c7503e161adc 58-62,76,78,147
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "b1015da3a57e15ff516cfa9112e364038086fcc1",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
