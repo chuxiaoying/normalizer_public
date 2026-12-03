@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/simulator-parser/src/parser.rs
+  s_85b97adf1e602f::t_b75c534a08d7eb 356-357
+implementation/packages/normalizer/crates/simulator-parser/src/body_parser.rs
+  s_85b97adf1e602f::t_b75c534a08d7eb 745-771,775-779,781-790
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a5fb5e14050d9757f1ec4f6f31cbf4afb44438e0",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
