@@ -619,7 +619,7 @@ impl<'a> RectangularCounter<'a> {
         } = statement
         {
             let (name, ty, start) = declares_counter(init.as_deref()?)?;
-            if !super::integral(ty) || literal(start)? != 0 {
+            if !(super::integral(ty) || counter_type(ty, start).is_some()) || literal(start)? != 0 {
                 return None;
             }
             // Lexical binding uniqueness is checked once by source
