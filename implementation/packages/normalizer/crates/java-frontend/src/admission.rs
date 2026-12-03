@@ -161,8 +161,8 @@ fn scalar(t: &JavaType) -> bool {
 }
 
 pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
+    // Source layouts validate static fields independently of interface methods.
     class.is_interface()
-        && class.fields().iter().all(static_constants::is_int_constant_declaration)
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
                 method.body().is_some() && !method.is_default()

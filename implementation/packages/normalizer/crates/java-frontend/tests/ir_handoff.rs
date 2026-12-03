@@ -52,6 +52,19 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
+    let lowered = lower(
+        "class Helper { int bump(int input) { return input + 2; } }
+         interface Globals { Helper ENTRY = new Helper(); }
+         class Entry { static int run(int input) { return Globals.ENTRY.bump(input); } }",
+    );
+    assert!(matches!(&lowered.functions[&lowered.entry].body, Node::Invoke { function, args }
+        if function == "Helper.bump"
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "input")));
+    assert!(matches!(lowered.functions["Helper.bump"].body, Node::Add { .. }));
+}
+
+#[test]
 fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
     let lowered = lower(
         "class Tariff {

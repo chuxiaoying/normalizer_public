@@ -554,7 +554,6 @@ fn inert_singleton_target<'a>(
     if !field.is_static()
         || !field.is_final()
         || !plain_or_nullable_field(owner, field)
-        || owner.is_interface()
         || owner.supertype().is_some()
         || !owner.static_initializers().is_empty()
     {
