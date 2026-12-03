@@ -75,7 +75,23 @@ struct Guards<'a> {
     layers: Vec<Vec<(Truth, Expr)>>,
 }
 
-impl Guards<'_> {
+impl<'a> Guards<'a> {
+    fn new(sort: &'a dyn SortContext, all: Truth, vars: BTreeMap<String, Truth>) -> Self {
+        let mut known = BTreeMap::from([
+            (Truth::zero(), b::lit_bool(false)),
+            (all.clone(), b::lit_bool(true)),
+        ]);
+        known.extend(
+            vars.into_iter()
+                .map(|(name, truth)| (truth, b::param(name, crate::ScalarSymbolType::Boolean))),
+        );
+        let layers = vec![known
+            .iter()
+            .map(|(truth, value)| (truth.clone(), value.clone()))
+            .collect()];
+        Self { all, sort, known, layers }
+    }
+
     fn guard(&mut self, active: &Truth, desired: &Truth) -> Option<Expr> {
         loop {
             if let Some(best) = self
@@ -214,6 +230,91 @@ fn least_chain(
     Some(best)
 }
 
+fn truth_table(
+    mut names: BTreeSet<String>,
+    parent: Option<&Expr>,
+) -> Option<(BTreeMap<String, Truth>, Truth, Truth)> {
+    if let Some(parent) = parent {
+        boolean(
+            parent,
+            &mut |name| {
+                names.insert(name.to_owned());
+                Truth::zero()
+            },
+            &Truth::zero(),
+        )?;
+    }
+    let Some(count) = 1usize.checked_shl(u32::try_from(names.len()).unwrap_or(u32::MAX)) else {
+        super::stop_candidate_search(usize::MAX);
+        return None;
+    };
+    // Charge the actual finite truth table before allocating or enumerating
+    // it. This is a resource limit, not a fixed cap on admitted parameters.
+    if !super::require_candidate_budget(count.saturating_mul(names.len().max(1)), count) {
+        return None;
+    }
+    let all = (Truth::one() << count) - Truth::one();
+    let vars: BTreeMap<_, _> = names
+        .into_iter()
+        .enumerate()
+        .map(|(index, name)| {
+            let mut truth = Truth::zero();
+            for row in (0..count).filter(|row| row & (1 << index) != 0) {
+                truth.set_bit(row as u64, true);
+            }
+            (name, truth)
+        })
+        .collect();
+    let active = match parent {
+        Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all)
+            .expect_invariant("parent was checked while collecting Boolean parameters"),
+        None => all.clone(),
+    };
+    Some((vars, all, active))
+}
+
+/// Evaluate a complete CASE whose guards and results contain only pure,
+/// total Boolean operations over acquired input parameters.
+fn boolean_result(
+    expr: &Expr,
+    param: &mut impl FnMut(&str) -> Truth,
+    all: &Truth,
+) -> Option<Truth> {
+    let Some((arms, fallback)) = expr.as_total_case_when() else {
+        return boolean(expr, param, all);
+    };
+    let mut result = boolean_result(fallback, param, all)?;
+    for (guard, value) in arms.iter().rev() {
+        let guard = boolean(guard, param, all)?;
+        let value = boolean_result(value, param, all)?;
+        result = (&guard & value) | ((all ^ guard) & result);
+    }
+    Some(result)
+}
+
+pub(super) fn simplify_boolean_result(
+    expr: &Expr,
+    ctx: &dyn SortContext,
+    parent: Option<&Expr>,
+) -> Option<Expr> {
+    expr.as_total_case_when()?;
+    let mut names = BTreeSet::new();
+    boolean_result(
+        expr,
+        &mut |name| {
+            names.insert(name.to_owned());
+            Truth::zero()
+        },
+        &Truth::zero(),
+    )?;
+    let (vars, all, active) = truth_table(names, parent)?;
+    if active.is_zero() {
+        return Some(expr.clone());
+    }
+    let truth = boolean_result(expr, &mut |name| vars[name].clone(), &all)? & &active;
+    Guards::new(ctx, all, vars).guard(&active, &truth)
+}
+
 pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>) -> Option<Expr> {
     fn inspectable(value: &Expr) -> Option<(&[(Expr, Expr)], Option<&Expr>)> {
         let (arms, fallback) = match value.as_total_case_when() {
@@ -253,42 +354,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
     inspectable(expr)?;
     let mut names = BTreeSet::new();
     collect_names(expr, &mut names);
-    if let Some(parent) = parent {
-        boolean(
-            parent,
-            &mut |name| {
-                names.insert(name.to_owned());
-                Truth::zero()
-            },
-            &Truth::zero(),
-        )?;
-    }
-    let Some(count) = 1usize.checked_shl(u32::try_from(names.len()).unwrap_or(u32::MAX)) else {
-        super::stop_candidate_search(usize::MAX);
-        return None;
-    };
-    // Charge the actual finite truth table before allocating or enumerating
-    // it. This is a resource limit, not a fixed cap on admitted parameters.
-    if !super::require_candidate_budget(count.saturating_mul(names.len().max(1)), count) {
-        return None;
-    }
-    let all = (Truth::one() << count) - Truth::one();
-    let vars: BTreeMap<_, _> = names
-        .into_iter()
-        .enumerate()
-        .map(|(index, name)| {
-            let mut truth = Truth::zero();
-            for row in (0..count).filter(|row| row & (1 << index) != 0) {
-                truth.set_bit(row as u64, true);
-            }
-            (name, truth)
-        })
-        .collect();
-    let active = match parent {
-        Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all)
-            .expect_invariant("parent was checked while collecting Boolean parameters"),
-        None => all.clone(),
-    };
+    let (vars, all, active) = truth_table(names, parent)?;
     if active.is_zero() {
         // The caller's path is unreachable. Do not publish false as a
         // replacement value for the unreachable expression.
@@ -332,24 +398,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
     if groups.len() == 1 {
         return Some(groups.pop()?.1);
     }
-    let mut known = BTreeMap::from([
-        (Truth::zero(), b::lit_bool(false)),
-        (all.clone(), b::lit_bool(true)),
-    ]);
-    known.extend(
-        vars.into_iter()
-            .map(|(name, truth)| (truth, b::param(name, crate::ScalarSymbolType::Boolean))),
-    );
-    let layers = vec![known
-        .iter()
-        .map(|(truth, value)| (truth.clone(), value.clone()))
-        .collect()];
-    let mut guards = Guards {
-        sort: ctx,
-        all,
-        known,
-        layers,
-    };
+    let mut guards = Guards::new(ctx, all, vars);
     if groups.iter().all(|(_, value)| value.as_bool().is_some()) {
         let truth = groups
             .iter()
@@ -359,4 +408,40 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
     }
     let subset = (Truth::one() << groups.len()) - Truth::one();
     least_chain(&subset, &groups, &mut guards, &mut HashMap::new()).map(|chain| chain.expression())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{DefaultSortContext, ScalarSymbolType};
+
+    #[test]
+    fn boolean_result_uses_the_effective_parent_domain() {
+        let select = b::param("select", ScalarSymbolType::Boolean);
+        let left = b::param("left", ScalarSymbolType::Boolean);
+        let right = b::param("right", ScalarSymbolType::Boolean);
+        let value = b::case_when(vec![(select.clone(), left.clone())], right);
+
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, Some(&select)),
+            Some(left)
+        );
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, Some(&b::lit_bool(false))),
+            Some(value)
+        );
+    }
+
+    #[test]
+    fn boolean_result_cannot_promote_a_protected_value() {
+        let select = b::param("select", ScalarSymbolType::Boolean);
+        let right = b::param("right", ScalarSymbolType::Boolean);
+        let receipt = b::sym_e(3, ScalarSymbolType::Boolean);
+        let value = b::case_when(vec![(select, receipt)], right);
+
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, None),
+            None
+        );
+    }
 }

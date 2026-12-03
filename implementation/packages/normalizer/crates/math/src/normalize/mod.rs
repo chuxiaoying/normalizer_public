@@ -731,6 +731,9 @@ fn simplify_self(
     // A total Boolean value can have a cheaper scalar expression with
     // no conditional arms. Try this simplification before choosing among
     // CASE layouts; guarded or partial values remain in their CASE domain.
+    if let Some(canonical) = boolean_domains::simplify_boolean_result(&e, ctx, parent) {
+        return canonical;
+    }
     let e = boolean_casewhen::simplify(&e, ctx);
     if let Some(canonical) = boolean_domains::simplify(&e, ctx, parent) {
         return canonical;
