@@ -1272,21 +1272,9 @@ impl<'a> Engine<'a> {
                     value.scalar()
                 };
                 let on = predicate(on)?;
-                let dependency = |predicate: &Expr| join_dependency(predicate, &query.alias, rhs);
-                need(
-                    dependency(&on) == 3,
-                    "join ON must depend on both typed rows",
-                )?;
                 let mut filters = filters
                     .iter()
-                    .map(|clause| {
-                        let filter = predicate(clause)?;
-                        need(
-                            dependency(&filter) != 3,
-                            "join WHERE may filter one row per clause",
-                        )?;
-                        Ok(filter)
-                    })
+                    .map(predicate)
                     .collect::<Result<Vec<_>>>()?;
                 // These are inner-join selections over already acquired
                 // rows. Apply the source restrictions in WHERE, never ON.
@@ -1898,21 +1886,6 @@ pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str, Base
     } else {
         None
     }
-}
-
-fn join_dependency(predicate: &Expr, left: &str, right: &str) -> u8 {
-    let mut mask = 0;
-    predicate.walk(&mut |node| {
-        if let Some((alias, _)) = node.as_row_value().and_then(|p| p.split_once('.')) {
-            if alias == left {
-                mask |= 1;
-            }
-            if alias == right {
-                mask |= 2;
-            }
-        }
-    });
-    mask
 }
 
 pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str, &str)> {

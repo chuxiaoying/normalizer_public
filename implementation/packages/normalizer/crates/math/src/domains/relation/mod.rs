@@ -333,9 +333,13 @@ fn normalize_relation_children(expr: RelationExpr) -> RelationExpr {
             {
                 return RelationExpr::Empty;
             }
+            let mut on_terms = std::collections::HashSet::new();
+            on.for_each_conjunct(|term| {
+                on_terms.insert(term);
+            });
             let mut filters = Vec::new();
             where_all.for_each_conjunct(|term| {
-                if term.as_bool() != Some(true) {
+                if term.as_bool() != Some(true) && !on_terms.contains(term) {
                     filters.push(term.clone());
                 }
             });
