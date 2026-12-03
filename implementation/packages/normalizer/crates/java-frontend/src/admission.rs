@@ -1100,8 +1100,11 @@ fn has_closed_source_ancestors(program: &JavaProgram, class: &JavaClass) -> bool
         .take_while(|(child, parent)| {
             !parent.is_interface()
                 && !parent.is_record()
-                && parent.methods().iter().all(JavaMethod::is_constructor)
-                && (parent.methods().is_empty() || delegates_explicitly(child))
+                && (if parent.methods().iter().any(JavaMethod::is_constructor) {
+                    delegates_explicitly(child)
+                } else {
+                    parent.instance_initializers().is_empty()
+                })
                 && parent.interfaces().is_empty()
                 && parent.annotations().is_empty()
                 && parent.type_parameters().is_empty()
@@ -1354,6 +1357,65 @@ pub(crate) fn interface_super_qualifier(target: &E) -> Option<&str> {
         normalizer_feedback::unreachable!("call collection checked the qualified super owner");
     };
     Some(owner)
+}
+
+/// Select a source superclass body before entering the runtime call frame.
+pub(crate) fn class_super_method<'a>(
+    program: &'a JavaProgram,
+    caller: &'a JavaClass,
+    member: &str,
+    arity: usize,
+) -> Option<(String, &'a JavaMethod)> {
+    let mut parents = source_class_chain(program, caller).skip(1);
+    let matches_call = |method: &JavaMethod| {
+        !method.is_constructor() && method.name() == member && method.arity() == arity
+    };
+    let owner = parents.find(|owner| owner.methods().iter().any(matches_call))?;
+    let (key, method) = named_method_for_arity(owner, member, arity)?;
+    if method.is_static()
+        || method.body().is_none()
+        || !instance_member_visible(caller, owner, method)
+        || parents.any(|ancestor| {
+            ancestor.methods().iter().any(|candidate| {
+                matches_call(candidate)
+                    && !same_parameters(method, candidate)
+                    && !candidate.is_private()
+                    && instance_member_visible(caller, ancestor, candidate)
+            })
+        })
+    {
+        return None;
+    }
+    Some((key, method))
+}
+
+pub(crate) fn selected_class_method(
+    program: &JavaProgram,
+    actual: &JavaClass,
+    declared: &JavaClass,
+    signature: &JavaMethod,
+) -> Option<String> {
+    for owner in source_class_chain(program, actual) {
+        if std::ptr::eq(owner, declared) {
+            let index = owner
+                .methods()
+                .iter()
+                .position(|method| std::ptr::eq(method, signature))?;
+            return Some(method_key(owner, index, signature));
+        }
+        if let Some((index, method)) = owner.methods().iter().enumerate().find(|(_, method)| {
+            !signature.is_private()
+                && !method.is_private()
+                && !method.is_static()
+                && !method.is_constructor()
+                && (signature.is_public() || owner.package() == declared.package())
+                && method.name() == signature.name()
+                && same_parameters(signature, method)
+        }) {
+            return Some(method_key(owner, index, method));
+        }
+    }
+    None
 }
 
 /// Qualified super selects a declared default, never the runtime override.
@@ -1700,9 +1762,9 @@ pub(crate) fn validate_with_receiver(
                     owner: ref receiver_name,
                     member,
                     ..
-                } if receiver_name == "this" && closed_receiver => {
-                    // The selected entry and its same-owner helpers use the
-                    // actual assembled receiver, just like unqualified calls.
+                } if receiver_name == "this" && !m.is_static() => {
+                    // Explicit this and unqualified calls share the lexical
+                    // declaration. Lowering selects the actual receiver body.
                     (owner.full_name(), member)
                 }
                 SourceCall::Method {
@@ -1779,6 +1841,17 @@ pub(crate) fn validate_with_receiver(
                     (owner.full_name(), member)
                 }
 
+                SourceCall::ClassSuper { member } => {
+                    let (target, _) = (!m.is_static())
+                        .then(|| class_super_method(program, owner, &member, arity))
+                        .flatten()
+                        .filter(|(key, _)| methods.contains_key(key))
+                        .ok_or_else(|| {
+                            error("NORM-UNBOUND-CALL", &format!("{id} -> super.{member}/{arity}"))
+                        })?;
+                    targets.push(target);
+                    continue;
+                }
                 SourceCall::InterfaceSuper { qualifier, member } => {
                     let target = (!m.is_static()).then(|| interface_super_method(program, owner, &qualifier, &member, arity))
                         .flatten().map(|(key, _)| key).filter(|key| methods.contains_key(key))
@@ -2015,6 +2088,9 @@ enum SourceCall {
         member: String,
         site: usize,
     },
+    ClassSuper {
+        member: String,
+    },
     InterfaceSuper {
         qualifier: String,
         member: String,
@@ -2042,7 +2118,7 @@ impl SourceCall {
             | Self::Implicit { site, .. }
             | Self::Constructor { site, .. }
             | Self::Computed { site } => Some(*site),
-            Self::Resolved(_) | Self::InterfaceSuper { .. } => None,
+            Self::Resolved(_) | Self::ClassSuper { .. } | Self::InterfaceSuper { .. } => None,
         }
     }
 }
@@ -2757,6 +2833,9 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
                         expr(t, at, calls)?;
                         SourceCall::Computed { site: CallSiteBindings::site(e) }
                     }
+                    E::Ident(name) if name == "super" => SourceCall::ClassSuper {
+                        member: method.clone(),
+                    },
                     t => SourceCall::Method {
                         owner: source_ports::receiver(t)
                             .ok_or_else(|| error("NORM-CALL-TARGET", at))?

@@ -1024,14 +1024,33 @@ impl<'a> Lowering<'a> {
         scope: &Scope,
         selected: Option<String>,
     ) -> Option<(Domain, Node)> {
-        let owner = self.program.classes().get(method_receiver.layout())?;
-        let (key, method) = if let Some(key) = selected {
+        let actual = self.program.classes().get(method_receiver.layout())?;
+        let lexical = if matches!(&receiver, Node::Var { name } if name == "this")
+            && crate::admission::source_class_chain(self.program, actual)
+                .skip(1)
+                .any(|owner| std::ptr::eq(owner, self.owner))
+        {
+            self.owner
+        } else {
+            actual
+        };
+        let (source_key, signature) = if let Some(key) = selected {
             // The key is derived from this very name and arity, so the
             // selected method always matches the call site.
-            let method = crate::admission::method_for_key(owner, &key)?;
+            let method = crate::admission::method_for_key(lexical, &key)?;
             (key, method)
         } else {
-            crate::admission::named_method_for_arity(owner, name, args.len())?
+            crate::admission::named_method_for_arity(lexical, name, args.len())?
+        };
+        let (owner, key, method) = if std::ptr::eq(lexical, actual) {
+            (actual, source_key, signature)
+        } else {
+            let key =
+                crate::admission::selected_class_method(self.program, actual, lexical, signature)?;
+            let (owner, _) = key.rsplit_once('.')?;
+            let owner = self.program.find_class(owner)?;
+            let method = crate::admission::method_for_key(owner, &key)?;
+            (owner, key, method)
         };
         // Admission already proved this call binds an instance method; a
         // static method invoked through a receiver is refused before lowering.
@@ -1148,6 +1167,66 @@ impl<'a> Lowering<'a> {
                 _ => return None,
             }
             targets.insert(owner.full_name(), entry);
+        }
+        Some((
+            returns,
+            Node::InvokeVirtual {
+                targets,
+                receiver: Box::new(receiver),
+                args,
+                returns: returns.ty(),
+            },
+        ))
+    }
+
+    fn class_call(
+        &mut self,
+        layout: usize,
+        receiver: Node,
+        member: &str,
+        args: &[J],
+        scope: &Scope,
+        selected: Option<&str>,
+    ) -> Option<(Domain, Node)> {
+        let declared = self.program.classes().get(layout)?;
+        let candidates = self.program.classes().iter().enumerate().filter(|(_, class)| {
+            crate::admission::source_class_chain(self.program, class)
+                .any(|ancestor| std::ptr::eq(ancestor, declared))
+        });
+        if candidates.clone().nth(1).is_none() {
+            return self.local_call_bound(
+                ReceiverLayout::Object(layout),
+                receiver,
+                member,
+                args,
+                scope,
+                selected.map(str::to_owned),
+            );
+        }
+        let (_, signature) =
+            crate::admission::method_for_call(declared, member, args.len(), selected)?;
+        let args = args
+            .iter()
+            .zip(signature.params())
+            .map(|(arg, (ty, name))| {
+                self.destination_expression(
+                    arg,
+                    scope,
+                    self.formal_domain(declared, signature, ty, name)?,
+                )
+            })
+            .collect::<Option<Vec<_>>>()?;
+        let mut targets = BTreeMap::new();
+        let returns = self.local_domain(signature.return_type())?;
+        for (index, actual) in candidates {
+            let target =
+                crate::admission::selected_class_method(self.program, actual, declared, signature)?;
+            let (function, actual_return) =
+                self.lower_receiver_callable(ReceiverLayout::Object(index), &target)?;
+            if actual_return != returns {
+                return None;
+            }
+            targets.insert(actual.full_name(), function);
         }
         Some((
             returns,

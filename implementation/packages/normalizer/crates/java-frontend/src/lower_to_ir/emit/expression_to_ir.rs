@@ -163,8 +163,8 @@ impl<'a> Lowering<'a> {
                 let (domain, receiver) = self.expression(target.as_deref()?, scope)?;
                 return match (kind, domain) {
                     (ComputedReceiver::Object, Domain::Object(layout)) => {
-                        let key = self.evidence.call_site_bindings.selected(expression)?.to_owned();
-                        self.local_call_bound(ReceiverLayout::Object(layout), receiver, method, args, scope, Some(key))
+                        let key = self.evidence.call_site_bindings.selected(expression)?;
+                        self.class_call(layout, receiver, method, args, scope, Some(key))
                     }
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
@@ -1285,21 +1285,20 @@ impl<'a> Lowering<'a> {
                 target: Some(qualifier),
                 method,
                 args,
-            } if self.receiver_layout.is_some()
-                && crate::admission::interface_super_qualifier(qualifier).is_some() =>
+            } if matches!(qualifier.as_ref(), J::Ident(name) if name == "super")
+                || crate::admission::interface_super_qualifier(qualifier).is_some() =>
             {
-                let (target, signature) = crate::admission::interface_super_method(
-                    self.program,
-                    self.owner,
-                    crate::admission::interface_super_qualifier(qualifier)?,
-                    method,
-                    args.len(),
-                )
-                .unwrap_or_else(|| {
-                    normalizer_feedback::unreachable!(
-                        "source admission resolved the qualified interface super call"
+                let (target, signature) = if let Some(interface) =
+                    crate::admission::interface_super_qualifier(qualifier)
+                {
+                    crate::admission::interface_super_method(
+                        self.program, self.owner, interface, method, args.len(),
                     )
-                });
+                } else {
+                    crate::admission::class_super_method(
+                        self.program, self.owner, method, args.len(),
+                    )
+                }?;
                 let values = args
                     .iter()
                     .zip(signature.params())
@@ -1404,17 +1403,20 @@ impl<'a> Lowering<'a> {
                     }
                 ) =>
             {
+                let local = matches!(receiver.as_ref(), J::Ident(name) if name != "this");
                 let (Domain::Object(layout), receiver) = self.expression(receiver, scope)? else {
                     normalizer_feedback::unreachable!(
                         "an object slot or a successful class construction has an object domain"
                     );
                 };
-                let selected = self
-                    .evidence
-                    .call_site_bindings
-                    .selected(expression)
-                    .map(str::to_owned);
-                return self.local_call_bound(ReceiverLayout::Object(layout), receiver, method, args, scope, selected);
+                let selected = self.evidence.call_site_bindings.selected(expression);
+                if local {
+                    return self.class_call(layout, receiver, method, args, scope, selected);
+                }
+                return self.local_call_bound(
+                    ReceiverLayout::Object(layout), receiver, method, args, scope,
+                    selected.map(str::to_owned),
+                );
             }
             J::MethodCall {
                 target,

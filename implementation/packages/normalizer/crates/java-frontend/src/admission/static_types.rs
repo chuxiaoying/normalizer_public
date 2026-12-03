@@ -463,6 +463,10 @@ impl Admission<'_> {
             }
         }
         if let Some(target) = target {
+            if matches!(target, E::Ident(name) if name == "super") {
+                return super::class_super_method(self.program, self.class, method, arity)
+                    .map(|(_, method)| method);
+            }
             if let Some(qualifier) = super::interface_super_qualifier(target) {
                 return super::interface_super_method(
                     self.program,

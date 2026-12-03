@@ -385,6 +385,49 @@ fn an_interface_type_test_and_call_use_the_same_selected_receiver() {
 }
 
 #[test]
+fn class_super_runs_the_parent_body_on_the_selected_override_receiver() {
+    let lowered = lower(
+        "class Base {
+             int mark(int units) { return units + 4; }
+             int quote(int units) { return this.mark(units); }
+         }
+         class Retail extends Base {
+             int mark(int units) { return units + 10; }
+             int quote(int units) { return super.quote(units) + 3; }
+         }
+         class Entry {
+             static int run(boolean bulk) {
+                 Base selected = new Retail();
+                 return selected.quote(bulk ? 7 : 2);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the acquired receiver and method call");
+    };
+    let [
+        Action::Let { name, .. },
+        Action::Return { value: Node::InvokeVirtual { receiver, args, targets, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected runtime class dispatch");
+    };
+    assert!(matches!(receiver.as_ref(), Node::Var { name: receiver } if receiver == name));
+    assert!(matches!(args.as_slice(), [Node::If { cond, .. }]
+        if matches!(cond.as_ref(), Node::Var { name } if name == "bulk")));
+    let Node::Add { left, .. } = &lowered.functions[&targets["Retail"]].body else {
+        panic!("expected the override to add to the parent method result");
+    };
+    let Node::InvokeObject { function, args } = left.as_ref() else {
+        panic!("expected super to invoke a fixed parent body");
+    };
+    assert_eq!(function, "owned:Retail:Base.quote");
+    assert!(matches!(args.as_slice(), [Node::Var { name: receiver }, Node::Var { name }]
+        if receiver == "this" && name == "units"));
+    assert!(matches!(&lowered.functions[function].body, Node::InvokeObject { function, .. }
+        if function == "owned:Retail:Retail.mark"));
+}
+
+#[test]
 fn virtual_text_result_is_checked_after_the_selected_implementation_runs() {
     let lowered = lower(
         "import normalizer.intrinsics.N;
