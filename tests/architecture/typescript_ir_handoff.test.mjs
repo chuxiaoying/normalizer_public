@@ -804,6 +804,29 @@ test('VO links an awaited local async body and uses its value in the following w
   assert.deepEqual(write.value, {op: 'var', name: bound.name});
 });
 
+test('a discarded local async result acquires the call argument in the caller frame', t => {
+  const file = 'src/Page.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const view = { amount: 0 };
+    function prepare(input: number): number { return input + 1; }
+    async function send(amount: number): Promise<number> { return amount; }
+    export function load(input: number): void {
+      const unused = send(prepare(input));
+      view.amount = input;
+    }`);
+  const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  assert.deepEqual(ir.ports, {});
+  const [acquire, start, write] = ir.functions[entry].body.steps;
+  assert.equal(acquire.op, 'let');
+  assert.equal(acquire.value.op, 'invoke');
+  assert.deepEqual(acquire.value.args, [{op: 'var', name: 'input'}]);
+  assert.equal(start.op, 'invoke_detached');
+  assert.deepEqual(start.args, [acquire.name]);
+  assert.notEqual(start.function, acquire.value.function);
+  assert.equal(write.op, 'write_state');
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {

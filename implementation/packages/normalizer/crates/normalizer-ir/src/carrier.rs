@@ -1068,6 +1068,11 @@ pub enum Action {
     InvokeDiscard {
         call: Node,
     },
+    /// Invoke an unobserved async body with arguments already bound by its caller.
+    InvokeDetached {
+        function: String,
+        args: Vec<String>,
+    },
     Discard {
         value: Node,
     },
@@ -1269,6 +1274,7 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
             | Action::InvokeDiscard {
                 call: Node::Invoke { .. },
             }
+            | Action::InvokeDetached { .. }
             | Action::InvokeClosureDiscard { .. }
             | Action::StoreCell { .. }
             | Action::StoreObjectField { .. }

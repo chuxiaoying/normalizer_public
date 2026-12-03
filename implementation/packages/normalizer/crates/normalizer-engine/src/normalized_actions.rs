@@ -1811,6 +1811,13 @@ impl Engine<'_> {
                         "discarded invocation requires a void result",
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1544:1", None, None));
                 }
+                Action::InvokeDetached { function, args } => {
+                    let call = Node::Invoke {
+                        function: function.clone(),
+                        args: args.iter().map(|name| Node::Var { name: name.clone() }).collect(),
+                    };
+                    self.run_detached_body(|engine| engine.action_value(&call, env))?;
+                }
                 Action::StartDetached { port, site, args } => {
                     // The port arguments run inside the detached async body.
                     // A rejection narrows the port's occurrence, while earlier

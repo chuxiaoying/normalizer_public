@@ -335,23 +335,23 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (port && symbol(callee.expression) === port.declaration
         && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
   }
-  function localHelperCall(call, scope, {discard = false, awaitResult = false} = {}) {
+  function localHelperCall(call, scope, {discard = false, asyncBody = false} = {}) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
     if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
         || helper.asteriskToken || !helper.type) return;
     const asynchronous = Boolean(helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword));
-    if (asynchronous !== awaitResult) return;
+    if (asynchronous !== asyncBody) return;
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
     const generic = Boolean(helper.typeParameters?.length);
     const signature = generic && checker.getResolvedSignature(call);
     if (generic && signature?.getDeclaration() !== helper) return;
     const inferred = generic && checker.getReturnTypeOfSignature(signature);
-    const resultType = generic && (awaitResult ? checker.getAwaitedType(inferred) : inferred);
+    const resultType = generic && (asyncBody ? checker.getAwaitedType(inferred) : inferred);
     const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
-      : (awaitResult ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
-    if ((!awaitResult && (returns === 'void') !== discard)
+      : (asyncBody ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
+    if ((!asyncBody && (returns === 'void') !== discard)
         || !['number', 'bool', 'text', 'void'].includes(returns)) return;
     const domain = generic ? (_, index) => {
       const formal = signature.parameters[index];
@@ -387,6 +387,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       helpers.set(key, {formals, returns, steps: body, excerpt: helper.getText(sf)});
     }
     return {op: 'invoke', function: key, args};
+  }
+  function emitDetachedInvocation({function: target, args}, steps) {
+    // Source arguments belong to the caller, before the async body begins.
+    const acquired = args.map(value => {
+      const name = local();
+      steps.push({op: 'let', name, value});
+      return name;
+    });
+    steps.push({op: 'invoke_detached', function: target, args: acquired});
   }
   function logicalGuard(left, acquired, operator) {
     const type = checker.getTypeAtLocation(left);
@@ -492,7 +501,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             continue;
           }
           if (wait) {
-            const call = localHelperCall(argument, scope, {awaitResult: true});
+            const call = localHelperCall(argument, scope, {asyncBody: true});
             if (!call) fail('awaited call has no bound @N external receiver');
             // This adapter's catch carrier matches declared port exception
             // classes. A local rejection can carry an arbitrary source value.
@@ -503,6 +512,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             }
             steps.push({op: 'let', name, value: call});
             scope.set(name, {declaration: dec});
+            continue;
+          }
+        }
+        const initializer = unwrapParens(init);
+        if (action && ts.isCallExpression(initializer) && unreferencedName(dec.name, sf)) {
+          const call = localHelperCall(initializer, scope, {asyncBody: true});
+          if (call) {
+            locals.delete(name);
+            emitDetachedInvocation(call, steps);
             continue;
           }
         }
