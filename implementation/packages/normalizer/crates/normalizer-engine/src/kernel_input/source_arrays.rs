@@ -871,6 +871,47 @@ impl Engine<'_> {
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
+        Ok(self.read_owned_integer_array_in_bounds(array, index, live))
+    }
+
+    /// Read the earliest position on a certified local array range. A slice
+    /// without an explicit upper bound extends to the selected array's end.
+    pub(super) fn first_owned_integer_array(
+        &mut self,
+        array: &LocalIntArray,
+        index: &Expr,
+        upper: Option<&Expr>,
+        fallback: &Value,
+        path: Expr,
+    ) -> Result<Value> {
+        if let LocalIntArray::Selection { guard, yes, no } = array {
+            return self.observe_local_array_selection(guard, yes, no, path, |engine, arm, domain| {
+                engine.first_owned_integer_array(arm, index, upper, fallback, domain)
+            });
+        }
+        let array = array.concrete();
+        let length = array.length_expr();
+        let end = upper.unwrap_or(&length);
+        let available = self.condition_under_path(b::lt(index.clone(), end.clone()), &path);
+        if available.as_bool() == Some(false) {
+            return Ok(fallback.clone());
+        }
+        let live = self.normal_path(b::and(path, available.clone()));
+        let index = super::kernel_execution::project_normal_return(index.clone(), &live);
+        let value = self.read_owned_integer_array_in_bounds(array, index, live);
+        if available.as_bool() == Some(true) {
+            Ok(value)
+        } else {
+            self.choose(available, value, fallback.clone())
+        }
+    }
+
+    fn read_owned_integer_array_in_bounds(
+        &mut self,
+        array: &ConcreteLocalArray,
+        index: Expr,
+        live: Expr,
+    ) -> Value {
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
@@ -905,7 +946,7 @@ impl Engine<'_> {
             };
             self.normalize_execution_value(b::case_when(arms, fallback))
         };
-        Ok(Value::Term(Ty::Integer, value))
+        Value::Term(Ty::Integer, value)
     }
 
     pub(super) fn local_array_identity_eq(

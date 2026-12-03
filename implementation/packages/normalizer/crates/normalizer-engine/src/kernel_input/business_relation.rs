@@ -1054,6 +1054,20 @@ impl<'a> Engine<'a> {
         }
         let operation = match &query.operation {
             Operation::FirstArray { offset, fallback } => {
+                let fallback = || -> Result<Value> {
+                    let value = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
+                    need(
+                        value.ty() == Ty::Integer,
+                        "scalar first requires a numeric fallback",
+                    )?;
+                    Ok(value)
+                };
+                let index = b::lit_integer(offset.clone());
+                if let Some(Value::LocalIntArray(array)) = env.get(&query.source) {
+                    return self.first_owned_integer_array(
+                        array, &index, None, &fallback()?, guard.clone(),
+                    );
+                }
                 let Some(Value::Sequence {
                     item: Ty::Integer,
                     name,
@@ -1063,13 +1077,7 @@ impl<'a> Engine<'a> {
                     return Err(fail("scalar first needs a bound numeric array"));
                 };
                 let relation = RelationExpr::base(name, "value");
-                let default = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
-                need(
-                    default.ty() == Ty::Integer,
-                    "scalar first requires a numeric fallback",
-                )?;
-
-                let index = b::lit_integer(offset.clone());
+                let default = fallback()?;
                 let length = r::relation_count(relation.clone());
                 let none = if offset.bits() == 0 {
                     b::eq(length, index.clone())

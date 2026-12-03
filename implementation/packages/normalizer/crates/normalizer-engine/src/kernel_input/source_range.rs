@@ -350,7 +350,7 @@ fn indexed_domain<'a, 'program>(
 
 impl Engine<'_> {
     pub(super) fn source_integer_range(
-        &self,
+        &mut self,
         range: &IntegerRange,
         env: &mut Env,
         path: &Expr,
@@ -397,13 +397,47 @@ impl Engine<'_> {
                 value,
                 fallback,
             } => {
-                let (domain, local, position) =
-                    indexed_domain(self, scope, env, &lower, &upper, path)?;
-                r::relation_first_value(
-                    domain,
-                    integer(expression(value, &local, Some(&position), path)?)?,
-                    integer(expression(fallback, env, None, path)?)?,
-                )
+                let local = match value {
+                    Scalar::Indexed { source, index, fields }
+                        if scope.filters.is_empty()
+                            && fields.is_empty()
+                            && source != &scope.alias
+                            && matches!(
+                                index.as_ref(),
+                                Scalar::Path(names) if names.as_slice() == [scope.alias.as_str()]
+                            ) => env.get(source),
+                    _ => None,
+                };
+                if let Some(Value::LocalIntArray(array)) = local {
+                    let length = math::normalize(array.length_expr());
+                    let nonempty = math::normalize(b::and(
+                        path.clone(),
+                        b::lt(lower.clone(), upper.clone()),
+                    ));
+                    let nonnegative = math::normalize(b::ge(lower.clone(), b::lit_int(0)));
+                    need(
+                        b::path_implies(&nonempty, &nonnegative)
+                            && upper_bounded_by(&upper, &length, &nonempty),
+                        "index projection cannot prove its subscript stays within the sequence",
+                    )?;
+                    let fallback = integer(expression(fallback, env, None, path)?)?;
+                    self.first_owned_integer_array(
+                        array,
+                        &lower,
+                        Some(&upper),
+                        &Value::Term(Ty::Integer, fallback),
+                        path.clone(),
+                    )?
+                    .scalar()?
+                } else {
+                    let (domain, local, position) =
+                        indexed_domain(self, scope, env, &lower, &upper, path)?;
+                    r::relation_first_value(
+                        domain,
+                        integer(expression(value, &local, Some(&position), path)?)?,
+                        integer(expression(fallback, env, None, path)?)?,
+                    )
+                }
             }
         };
         let value = match initial {
