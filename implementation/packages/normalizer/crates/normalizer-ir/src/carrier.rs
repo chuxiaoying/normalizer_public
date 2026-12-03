@@ -860,6 +860,22 @@ pub enum CallPart {
     Discard { value: Node },
 }
 
+/// Bounds for a source induction whose setup acquires its initial counter.
+#[derive(Clone, Debug, PartialEq)]
+pub struct AcquiredLoopBound {
+    pub counter: String,
+    pub end: i64,
+    pub step: i64,
+    pub inclusive: bool,
+    pub limits: (i64, i64),
+}
+
+pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {
+    let distance = ((end - start) * step.signum() + i128::from(inclusive)).max(0);
+    let width = step.abs();
+    (distance + width - 1) / width
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
@@ -1013,6 +1029,8 @@ pub enum Action {
     },
     BoundedLoop {
         max_iterations: usize,
+        #[serde(skip)]
+        acquired_bound: Option<AcquiredLoopBound>,
         setup: Vec<Action>,
         condition: Node,
         update: Vec<Action>,

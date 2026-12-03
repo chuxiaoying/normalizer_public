@@ -1005,6 +1005,7 @@ impl Lowering<'_> {
                     let action = match (post, max_iterations) {
                         (true, None) => Action::PostTestLoop { body, condition },
                         (post, max_iterations) => Action::BoundedLoop {
+                            acquired_bound: None,
                             max_iterations: max_iterations.unwrap_or(0),
                             setup: if post {
                                 vec![Action::Scope { body: body.clone() }]
@@ -1136,6 +1137,7 @@ impl Lowering<'_> {
                     // Source admission proved that the body cannot return to its implicit test.
                     (
                         Action::BoundedLoop {
+                            acquired_bound: None,
                             max_iterations: 1,
                             setup: Vec::new(),
                             condition: Self::constant(Domain::Bool, b::lit_bool(true)).1,
@@ -1206,6 +1208,7 @@ impl Lowering<'_> {
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
                     (
                         Action::BoundedLoop {
+                            acquired_bound: None,
                             max_iterations: loop_carrier_capacity(proof.count, "trip count", key),
                             setup,
                             condition,
@@ -1343,6 +1346,30 @@ impl Lowering<'_> {
                         false,
                     )
                 }
+                S::For { init: Some(init), cond: Some(cond), body, .. }
+                    if self.evidence.call_site_bindings.acquired_loop_bound(statement).is_some() =>
+                {
+                    let bound = self.evidence.call_site_bindings.acquired_loop_bound(statement)?
+                        .clone();
+                    let mut lexical = scope.clone();
+                    let (setup, _) = self.statements(
+                        std::slice::from_ref(init.as_ref()), &mut lexical, returns, key,
+                    )?;
+                    let (_, condition) = self.expression(cond, &lexical)?;
+                    let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                    let update = vec![Action::AssignLocal {
+                        name: bound.counter.clone(),
+                        value: Node::Add {
+                            left: Box::new(Node::Var { name: bound.counter.clone() }),
+                            right: Box::new(Self::constant(Domain::Integer, b::lit_int(bound.step)).1),
+                        },
+                    }];
+                    (Action::BoundedLoop {
+                        max_iterations: 0,
+                        acquired_bound: Some(bound),
+                        setup, condition, body, update,
+                    }, false)
+                }
                 S::For {
                     init,
                     cond,
@@ -1430,6 +1457,7 @@ impl Lowering<'_> {
                     }
                     (
                         Action::BoundedLoop {
+                            acquired_bound: None,
                             max_iterations: count,
                             setup,
                             condition,

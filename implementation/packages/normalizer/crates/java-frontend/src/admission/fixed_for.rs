@@ -1,6 +1,6 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::NarrowIntegerStorage;
+use normalizer_ir::carrier::{integer_trip_count as literal_iterations, AcquiredLoopBound, NarrowIntegerStorage};
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -232,14 +232,6 @@ fn updated_subject(update: &E) -> Option<&E> {
         E::Assign { target, .. } => Some(target),
         _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:201:1", None, None) },
     }
-}
-
-fn literal_iterations(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {
-    let distance = ((end - start) * step.signum() + i128::from(inclusive)).max(0);
-    let width = step.abs();
-    // Half-open distance rounded up: a step may skip the endpoint.
-    // i128 bounds are sufficient for two i64 endpoints and one stride.
-    (distance + width - 1) / width
 }
 
 impl<'a> FixedFor<'a> {
@@ -477,6 +469,47 @@ fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option
         };
     }
     Some(has_transfer)
+}
+
+/// A native ordered induction with an initializer evaluated in its loop frame.
+pub(super) struct AcquiredStartFor<'a> {
+    pub counter: &'a str,
+    end: i64,
+    step: i64,
+    inclusive: bool,
+}
+
+impl<'a> AcquiredStartFor<'a> {
+    pub fn from_source(
+        init: Option<&'a S>,
+        cond: Option<&E>,
+        update: Option<&E>,
+        body: &[S],
+    ) -> Option<Self> {
+        let (counter, _, initial) = declares_counter(init?)?;
+        if literal(initial).is_some() || closed_loop_control(body, counter, None)? {
+            return None;
+        }
+        let (end, step, inclusive) = induction(counter, cond, update)?;
+        Some(Self {
+            counter,
+            end: literal(end)?.try_into().ok()?,
+            step: step.try_into().ok()?,
+            inclusive,
+        })
+    }
+
+    pub fn bound(&self, ty: &JavaType, declaration: &S) -> Option<AcquiredLoopBound> {
+        let (_, _, initial) = declares_counter(declaration)?;
+        let (min, max) = fixed_counter_type(ty, initial)?.bounds();
+        Some(AcquiredLoopBound {
+            counter: self.counter.into(),
+            end: self.end,
+            step: self.step,
+            inclusive: self.inclusive,
+            limits: (min.try_into().ok()?, max.try_into().ok()?),
+        })
+    }
 }
 
 impl<'a> BoundedControlFor<'a> {

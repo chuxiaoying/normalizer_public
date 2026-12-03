@@ -2095,7 +2095,7 @@ fn bounded_while_keeps_the_array_read_before_the_counter_update() {
         panic!("expected the native while loop in the executable frame");
     };
     let [Action::Let { name: counter, .. }, Action::Let { name: result, .. },
-        Action::BoundedLoop { max_iterations: 2, setup, condition, update, body },
+        Action::BoundedLoop { max_iterations: 2, setup, condition, update, body, .. },
         Action::Return { .. }] = steps.as_slice() else {
         panic!("expected the initial declarations and original loop");
     };
@@ -2194,6 +2194,7 @@ fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
     };
     let [Action::Let { .. }, Action::BoundedLoop {
         max_iterations: 0,
+        acquired_bound: None,
         setup,
         condition,
         update,
@@ -2222,7 +2223,7 @@ fn zero_trip_assigned_for_preserves_initializer_condition_body_and_update() {
         panic!("the initializer and loop must remain ordered actions");
     };
     let [Action::Let { .. }, Action::BoundedLoop {
-        max_iterations: 0, setup, condition, body, update,
+        max_iterations: 0, acquired_bound: None, setup, condition, body, update,
     }, Action::Return { value: Node::Var { name } }] = steps.as_slice() else {
         panic!("the engine must receive the bounded loop and the following counter read");
     };
@@ -3232,6 +3233,37 @@ fn switch_constant_integer_quotient_supplies_the_truncated_dispatch_label() {
 }
 
 #[test]
+fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
+    let lowered = lower(
+        "class Entry {
+             static int start() { return 2; }
+             static int run() {
+                 int sum = 0;
+                 for (var i = start(); i < 4; i++) sum += i;
+                 return sum;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected loop in the original entry frame");
+    };
+    let [_, Action::BoundedLoop { acquired_bound: Some(bound), setup, condition, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected the bound to depend on the acquired source counter");
+    };
+    let [Action::Let { name, value: Node::Invoke { function, args } }] = setup.as_slice() else {
+        panic!("the source initializer runs exactly once in setup");
+    };
+    assert_eq!(name, "i");
+    assert!(function.ends_with(".start") && args.is_empty());
+    assert_eq!(bound.counter, *name);
+    assert_eq!((bound.end, bound.step, bound.inclusive), (4, 1, false));
+    assert_eq!(bound.limits, (i64::from(i32::MIN), i64::from(i32::MAX)));
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::Var { name: tested } if tested == name)));
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {
@@ -3279,7 +3311,7 @@ fn a_conditionless_for_keeps_its_first_body_and_abrupt_completion_in_ir() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the loop to reach the engine");
     };
-    let [Action::BoundedLoop { max_iterations, setup, condition, update, body }] = steps.as_slice()
+    let [Action::BoundedLoop { max_iterations, setup, condition, update, body, .. }] = steps.as_slice()
     else {
         panic!("expected a single loop that retains its original body");
     };

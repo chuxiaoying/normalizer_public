@@ -1031,12 +1031,41 @@ impl Engine<'_> {
         Some((true, breaks))
     }
 
+    fn acquired_loop_limit(
+        &self, bound: &normalizer_ir::carrier::AcquiredLoopBound, frame: &Env,
+    ) -> Result<usize> {
+        let value = frame.get(&bound.counter)
+            .expect_invariant("induction setup establishes its counter").scalar()?;
+        let (min, max) = (i128::from(bound.limits.0), i128::from(bound.limits.1));
+        let start = value.as_lit().and_then(|literal| literal.as_integer())
+            .and_then(|integer| i128::try_from(integer).ok())
+            .filter(|start| (min..=max).contains(start))
+            .ok_or_else(|| crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired induction start needs an exact integer in its native range",
+                "保留原初始化表达式，补齐实际起点的有限范围证明。",
+            ))?;
+        let step = i128::from(bound.step);
+        let count = normalizer_ir::carrier::integer_trip_count(
+            start, i128::from(bound.end), step, bound.inclusive,
+        );
+        if !(min..=max).contains(&(start + count * step)) {
+            return Err(crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired induction counter can wrap before its first failing test",
+                "保留原步进及回绕语义，补齐可验证的有限边界。",
+            ).into());
+        }
+        Ok(usize::try_from(count).unwrap_or(usize::MAX))
+    }
+
     /// A static bound certifies analysis cost, not a substitute for the
     /// original loop test. The final false test and each actual increment
     /// are still evaluated in the frame before the following statement.
     fn action_loop(
         &mut self,
         max_iterations: usize,
+        acquired_bound: Option<&normalizer_ir::carrier::AcquiredLoopBound>,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1071,6 +1100,12 @@ impl Engine<'_> {
         let entry = self.action_path.clone();
         let mut frame = env.clone();
         self.action_steps(setup, &mut frame, returns)?;
+        let max_iterations = match acquired_bound {
+            Some(bound) if self.node_live_path(entry.clone()).as_bool() != Some(false) => {
+                self.acquired_loop_limit(bound, &frame)?
+            }
+            _ => max_iterations,
+        };
         for iteration in 0..=max_iterations {
             self.budget();
             self.action_path = math::normalize(b::and(
@@ -1689,6 +1724,7 @@ impl Engine<'_> {
                 }
                 Action::BoundedLoop {
                     max_iterations,
+                    acquired_bound,
                     setup,
                     condition,
                     update,
@@ -1696,6 +1732,7 @@ impl Engine<'_> {
                 } => {
                     self.action_loop(
                         *max_iterations,
+                        acquired_bound.as_ref(),
                         setup,
                         condition,
                         update,

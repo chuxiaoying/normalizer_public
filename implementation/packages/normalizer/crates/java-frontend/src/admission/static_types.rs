@@ -2589,6 +2589,18 @@ impl Admission<'_> {
                         let condition = cond.as_ref().expect_invariant("closed induction condition");
                         self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
                     }
+                    if let Some(header) = super::fixed_for::AcquiredStartFor::from_source(
+                        Some(init), cond.as_ref(), Some(update), body,
+                    ) {
+                        let condition = cond.as_ref().expect_invariant("an ordered induction has a test");
+                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        let bound = header.bound(&loop_scope[header.counter].ty, init).ok_or_else(|| {
+                            self.diagnostic("NORM-LOOP", "the initial counter must acquire a native integer")
+                        })?;
+                        self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                            super::CallSiteBindings::site(statement), bound,
+                        );
+                    }
                     if let (Some(_), E::Assign { target, value, is_compound }) =
                         (&field_counter, update)
                     {

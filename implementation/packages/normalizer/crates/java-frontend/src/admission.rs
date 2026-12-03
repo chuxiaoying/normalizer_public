@@ -1210,6 +1210,7 @@ pub(crate) struct CallSiteBindings {
     integer_string_operands: BTreeSet<usize>,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
+    acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
 }
 
 #[derive(Clone, Copy)]
@@ -1253,6 +1254,10 @@ impl CallSiteBindings {
 
     pub(crate) fn enum_member_owner(&self, expression: &E) -> Option<&str> {
         self.enum_member_owners.get(&Self::site(expression)).map(String::as_str)
+    }
+
+    pub(crate) fn acquired_loop_bound(&self, statement: &S) -> Option<&normalizer_ir::carrier::AcquiredLoopBound> {
+        self.acquired_loop_bounds.get(&Self::site(statement))
     }
 
     pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
@@ -1664,6 +1669,7 @@ pub(crate) fn validate_with_receiver(
             .switch_update_storage
             .extend(method_call_bindings.switch_update_storage);
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
+        call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
@@ -2148,6 +2154,14 @@ fn statements(
                 body,
             )
             .is_some() => {}
+            S::For { init: Some(init), cond, update, body }
+                if fixed_for::AcquiredStartFor::from_source(
+                    Some(init), cond.as_ref(), update.as_ref(), body,
+                ).is_some() =>
+            {
+                statements(std::slice::from_ref(init.as_ref()), at, calls, catch_admission)?;
+                statements(body, at, calls, catch_admission)?;
+            }
             S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
             S::For {
