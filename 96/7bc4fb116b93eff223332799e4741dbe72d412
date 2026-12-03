@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/native-main-body-cannot-bind-another-class-private-nominal-access/case.yaml
+  s_bf25257a817dfa::t_6ae3323cc1ffcd 3
+tests/e2e/cases/topics/basic-contracts/java-invalid-declaration/TicketCode.readValid/nested-nonthrowable-catch-is-not-undeclared/case.yaml
+  s_bf25257a817dfa::t_f30127f9218ad7 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "967bc4fb116b93eff223332799e4741dbe72d412",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
