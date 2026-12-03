@@ -31,6 +31,7 @@ pub(crate) enum Completion {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
     Guarded(Vec<CompletionAlternative>),
@@ -50,6 +51,7 @@ pub(crate) enum CompletionOutcome {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -64,6 +66,7 @@ pub(crate) enum TerminalOutcome {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -153,6 +156,22 @@ impl TerminalAlternatives {
             return Some(canonicalize_realtime_case(value));
         }
         if let [first] = returns.as_slice() {
+            if self.0.iter().any(|alternative| {
+                matches!(&alternative.outcome, TerminalOutcome::Throw { .. } | TerminalOutcome::ThrowValue(_))
+            }) {
+                // The caller can observe this value only after the frame
+                // resumes normally. For two literal Boolean exits, the
+                // original true guard is sufficient in that domain. Keep
+                // its acquisition tests and leave throws in the completion.
+                let true_guard = match (first.1.as_bool(), last.1.as_bool()) {
+                    (Some(true), Some(false)) => Some(&first.0),
+                    (Some(false), Some(true)) => Some(&last.0),
+                    _ => None,
+                };
+                if let Some(guard) = true_guard.filter(|guard| !guard.may_observe_sql_unknown()) {
+                    return Some(guard.clone());
+                }
+            }
             if let Some(expression) = native_text_partition(first, &last) {
                 return Some(canonicalize_realtime_case(expression));
             }
@@ -190,6 +209,7 @@ impl TerminalAlternatives {
         }
         Self::strip_redundant_normal_guards(&mut returns, &last_guard);
         let selected = canonicalize_realtime_case(math::normalize(b::case_when(returns, fallback)));
+        let selected = simplify_escaping_completions_in_return(&self.0, selected);
         // Use the original facts before stripping any shared normal guard.
         Some(normal_boolean_parameter_partition(self.as_slice(), &selected).unwrap_or(selected))
     }
@@ -263,6 +283,158 @@ impl TerminalAlternatives {
             });
             *guard = terms.into_iter().fold(b::lit_bool(true), b::and);
         }
+    }
+}
+
+/// R is defined only on normal exits. A tag that would propagate on this
+/// exact acquisition path cannot be true there. Keep the enclosing CASE
+/// tests so no completion is inferred on an unissued path.
+fn simplify_escaping_completions_in_return(
+    alternatives: &[TerminalAlternative],
+    value: Expr,
+) -> Expr {
+    use math::{domains::completion, BinOpKind};
+
+    let mut escaping = Vec::new();
+    for alternative in alternatives {
+        let TerminalOutcome::Throw { class, .. } = &alternative.outcome else {
+            continue;
+        };
+        let mut terms = Vec::new();
+        alternative.guard.for_each_conjunct(|term| terms.push(term.clone()));
+        for (index, term) in terms.iter().enumerate() {
+            if completion::throw_tag(term).is_some_and(|(_, identity)| identity == class) {
+                let prerequisite = terms.iter().enumerate()
+                    .filter(|(other, _)| *other != index)
+                    .map(|(_, term)| term.clone())
+                    .fold(b::lit_bool(true), b::and);
+                escaping.push((term.clone(), math::normalize(prerequisite)));
+            }
+        }
+    }
+    if escaping.is_empty() {
+        return value;
+    }
+
+    fn all_excluded(failed: &Expr, excluded: &impl Fn(&Expr) -> bool) -> bool {
+        if let Some((BinOpKind::Or, left, right)) = failed.as_binop() {
+            return all_excluded(left, excluded) && all_excluded(right, excluded);
+        }
+        excluded(failed)
+    }
+
+    fn project(value: &Expr, path: &Expr, escaping: &[(Expr, Expr)]) -> Expr {
+        let excluded = |test: &Expr| {
+            escaping.iter().any(|(tag, required)| {
+                tag == test
+                    && !Expr::any_may_observe_sql_unknown([path, required])
+                    && b::path_implies(path, required)
+            })
+        };
+        if excluded(value) {
+            return b::lit_bool(false);
+        }
+        if let Some((key, _)) = value.as_call() {
+            if math::func_name(key) == "completion.is_return" {
+                let failed = math::normalize(b::not(value.clone()));
+                if all_excluded(&failed, &excluded) {
+                    return b::lit_bool(true);
+                }
+            }
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let mut remaining = path.clone();
+            let mut projected = Vec::with_capacity(arms.len());
+            for (guard, result) in arms {
+                if guard.may_observe_sql_unknown() {
+                    return value.clone();
+                }
+                let guard = project(guard, &remaining, escaping);
+                let (selected, later) = b::first_match_domains(remaining, &guard);
+                projected.push((guard, project(result, &selected, escaping)));
+                remaining = later;
+            }
+            return b::case_when(projected, project(fallback, &remaining, escaping));
+        }
+        if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = value.as_binop() {
+            // A conjunct matters only if its peer is true. Use that fact
+            // to specialize guarded alternatives without changing reads.
+            if op == BinOpKind::And && !value.may_observe_sql_unknown() {
+                let left_path = b::and(path.clone(), right.clone());
+                let left = project(left, &left_path, escaping);
+                let right_path = b::and(path.clone(), left.clone());
+                let right = project(right, &right_path, escaping);
+                return b::and(left, right);
+            }
+            return b::binop_public(op, project(left, path, escaping), project(right, path, escaping));
+        }
+        if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
+            return b::not(project(operand, path, escaping));
+        }
+        value.clone()
+    }
+
+    let candidate = project(&value, &b::lit_bool(true), &escaping);
+    if candidate == value {
+        return value;
+    }
+    let candidate = canonicalize_realtime_case(math::normalize(candidate));
+    if math::canonical_order_compare(&candidate, &value, &math::DefaultSortContext).is_lt() {
+        candidate
+    } else {
+        value
+    }
+}
+
+#[cfg(test)]
+mod normal_exit_tests {
+    use super::*;
+    use math::{domains::completion, ScalarSymbolType};
+
+    #[test]
+    fn escaping_tag_is_removed_only_in_its_own_normal_return_scope() {
+        let recover = b::param("recover", ScalarSymbolType::Boolean);
+        let first = b::external_completion(4);
+        let second = b::external_completion(5);
+        let escaped = completion::is_throw(first, "Unavailable");
+        let other = completion::is_throw(second, "Unavailable");
+        let alternatives = [TerminalAlternative {
+            guard: b::and(b::not(recover.clone()), escaped.clone()),
+            outcome: TerminalOutcome::Throw {
+                class: "Unavailable".into(),
+                payload: None,
+                object: None,
+            },
+        }];
+        let value = b::case_when(
+            vec![(recover.clone(), escaped.clone())],
+            b::or(escaped.clone(), other.clone()),
+        );
+        let expected = math::normalize(b::case_when(vec![(recover, escaped)], other));
+
+        assert_eq!(simplify_escaping_completions_in_return(&alternatives, value), expected);
+    }
+
+    #[test]
+    fn normal_return_does_not_imply_port_success_when_a_failure_is_caught() {
+        let receipt = b::external_completion(9);
+        let success = completion::closed_return(receipt.clone(), &["First", "Second"]);
+        let escaped = |class: &str| TerminalAlternative {
+            guard: completion::is_throw(receipt.clone(), class),
+            outcome: TerminalOutcome::Throw {
+                class: class.into(),
+                payload: None,
+                object: None,
+            },
+        };
+        assert_eq!(
+            simplify_escaping_completions_in_return(&[escaped("First")], success.clone()),
+            success,
+        );
+        assert_eq!(
+            simplify_escaping_completions_in_return(&[escaped("First"), escaped("Second")], success),
+            b::lit_bool(true),
+        );
     }
 }
 
@@ -450,8 +622,8 @@ impl Completion {
                 let outcome = match alternative.outcome {
                     CompletionOutcome::Continue | CompletionOutcome::RegionExit(_) => return None,
                     CompletionOutcome::Return(value) => TerminalOutcome::Return(value),
-                    CompletionOutcome::Throw { class, payload } => {
-                        TerminalOutcome::Throw { class, payload }
+                    CompletionOutcome::Throw { class, payload, object } => {
+                        TerminalOutcome::Throw { class, payload, object }
                     }
                     CompletionOutcome::ThrowValue(value) => TerminalOutcome::ThrowValue(value),
                 };
@@ -481,9 +653,9 @@ impl Completion {
                 guard: b::lit_bool(true),
                 outcome: CompletionOutcome::Return(value),
             }],
-            Self::Throw { class, payload } => vec![CompletionAlternative {
+            Self::Throw { class, payload, object } => vec![CompletionAlternative {
                 guard: b::lit_bool(true),
-                outcome: CompletionOutcome::Throw { class, payload },
+                outcome: CompletionOutcome::Throw { class, payload, object },
             }],
             Self::ThrowValue(value) => vec![CompletionAlternative {
                 guard: b::lit_bool(true),
@@ -620,6 +792,7 @@ impl Completion {
                 outcome: CompletionOutcome::Throw {
                     class: class.into(),
                     payload: None,
+                    object: None,
                 },
             },
             CompletionAlternative {
@@ -637,9 +810,10 @@ fn normalize_outcome(outcome: CompletionOutcome) -> CompletionOutcome {
         CompletionOutcome::RegionExit(exit) => CompletionOutcome::RegionExit(exit),
         CompletionOutcome::Return(value) => CompletionOutcome::Return(math::normalize(value)),
         CompletionOutcome::ThrowValue(value) => CompletionOutcome::ThrowValue(value),
-        CompletionOutcome::Throw { class, payload } => CompletionOutcome::Throw {
+        CompletionOutcome::Throw { class, payload, object } => CompletionOutcome::Throw {
             class,
             payload: payload.map(math::normalize),
+            object,
         },
     }
 }
@@ -650,7 +824,7 @@ fn outcome_to_completion(outcome: CompletionOutcome) -> Completion {
         CompletionOutcome::RegionExit(exit) => Completion::RegionExit(exit),
         CompletionOutcome::Return(value) => Completion::Return(value),
         CompletionOutcome::ThrowValue(value) => Completion::ThrowValue(value),
-        CompletionOutcome::Throw { class, payload } => Completion::Throw { class, payload },
+        CompletionOutcome::Throw { class, payload, object } => Completion::Throw { class, payload, object },
     }
 }
 
@@ -755,7 +929,8 @@ fn collapse_return_values<'a>(
     // really are a complete binary choice, so CF-04 applies directly.
     if let [(condition, value)] = branches.as_slice() {
         let joined = join_value(condition.clone(), value.clone(), last_value.clone());
-        return Some(split_selected_text_return(&joined).unwrap_or(joined));
+        let value = split_selected_text_return(&joined).unwrap_or(joined);
+        return Some(math::normalize::factor_acquired_array_total(&value).unwrap_or(value));
     }
     // Reference acquisition needs a total choice. The caller has already
     // proved that the original guards cover the whole domain.
@@ -1231,7 +1406,13 @@ impl SymbolicStore {
             if !entry.has_field(field) {
                 return None;
             }
-            aliases(&entry.reference).map(|identity| b::and(entry.guard.clone(), identity))
+            aliases(&entry.reference).map(|identity| {
+                if b::path_implies(path, &entry.guard) {
+                    identity
+                } else {
+                    b::and(entry.guard.clone(), identity)
+                }
+            })
         })
     }
 
@@ -1264,7 +1445,11 @@ impl SymbolicStore {
             // A symbolic write index may depend on an acquisition that
             // only happened on the write's path.
             let equal = b::eq(written.clone(), index.clone());
-            Some(b::case_when(vec![(entry.guard.clone(), equal)], b::lit_bool(false)))
+            Some(if b::path_implies(path, &entry.guard) {
+                equal
+            } else {
+                b::case_when(vec![(entry.guard.clone(), equal)], b::lit_bool(false))
+            })
         })
     }
 
@@ -1320,7 +1505,7 @@ fn canonicalize_realtime_case(expression: Expr) -> Expr {
     // a multi-arm chain are not a free-standing binary decision: the
     // earlier arms delimit their remaining domain and priority.
     let expression = math::normalize(b::normal_return_case_when(earlier.to_vec(), last.clone()));
-    factor_array_sum_delta(&expression).unwrap_or(expression)
+    math::normalize::factor_acquired_array_total(&expression).unwrap_or(expression)
 }
 
 // A type test and a text result can share the selector of an already
@@ -1378,78 +1563,6 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
     math::canonical_order_compare(&candidate, expression, &math::DefaultSortContext)
         .is_lt()
         .then_some(candidate)
-}
-
-// A successful slot replacement and its caught-failure return both observe
-// the same input total. Reuse that acquired pure sum; do not move the
-// possibly out-of-bounds slot observation outside the success arm.
-fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
-    use math::domains::relation::{BaseOrigin, RelationExpr};
-    use math::{
-        BinOpKind::{Add, Sub},
-        RelationAggregateKind::{FirstValue, NthValue, Sum},
-    };
-    let ([(guard, yes)], no) = expression.as_total_case_when()? else {
-        return None;
-    };
-    let ctx = &math::DefaultSortContext;
-    let mut best = None;
-    for (adjusted, original, enabled) in
-        [(yes, no, guard.clone()), (no, yes, b::not(guard.clone()))]
-    {
-        let Some((Sum, input, Some(row), None)) = original.as_relation_aggregate() else {
-            continue;
-        };
-        let Some((name, binder)) = input.as_borrowed_sequence() else {
-            continue;
-        };
-        if row.as_row_value() != Some(binder) {
-            continue;
-        }
-        let Some((Add, left, right)) = adjusted.as_binop() else {
-            continue;
-        };
-        for (remainder, replacement) in [(left, right), (right, left)] {
-            let Some((Sub, total, slot)) = remainder.as_binop() else {
-                continue;
-            };
-            if total != original {
-                continue;
-            }
-            let Some((
-                FirstValue | NthValue,
-                RelationExpr::Base {
-                    name: source,
-                    alias,
-                    origin: BaseOrigin::Sequence,
-                },
-                _,
-                _,
-            )) = slot.as_relation_aggregate()
-            else {
-                continue;
-            };
-            if source != name {
-                continue;
-            }
-            normalizer_feedback::assert_invariant!(
-                alias == "value",
-                "source integer sequences have a fixed value binding"
-            );
-            let delta = b::case_when(
-                vec![(enabled.clone(), b::sub(replacement.clone(), slot.clone()))],
-                b::lit_int(0),
-            );
-            let candidate = math::normalize(b::add(original.clone(), delta));
-            if { normalizer_feedback::expect_condition((math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()), true, "unobserved condition R463"); best
-                    .as_ref()
-                    .is_none_or(|old| math::canonical_order_compare(&candidate, old, ctx).is_lt()) }
-            {
-                best = Some(candidate);
-            }
-        }
-    }
-    best
 }
 
 /// Join two completion outcomes at their earliest common continuation.

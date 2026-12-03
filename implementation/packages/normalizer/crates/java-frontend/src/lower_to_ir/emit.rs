@@ -6,7 +6,7 @@ mod expression_to_ir;
 mod statement_to_ir;
 use super::*;
 use crate::admission::BoxedScalar;
-use normalizer_ir::carrier::{AdmittedConstant, CallPart};
+use normalizer_ir::carrier::{AdmittedConstant, CallPart, PrimitiveArrayComponent};
 use normalizer_ir::executable::{Parameter as IrParameter, Signature};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -23,10 +23,11 @@ enum Domain {
     Date,
     Array,
     NonIntArray(PrimitiveArrayComponent),
-    NestedArray,
+    NestedArray(crate::admission::IntegralSource),
     NestedTextArray,
     RecordArray(usize),
     ReferenceArrayView,
+    TextArray,
     Object(usize),
     Interface(usize),
     OpenInterface(usize),
@@ -41,31 +42,40 @@ enum Domain {
     LocalTextMap,
 }
 
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum PrimitiveArrayComponent {
-    Byte,
-    Short,
-    Char,
-    Long,
-}
-
 impl Domain {
     fn integral_array_nominal(self) -> Option<&'static str> {
-        Some(match self {
-            Self::Array => "int[]",
-            Self::NonIntArray(PrimitiveArrayComponent::Byte) => "byte[]",
-            Self::NonIntArray(PrimitiveArrayComponent::Short) => "short[]",
-            Self::NonIntArray(PrimitiveArrayComponent::Char) => "char[]",
-            Self::NonIntArray(PrimitiveArrayComponent::Long) => "long[]",
-            _ => return None,
+        Some(match self.integral_array_component()? {
+            PrimitiveArrayComponent::Byte => "byte[]",
+            PrimitiveArrayComponent::Short => "short[]",
+            PrimitiveArrayComponent::Char => "char[]",
+            PrimitiveArrayComponent::Int => "int[]",
+            PrimitiveArrayComponent::Long => "long[]",
         })
     }
 
+    fn integral_array_component(self) -> Option<PrimitiveArrayComponent> {
+        match self {
+            Self::Array => Some(PrimitiveArrayComponent::Int),
+            Self::NonIntArray(component) => Some(component),
+            _ => None,
+        }
+    }
+
     fn declared(ty: &JavaType, program: &JavaProgram) -> Option<Self> {
+        if crate::admission::text_array(program, ty) {
+            return Some(Self::TextArray);
+        }
         if let JavaType::Array(item) = ty {
             use crate::admission::IntegralSource as I;
             use PrimitiveArrayComponent as C;
-            if let Some(component) = crate::admission::integral_source(item) {
+            let (scalar, nested) = match item.as_ref() {
+                JavaType::Array(element) => (element.as_ref(), true),
+                scalar => (scalar, false),
+            };
+            if let Some(component) = crate::admission::integral_source(scalar) {
+                if nested {
+                    return Some(Self::NestedArray(component));
+                }
                 return Some(match component {
                     I::Int => Self::Array,
                     I::Byte => Self::NonIntArray(C::Byte),
@@ -79,12 +89,6 @@ impl Domain {
             JavaType::Void => Some(Self::Unit),
             t if crate::admission::integral(t) => Some(Self::Integer),
             JavaType::Primitive(name) if name == "boolean" => Some(Self::Bool),
-            JavaType::Array(row)
-                if matches!(row.as_ref(),JavaType::Array(element) if
-                matches!(element.as_ref(),JavaType::Primitive(name) if name=="int")) =>
-            {
-                Some(Self::NestedArray)
-            }
             t if crate::admission::text_matrix(program, t) => Some(Self::NestedTextArray),
             t if crate::admission::root_object_type(program, t) => Some(Self::WideValue),
             t if crate::admission::platform_string_type(program, t) => Some(Self::Text),
@@ -122,9 +126,10 @@ impl Domain {
             Self::Decimal | Self::NativeDecimal => "decimal",
             Self::Date => "date",
             Self::Array | Self::NonIntArray(_) => "seq<number>",
-            Self::NestedArray => "seq<seq<number>>",
+            Self::NestedArray(_) => "seq<seq<number>>",
             Self::NestedTextArray => "seq<seq<text?>>",
             Self::RecordArray(_) | Self::ReferenceArrayView => "seq<ref?>",
+            Self::TextArray => "seq<text?>",
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -153,7 +158,7 @@ impl Domain {
             Self::NullableText => "text?",
             Self::Decimal | Self::NativeDecimal => "number",
             Self::Array | Self::NonIntArray(_) => "number[]",
-            Self::NestedArray => "number[][]",
+            Self::NestedArray(_) => "number[][]",
             Self::NestedTextArray => "text[][]",
             _ => self.wire(),
         }
@@ -167,6 +172,8 @@ impl Domain {
             Self::Text | Self::NullableText => Ty::Text,
             Self::Decimal | Self::NativeDecimal => Ty::Decimal,
             Self::Date => Ty::CalendarDate,
+            Self::Array | Self::NonIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
+            Self::TextArray => Ty::Seq(Box::new(Ty::Text)),
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -178,9 +185,7 @@ impl Domain {
             }
             // Array, relation and map domains are local lowering artefacts; a
             // serialized value never carries them at these call sites.
-            Self::Array
-            | Self::NonIntArray(_)
-            | Self::NestedArray
+            Self::NestedArray(_)
             | Self::NestedTextArray
             | Self::RecordArray(_)
             | Self::ReferenceArrayView
@@ -213,6 +218,7 @@ struct BoundAssembly {
     domain: Domain,
     identity: String,
     nominal: String,
+    fields: BTreeMap<String, Node>,
 }
 
 type Scope = BTreeMap<String, Domain>;
@@ -273,24 +279,14 @@ struct Lowering<'a> {
     receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
     public_receiver: Option<String>,
+    port_arguments: BTreeMap<String, usize>,
     used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
-    next_pattern: usize,
+    next_scoped_slot: usize,
     source: &'a str,
     root: &'a Path,
     visiting: BTreeMap<String, Domain>,
     functions: BTreeMap<String, Function>,
-}
-
-fn primitive_array_component(source: crate::admission::IntegralSource) -> &'static str {
-    use crate::admission::IntegralSource as I;
-    match source {
-        I::Int => "int",
-        I::Byte => "byte",
-        I::Short => "short",
-        I::Char => "char",
-        I::Long => "long",
-    }
 }
 
 pub(super) struct Evidence<'a> {
@@ -329,6 +325,29 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
             "only arithmetic operators reach exact_integer_arithmetic"
         ),
     })
+}
+
+fn exact_decimal_operation(op: B, left: Box<Node>, right: Box<Node>) -> (Domain, Node) {
+    use ExactDecimalOperator as O;
+    let operator = match op {
+        B::Add => O::Add,
+        B::Sub => O::Sub,
+        B::Mul => O::Mul,
+        B::Div => return (Domain::NativeDecimal, Node::ExactDecimalQuotient { left, right }),
+        B::Eq => O::Eq,
+        B::Ne => O::Ne,
+        B::Lt => O::Lt,
+        B::Le => O::Le,
+        B::Gt => O::Gt,
+        B::Ge => O::Ge,
+        _ => normalizer_feedback::unreachable!("admitted decimal operator has an IR lowering"),
+    };
+    let domain = if operator.result() == Ty::Bool {
+        Domain::Bool
+    } else {
+        Domain::NativeDecimal
+    };
+    (domain, Node::ExactDecimalBinary { operator, left, right })
 }
 
 struct PortUse {
@@ -401,9 +420,11 @@ fn lower_graph<'a>(
         receiver_layout: None,
         state_domains: Scope::new(),
         public_receiver,
+        port_arguments: entry.receiver.as_ref()
+            .map(|receiver| receiver.port_arguments.clone()).unwrap_or_default(),
         used_ports: BTreeMap::new(),
         wrapper_receiver: None,
-        next_pattern: 0,
+        next_scoped_slot: 0,
         source: body_source,
         root: &entry.project_root,
         visiting: BTreeMap::new(),
@@ -420,7 +441,7 @@ fn lower_graph<'a>(
                 // A final field and a nullable marker outside text are both
                 // refused by the admission pass before lowering; only the
                 // identifier shape still needs a local check.
-                if !identifier(field.name()) {
+                if !source_identifier(field.name()) {
                     return None;
                 }
                 let domain = lowering.local_domain(field.java_type())?;
@@ -437,6 +458,7 @@ fn lower_graph<'a>(
                         | Domain::Text
                         | Domain::NullableText
                         | Domain::Array
+                        | Domain::NonIntArray(_)
                         | Domain::Object(_)
                 ) {
                     return None;
@@ -465,31 +487,11 @@ fn lower_graph<'a>(
                         domain,
                         identity,
                         nominal: target.full_name(),
+                        fields: lowering.assembled_dependency_fields(target)?,
                     },
                 );
             }
         }
-    }
-    let scalar_array_components = entry_method
-        .params()
-        .iter()
-        .map(|(ty, _)| ty)
-        .chain(
-            receiver_class
-                .fields()
-                .iter()
-                .filter(|field| crate::admission::entry_state(receiver_class, field))
-                .map(|field| field.java_type()),
-        )
-        .filter_map(|ty| match ty {
-            JavaType::Array(item) if crate::admission::integral(item) => {
-                crate::admission::integral_source(item).map(primitive_array_component)
-            }
-            _ => None,
-        })
-        .collect::<BTreeSet<_>>();
-    if scalar_array_components.len() > 1 {
-        return None;
     }
     let domain = lowering.function(entry_method, &entry.target)?;
 
@@ -520,11 +522,12 @@ fn lower_graph<'a>(
         signature,
     );
     for (ty, name) in entry_method.params() {
-        if matches!(
-            lowering.formal_domain(owner, entry_method, ty, name),
-            Some(Domain::WideValue | Domain::OpenInterface(_))
-        ) {
+        let domain = lowering.formal_domain(owner, entry_method, ty, name)?;
+        if matches!(domain, Domain::WideValue | Domain::OpenInterface(_)) {
             context.declare_open_reference(name.clone());
+        }
+        if let Some(component) = domain.integral_array_component() {
+            context.integral_array_components.parameters.insert(name.clone(), component);
         }
     }
     let public_shapes = entry_method
@@ -579,6 +582,9 @@ fn lower_graph<'a>(
                 lowering.public_domain(*domain)?,
                 *domain == Domain::NativeDecimal,
             );
+            if let Some(component) = domain.integral_array_component() {
+                context.integral_array_components.states.insert(name.clone(), component);
+            }
         }
     }
     let mut ports = BTreeMap::new();
@@ -611,6 +617,31 @@ impl<'a> Lowering<'a> {
         Some(())
     }
 
+    fn assembled_dependency_fields(
+        &self,
+        owner: &simulator_parser::JavaClass,
+    ) -> Option<BTreeMap<String, Node>> {
+        owner.fields().iter().filter(|field| !field.is_static()).map(|field| {
+            let domain = self.field_domain(owner, field)?;
+            let value = match field.initializer() {
+                Some(J::Lit(JavaLit::Bool(value))) => b::lit_bool(*value),
+                Some(J::Lit(JavaLit::Str(text))) => b::lit_str(text),
+                Some(J::Lit(JavaLit::StrUnits(units))) => b::text_units(units.to_vec()),
+                Some(J::Lit(JavaLit::Null)) => b::lit_null(),
+                Some(value) => b::lit_int(crate::admission::admitted_integral_field_value(
+                    field.java_type(), value,
+                )?),
+                None => match domain {
+                    Domain::Integer => b::lit_int(0),
+                    Domain::Bool => b::lit_bool(false),
+                    Domain::Text | Domain::NullableText => b::lit_null(),
+                    _ => return None,
+                },
+            };
+            Some((field.name().to_owned(), Self::constant(domain, value).1))
+        }).collect()
+    }
+
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
         // A caller may supply a broader diagnostic after a nested expression fails.
         self.rejection.borrow_mut().get_or_insert_with(|| graph_error(code, self.entry_locator, &detail.into()));
@@ -626,6 +657,15 @@ impl<'a> Lowering<'a> {
     }
 
     fn declared_row_owner(&self, ty: &JavaType) -> Option<usize> {
+        let layout = self.declared_record_owner(ty)?;
+        self.program.classes()[layout]
+            .fields()
+            .iter()
+            .all(|field| !field.is_static())
+            .then_some(layout)
+    }
+
+    fn declared_record_owner(&self, ty: &JavaType) -> Option<usize> {
         let JavaType::Class(name) = ty else {
             return None;
         };
@@ -637,7 +677,6 @@ impl<'a> Lowering<'a> {
                 !c.is_interface()
                     && c.supertype().is_none()
                     && c.full_name() == *name
-                    && c.fields().iter().all(|f| !f.is_static())
             })
             .map(|(index, _)| index)
     }
@@ -697,6 +736,7 @@ impl<'a> Lowering<'a> {
                 | Domain::GenericProduct(_)
                 | Domain::Boxed(_)
                 | Domain::ReferenceArrayView
+                | Domain::TextArray
         ) {
             return None;
         }
@@ -800,11 +840,57 @@ impl<'a> Lowering<'a> {
         self.local_domain(method.return_type())
     }
 
+    fn static_forward_target(&self, method: &JavaMethod) -> Option<(String, &'a JavaMethod)> {
+        let [S::Return(Some(site @ J::MethodCall {
+            target: None,
+            method: member,
+            args,
+        }))] = method.body()? else {
+            return None;
+        };
+        if !args.iter().all(|arg| matches!(
+            arg, J::Ident(name) if method.params().iter().any(|(_, formal)| formal == name)
+        )) {
+            return None;
+        }
+        crate::admission::method_for_call(
+            self.owner,
+            member,
+            args.len(),
+            self.evidence.call_site_bindings.selected(site),
+        )
+    }
+
+    /// Lower a chain of checked, receiver-free forwarding calls from the
+    /// terminal declaration back to the caller. Each body still uses the
+    /// normal lowering path and keeps its own signature and diagnostics.
+    fn prepare_static_forwarders(&mut self, method: &JavaMethod) -> Option<()> {
+        let mut pending = Vec::new();
+        let mut discovered = BTreeSet::new();
+        let mut next = self.static_forward_target(method);
+        while let Some((key, callee)) = next {
+            if !callee.is_static()
+                || callee.is_native()
+                || self.functions.contains_key(&key)
+                || self.visiting.contains_key(&key)
+                || !discovered.insert(key.clone())
+            {
+                break;
+            }
+            pending.push((key, callee));
+            next = self.static_forward_target(callee);
+        }
+        for (key, method) in pending.into_iter().rev() {
+            self.function(method, &key)?;
+        }
+        Some(())
+    }
+
     fn function(&mut self, method: &JavaMethod, key: &str) -> Option<Domain> {
         let mut returns = self.receiver_return_domain(self.receiver_layout, self.owner, method)?;
         let returns_integer_array = matches!(returns, Domain::Array | Domain::NonIntArray(_));
         if matches!(returns,
-            Domain::NestedArray | Domain::NestedTextArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
+            Domain::NestedArray(_) | Domain::NestedTextArray | Domain::RecordArray(_) | Domain::ReferenceArrayView)
             || (returns_integer_array && key == self.entry_target)
         {
             return None;
@@ -823,6 +909,9 @@ impl<'a> Lowering<'a> {
         {
             return None;
         }
+        if method.is_static() && self.receiver_layout.is_none() {
+            self.prepare_static_forwarders(method)?;
+        }
         self.visiting.insert(runtime_key.clone(), returns);
         let mut scope = method
             .params()
@@ -838,7 +927,9 @@ impl<'a> Lowering<'a> {
         if let Some(receiver) = self.receiver_layout {
             scope.insert("this".into(), receiver.domain());
         }
-        let affine = crate::admission::affine_recursion::prove(method);
+        use crate::admission::affine_recursion::{self, Recurrence};
+
+        let recurrence = affine_recursion::prove(method);
         let body = if method.is_native() {
             // The caller acquires the receiver and arguments before entering
             // this frame. Only a selected native target reports the boundary.
@@ -847,17 +938,76 @@ impl<'a> Lowering<'a> {
                 target: key.into(),
                 returns: returns.ty(),
                 operands: Vec::new(),
+                check_object_receiver: false,
             }
-        } else if let Some(proof) = affine {
+        } else if let Some(Recurrence::Affine(proof)) = recurrence {
+            use crate::admission::affine_recursion::BasePrice;
+            use normalizer_ir::carrier::RecurrenceBase;
+
             let (_, name) = method.params().first()?;
+            let positive_bases = match proof.positive_bases {
+                Some(points) => {
+                    let mut bases = Vec::with_capacity(points.len());
+                    for (offset, price) in points {
+                        let base = match price {
+                            BasePrice::Literal(value) => RecurrenceBase::Literal(value),
+                            BasePrice::Body(body) => {
+                                let mut lexical = scope.clone();
+                                let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                                let mut body = body.into_iter().rev();
+                                let Action::Return { value: mut result } = body.next()? else {
+                                    return None;
+                                };
+                                for action in body {
+                                    let Action::Let { name, value } = action else {
+                                        return None;
+                                    };
+                                    result = Node::LetValue {
+                                        name,
+                                        initializer: Box::new(value),
+                                        body: Box::new(result),
+                                        returns: Ty::Integer,
+                                    };
+                                }
+                                let point = (proof.boundary + offset).to_string();
+                                let point = b::integral_from_radix_digits(&point, 10, 0)?;
+                                RecurrenceBase::Computed(Box::new(Node::LetValue {
+                                    name: name.clone(),
+                                    initializer: Box::new(Self::constant(Domain::Integer, point).1),
+                                    body: Box::new(result),
+                                    returns: Ty::Integer,
+                                }))
+                            }
+                        };
+                        bases.push((offset, base));
+                    }
+                    Some(bases)
+                }
+                None => None,
+            };
             Node::AffineRecurrence {
                 value: Box::new(Node::Var { name: name.clone() }),
                 boundary: proof.boundary,
                 base: proof.base,
                 step: proof.step,
                 increment: proof.increment,
-                positive_bases: proof.positive_bases,
+                positive_bases,
             }
+        } else if let Some(Recurrence::OneStep { stop, base, argument, increment }) = recurrence {
+            let mut lexical = scope.clone();
+            let (mut steps, _) = self.statements(
+                std::slice::from_ref(stop), &mut lexical, returns, key,
+            )?;
+            let (_, argument) = self.expression(argument, &scope)?;
+            let (_, base) = self.expression(base, &scope)?;
+            let (_, increment) = self.expression(increment, &scope)?;
+            // The proof places the actual recursive argument in the lower
+            // base. It still executes before the callee's base and the addend.
+            steps.push(Action::Discard { value: argument });
+            steps.push(Action::Return {
+                value: Node::Add { left: Box::new(base), right: Box::new(increment) },
+            });
+            Node::Action { returns: Ty::Integer, steps }
         } else {
             match method.body()? {
                 [S::Return(Some(expression))] if !returns_integer_array => {
@@ -972,30 +1122,29 @@ impl<'a> Lowering<'a> {
     }
 
     fn signature_type(&self, domain: Domain) -> Option<String> {
-        Some(if let Domain::ProjectedRecord(layout) = domain {
-            let declaration = self.program.classes().get(layout)?;
-            let fields = declaration
-                .fields()
+        fn record_signature(fields: &BTreeMap<String, Ty>) -> Option<String> {
+            let fields = fields
                 .iter()
-                .map(|field| {
-                    let ty = self.field_domain(declaration, field)?;
-                    if !matches!(
-                        ty,
-                        Domain::Integer
-                            | Domain::Bool
-                            | Domain::Text
-                            | Domain::NullableText
-                    ) {
-                        return None;
-                    }
-                    Some(format!("{}:{}", field.name(), ty.wire()))
+                .map(|(name, ty)| {
+                    let wire = match ty {
+                        Ty::Integer => Domain::Integer.wire().to_owned(),
+                        Ty::Bool => Domain::Bool.wire().to_owned(),
+                        Ty::Text => Domain::Text.wire().to_owned(),
+                        Ty::Record(fields) => record_signature(fields)?,
+                        _ => return None,
+                    };
+                    Some(format!("{name}:{wire}"))
                 })
-                .collect::<Option<Vec<_>>>()?
-                .join(",");
-            format!("record<{fields}>")
-        } else {
-            domain.wire().into()
-        })
+                .collect::<Option<Vec<_>>>()?;
+            Some(format!("record<{}>", fields.join(",")))
+        }
+
+        match domain {
+            Domain::ProjectedRecord(layout) => {
+                record_signature(&self.record_field_types(layout, &mut BTreeSet::new())?)
+            }
+            _ => Some(domain.wire().into()),
+        }
     }
 
     // Statement lowering retains lexical bindings and exits in the IR. It
@@ -1107,6 +1256,7 @@ impl<'a> Lowering<'a> {
                     target: key,
                     returns: returns.ty(),
                     operands: args,
+                    check_object_receiver: false,
                 },
             ));
         }
@@ -1447,6 +1597,19 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Vec<_>>>()
             .or_else(|| self.refuse("NORM-PROJECT", "Java argument type mismatch"))?;
+        if method.is_native() {
+            let returns = self.local_domain(method.return_type())?;
+            return Some((
+                returns,
+                Node::UnavailableCall {
+                    location: self.entry_locator.into(),
+                    target: key,
+                    returns: returns.ty(),
+                    operands: std::iter::once(receiver).chain(actuals).collect(),
+                    check_object_receiver: true,
+                },
+            ));
+        }
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect_invariant("a source file lives under the project root")
@@ -1762,9 +1925,11 @@ impl<'a> Lowering<'a> {
         let layout = ReceiverLayout::Object(index);
         let old_public = self.public_receiver.replace(identity.clone());
         let old_wrapper = self.wrapper_receiver.replace(identity.clone());
+        let old_port_arguments = std::mem::replace(&mut self.port_arguments, receiver.fields.port_arguments);
         let lowered = self.lower_receiver_callable(layout, &key);
         self.public_receiver = old_public;
         self.wrapper_receiver = old_wrapper;
+        self.port_arguments = old_port_arguments;
         let (function, returns) = lowered?;
         let mut fields = BTreeMap::new();
         for (name, initializer) in &receiver.fields.scalars {
@@ -1794,6 +1959,36 @@ impl<'a> Lowering<'a> {
         let receiver = self.with_class_startup(holder, receiver, Ty::Ref)?;
         let arguments = std::iter::once(receiver).chain(arguments).collect();
         Some((returns, layout.invoke(function, arguments)))
+    }
+
+    fn assembled_port_source_call(
+        &mut self,
+        field: &str,
+        target: &str,
+        args: &[J],
+        scope: &Scope,
+    ) -> Option<(Domain, Node)> {
+        let argument = self.port_arguments.get(field)?;
+        let (_, receiver) = self.public_receiver.as_deref()?.split_once('#')?;
+        let port = self.owner.fields().iter().find(|declared| declared.name() == field)?;
+        // Assembly certification requires an exact allocation for a concrete
+        // port type. A constructor argument shared by two fields is one object.
+        let JavaType::Class(nominal) = port.java_type() else { return None; };
+        let index = self.program.classes().iter().position(|class| class.full_name() == *nominal)?;
+        let layout = ReceiverLayout::Object(index);
+        let receiver = Node::AssemblyReference {
+            identity: format!("{receiver}:argument:{argument}"),
+            nominal: nominal.clone(),
+            fields: self.assembled_dependency_fields(&self.program.classes()[index])?,
+        };
+        let (owner, _) = target.rsplit_once('.')?;
+        let owner = self.program.find_class(owner)?;
+        let method = crate::admission::method_for_key(owner, target)?;
+        let args = args.iter().zip(method.params()).map(|(arg, (ty, name))| {
+            self.destination_expression(arg, scope, self.formal_domain(owner, method, ty, name)?)
+        }).collect::<Option<Vec<_>>>()?;
+        let (function, returns) = self.lower_receiver_callable(layout, target)?;
+        Some((returns, layout.invoke(function, std::iter::once(receiver).chain(args).collect())))
     }
 
     fn lower_instance_initialization(
@@ -1919,9 +2114,7 @@ impl<'a> Lowering<'a> {
         product: Option<GenericLayout>,
     ) -> Option<BTreeMap<String, AdmittedConstant>> {
         crate::admission::source_fields(self.program, owner)
-            .filter(|(declaration, field)| {
-                !crate::admission::generic_product::blank_static_peer(declaration, field)
-            })
+            .filter(|(_, field)| !field.is_static())
             .map(|(declaration, field)| {
                 let domain = match product {
                     Some(layout) => self.generic_product_field_domain(layout, field.name())?,
@@ -2099,6 +2292,46 @@ impl<'a> Lowering<'a> {
         })
     }
 
+    fn record_query_layout(&self, row: usize) -> Option<normalizer_ir::local::relation::RowLayout> {
+        use normalizer_ir::local::relation::RowLayout;
+        let record = self.program.classes().get(row)?;
+        let mut fields = BTreeMap::new();
+        let mut nullable_text = BTreeSet::new();
+        for field in record.fields() {
+            let domain = self.field_domain(record, field)?;
+            // Nested and wide fields remain in the public type. Row
+            // expressions bind scalar columns, and eager paths bind separately.
+            if matches!(domain, Domain::Object(_) | Domain::WideValue) {
+                continue;
+            }
+            if domain == Domain::NullableText {
+                nullable_text.insert(field.name().into());
+            }
+            fields.insert(field.name().into(), domain.ty());
+        }
+        Some(RowLayout { fields, nullable_text })
+    }
+
+    fn record_field_types(
+        &self,
+        layout: usize,
+        active: &mut BTreeSet<usize>,
+    ) -> Option<BTreeMap<String, Ty>> {
+        if !active.insert(layout) {
+            return None;
+        }
+        let declaration = self.program.classes().get(layout)?;
+        let fields = declaration.fields().iter().filter(|field| !field.is_static()).map(|field| {
+            let ty = match self.field_domain(declaration, field)? {
+                Domain::Object(child) => Ty::Record(self.record_field_types(child, active)?.into()),
+                domain => domain.ty(),
+            };
+            Some((field.name().to_owned(), ty))
+        }).collect();
+        active.remove(&layout);
+        fields
+    }
+
     fn forward_counter_writes(
         statements: &[S], name: &str, step: i128, at: Option<i128>, farthest: i128,
     ) -> Option<i128> {
@@ -2110,10 +2343,15 @@ impl<'a> Lowering<'a> {
                 target: J::Ident(slot),
                 value,
                 ..
-            } if slot == name => at
-                .zip(crate::admission::integer_token(value).map(i128::from))
-                .filter(|(old, new)| (new - old) * step >= 0)
-                .map(|(_, new)| later(farthest, new)),
+            } if slot == name => {
+                if let Some(delta) = crate::admission::fixed_for::counter_assignment_stride(value, name) {
+                    (delta.signum() == step.signum() || delta == 0).then_some(farthest + delta)
+                } else {
+                    at.zip(crate::admission::integer_token(value).map(i128::from))
+                        .filter(|(old, new)| (new - old) * step >= 0)
+                        .map(|(_, new)| later(farthest, new))
+                }
+            }
             S::Block(body) => Self::forward_counter_writes(body, name, step, at, farthest),
             S::Switch { selector, cases, default, fall_through, .. } => {
                 // Every possible entry sees one evaluated selector. Visiting
@@ -2127,6 +2365,27 @@ impl<'a> Lowering<'a> {
                 ).into_iter().try_fold(farthest + step.signum(), |bound, (_, body)| {
                     Self::forward_counter_writes(body, name, step, None, bound)
                 })
+            }
+            S::Try { resource: None, body, catches, finally_block } => {
+                let protected = Self::forward_counter_writes(body, name, step, at, farthest)?;
+                let after_handler = catches.iter().try_fold(protected, |bound, handler| {
+                    let caught = Self::forward_counter_writes(
+                        handler.body(), name, step, None, protected,
+                    )?;
+                    Some(later(bound, caught))
+                })?;
+                Self::forward_counter_writes(
+                    finally_block.as_deref().unwrap_or_default(), name, step, None, after_handler,
+                )
+            }
+            S::For { init, cond, update, .. } => {
+                let header = crate::admission::fixed_for::FixedFor::from_header(
+                    init.as_deref(), cond.as_ref(), update.as_ref(),
+                )?;
+                // A zero-trip loop still executes its initialization.
+                (header.count == 0 && header.assigns_outer && header.counter == name
+                    && (header.start - farthest).signum() * step.signum() >= 0)
+                    .then_some(header.start)
             }
             S::If {
                 cond,
@@ -2162,7 +2421,8 @@ impl<'a> Lowering<'a> {
                 target: J::Ident(_),
                 ..
             }
-            | S::VarDecl { .. } => Some(farthest),
+            | S::VarDecl { .. }
+            | S::Throw(_) => Some(farthest),
             _ => None,
         })
     }
@@ -2318,8 +2578,7 @@ impl<'a> Lowering<'a> {
             return Some(Domain::Object(index));
         }
         let domain = Domain::declared(field.java_type(), self.program).or_else(|| {
-            self.declared_row_owner(field.java_type())
-                .map(Domain::Object)
+            self.declared_record_owner(field.java_type()).map(Domain::Object)
         })?;
         if domain == Domain::Text && crate::admission::nullable_text_field(class, field) {
             return Some(Domain::NullableText);
@@ -2438,6 +2697,9 @@ impl<'a> Lowering<'a> {
             (Domain::NullReference, node) if matches!(expected,
                 Domain::Object(_) | Domain::GenericProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
             ) => Some(node),
+            (Domain::NullReference, _) if expected == Domain::TextArray => {
+                Some(Self::constant(expected, b::lit_null()).1)
+            }
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }
@@ -2468,7 +2730,7 @@ impl<'a> Lowering<'a> {
         }
     }
 
-    fn return_value(&mut self, expression: &J, scope: &Scope, expected: Domain) -> Option<Node> {
+    fn checked_value(&mut self, expression: &J, scope: &Scope, expected: Domain) -> Option<Node> {
         let (actual, value) = self.expression(expression, scope)?;
         if actual == Domain::NullableText && expected == Domain::Text {
             return Some(Node::AssertPresentText {

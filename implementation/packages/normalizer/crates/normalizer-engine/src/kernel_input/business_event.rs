@@ -175,8 +175,11 @@ pub(super) fn observations(
     }
     for alternative in alternatives.as_slice() {
         add_declared_paths(&alternative.guard);
-        if let TerminalOutcome::Return(value) = &alternative.outcome {
-            add_declared_paths(value);
+        match &alternative.outcome {
+            TerminalOutcome::Return(value)
+            | TerminalOutcome::ThrowValue(value)
+            | TerminalOutcome::Throw { payload: Some(value), .. } => add_declared_paths(value),
+            TerminalOutcome::Throw { payload: None, .. } => {}
         }
     }
     for event in result.realtime_effects.events() {
@@ -194,6 +197,10 @@ pub(super) fn observations(
     let mut issued = BTreeSet::new();
     let mut effects = Vec::new();
     let mut acquisitions = BTreeMap::new();
+    let mut acquisition_names = (0..).filter_map(|index| {
+        let label = format!("$a_{index}");
+        (!entry.environment.contains_key(&label)).then_some(label)
+    });
     let has_effects = result
         .realtime_effects
         .events()
@@ -204,13 +211,36 @@ pub(super) fn observations(
     let mut temporal_receipts = BTreeMap::new();
     let mut total_port_receipts = BTreeSet::new();
     let mut receipt_throw_partitions = Vec::new();
-    let validate_expression = |expr: &Expr,
+    let validate_output_ids = |expr: &Expr,
                                issued: &BTreeSet<u64>,
                                temporals: Option<&BTreeMap<u64, usize>>,
-                               reference_value: bool|
+                               reference_assignment: Option<&str>,
+                               nested_reference_write: bool|
      -> Result<()> {
         let mut closed = true;
         let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
+        if let Some(domain) = reference_assignment {
+            let mut pending = vec![expr];
+            while let Some(value) = pending.pop() {
+                if let Some((arms, fallback)) = value.as_total_case_when() {
+                    pending.extend(arms.iter().map(|(_, value)| value));
+                    pending.push(fallback);
+                    continue;
+                }
+                let Some(id) = value.as_heap_ref() else {
+                    return Err(fail("reference state assignment needs an acquired reference"));
+                };
+                if domain == "number[]" {
+                    let parameter = result.source_identity_parameters.get(&id)
+                        .is_some_and(|name| arrays.contains(name));
+                    let state = result.source_identity_states.get(&id)
+                        .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
+                        .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
+                    closed &= parameter || state;
+                }
+                heap_operands.entry(id).or_default().1 += 1;
+            }
+        }
         expr.walk(&mut |node| {
             if let Some(relation) = node.as_relation()
                 .or_else(|| node.as_relation_aggregate().map(|(_, relation, _, _)| relation))
@@ -279,7 +309,7 @@ pub(super) fn observations(
                 };
             }
         });
-        if reference_value {
+        if nested_reference_write {
             let mut values = vec![expr];
             while let Some(value) = values.pop() {
                 if let Some(id) = value.as_heap_ref() {
@@ -302,8 +332,9 @@ pub(super) fn observations(
             "unbound local or external value in settled output",
         )
     };
-    let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>|
-        validate_expression(expr, issued, temporals, false);
+    let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
+        validate_output_ids(expr, issued, temporals, None, false)
+    };
     let event_identities = result
         .realtime_effects
         .observation_identities()
@@ -311,17 +342,18 @@ pub(super) fn observations(
     let mut closed_ports = BTreeMap::new();
     for event in result.realtime_effects.events() {
         validate_ids(&event.guard, &issued, None)?;
-        let reference_write = match &event.operation {
+        let (reference_assignment, nested_reference_write) = match &event.operation {
             EffectOperation::StateWrite { target: FieldWriteTarget::EntryState(path), .. } => {
-                path.split_first().is_some_and(|(root, fields)| {
-                    entry.nominal_state_root(root, fields)
-                        || matches!(entry.state_shape_at(root, fields), Ok(None))
-                })
+                match path.split_first() {
+                    Some((root, [])) => (entry.reference_state_root_domain(root), false),
+                    Some((root, fields)) => (None, matches!(entry.state_shape_at(root, fields), Ok(None))),
+                    None => (None, false),
+                }
             }
-            _ => false,
+            _ => (None, false),
         };
         for arg in event.arguments() {
-            validate_expression(arg, &issued, None, reference_write)?;
+            validate_output_ids(arg, &issued, None, reference_assignment, nested_reference_write)?;
         }
         // Port/state guard text is rendered before registering any receipt.
         // SQL uses its original expression formatter after projecting the SQL item.
@@ -351,7 +383,8 @@ pub(super) fn observations(
                 binding_id,
             } => {
                 use super::realtime_state::Acquisition;
-                let label = format!("$a_{}", acquisitions.len());
+                let label = acquisition_names.next()
+                    .expect_invariant("finite source names leave an acquisition label available");
                 let mut item = match acquisition {
                     Acquisition::Clock => {
                         let mut read = json!({
@@ -609,9 +642,17 @@ pub(super) fn observations(
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
-            TerminalOutcome::Throw { class, payload } => {
+            TerminalOutcome::Throw { class, payload, object } => {
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
+                }
+                if object.is_some() && payload.is_none() {
+                    return Err(crate::preprocess::required(
+                        "NORM-EXPLICIT-THROW",
+                        &entry.function,
+                        "the escaping source exception object needs a public payload contract",
+                        "保留实际异常对象，并明确终态应公开的载荷合同。",
+                    ).into());
                 }
                 if let Some(value) = payload {
                     let valid = if let Some(fields) = project.record_exception(class, entry) {
@@ -680,8 +721,16 @@ pub(super) fn observations(
     };
     for (_, _, guard) in &mut exceptions {
         let stable_guard = math::normalize_with(guard.clone(), &public_guards);
+        let stable_guard = if stable_guard.has_case_when()
+            && entry.uses_total_boolean_projection(&stable_guard)
+        {
+            math::normalize_with(stable_guard, entry)
+        } else {
+            stable_guard
+        };
         *guard = math::normalize::canonical_terminal_guard(stable_guard);
     }
+    exceptions.retain(|(_, _, guard)| guard.as_bool() != Some(false));
     // PERS-05 applies equally to typed payloads and to type-only exits.
     // A proof about two tags concerns the same acquired receipt only.
     let reorderable = exceptions
@@ -820,7 +869,14 @@ pub(super) fn observations(
                     b::or(domain, alternative.guard.clone())
                 }),
         );
-        let returned = math::normalize::canonicalize_boolean_case_in_domain(returned, &normal_domain);
+        let projected_inputs = (entry.uses_total_boolean_projection(&returned)
+            || entry.uses_total_boolean_projection(&normal_domain))
+            .then_some(entry as &dyn math::SortContext);
+        let returned = math::normalize::canonicalize_boolean_case_in_domain(
+            returned,
+            &normal_domain,
+            projected_inputs,
+        );
         Some(
             ctx.with_business_evaluation_guard(&normal_domain, |ctx| -> Result<_> {
                 Ok(if let Some(fields) = projected_record {

@@ -33,22 +33,28 @@ fn error(code: &str, at: &str) -> String {
     };
     crate::preprocess::required(code, at, "输入不满足当前规范 Java 合同。", action)
 }
-// Static source assignment legality. The proved number does not leave admission.
-pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
-    fn integer(e: &E) -> Option<(i128, bool)> {
-        match e {
-            E::Lit(JavaLit::Int(value)) => Some((i128::from(*value), false)),
-            E::Lit(JavaLit::Long(value)) => Some((i128::from(*value), true)),
-            E::Lit(JavaLit::Char(unit)) => Some((i128::from(*unit), false)),
-            E::UnaryOp {
-                op: U::Neg,
-                operand,
-            } => integer(operand).map(|(value, long)| (-value, long)),
-            _ => None,
-        }
+fn integral_literal(e: &E) -> Option<(i128, bool)> {
+    match e {
+        E::Lit(JavaLit::Int(value)) => Some((i128::from(*value), false)),
+        E::Lit(JavaLit::Long(value)) => Some((i128::from(*value), true)),
+        E::Lit(JavaLit::Char(unit)) => Some((i128::from(*unit), false)),
+        E::UnaryOp { op: U::Neg, operand } =>
+            integral_literal(operand).map(|(value, long)| (-value, long)),
+        _ => None,
     }
+}
+
+pub(crate) fn admitted_integral_field_value(t: &JavaType, e: &E) -> Option<i64> {
+    accepts_field_initializer(t, e)
+        .then(|| integral_literal(e))
+        .flatten()
+        .and_then(|(value, _)| i64::try_from(value).ok())
+}
+
+// Static source assignment legality.
+pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
     if let Some(kind) = integral_source(t) {
-        let Some((value, long)) = integer(e) else {
+        let Some((value, long)) = integral_literal(e) else {
             return false;
         };
         return match kind {
@@ -77,6 +83,7 @@ pub(crate) fn accepts_field_initializer(t: &JavaType, e: &E) -> bool {
 }
 
 // Keep the admitted integer set and its field check on one discriminator.
+#[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum IntegralSource {
     Byte,
     Short,
@@ -125,7 +132,10 @@ pub(crate) fn initializer_directive<'a>(
             .find(|statement| matches!(statement, S::LocalIr(LocalIr::Decimal(op)) if op.binding == name))
     }).flatten();
     match decimal.or_else(|| following.first()) {
-        Some(S::LocalIr(instruction)) => Some(instruction),
+        Some(S::LocalIr(LocalIr::LocalMapEmpty { .. })) => None,
+        Some(S::LocalIr(instruction)) if instruction.assigned_local() == Some(name) => {
+            Some(instruction)
+        }
         _ => None,
     }
 }
@@ -168,6 +178,10 @@ pub(crate) fn platform_string_type(program: &JavaProgram, ty: &JavaType) -> bool
                 .any(|class| class.full_name().rsplit('.').next() == Some("String")))
 }
 
+pub(crate) fn text_array(program: &JavaProgram, ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Array(element) if platform_string_type(program, element))
+}
+
 pub(crate) fn numeric_array(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(item) if integral(item))
 }
@@ -175,6 +189,10 @@ pub(crate) fn numeric_array(ty: &JavaType) -> bool {
 pub(crate) fn text_matrix(program: &JavaProgram, ty: &JavaType) -> bool {
     matches!(ty, JavaType::Array(row) if matches!(row.as_ref(), JavaType::Array(item)
         if platform_string_type(program, item)))
+}
+
+pub(crate) fn integer_matrix(ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Array(row) if numeric_array(row))
 }
 
 fn record_array_component(ty: &JavaType) -> Option<&JavaType> {
@@ -204,6 +222,7 @@ pub(crate) fn reference_component_assignable(
     supported_reference_array_component(program, source)
         && supported_reference_array_component(program, target)
         && (source == target
+            || (platform_string_type(program, source) && platform_string_type(program, target))
             || root_object_type(program, target)
             || matches!(source, JavaType::Class(name) if program.find_class(name)
                 .is_some_and(|class| implements_specialization(program, class, target))))
@@ -239,7 +258,7 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
                         }))
                 && method.annotations().is_empty()
                 && (method.type_parameters().is_empty() || method.is_private())
-                && scalar(method.return_type())
+                && (matches!(method.return_type(), JavaType::Void) || scalar(method.return_type()))
                 && method.params().iter().all(|(ty, _)| {
                     scalar(ty) || private_interface_type_parameter(class, method, ty)
                 })
@@ -544,19 +563,22 @@ fn source_record_local(
 type InterfaceMember<'a> = (&'a JavaClass, usize, &'a JavaMethod);
 
 fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -> bool {
+    has_interface_ancestor(program, child, |name| name == ancestor)
+}
+
+fn has_interface_ancestor(
+    program: &JavaProgram, child: &JavaClass, matches: impl Fn(&str) -> bool,
+) -> bool {
     let mut remaining: Vec<_> = child.interfaces().iter().map(String::as_str).collect();
     let mut seen = BTreeSet::new();
     while let Some(name) = remaining.pop() {
-        if name == ancestor {
+        if matches(name) {
             return true;
         }
         if seen.insert(name) {
-            if let Some(class) = program
-                .find_class(name)
-                .filter(|class| class.is_interface())
-            {
+            if let Some(class) = program.find_class(name).filter(|class| class.is_interface()) {
                 remaining.extend(class.interfaces().iter().map(String::as_str));
-            } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:342:20", None, None) }
+            }
         }
     }
     false
@@ -588,6 +610,11 @@ pub(crate) fn effective_interface_members<'a>(
         }
         active.insert(name.clone());
         for parent in interface.interfaces() {
+            if builtin_resource_interface(program, parent)
+                && interface.interface_arguments(parent).is_empty()
+            {
+                continue;
+            }
             let declaration = program.find_class(parent)?;
             // The parent signatures are independent of the child's
             // specialization only when this inheritance edge has no arguments.
@@ -804,27 +831,29 @@ fn builtin_resource_interface(program: &JavaProgram, interface: &str) -> bool {
         || (interface == "AutoCloseable" && program.find_class(interface).is_none())
 }
 
+fn has_resource_contract(program: &JavaProgram, class: &JavaClass) -> bool {
+    has_interface_ancestor(program, class, |name| builtin_resource_interface(program, name))
+}
+
 fn closed_resource_close(program: &JavaProgram, class: &JavaClass) -> Option<String> {
-    if !class
-        .interfaces()
-        .iter()
-        .any(|interface| builtin_resource_interface(program, interface))
-    {
+    let is_close = |method: &JavaMethod| method.name() == "close" && method.arity() == 0;
+    if !has_resource_contract(program, class) {
         return None;
     }
-    let (index, method) = class
-        .methods()
-        .iter()
-        .enumerate()
-        .find(|(_, method)| method.name() == "close" && method.arity() == 0)?;
-    if !method.is_public()
-        || method.is_static()
-        || *method.return_type() != JavaType::Void
-        || method.body().is_none()
+    if let Some((index, method)) = class.methods().iter().enumerate()
+        .find(|(_, method)| is_close(method))
     {
-        return None;
+        return (method.is_public() && !method.is_static()
+            && *method.return_type() == JavaType::Void
+            && (method.body().is_some() || method.is_native()))
+            .then(|| method_key(class, index, method));
     }
-    Some(method_key(class, index, method))
+    let roots = class.interfaces().iter().filter_map(|name| program.find_class(name));
+    let members = effective_interface_members(program, roots)?;
+    let (owner, index, method) = members.iter().copied().find(|(_, _, method)| is_close(method))?;
+    (method.is_default() && *method.return_type() == JavaType::Void
+        && !conflicting_default(&members, method))
+        .then(|| method_key(owner, index, method))
 }
 
 pub(crate) fn uninitialized_static_integer(field: &simulator_parser::ast::JavaField) -> bool {
@@ -902,26 +931,37 @@ fn straight_line_blank_final(class: &JavaClass, field: &simulator_parser::ast::J
         })
 }
 
+// A proved initializer may produce null. Every nonnull arm must
+// allocate the same concrete resource so the implicit close is unambiguous.
+fn resource_initializer_class(value: &E) -> Option<Option<&str>> {
+    match value {
+        E::New { java_type: JavaType::Class(owner), .. } => Some(Some(owner)),
+        E::Lit(JavaLit::Null) => Some(None),
+        E::Ternary { then_expr, else_expr, .. } => {
+            let yes = resource_initializer_class(then_expr)?;
+            let no = resource_initializer_class(else_expr)?;
+            match (yes, no) {
+                (Some(a), Some(b)) if a != b => None,
+                (yes, no) => Some(yes.or(no)),
+            }
+        }
+        _ => None,
+    }
+}
+
 pub(crate) fn closed_resource_binding<'a>(
     program: &JavaProgram,
     resource: &'a S,
 ) -> Option<(&'a str, String)> {
-    let S::VarDecl {
-        name,
-        java_type: JavaType::Class(owner),
-        initializer:
-            Some(E::New {
-                java_type: JavaType::Class(allocation),
-                ..
-            }),
-        ..
-    } = resource
-    else {
+    let S::VarDecl { name, java_type, initializer: Some(initializer), .. } = resource else {
         return None;
     };
-    if owner != allocation {
-        return None;
-    }
+    let concrete = resource_initializer_class(initializer)?;
+    let owner = match java_type {
+        JavaType::Class(owner) if concrete.is_none_or(|class| class == owner) => owner,
+        inferred if inferred.is_inferred_local() => concrete?,
+        _ => return None,
+    };
     let class = program.find_class(owner)?;
     Some((name, closed_resource_close(program, class)?))
 }
@@ -936,6 +976,13 @@ pub(crate) fn source_layouts(
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
+        let exception = exceptions.contains_key(&class.full_name());
+        let object_exception = exception
+            && (source_fields(program, class).any(|(_, field)| !field.is_static())
+                || class.methods().iter().any(JavaMethod::is_constructor));
+        if object_exception && !closed_exception_object_layout(program, class) {
+            return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
+        }
         let startup_assignments = if !class.static_initializers().is_empty()
             && !receiver.is_some_and(|receiver| receiver.covers_static_startup(class))
             && !entry_binding::closed_class_startup(program, class)
@@ -948,8 +995,7 @@ pub(crate) fn source_layouts(
         let generic_product = generic_product::prove(class).is_some();
         let declared_fields = class.fields().iter().chain(class.record_static_fields());
         if declared_fields.clone().next().is_none() {
-            if !generic_product
-                && !exceptions.contains_key(&class.full_name())
+            if !generic_product && (object_exception || !exception)
                 && (!class.is_interface()
                     || effective_interface_members(program, [class]).is_some())
             {
@@ -959,7 +1005,6 @@ pub(crate) fn source_layouts(
         }
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
-        let exception = exceptions.contains_key(&class.full_name());
         let mut constant_widths = BTreeMap::new();
         for field in declared_fields {
             if !declared_field_names.insert(field.name()) {
@@ -1032,6 +1077,7 @@ pub(crate) fn source_layouts(
                 t if integral(t) => "number",
                 t if native_decimal_type(t) && (state || !class.is_record()) => "decimal",
                 t if state && numeric_array(t) => "seq<number>",
+                t if class.is_record() && text_array(program, t) => "seq<text?>",
                 JavaType::Primitive(n) if n == "boolean" => "bool",
                 JavaType::Class(n) if n == "String" || n == "java.lang.String" => "text?",
                 JavaType::Class(n)
@@ -1048,13 +1094,33 @@ pub(crate) fn source_layouts(
             fields.insert(field.name().into(), ty.into());
         }
         constants.record(class, constant_widths, startup_assignments);
-        // A declared failure class identifies a completion. Its source fields
-        // alone do not declare a DTO or an external payload.
-        if !exception && !generic_product {
+        // Source layout stays local to construction and catch. Port throws
+        // still use only the transport's declared exception contract.
+        if !generic_product && (!exception || object_exception) {
             layouts.insert(class.full_name(), fields);
         }
     }
     Ok(layouts)
+}
+
+fn closed_exception_object_layout(program: &JavaProgram, class: &JavaClass) -> bool {
+    // The heap uses the simple field name. A hiding declaration would need
+    // a separate storage slot. A source parent that initializes the object
+    // must be entered through the constructor call already carried by IR.
+    let mut names = BTreeSet::new();
+    if !source_fields(program, class)
+        .filter(|(_, field)| !field.is_static())
+        .all(|(_, field)| names.insert(field.name()))
+    {
+        return false;
+    }
+    let chain = source_class_chain(program, class);
+    chain.clone().zip(chain.skip(1)).all(|(child, parent)| {
+        delegates_explicitly(child)
+            || (parent.instance_initializers().is_empty()
+                && parent.methods().iter().all(|method| !method.is_constructor())
+                && parent.fields().iter().all(|field| field.is_static() || !field.has_initializer()))
+    })
 }
 const ENTRY_STATE: &str = "normalizer.intrinsics.N.EntryState";
 const NULLABLE: &str = "normalizer.intrinsics.N.Nullable";
@@ -1243,18 +1309,15 @@ fn declared_reference(t: &JavaType, layouts: &BTreeMap<String, BTreeMap<String, 
 }
 
 pub(crate) fn exception_name(
+    program: &JavaProgram,
     name: &str,
-    owner: &str,
     parents: &BTreeMap<String, String>,
 ) -> Option<String> {
-    if let Some(canonical) = builtin_exception_name(name) {
-        return Some(canonical.into());
+    // Source linking has already resolved lexical names to declaration identities.
+    if program.find_class(name).is_some() {
+        return parents.contains_key(name).then(|| name.to_owned());
     }
-    if parents.contains_key(name) {
-        return Some(name.into());
-    }
-    let lexical = format!("{owner}.{name}");
-    parents.contains_key(&lexical).then_some(lexical)
+    builtin_exception_name(name).map(str::to_owned)
 }
 pub(crate) fn source_class_chain<'a>(
     program: &'a JavaProgram,
@@ -1353,26 +1416,22 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
         .collect::<BTreeSet<_>>();
     let mut parents = BTreeMap::new();
     for class in program.classes() {
-        // The tiny builtin hierarchy is authoritative only when source cannot
-        // shadow one of its names. Reject rather than guess lexical rebinding.
         let identity = class.full_name();
-        let shadow_name = if class.package().is_empty() {
-            let source_name = class.simple_name();
-            match source_name.rsplit_once('.') {
-                Some((_, nested)) => nested,
-                None => source_name,
-            }
-        } else {
-            &identity
-        };
-        if builtin_exception_name(shadow_name).is_some() {
-            return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
-        }
         if let Some(parent) = class.supertype() {
             if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
                 continue;
             }
-            if !class.methods().is_empty() || !class.annotations().is_empty() {
+            if let Some(host) = class.annotations().iter().find_map(AnnotationRef::host_binding) {
+                return Err(crate::preprocess::required(
+                    "NORM-IMPORT",
+                    &identity,
+                    &format!("exception annotation @{host} is outside the source allowlist"),
+                    "核对异常注解的实际声明及准入合同。",
+                ));
+            }
+            if class.methods().iter().any(|method| !method.is_constructor())
+                || !class.annotations().is_empty()
+            {
                 return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
             }
             parents.insert(class.full_name(), parent.to_string());
@@ -1380,8 +1439,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     }
     let snapshot = parents.clone();
     for (name, parent) in &mut parents {
-        let owner = name.rsplit_once('.').map(|(owner, _)| owner).unwrap_or("");
-        *parent = exception_name(parent, owner, &snapshot)
+        *parent = exception_name(program, parent, &snapshot)
             .ok_or_else(|| error("NORM-EXCEPTION-BASE", name))?;
     }
     for name in parents.keys() {
@@ -1421,12 +1479,21 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
 pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
     expanded_varargs: BTreeSet<usize>,
+    narrowing_int_casts: BTreeSet<usize>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
+    pub(crate) observes_native_decimal_display: bool,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     compound_local_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
+    field_progress_limits: BTreeMap<usize, (usize, usize)>,
+    resource_references: BTreeMap<usize, String>,
+    rethrow_depths: BTreeMap<usize, usize>,
+    object_throws: BTreeSet<usize>,
+    catch_object_reads: BTreeSet<usize>,
+    local_map_declarations: BTreeSet<usize>,
+    literal_text_comparisons: BTreeMap<usize, BTreeSet<usize>>,
 }
 
 #[derive(Clone, Copy)]
@@ -1443,6 +1510,26 @@ struct CallSiteBinding {
 }
 
 impl CallSiteBindings {
+    pub(crate) fn compares_interned_text(&self, expression: &E) -> bool {
+        self.literal_text_comparisons.contains_key(&Self::site(expression))
+    }
+
+    pub(crate) fn declares_local_map(&self, statement: &S) -> bool {
+        self.local_map_declarations.contains(&Self::site(statement))
+    }
+
+    pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
+        self.rethrow_depths.get(&Self::site(statement)).copied()
+    }
+
+    pub(crate) fn throws_object(&self, statement: &S) -> bool {
+        self.object_throws.contains(&Self::site(statement))
+    }
+
+    pub(crate) fn reads_catch_object(&self, handler: &simulator_parser::ast::CatchClause) -> bool {
+        self.catch_object_reads.contains(&Self::site(handler))
+    }
+
     fn site<T>(node: &T) -> usize {
         std::ptr::from_ref(node) as usize
     }
@@ -1464,6 +1551,17 @@ impl CallSiteBindings {
         self.expanded_varargs.contains(&Self::site(expression))
     }
 
+    pub(crate) fn narrows_int_cast(&self, expression: &E) -> bool {
+        self.narrowing_int_casts.contains(&Self::site(expression))
+    }
+
+    pub(crate) fn source_body(&self, expression: &E) -> Option<&str> {
+        self.methods
+            .get(&Self::site(expression))
+            .filter(|binding| binding.has_body)
+            .map(|binding| binding.key.as_str())
+    }
+
     pub(crate) fn computed_receiver(&self, expression: &E) -> Option<ComputedReceiver> {
         self.computed_receivers.get(&Self::site(expression)).copied()
     }
@@ -1478,6 +1576,14 @@ impl CallSiteBindings {
 
     pub(crate) fn acquired_loop_bound(&self, statement: &S) -> Option<&normalizer_ir::carrier::AcquiredLoopBound> {
         self.acquired_loop_bounds.get(&Self::site(statement))
+    }
+
+    pub(crate) fn resource_reference_close(&self, resource: &S) -> Option<&str> {
+        self.resource_references.get(&Self::site(resource)).map(String::as_str)
+    }
+
+    pub(crate) fn field_progress_limits(&self, statement: &S) -> Option<(usize, usize)> {
+        self.field_progress_limits.get(&Self::site(statement)).copied()
     }
 
     pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
@@ -1920,10 +2026,7 @@ pub(crate) fn validate_with_receiver(
                     specialized_interface(program, &ty)
                 })
                 .collect::<Option<Vec<_>>>();
-            (!c.interfaces()
-                .iter()
-                .any(|name| builtin_resource_interface(program, name))
-                || closed_resource_close(program, c).is_some())
+            (!has_resource_contract(program, c) || closed_resource_close(program, c).is_some())
                 && ordinary
                     .and_then(|roots| effective_interface_members(program, roots))
                     .is_some_and(|members| {
@@ -2012,7 +2115,7 @@ pub(crate) fn validate_with_receiver(
             let id = method_key(c, index, m);
             if m.is_default() {
                 let unknown = m.throws().iter()
-                    .find(|ty| exception_name(ty, &name, &exceptions).is_none());
+                    .find(|ty| exception_name(program, ty, &exceptions).is_none());
                 if let Some(unknown) = unknown {
                     return Err(error("NORM-EXCEPTION-DECLARATION", &format!("{id} throws {unknown}")));
                 }
@@ -2085,13 +2188,23 @@ pub(crate) fn validate_with_receiver(
             parents: &exceptions,
             assembled_constructor: (closed_receiver && m.is_constructor()).then_some(owner),
             resolved: exception_bindings.entry(id.clone()).or_default(),
+            unproved_declared_loop: None,
+            active_handlers: Vec::new(),
+            rethrow_depths: &mut call_site_bindings.rethrow_depths,
+            layouts: &layouts,
         };
-        if m.initializes_instance() {
-            for (_, block) in owner.instance_initializers() {
-                statements(block, id, &mut calls, &mut catches)?;
+        let structure = (|| {
+            if m.initializes_instance() {
+                for (_, block) in owner.instance_initializers() {
+                    statements(block, id, &mut calls, &mut catches)?;
+                }
             }
-        }
-        statements(body, id, &mut calls, &mut catches)?;
+            statements(body, id, &mut calls, &mut catches)
+        })();
+        let deferred_loop_error = match structure {
+            Err(diagnostic) if catches.unproved_declared_loop.is_some() => Some(diagnostic),
+            result => { result?; None }
+        };
         let (method_call_bindings, local_receiver_owners, product_bindings) =
             static_types::validate(
                 program,
@@ -2100,10 +2213,15 @@ pub(crate) fn validate_with_receiver(
                 id,
                 body,
                 &layouts,
+                &exceptions,
                 &static_constants,
                 closed_receiver,
                 receiver,
+                catches.unproved_declared_loop,
             )?;
+        if let Some(diagnostic) = deferred_loop_error {
+            return Err(diagnostic);
+        }
         // A phantom parameter must still not acquire a concrete carrier.
         // Give the body checker first access to any invalid use site.
         if shadows_source_type {
@@ -2114,11 +2232,15 @@ pub(crate) fn validate_with_receiver(
             .expanded_varargs
             .extend(method_call_bindings.expanded_varargs);
         call_site_bindings
+            .narrowing_int_casts
+            .extend(method_call_bindings.narrowing_int_casts);
+        call_site_bindings
             .computed_receivers
             .extend(method_call_bindings.computed_receivers);
         call_site_bindings
             .integer_string_operands
             .extend(method_call_bindings.integer_string_operands);
+        call_site_bindings.observes_native_decimal_display |= method_call_bindings.observes_native_decimal_display;
         call_site_bindings
             .switch_update_storage
             .extend(method_call_bindings.switch_update_storage);
@@ -2127,6 +2249,19 @@ pub(crate) fn validate_with_receiver(
             .extend(method_call_bindings.compound_local_storage);
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
+        call_site_bindings.field_progress_limits.extend(method_call_bindings.field_progress_limits);
+        call_site_bindings.object_throws.extend(method_call_bindings.object_throws);
+        call_site_bindings.catch_object_reads.extend(method_call_bindings.catch_object_reads);
+        call_site_bindings
+            .local_map_declarations
+            .extend(method_call_bindings.local_map_declarations);
+        call_site_bindings
+            .literal_text_comparisons
+            .extend(method_call_bindings.literal_text_comparisons);
+        let mut resource_calls: Vec<_> = method_call_bindings.resource_references.values().cloned().collect();
+        resource_calls.sort_unstable();
+        calls.extend(resource_calls.into_iter().map(|close| (SourceCall::Resolved(close), 0)));
+        call_site_bindings.resource_references.extend(method_call_bindings.resource_references);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
@@ -2575,20 +2710,19 @@ pub(crate) fn native_throw_source<'a>(
 pub(crate) type ExceptionBindings = BTreeMap<String, BTreeMap<String, String>>;
 
 struct CatchAdmission<'a> {
+    unproved_declared_loop: Option<usize>,
     program: &'a JavaProgram,
     parents: &'a BTreeMap<String, String>,
     assembled_constructor: Option<&'a JavaClass>,
     resolved: &'a mut BTreeMap<String, String>,
+    active_handlers: Vec<String>,
+    rethrow_depths: &'a mut BTreeMap<usize, usize>,
+    layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
 }
 impl CatchAdmission<'_> {
     fn bind(&mut self, at: &str, raw: &str) -> Result<String, String> {
-        let owner = at
-            .rsplit_once('.')
-            .expect_invariant("source method has a declaring class")
-            .0;
-        let name = exception_name(raw, owner, self.parents).ok_or_else(|| {
-            let problem = if { let condition = self.program.find_class(raw).is_some(); if !condition { normalizer_feedback::expect_condition((self.program.find_class(&format!("{owner}.{raw}")).is_some()), false, "unobserved condition R21"); } condition }
-            {
+        let name = exception_name(self.program, raw, self.parents).ok_or_else(|| {
+            let problem = if self.program.find_class(raw).is_some() {
                 format!("catch class {raw} is not a Throwable")
             } else {
                 format!("undeclared catch class {raw}")
@@ -2605,10 +2739,9 @@ impl CatchAdmission<'_> {
     }
 
     fn bind_type_only_throw(&mut self, at: &str, raw: &str) -> Result<(), String> {
-        let owner = at.rsplit_once('.').map_or("", |(owner, _)| owner);
-        let name = exception_name(raw, owner, self.parents)
+        let name = exception_name(self.program, raw, self.parents)
             .filter(|name| {
-                builtin_exception_name(name).is_some()
+                builtin_exception_name(name) == Some(name.as_str())
                     || self
                         .program
                         .find_class(name)
@@ -2650,7 +2783,13 @@ fn statements(
                 update.as_ref(),
                 body,
             )
-            .is_some() => {}
+            .is_some() => {
+                fixed_for::visit_induction_operands(body, &mut |operand| expr(operand, at, calls))?;
+            }
+            S::For { init, cond, update, body }
+                if fixed_for::IntegerSumFor::from_source(
+                    init.as_deref(), cond.as_ref(), update.as_ref(), body,
+                ).is_some() => {}
             S::For { init: Some(init), cond, update, body }
                 if fixed_for::AcquiredStartFor::from_source(
                     Some(init), cond.as_ref(), update.as_ref(), body,
@@ -2659,7 +2798,6 @@ fn statements(
                 statements(std::slice::from_ref(init.as_ref()), at, calls, catch_admission)?;
                 statements(body, at, calls, catch_admission)?;
             }
-            S::LoopBreak | S::LoopContinue => return Err(error("NORM-LOOP", at)),
             S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
             S::For {
                 init,
@@ -2696,6 +2834,9 @@ fn statements(
                 }
                 statements(body, at, calls, catch_admission)?;
             }
+            S::For { body, .. } if fixed_for::AcquiredEndFor::from_for(stmt).is_some() => {
+                statements(body, at, calls, catch_admission)?;
+            }
             S::Try {
                 resource,
                 body,
@@ -2703,15 +2844,12 @@ fn statements(
                 finally_block,
             } => {
                 if let Some(resource) = resource {
-                    let (_, close) = closed_resource_binding(catch_admission.program, resource)
-                        .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
-                    (statements(
-                        std::slice::from_ref(resource.as_ref()),
-                        at,
-                        calls,
-                        catch_admission,
-                    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:2008:1", None, None));
-                    calls.push((SourceCall::Resolved(close), 0));
+                    if !matches!(resource.as_ref(), S::ExprStmt(E::Ident(_))) {
+                        let (_, close) = closed_resource_binding(catch_admission.program, resource)
+                            .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
+                        statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
+                        calls.push((SourceCall::Resolved(close), 0));
+                    }
                 }
                 // Protected code and handlers use the same statement contracts as other
                 // lexical scopes. Their region controls which completion runs next.
@@ -2746,9 +2884,9 @@ fn statements(
                         alternatives.push(class);
                     }
                     prior_types.extend(alternatives);
-                    if !rethrows_caught_value(handler) {
-                        statements(handler.body(), at, calls, catch_admission)?;
-                    }
+                    catch_admission.active_handlers.push(handler.var_name().into());
+                    statements(handler.body(), at, calls, catch_admission)?;
+                    catch_admission.active_handlers.pop();
                 }
                 if let Some(finally) = finally_block {
                     statements(finally, at, calls, catch_admission)?;
@@ -2791,6 +2929,7 @@ fn statements(
                 ..
             } if scalar(java_type)
                 || numeric_array(java_type)
+                || integer_matrix(java_type)
                 || record_array_component(java_type).is_some()
                 || matches!(
                     java_type,
@@ -2811,7 +2950,9 @@ fn statements(
                     java_type,
                     JavaType::Class(_) | JavaType::Generic(..) | JavaType::Platform(_)
                 )
-                || numeric_array(java_type) =>
+                || numeric_array(java_type)
+                || integer_matrix(java_type)
+                || text_array(catch_admission.program, java_type) =>
             {
                 expr(e, at, calls)?
             }
@@ -2855,15 +2996,23 @@ fn statements(
             } => expr(value, at, calls)?,
             S::Throw(E::Lit(JavaLit::Null)) => (),
             S::Throw(e) => {
-                if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
+                if let E::Ident(name) = e {
+                    if let Some(depth) = catch_admission.active_handlers.iter().rev()
+                        .position(|bound| bound == name)
+                    {
+                        catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
+                    }
+                } else if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
                         expr(message, at, calls)?;
                     }
-                } else if let Some(class) = type_only_throw_name(stmt) {
+                } else if let Some(class) = type_only_throw_name(stmt)
+                    .filter(|class| !catch_admission.parents.contains_key(*class)
+                        || !catch_admission.layouts.contains_key(*class))
+                {
                     catch_admission.bind_type_only_throw(at, class)?;
                 } else {
                     expr(e, at, calls)?;
-                    return Err(error("NORM-EXPLICIT-THROW", at));
                 }
             }
             S::ObjectSuperConstructor => (),
@@ -2890,6 +3039,12 @@ fn statements(
                 ));
             }
             S::ExprStmt(e) if source_local_update(e).is_some() => {}
+            S::ExprStmt(e) if source_array_update(e).is_some() => {
+                let (target, index, _) = source_array_update(e)
+                    .expect_invariant("the statement guard identified an array update");
+                expr(target, at, calls)?;
+                expr(index, at, calls)?;
+            }
             S::Return(Some(e)) | S::ExprStmt(e) => expr(e, at, calls)?,
             S::Return(None) => (),
             S::Block(b) => statements(b, at, calls, catch_admission)?,
@@ -2942,6 +3097,19 @@ fn statements(
                 if !closed_terminal_block(body) {
                     return Err(error("NORM-LOOP", at));
                 }
+            }
+            S::For { init: Some(init), .. }
+                if matches!(init.as_ref(), S::VarDecl { .. } | S::Block(_)) =>
+            {
+                // The native declarations can carry a name or type error
+                // even when this loop has no supported execution shape.
+                let declarations = match init.as_ref() {
+                    S::Block(declarations) => declarations.as_slice(),
+                    declaration => std::slice::from_ref(declaration),
+                };
+                statements(declarations, at, calls, catch_admission)?;
+                catch_admission.unproved_declared_loop = Some(CallSiteBindings::site(stmt));
+                return Err(error("NORM-LOOP", at));
             }
             S::For { .. } | S::ForEach { .. } => {
                 return Err(error("NORM-LOOP", at))
@@ -3036,6 +3204,17 @@ pub(crate) fn integer_token(e: &E) -> Option<i64> {
     }
 }
 
+/// A nonnegative low-bit mask is one less than a power of two. Its
+/// result is the nonnegative residue even when the source integer is signed.
+pub(crate) fn low_bit_mask<'a>(left: &'a E, right: &'a E) -> Option<(&'a E, u64)> {
+    let modulus = |mask| {
+        let modulus = u64::try_from(integer_token(mask)?).ok()? + 1;
+        modulus.is_power_of_two().then_some(modulus)
+    };
+    modulus(right).map(|divisor| (left, divisor))
+        .or_else(|| modulus(left).map(|divisor| (right, divisor)))
+}
+
 pub(crate) fn java_int(ty: &JavaType) -> bool {
     matches!(ty, JavaType::Primitive(name) if name == "int")
 }
@@ -3072,6 +3251,22 @@ pub(crate) fn local_pre_test_operand(value: &E) -> bool {
             .all(|item| local_pre_test_operand(item)),
         _ => false,
     }
+}
+
+/// A unary update whose result is discarded by the statement.
+pub(crate) fn source_array_update(expression: &E) -> Option<(&E, &E, i64)> {
+    let E::UnaryOp { op, operand } = expression else {
+        return None;
+    };
+    let E::ArrayAccess { target, index } = operand.as_ref() else {
+        return None;
+    };
+    let delta = match op {
+        U::PreInc | U::PostInc => 1,
+        U::PreDec | U::PostDec => -1,
+        _ => return None,
+    };
+    Some((target, index, delta))
 }
 
 /// A direct unary update of a declared lexical slot; the engine applies it.
@@ -3183,7 +3378,10 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::ArrayInitializer {
             element_type,
             elements,
-        } if integral(element_type) || int_array_component(element_type) => {
+        } if integral(element_type)
+            || int_array_component(element_type)
+            || matches!(element_type, JavaType::Class(name) if name == "String" || name == "java.lang.String") =>
+        {
             for element in elements {
                 expr(element, at, calls)?;
             }

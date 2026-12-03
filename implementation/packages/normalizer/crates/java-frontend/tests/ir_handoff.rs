@@ -1,5 +1,5 @@
 //! Inspect the actual public Java lowering handoff, without linking or running the engine.
-use normalizer_ir::carrier::{Action, CallPart, LoweredEntry, Node};
+use normalizer_ir::carrier::{Action, CallPart, LoweredEntry, Node, PrimitiveArrayComponent};
 use normalizer_ir::executable::RegionExit;
 use std::{
     fs,
@@ -103,6 +103,223 @@ fn published_class_entry_binds_the_declared_member_and_the_allocated_override() 
         panic!("a member available only on the allocation is not a published entry");
     };
     assert!(error.contains("no entry method matches"), "{error}");
+}
+
+#[test]
+fn acquired_local_map_keeps_its_presence_test_in_the_handoff() {
+    let lowered = lower(
+        "class Captions {}
+         class Entry {
+             static int run() {
+                 Captions captions;
+                 /* @normalizer-ir captions = value.map_empty(text, text?) */
+                 return captions == null ? 0 : 1;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected map initialization and return");
+    };
+    let [.., Action::LocalMapEmpty { binding }, Action::Return { value: Node::If { cond, .. } }] =
+        steps.as_slice()
+    else {
+        panic!("expected the return to branch after the map initialization");
+    };
+    let Node::Not { value } = cond.as_ref() else {
+        panic!("comparison to null must negate the presence check");
+    };
+    let Node::ReferencePresent { value } = value.as_ref() else {
+        panic!("the condition must test the acquired map");
+    };
+    assert_eq!(binding, "captions");
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == binding));
+}
+
+#[test]
+fn integral_array_components_survive_the_public_number_array_type() {
+    let lowered = lower(
+        "class Entry {
+             static long run(int[] parcels, long[] deliveries) {
+                 return (long) deliveries.length - parcels.length;
+             }
+         }",
+    );
+    let context = &lowered.context;
+    assert_eq!(context.parameters["parcels"].ty, "number[]");
+    assert_eq!(context.parameters["deliveries"].ty, "number[]");
+    let components = &context.integral_array_components.parameters;
+    assert_eq!(components["parcels"], PrimitiveArrayComponent::Int);
+    assert_eq!(components["deliveries"], PrimitiveArrayComponent::Long);
+    let Node::Sub { left, right } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected subtraction of the two source lengths");
+    };
+    for (node, expected) in [(left, "deliveries"), (right, "parcels")] {
+        assert!(matches!(node.as_ref(), Node::ArrayLength { array }
+            if matches!(array.as_ref(), Node::Var { name } if name == expected)));
+    }
+
+    let state = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState short[] values;
+             long get(long[] values) { return (long) this.values.length - values.length; }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.get",
+    ).expect("mixed components may belong to different sources with the same name");
+    assert_eq!(state.context.integral_array_components.parameters["values"], PrimitiveArrayComponent::Long);
+    assert_eq!(state.context.integral_array_components.states["values"], PrimitiveArrayComponent::Short);
+}
+
+#[test]
+fn replacing_an_array_state_keeps_the_old_acquisition_and_the_new_reference() {
+    use normalizer_ir::executable::ValueType as Ty;
+
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState int[] values;
+             int run(int[] input) {
+                 Receiver alias = this;
+                 int[] old = alias.values;
+                 alias.values = input;
+                 return old.length - alias.values.length;
+             }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("an array state field preserves its declared reference type");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the read, assignment, and return in source order");
+    };
+    let [
+        Action::Let { name: alias, .. },
+        Action::Let { name: old, value: Node::ObjectField { object, field, returns } },
+        Action::StoreObjectField { object: target, field: written, value: Node::Var { name: source } },
+        Action::Return { value: Node::Sub { left, right } },
+    ] = steps.as_slice() else {
+        panic!("the prior read and later assignment must remain separate");
+    };
+    assert_eq!(alias, "alias");
+    assert_eq!(old, "old");
+    assert_eq!(*returns, Ty::Seq(Box::new(Ty::Integer)));
+    assert_eq!(field, "values");
+    assert_eq!(written, field);
+    assert_eq!(source, "input");
+    assert!(matches!(object.as_ref(), Node::Var { name } if name == alias));
+    assert!(matches!(target, Node::Var { name } if name == alias));
+    assert!(matches!(left.as_ref(), Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::Var { name } if name == old)));
+    assert!(matches!(right.as_ref(), Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::ObjectField { field, .. } if field == written)));
+}
+
+#[test]
+fn a_static_receiver_replacement_in_a_helper_prevents_the_entry_handoff() {
+    let diagnostic = lower_at(
+        "class Receiver { int run() { return 7; } }
+         class Entry { static Receiver INSTANCE = new Receiver(); }
+         class Helper {
+             static void replace(Entry owner) { owner.INSTANCE = new Receiver(); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).err().expect("a source write to the selected receiver must invalidate its identity");
+    assert!(diagnostic.contains("NORM-ENTRY-ASSEMBLY"));
+    assert!(diagnostic.contains("the selected static receiver is assigned outside its assembly"));
+}
+
+#[test]
+fn replacing_a_record_state_preserves_the_previous_reference() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Quota { int units; }
+         class Receiver {
+             @N.EntryState Quota quota;
+             int run(Quota input) {
+                 Quota old = this.quota;
+                 this.quota = input;
+                 return old.units - this.quota.units;
+             }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("a direct state root write must carry the acquired reference");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected separate acquisition, write, and reads");
+    };
+    let [
+        Action::Let { name: old, value: Node::ReadState { path } },
+        Action::WriteState { target, value: Node::Var { name: input } },
+        Action::Return { value: Node::Sub { left, right } },
+    ] = steps.as_slice() else {
+        panic!("expected the original reference followed by the root replacement");
+    };
+    assert_eq!(old, "old");
+    assert_eq!(path, &["quota"]);
+    assert_eq!(target, path);
+    assert_eq!(input, "input");
+    assert!(matches!(left.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::Var { name } if name == old)));
+    assert!(matches!(right.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "units" && matches!(object.as_ref(), Node::ReadState { path } if path == target)));
+}
+
+#[test]
+fn closed_startup_capacity_does_not_replace_the_entry_array_length() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState int[] values;
+             int read() { return values.length; }
+         }
+         class Base {}
+         class Entry extends Base {
+             static final Receiver INSTANCE = new Receiver();
+             static {
+                 int initial = 1;
+                 int capacity = initial + 2;
+                 INSTANCE.values = new int[capacity];
+             }
+         }",
+        "src/Entry.java#Entry.INSTANCE.read",
+    )
+    .expect("closed startup bindings can construct the pre-existing receiver");
+    let state = &lowered.context.environment["values"];
+    assert_eq!(state.source, "src/Entry.java#Entry.INSTANCE.values");
+    assert_eq!(state.ty.as_deref(), Some("number[]"));
+    assert!(matches!(
+        &lowered.functions[&lowered.entry].body,
+        Node::ArrayLength { array }
+            if matches!(array.as_ref(), Node::ReadState { path } if path == &["values"])
+    ));
+}
+
+#[test]
+fn assembled_dependency_handoff_contains_initialized_and_default_fields() {
+    let lowered = lower_at(
+        "class Config { int offset = 19; int base; }
+         class Reader {
+             final Config config;
+             Reader(Config config) { this.config = config; }
+             int read() { return config.offset; }
+         }
+         class Entry { static final Reader INSTANCE = new Reader(new Config()); }",
+        "src/Entry.java#Entry.INSTANCE.read",
+    )
+    .expect("the assembled config retains its closed startup values");
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the entry still reads the field of the acquired dependency");
+    };
+    assert_eq!(field, "offset");
+    let Node::AssemblyReference { identity, nominal, fields } = object.as_ref() else {
+        panic!("expected the existing config reference, with its initial field values");
+    };
+    assert_eq!(identity, "Entry.INSTANCE:argument:0");
+    assert_eq!(nominal, "Config");
+    assert!(matches!(&fields["offset"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(19.into())));
+    assert!(matches!(&fields["base"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(0.into())));
 }
 
 #[test]
@@ -508,6 +725,31 @@ fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     assert!(matches!(value.as_ref(), Node::IntegerQuotient { right, remainder: false, zero_exception, .. }
         if zero_exception == "java.lang.ArithmeticException"
             && matches!(right.as_ref(), Node::Var { name } if name == "divisor")));
+}
+
+#[test]
+fn decimal_string_conversion_reads_the_acquired_numeric_choice() {
+    let lowered = lower(
+        "class Entry { static String run(boolean primary) {
+            double amount = primary ? 2.5 : -0.0;
+            return \"price \" + amount;
+        }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected numeric acquisition followed by text conversion");
+    };
+    let [
+        Action::Let { name, value: Node::If { cond, then, otherwise } },
+        Action::Return { value: Node::TextConcat { right, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected the original choice and its string concatenation");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "primary"));
+    assert!(matches!(then.as_ref(), Node::DisplayedDecimalLiteral { display, .. } if display == "2.5"));
+    assert!(matches!(otherwise.as_ref(), Node::ExactDecimalNegation { value }
+        if matches!(value.as_ref(), Node::DisplayedDecimalLiteral { display, .. } if display == "0.0")));
+    assert!(matches!(right.as_ref(), Node::TextFromDisplayedDecimal { value }
+        if matches!(value.as_ref(), Node::Var { name: actual } if actual == name)));
 }
 
 #[test]
@@ -1414,7 +1656,7 @@ fn an_unavailable_instance_call_keeps_the_original_receiver_and_argument() {
     };
     assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(false)));
     assert!(matches!(yes.as_slice(),
-        [Action::Return { value: Node::UnavailableCall { target, operands, .. } }]
+        [Action::Return { value: Node::UnavailableCall { target, operands, check_object_receiver: true, .. } }]
         if target == "Entry.estimate"
             && matches!(operands.as_slice(),
                 [Node::EntryReceiverReference { nominal, fields }, Node::Var { name }]
@@ -1908,6 +2150,50 @@ fn receiver_startup_checks_keep_their_guards_in_a_separate_pre_entry_graph() {
 }
 
 #[test]
+fn record_array_count_preserves_public_fields_and_binds_scalar_columns() {
+    let lowered = lower("import normalizer.intrinsics.N;
+        class Ticket { int number; }
+        class Review { int id; @N.Nullable Ticket ticket; Object payload; @N.Nullable String label; }
+        class Entry {
+            static int run(Review[] reviews) {
+                int total;
+                /* @normalizer-ir total = count from reviews as review */
+                return total;
+            }
+        }");
+    let fields = &lowered.context.types["Review"].fields;
+    assert_eq!(fields["ticket"], "Ticket?");
+    assert_eq!(fields["payload"], "unknown");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source count and return");
+    };
+    let layout = steps.iter().find_map(|action| match action {
+        Action::CheckedRelation { source_layout, .. } => source_layout.as_deref(),
+        _ => None,
+    }).expect("expected the checked row layout");
+    assert!(layout.fields.keys().map(String::as_str).eq(["id", "label"]));
+    assert!(layout.nullable_text.contains("label"));
+}
+
+#[test]
+fn record_array_field_hands_off_the_actual_subscript_call() {
+    let graph = lower("class Row { int score; }
+        class Entry {
+            static int run(Row[] rows, int offset) { return rows[index(offset)].score; }
+            static int index(int offset) { return offset + 1; }
+        }");
+    let Node::RecordArrayField { array, index, field, returns } = &graph.functions[&graph.entry].body else {
+        panic!("expected an ordered field read on the original array");
+    };
+    assert_eq!(field, "score");
+    assert_eq!(*returns, normalizer_ir::executable::ValueType::Integer);
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    assert!(matches!(index.as_ref(), Node::Invoke { function, args }
+        if function.ends_with(".index")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "offset")));
+}
+
+#[test]
 fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
     let entry = lower("class Entry {
         static int run(boolean priority) {
@@ -1955,6 +2241,61 @@ fn nested_sum_hands_off_inner_bindings_before_their_uses() {
     assert_eq!((query.alias.as_str(), alias.as_str()), ("row", "row"));
     assert!(matches!(clauses.as_slice(), [Clause::Let(name, _), Clause::Where(_)] if name == "net"));
     assert!(matches!(value, Scalar::Path(path) if path == &["net"]));
+}
+
+#[test]
+fn a_local_integer_matrix_hands_off_ordered_rows_and_outer_filter() {
+    use normalizer_ir::local::relation::{Clause, Operation, Scalar};
+
+    let entry = lower("class Entry {
+        static int run(int[] first, int[] second, boolean enabled) {
+            int[][] matrix = new int[][] { first, second, first };
+            int total;
+            /* @normalizer-ir total = sum from matrix as group where enabled
+               yield sum from group as value yield value */
+            return total;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected local matrix assembly, sum, and return");
+    };
+    assert!(matches!(steps.first(), Some(Action::Let { name, value: Node::NewIntegerMatrix { rows } })
+        if name == "matrix" && matches!(rows.as_slice(),
+            [Node::Var { name: first }, Node::Var { name: second }, Node::Var { name: again }]
+            if first == "first" && second == "second" && again == "first")));
+    assert!(steps.iter().any(|step| matches!(step, Action::CheckedRelation { query, .. }
+        if query.source == "matrix"
+            && matches!(query.clauses.as_slice(), [Clause::Where(Scalar::Path(path))] if path == &["enabled"])
+            && matches!(query.operation, Operation::NestedSum { .. }))));
+}
+
+#[test]
+fn record_text_array_length_uses_the_explicit_accessor() {
+    let graph = lower("record Manifest(String[] codes) {
+        public java.lang.String[] codes() { return codes; }
+    }
+    class Entry {
+        static int run() {
+            String[] codes = new String[] { \"live\", null };
+            return new Manifest(codes).codes().length;
+        }
+    }");
+    let Node::Action { steps, .. } = &graph.functions[&graph.entry].body else {
+        panic!("expected array construction followed by the length read");
+    };
+    let [
+        Action::Let { name, value: Node::NewTextArray { values } },
+        Action::Return { value: Node::ArrayLength { array } },
+    ] = steps.as_slice() else {
+        panic!("expected the array to be constructed before invoking its record accessor");
+    };
+    assert_eq!(name, "codes");
+    assert_eq!(values.len(), 2);
+    let Node::InvokeObject { function, args } = array.as_ref() else {
+        panic!("the length must be taken from the explicit accessor result");
+    };
+    assert!(matches!(args.as_slice(), [Node::ConstructRecord { .. }]));
+    assert!(matches!(graph.functions[function].body, Node::ObjectField { ref field, .. } if field == "codes"));
 }
 
 #[test]
@@ -2050,6 +2391,25 @@ fn entry_state_root_assignment_keeps_the_parameter_reference_and_later_read() {
     assert_eq!(name, "input");
     assert_eq!(field, "value");
     assert!(matches!(object.as_ref(), Node::ReadState { path } if path == &["holder"]));
+}
+
+#[test]
+fn statically_assembled_long_array_length_reads_the_entry_snapshot() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.EntryState long[] values;
+             int length() { return values.length; }
+         }
+         class Beans {
+             static final Entry ENTRY = new Entry();
+             static { ENTRY.values = new long[2]; }
+         }",
+        "src/Entry.java#Beans.ENTRY.length",
+    );
+    assert_eq!(entry.context.environment["values"].ty.as_deref(), Some("number[]"));
+    assert!(matches!(&entry.functions[&entry.entry].body, Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::ReadState { path } if path == &["values"])));
 }
 
 #[test]
@@ -2328,6 +2688,32 @@ fn integral_decimal_compound_field_keeps_the_receiver_read_and_store() {
         Node::Const(value)
             if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())
     ));
+}
+
+#[test]
+fn a_low_bit_mask_acquires_its_operand_once_for_the_positive_residue() {
+    let lowered = lower(
+        "class Entry {
+             static int select(int input) { return input; }
+             static int run(int input) { return select(input) & 7; }
+         }",
+    );
+    let Node::LetValue { name, initializer, body, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the mask must bind the acquired remainder");
+    };
+    let Node::IntegerQuotient { left, right, remainder: true, .. } = initializer.as_ref() else {
+        panic!("the mask must use the existing signed remainder");
+    };
+    assert!(matches!(left.as_ref(), Node::Invoke { function, .. } if function == "Entry.select"));
+    assert!(matches!(right.as_ref(), Node::Const(constant)
+        if constant.value.as_lit().and_then(|lit| lit.as_integer()) == Some(8.into())));
+    let Node::If { cond, then, otherwise } = body.as_ref() else {
+        panic!("the positive residue must keep its sign correction");
+    };
+    let is_remainder = |node: &Node| matches!(node, Node::Var { name: used } if used == name);
+    assert!(matches!(cond.as_ref(), Node::Lt { left, .. } if is_remainder(left)));
+    assert!(matches!(then.as_ref(), Node::Add { left, .. } if is_remainder(left)));
+    assert!(is_remainder(otherwise));
 }
 
 #[test]
@@ -3134,6 +3520,40 @@ fn short_array_store_and_read_share_the_acquired_array() {
 }
 
 #[test]
+fn discarded_array_increment_acquires_the_array_and_index_once() {
+    let lowered = lower(
+        "class Entry {
+             static int index() { return 0; }
+             static int run(int[] values) {
+                 values[index()]++;
+                 return values.length;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry actions");
+    };
+    let [Action::Scope { body }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the checked array update before returning");
+    };
+    let [
+        Action::Let { name: array_name, value: Node::Var { name: source } },
+        Action::Let { name: index_name, value: Node::Invoke { function, args } },
+        Action::StoreArray { array, index, value: Node::Add { left, right }, out_of_bounds },
+    ] = body.as_slice() else {
+        panic!("expected one array acquisition, one index call, and the write");
+    };
+    assert_eq!(source, "values");
+    assert_eq!(function, "Entry.index");
+    assert!(args.is_empty());
+    assert!(matches!(array, Node::Var { name } if name == array_name));
+    assert!(matches!(index, Node::Var { name } if name == index_name));
+    assert!(matches!(left.as_ref(), Node::ArrayRead { array: old_array, index: old_index, out_of_bounds: read_bounds }
+        if old_array.as_ref() == array && old_index.as_ref() == index && read_bounds == out_of_bounds));
+    assert!(matches!(right.as_ref(), Node::Const(value) if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(1.into())));
+}
+
+#[test]
 fn covariant_array_store_hands_off_the_original_array_index_and_rhs() {
     let lowered = lower(
         "record Row(int id) {}
@@ -3264,7 +3684,7 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
     let [handler] = handlers.as_slice() else {
         panic!("expected one catch");
     };
-    assert!(matches!(handler.body.as_slice(), [Action::Rethrow]));
+    assert!(matches!(handler.body.as_slice(), [Action::Rethrow { enclosing_handlers: 0 }]));
     assert!(
         matches!(cleanup.as_slice(), [Action::Discard { value: Node::UnavailableCall { target, .. } }] if target == "Entry.finish")
     );
@@ -3282,6 +3702,70 @@ fn text_matrix_parameter_keeps_its_nested_element_type_and_outer_length() {
         panic!("expected to observe the borrowed outer array length");
     };
     assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+}
+
+#[test]
+fn source_exception_capture_uses_the_constructed_object_as_the_field_receiver() {
+    let lowered = lower(
+        "class OrderFailure extends RuntimeException {
+             final int amount;
+             OrderFailure(int amount) { this.amount = amount; }
+         }
+         class Entry {
+             static int run(int amount) {
+                 try { throw new OrderFailure(amount); }
+                 catch (OrderFailure caught) { return caught.amount; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a protected source throw");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected the source catch");
+    };
+    assert!(matches!(body.as_slice(),
+        [Action::ThrowObject { value: Node::Construct { nominal, initializer, args, .. } }]
+        if nominal == "OrderFailure" && initializer.contains("OrderFailure")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "amount")));
+    assert!(matches!(handlers.as_slice(), [handler] if handler.binding.as_deref() == Some("caught")
+        && matches!(handler.body.as_slice(),
+            [Action::Return { value: Node::ObjectField { object, field, .. } }]
+            if field == "amount" && matches!(object.as_ref(), Node::Var { name } if name == "caught"))));
+}
+
+#[test]
+fn rethrow_from_a_nested_handler_names_the_original_catch_depth() {
+    let lowered = lower(
+        r#"class RecoveryFailed extends RuntimeException {}
+           class Entry {
+               static int run() {
+                   try { throw new RuntimeException("original"); }
+                   catch (RuntimeException original) {
+                       try { throw new RecoveryFailed(); }
+                       catch (RecoveryFailed recovery) { throw original; }
+                   }
+               }
+           }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both the original throw and the recovery handler");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected the original protected region");
+    };
+    assert!(matches!(body.as_slice(), [Action::Throw { class, payload: Some(_) }]
+        if class == "java.lang.RuntimeException"));
+    let [outer] = handlers.as_slice() else {
+        panic!("expected the original capture");
+    };
+    let [Action::Handle { body, handlers }] = outer.body.as_slice() else {
+        panic!("expected the recovery throw under the original capture");
+    };
+    assert!(matches!(body.as_slice(), [Action::Throw { class, payload: None }]
+        if class == "RecoveryFailed"));
+    assert!(matches!(handlers.as_slice(), [handler]
+        if matches!(handler.body.as_slice(), [Action::Rethrow { enclosing_handlers: 1 }])));
 }
 
 #[test]
@@ -3304,12 +3788,53 @@ fn inline_matrix_length_keeps_each_row_operand_in_order() {
 }
 
 #[test]
-fn borrowed_matrix_length_observes_only_the_outer_array() {
-    let lowered = lower("class Entry { static int run(int[][] rows) { return rows.length; } }");
-    let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
-        panic!("expected a single outer length observation");
+fn nested_counted_loops_keep_their_acquired_bounds_and_execute_their_bodies() {
+    use normalizer_ir::carrier::{AcquiredLoopBound, AcquiredLoopLimit};
+
+    let entry = lower("class Entry {
+        static int run(boolean wide) {
+            int limit = wide ? 3 : 2;
+            int count = 0;
+            for (int row = 0; row < limit; row++) {
+                for (int column = 0; column < row; column++) count += 1;
+            }
+            return count;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected setup, nested loops and return");
     };
-    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    let nested = |action: &Action, slot: &str, local_end: &str| {
+        assert!(matches!(action, Action::BoundedLoop {
+            acquired_bound: Some(AcquiredLoopBound {
+                counter, step: 1, limit: AcquiredLoopLimit::LocalEnd { end, start: 0, inclusive: false, .. },
+            }),
+            body, ..
+        } if counter == slot && end == local_end && body.len() == 1));
+    };
+    let [_, _, outer, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected two local initializers followed by the source loop and return");
+    };
+    nested(outer, "row", "limit");
+    let Action::BoundedLoop { body, .. } = outer else {
+        unreachable!()
+    };
+    nested(&body[0], "column", "row");
+}
+
+#[test]
+fn borrowed_matrix_length_observes_only_the_outer_array() {
+    for component in ["byte", "short", "char", "int", "long"] {
+        let source = format!(
+            "class Entry {{ static int run({component}[][] rows) {{ return rows.length; }} }}"
+        );
+        let lowered = lower(&source);
+        assert_eq!(lowered.context.parameters["rows"].ty, "number[][]");
+        let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected a single outer length observation for {component}[][]");
+        };
+        assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
+    }
 }
 
 #[test]
@@ -3428,12 +3953,19 @@ fn nonliteral_post_condition_and_slot_update_are_not_executed_at_handoff() {
     let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
         panic!("post-test loop must stay executable");
     };
-    let [Action::Let { .. }, Action::PostTestLoop { body, condition }, Action::Return { .. }] =
-        steps.as_slice()
+    let [
+        Action::Let { .. },
+        Action::BoundedLoop { setup, body, condition, max_iterations: 0, .. },
+        Action::Return { .. },
+    ] = steps.as_slice()
     else {
-        panic!("the frontend must preserve the loop and following return");
+        panic!("the first iteration and following condition must stay executable");
     };
-    assert!(!matches!(condition, Node::Const(_)));
+    assert!(matches!(setup.as_slice(), [Action::Scope { body: first }] if first == body));
+    assert!(matches!(condition, Node::Lt { left, right }
+        if matches!(left.as_ref(), Node::Var { name } if name == "count")
+            && matches!(right.as_ref(), Node::Const(value) if value.value.as_lit().and_then(|literal| literal.as_integer()) == Some(1.into()))
+    ));
     assert!(matches!(body.as_slice(),
         [Action::AssignLocal { .. }, Action::Discard { value: Node::UpdateIntegerLocal {
             name, delta: 1, yields_new: false, storage: None,
@@ -4999,10 +5531,672 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
     assert_eq!(name, "i");
     assert!(function.ends_with(".start") && args.is_empty());
     assert_eq!(bound.counter, *name);
-    assert_eq!((bound.end, bound.step, bound.inclusive), (4, 1, false));
-    assert_eq!(bound.limits, (i64::from(i32::MIN), i64::from(i32::MAX)));
+    assert_eq!(bound.step, 1);
+    assert_eq!(bound.limit, normalizer_ir::carrier::AcquiredLoopLimit::FixedEnd {
+        end: 4,
+        inclusive: false,
+        limits: (i64::from(i32::MIN), i64::from(i32::MAX)),
+    });
     assert!(matches!(condition, Node::Lt { left, .. }
         if matches!(left.as_ref(), Node::Var { name: tested } if tested == name)));
+}
+
+#[test]
+fn resource_release_keeps_the_bound_default_or_unavailable_call_in_ir() {
+    let inherited = lower(
+        "interface Closing extends AutoCloseable { default void close() {} }
+         class Lease implements Closing {}
+         class Entry {
+             static int run() {
+                 try (Lease lease = new Lease()) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &inherited.functions[&inherited.entry].body else {
+        panic!("expected the protected resource");
+    };
+    let [Action::ResourceScope { setup, present, release, body, .. }] = steps.as_slice() else {
+        panic!("expected resource acquisition, body and release");
+    };
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == "lease")));
+    assert!(matches!(setup.as_slice(), [Action::Let { name, .. }] if name == "lease"));
+    assert!(matches!(body.as_slice(), [Action::Return { .. }]));
+    assert!(matches!(release, Node::InvokeObject { function, args }
+        if function.contains("Closing.close")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "lease")));
+
+    let native = lower(
+        "class Lease implements AutoCloseable { public native void close(); }
+         class Entry {
+             static int run() {
+                 try (Lease lease = new Lease()) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &native.functions[&native.entry].body else {
+        panic!("expected the original resource scope");
+    };
+    assert!(matches!(steps.as_slice(), [Action::ResourceScope {
+        release: Node::UnavailableCall { target, operands, .. }, ..
+    }] if target == "Lease.close"
+        && matches!(operands.as_slice(), [Node::Var { name }] if name == "lease")));
+}
+
+#[test]
+fn nullable_resource_delivers_the_conditional_initializer_and_presence_test() {
+    let lowered = lower(
+        "class Lease implements AutoCloseable { public void close() {} }
+         class Entry {
+             static int run(boolean leased) {
+                 try (var lease = leased ? new Lease() : null) { return 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the resource scope");
+    };
+    let [Action::ResourceScope { setup, present, body, release, .. }] = steps.as_slice() else {
+        panic!("expected acquisition and release in one resource scope");
+    };
+    assert!(matches!(setup.as_slice(), [Action::Let { name, value: Node::If { cond, otherwise, .. } }]
+        if name == "lease" && matches!(cond.as_ref(), Node::Var { name } if name == "leased")
+            && matches!(otherwise.as_ref(), Node::Const(value) if value.value.is_null())));
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name } if name == "lease")));
+    assert!(matches!(body.as_slice(), [Action::Return { .. }]));
+    assert!(matches!(release, Node::InvokeObject { args, .. }
+        if matches!(args.as_slice(), [Node::Var { name }] if name == "lease")));
+}
+
+#[test]
+fn source_and_platform_homonyms_keep_distinct_exception_classes_in_ir() {
+    let lowered = lower(
+        "class IllegalArgumentException extends RuntimeException {}
+         class Entry {
+             static int run(boolean source) {
+                 try {
+                     if (source) throw new IllegalArgumentException();
+                     throw new java.lang.IllegalArgumentException();
+                 } catch (IllegalArgumentException local) { return 12; }
+                   catch (java.lang.IllegalArgumentException platform) { return 4; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected exception handling in the original entry frame");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected both source throws in the protected region");
+    };
+    let [Action::Branch { yes, .. }, Action::Throw { class, .. }] = body.as_slice() else {
+        panic!("expected separate source and platform throw sites");
+    };
+    assert_eq!(handlers.len(), 2);
+    assert_eq!(handlers[0].classes, ["IllegalArgumentException"]);
+    assert_eq!(handlers[1].classes, ["java.lang.IllegalArgumentException"]);
+    assert!(matches!(yes.as_slice(), [Action::Throw { class, .. }]
+        if class == "IllegalArgumentException"));
+    assert_eq!(class, "java.lang.IllegalArgumentException");
+}
+
+#[test]
+fn existing_resource_has_no_setup_and_releases_the_original_local() {
+    let lowered = lower(
+        "class Lease implements AutoCloseable {
+             int units;
+             public void close() { units += 1; }
+         }
+         class Entry {
+             static int run() {
+                 Lease lease = new Lease();
+                 try (lease) { lease.units = 4; }
+                 return lease.units;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local declaration and protected resource");
+    };
+    let [Action::Let { name, .. }, Action::ResourceScope { setup, present, release, .. }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("expected resource scope between the original declaration and return");
+    };
+    assert!(setup.is_empty());
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name: tested } if tested == name)));
+    assert!(matches!(release, Node::InvokeObject { function, args }
+        if function.contains("Lease.close")
+            && matches!(args.as_slice(), [Node::Var { name: receiver }] if receiver == name)));
+}
+
+#[test]
+fn field_while_retains_its_heap_test_stores_and_final_cleanup() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+
+    let lowered = lower(
+        "class Stock { int units = 3; }
+         class Entry {
+             static int run() {
+                 Stock stock = new Stock();
+                 int total = 0;
+                 try {
+                     while (stock.units > 0) {
+                         stock.units -= 1;
+                         total += 2;
+                     }
+                     return total;
+                 } finally { total += 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected original method frame");
+    };
+    let [_, _, Action::Unwind { protected, cleanup }] = steps.as_slice() else {
+        panic!("expected the allocated stock and the protected loop");
+    };
+    let [Action::BoundedLoop { acquired_bound: Some(bound), setup, condition, body, update, .. }, Action::Return { .. }] =
+        protected.as_slice() else {
+        panic!("the source loop and return must stay inside the protected region");
+    };
+    assert_eq!(bound.counter, "stock");
+    assert_eq!(bound.step, -1);
+    assert_eq!(bound.limit, AcquiredLoopLimit::FixedFieldEnd {
+        field: "units".into(), end: 0, inclusive: false,
+        limits: (i64::from(i32::MIN), i64::from(i32::MAX)),
+    });
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(condition, Node::Gt { left, .. }
+        if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "units")));
+    assert!(matches!(body.as_slice(), [Action::Scope { body: store }, Action::AssignLocal { name, .. }]
+        if name == "total" && matches!(store.as_slice(),
+            [Action::Let { value: Node::Var { name: receiver }, .. }, Action::StoreObjectField { field, .. }]
+            if receiver == "stock" && field == "units")));
+    assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+}
+
+#[test]
+fn symbolic_while_keeps_the_original_test_and_body_with_last_iteration_evidence() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+    let lowered = lower(
+        "class Entry {
+             static int run(int limit) {
+                 int i = 0;
+                 int value = 0;
+                 while (i < limit) {
+                     value = 1 + (i < 2 ? 1 : 2);
+                     i = i + 1;
+                 }
+                 return value;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source locals and loop");
+    };
+    let [_, _, Action::BoundedLoop {
+        acquired_bound: Some(bound), condition: Node::Lt { left, right },
+        body, setup, update, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original pre-test and local writes to reach IR");
+    };
+    assert_eq!(bound.counter, "i");
+    assert_eq!(bound.limit, AcquiredLoopLimit::LastIteration { upper: "limit".into() });
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "i"));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "limit"));
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(body.as_slice(), [
+        Action::AssignLocal { name: value, value: Node::Add { .. } },
+        Action::AssignLocal { name: counter, value: Node::Add { .. } },
+    ] if value == "value" && counter == "i"));
+}
+
+#[test]
+fn integer_sum_keeps_the_original_induction_in_ir() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+    let lowered = lower(
+        "class Entry {
+             static long run(int hi) {
+                 long total = 0;
+                 for (int i = 0; i < hi; i++) total += i;
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry");
+    };
+    let [_, Action::BoundedLoop {
+        acquired_bound: Some(bound), setup, condition, update, body, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original loop and acquired interval");
+    };
+    assert_eq!(bound.counter, "i");
+    assert_eq!(bound.step, 1);
+    assert_eq!(bound.limit, AcquiredLoopLimit::IntegerSum {
+        upper: "hi".into(), accumulator: "total".into(),
+    });
+    assert!(matches!(setup.as_slice(), [Action::Let { name, value: Node::Const(_) }] if name == "i"));
+    assert!(matches!(condition, Node::Lt { left, right }
+        if matches!(left.as_ref(), Node::Var { name } if name == "i")
+            && matches!(right.as_ref(), Node::Var { name } if name == "hi")));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, value: Node::Add { left, right } }]
+        if name == "total" && matches!(left.as_ref(), Node::Var { name } if name == "total")
+            && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, value: Node::Add { .. } }] if name == "i"));
+}
+
+#[test]
+fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int trips = 0;
+                 for (int i = 0; i < 3; i++) {
+                     for (i = 3; i < 3; i++) trips += 10;
+                     trips += 1;
+                 }
+                 return trips;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop { body, .. }, _] = steps.as_slice() else {
+        panic!("expected the outer induction to observe the inner write");
+    };
+    let [Action::BoundedLoop { max_iterations: 0, setup, condition, body, .. }, Action::AssignLocal { name, .. }] =
+        body.as_slice() else {
+        panic!("expected the inner loop before the outer accumulation");
+    };
+    assert_eq!(name, "trips");
+    assert!(matches!(setup.as_slice(), [Action::AssignLocal { name, value: Node::Const(value) }]
+        if name == "i" && value.value.as_lit().is_some_and(|n| n.as_integer().is_some_and(|n| n == 3.into()))));
+    assert!(matches!(condition, Node::Lt { .. }));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "trips"));
+}
+
+#[test]
+fn entry_state_induction_keeps_the_native_read_and_each_source_write() {
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.EntryState int a;
+             static final Entry INSTANCE = new Entry();
+             int run() {
+                 int total = 0;
+                 for (this.a = 0; 10 != this.a; this.a = this.a + 1) total += 1;
+                 return total;
+             }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("Java must deliver the entry-state loop");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::BoundedLoop { max_iterations: 10, setup, condition, update, body, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected the bounded induction on entry state");
+    };
+    assert!(matches!(setup.as_slice(), [Action::WriteState { target, value: Node::Const(_) }]
+        if target.as_slice() == ["a"]));
+    assert!(matches!(condition, Node::Not { value }
+        if matches!(value.as_ref(), Node::Eq { right, .. }
+            if matches!(right.as_ref(), Node::ReadState { path } if path.as_slice() == ["a"]))));
+    assert!(matches!(update.as_slice(), [
+        Action::WriteState { target, value: Node::Add { left, .. } }
+    ] if target.as_slice() == ["a"]
+        && matches!(left.as_ref(), Node::ReadState { path } if path.as_slice() == ["a"])));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+}
+
+#[test]
+fn field_induction_keeps_the_final_holder_link_at_each_access() {
+    let lowered = lower(
+        "class Counter { int position; }
+         class Holder {
+             final Counter counter;
+             Holder(Counter counter) { this.counter = counter; }
+         }
+         class Entry {
+             static int run() {
+                 Holder holder = new Holder(new Counter());
+                 int total = 0;
+                 for (holder.counter.position = 0;
+                      holder.counter.position < 3; holder.counter.position++) {
+                     total += holder.counter.position;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source field loop");
+    };
+    let [.., Action::BoundedLoop { max_iterations: 3, setup, condition, update, .. }, _] =
+        steps.as_slice() else {
+        panic!("expected the original initialized field induction");
+    };
+    let holder_link = |node: &Node| matches!(node, Node::ObjectField { object, field, .. }
+        if field == "counter" && matches!(object.as_ref(), Node::Var { name } if name == "holder"));
+    assert!(matches!(setup.as_slice(), [Action::StoreObjectField { object, field, .. }]
+        if field == "position" && holder_link(object)));
+    assert!(matches!(condition, Node::Lt { left, .. } if matches!(left.as_ref(),
+        Node::ObjectField { object, field, .. } if field == "position" && holder_link(object))));
+    assert!(matches!(update.as_slice(), [Action::StoreObjectField { object, field, .. }]
+        if field == "position" && holder_link(object)));
+}
+
+#[test]
+fn field_progress_loop_keeps_the_cursor_and_progress_in_their_source_slots() {
+    let lowered = lower(
+        "class Cursor { int next; }
+         class Progress { int done; }
+         class Entry {
+             static int run(boolean resumed) {
+                 Cursor cursor = new Cursor();
+                 Progress progress = new Progress();
+                 progress.done = resumed ? 1 : 0;
+                 int result = 0;
+                 for (cursor.next = 1; progress.done < 3; cursor.next++) {
+                     result += cursor.next;
+                     progress.done += 1;
+                 }
+                 return result;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source field loop");
+    };
+    let [.., Action::ClosedInductionLoop { setup, condition, update, body, .. }, Action::Return { .. }] =
+        steps.as_slice() else {
+        panic!("expected separate progress and cursor actions");
+    };
+    assert!(matches!(setup.as_slice(), [
+        Action::RequirePrivateAlias { references: cursor },
+        Action::RequirePrivateAlias { references: progress },
+        Action::StoreObjectField { field, .. },
+    ] if field == "next"
+        && cursor.iter().all(|node| matches!(node, Node::Var { name } if name == "cursor"))
+        && progress.iter().all(|node| matches!(node, Node::Var { name } if name == "progress"))));
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "done")));
+    assert!(matches!(update.as_slice(), [Action::StoreObjectField { field, .. }] if field == "next"));
+    let [Action::AssignLocal { name, .. }, Action::Scope { body: progress_store }] = body.as_slice() else {
+        panic!("expected the original accumulation and progress assignment");
+    };
+    assert_eq!(name, "result");
+    assert!(matches!(progress_store.as_slice(), [
+        Action::Let { name: captured, value: Node::Var { name: receiver } },
+        Action::StoreObjectField { object: Node::Var { name }, field, .. },
+    ] if receiver == "progress" && name == captured && field == "done"));
+}
+
+#[test]
+fn inactive_induction_tail_keeps_the_original_test_and_continues() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int limit) {
+                 int sum = 0;
+                 for (int i = 0; i < limit; i++) {
+                     if (i < 2) continue;
+                     if (i > 4) continue;
+                     sum += i;
+                 }
+                 return sum;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        max_iterations: 5, inactive_tail: Some(Node::Gt { .. }), condition, body, update, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected a separate certificate for the inactive tail");
+    };
+    assert!(matches!(condition, Node::Lt { right, .. }
+        if matches!(right.as_ref(), Node::Var { name } if name == "limit")));
+    let [Action::Branch { yes: before, .. }, Action::Branch { yes: after, .. },
+        Action::AssignLocal { name, .. }] = body.as_slice() else {
+        panic!("expected both original continue regions before the contribution");
+    };
+    assert_eq!(name, "sum");
+    for branch in [before, after] {
+        assert!(matches!(branch.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopNext }]));
+    }
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
+fn forward_counter_write_keeps_the_branch_and_native_update() {
+    let lowered = lower(
+        "class Entry {
+             static int run(boolean skip) {
+                 int total = 0;
+                 for (int i = 0; i < 4; i++) {
+                     total += i;
+                     if (i == 0) { if (skip) i = 1; }
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        max_iterations: 4, max_updates: 4, condition, update, body, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected all continuing domains of the original induction");
+    };
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == "i")));
+    let [Action::AssignLocal { name, .. }, Action::Branch { yes, .. }] = body.as_slice() else {
+        panic!("expected the original accumulation and branch");
+    };
+    assert_eq!(name, "total");
+    assert!(matches!(yes.as_slice(), [Action::Branch {
+        condition: Node::Var { name }, yes, ..
+    }] if name == "skip"
+        && matches!(yes.as_slice(), [Action::AssignLocal { name, .. }] if name == "i")));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
+fn headerless_induction_keeps_the_call_before_the_body_break() {
+    let lowered = lower(
+        "class Entry {
+             static int addend(int i) { return i + 2; }
+             static int run() {
+                 int total = 0;
+                 for (int i = 0; ; i++) {
+                     total = addend(i) + total;
+                     if (i == 3) break;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry loop frame");
+    };
+    let [_, Action::ClosedInductionLoop { condition, body, update, .. }, _] = steps.as_slice() else {
+        panic!("expected finite execution of the original body");
+    };
+    assert!(matches!(condition, Node::Const(value) if value.value.as_bool() == Some(true)));
+    let [
+        Action::AssignLocal { name, value: Node::Add { left, right } },
+        Action::Branch { yes, .. },
+    ] = body.as_slice() else {
+        panic!("expected the source assignment before the conditional break");
+    };
+    assert_eq!(name, "total");
+    assert!(matches!(left.as_ref(), Node::Invoke { function, .. } if function.ends_with(".addend")));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "total"));
+    assert!(matches!(yes.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopBreak }]));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+}
+
+#[test]
+fn explicit_decimal_cast_keeps_its_acquired_operand_and_signed_target() {
+    use normalizer_ir::carrier::WordWidth;
+
+    for (target, width) in [("int", WordWidth::Int32), ("long", WordWidth::Int64)] {
+        let entry = lower(&format!(
+            "class Entry {{
+                static double allocation() {{ return -2.75; }}
+                static {target} run(boolean capped) {{
+                    double amount = capped ? 3000000000.0 : allocation();
+                    return ({target}) amount;
+                }}
+            }}"
+        ));
+        let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+            panic!("expected the source local and return");
+        };
+        let [Action::Let { value: Node::If { otherwise, .. }, .. }, Action::Return {
+            value: Node::DecimalToSignedInteger { value, width: target },
+        }] = steps.as_slice() else {
+            panic!("expected the conditional local and explicit cast");
+        };
+        assert!(matches!(otherwise.as_ref(), Node::Invoke { function, .. } if function.ends_with(".allocation")));
+        assert!(matches!(value.as_ref(), Node::Var { name } if name == "amount"));
+        assert_eq!(*target, width);
+    }
+}
+
+#[test]
+fn an_exact_floating_counter_preserves_its_storage_comparison_and_update() {
+    use normalizer_ir::carrier::ExactDecimalOperator;
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 double i = 0.0;
+                 int sum = 0;
+                 for (i = 0; i < 3; i++) sum += 2;
+                 return sum;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source locals");
+    };
+    let [_, _, Action::BoundedLoop { max_iterations: 3, setup, condition, update, body, .. }, _] =
+        steps.as_slice() else {
+            panic!("expected the bounded source loop");
+        };
+    assert!(matches!(setup.as_slice(),
+        [Action::AssignLocal { name, value: Node::WidenInteger { .. } }] if name == "i"));
+    assert!(matches!(condition,
+        Node::ExactDecimalBinary { operator: ExactDecimalOperator::Lt, left, right }
+            if matches!(left.as_ref(), Node::Var { name } if name == "i")
+                && matches!(right.as_ref(), Node::WidenInteger { .. })));
+    assert!(matches!(update.as_slice(),
+        [Action::AssignLocal { name, value: Node::ExactDecimalBinary { operator: ExactDecimalOperator::Add, .. } }]
+            if name == "i"));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "sum"));
+}
+
+#[test]
+fn zero_or_one_trip_comparisons_remain_executable_loop_conditions() {
+    for (condition_source, trip_limit) in [("3 == i", 1), ("i < i", 0)] {
+        let lowered = lower(&format!(
+            "class Entry {{
+                 static int run() {{
+                     int total = 0;
+                     for (int i = 3; {condition_source}; i++) total += i;
+                     return total;
+                 }}
+             }}",
+        ));
+        let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected the entry loop frame");
+        };
+        let [_, Action::ClosedInductionLoop {
+            max_iterations, condition, body, update, ..
+        }, _] = steps.as_slice() else {
+            panic!("expected the loop guard, body and update to reach the engine");
+        };
+        assert_eq!(*max_iterations, trip_limit);
+        if trip_limit == 0 {
+            assert!(matches!(condition, Node::Lt { left, right }
+                if matches!(left.as_ref(), Node::Var { name } if name == "i")
+                    && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+        } else {
+            assert!(matches!(condition, Node::Eq { left, right }
+                if matches!(left.as_ref(), Node::Const(_))
+                    && matches!(right.as_ref(), Node::Var { name } if name == "i")));
+        }
+        assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+        assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+    }
+}
+
+#[test]
+fn opposing_local_induction_keeps_the_live_bound_in_the_condition() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int sourceStock = 6;
+                 for (int destinationStock = 0; destinationStock < sourceStock; destinationStock++) {
+                     sourceStock -= 1;
+                 }
+                 return sourceStock;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry loop frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        condition: Node::Lt { left, right }, body, update, inactive_tail: None, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original loop comparison and steps");
+    };
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "destinationStock"));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "sourceStock"));
+    assert!(matches!(body.as_slice(),
+        [Action::AssignLocal { name, value: Node::Sub { .. } }] if name == "sourceStock"));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "destinationStock"));
+}
+
+#[test]
+fn fixed_for_break_keeps_the_finally_inside_the_loop_frame() {
+    let lowered = lower(
+        "class Entry {
+             static int run(boolean stop) {
+                 int total = 0;
+                 for (int i = 0; i < 2; i++) {
+                     try {
+                         if (stop) break;
+                         total += 2;
+                     } finally {
+                         total += 1;
+                     }
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original loop frame");
+    };
+    let [Action::Let { .. }, Action::ClosedInductionLoop { body, max_iterations, update, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected a bounded loop that owns its break and update");
+    };
+    assert_eq!(*max_iterations, 2);
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "i"));
+    let [Action::Unwind { protected, cleanup }] = body.as_slice() else {
+        panic!("expected cleanup in the loop body");
+    };
+    assert!(matches!(protected.as_slice(), [Action::Branch { yes, .. }, Action::AssignLocal { .. }]
+        if matches!(yes.as_slice(), [Action::LeaveRegion { target: RegionExit::LoopBreak }])));
+    assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
 }
 
 #[test]
@@ -5371,6 +6565,8 @@ fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
 
 #[test]
 fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
+    use normalizer_ir::carrier::RecurrenceBase;
+
     let entry = lower(
         "class Entry {
             static int run(int units) {
@@ -5383,8 +6579,64 @@ fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
     assert!(matches!(
         &entry.functions[&entry.entry].body,
         Node::AffineRecurrence { value, boundary: 0, base: 2, step: 2, increment: 3, positive_bases: Some(points) }
-            if matches!(value.as_ref(), Node::Var { name } if name == "units") && points == &[(1, 7)]
+            if matches!(value.as_ref(), Node::Var { name } if name == "units")
+                && points == &[(1, RecurrenceBase::Literal(7))]
     ));
+}
+
+#[test]
+fn affine_recurrence_keeps_a_shifted_boundary_and_the_first_period_body() {
+    use normalizer_ir::carrier::RecurrenceBase;
+
+    let entry = lower("class Entry {
+        static int run(int units) {
+            if (units + 1 <= 3) return 5;
+            if (units == 3) {
+                int price = units + 1;
+                return price;
+            }
+            return run(units - 2) + 4;
+        }
+    }");
+    let Node::AffineRecurrence {
+        boundary: 2, step: 2, positive_bases: Some(points), ..
+    } = &entry.functions[&entry.entry].body else {
+        panic!("expected a bound and first-period prices for the acquired argument");
+    };
+    let [(1, RecurrenceBase::Computed(body))] = points.as_slice() else {
+        panic!("expected a source block at the first point above the lower boundary");
+    };
+    let Node::LetValue { name: units, initializer: point, body: price, .. } = body.as_ref() else {
+        panic!("expected the first-period formal");
+    };
+    assert_eq!(units, "units");
+    assert!(matches!(point.as_ref(), Node::Const(_)));
+    let Node::LetValue { name, initializer, body, .. } = price.as_ref() else {
+        panic!("expected the original local calculation");
+    };
+    assert_eq!(name, "price");
+    assert!(matches!(initializer.as_ref(), Node::Add { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == units)));
+    assert!(matches!(body.as_ref(), Node::Var { name } if name == "price"));
+}
+
+#[test]
+fn single_step_recursion_keeps_the_source_guard_and_evaluates_its_argument() {
+    let entry = lower("class Entry {
+        static int run(int units) {
+            if (units <= -2) return 4;
+            return run(units - units - 2) + 3;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source guard and finite continuation");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::Branch { yes, no, .. },
+        Action::Discard { value: Node::Sub { left, .. } },
+        Action::Return { value: Node::Add { .. } },
+    ] if matches!(yes.as_slice(), [Action::Return { value: Node::Const(_) }])
+        && no.is_empty() && matches!(left.as_ref(), Node::Sub { .. })));
 }
 
 #[test]
@@ -5539,6 +6791,51 @@ fn a_source_helper_on_a_port_class_remains_a_local_function() {
     );
     assert!(entry.functions.contains_key("Client.fee"));
     assert_eq!(entry.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
+}
+
+#[test]
+fn a_port_default_and_a_native_overload_keep_the_selected_receiver_and_arguments() {
+    let source = "import normalizer.intrinsics.N;
+        interface Source { default int read(int value) { return value + 7; } }
+        class Client implements Source { native int read(long value); }
+        class Entry {
+            @N.External final Client client;
+            @N.External final Client alias;
+            Entry(Client client) { this.client = client; this.alias = client; }
+            int run(int value) { return (this.client.read(value) + alias.read(value)) + client.read(1L); }
+            static int start(int value) { return Beans.ENTRY.run(value); }
+        }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }";
+    for locator in ["src/Entry.java#Beans.ENTRY.run", "src/Entry.java#Entry.start"] {
+        let graph = lower_assembled(source, locator);
+        let body = &graph.functions[&graph.entry].body;
+        let body = match body {
+            Node::InvokeObject { function, .. } => &graph.functions[function].body,
+            body => body,
+        };
+        let Node::Add { left, right } = body else {
+            panic!("expected two local calls followed by the native call");
+        };
+        let Node::Add { left: first, right: second } = left.as_ref() else {
+            panic!("expected one source call through each field");
+        };
+        for call in [first.as_ref(), second.as_ref()] {
+            let Node::InvokeObject { function, args } = call else {
+                panic!("the default body must receive the assembled object");
+            };
+            assert!(function.ends_with(":Client:Source.read"));
+            assert!(matches!(args.as_slice(),
+                [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
+                if identity == "Beans.ENTRY:argument:0" && nominal == "Client" && name == "value"));
+            assert!(matches!(graph.functions[function].body, Node::Add { .. }));
+        }
+        let Node::ExternalCall { contract, endpoint, args, .. } = right.as_ref() else {
+            panic!("the long overload must remain an external operation");
+        };
+        assert_eq!(endpoint, "src/Entry.java#Beans.ENTRY.client.read");
+        assert!(matches!(args.as_slice(), [Node::Const(_)]));
+        assert_eq!(graph.ports.keys().collect::<Vec<_>>(), [contract]);
+    }
 }
 
 #[test]

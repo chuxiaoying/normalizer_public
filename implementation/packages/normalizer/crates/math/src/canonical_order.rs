@@ -569,7 +569,7 @@ impl Keys<'_> {
                         vec![if crate::domains::composite::is_decimal_field(expression) {
                             crate::domains::decimal::VALUE_TAG.into()
                         } else {
-                            ty.algebra_name().into()
+                            ty.as_ref().map_or("unknown", crate::Primitive::algebra_name).into()
                         }],
                         vec![],
                         vec![Payload::Text(field.into())],
@@ -1358,12 +1358,12 @@ pub fn canonical_let_plan(
         best: (inline_full, vec![]),
         budget,
     };
-    (search.search(
+    search.search(
         &mut Vec::new(),
         &mut Vec::new(),
         &mut Vec::new(),
         &mut selected,
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:1348:1", None, None));
+    )?;
     let (key, definitions) = search.best;
     Ok(ValuePlan {
         key,

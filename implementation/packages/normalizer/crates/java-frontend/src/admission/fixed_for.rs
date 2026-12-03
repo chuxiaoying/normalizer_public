@@ -1,6 +1,6 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
-use normalizer_ir::carrier::{integer_trip_count as literal_iterations, AcquiredLoopBound, NarrowIntegerStorage};
+use normalizer_ir::carrier::{integer_trip_count as literal_iterations, AcquiredLoopBound, AcquiredLoopLimit, NarrowIntegerStorage};
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -12,10 +12,11 @@ pub(crate) struct FixedFor<'a> {
     pub count: i128,
     pub assigns_outer: bool,
     pub last_active_bound: i128,
+    end: i128,
     counter_width: Option<CounterWidth>,
 }
 
-fn literal(expr: &E) -> Option<i128> {
+pub(super) fn literal(expr: &E) -> Option<i128> {
     if let E::UnaryOp {
         op: U::Neg,
         operand,
@@ -27,7 +28,7 @@ fn literal(expr: &E) -> Option<i128> {
     }
 }
 
-pub(super) fn assignment_init(init: &S) -> Option<(&str, &E, &E)> {
+pub(crate) fn assignment_init(init: &S) -> Option<(&str, &E, &E)> {
     let S::ExprStmt(E::Assign {
         target,
         value,
@@ -88,6 +89,11 @@ impl CounterWidth {
     fn contains(self, value: i128) -> bool {
         let (min, max) = self.bounds();
         (min..=max).contains(&value)
+    }
+
+    fn covers(self, other: CounterWidth) -> bool {
+        let (min, max) = other.bounds();
+        self.contains(min) && self.contains(max)
     }
 }
 
@@ -163,11 +169,15 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
             B::Sub => Some(-literal(right)?),
             _ => None,
         }
-    } else if { let condition = *op == B::Add; if condition { normalizer_feedback::expect_condition((is_subject(right)), true, "unobserved condition R37"); } condition } {
+    } else if *op == B::Add && is_subject(right) {
         literal(left)
     } else {
         None
     }
+}
+
+pub(crate) fn counter_assignment_stride(value: &E, counter: &str) -> Option<i128> {
+    assignment_stride(value, &|expr| is_counter(expr, counter))
 }
 
 fn checked_stride(stride: i128) -> Option<i128> {
@@ -201,12 +211,16 @@ fn induction<'a>(
 }
 
 fn counter_comparison<'a>(name: &str, cond: &'a E) -> Option<(&'a E, B)> {
+    subject_comparison(cond, |expr| is_counter(expr, name))
+}
+
+fn subject_comparison(cond: &E, is_subject: impl Fn(&E) -> bool) -> Option<(&E, B)> {
     let E::BinOp { op, left, right } = cond else {
         return None;
     };
-    if is_counter(left, name) {
+    if is_subject(left) {
         Some((right, *op))
-    } else if is_counter(right, name) {
+    } else if is_subject(right) {
         Some((
             left,
             match op {
@@ -214,6 +228,7 @@ fn counter_comparison<'a>(name: &str, cond: &'a E) -> Option<(&'a E, B)> {
                 B::Le => B::Ge,
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
+                B::Eq => B::Eq,
                 _ => return None,
             },
         ))
@@ -286,8 +301,16 @@ impl<'a> FixedFor<'a> {
             count,
             assigns_outer: counter_width.is_none(),
             last_active_bound: end - step.signum() * i128::from(!inclusive),
+            end,
             counter_width,
         })
+    }
+
+    pub fn fits_native_decimal(&self, precision: u32) -> bool {
+        let limit = 1i128 << precision;
+        [self.start, self.end, self.step, self.start + self.count * self.step]
+            .into_iter()
+            .all(|value| (-limit..=limit).contains(&value))
     }
 
     pub fn completes_update_without_wrap(&self, farthest: i128) -> bool {
@@ -393,36 +416,86 @@ pub(crate) fn fixed_while_count(
     usize::try_from(literal_iterations(start, literal(end)?, step, inclusive)).ok()
 }
 
+/// A field read from the same local receiver and one exact update per trip
+/// prove a count from the value in the heap when the loop begins.
+pub(super) fn acquired_field_while<'a>(
+    cond: &E,
+    body: &[S],
+    field_type: impl Fn(&str, &str) -> Option<&'a JavaType>,
+    is_local: impl Fn(&str) -> bool,
+) -> Option<AcquiredLoopBound> {
+    let E::BinOp { left, right, .. } = cond else { return None };
+    fn field(expr: &E) -> Option<(&str, &str)> {
+        let E::FieldAccess { target, field } = expr else { return None };
+        let E::Ident(receiver) = target.as_ref() else { return None };
+        Some((receiver, field))
+    }
+    let (receiver, member) = field(left.as_ref()).or_else(|| field(right.as_ref()))?;
+    let is_counter_field = |operand: &E| field(operand) == Some((receiver, member));
+    let (end, operator) = subject_comparison(cond, is_counter_field)?;
+    let end = i64::try_from(literal(end)?).ok()?;
+    let width = declared_counter_width(field_type(receiver, member)?)?;
+    let mut step = None;
+    for statement in body {
+        let S::Assign { target, value, .. } = statement else { return None };
+        if is_counter_field(target) {
+            if step.replace(checked_stride(assignment_stride(value, &is_counter_field)?)?).is_some() {
+                return None;
+            }
+        } else if !matches!(target, E::Ident(name) if name != receiver && is_local(name))
+            || !read_only_field_loop_operand(value)
+        {
+            return None;
+        }
+    }
+    let step = step?;
+    let inclusive = comparison_includes_bound(operator, step)?;
+    let (min, max) = width.bounds();
+    Some(AcquiredLoopBound {
+        counter: receiver.into(),
+        step: i64::try_from(step).ok()?,
+        limit: AcquiredLoopLimit::FixedFieldEnd {
+            field: member.into(),
+            end,
+            inclusive,
+            limits: (i64::try_from(min).ok()?, i64::try_from(max).ok()?),
+        },
+    })
+}
+
 /// A bounded scalar induction candidate. Validation checks the shape of both
 /// source arms; only the IR engine determines whether and when a break runs.
 pub(crate) struct BoundedControlFor<'a> {
     pub initial_declaration: &'a S,
     pub counter: &'a str,
     pub candidate_limit: usize,
+    pub max_updates: usize,
     pub step: i128,
+    pub inactive_tail: Option<(&'a str, &'a E)>,
+    pub moving_bound: Option<(&'a str, i128)>,
+    host: CounterWidth,
 }
 
 const PREFIX_LIMIT: usize = 256;
 
-fn is_induction_guard(expr: &E, counter: &str) -> bool {
+fn is_induction_guard(expr: &E) -> bool {
     use simulator_parser::JavaLit;
-    let scalar = |expr| is_counter(expr, counter) || literal(expr).is_some();
     match expr {
-        E::Lit(JavaLit::Bool(_)) => true,
+        E::Ident(_) | E::Lit(JavaLit::Bool(_)) => true,
         E::UnaryOp {
             op: U::Not,
             operand,
-        } => is_induction_guard(operand, counter),
+        } => is_induction_guard(operand),
         E::BinOp {
             op: B::And | B::Or,
             left,
             right,
-        } => is_induction_guard(left, counter) && is_induction_guard(right, counter),
+        } => is_induction_guard(left) && is_induction_guard(right),
         E::BinOp {
             op: B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge,
             left,
             right,
-        } => scalar(left.as_ref()) && scalar(right.as_ref()),
+        } => closed_integer_value(left) && closed_integer_value(right),
         _ => false,
     }
 }
@@ -440,33 +513,49 @@ fn closed_integer_value(expr: &E) -> bool {
         }
 }
 
+// A call has its own frame. Only evaluating its primary or arguments
+// could write the calling loop's local counter.
+fn induction_value(expr: &E) -> bool {
+    match expr {
+        E::MethodCall { target, args, .. } => {
+            target.as_deref().is_none_or(|primary| matches!(primary, E::Ident(_)))
+                && args.iter().all(induction_value)
+        }
+        E::BinOp { op: B::Add | B::Sub | B::Mul, left, right } => {
+            induction_value(left) && induction_value(right)
+        }
+        _ => closed_integer_value(expr),
+    }
+}
+
 /// Check the full source shape without evaluating a branch, transfer or write.
-fn closed_loop_control(body: &[S], counter: &str, bound: Option<&str>) -> Option<bool> {
+fn closed_loop_control(
+    body: &[S], counter: &str, bound: Option<&str>, value_is_safe: fn(&E) -> bool,
+) -> Option<bool> {
     let mut has_transfer = false;
     for statement in body {
         has_transfer |= match statement {
-            S::LoopBreak | S::LoopContinue => true,
-            S::Block(body) => closed_loop_control(body, counter, bound)?,
+            S::ScopedLoopBreak | S::ScopedLoopContinue => true,
+            S::Block(body) => closed_loop_control(body, counter, bound, value_is_safe)?,
             S::If {
                 cond,
                 then_block,
                 else_block,
             } => {
-                if !is_induction_guard(cond, counter) {
+                if !is_induction_guard(cond) {
                     return None;
                 }
-                closed_loop_control(then_block, counter, bound)?
-                    | (closed_loop_control(
-                        else_block.as_deref().unwrap_or_default(),
-                        counter,
-                        bound,
-                    )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/fixed_for.rs:381:1", None, None))
+                let yes = closed_loop_control(then_block, counter, bound, value_is_safe)?;
+                let no = closed_loop_control(
+                    else_block.as_deref().unwrap_or_default(), counter, bound, value_is_safe,
+                )?;
+                yes || no
             }
             S::Assign {
                 target: E::Ident(name),
                 value,
                 ..
-            } if name != counter && bound != Some(name.as_str()) && closed_integer_value(value) => {
+            } if name != counter && bound != Some(name.as_str()) && value_is_safe(value) => {
                 false
             }
             _ => return None,
@@ -491,7 +580,7 @@ impl<'a> AcquiredStartFor<'a> {
         body: &[S],
     ) -> Option<Self> {
         let (counter, _, initial) = declares_counter(init?)?;
-        if literal(initial).is_some() || closed_loop_control(body, counter, None)? {
+        if literal(initial).is_some() || closed_loop_control(body, counter, None, closed_integer_value)? {
             return None;
         }
         let (end, step, inclusive) = induction(counter, cond, update)?;
@@ -508,12 +597,185 @@ impl<'a> AcquiredStartFor<'a> {
         let (min, max) = fixed_counter_type(ty, initial)?.bounds();
         Some(AcquiredLoopBound {
             counter: self.counter.into(),
-            end: self.end,
             step: self.step,
-            inclusive: self.inclusive,
-            limits: (min.try_into().ok()?, max.try_into().ok()?),
+            limit: AcquiredLoopLimit::FixedEnd {
+                end: self.end,
+                inclusive: self.inclusive,
+                limits: (min.try_into().ok()?, max.try_into().ok()?),
+            },
         })
     }
+}
+
+/// Ordered induction against an acquired local. The typed pass protects
+/// both slots while checking the body, including any nested loops.
+pub(super) struct AcquiredEndFor<'a> {
+    pub counter: &'a str,
+    pub end: &'a str,
+    start: i64,
+    step: i64,
+    inclusive: bool,
+    width: CounterWidth,
+}
+
+impl<'a> AcquiredEndFor<'a> {
+    pub fn from_for(statement: &'a S) -> Option<Self> {
+        let S::For { init, cond, update, body } = statement else {
+            return None;
+        };
+        let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
+        let (E::Ident(end), step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())? else {
+            return None;
+        };
+        let start = i64::try_from(literal(initial)?).ok()?;
+        let width = fixed_counter_type(ty, initial)?;
+        if counter == end || !width.contains(start.into())
+            || RectangularCounter::from_for(statement).is_some()
+            || RepeatedLocalWrite::from_for(statement).is_some()
+            || BoundedControlFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref(), body).is_some()
+            || IntegerSumFor::from_source(init.as_deref(), cond.as_ref(), update.as_ref(), body).is_some()
+        {
+            return None;
+        }
+        Some(Self { counter, end, start, step: step.try_into().ok()?, inclusive, width })
+    }
+
+    pub fn bound(&self, end_type: &JavaType) -> Option<AcquiredLoopBound> {
+        declared_counter_width(end_type)?;
+        let (min, max) = self.width.bounds();
+        Some(AcquiredLoopBound {
+            counter: self.counter.into(),
+            step: self.step,
+            limit: AcquiredLoopLimit::LocalEnd {
+                start: self.start,
+                end: self.end.into(),
+                inclusive: self.inclusive,
+                limits: (min.try_into().ok()?, max.try_into().ok()?),
+            },
+        })
+    }
+}
+
+/// A native interval sum has a private counter and one additive local
+/// write. There are no calls, abrupt completions or changing endpoints.
+pub(super) struct IntegerSumFor<'a> {
+    pub counter: &'a str,
+    pub upper: &'a str,
+    pub accumulator: &'a str,
+}
+
+impl<'a> IntegerSumFor<'a> {
+    pub fn from_source(
+        init: Option<&'a S>, cond: Option<&'a E>, update: Option<&E>, body: &'a [S],
+    ) -> Option<Self> {
+        let (counter, ty, initial) = declares_counter(init?)?;
+        if !super::java_int(ty) || i32::try_from(literal(initial)?).is_err() {
+            return None;
+        }
+        let (E::Ident(upper), 1, false) = induction(counter, cond, update)? else {
+            return None;
+        };
+        let [S::Assign { target: E::Ident(accumulator), value, .. }] = body else {
+            return None;
+        };
+        let E::BinOp { op: B::Add, left, right } = value else {
+            return None;
+        };
+        let adds_counter = (is_counter(left, accumulator) && is_counter(right, counter))
+            || (is_counter(right, accumulator) && is_counter(left, counter));
+        (adds_counter && counter != upper && accumulator != upper && accumulator != counter)
+            .then_some(Self { counter, upper, accumulator })
+    }
+
+    pub fn bound(&self) -> AcquiredLoopBound {
+        AcquiredLoopBound {
+            counter: self.counter.into(),
+            step: 1,
+            limit: AcquiredLoopLimit::IntegerSum {
+                upper: self.upper.into(),
+                accumulator: self.accumulator.into(),
+            },
+        }
+    }
+}
+
+fn total_local_value(expr: &E, readable: &impl Fn(&str) -> bool) -> bool {
+    match expr {
+        E::Ident(name) => readable(name),
+        E::Lit(simulator_parser::JavaLit::Int(_) | simulator_parser::JavaLit::Long(_)
+            | simulator_parser::JavaLit::Char(_) | simulator_parser::JavaLit::Bool(_)) => true,
+        E::UnaryOp { op: U::Neg | U::Not, operand } => total_local_value(operand, readable),
+        E::BinOp {
+            op: B::Add | B::Sub | B::Mul | B::Lt | B::Le | B::Gt | B::Ge | B::Eq | B::Ne
+                | B::And | B::Or,
+            left, right,
+        } => total_local_value(left, readable) && total_local_value(right, readable),
+        E::Ternary { cond, then_expr, else_expr } => [cond, then_expr, else_expr]
+            .into_iter().all(|part| total_local_value(part, readable)),
+        _ => false,
+    }
+}
+
+pub(super) fn last_while_iteration(
+    cond: &E,
+    body: &[S],
+    is_int: impl Fn(&str) -> bool,
+    is_total_local: impl Fn(&str) -> bool,
+) -> Option<AcquiredLoopBound> {
+    let (S::Assign { target: E::Ident(counter), value, .. }, prefix) = body.split_last()? else {
+        return None;
+    };
+    let (E::Ident(upper), B::Lt) = counter_comparison(counter, cond)? else {
+        return None;
+    };
+    if counter == upper || counter_assignment_stride(value, counter) != Some(1)
+        || !is_int(counter) || !is_int(upper)
+    {
+        return None;
+    }
+    let writes = prefix.iter().map(|statement| {
+        let S::Assign { target: E::Ident(name), value, .. } = statement else {
+            return None;
+        };
+        (name != counter && name != upper && is_total_local(name))
+            .then_some((name.as_str(), value))
+    }).collect::<Option<Vec<_>>>()?;
+    let mut assigned_here = std::collections::BTreeSet::new();
+    for (name, value) in &writes {
+        // A previous value of a written slot must never escape the previous
+        // iteration into the one we keep.
+        let readable = |read: &str| is_total_local(read) && (
+            assigned_here.contains(read) || writes.iter().all(|(written, _)| *written != read)
+        );
+        if !total_local_value(value, &readable) {
+            return None;
+        }
+        assigned_here.insert(*name);
+    }
+    Some(AcquiredLoopBound {
+        counter: counter.clone(),
+        step: 1,
+        limit: AcquiredLoopLimit::LastIteration { upper: upper.clone() },
+    })
+}
+
+// Every leading test here reads only the private counter and a constant.
+// Once a monotone test always continues, no remaining body action can run.
+fn inactive_tail<'a>(body: &'a [S], counter: &str, start: i128, step: i128) -> Option<(i128, &'a E)> {
+    for statement in body {
+        let S::If { cond, then_block, else_block: None } = statement else { return None };
+        if !matches!(then_block.as_slice(), [S::ScopedLoopContinue]) {
+            return None;
+        }
+        let (edge, op) = counter_comparison(counter, cond)?;
+        let edge = literal(edge)?;
+        match (step, op) {
+            (1, B::Ge) | (-1, B::Le) => return Some((literal_iterations(start, edge, step, false), cond)),
+            (1, B::Gt) | (-1, B::Lt) => return Some((literal_iterations(start, edge, step, true), cond)),
+            _ => {}
+        }
+    }
+    None
 }
 
 impl<'a> BoundedControlFor<'a> {
@@ -531,17 +793,42 @@ impl<'a> BoundedControlFor<'a> {
         if !fits(start) {
             return None;
         }
-        let (end, step, inclusive) = induction(counter, cond, update)?;
-        let (bound, literal_end) = match end {
-            E::Ident(name) if name != counter => (Some(name.as_str()), None),
-            value => (None, Some(literal(value)?)),
+        let step = update_stride(update?, |operand| is_counter(operand, counter))?;
+        let (bound, literal_end, inclusive, comparison_limit) = if let Some(cond) = cond {
+            let (end, op) = counter_comparison(counter, cond)?;
+            if matches!(op, B::Lt | B::Gt) && is_counter(end, counter) {
+                (None, None, false, Some(0))
+            } else if op == B::Eq && literal(end).is_some() {
+                // The first update changes an equal integer. The engine
+                // still evaluates both the entry test and the next comparison.
+                (None, None, false, Some(1))
+            } else {
+                let inclusive = comparison_includes_bound(op, step)?;
+                let (bound, literal_end) = match end {
+                    E::Ident(name) if name != counter => (Some(name.as_str()), None),
+                    value => (None, Some(literal(value)?)),
+                };
+                (bound, literal_end, inclusive, None)
+            }
+        } else {
+            (None, None, false, None)
         };
-        if !closed_loop_control(body, counter, bound)? {
-            return None;
+        // An exclusive comparison with opposing unit steps closes its gap
+        // by two on every trip. The bound write must occur on every trip.
+        let moving_bound = bound.filter(|name| {
+            !inclusive && step.abs() == 1
+                && matches!(body, [S::Assign { target: E::Ident(target), value, .. }]
+                    if target == name && counter_assignment_stride(value, name) == Some(-step))
+        });
+        if moving_bound.is_none() {
+            let has_transfer = closed_loop_control(body, counter, bound, induction_value)?;
+            if comparison_limit.is_none() && !has_transfer {
+                return None;
+            }
         }
         fn mentions_break(body: &[S]) -> bool {
             body.iter().any(|statement| match statement {
-                S::LoopBreak => true,
+                S::ScopedLoopBreak => true,
                 S::Block(body) => mentions_break(body),
                 S::If {
                     then_block,
@@ -554,46 +841,120 @@ impl<'a> BoundedControlFor<'a> {
                 _ => false,
             })
         }
-        if literal_end.is_none()
-            && ({
-                normalizer_feedback::expect_condition(
-                    (step != 1),
-                    false,
-                    "unobserved condition R43",
-                );
-                !mentions_break(body)
+        let has_break = mentions_break(body);
+        let tail = if !has_break && !inclusive {
+            bound.and_then(|name| {
+                let (iterations, guard) = inactive_tail(body, counter, start, step)?;
+                host.contains(start + iterations * step).then_some((iterations, name, guard))
             })
+        } else {
+            None
+        };
+        if comparison_limit.is_none() && literal_end.is_none()
+            && !has_break && tail.is_none() && moving_bound.is_none()
         {
             return None;
         }
-        // A literal header already proves its full trip count. Only an
-        // input-dependent header needs a bounded prefix to prove completion.
-        let candidate_count = literal_end.map_or(PREFIX_LIMIT as i128, |end| {
-            literal_iterations(start, end, step, inclusive)
-        });
         let (host_min, host_max) = host.bounds();
         let host_end = if step.is_positive() { host_max } else { host_min };
         let host_limit = literal_iterations(start, host_end, step, true);
+        let candidate_count = if let Some(limit) = comparison_limit {
+            limit
+        } else if let Some((iterations, _, _)) = tail {
+            iterations
+        } else if moving_bound.is_some() {
+            host_limit / 2
+        } else {
+            literal_end.map_or(PREFIX_LIMIT as i128, |end| {
+                literal_iterations(start, end, step, inclusive)
+            })
+        };
         let candidate_limit = usize::try_from(candidate_count.min(host_limit)).ok()?;
+        let max_updates = usize::try_from(host_limit - 1).unwrap_or(usize::MAX);
         Some(Self {
             initial_declaration,
             counter,
             candidate_limit,
+            max_updates,
             step,
+            inactive_tail: tail.map(|(_, bound, guard)| (bound, guard)),
+            moving_bound: moving_bound.map(|name| (name, start)),
+            host,
         })
+    }
+
+    pub fn covers_bound_width(&self, ty: &JavaType) -> bool {
+        declared_counter_width(ty).is_some_and(|width| self.host.covers(width))
+    }
+
+    pub fn moving_bound_fits(&self, ty: &JavaType, start: i128) -> bool {
+        // An active exclusive test keeps both unit steps between the
+        // current endpoints. Each endpoint must fit in both native widths.
+        declared_counter_width(ty).is_some_and(|width| self.host.covers(width) && width.contains(start))
     }
 }
 
-/// Closed scalar induction on a private local object's field. The source
-/// header certifies finite motion; execution must independently bind all
-/// three receiver names to the same fresh object.
+// Structural admission already classified these statements, including
+// transfers consumed by the induction. Discover calls in the ordinary
+// expressions without treating a loop-local break as an orphan transfer.
+pub(super) fn visit_induction_operands<E1>(
+    body: &[S], visit: &mut impl FnMut(&E) -> Result<(), E1>,
+) -> Result<(), E1> {
+    for statement in body {
+        match statement {
+            S::Block(body) => visit_induction_operands(body, visit)?,
+            S::If { cond, then_block, else_block } => {
+                visit(cond)?;
+                visit_induction_operands(then_block, visit)?;
+                visit_induction_operands(else_block.as_deref().unwrap_or_default(), visit)?;
+            }
+            S::Assign { value, .. } => visit(value)?,
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
+/// Induction on a stable field. The header may step its tested field
+/// directly, or the body may step it while the header moves a cursor.
 pub(crate) struct FixedFieldFor<'a> {
     pub initial_target: &'a E,
     pub initial_value: &'a E,
-    pub receivers: [&'a str; 3],
+    pub receivers: [&'a E; 3],
     pub field: &'a str,
     pub step: i128,
-    pub count: i128,
+    pub count: Option<i128>,
+    progress: Option<(&'a E, i128, i128, &'a E)>,
+}
+
+fn field_loop_root(expr: &E) -> Option<&str> {
+    match expr {
+        E::Ident(name) => Some(name),
+        E::FieldAccess { target, .. } => field_loop_root(target),
+        _ => None,
+    }
+}
+
+fn read_only_field_loop_operand(expr: &E) -> bool {
+    match expr {
+        E::Ident(_) => true,
+        E::FieldAccess { target, .. } => field_loop_root(target).is_some(),
+        E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
+            read_only_field_loop_operand(left) && read_only_field_loop_operand(right)
+        }
+        _ => literal(expr).is_some(),
+    }
+}
+
+fn same_field_loop_path(left: &E, right: &E) -> bool {
+    match (left, right) {
+        (E::Ident(left), E::Ident(right)) => left == right,
+        (
+            E::FieldAccess { target: left, field: left_field },
+            E::FieldAccess { target: right, field: right_field },
+        ) => left_field == right_field && same_field_loop_path(left, right),
+        _ => false,
+    }
 }
 
 impl<'a> FixedFieldFor<'a> {
@@ -603,81 +964,144 @@ impl<'a> FixedFieldFor<'a> {
         update: Option<&'a E>,
         body: &'a [S],
     ) -> Option<Self> {
-        fn field(expr: &E) -> Option<(&str, &str)> {
-            let E::FieldAccess { target, field } = expr else {
-                return None;
-            };
-            let E::Ident(receiver) = target.as_ref() else {
-                return None;
-            };
-            Some((receiver, field))
+        fn field(expr: &E) -> Option<(&E, &str)> {
+            let E::FieldAccess { target, field } = expr else { return None };
+            field_loop_root(target)?;
+            Some((target, field))
         }
-        let S::ExprStmt(E::Assign {
-            target,
-            value,
-            is_compound: false,
-        }) = init?
-        else {
+
+        let S::ExprStmt(E::Assign { target, value, is_compound: false }) = init? else {
             return None;
         };
         let (start_root, member) = field(target)?;
-        let E::BinOp { op, left, right } = cond? else {
-            return None;
-        };
-        let ((test_root, tested), op, end) = if let Some(field) = field(left) {
-            (field, *op, literal(right)?)
+        let start = literal(value)?;
+        let E::BinOp { op, left, right } = cond? else { return None };
+        let (tested_target, op, end) = if field(left).is_some() {
+            (left.as_ref(), *op, literal(right)?)
         } else {
             let swap = match op {
                 B::Lt => B::Gt,
                 B::Le => B::Ge,
                 B::Gt => B::Lt,
                 B::Ge => B::Le,
+                B::Ne => B::Ne,
                 _ => return None,
             };
-            (field(right)?, swap, literal(left)?)
+            (right.as_ref(), swap, literal(left)?)
         };
+        let (test_root, tested) = field(tested_target)?;
         let update = update?;
-        let (step_root, stepped) = field(updated_subject(update)?)?;
-        if member != tested || member != stepped {
+        let update_target = match update {
+            E::UnaryOp { operand, .. } | E::Assign { target: operand, .. } => operand,
+            _ => return None,
+        };
+        let (step_root, stepped) = field(update_target)?;
+        if member != stepped {
             return None;
         }
-        let step = update_stride(update, |operand| {
-            field(operand) == Some((step_root, stepped))
-        })?;
-        let inclusive = comparison_includes_bound(op, step)?;
+        let step = update_stride(update, |operand| field(operand).is_some_and(|(receiver, name)| {
+            name == stepped && same_field_loop_path(receiver, step_root)
+        }))?;
         let receivers = [start_root, test_root, step_root];
-        // Binding and scalar types are checked independently. A plain field
-        // read can refer to a different object without changing the induction
-        // slot. Division can exit abruptly and remains in the executed body.
-        fn read_only_operand(expr: &E) -> bool {
-            match expr {
-                E::Ident(_) => true,
-                E::FieldAccess { target, .. } => matches!(target.as_ref(), E::Ident(_)),
-                E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
-                    read_only_operand(left) && read_only_operand(right)
+        let roots = [field_loop_root(start_root)?, field_loop_root(test_root)?, field_loop_root(step_root)?];
+        let mut progress = None;
+
+        // Binding and scalar types are checked independently. Plain field
+        // reads do not mutate either induction slot. A call, receiver store,
+        // or second field write would need a separate motion proof.
+        for statement in body {
+            let S::Assign { target, value, .. } = statement else { return None };
+            match target {
+                E::Ident(name) if !roots.contains(&name.as_str()) && read_only_field_loop_operand(value) => {}
+                target if tested != member && progress.is_none() => {
+                    let (writer, field_name) = field(target)?;
+                    let writer_root = field_loop_root(writer)?;
+                    if field_name != tested || body.iter().any(|statement| {
+                        matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer_root)
+                    }) {
+                        return None;
+                    }
+                    let delta = assignment_stride(value, &|operand| field(operand).is_some_and(|(receiver, name)| {
+                        name == tested && same_field_loop_path(receiver, writer)
+                    }))?;
+                    if !matches!((op, delta), (B::Lt, 1) | (B::Gt, -1)) {
+                        return None;
+                    }
+                    progress = Some((tested_target, delta, end, writer));
                 }
-                _ => literal(expr).is_some(),
+                _ => return None,
             }
         }
-        // No call, receiver assignment, field write, or nested loop can
-        // mutate this counter behind the verified header update.
-        if !body.iter().all(|stmt| matches!(stmt,
-            S::Assign { target: E::Ident(name), value, .. }
-                if !receivers.contains(&name.as_str()) && read_only_operand(value)
-        )) { return None; }
-        let start = literal(value)?;
-        let count = literal_iterations(start, end, step, inclusive);
-        // This header proves a finite count regardless of its size. The
-        // simulator charges each actual step and reports budget exhaustion
-        // separately from an unproved or unsupported loop.
+        let count = if tested == member {
+            if op == B::Ne {
+                // A disequality loop exits only when its native stride can
+                // land exactly on the tested value.
+                let distance = end - start;
+                let count = distance / step;
+                if distance % step != 0 || count < 0 {
+                    return None;
+                }
+                Some(count)
+            } else {
+                let inclusive = comparison_includes_bound(op, step)?;
+                Some(literal_iterations(start, end, step, inclusive))
+            }
+        } else {
+            progress.as_ref()?;
+            None
+        };
         Some(Self {
-            initial_target: target,
-            initial_value: value,
-            receivers,
-            field: member,
-            step,
-            count,
+            initial_target: target, initial_value: value, receivers, field: member, step, count, progress,
         })
+    }
+
+    pub fn uses_one_receiver_path(&self) -> bool {
+        let [start, test, update] = self.receivers;
+        self.count.is_some()
+            && same_field_loop_path(start, test)
+            && same_field_loop_path(start, update)
+    }
+
+    pub fn uses_this(&self) -> bool {
+        self.count.is_some()
+            && self.receivers.iter().all(|root| matches!(root, E::Ident(name) if name == "this"))
+    }
+
+    pub fn fits_header_range(&self, cursor: &JavaType) -> bool {
+        let (Some(width), Some(start), Some(count)) = (
+            declared_counter_width(cursor), literal(self.initial_value), self.count,
+        ) else {
+            return false;
+        };
+        width.contains(start) && width.contains(start + count * self.step)
+    }
+
+    pub fn progress_target(&self) -> Option<&E> {
+        self.progress.map(|(target, _, _, _)| target)
+    }
+
+    pub fn progress_receiver(&self) -> Option<&E> {
+        self.progress.map(|(_, _, _, receiver)| receiver)
+    }
+
+    pub fn progress_limits(&self, cursor: &JavaType, progress_type: &JavaType) -> Option<(usize, usize)> {
+        let (_, progress_step, end, _) = self.progress?;
+        let cursor_width = declared_counter_width(cursor)?;
+        let progress_width = declared_counter_width(progress_type)?;
+        let start = literal(self.initial_value)?;
+        if !cursor_width.contains(start) || !progress_width.contains(end) {
+            return None;
+        }
+        // An exclusive test and a unit progress step cannot wrap before
+        // the first failing comparison. The independent cursor may reach
+        // its native boundary sooner, so bound its actual updates separately.
+        let (lo, hi) = progress_width.bounds();
+        let first = if progress_step > 0 { lo } else { hi };
+        let iterations = literal_iterations(first, end, progress_step, false);
+        let (lo, hi) = cursor_width.bounds();
+        let edge = if self.step > 0 { hi } else { lo };
+        let updates = literal_iterations(start, edge, self.step, true) - 1;
+        Some((usize::try_from(iterations).unwrap_or(usize::MAX), usize::try_from(updates).unwrap_or(usize::MAX)))
     }
 }
 
@@ -743,10 +1167,7 @@ impl<'a> RepeatedLocalWrite<'a> {
     }
 
     pub fn accepts_bound_type(&self, bound: &JavaType) -> bool {
-        declared_counter_width(bound).is_some_and(|width| {
-            let (min, max) = width.bounds();
-            self.width.contains(min) && self.width.contains(max)
-        })
+        declared_counter_width(bound).is_some_and(|width| self.width.covers(width))
     }
 }
 

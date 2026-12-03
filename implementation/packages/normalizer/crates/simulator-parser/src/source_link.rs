@@ -282,6 +282,9 @@ impl JavaProgram {
                 .cloned()
                 .collect::<BTreeSet<_>>();
             let member_names = &class_fields[&owner].names;
+            for annotation in &mut class.annotations {
+                annotation.host_binding = scope.host_annotation_binding(&annotation.name);
+            }
             if let Some(parent) = &mut class.supertype {
                 scope.bind_name(parent, &types);
                 for argument in &mut class.supertype_arguments {
@@ -639,6 +642,17 @@ impl Names<'_> {
         });
     }
 
+    fn host_annotation_binding(&self, name: &str) -> Option<String> {
+        if self.declared_name(name).is_some() {
+            return None;
+        }
+        if host_package(name) {
+            return Some(name.into());
+        }
+        matches!(name, "Deprecated" | "FunctionalInterface" | "SuppressWarnings")
+            .then(|| format!("java.lang.{name}"))
+    }
+
     fn bind_name(&self, name: &mut String, type_parameters: &BTreeSet<String>) {
         if type_parameters.contains(name) {
             return;
@@ -658,7 +672,10 @@ impl Names<'_> {
                 format!("[NORM-IMPORT] platform type {name} is outside the source allowlist")
             });
         } else if matches!(name.as_str(), "Boolean" | "Integer")
-            || (self.qualify_names && matches!(name.as_str(), "Object" | "String"))
+            || (self.qualify_names
+                && (matches!(name.as_str(), "Object" | "String")
+                    || (!name.contains('.')
+                        && normalizer_ir::exception_catalog::builtin_exception_name(name).is_some())))
         {
             // The implicit java.lang import is considered only after lexical
             // and explicit application bindings. Another package's short

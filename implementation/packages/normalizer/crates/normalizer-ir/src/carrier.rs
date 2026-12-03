@@ -261,6 +261,13 @@ pub enum WordWidth {
     Int64,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum RecurrenceBase {
+    Literal(i128),
+    /// Pure source block with the formal bound to its first-period argument.
+    Computed(Box<Node>),
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum NarrowIntegerStorage {
@@ -345,6 +352,10 @@ pub enum Node {
         #[serde(deserialize_with = "read_action_return")]
         returns: Ty,
         operands: Vec<Node>,
+        /// A bound object receiver occupies the first operand. Dereference
+        /// happens after argument acquisition and before reporting a missing body.
+        #[serde(default)]
+        check_object_receiver: bool,
     },
     #[serde(rename = "source.clock")]
     ReadClock,
@@ -409,6 +420,10 @@ pub enum Node {
     },
     #[serde(rename = "value.text_from_decimal")]
     TextFromDecimal {
+        value: Box<Node>,
+    },
+    #[serde(skip_deserializing)]
+    TextFromDisplayedDecimal {
         value: Box<Node>,
     },
     AssertPresentText {
@@ -516,8 +531,20 @@ pub enum Node {
     ExactDecimalNegation {
         value: Box<Node>,
     },
+    /// Source conversion from a finite exact decimal. Truncate toward zero,
+    /// then saturate to the signed target's range.
+    #[serde(skip_deserializing)]
+    DecimalToSignedInteger {
+        value: Box<Node>,
+        width: WordWidth,
+    },
     ExactDecimalBinary {
         operator: ExactDecimalOperator,
+        left: Box<Node>,
+        right: Box<Node>,
+    },
+    #[serde(skip_deserializing)]
+    ExactDecimalQuotient {
         left: Box<Node>,
         right: Box<Node>,
     },
@@ -540,7 +567,7 @@ pub enum Node {
         /// Missing for a certified integral slope. Otherwise these first-period
         /// offsets override the value reached by stepping to the lower base.
         #[serde(skip_deserializing)]
-        positive_bases: Option<Vec<(i128, i128)>>,
+        positive_bases: Option<Vec<(i128, RecurrenceBase)>>,
     },
     RectangularCount {
         initial: Box<Node>,
@@ -565,6 +592,11 @@ pub enum Node {
         retry_exception: String,
         body: Box<Node>,
         returns: Ty,
+    },
+    #[serde(skip_deserializing)]
+    DisplayedDecimalLiteral {
+        exact: AdmittedConstant,
+        display: String,
     },
     #[serde(skip_deserializing)]
     LetValue {
@@ -619,6 +651,14 @@ pub enum Node {
     NewIntegerArray {
         values: Vec<Node>,
     },
+    #[serde(skip_deserializing)]
+    NewTextArray {
+        values: Vec<Node>,
+    },
+    #[serde(skip_deserializing)]
+    NewIntegerMatrix {
+        rows: Vec<Node>,
+    },
     ZeroIntegerArray {
         length: Box<Node>,
         negative_length: String,
@@ -638,6 +678,13 @@ pub enum Node {
         array: Box<Node>,
         index: Box<Node>,
         out_of_bounds: String,
+    },
+    #[serde(skip_deserializing)]
+    RecordArrayField {
+        array: Box<Node>,
+        index: Box<Node>,
+        field: String,
+        returns: Ty,
     },
     #[serde(skip_deserializing)]
     AssignArrayElement {
@@ -937,14 +984,28 @@ pub enum CallPart {
     Discard { value: Node },
 }
 
-/// Bounds for a source induction whose setup acquires its initial counter.
+/// Source induction evidence that depends on values in the loop frame.
 #[derive(Clone, Debug, PartialEq)]
 pub struct AcquiredLoopBound {
     pub counter: String,
-    pub end: i64,
     pub step: i64,
-    pub inclusive: bool,
-    pub limits: (i64, i64),
+    pub limit: AcquiredLoopLimit,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum AcquiredLoopLimit {
+    FixedEnd { end: i64, inclusive: bool, limits: (i64, i64) },
+    /// The initializer is a native integer literal, and the tested bound
+    /// is an already initialized frame slot that the body cannot write.
+    LocalEnd { start: i64, end: String, inclusive: bool, limits: (i64, i64) },
+    /// The counter is a field of the object held in the bound frame slot.
+    FixedFieldEnd { field: String, end: i64, inclusive: bool, limits: (i64, i64) },
+    /// An exclusive upper bound and a long accumulator. Only the private
+    /// int counter and this accumulator change during a unit-step loop.
+    IntegerSum { upper: String, accumulator: String },
+    /// Only local bindings change, and every value produced by the body
+    /// depends on the current counter or on bindings acquired in this trip.
+    LastIteration { upper: String },
 }
 
 pub fn integer_trip_count(start: i128, end: i128, step: i128, inclusive: bool) -> i128 {
@@ -1120,6 +1181,8 @@ pub enum Action {
     #[serde(skip_deserializing)]
     ClosedInductionLoop {
         max_iterations: usize,
+        max_updates: usize,
+        inactive_tail: Option<Node>,
         setup: Vec<Action>,
         condition: Node,
         update: Vec<Action>,
@@ -1196,6 +1259,7 @@ pub enum Action {
     ResourceScope {
         setup: Vec<Action>,
         body: Vec<Action>,
+        present: Node,
         release: Node,
         ignored_primary: BTreeSet<String>,
     },
@@ -1213,12 +1277,22 @@ pub enum Action {
     ThrowValue {
         value: Node,
     },
-    Rethrow,
+    #[serde(skip_deserializing)]
+    ThrowObject {
+        value: Node,
+    },
+    Rethrow {
+        /// Source lowering binds this throw to its matching lexical handler.
+        #[serde(skip)]
+        enclosing_handlers: usize,
+    },
 }
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct HandlerArm {
     pub classes: Vec<String>,
+    #[serde(skip)]
+    pub binding: Option<String>,
     pub body: Vec<Action>,
 }
 
@@ -1457,7 +1531,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     let mut tasks = BTreeSet::new();
     for action in steps {
         match action {
-            Action::Rethrow | Action::LocalIr { .. } => {}
+            Action::Rethrow { .. } | Action::LocalIr { .. } => {}
             Action::Let { value: Node::Invoke { args, .. }, .. } => {
                 args.iter().for_each(assert_closed_expression);
             }
@@ -1595,6 +1669,8 @@ pub struct EntryContext {
     pub dense_state_numbers: bool,
     #[serde(skip)]
     pub executable_layouts: BTreeMap<String, Vec<String>>,
+    #[serde(skip)]
+    pub integral_array_components: IntegralArrayComponents,
     #[serde(default)]
     pub open_references: BTreeSet<String>,
     #[serde(skip)]
@@ -1602,6 +1678,23 @@ pub struct EntryContext {
     /// Closed preparations required before acquiring the invocation inputs.
     #[serde(skip)]
     pub startup_checks: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PrimitiveArrayComponent {
+    Byte,
+    Short,
+    Char,
+    Int,
+    Long,
+}
+
+/// Components of acquired integral arrays, independently keyed by P and E.
+/// The public signature can represent all of these arrays as number[].
+#[derive(Clone, Default)]
+pub struct IntegralArrayComponents {
+    pub parameters: BTreeMap<String, PrimitiveArrayComponent>,
+    pub states: BTreeMap<String, PrimitiveArrayComponent>,
 }
 
 #[derive(Clone, Deserialize, Serialize)]
@@ -1673,6 +1766,7 @@ impl EntryContext {
             filter_state_to_observed: false,
             dense_state_numbers: false,
             executable_layouts: BTreeMap::new(),
+            integral_array_components: IntegralArrayComponents::default(),
             open_references: BTreeSet::new(),
             bound_port_locations: BTreeMap::new(),
             startup_checks: Vec::new(),

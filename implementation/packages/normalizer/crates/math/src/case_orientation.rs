@@ -35,6 +35,29 @@ fn selection_comparison(condition: &Expr, yes: &Expr, no: &Expr) -> Option<BinOp
     op.swapped_comparison()
 }
 
+/// Build the minimum or maximum of two already acquired exact integers.
+pub fn integer_extremum(left: Expr, right: Expr, minimum: bool) -> Expr {
+    use crate::builder as b;
+    use BinOpKind::{Le, Lt};
+
+    for (value, bound) in [(&left, &right), (&right, &left)] {
+        let Some(([(guard, selected)], fallback)) = value.as_total_case_when() else {
+            continue;
+        };
+        if bound != selected && bound != fallback {
+            continue;
+        }
+        if let Some(op) = selection_comparison(guard, selected, fallback) {
+            // Selecting the same bound twice preserves the inner extremum.
+            // Selecting in the other direction yields the shared bound.
+            let nested_is_minimum = matches!(op, Le | Lt);
+            return if minimum == nested_is_minimum { value } else { bound }.clone();
+        }
+    }
+    let compare = if minimum { b::lt } else { b::gt };
+    b::case_when(vec![(compare(left.clone(), right.clone()), left)], right)
+}
+
 /// CF-04: choose the common binding only on the equality domain of
 /// these same two acquired, direct exact inputs. The caller must already
 /// have evaluated the comparison and must not execute an unselected arm.
@@ -188,16 +211,16 @@ fn has_total_number_selection_evidence(value: &Expr, context: &dyn SortContext) 
     direct_exact_number(value) || matches!(value.as_lit(), Some(Lit::Int(_) | Lit::BigInt(_)))
 }
 
-/// A final min/max is a complete two-value decision in the remaining
-/// domain. Its already acquired total operands may use CF-04 without
-/// moving any earlier arm or treating arbitrary suffix guards as binary.
+/// A final min/max may use CF-04 in its remaining first-match domain.
+/// Once lexical member slots are known, this also handles a complete
+/// two-arm decision whose operand order was deferred during execution.
 pub(crate) fn canonicalize_terminal_extremum(
     expression: &Expr,
     context: &dyn SortContext,
 ) -> Option<Expr> {
     let (arms, fallback) = expression.as_total_case_when()?;
     let ((condition, selected), earlier) = arms.split_last()?;
-    if earlier.is_empty()
+    if (earlier.is_empty() && context.choice_slots().is_none())
         || !has_total_number_selection_evidence(selected, context)
         || !has_total_number_selection_evidence(fallback, context)
     {

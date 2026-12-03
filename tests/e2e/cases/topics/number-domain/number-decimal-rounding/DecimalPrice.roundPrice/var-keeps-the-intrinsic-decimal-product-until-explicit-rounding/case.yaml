@@ -7,4 +7,4 @@ expected:
     parameters:
       unitPrice: {position: 0, type: number}
       quantity: {position: 1, type: number}
-  R: N.round(unitPrice * quantity, 2, N.HALF_UP)
+  R: N.round(quantity * unitPrice, 2, N.HALF_UP)

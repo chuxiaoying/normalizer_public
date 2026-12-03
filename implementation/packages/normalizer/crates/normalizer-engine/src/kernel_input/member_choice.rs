@@ -9,7 +9,7 @@ use normalizer_ir::local::MemberChoiceFallback;
 pub(super) enum Candidates {
     Input(String),
     State(String),
-    Literal(Vec<math::Integer>),
+    Local(Vec<Expr>),
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -81,20 +81,8 @@ impl Engine<'_> {
                 let snapshot = self.snapshot_local_choice(array, &path)?;
                 match snapshot.as_slice() {
                     [] => Choice::Fixed(empty.clone()),
-                    [value, rest @ ..] if rest.iter().all(|other| other == value) => {
-                        Choice::Fixed(value.clone())
-                    }
-                    _ => {
-                        // No order or distribution is observed in this
-                        // contract. Deduplicate the actual constant support.
-                        let mut support = snapshot.iter().map(|value| {
-                            value.as_lit().and_then(math::Lit::as_integer)
-                                .ok_or_else(|| fail("independent local member choice requires a certified constant support set"))
-                        }).collect::<Result<Vec<_>>>()?;
-                        support.sort_unstable();
-                        support.dedup();
-                        Choice::Independent(Candidates::Literal(support))
-                    }
+                    [value] => Choice::Fixed(value.clone()),
+                    _ => Choice::Independent(Candidates::Local(snapshot)),
                 }
             }
             Some(Value::Sequence {
@@ -143,10 +131,10 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn fallback_needs_guard(&self, value: &Expr, path: &Expr) -> bool {
+    pub(super) fn scalar_needs_acquisition_guard(&self, value: &Expr, path: &Expr) -> bool {
         let mut partial = false;
         value.walk_pruned(&mut |part| {
-            if let Some(id) = integer_definition_id(part) {
+            if let Some(id) = temporal_definition_id(part) {
                 let super::temporal_graph::Definition::Choice(prior) =
                     &self.temporal_definitions[id as usize];
                 partial |= !b::path_implies(path, &prior.guard);
@@ -169,7 +157,7 @@ impl Engine<'_> {
         // One occurrence per execution. A fallback acquired in just one arm
         // must keep that choice inside the arm where its inputs exist.
         if let Some((arms, otherwise)) = empty.as_total_case_when() {
-            if self.fallback_needs_guard(empty, &path) {
+            if self.scalar_needs_acquisition_guard(empty, &path) {
                 let mut remaining = path;
                 let mut choices = Vec::new();
                 let tail = (b::lit_bool(true), otherwise.clone());
@@ -216,13 +204,30 @@ impl Engine<'_> {
         };
         let context = self.entry_context;
         need(
-            { normalizer_feedback::expect_condition((context.parameter_type(name) == Some(format!("{nominal}[]").as_str())), true, "unobserved condition R382"); normalizer_feedback::expect_condition((b::path_implies(&path, &b::not(null.clone()))), true, "unobserved condition R384"); !self.source_array_may_have_writes(name, &path) },
+            context.parameter_type(name) == Some(format!("{nominal}[]").as_str())
+                && b::path_implies(&path, &b::not(null.clone()))
+                && !self.source_array_may_have_writes(name, &path),
             "choice requires its unchanged non-null typed array",
-        ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/member_choice.rs:169:1", None, None));
-        let reference = env
+        )?;
+        let fallback = env
             .get(empty)
-            .ok_or_else(|| fail("unbound record fallback"))?
-            .scalar()?;
+            .ok_or_else(|| fail("unbound record fallback"))?;
+        let reference = fallback.scalar()?;
+        let empty_candidates = b::eq(b::lit_int(0), source_arrays::borrowed_array_length(name));
+        if b::path_implies(&path, &empty_candidates) {
+            let references = self.local_object_choices(fallback.clone(), path)?;
+            need(
+                references.iter().all(|(_, reference)| {
+                    self.source_objects.nominal_owner(reference) == Some(nominal)
+                }),
+                "choice fallback does not match the non-null declared element type",
+            )?;
+            env.insert(
+                binding.into(),
+                Value::Term(Ty::Record(layout.clone().into()), reference),
+            );
+            return Ok(());
+        }
         let (owner, fallback) = self
             .source_objects
             .borrowed_parameter(&reference)

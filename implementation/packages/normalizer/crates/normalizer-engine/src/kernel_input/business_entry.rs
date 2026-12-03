@@ -35,6 +35,27 @@ impl std::ops::DerefMut for EntryContext {
     }
 }
 
+impl math::SortContext for EntryContext {
+    fn is_total_boolean_parameter_projection(&self, name: &str) -> bool {
+        let Some((root, fields)) = name.split_once('.') else {
+            return false;
+        };
+        if self.is_open_reference(root) {
+            return false;
+        }
+        let Some(mut ty) = self.parameter_type(root) else {
+            return false;
+        };
+        for field in fields.split('.') {
+            let Some(next) = self.types.get(ty).and_then(|record| record.fields.get(field)) else {
+                return false;
+            };
+            ty = next;
+        }
+        ty == "bool"
+    }
+}
+
 impl Loaded {
     /// Validate and execute the selected entry, then publish only complete PERS.
     pub fn render_entry(&self, entry: &str) -> Result<String> {
@@ -56,6 +77,18 @@ impl Loaded {
 }
 
 impl EntryContext {
+    pub(super) fn uses_total_boolean_projection(&self, value: &Expr) -> bool {
+        let mut found = false;
+        value.walk_pruned(&mut |term| {
+            if let Some(SymVarOrigin::Parameter { name, primitive_type }) = term.as_sym_var() {
+                found |= primitive_type == "boolean"
+                    && math::SortContext::is_total_boolean_parameter_projection(self, name);
+            }
+            !found
+        });
+        found
+    }
+
     pub(super) fn is_open_reference(&self, name: &str) -> bool {
         self.open_references.contains(name)
     }
@@ -97,6 +130,11 @@ impl EntryContext {
         fields.is_empty()
             && self.bound_state_root_domain(root)
                 .is_some_and(|domain| self.nominal_fields(domain).is_some())
+    }
+
+    pub(super) fn reference_state_root_domain(&self, root: &str) -> Option<&str> {
+        self.bound_state_root_domain(root)
+            .filter(|domain| *domain == "number[]" || self.nominal_fields(domain).is_some())
     }
 
     pub(super) fn dense_state_number(&self, root: &str) -> bool {
@@ -320,7 +358,14 @@ impl EntryContext {
     }
 
     pub(super) fn qualified(&self, kind: &str, name: &str) -> String {
-        if self.parameters.contains_key(name) && self.environment.contains_key(name) {
+        // Public bindings retain their names. Qualification keeps a source
+        // reference distinct from a generated receipt, acquisition or LET.
+        let generated_spelling = ["$e_", "$a_", "$l_"].iter().any(|prefix| {
+            name.strip_prefix(prefix).is_some_and(|suffix| {
+                !suffix.is_empty() && suffix.bytes().all(|digit| digit.is_ascii_digit())
+            })
+        });
+        if generated_spelling || (self.parameters.contains_key(name) && self.environment.contains_key(name)) {
             format!("{kind}.{name}")
         } else {
             name.into()
@@ -410,8 +455,9 @@ impl EntryContext {
                         let layout = self.state_shape_at(root, path).expect_invariant(
                             "invariant: observed state identity lost its declared path",
                         );
-                        if layout
-                            .is_some_and(|ty| !self.types.contains_key(ty.trim_end_matches('?')))
+                        if layout.is_some_and(|ty|
+                            !self.types.contains_key(ty.trim_end_matches('?'))
+                                && !(path.is_empty() && ty == "number[]"))
                         { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28", None, None) }
                         let public = self.qualified("E", root);
                         let display = if path.is_empty() {
@@ -479,7 +525,7 @@ impl EntryContext {
 
     pub(super) fn has_record_array_field(&self, name: &str, field: &str, ty: &str) -> bool {
         self.parameter_type(name)
-            .and_then(|domain| domain.strip_suffix("[]"))
+            .and_then(|domain| domain.trim_end_matches('?').strip_suffix("[]"))
             .and_then(|record| self.declared_field_type(record, field.split('.')))
             .is_some_and(|domain| domain == ty)
     }
@@ -568,7 +614,7 @@ impl EntryContext {
         // Fields used only by a choice do not occur in the returned expression.
         for definition in &result.temporal_definitions {
             let super::temporal_graph::Definition::Choice(choice) = definition;
-            for value in std::iter::once(&choice.guard).chain(definition.operand()) {
+            for value in std::iter::once(&choice.guard).chain(definition.operands()) {
                 value.walk(&mut |part| {
                     if let Some(SymVarOrigin::Parameter { name, .. }) = part.as_sym_var() {
                         if let Some(display) = self.source_parameter_path(name) {
@@ -658,8 +704,17 @@ impl EntryContext {
         let names = self.source_names(result)?;
         if events.is_empty() {
             if let Some(returned) = total_return {
+                let returned = if self.uses_total_boolean_projection(returned) {
+                    math::normalize::canonicalize_boolean_case_in_domain(
+                        returned.clone(),
+                        &math::builder::lit_bool(true),
+                        Some(self),
+                    )
+                } else {
+                    returned.clone()
+                };
                 return self.render_output(
-                    BusinessOutput::Pure(returned.clone()),
+                    BusinessOutput::Pure(returned),
                     result,
                     certified_composite_return,
                     names,

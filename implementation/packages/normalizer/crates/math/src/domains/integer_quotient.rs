@@ -33,6 +33,23 @@ pub fn is_quotient(expr: &Expr) -> bool {
         .is_some_and(|(candidate, args)| args.len() == 2 && candidate == key())
 }
 
+/// When the divisor is a nonzero integer literal, the dividend is the
+/// only operand whose availability the caller still has to prove.
+pub(crate) fn dividend_with_nonzero_literal_divisor(expr: &Expr) -> Option<&Expr> {
+    match expr.as_call()? {
+        (candidate, [dividend, divisor])
+            if candidate == key()
+                && divisor
+                    .as_lit()
+                    .and_then(Lit::as_integer)
+                    .is_some_and(|n| n.sign() != Sign::NoSign) =>
+        {
+            Some(dividend)
+        }
+        _ => None,
+    }
+}
+
 /// Both operands are already evaluated integers. The language executor
 /// separates division by zero before constructing this value.
 pub fn on_nonzero_path(dividend: Expr, divisor: Expr) -> Expr {

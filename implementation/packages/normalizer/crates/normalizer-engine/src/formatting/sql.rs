@@ -401,17 +401,12 @@ impl FormatCtx {
         let slots = self.relation_scope.slots.clone();
         let mut bindings = Vec::new();
         for slot in needed {
-            let scoped_relation::Slot::Choice { members, empty, shape, .. } = slots
+            let scoped_relation::Slot::Choice { members, empty, .. } = slots
                 .get(slot)
                 .expect_invariant("a relation scope retains its selected slot");
             {
+                let members = self.relation_operand(members);
                 let empty = self.relation_operand(empty);
-                let namespace = if matches!(shape.source, scoped_relation::ChoiceOuter::EntryState(_)) {
-                    "E"
-                } else {
-                    "P"
-                };
-                let members = self.uncaptured_name(namespace, members);
                 let name = format!("member{}", self.relation_scope.members.len());
                 self.relation_scope.members.insert(slot, name.clone());
                 self.relation_scope.member_order.push(slot);
@@ -566,17 +561,6 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
             return match operation {
                 View::Literal(value, scale) => {
                     math::domains::decimal::display_literal(value, scale)
-                }
-                View::Multiply(a, b) => {
-                    let format_operand = |operand: &Expr, ctx: &mut FormatCtx| {
-                        let value = format_expr_with_ctx(operand, ctx);
-                        if operand.as_case_when().is_some() {
-                            format!("({value})")
-                        } else {
-                            value
-                        }
-                    };
-                    format!("{} * {}", format_operand(a, ctx), format_operand(b, ctx))
                 }
                 View::Round(value, scale, mode) => format!(
                     "N.round({}, {}, N.{})",

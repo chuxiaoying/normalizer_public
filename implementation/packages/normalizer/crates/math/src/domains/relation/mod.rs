@@ -333,9 +333,13 @@ fn normalize_relation_children(expr: RelationExpr) -> RelationExpr {
             {
                 return RelationExpr::Empty;
             }
+            let mut on_terms = std::collections::HashSet::new();
+            on.for_each_conjunct(|term| {
+                on_terms.insert(term);
+            });
             let mut filters = Vec::new();
             where_all.for_each_conjunct(|term| {
-                if term.as_bool() != Some(true) {
+                if term.as_bool() != Some(true) && !on_terms.contains(term) {
                     filters.push(term.clone());
                 }
             });
@@ -354,9 +358,59 @@ fn normalize_relation_children(expr: RelationExpr) -> RelationExpr {
     }
 }
 
-/// Rebind an authored single-source predicate to one input of an inner
-/// join. The snapshot stays fixed and only the lexical row slot changes.
-/// No predicate may read through a different source or a nested binder.
+fn closed_table_aggregate(value: &Expr) -> bool {
+    let Some((_, mut input, select, None)) = value.as_relation_aggregate() else {
+        return false;
+    };
+    let mut expressions: Vec<_> = select.into_iter().collect();
+    loop {
+        match input {
+            RelationExpr::Select { predicate, input: source } => {
+                expressions.push(predicate);
+                input = source;
+            }
+            RelationExpr::Distinct(source) => input = source,
+            _ => break,
+        }
+    }
+    let RelationExpr::Base {
+        name,
+        alias,
+        origin: BaseOrigin::Table(snapshot),
+    } = input
+    else {
+        return false;
+    };
+
+    expressions.into_iter().all(|expression| {
+        let mut closed = true;
+        expression.walk_pruned(&mut |operand| {
+            match operand.kind() {
+                ExprKind::RowValue { alias: path, sql, .. } => {
+                    closed &= sql.as_ref().is_some_and(|column| {
+                        column.table.name == *name
+                            && column.table.snapshot == *snapshot
+                            && column.row_slot == 0
+                            && path.strip_prefix(alias)
+                                .and_then(|suffix| suffix.strip_prefix('.'))
+                                == Some(column.column.as_str())
+                    });
+                }
+                ExprKind::RelationAggregate { .. } => {
+                    closed &= closed_table_aggregate(operand);
+                    return false;
+                }
+                ExprKind::Relation(_) => closed = false,
+                _ => {}
+            }
+            closed
+        });
+        closed
+    })
+}
+
+/// Rebind the input row of a scalar expression to its inner-join slot.
+/// Each closed aggregate retains its own row binding and snapshot.
 pub fn rebind_join_predicate(
     value: &Expr,
     table: &TableSource,
@@ -366,14 +420,11 @@ pub fn rebind_join_predicate(
     Some(match value.kind() {
         ExprKind::RowValue {
             sql: Some(column), ..
-        } => { normalizer_feedback::expect_condition((&column.table == table), true, "unobserved condition R174"); normalizer_feedback::expect_condition((column.row_slot == 0), true, "unobserved condition R176"); builder::sql_column(
-            alias,
-            table.clone(),
-            row_slot,
-            &column.column,
-            column.scalar_type,
-        ) },
+        } if &column.table == table && column.row_slot == 0 => {
+            builder::sql_column(alias, table.clone(), row_slot, &column.column, column.scalar_type)
+        }
         ExprKind::Lit(_) | ExprKind::SymVar { .. } => value.clone(),
+        ExprKind::RelationAggregate { .. } if closed_table_aggregate(value) => value.clone(),
         ExprKind::BinOp { op, left, right } => builder::binop_public(
             *op,
             rebind_join_predicate(left, table, row_slot, alias)?,

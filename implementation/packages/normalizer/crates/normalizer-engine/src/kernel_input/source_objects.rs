@@ -150,8 +150,8 @@ impl SourceObjects {
     }
 
     pub(super) fn heap_binding_keys(&self) -> BTreeMap<i64, math::HeapBindingIdentity> {
-        // Some indexed parameter identities are registered in the comparison
-        // ledger rather than the nominal-object table.
+        // Array identities are registered in the comparison ledger rather
+        // than the nominal-object table.
         let mut bindings: BTreeMap<_, _> = self
             .compared_parameters
             .iter()
@@ -164,6 +164,12 @@ impl SourceObjects {
                 )
             })
             .collect();
+        bindings.extend(self.compared_states.iter().map(|(&id, (binding, path))| {
+            let mut fields = vec![self.state_bindings.get(binding)
+                .expect_invariant("a compared state retains its source binding").clone()];
+            fields.extend(path.iter().cloned());
+            (id, math::HeapBindingIdentity::EntrySnapshot(fields))
+        }));
         bindings.extend(self.objects.iter().filter_map(|(&id, (_, origin))| {
             let identity = match origin {
                 Origin::Parameter { path, .. } => math::HeapBindingIdentity::Parameter(
@@ -418,6 +424,38 @@ impl Engine<'_> {
         Ok(())
     }
 
+    pub(super) fn borrowed_record_state_value(
+        &mut self,
+        value: &Value,
+        nominal: &str,
+        path: &Expr,
+    ) -> Result<Expr> {
+        need(value.ty() == Ty::Ref, "record state assignment requires an acquired reference")?;
+        let mut choices = self.local_object_choices(value.clone(), path.clone())?;
+        for (guard, reference) in &choices {
+            let null = self.source_object_null(reference);
+            need(
+                !reference.is_null() && self.condition_under_path(null, guard).as_bool() == Some(false),
+                "record state assignment requires a non-null reference",
+            )?;
+            let id = reference.as_heap_ref().unwrap_invariant();
+            let (owner, origin) = self.source_objects.objects.get(&id)
+                .ok_or_else(|| fail("record state assignment needs an acquired source object"))?;
+            need(owner == nominal, "record state assignment needs its declared nominal type")?;
+            match borrowed_root(origin) {
+                Some(BorrowedRoot::Parameter(path)) => {
+                    self.source_objects.compared_parameters.insert(id, path.to_owned());
+                }
+                Some(BorrowedRoot::State(binding, path)) => {
+                    self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
+                }
+                None => return Err(fail("record state assignment needs a public input or state identity")),
+            }
+        }
+        let (_, fallback) = choices.pop().expect_invariant("a live reference has an acquired choice");
+        Ok(if choices.is_empty() { fallback } else { b::case_when(choices, fallback) })
+    }
+
     fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
         let slot = (parent, field.to_owned());
         let Some((nominal, nullable)) = self
@@ -658,6 +696,37 @@ impl Engine<'_> {
             },
         );
         Ok(Value::Term(initial.ty(), value))
+    }
+
+    pub(super) fn read_query_field(&self, reference: &Expr, name: &str, path: &Expr) -> Result<Value> {
+        let Some((owner, origin)) = reference
+            .as_heap_ref()
+            .and_then(|id| self.source_objects.objects.get(&id))
+        else {
+            return Err(fail("query field requires an acquired non-null object"));
+        };
+        match origin {
+            Origin::Allocation => {}
+            Origin::Parameter { nullable: false, .. } => {
+                let may_be_written = self.realtime_store.entries().iter().any(|entry| {
+                    entry.has_field(name)
+                        && entry.reference.as_heap_ref().is_some_and(|id| {
+                            self.source_objects.objects.get(&id).is_some_and(|(candidate, origin)| {
+                                candidate == owner
+                                    && matches!(origin, Origin::Parameter { .. } | Origin::State { .. })
+                            })
+                        })
+                });
+                need(!may_be_written, "query field requires an unchanged parameter value")?;
+            }
+            _ => return Err(fail("query field requires an acquired non-null object")),
+        }
+        let value = self.read_source_field_on_path(reference, name, path)?;
+        need(
+            matches!(value.ty(), Ty::Integer | Ty::Bool | Ty::Text),
+            "query field requires a scalar field",
+        )?;
+        Ok(value)
     }
 
     fn read_source_field_on_path(

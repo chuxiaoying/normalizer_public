@@ -21,10 +21,12 @@ pub use boolean::compact_total_input_boolean_value;
 mod boolean_casewhen;
 mod boolean_domains;
 mod casewhen;
+pub use casewhen::factor_acquired_array_total;
 mod constant;
 pub(crate) mod constraint;
 mod decimal_ac;
 mod integer_ac;
+pub use integer_ac::cancel_acquired_integer_difference;
 mod integer_equations;
 pub(crate) mod integer_ranges;
 
@@ -36,13 +38,23 @@ pub fn canonical_terminal_guard(value: Expr) -> Expr {
 
 /// Choose the closed Boolean CASE representative in its published domain.
 /// Only total inputs and already acquired values participate in the proof.
-pub fn canonicalize_boolean_case_in_domain(value: Expr, domain: &Expr) -> Expr {
-    if domain.as_bool() == Some(true) || value.as_case_when().is_none() {
+pub fn canonicalize_boolean_case_in_domain(
+    value: Expr,
+    domain: &Expr,
+    projected_inputs: Option<&dyn crate::SortContext>,
+) -> Expr {
+    let full_domain = domain.as_bool() == Some(true);
+    if value.as_case_when().is_none() || (full_domain && projected_inputs.is_none()) {
         return value;
     }
+    let ctx = projected_inputs.unwrap_or(&crate::DefaultSortContext);
     run_with_budget(|| {
-        Ok(boolean_domains::simplify(&value, &crate::DefaultSortContext, Some(domain))
-            .unwrap_or(value))
+        Ok(boolean_domains::simplify(
+            &value,
+            ctx,
+            (!full_domain).then_some(domain),
+            projected_inputs.is_some(),
+        ).unwrap_or(value))
     })
     .unwrap_or_else(|error| normalizer_feedback::capacity(error))
 }
@@ -722,14 +734,19 @@ fn simplify_self(
     let e = crate::canonical_order::orient_ordered_expression(&e, ctx);
     let e = integer_equations::isolate_affine_subject(&e).unwrap_or(e);
     let e = integer_equations::isolate_offset(&e, ctx).unwrap_or(e);
+    let e = integer_equations::isolate_remainder(&e, ctx).unwrap_or(e);
     let e = boolean::simplify(&e, ctx);
     let e = integer_ranges::canonical_guard(&e, parent, ctx).unwrap_or(e);
     let e = binop_casewhen::simplify(&e, ctx);
+    let e = boolean_domains::simplify_integer_arithmetic(&e, ctx).unwrap_or(e);
     // A total Boolean value can have a cheaper scalar expression with
     // no conditional arms. Try this simplification before choosing among
     // CASE layouts; guarded or partial values remain in their CASE domain.
+    if let Some(canonical) = boolean_domains::simplify_boolean_result(&e, ctx, parent, None) {
+        return canonical;
+    }
     let e = boolean_casewhen::simplify(&e, ctx);
-    if let Some(canonical) = boolean_domains::simplify(&e, ctx, parent) {
+    if let Some(canonical) = boolean_domains::simplify(&e, ctx, parent, false) {
         return canonical;
     }
     let e = relation::simplify(&e);

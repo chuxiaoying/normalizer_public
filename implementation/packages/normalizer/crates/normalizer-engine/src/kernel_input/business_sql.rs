@@ -175,6 +175,7 @@ impl SqlEffect {
                             .as_str()
                         {
                             "number" => "number",
+                            "bool" => "bool",
                             "text" => "text",
                             "text?" => "text?",
                             _ => normalizer_feedback::unreachable!(

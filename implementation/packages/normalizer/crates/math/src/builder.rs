@@ -688,23 +688,23 @@ fn independent_condition_groups(conds: &[Expr]) -> Option<Vec<Vec<Expr>>> {
     }
 
     let mut groups: Vec<Vec<Expr>> = Vec::new();
-    'next_cond: for cond in conds {
-        for group in groups.iter_mut() {
+    for cond in conds {
+        let mut joined = Vec::new();
+        // A condition can connect several previously independent groups.
+        groups.retain_mut(|group| {
             if group
                 .iter()
                 .any(|existing| proof_inputs_may_interact(existing, cond))
             {
-                group.push(cond.clone());
-                continue 'next_cond;
+                joined.append(group);
+                false
+            } else {
+                true
             }
-        }
-        groups.push(vec![cond.clone()]);
+        });
+        joined.push(cond.clone());
+        groups.push(joined);
     }
-
-    if groups.len() <= 1 {
-        return None;
-    }
-
     (groups.len() > 1).then_some(groups)
 }
 

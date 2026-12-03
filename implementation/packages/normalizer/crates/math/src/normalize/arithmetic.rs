@@ -30,7 +30,7 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     if let Some(r) = simplify_reference_comparison(expr) {
         return r;
     }
-    if let Some(r) = simplify_same_subject_offset_comparison(expr) {
+    if let Some(r) = simplify_same_subject_offset_comparison(expr, ctx) {
         return r;
     }
     if let Some(r) = simplify_sub_compare_zero(expr) {
@@ -65,6 +65,13 @@ fn simplify_identity(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> 
             }
             if is_lit_int_zero(right) {
                 return Some(left.clone());
+            }
+            if let Some(value) = restore_subtracted_term(left, right)
+                .or_else(|| restore_subtracted_term(right, left))
+            {
+                if super::integer_ac::total_with_temporals(expr, ctx) {
+                    return Some(value);
+                }
             }
         }
         BinOpKind::Sub => {
@@ -109,6 +116,20 @@ fn remove_additive_term(sum: &Expr, term: &Expr) -> Option<Expr> {
         return Some(crate::builder::add(rest, right.clone()));
     }
     remove_additive_term(right, term).map(|rest| crate::builder::add(left.clone(), rest))
+}
+
+/// Add back one term from a chain of exact subtractions.
+fn restore_subtracted_term(difference: &Expr, term: &Expr) -> Option<Expr> {
+    let (BinOpKind::Sub, left, right) = difference.as_binop()? else {
+        return None;
+    };
+    if right == term {
+        return Some(left.clone());
+    }
+    if let Some(rest) = remove_additive_term(right, term) {
+        return Some(crate::builder::sub(left.clone(), rest));
+    }
+    restore_subtracted_term(left, term).map(|rest| crate::builder::sub(rest, right.clone()))
 }
 
 // The exact row subject stays inside the same ordered query. Combine
@@ -209,38 +230,35 @@ fn simplify_reference_comparison(expr: &Expr) -> Option<Expr> {
     })
 }
 
-/// 同 subject 偏移量比较化简。
-///
-/// 精确整数加减保持平移不变；只在共同 subject 完全一致时消去。
-/// 常量偏移同样使用任意精度，不能在提取阶段发生宿主溢出。
-fn simplify_same_subject_offset_comparison(expr: &Expr) -> Option<Expr> {
-    let ExprKind::BinOp { op, left, right } = expr.kind() else {
-        return None;
-    };
-    if !matches!(
-        op,
-        BinOpKind::Lt | BinOpKind::Gt | BinOpKind::Le | BinOpKind::Ge
-    ) {
-        return None;
-    }
-    fn decompose(e: &Expr) -> (&Expr, num_bigint::BigInt) {
-        if let ExprKind::BinOp { op, left, right } = e.kind() {
-            if let Some(c) = right.as_lit().and_then(Lit::as_integer) {
-                if *op == BinOpKind::Add {
-                    return (left, c);
-                }
+/// Compare exact offsets after proving a common, fully acquired base.
+/// Removing the base preserves the comparison in both exact numeric domains.
+fn simplify_same_subject_offset_comparison(
+    expr: &Expr,
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
+    use std::cmp::Ordering;
+
+    let (op, left, right) = expr.as_binop()?;
+    let compare = op.comparison_test()?;
+    fn decompose<'a>(expr: &'a Expr, zero: &'a Expr) -> (&'a Expr, &'a Expr) {
+        if let Some((BinOpKind::Add, base, offset)) = expr.as_binop() {
+            if super::decimal_ac::is_exact_literal(offset) {
+                return (base, offset);
             }
         }
-        (e, 0.into())
+        (expr, zero)
     }
-    let (base_l, off_l) = decompose(left);
-    let (base_r, off_r) = decompose(right);
-    if base_l != base_r || !super::integer_ac::total_integer(base_l) {
+    let zero = crate::builder::lit_int(0);
+    let (base_l, off_l) = decompose(left, &zero);
+    let (base_r, off_r) = decompose(right, &zero);
+    if base_l != base_r
+        || !(super::integer_ac::total_integer(base_l)
+            || super::decimal_ac::is_total_dense_value(base_l, ctx))
+    {
         return None;
     }
-    Some(crate::builder::lit_bool(op.comparison_test()?(
-        &off_l, &off_r,
-    )))
+    let order = crate::domains::decimal::compare_literals(off_l, off_r)?;
+    Some(crate::builder::lit_bool(compare(&order, &Ordering::Equal)))
 }
 
 /// `(x - y) op 0 → x op y`。

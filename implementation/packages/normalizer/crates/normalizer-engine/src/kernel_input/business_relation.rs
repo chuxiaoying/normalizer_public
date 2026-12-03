@@ -210,6 +210,66 @@ fn closed_count_table<'a>(
     Some((name.as_str(), columns, predicates))
 }
 
+fn guarded_query_locals<'a>(query: &'a Query, env: &Env) -> Vec<&'a str> {
+    fn reads<'a>(
+        scalar: &'a Scalar,
+        alias: &str,
+        row_locals: &std::collections::BTreeSet<&str>,
+        locals: &mut Vec<&'a str>,
+    ) {
+        match scalar {
+            Scalar::Path(path) => {
+                if let [name] = path.as_slice() {
+                    if name != alias
+                        && !row_locals.contains(name.as_str())
+                        && !locals.contains(&name.as_str())
+                    {
+                        locals.push(name);
+                    }
+                }
+            }
+            Scalar::Binary(_, left, right) => {
+                reads(left, alias, row_locals, locals);
+                reads(right, alias, row_locals, locals);
+            }
+            _ => {}
+        }
+    }
+
+    let Operation::OnRows(operation) = &query.operation else {
+        return vec![];
+    };
+    // Resolve a selection of scalar inputs only for rows already acquired.
+    // A fresh physical read must stay one observation at its source location.
+    if !matches!(env.get(&query.source), Some(Value::Sequence { .. } | Value::Rows(_))) {
+        return vec![];
+    }
+    let mut locals = Vec::new();
+    let mut row_locals = std::collections::BTreeSet::new();
+    for clause in &query.clauses {
+        let mut read = |scalar| reads(scalar, &query.alias, &row_locals, &mut locals);
+        match clause {
+            Clause::Where(scalar) => read(scalar),
+            Clause::Let(name, scalar) => {
+                read(scalar);
+                row_locals.insert(name.as_str());
+            }
+            Clause::Order(keys) => keys.iter().for_each(&mut read),
+        }
+    }
+    let mut read = |scalar| reads(scalar, &query.alias, &row_locals, &mut locals);
+    match operation {
+        RowOperation::Project(fields) => fields.iter().for_each(|(_, scalar)| read(scalar)),
+        RowOperation::Sum(scalar) | RowOperation::CountProjection { value: scalar, .. } => read(scalar),
+        RowOperation::FirstValue { value, fallback } => {
+            read(value);
+            reads(fallback, "", &std::collections::BTreeSet::new(), &mut locals);
+        }
+        _ => {}
+    }
+    locals
+}
+
 impl<'a> Engine<'a> {
     /// Lookup only a vector already acquired from this very port occurrence,
     /// independent of any local name later bound to it. Type evidence from
@@ -393,15 +453,12 @@ impl<'a> Engine<'a> {
             Ok(())
         };
         for (name, expr) in fields {
-            if nullable_fields.contains(name.as_str()) {
-                let Scalar::Path(path) = expr else {
-                    return Err(fail("nullable table field requires a direct column"));
-                };
-                let [alias, column] = path.as_slice() else {
-                    return Err(fail("nullable table field requires a qualified column"));
-                };
-                need(alias == &query.alias, "unbound nullable table column alias")?;
-                nullable_columns.insert(column.clone());
+            if let Scalar::Path(path) = expr {
+                if let [alias, column] = path.as_slice() {
+                    if alias == &query.alias && nullable_fields.contains(name.as_str()) {
+                        nullable_columns.insert(column.clone());
+                    }
+                }
             }
             declare(
                 expr,
@@ -467,35 +524,58 @@ impl<'a> Engine<'a> {
     }
 
     fn apply_row_clauses(
+        &self,
         mut rows: Rows,
         alias: &str,
         clauses: &[Clause],
         locals: &mut Env,
         where_type_error: &'static str,
+        path: &Expr,
     ) -> Result<Rows> {
+        let filters = self.row_filters(
+            alias, clauses, &rows.fields, locals, &mut rows.ordering, where_type_error, path,
+        )?;
+        for filter in filters {
+            rows.input = RelationExpr::select(filter, rows.input);
+        }
+        Ok(rows)
+    }
+
+    fn row_filters(
+        &self,
+        alias: &str,
+        clauses: &[Clause],
+        fields: &BTreeMap<String, Value>,
+        locals: &mut Env,
+        ordering: &mut Vec<Expr>,
+        where_type_error: &'static str,
+        path: &Expr,
+    ) -> Result<Vec<Expr>> {
+        let mut filters = Vec::new();
+        let mut row_locals = std::collections::BTreeSet::new();
         for clause in clauses {
             match clause {
                 Clause::Where(expr) => {
-                    let val = Self::query_value(expr, alias, &rows.fields, locals)?;
+                    let val = self.query_value(expr, alias, fields, locals, path)?;
                     need(val.ty() == Ty::Bool, where_type_error)?;
-                    rows.input = RelationExpr::select(val.scalar()?, rows.input);
+                    filters.push(val.scalar()?);
                 }
                 Clause::Let(name, expr) => {
                     need(
-                        !locals.contains_key(name) && name != alias,
+                        name != alias && row_locals.insert(name.as_str()),
                         "duplicate local query binding",
                     )?;
                     locals.insert(
                         name.clone(),
-                        Self::query_value(expr, alias, &rows.fields, locals)?,
+                        self.query_value(expr, alias, fields, locals, path)?,
                     );
                 }
                 Clause::Order(keys) => {
-                    need(rows.ordering.is_empty(), "multiple order clauses")?;
-                    rows.ordering = keys
+                    need(ordering.is_empty(), "multiple order clauses")?;
+                    *ordering = keys
                         .iter()
                         .map(|key| {
-                            let value = Self::query_value(key, alias, &rows.fields, locals)?;
+                            let value = self.query_value(key, alias, fields, locals, path)?;
                             need(
                                 matches!(value.ty(), Ty::Integer | Ty::Decimal),
                                 "ordered query requires numeric sort keys",
@@ -506,16 +586,128 @@ impl<'a> Engine<'a> {
                 }
             }
         }
-        Ok(rows)
+        Ok(filters)
+    }
+
+    fn nested_row_sum(
+        &self,
+        input: RelationExpr,
+        item: Expr,
+        alias: &str,
+        clauses: &[Clause],
+        value: &Scalar,
+        outer_locals: &Env,
+        path: &Expr,
+    ) -> Result<Expr> {
+        let fields = BTreeMap::from([(
+            String::new(),
+            Value::Term(Ty::Integer, item),
+        )]);
+        let rows = Rows {
+            input,
+            fields,
+            ordering: vec![],
+        };
+        let mut locals = outer_locals.clone();
+        let rows = self.apply_row_clauses(
+            rows, alias, clauses, &mut locals, "inner where requires bool", path,
+        )?;
+        let value = self.query_value(value, alias, &rows.fields, &locals, path)?;
+        need(value.ty() == Ty::Integer, "sum requires exact integers")?;
+        Ok(r::relation_sum(rows.input, value.scalar()?))
+    }
+
+    pub(super) fn local_integer_matrix_length(&self, reference: &Expr) -> Result<Expr> {
+        if let Some(identity) = reference.as_heap_ref() {
+            let rows = self.local_array_elements.get(&identity)
+                .ok_or_else(|| fail("unknown local integer matrix reference"))?;
+            return Ok(b::lit_integer(math::Integer::from(rows.len())));
+        }
+        let (arms, otherwise) = reference.as_total_case_when()
+            .ok_or_else(|| fail("matrix length needs an acquired matrix"))?;
+        let arms = arms
+            .iter()
+            .map(|(guard, row)| Ok((guard.clone(), self.local_integer_matrix_length(row)?)))
+            .collect::<Result<Vec<_>>>()?;
+        Ok(b::case_when(arms, self.local_integer_matrix_length(otherwise)?))
+    }
+
+    // Each slot holds the already evaluated row reference. Even two slots
+    // containing the same reference each contribute a group to the sum.
+    fn sum_local_integer_matrix(
+        &mut self,
+        reference: &Expr,
+        alias: &str,
+        clauses: &[Clause],
+        value: &Scalar,
+        locals: &Env,
+        path: &Expr,
+    ) -> Result<Value> {
+        let Some(identity) = reference.as_heap_ref() else {
+            let (arms, fallback) = reference.as_total_case_when()
+                .ok_or_else(|| fail("nested sum needs an acquired integer matrix"))?;
+            let Some(((test, yes), rest)) = arms.split_first() else {
+                return self.sum_local_integer_matrix(fallback, alias, clauses, value, locals, path);
+            };
+            let no = if rest.is_empty() {
+                fallback.clone()
+            } else {
+                b::case_when(rest.to_vec(), fallback.clone())
+            };
+            return self.with_row_choice(test, path, &mut |engine, taken, active| {
+                let selected = if taken { yes } else { &no };
+                engine.sum_local_integer_matrix(selected, alias, clauses, value, locals, active)
+            });
+        };
+        let rows = self.local_array_elements.get(&identity)
+            .ok_or_else(|| fail("unknown local integer matrix reference"))?.clone();
+        let whole_row = clauses.is_empty()
+            && matches!(value, Scalar::Path(parts) if parts.as_slice() == [alias]);
+        let mut total = b::lit_int(0);
+        for row in rows {
+            let active = self.normal_path(path.clone());
+            if active.as_bool() == Some(false) {
+                break;
+            }
+            self.budget();
+            if matches!(&row, Value::Term(Ty::Ref, null) if null.is_null()) {
+                self.source_nonnull_array_path(active, b::lit_bool(true));
+                break;
+            }
+            let sum = if whole_row {
+                self.sum_acquired_integer_array(row, b::lit_int(0), 0, active)?
+                    .scalar()?
+            } else {
+                let Value::Sequence { name, item: Ty::Integer, null } = row else {
+                    return Err(fail("filtered nested sum needs an acquired integer sequence"));
+                };
+                let live = self.source_nonnull_array_path(active, null);
+                if live.as_bool() == Some(false) {
+                    break;
+                }
+                need(
+                    !self.source_array_may_have_writes(&name, &live),
+                    "filtered nested sum needs the current sequence after row writes",
+                )?;
+                self.nested_row_sum(
+                    RelationExpr::base(name, "value"), b::acquired_integer_row("value"),
+                    alias, clauses, value, locals, &live,
+                )?
+            };
+            total = b::add(total, sum);
+        }
+        Ok(Value::Term(Ty::Integer, self.normalize_execution_value(total)))
     }
 
     // Scalar relation expressions read already-bound values. The enclosing
     // operation owns acquisition paths, exceptions, and effects.
     fn query_value(
+        &self,
         scalar: &Scalar,
         alias: &str,
         fields: &BTreeMap<String, Value>,
         locals: &Env,
+        active: &Expr,
     ) -> Result<Value> {
         match scalar {
             Scalar::IntegerBound(_, _) | Scalar::Indexed { .. } => {
@@ -552,7 +744,12 @@ impl<'a> Engine<'a> {
                     })?
                 };
                 for member in parts {
-                    value = values::field(value, member)?;
+                    value = match value {
+                        Value::Term(Ty::Ref, reference) => {
+                            self.read_query_field(&reference, member, active)?
+                        }
+                        _ => values::field(value, member)?,
+                    };
                 }
                 Ok(value)
             }
@@ -579,8 +776,8 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
             Scalar::Binary(op, left, right) => {
-                let left = Self::query_value(left, alias, fields, locals)?;
-                let right = Self::query_value(right, alias, fields, locals)?;
+                let left = self.query_value(left, alias, fields, locals, active)?;
+                let right = self.query_value(right, alias, fields, locals, active)?;
                 let (lhs, rhs) = (left.ty(), right.ty());
                 let numeric = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal);
                 let both_numeric = numeric(&lhs) && numeric(&rhs);
@@ -673,6 +870,42 @@ impl<'a> Engine<'a> {
         let yes = observe(self, true, &yes)?;
         let no = observe(self, false, &no)?;
         self.choose(condition, yes, no)
+    }
+
+    fn with_guarded_query_locals(
+        &mut self,
+        names: &[&str],
+        env: &Env,
+        path: &Expr,
+        evaluate: &impl Fn(&mut Self, &Env, &Expr) -> Result<Value>,
+    ) -> Result<Value> {
+        let selected = names.iter().find_map(|&name| {
+            let Value::Term(ty, value) = env.get(name)? else {
+                return None;
+            };
+            let (arms, fallback) = value.as_total_case_when()?;
+            let ((condition, yes), rest) = arms.split_first()?;
+            // Only an available, two-valued guard can select the query
+            // branch before any of its operands are read.
+            (!condition.may_observe_sql_unknown()
+                && !self.scalar_needs_acquisition_guard(condition, path)
+                && self.scalar_needs_acquisition_guard(value, path))
+            .then_some((name, ty, condition, yes, rest, fallback))
+        });
+        let Some((name, ty, condition, yes, rest, fallback)) = selected else {
+            return evaluate(self, env, path);
+        };
+        let no = if rest.is_empty() {
+            fallback.clone()
+        } else {
+            b::case_when(rest.to_vec(), fallback.clone())
+        };
+        self.with_row_choice(condition, path, &mut |engine, taken, active| {
+            let mut local = env.clone();
+            let value = if taken { yes } else { &no };
+            local.insert(name.to_owned(), Value::Term(ty.clone(), value.clone()));
+            engine.with_guarded_query_locals(names, &local, active, evaluate)
+        })
     }
 
     pub(super) fn projected_union_count(
@@ -825,10 +1058,12 @@ impl<'a> Engine<'a> {
             let exceptional = r::relation_exists(RelationExpr::select(missing, base));
             self.throw_source_on_path(b::and(path, exceptional), "java.lang.NullPointerException");
         }
-        Value::EagerIntProjection {
+        let reference = super::source_arrays::ConcreteLocalArray::Projection {
             source: name.to_owned(),
             field: format!("{link}.{leaf}"),
-        }
+            identity: self.heap.new_path_object().id(),
+        };
+        Value::LocalIntArray(super::source_arrays::LocalIntArray::Concrete(reference))
     }
 
     pub(super) fn execute_query(
@@ -853,8 +1088,11 @@ impl<'a> Engine<'a> {
         if let Operation::JoinCount { source, .. } = &query.operation {
             sources.push(source);
         }
+        let scalar_locals = guarded_query_locals(query, env);
         let value = self.with_acquired_row_inputs(&sources, env, guard, &|engine, local, active| {
-            engine.evaluate_query(query, layout, source_layout, first_destination, local, active)
+            engine.with_guarded_query_locals(&scalar_locals, local, active, &|engine, local, active| {
+                engine.evaluate_query(query, layout, source_layout, first_destination, local, active)
+            })
         })?;
         if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&query.binding) {
             return self.assign_local_value(env, &query.binding, value);
@@ -882,6 +1120,20 @@ impl<'a> Engine<'a> {
         }
         let operation = match &query.operation {
             Operation::FirstArray { offset, fallback } => {
+                let fallback = || -> Result<Value> {
+                    let value = self.query_value(fallback, "", &BTreeMap::new(), env, guard)?;
+                    need(
+                        value.ty() == Ty::Integer,
+                        "scalar first requires a numeric fallback",
+                    )?;
+                    Ok(value)
+                };
+                let index = b::lit_integer(offset.clone());
+                if let Some(Value::LocalIntArray(array)) = env.get(&query.source) {
+                    return self.first_owned_integer_array(
+                        array, &index, None, &fallback()?, guard.clone(),
+                    );
+                }
                 let Some(Value::Sequence {
                     item: Ty::Integer,
                     name,
@@ -891,13 +1143,7 @@ impl<'a> Engine<'a> {
                     return Err(fail("scalar first needs a bound numeric array"));
                 };
                 let relation = RelationExpr::base(name, "value");
-                let default = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
-                need(
-                    default.ty() == Ty::Integer,
-                    "scalar first requires a numeric fallback",
-                )?;
-
-                let index = b::lit_integer(offset.clone());
+                let default = fallback()?;
                 let length = r::relation_count(relation.clone());
                 let none = if offset.bits() == 0 {
                     b::eq(length, index.clone())
@@ -921,56 +1167,56 @@ impl<'a> Engine<'a> {
                 clauses,
                 value,
             } => {
-                let Some(Value::Sequence {
-                    item: Ty::Seq(element),
-                    name,
-                    ..
-                }) = env.get(&query.source)
-                else {
-                    return Err(fail(
-                        "nested sum requires a directly bound two-dimensional array",
-                    ));
-                };
-                (need(
-                    **element == Ty::Integer,
-                    "nested sum requires exact integer elements",
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:734:1", None, None));
-                let fresh = |prefix: &str| {
-                    let mut name = prefix.to_owned();
-                    while env.contains_key(&name)
-                        || self.source_relations.tables.contains_key(&name)
-                    {
-                        name.push('_');
-                    }
-                    name
-                };
-                let group = fresh("grp");
-                let item = fresh("value");
-                let outer = RelationExpr::base(name, &group);
-                let inner = Rows {
-                    input: RelationExpr::vector(b::row_value(&group), &item),
-                    fields: BTreeMap::from([(
-                        String::new(),
-                        Value::Term(Ty::Integer, b::row_value(&item)),
-                    )]),
-                    ordering: vec![],
-                };
-                // Look up the inner source before binding its element. The
-                // element may shadow the outer alias in its own clauses.
-                let mut inner_locals = env.clone();
-                inner_locals.remove(&query.alias);
-                let inner = Self::apply_row_clauses(
-                    inner, alias, clauses, &mut inner_locals, "inner where requires bool",
+                let mut locals = env.clone();
+                locals.remove(&query.alias);
+                // Sort keys are checked in their own scope. Reordering the
+                // resulting exact summands cannot change the sum.
+                let mut ordering = Vec::new();
+                let filters = self.row_filters(
+                    &query.alias, &query.clauses, &BTreeMap::new(), &mut locals, &mut ordering,
+                    "outer where requires bool", guard,
                 )?;
-                (need(
-                    query.clauses.is_empty(),
-                    "nested sum outer clauses require a group-valued operation",
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1", None, None));
-                let element = Self::query_value(value, alias, &inner.fields, &inner_locals)?;
-                need(element.ty() == Ty::Integer, "sum requires exact integers")?;
-
-                let summed =
-                    r::relation_sum(outer, r::relation_sum(inner.input, element.scalar()?));
+                let summed = match env.get(&query.source) {
+                    Some(Value::Sequence { item: Ty::Seq(element), name, .. }) if **element == Ty::Integer => {
+                        let fresh = |prefix: &str| {
+                            let mut name = prefix.to_owned();
+                            while env.contains_key(&name) || self.source_relations.tables.contains_key(&name) {
+                                name.push('_');
+                            }
+                            name
+                        };
+                        let group = fresh("grp");
+                        let item = fresh("value");
+                        let outer = filters.into_iter().fold(RelationExpr::base(name, &group), |rows, predicate| {
+                            RelationExpr::select(predicate, rows)
+                        });
+                        let inner = self.nested_row_sum(
+                            RelationExpr::vector(b::row_value(&group), &item), b::row_value(&item),
+                            alias, clauses, value, &locals, guard,
+                        )?;
+                        r::relation_sum(outer, inner)
+                    }
+                    Some(Value::Term(Ty::Seq(row), reference))
+                        if matches!(row.as_ref(), Ty::Seq(element) if **element == Ty::Integer) =>
+                    {
+                        let included = filters.into_iter().reduce(b::and).unwrap_or_else(|| b::lit_bool(true));
+                        let included = self.condition_under_path(included, guard);
+                        let active = self.normal_path(b::and(guard.clone(), included.clone()));
+                        if active.as_bool() == Some(false) {
+                            b::lit_int(0)
+                        } else {
+                            let sum = self
+                                .sum_local_integer_matrix(reference, alias, clauses, value, &locals, &active)?
+                                .scalar()?;
+                            if included.as_bool() == Some(true) {
+                                sum
+                            } else {
+                                b::case_when(vec![(included, sum)], b::lit_int(0))
+                            }
+                        }
+                    }
+                    _ => return Err(fail("nested sum requires an acquired two-dimensional integer array")),
+                };
                 let summed = if query.accumulate {
                     let prior = env.get(&query.binding).unwrap_or_else(|| {
                         normalizer_feedback::unreachable!("+= needs an initialized local")
@@ -1024,10 +1270,8 @@ impl<'a> Engine<'a> {
                     let BaseOrigin::Table(snapshot) = origin else {
                         return Err(fail("join count requires a declared table"));
                     };
-                    need(
-                        rows.ordering.is_empty(),
-                        "join count requires unordered input rows",
-                    )?;
+                    // Sort keys were checked when the rows were acquired.
+                    // Sorting the acquired inputs preserves the number of matched pairs.
                     let source_table = TableSource {
                         name: name.clone(),
                         snapshot: *snapshot,
@@ -1045,24 +1289,24 @@ impl<'a> Engine<'a> {
                     for (field, value) in &rows.fields {
                         let ty = value.ty();
                         let value = value.scalar()?;
-                        let (table, column) = value
+                        let Some((table, column)) = value
                             .as_row_value()
                             .and_then(|p| p.split_once('.'))
-                            .ok_or_else(|| fail("join requires direct table columns"))?;
+                        else {
+                            let projected = r::rebind_join_predicate(
+                                &value, &source_table, row_slot, alias,
+                            )
+                            .ok_or_else(|| fail("join projection must be closed over its input row"))?;
+                            names.insert(format!("{alias}.{field}"), Value::Term(ty, projected));
+                            continue;
+                        };
                         let domain = owned_column_domain(columns, name, (table, column))
-                            .filter(|_| field == column)
-                            .ok_or_else(|| {
-                                fail("join table declaration must keep physical column names")
-                            })?;
-                        need(
-                            domain != "text?",
-                            "join count currently requires non-nullable columns",
-                        )?;
+                            .ok_or_else(|| fail("join requires a declared physical column"))?;
                         // Java checks every projected row against its declared
                         // scalar layout before a join. Physical declarations
                         // are registered once; a conflicting redeclaration is
                         // rejected there. Adapter vectors are not table rows.
-                        let declared = super::business_sql::column_type(&ty, false)
+                        let declared = super::business_sql::column_type(&ty, domain == "text?")
                             .filter(|declared| *declared == domain)
                             .unwrap_or_else(|| {
                                 normalizer_feedback::unreachable!(
@@ -1075,7 +1319,7 @@ impl<'a> Engine<'a> {
                         };
                         names.insert(
                             format!("{alias}.{field}"),
-                            Value::Term(ty, b::sql_column(alias, table, row_slot, field, declared)),
+                            Value::Term(ty, b::sql_column(alias, table, row_slot, column, declared)),
                         );
                     }
                     Ok((
@@ -1089,26 +1333,14 @@ impl<'a> Engine<'a> {
                 let left = bind(&query.source, &query.alias, 0)?;
                 let right = bind(other, rhs, 1)?;
                 let predicate = |expr| {
-                    let value = Self::query_value(expr, "", &BTreeMap::new(), &names)?;
+                    let value = self.query_value(expr, "", &BTreeMap::new(), &names, guard)?;
                     need(value.ty() == Ty::Bool, "join predicate must be bool")?;
                     value.scalar()
                 };
                 let on = predicate(on)?;
-                let dependency = |predicate: &Expr| join_dependency(predicate, &query.alias, rhs);
-                need(
-                    dependency(&on) == 3,
-                    "join ON must depend on both typed rows",
-                )?;
                 let mut filters = filters
                     .iter()
-                    .map(|clause| {
-                        let filter = predicate(clause)?;
-                        need(
-                            dependency(&filter) != 3,
-                            "join WHERE may filter one row per clause",
-                        )?;
-                        Ok(filter)
-                    })
+                    .map(predicate)
                     .collect::<Result<Vec<_>>>()?;
                 // These are inner-join selections over already acquired
                 // rows. Apply the source restrictions in WHERE, never ON.
@@ -1264,8 +1496,8 @@ impl<'a> Engine<'a> {
                 self.table_rows(query, layout, fields, env, guard)?
             }
         };
-        let mut rows = Self::apply_row_clauses(
-            rows, &query.alias, &query.clauses, &mut locals, "where requires bool",
+        let mut rows = self.apply_row_clauses(
+            rows, &query.alias, &query.clauses, &mut locals, "where requires bool", guard,
         )?;
         let result = match operation {
             RowOperation::Project(fields) => {
@@ -1274,7 +1506,7 @@ impl<'a> Engine<'a> {
                     .map(|(k, e)| {
                         Ok((
                             k.clone(),
-                            Self::query_value(e, &query.alias, &rows.fields, &locals)?,
+                            self.query_value(e, &query.alias, &rows.fields, &locals, guard)?,
                         ))
                     })
                     .collect::<Result<_>>()?;
@@ -1298,7 +1530,7 @@ impl<'a> Engine<'a> {
                 return Ok(Value::Rows(AcquiredRows::Bound(Box::new(rows))));
             }
             RowOperation::Sum(expr) => {
-                let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
+                let value = self.query_value(expr, &query.alias, &rows.fields, &locals, guard)?;
                 let mut ty = value.ty();
                 need(
                     matches!(ty, Ty::Integer | Ty::Decimal),
@@ -1323,7 +1555,7 @@ impl<'a> Engine<'a> {
                 Value::Term(ty, math::normalize(sum))
             }
             RowOperation::CountProjection { distinct, value } => {
-                let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
+                let value = self.query_value(value, &query.alias, &rows.fields, &locals, guard)?;
                 need(
                     matches!(value.ty(), Ty::Integer | Ty::Decimal | Ty::Text | Ty::Bool),
                     "projected count requires a declared scalar value",
@@ -1354,8 +1586,10 @@ impl<'a> Engine<'a> {
                 if certified {
                     Value::IntegerFloor {
                         value,
-                        lower: 0.into(),
-                        domain: self.normal_path(guard.clone()),
+                        evidence: IntegerFloor::Lower {
+                            lower: 0.into(),
+                            domain: self.normal_path(guard.clone()),
+                        },
                     }
                 } else {
                     Value::Term(Ty::Integer, value)
@@ -1385,7 +1619,7 @@ impl<'a> Engine<'a> {
                     .ok_or_else(|| fail("group count requires a declared table"))?;
                 let physical_column = |key| {
                     let value =
-                        Self::query_value(key, &query.alias, &rows.fields, &locals)?.scalar()?;
+                        self.query_value(key, &query.alias, &rows.fields, &locals, guard)?.scalar()?;
                     let (_, column) = value
                         .as_row_value()
                         .and_then(|path| path.split_once('.'))
@@ -1415,8 +1649,8 @@ impl<'a> Engine<'a> {
                 let first_key = keys
                     .next()
                     .ok_or_else(|| fail("first requires an ordered input"))?;
-                let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
-                let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
+                let value = self.query_value(value, &query.alias, &rows.fields, &locals, guard)?;
+                let fallback = self.query_value(fallback, "", &BTreeMap::new(), env, guard)?;
                 let ty = value.ty();
                 let projection = value.scalar()?;
                 let text_nullable = projection.text_value_nullable();
@@ -1735,21 +1969,6 @@ pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str, Base
     } else {
         None
     }
-}
-
-fn join_dependency(predicate: &Expr, left: &str, right: &str) -> u8 {
-    let mut mask = 0;
-    predicate.walk(&mut |node| {
-        if let Some((alias, _)) = node.as_row_value().and_then(|p| p.split_once('.')) {
-            if alias == left {
-                mask |= 1;
-            }
-            if alias == right {
-                mask |= 2;
-            }
-        }
-    });
-    mask
 }
 
 pub(super) fn correlated_array_relation(relation: &RelationExpr) -> Option<(&str, &str)> {

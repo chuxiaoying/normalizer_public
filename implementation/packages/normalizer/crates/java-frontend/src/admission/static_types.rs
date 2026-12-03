@@ -25,7 +25,7 @@ enum Kind {
     Unresolved,
 }
 impl Kind {
-    fn declared(ty: &JavaType) -> Self {
+    fn declared(program: &JavaProgram, ty: &JavaType) -> Self {
         match ty {
             JavaType::Primitive(name) if name == "boolean" => Self::Bool,
             JavaType::Primitive(name) if name == "float" => Self::Float,
@@ -35,9 +35,7 @@ impl Kind {
             JavaType::Platform(simulator_parser::PlatformCarrier::CalendarDate) => Self::CalendarDate,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Boolean) => Self::BoxedBool,
             t if super::boxed_scalar(t) == Some(super::BoxedScalar::Integer) => Self::BoxedInt,
-            JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String") => {
-                Self::Text
-            }
+            t if super::platform_string_type(program, t) => Self::Text,
             JavaType::Array(_) => Self::Sequence,
             JavaType::Class(_) | JavaType::Generic(..) => Self::Ref,
             JavaType::Void => Self::Unresolved,
@@ -162,6 +160,10 @@ struct Binding {
     ty: JavaType,
     initialized_final: bool,
     initialized_local: bool,
+    fixed_counter: bool,
+    readonly_loop_slot: bool,
+    caught_completion: Option<usize>,
+    reference_local: Option<usize>,
     // Expression checks advance these flow facts without changing lexical types.
     // A cloned scope gives another control-flow path its own facts.
     blank: Option<Cell<BlankLocal>>,
@@ -243,6 +245,10 @@ impl Binding {
             ty,
             initialized_final: false,
             initialized_local: false,
+            fixed_counter: false,
+            readonly_loop_slot: false,
+            caught_completion: None,
+            reference_local: None,
             blank: None,
         }
     }
@@ -283,13 +289,18 @@ struct Admission<'a> {
     method: &'a JavaMethod,
     id: &'a str,
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
+    exceptions: &'a BTreeMap<String, String>,
     static_constants: &'a super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
+    unproved_declared_loop: Option<usize>,
     initializer_fields_before: std::cell::Cell<Option<usize>>,
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
+    reassigned_reference_locals: std::cell::RefCell<std::collections::BTreeSet<usize>>,
+    literal_text_locals: std::cell::RefCell<BTreeMap<usize, std::collections::BTreeSet<usize>>>,
+    resource_reference_locals: std::cell::RefCell<Vec<(usize, String)>>,
 }
 
 // An array element is a runtime value. Its loop variable can use the same
@@ -369,6 +380,21 @@ impl Admission<'_> {
         self.program.find_class(name).filter(|owner| {
             owner.enum_members().is_some_and(|members| members.iter().any(|name| name == member))
         })
+    }
+
+    fn stable_loop_receiver(&self, receiver: &E, scope: &Scope) -> Option<JavaType> {
+        match receiver {
+            E::Ident(name) => scope.get(name)
+                .filter(|binding| binding.initialized_local)
+                .map(|binding| binding.ty.clone()),
+            E::FieldAccess { target, field } => {
+                let primary = self.stable_loop_receiver(target, scope)?;
+                let owner = self.source_class(&primary)?;
+                let (_, field) = super::source_field(self.program, owner, field)?;
+                (field.is_final() && !field.is_static()).then(|| field.java_type().clone())
+            }
+            _ => None,
+        }
     }
 
     fn check_constructor_visibility(
@@ -456,7 +482,7 @@ impl Admission<'_> {
             }
             let actual = self.expression_in_context(arg, scope, Some(expected))?;
             self.check_assignment_narrowing(Some(expected), arg, scope, "constructor argument")?;
-            self.compatible(Kind::declared(expected), actual, "constructor argument")?;
+            self.compatible(Kind::declared(self.program, expected), actual, "constructor argument")?;
         }
         self.call_sites.borrow_mut().methods.insert(
             super::CallSiteBindings::site(site),
@@ -632,6 +658,60 @@ impl Admission<'_> {
         );
     }
 
+    fn concrete_port_receiver(&self, target: &E, scope: &Scope) -> Option<&JavaClass> {
+        let name = super::source_ports::receiver(target)?;
+        if self.method.is_static() || matches!(target, E::Ident(_) if scope.contains_key(name)) {
+            return None;
+        }
+        let field = self.class.fields().iter().find(|field| {
+            field.name() == name && super::source_ports::marked(self.class, field)
+        })?;
+        let declaration = super::source_ports::endpoint_declaration(self.program, field).ok()?;
+        (!declaration.is_interface()).then_some(declaration)
+    }
+
+    fn port_member<'a>(
+        &'a self,
+        declaration: &'a JavaClass,
+        name: &str,
+        args: &[E],
+        scope: &Scope,
+    ) -> Option<(String, &'a JavaMethod)> {
+        let declared = declaration.methods().iter().enumerate()
+            .filter(|(_, method)| {
+                !method.is_constructor()
+                    && method.name() == name
+                    && method.arity() == args.len()
+                    && super::instance_member_visible(self.class, declaration, method)
+            });
+        let interfaces = declaration.interfaces().iter()
+            .filter_map(|name| self.program.find_class(name))
+            .filter(|interface| super::plain_source_interface(interface));
+        let inherited = super::effective_interface_members(self.program, interfaces)?
+            .into_iter()
+            .filter(|(_, _, method)| {
+                method.is_default() && method.name() == name && method.arity() == args.len()
+                    && !declared.clone().any(|(_, local)| super::same_parameters(local, method))
+            });
+        let mut candidates = declared.clone()
+            .map(|(index, method)| (declaration, index, method))
+            .chain(inherited);
+        let first = candidates.next()?;
+        let (owner, index, method) = if let Some(second) = candidates.next() {
+            let actual = self.exact_argument_types(args, scope)?;
+            let mut matching = [first, second].into_iter().chain(candidates)
+                .filter(|(_, _, method)| Self::matches_argument_types(method, &actual));
+            let selected = matching.next()?;
+            if matching.next().is_some() {
+                return None;
+            }
+            selected
+        } else {
+            first
+        };
+        (!method.is_static()).then(|| (super::method_key(owner, index, method), method))
+    }
+
     fn static_primary_method(
         &self,
         primary: Option<&E>,
@@ -805,23 +885,25 @@ impl Admission<'_> {
         if candidates.clone().nth(1).is_none() {
             return None;
         }
-        let actual = args.iter()
-            .map(|arg| self.exact_argument_type(arg, scope))
-            .collect::<Option<Vec<_>>>()?;
+        let actual = self.exact_argument_types(args, scope)?;
         let mut identical = candidates.filter(|(_, method)| {
-            method.type_parameters().is_empty()
-                && super::instance_member_visible(self.class, class, method)
-                && method
-                    .params()
-                    .iter()
-                    .zip(&actual)
-                    .all(|((formal, _), actual)| formal == actual)
+            super::instance_member_visible(self.class, class, method)
+                && Self::matches_argument_types(method, &actual)
         });
         let (index, method) = identical.next()?;
         (identical.next().is_none()
             && must_be_static.is_none_or(|expected| method.is_static() == expected)
             && (!inert || method.body().is_some()))
             .then(|| (super::method_key(class, index, method), method))
+    }
+
+    fn exact_argument_types(&self, args: &[E], scope: &Scope) -> Option<Vec<JavaType>> {
+        args.iter().map(|arg| self.exact_argument_type(arg, scope)).collect()
+    }
+
+    fn matches_argument_types(method: &JavaMethod, actual: &[JavaType]) -> bool {
+        method.type_parameters().is_empty()
+            && method.params().iter().zip(actual).all(|((formal, _), actual)| formal == actual)
     }
 
     fn expanded_static_varargs(
@@ -1059,6 +1141,10 @@ impl Admission<'_> {
                     && matches!(left, JavaType::Class(_) | JavaType::Platform(_) | JavaType::Array(_)))
                     .then_some(left)
             }
+            E::BinOp { op: B::EagerAnd, left, right } if super::low_bit_mask(left, right).is_some() => {
+                let width = self.integer_width(left, scope)?.promote(self.integer_width(right, scope)?);
+                Some(JavaType::Primitive(if width == IntegerWidth::Long { "long" } else { "int" }.into()))
+            }
             E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => expr.literal_word_is_long().map(|long| {
                 JavaType::Primitive(if long { "long" } else { "int" }.into())
@@ -1123,6 +1209,10 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(target) = target.as_deref() {
+                    if let Some(port) = self.concrete_port_receiver(target, scope) {
+                        let (_, member) = self.port_member(port, method, args, scope)?;
+                        return Some(member.return_type().clone());
+                    }
                     if let Some(component) = self.generic_component_type(target, method, args.len(), scope) {
                         return Some(component);
                     }
@@ -1331,8 +1421,16 @@ impl Admission<'_> {
     fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
         let E::Ident(name) = target else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:605:13", None, None) };
         let binding = scope.get(name)?;
-        (super::integral(&binding.ty) || Kind::declared(&binding.ty) == Kind::Bool)
+        (super::integral(&binding.ty) || Kind::declared(self.program, &binding.ty) == Kind::Bool)
         .then_some(&binding.ty)
+    }
+
+    fn check_induction_expression_write(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.fixed_counter)) {
+            return Err(self.diagnostic("NORM-LOOP",
+                "a write to the induction slot during operand evaluation has no finite progress proof"));
+        }
+        Ok(())
     }
 
     fn expression(&self, expr: &E, scope: &Scope) -> Result<Kind, String> {
@@ -1367,17 +1465,30 @@ impl Admission<'_> {
     ) -> Result<Kind, String> {
         self.check_unbounded_parameter_use(expr)?;
         if let Some(field) = self.constant_field(expr, scope) {
-            return Ok(Kind::declared(field.java_type()));
+            return Ok(Kind::declared(self.program, field.java_type()));
         }
         let destination = target;
         let object_target = target.is_some_and(|ty| self.root_object_target(ty));
         let declared = || {
             self.declared_type(expr, scope)
                 .as_ref()
-                .map_or(Kind::Unresolved, Kind::declared)
+                .map_or(Kind::Unresolved, |ty| Kind::declared(self.program, ty))
         };
         Ok(match expr {
             E::Ident(name) => {
+                if let Some(binding) = scope.get(name) {
+                    if let Some(handler) = binding.caught_completion {
+                        let has_shape = !binding.initialized_final
+                            && matches!(&binding.ty, JavaType::Class(class) if self.layouts.contains_key(class));
+                        if !has_shape {
+                            return Err(self.diagnostic(
+                                "NORM-CATCH-TYPE",
+                                "reading a caught value needs a known source exception object layout",
+                            ));
+                        }
+                        self.call_sites.borrow_mut().catch_object_reads.insert(handler);
+                    }
+                }
                 if scope.get(name).and_then(Binding::blank_state)
                     .is_some_and(|blank| !blank.assigned_on_every_path)
                 {
@@ -1400,7 +1511,7 @@ impl Admission<'_> {
                     }
                 }
                 if let Some(ty) = self.declared_type(expr, scope) {
-                    Kind::declared(&ty)
+                    Kind::declared(self.program, &ty)
                 } else {
                     return Err(
                         self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
@@ -1428,13 +1539,13 @@ impl Admission<'_> {
                     let actual = self.expression(argument, scope)?;
                     let label = "local closure argument";
                     self.check_assignment_narrowing(Some(parameter), argument, scope, label)?;
-                    self.compatible(Kind::declared(parameter), actual, label)?;
+                    self.compatible(Kind::declared(self.program, parameter), actual, label)?;
                 }
                 self.call_sites.borrow_mut().methods.insert(
                     super::CallSiteBindings::site(expr),
                     super::CallSiteBinding { key, has_body: method.body().is_some(), static_primary: false },
                 );
-                Kind::declared(method.return_type())
+                Kind::declared(self.program, method.return_type())
             }
             E::Lit(JavaLit::Bool(_)) => Kind::Bool,
             E::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Char(_)) => Kind::Number,
@@ -1552,7 +1663,7 @@ impl Admission<'_> {
                             return Ok(Kind::Number);
                         }
                         use crate::decimal_bindings::{
-                            decimal_intrinsic, round_mode, DecimalIntrinsic,
+                            decimal_intrinsic, DecimalIntrinsic, RoundMode,
                         };
                         if let Some(intrinsic) =
                             decimal_intrinsic(self.program, self.class, &callee)
@@ -1563,10 +1674,14 @@ impl Admission<'_> {
                             };
                             let operands = match (intrinsic, args.as_slice()) {
                                 (DecimalIntrinsic::Multiply, [_, _]) => &args[..],
-                                (DecimalIntrinsic::Round, [_, scale, mode])
-                                    if round_mode(mode).is_some()
-                                        && self.expression(scale, scope)? == Kind::Number =>
-                                {
+                                (DecimalIntrinsic::Round, [_, scale, mode]) => {
+                                    let mode = RoundMode::parse(mode).ok_or_else(bad)?;
+                                    if self.expression(scale, scope)? != Kind::Number {
+                                        return Err(bad());
+                                    }
+                                    mode.check_guards(&mut |guard| {
+                                        self.condition(self.expression(guard, scope)?, "rounding mode condition")
+                                    })?;
                                     &args[..1]
                                 }
                                 _ => return Err(bad()),
@@ -1659,7 +1774,15 @@ impl Admission<'_> {
                 }
                 let static_primary =
                     self.static_primary_method(target.as_deref(), method, args.len(), scope);
-                let has_primary = static_primary.is_some();
+                let concrete_port = target.as_deref()
+                    .and_then(|target| self.concrete_port_receiver(target, scope));
+                let checked_port = concrete_port.map(|port| {
+                    self.port_member(port, method, args, scope).ok_or_else(|| self.diagnostic(
+                        "NORM-UNBOUND-CALL",
+                        &format!("no checked member for {}.{method}/{}", port.full_name(), args.len()),
+                    ))
+                }).transpose()?;
+                let has_primary = checked_port.is_none() && static_primary.is_some();
                 let expanded = self.expanded_static_varargs(target.as_deref(), method, args, scope);
                 let variadic = expanded
                     .as_ref()
@@ -1679,7 +1802,7 @@ impl Admission<'_> {
                     Some(member)
                 } else if let Some((class, receiver)) = computed {
                     self.bind_computed_receiver(class, receiver, expr, method, args, scope)?
-                } else if let Some((key, member)) = static_primary
+                } else if let Some((key, member)) = checked_port.or(static_primary)
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                 {
                     let binding = super::CallSiteBinding {
@@ -1740,12 +1863,12 @@ impl Admission<'_> {
                     if let Some((_, element)) = variadic.filter(|(fixed, _)| i >= *fixed) {
                         let label = format!("variadic argument {} of {method}", i + 1);
                         self.check_assignment_narrowing(Some(element), arg, scope, &label)?;
-                        self.compatible(Kind::declared(element), actual, &label)?;
+                        self.compatible(Kind::declared(self.program, element), actual, &label)?;
                         continue;
                     }
                     if let Some(callee) = callee {
                         let expected_type = &callee.params()[i].0;
-                        let expected = Kind::declared(expected_type);
+                        let expected = Kind::declared(self.program, expected_type);
                         if computed.is_some()
                             || variadic.is_some()
                             || callee.is_local_lambda_helper()
@@ -1854,7 +1977,7 @@ impl Admission<'_> {
                 for arg in args {
                     self.expression(arg, scope)?;
                 }
-                Kind::declared(java_type)
+                Kind::declared(self.program, java_type)
             }
             E::New { java_type, args } => {
                 let record = match java_type {
@@ -1899,7 +2022,7 @@ impl Admission<'_> {
                             scope,
                             &label,
                         )?;
-                        self.compatible(Kind::declared(field.java_type()), actual, &label)?;
+                        self.compatible(Kind::declared(self.program, field.java_type()), actual, &label)?;
                     }
                 }
                 declared()
@@ -1910,7 +2033,7 @@ impl Admission<'_> {
             } => {
                 for element in elements {
                     let actual = self.expression(element, scope)?;
-                    self.compatible(Kind::declared(element_type), actual, "array initializer")?;
+                    self.compatible(Kind::declared(self.program, element_type), actual, "array initializer")?;
                     self.check_assignment_narrowing(
                         Some(element_type),
                         element,
@@ -1948,11 +2071,28 @@ impl Admission<'_> {
                 } else {
                     self.expression(right_source, scope)?
                 };
+                if matches!(op, B::Eq | B::Ne) && left == Kind::Text && right == Kind::Text {
+                    let mut declarations = std::collections::BTreeSet::new();
+                    if self.literal_text_sources(left_source, scope, &mut declarations).is_some()
+                        && self.literal_text_sources(right_source, scope, &mut declarations).is_some()
+                    {
+                        self.call_sites.borrow_mut().literal_text_comparisons.insert(
+                            super::CallSiteBindings::site(expr), declarations,
+                        );
+                    }
+                }
                 if left == Kind::CalendarDate || right == Kind::CalendarDate {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
                         "the calendar-date carrier is a business value; no Java binary operation is admitted for it"));
                 }
                 if matches!(op, B::ShiftLeft | B::ShiftRight) {
+                    return Ok(Kind::Number);
+                }
+                if *op == B::EagerAnd
+                    && left.primitive_operand() == Kind::Number
+                    && right.primitive_operand() == Kind::Number
+                    && super::low_bit_mask(left_source, right_source).is_some()
+                {
                     return Ok(Kind::Number);
                 }
                 if matches!(op, B::EagerAnd | B::EagerOr | B::EagerXor) {
@@ -1975,7 +2115,7 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-DECIMAL-OP",
                         "Java operators do not perform BigDecimal arithmetic; use an explicit decimal operation"));
                 }
-                if left.is_native_decimal() || right.is_native_decimal() {
+                if !text_concat && (left.is_native_decimal() || right.is_native_decimal()) {
                     let numeric = left.numeric_union(right).ok_or_else(|| {
                         self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -1983,11 +2123,11 @@ impl Admission<'_> {
                         )
                     })?;
                     return match op {
-                        B::Add | B::Sub | B::Mul => Ok(numeric),
+                        B::Add | B::Sub | B::Mul | B::Div => Ok(numeric),
                         B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Ok(Kind::Bool),
                         _ => Err(self.diagnostic(
                             "NORM-DECIMAL-OP",
-                            "当前精确业务数值入口支持加、减、乘和比较，尚无该小数运算合同",
+                            "当前精确业务数值入口支持加、减、乘、可证明的精确除法和比较，尚无该小数运算合同",
                         )),
                     };
                 }
@@ -1999,6 +2139,9 @@ impl Admission<'_> {
                     }
                     B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Kind::Bool,
                     B::Add if text_concat => {
+                        if left.is_native_decimal() || right.is_native_decimal() {
+                            self.call_sites.borrow_mut().observes_native_decimal_display = true;
+                        }
                         let operand = match (left, right) {
                             (Kind::Number, Kind::Text) => Some(left_source),
                             (Kind::Text, Kind::Number) => Some(right_source),
@@ -2031,14 +2174,16 @@ impl Admission<'_> {
                 value,
                 is_compound,
             } => {
+                self.check_induction_expression_write(target, scope)?;
                 let ty = self
                     .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
                 self.assignment(target, value, *is_compound, scope)?;
-                Kind::declared(&ty)
+                Kind::declared(self.program, &ty)
             }
             E::UnaryOp { op, operand } => {
                 if matches!(*op, U::PreInc | U::PreDec | U::PostInc | U::PostDec) {
+                    self.check_induction_expression_write(operand, scope)?;
                     self.check_writable(operand, scope)?;
                 }
                 let kind = self.expression(operand, scope)?;
@@ -2051,6 +2196,10 @@ impl Admission<'_> {
                 if *op == U::Not {
                     self.condition(kind, "not operand")?;
                     Kind::Bool
+                } else if *op == U::Neg
+                    && !matches!(kind.primitive_operand(), Kind::Number | Kind::Float | Kind::Double)
+                {
+                    return Err(self.diagnostic("NORM-SOURCE-TYPE", "arithmetic negation requires a numeric operand"));
                 } else {
                     kind
                 }
@@ -2094,7 +2243,7 @@ impl Admission<'_> {
                 let boxed_null = match (yes, no) {
                     (Kind::Null, boxed) | (boxed, Kind::Null) if boxed.is_boxed() => Some(boxed),
                     (Kind::Null, primitive) | (primitive, Kind::Null) => target
-                        .map(Kind::declared)
+                        .map(|ty| Kind::declared(self.program, ty))
                         .filter(|boxed| boxed.is_boxed() && boxed.primitive_operand() == primitive),
                     _ => None,
                 };
@@ -2144,15 +2293,28 @@ impl Admission<'_> {
                 }
             }
             E::Cast { target_type, operand } => {
-                if self.expression(operand, scope)?.is_native_decimal() {
-                    return Err(self.diagnostic("NORM-DECIMAL-OP", "尚无原生小数转整数的取整合同"));
+                let source = self.expression(operand, scope)?.primitive_operand();
+                let JavaType::Primitive(target) = target_type else {
+                    return Ok(declared());
+                };
+                match (target.as_str(), source) {
+                    ("int" | "long", Kind::Float | Kind::Double) | ("long", Kind::Number) => Kind::Number,
+                    ("int", Kind::Number) => {
+                        match self.integer_width(operand, scope) {
+                            Some(IntegerWidth::IntFamily) => {}
+                            Some(IntegerWidth::Long) => {
+                                self.call_sites.borrow_mut().narrowing_int_casts
+                                    .insert(super::CallSiteBindings::site(expr));
+                            }
+                            None => return Err(super::error("NORM-EXPRESSION", self.id)),
+                        }
+                        Kind::Number
+                    }
+                    ("long", Kind::Ref) => declared(),
+                    ("int" | "long", _) => return Err(self.diagnostic("NORM-SOURCE-TYPE",
+                        "a primitive integer cast requires a numeric operand")),
+                    _ => declared(),
                 }
-                if super::java_int(target_type)
-                    && self.integer_width(operand, scope) != Some(IntegerWidth::Long)
-                {
-                    return Err(super::error("NORM-EXPRESSION", self.id));
-                }
-                declared()
             }
             E::ArrayAccess { target, index } => {
                 if self.expression(target, scope)? != Kind::Sequence {
@@ -2177,6 +2339,38 @@ impl Admission<'_> {
                 ), None, None)
             }
         })
+    }
+
+    fn literal_text_sources(
+        &self,
+        value: &E,
+        scope: &Scope,
+        declarations: &mut std::collections::BTreeSet<usize>,
+    ) -> Option<()> {
+        match value {
+            E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)) => Some(()),
+            E::Ternary { then_expr, else_expr, .. } => {
+                self.literal_text_sources(then_expr, scope, declarations)?;
+                self.literal_text_sources(else_expr, scope, declarations)
+            }
+            E::Ident(name) => {
+                let binding = scope.get(name)?.reference_local?;
+                let locals = self.literal_text_locals.borrow();
+                declarations.extend(locals.get(&binding)?.iter().copied());
+                declarations.insert(binding);
+                Some(())
+            }
+            _ => None,
+        }
+    }
+
+    fn remember_literal_text(&self, statement: &S, value: &E, scope: &Scope) {
+        let mut declarations = std::collections::BTreeSet::new();
+        if self.literal_text_sources(value, scope, &mut declarations).is_some() {
+            self.literal_text_locals
+                .borrow_mut()
+                .insert(super::CallSiteBindings::site(statement), declarations);
+        }
     }
 
     fn condition(&self, kind: Kind, label: &str) -> Result<(), String> {
@@ -2307,7 +2501,7 @@ impl Admission<'_> {
             | E::FieldAccess { .. }
             | E::MethodCall { .. }
             | E::Cast { .. }
-            | E::BinOp { op: B::ShiftLeft | B::ShiftRight, .. }
+            | E::BinOp { op: B::EagerAnd | B::ShiftLeft | B::ShiftRight, .. }
             | E::UnaryOp { op: U::BitNot, .. } => IntegerWidth::declared(&self.declared_type(expr, scope)?),
             _ => None,
         }
@@ -2349,6 +2543,27 @@ impl Admission<'_> {
         }
         use super::{BoxedScalar, IntegralSource};
         let source = self.declared_type(value, scope);
+        if let (Some(target @ JavaType::Class(_)), Some(actual @ JavaType::Class(_))) =
+            (expected, source.as_ref())
+        {
+            if let (Some(target_class), Some(actual_class)) =
+                (self.source_class(target), self.source_class(actual))
+            {
+                if !super::source_class_chain(self.program, actual_class).any(|class| {
+                    class.full_name() == target_class.full_name()
+                        || super::implements_specialization(self.program, class, target)
+                }) {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!(
+                            "{label} requires {}, got {}",
+                            target_class.full_name(),
+                            actual_class.full_name(),
+                        ),
+                    ));
+                }
+            }
+        }
         if let Some(enum_type) = expected.filter(|ty| {
             self.source_class(ty).is_some_and(|class| class.enum_members().is_some())
         }) {
@@ -2397,10 +2612,11 @@ impl Admission<'_> {
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)
             && self.integer_width(value, scope) == Some(IntegerWidth::Long)
         {
-            return Err(self.diagnostic(
-                "NORM-SOURCE-TYPE",
-                &format!("{label} cannot implicitly narrow a long expression"),
-            ));
+            let mut detail = format!("{label} cannot implicitly narrow a long expression");
+            if let Some(literal) = super::fixed_for::literal(value) {
+                detail.push_str(&format!(" (literal {literal})"));
+            }
+            return Err(self.diagnostic("NORM-SOURCE-TYPE", &detail));
         }
         if let (Some(JavaType::Primitive(name)), Some(literal)) =
             (expected, Self::signed_int_literal(value))
@@ -2451,17 +2667,15 @@ impl Admission<'_> {
         Ok(())
     }
 
-    fn writes_static_assembly_field(&self, target: &E, scope: &Scope) -> bool {
-        let Some(assembly) = self.assembly else {
-            return false;
-        };
+    fn invalid_static_assembly_write(&self, target: &E, scope: &Scope) -> Option<&'static str> {
+        let assembly = self.assembly?;
         let (receiver, name) = match target {
             E::Ident(name) if !scope.contains_key(name) => (None, name),
             E::FieldAccess { target, field } => (Some(target.as_ref()), field),
-            _ => return false,
+            _ => return None,
         };
         if !assembly.assembly_fields.contains(name) {
-            return false;
+            return None;
         }
         let owner = match receiver {
             None => Some(self.class),
@@ -2469,23 +2683,32 @@ impl Admission<'_> {
                 .declared_type(receiver, scope)
                 .and_then(|ty| self.source_class(&ty))
                 .or_else(|| match receiver {
-                    E::Ident(owner) if !scope.contains_key(owner) => self.program.find_class(owner),
+                    E::Ident(owner) if !scope.contains_key(owner)
+                        && super::source_field(self.program, self.class, owner).is_none() => {
+                        self.program.find_class(owner)
+                    }
                     _ => None,
                 }),
-        };
-        owner
-            .and_then(|owner| super::source_field(self.program, owner, name))
-            .is_some_and(|(owner, field)| {
-                owner.full_name() == assembly.owner && field.is_static() && !field.is_final()
+        }?;
+        let (owner, field) = super::source_field(self.program, owner, name)?;
+        (owner.full_name() == assembly.owner && field.is_static() && !field.is_final())
+            .then_some(if name == &assembly.field {
+                "the selected static receiver is assigned outside its assembly"
+            } else {
+                "cannot reassign a static field used by the certified startup assembly"
             })
     }
 
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
         self.check_unbounded_parameter_use(target)?;
-        if self.writes_static_assembly_field(target, scope) {
+        if let Some(detail) = self.invalid_static_assembly_write(target, scope) {
+            return Err(self.diagnostic("NORM-ENTRY-ASSEMBLY", detail));
+        }
+
+        if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.readonly_loop_slot)) {
             return Err(self.diagnostic(
-                "NORM-ENTRY-ASSEMBLY",
-                "cannot reassign a static field used by the certified startup assembly",
+                "NORM-LOOP",
+                "a loop body cannot modify the counter or the acquired bound used in its finite proof",
             ));
         }
         if let Some(field) = self.constant_field(target, scope) {
@@ -2616,6 +2839,20 @@ impl Admission<'_> {
                     ),
                 ));
             }
+            if let Some(binding) = scope.get(name) {
+                if binding.caught_completion.is_some() {
+                    return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                        &format!("reassigning catch variable {name} requires an executable exception object")));
+                }
+                if let Some(id) = binding.reference_local {
+                    let first_assignment = binding.blank_state().is_some_and(|blank| {
+                        !blank.assigned_on_some_path && !blank.first_write_needs_proof
+                    });
+                    if !first_assignment {
+                        self.reassigned_reference_locals.borrow_mut().insert(id);
+                    }
+                }
+            }
         }
         Ok(())
     }
@@ -2635,7 +2872,7 @@ impl Admission<'_> {
             {
                 // An initializer may assign to a later field by name. Only a
                 // read of its old value is subject to the forward-reference rule.
-                Kind::declared(self.binding(name, scope).ok_or_else(|| {
+                Kind::declared(self.program, self.binding(name, scope).ok_or_else(|| {
                     self.diagnostic("NORM-SOURCE-NAME", &format!("undeclared value {name}"))
                 })?)
             }
@@ -2651,15 +2888,16 @@ impl Admission<'_> {
                 target_type.as_ref()
             },
         )?;
-        if is_compound
-            && expected == Kind::Number
-            && actual.is_native_decimal()
-            && matches!(target, E::FieldAccess { .. })
-            && super::field_compound_rhs(value)
-                .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
-                .is_some()
-        {
-            return Ok(());
+        if is_compound && expected == Kind::Number && actual.is_native_decimal() {
+            let signed_int_array_slot = matches!(target, E::ArrayAccess { .. })
+                && matches!(target_type.as_ref(), Some(JavaType::Primitive(name)) if name == "int");
+            let integral_decimal_field = matches!(target, E::FieldAccess { .. })
+                && super::field_compound_rhs(value)
+                    .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
+                    .is_some();
+            if signed_int_array_slot || integral_decimal_field {
+                return Ok(());
+            }
         }
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
@@ -2760,6 +2998,15 @@ impl Admission<'_> {
                 _ => { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1480:1", None, None) },
             });
         let narrow = match inspected {
+            Some(kind @ ("float" | "double")) => {
+                let precision = if kind == "float" { 24 } else { 53 };
+                if !header.fits_native_decimal(precision) {
+                    return Err(not_proven(
+                        "floating counter, bound and steps must be exactly representable",
+                    ));
+                }
+                return Ok(());
+            }
             Some("int" | "long") => false,
             Some("short") => {
                 // The already-checked assignment proves the start fits short.
@@ -2857,10 +3104,16 @@ impl Admission<'_> {
                     if nullable.is_some() && matches!(ty, JavaType::Primitive(_)) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "nullable local requires a reference type"));
                     }
+                    self.remember_literal_text(statement, value, scope);
                     scope.insert(name.clone(), Binding {
+                        reference_local: matches!(&ty, JavaType::Class(_))
+                            .then(|| super::CallSiteBindings::site(statement)),
                         ty,
                         initialized_final: *is_final,
                         initialized_local: true,
+                        fixed_counter: false,
+                        readonly_loop_slot: false,
+                        caught_completion: None,
                         blank: None,
                     });
                 }
@@ -2883,14 +3136,23 @@ impl Admission<'_> {
                         }
                         let label = format!("initializer for {name}");
                         self.check_assignment_narrowing(Some(java_type), value, scope, &label)?;
-                        self.compatible(Kind::declared(java_type), actual, &label)?;
+                        self.compatible(Kind::declared(self.program, java_type), actual, &label)?;
+                        self.remember_literal_text(statement, value, scope);
                     }
                     scope.insert(name.clone(), Binding {
+                        reference_local: matches!(java_type, JavaType::Class(_))
+                            .then(|| super::CallSiteBindings::site(statement)),
                         ty: java_type.clone(),
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
+                        fixed_counter: false,
+                        readonly_loop_slot: false,
+                        caught_completion: None,
                         blank: (initializer.is_none()
-                            && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
+                            && super::initializer_directive(java_type, name, &body[index + 1..])
+                                .is_none_or(|directive| {
+                                    matches!(directive, normalizer_ir::local::LocalIr::Relation(_))
+                                }))
                             .then_some(Cell::new(BlankLocal {
                                 assigned_on_every_path: false,
                                 assigned_on_some_path: false,
@@ -2935,7 +3197,7 @@ impl Admission<'_> {
                     }
                     let actual = self.expression_in_context(value, scope, Some(return_type))?;
                     self.check_assignment_narrowing(Some(return_type), value, scope, "return")?;
-                    self.compatible(Kind::declared(return_type), actual, "return")?;
+                    self.compatible(Kind::declared(self.program, return_type), actual, "return")?;
                 }
                 S::Return(None) => {
                     if !matches!(self.method.return_type(), JavaType::Void) {
@@ -2964,8 +3226,12 @@ impl Admission<'_> {
                             } else {
                                 pattern.target.clone()
                             },
+                            reference_local: None,
                             initialized_final: false,
                             initialized_local: true,
+                            fixed_counter: false,
+                            readonly_loop_slot: false,
+                            caught_completion: None,
                             blank: None,
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
@@ -3090,6 +3356,7 @@ impl Admission<'_> {
                                 if let S::VarDecl { name, is_final, .. } = statement {
                                     let after = &group[name];
                                     let mut binding = Binding::plain(after.ty.clone());
+                                    binding.reference_local = after.reference_local;
                                     binding.initialized_local = false;
                                     binding.blank = Some(Cell::new(BlankLocal {
                                         assigned_on_every_path: false,
@@ -3125,8 +3392,23 @@ impl Admission<'_> {
                 }
                 S::Try { resource, body, catches, finally_block } => {
                     let mut body_scope = with_unproved_first_writes(scope);
-                    if let Some(resource) = resource {
-                        self.block(std::slice::from_ref(resource.as_ref()), &mut body_scope)?;
+                    if let Some(resource) = resource.as_deref() {
+                        if let S::ExprStmt(E::Ident(name)) = resource {
+                            let binding = scope.get(name).filter(|slot| slot.initialized_local)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs an initialized local binding"))?;
+                            let (class, id) = self.source_class(&binding.ty).zip(binding.reference_local)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs a concrete source class"))?;
+                            let close = super::closed_resource_close(self.program, class)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs a bound close method"))?;
+                            self.resource_reference_locals.borrow_mut().push((id, name.clone()));
+                            self.call_sites.borrow_mut().resource_references
+                                .insert(super::CallSiteBindings::site(resource), close);
+                        } else {
+                            self.block(std::slice::from_ref(resource), &mut body_scope)?;
+                        }
                     }
                     self.block(body, &mut body_scope)?;
                     for handler in catches {
@@ -3137,6 +3419,7 @@ impl Admission<'_> {
                         // models type-only exception objects; in particular a
                         // multi-catch binding is implicitly final in Java.
                         binding.initialized_final = handler.exception_classes().len() > 1;
+                        binding.caught_completion = Some(super::CallSiteBindings::site(handler));
                         handler_scope.insert(handler.var_name().into(), binding);
                         self.block(handler.body(), &mut handler_scope)?;
                     }
@@ -3161,11 +3444,40 @@ impl Admission<'_> {
                                     "native exception payload requires the checked String overload, not a cause or another type"));
                             }
                         }
-                    } else {
-                        self.expression(value, scope)?;
+                    } else if !matches!(value, E::Lit(JavaLit::Null))
+                        && !matches!(value, E::Ident(name) if scope.get(name)
+                            .is_some_and(|binding| binding.caught_completion.is_some()))
+                    {
+                        let declared = self.declared_type(value, scope);
+                        let object = matches!(&declared, Some(JavaType::Class(name))
+                            if self.exceptions.contains_key(name) && self.layouts.contains_key(name));
+                        if object {
+                            self.expression(value, scope)?;
+                            self.call_sites.borrow_mut().object_throws
+                                .insert(super::CallSiteBindings::site(statement));
+                        } else if let Some(name) = super::type_only_throw_name(statement) {
+                            if super::exception_name(self.program, name, self.exceptions).is_none() {
+                                return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                                    "throw requires a value of a bound exception type"));
+                            }
+                            self.expression(value, scope)?;
+                        } else {
+                            return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                                "throw requires a value of a bound source exception type"));
+                        }
                     }
                 }
                 S::ExprStmt(value) => { self.expression(value, scope)?; }
+                S::For { init: Some(init), .. }
+                    if self.unproved_declared_loop == Some(super::CallSiteBindings::site(statement)) =>
+                {
+                    let declarations = match init.as_ref() {
+                        S::Block(declarations) => declarations.as_slice(),
+                        declaration => std::slice::from_ref(declaration),
+                    };
+                    self.block(declarations, &mut with_unproved_first_writes(scope))?;
+                    return Err(super::error("NORM-LOOP", self.id));
+                }
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
                 S::For { init: Some(init), cond, update: Some(update), body } => {
@@ -3176,6 +3488,55 @@ impl Admission<'_> {
                     );
                     if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
+                        let resolve = |receiver: &E, field: &str| {
+                            let ty = self.stable_loop_receiver(receiver, scope)?;
+                            let owner = self.source_class(&ty)?;
+                            super::source_field(self.program, owner, field)
+                        };
+                        let same_slot = |left: &E, right: &E, field: &str| {
+                            let (left_owner, declaration) = resolve(left, field)?;
+                            let (right_owner, _) = resolve(right, field)?;
+                            (left_owner.full_name() == right_owner.full_name())
+                                .then_some(declaration.java_type())
+                        };
+                        let [start, test, update] = header.receivers;
+                        if let Some(E::FieldAccess { field, .. }) = header.progress_target() {
+                            let condition = cond.as_ref().expect_invariant("a progress field has a test");
+                            self.condition(self.expression(condition, scope)?, "for condition")?;
+                            let writer = header.progress_receiver()
+                                .expect_invariant("the progress proof identifies its writer");
+                            let limits = same_slot(start, update, header.field)
+                                .zip(same_slot(test, writer, field))
+                                .and_then(|(cursor, progress)| header.progress_limits(cursor, progress))
+                                .ok_or_else(|| self.diagnostic("NORM-LOOP",
+                                    "the cursor and body progress need independently proved native bounds on their original fields"))?;
+                            self.call_sites.borrow_mut().field_progress_limits.insert(
+                                super::CallSiteBindings::site(statement), limits,
+                            );
+                        } else if header.uses_this() {
+                            let valid_state = self.closed_receiver
+                                && !self.method.is_constructor()
+                                && !self.method.is_static()
+                                && self.class.fields().iter().any(|field| {
+                                    field.name() == header.field && super::entry_state(self.class, field)
+                                        && header.fits_header_range(field.java_type())
+                                });
+                            if !valid_state || !body.iter().all(|statement| {
+                                matches!(statement, S::Assign { target: E::Ident(name), .. }
+                                    if scope.contains_key(name))
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "the counted receiver field needs declared entry state, a native range without wrap, and a local-only body"));
+                            }
+                        } else {
+                            let valid_slot = same_slot(start, test, header.field)
+                                .zip(same_slot(start, update, header.field))
+                                .is_some_and(|(cursor, _)| header.fits_header_range(cursor));
+                            if !valid_slot {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "the counted field needs one declaration through stable paths and a native range without wrap"));
+                            }
+                        }
                     } else if let Some((_, target, value)) = assignment {
                         self.assignment(target, value, false, &loop_scope)?;
                     } else if let S::Block(declarations) = init.as_ref() {
@@ -3188,18 +3549,35 @@ impl Admission<'_> {
                             binding.initialized() && proof.accepts_bound_type(&binding.ty)
                         });
                         let valid_flag = scope.get(proof.flag).is_some_and(|binding| {
-                            binding.initialized() && Kind::declared(&binding.ty) == Kind::Bool
+                            binding.initialized() && Kind::declared(self.program, &binding.ty) == Kind::Bool
                         });
                         if !valid_bound || !valid_flag || !scope.contains_key(proof.target) {
                             return Err(self.diagnostic("NORM-LOOP",
                                 "the repeated write requires a native integer bound and stable Boolean and destination locals"));
                         }
                     }
-                    if super::fixed_for::BoundedControlFor::from_header(
+                    if let Some(header) = super::fixed_for::BoundedControlFor::from_header(
                         Some(init.as_ref()), cond.as_ref(), Some(update), body,
-                    ).is_some() {
-                        let condition = cond.as_ref().expect_invariant("closed induction condition");
-                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                    ) {
+                        if let Some(condition) = cond {
+                            self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        }
+                        if let Some((bound, _)) = header.inactive_tail {
+                            if !scope.get(bound).is_some_and(|slot| {
+                                slot.initialized_local && header.covers_bound_width(&slot.ty)
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "skipping an inactive loop tail needs an acquired local bound within the counter range"));
+                            }
+                        }
+                        if let Some((bound, start)) = header.moving_bound {
+                            if !scope.get(bound).is_some_and(|slot| {
+                                slot.initialized_local && header.moving_bound_fits(&slot.ty, start)
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "opposing induction steps need a local bound and a native range without wrap"));
+                            }
+                        }
                     }
                     if let Some(header) = super::fixed_for::AcquiredStartFor::from_source(
                         Some(init), cond.as_ref(), Some(update), body,
@@ -3213,19 +3591,71 @@ impl Admission<'_> {
                             super::CallSiteBindings::site(statement), bound,
                         );
                     }
-                    if let (Some(_), E::Assign { target, value, is_compound }) =
-                        (&field_counter, update)
+                    if let Some(sum) = super::fixed_for::IntegerSumFor::from_source(
+                        Some(init), cond.as_ref(), Some(update), body,
+                    ) {
+                        let is_local = |name: &str, kind: &str| scope.get(name).is_some_and(|slot| {
+                            slot.initialized_local
+                                && matches!(&slot.ty, JavaType::Primitive(ty) if ty == kind)
+                        });
+                        if !is_local(sum.upper, "int") || !is_local(sum.accumulator, "long")
+                        {
+                            return Err(self.diagnostic("NORM-LOOP",
+                                "an integer interval sum needs an int upper bound and a long accumulator"));
+                        }
+                        let condition = cond.as_ref().expect_invariant("an interval induction has a test");
+                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                            super::CallSiteBindings::site(statement), sum.bound(),
+                        );
+                    }
+                    let fixed = super::fixed_for::FixedFor::from_header(
+                        Some(init), cond.as_ref(), Some(update),
+                    );
+                    let acquired_end = super::fixed_for::AcquiredEndFor::from_for(statement);
+                    if let Some(header) = &acquired_end {
+                        let condition = cond.as_ref().expect_invariant("an acquired end has a test");
+                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        let bound = scope.get(header.end)
+                            .filter(|slot| slot.initialized_local)
+                            .and_then(|slot| header.bound(&slot.ty))
+                            .ok_or_else(|| self.diagnostic("NORM-LOOP",
+                                "an acquired induction bound must be an initialized native integer local"))?;
+                        self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                            super::CallSiteBindings::site(statement), bound,
+                        );
+                    }
+                    if let Some(header) = &fixed {
+                        // Its own update has already been classified by the
+                        // header proof, even when it reuses an outer counter.
+                        loop_scope.get_mut(header.counter).expect_invariant(
+                            "the fixed induction setup established its counter",
+                        ).fixed_counter = false;
+                    }
+                    if let (true, E::Assign { target, value, is_compound }) =
+                        (field_counter.is_some() || fixed.is_some(), update)
                     {
-                        // The source discards the update result. Check this
-                        // field lvalue as a store, not as a local value-producing assignment.
+                        // A proved header discards its update result. Check
+                        // the lvalue with its ordinary store conversion.
                         self.assignment(target, value, *is_compound, &loop_scope)?;
                     } else {
                         self.expression(update, &loop_scope.clone())?;
                     }
+                    if let Some(header) = &fixed {
+                        loop_scope.get_mut(header.counter).expect_invariant(
+                            "the fixed induction setup established its counter",
+                        ).fixed_counter = true;
+                    }
+                    if let Some(header) = acquired_end {
+                        for name in [header.counter, header.end] {
+                            loop_scope.get_mut(name)
+                                .expect_invariant("the acquired loop operands are bound")
+                                .readonly_loop_slot = true;
+                        }
+                    }
                     self.block(body, &mut loop_scope)?;
                     if assignment.is_some() {
-                        let header = super::fixed_for::FixedFor::from_header(Some(init), cond.as_ref(), Some(update))
-                            .expect_invariant("structural admission proved the fixed assignment counter");
+                        let header = fixed.expect_invariant("structural admission proved the fixed assignment counter");
                         self.prove_initialized_counter(&header, body, scope)?;
                     }
                 }
@@ -3246,18 +3676,65 @@ impl Admission<'_> {
                     loop_scope.insert(var_name.clone(), Binding::plain(slot.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
-                S::LocalIr(_) if self.class.fields().iter().any(|f| self.unmodeled_receiver_field(f)) =>
-                    return Err(self.diagnostic("NORM-ENTRY-STATE",
-                        "cannot prove plain receiver fields are unused by local semantic directives")),
                 S::LocalIr(directive) => {
+                    use normalizer_ir::local::LocalIr;
+                    // Directive operands resolve through their declared bindings.
+                    // Ordinary Java receiver fields do not enter that scope.
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
-                        if matches!(directive, normalizer_ir::local::LocalIr::ProjectedUnionCount { .. })
+                        if matches!(directive, LocalIr::ProjectedUnionCount { .. })
                             && !scope.get(name).is_some_and(|binding| super::integral(&binding.ty))
                         {
                             return Err(self.diagnostic("NORM-PROJECT",
                                 "a projected union count needs an integer destination local"));
                         }
+                    }
+                    match directive {
+                        LocalIr::Relation(query) => {
+                            if let Some(local) = scope.get_mut(&query.binding) {
+                                if let Some(blank) = &mut local.blank {
+                                    let blank = blank.get_mut();
+                                    if query.accumulate && !blank.assigned_on_every_path {
+                                        return Err(self.diagnostic(
+                                            "NORM-SOURCE-TYPE",
+                                            &format!("local {} must be assigned before it is read", query.binding),
+                                        ));
+                                    }
+                                    blank.assigned_on_every_path = true;
+                                    blank.assigned_on_some_path = true;
+                                    local.initialized_local = true;
+                                }
+                            }
+                        }
+                        LocalIr::LocalMapEmpty { binding } => {
+                            if let Some(local) = scope.get_mut(binding) {
+                                let concrete = matches!(&local.ty, JavaType::Class(name)
+                                    if self.program.find_class(name).is_some_and(|class| !class.is_interface()));
+                                if concrete {
+                                    if let Some(blank) = &mut local.blank {
+                                        let blank = blank.get_mut();
+                                        if let Some(declaration) = local.reference_local {
+                                            self.call_sites.borrow_mut().local_map_declarations.insert(declaration);
+                                        }
+                                        blank.assigned_on_every_path = true;
+                                        blank.assigned_on_some_path = true;
+                                        local.initialized_local = true;
+                                    }
+                                }
+                            }
+                        }
+                        LocalIr::LocalMapPut { binding: source, .. }
+                        | LocalIr::LocalMapGet { source, .. } => {
+                            if scope.get(source).and_then(Binding::blank_state)
+                                .is_some_and(|blank| !blank.assigned_on_every_path)
+                            {
+                                return Err(self.diagnostic(
+                                    "NORM-SOURCE-TYPE",
+                                    &format!("local {source} must be assigned before it is read"),
+                                ));
+                            }
+                        }
+                        _ => {}
                     }
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {
@@ -3266,6 +3743,28 @@ impl Admission<'_> {
                         "loop condition",
                     )?;
                     self.block(body, &mut with_unproved_first_writes(scope))?;
+                    if matches!(statement, S::While { .. }) {
+                        let local_type = |name: &str| scope.get(name)
+                            .filter(|slot| slot.initialized_local)
+                            .map(|slot| &slot.ty);
+                        let is_int = |name: &str| local_type(name).is_some_and(super::java_int);
+                        let is_total_local = |name: &str| matches!(local_type(name),
+                            Some(JavaType::Primitive(kind)) if matches!(kind.as_str(), "int" | "long" | "boolean"));
+                        let field_type = |receiver: &str, name: &str| {
+                            let class = self.source_class(local_type(receiver)?)?;
+                            let (_, field) = super::source_field(self.program, class, name)?;
+                            (!field.is_static()).then(|| field.java_type())
+                        };
+                        let bound = super::fixed_for::last_while_iteration(cond, body, is_int, is_total_local)
+                            .or_else(|| super::fixed_for::acquired_field_while(cond, body, field_type, |name| {
+                                scope.contains_key(name)
+                            }));
+                        if let Some(bound) = bound {
+                            self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                                super::CallSiteBindings::site(statement), bound,
+                            );
+                        }
+                    }
                 }
                 S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
                 S::For { .. } => {}
@@ -3508,9 +4007,11 @@ pub(super) fn validate(
     id: &str,
     body: &[S],
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
+    exceptions: &BTreeMap<String, String>,
     static_constants: &super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
+    unproved_declared_loop: Option<usize>,
 ) -> Result<
     (
         super::CallSiteBindings,
@@ -3535,9 +4036,14 @@ pub(super) fn validate(
         .iter()
         .map(|(ty, name)| {
             let binding = Binding {
+                reference_local: matches!(ty, JavaType::Class(_))
+                    .then(|| super::CallSiteBindings::site(name)),
                 ty: ty.clone(),
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
+                fixed_counter: false,
+                readonly_loop_slot: false,
+                caught_completion: None,
                 blank: None,
             };
             (name.clone(), binding)
@@ -3549,13 +4055,18 @@ pub(super) fn validate(
         method,
         id,
         layouts,
+        exceptions,
         static_constants,
         closed_receiver,
         assembly,
+        unproved_declared_loop,
         initializer_fields_before: Default::default(),
         call_sites: Default::default(),
         product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
+        reassigned_reference_locals: Default::default(),
+        literal_text_locals: Default::default(),
+        resource_reference_locals: Default::default(),
     };
     if method.initializes_instance() {
         for (fields_before, block) in class.instance_initializers() {
@@ -3565,6 +4076,15 @@ pub(super) fn validate(
         check.initializer_fields_before.set(None);
     }
     check.block(body, &mut scope)?;
+    check.call_sites.borrow_mut().literal_text_comparisons.retain(|_, declarations| {
+        declarations.is_disjoint(&check.reassigned_reference_locals.borrow())
+    });
+    for (id, name) in check.resource_reference_locals.borrow().iter() {
+        if check.reassigned_reference_locals.borrow().contains(id) {
+            return Err(check.diagnostic("NORM-SOURCE-TYPE",
+                &format!("resource reference {name} must be final or effectively final")));
+        }
+    }
     Ok((
         check.call_sites.into_inner(),
         check.local_receiver_owners.into_inner(),

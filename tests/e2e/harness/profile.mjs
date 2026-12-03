@@ -47,8 +47,9 @@ export function assertProfile(mode, input) {
         });
       if (result.error) throw result.error;
       assert.equal(result.signal, null, file + ': CLI terminated by signal');
-      assertRejection(result, file, ['[NORM-PROJECT]',
-        'business entry needs an unambiguous project-relative source path and invocation'], 'PREPROCESS_REQUIRED');
+      assertRejection(result, file, ['[NORM-PROJECT]', 'stage=carrier',
+        'business entry needs an unambiguous project-relative source path and invocation'],
+      'PREPROCESS_REQUIRED', 'location=kernel-input/1');
     } finally {
       renameSync(badFile, originalFile);
     }

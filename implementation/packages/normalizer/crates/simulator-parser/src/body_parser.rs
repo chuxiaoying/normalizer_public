@@ -652,7 +652,8 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
-        let body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
+        bind_loop_exits(&mut body);
         Ok(JavaStatement::For {
             init,
             cond: condition,
@@ -722,33 +723,57 @@ impl<'a> Parser<'a> {
         Ok(JavaStatement::Throw(expr))
     }
 
+    fn parse_resource_header(&mut self) -> Result<JavaStatement, ParseError> {
+        if !self.eat_keyword("final") {
+            let start = self.pos;
+            if let Some(name) = self.read_ident() {
+                self.eat_char(b';');
+                self.skip_ws();
+                if self.peek().is_none() {
+                    self.require_local_binding_name(&name)?;
+                    return Ok(JavaStatement::ExprStmt(JavaExpr::Ident(name)));
+                }
+            }
+            self.pos = start;
+        }
+        let java_type = parse_type(self)
+            .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
+        let name = self
+            .read_ident()
+            .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource binding"))?;
+        self.require_local_binding_name(&name)?;
+        self.require_delimiter(
+            b'=',
+            "[JAVA-RESOURCE] expected one initialized local resource",
+        )?;
+        let initializer = self.parse_expression()?;
+        self.eat_char(b';');
+        self.skip_ws();
+        if self.peek().is_some() {
+            return Err(self.err("[JAVA-RESOURCE] expected ')' after the local resource"));
+        }
+        Ok(JavaStatement::VarDecl {
+            java_type,
+            name,
+            initializer: Some(initializer),
+            is_final: true,
+            nullable: None,
+        })
+    }
+
     fn parse_try(&mut self) -> Result<JavaStatement, ParseError> {
         self.skip_ws();
         let resource = if self.eat_char(b'(') {
-            self.eat_keyword("final");
-            let java_type = parse_type(self)
-                .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
-            let name = self
-                .read_ident()
-                .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource binding"))?;
-            self.require_local_binding_name(&name)?;
-            self.require_delimiter(
-                b'=',
-                "[JAVA-RESOURCE] expected one initialized local resource",
+            // Establish the header's closing delimiter before interpreting
+            // its initializer. The protected block belongs to the statement.
+            let header_at = self.pos;
+            let header = self.skip_balanced_body(
+                b'(', b')', "[JAVA-RESOURCE] expected ')' after the local resource",
             )?;
-            let initializer = self.parse_expression()?;
-            self.eat_char(b';');
-            self.require_delimiter(
-                b')',
-                "[JAVA-RESOURCE] expected ')' after the local resource",
-            ).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: simulator-parser/src/body_parser.rs:703:1", None, None));
-            Some(Box::new(JavaStatement::VarDecl {
-                java_type,
-                name,
-                initializer: Some(initializer),
-                is_final: true,
-                nullable: None,
-            }))
+            let mut parser = self.body_fragment(header, header_at);
+            let declaration = parser.parse_resource_header()
+                .map_err(|error| self.rebase_slice(header_at, error))?;
+            Some(Box::new(declaration))
         } else {
             None
         };
@@ -1039,9 +1064,12 @@ impl<'a> Parser<'a> {
 
     /// 赋值表达式 `target = value`（右结合，优先级低于三元）。
     fn parse_assignment(&mut self) -> Result<JavaExpr, ParseError> {
+        self.skip_ws();
+        let target_at = self.pos;
         let target = self.parse_ternary()?;
         self.skip_ws();
         if self.peek() == Some(b'=') {
+            self.check_receiver_write(&target, target_at)?;
             self.pos += 1;
             let value = self.parse_assignment()?;
             return Ok(JavaExpr::Assign {
@@ -1051,6 +1079,7 @@ impl<'a> Parser<'a> {
             });
         }
         if let Some(op) = self.try_compound_assign_op() {
+            self.check_receiver_write(&target, target_at)?;
             if matches!(
                 op,
                 JavaBinOp::EagerAnd | JavaBinOp::EagerOr | JavaBinOp::EagerXor
@@ -1073,6 +1102,13 @@ impl<'a> Parser<'a> {
             });
         }
         Ok(target)
+    }
+
+    fn check_receiver_write(&self, target: &JavaExpr, at: usize) -> Result<(), ParseError> {
+        if matches!(target, JavaExpr::Ident(name) if name == "this") {
+            return Err(self.receiver_write_error(at));
+        }
+        Ok(())
     }
 
     /// 三元 `c ? a : b`（右结合）。
@@ -1223,7 +1259,10 @@ impl<'a> Parser<'a> {
         // 前置 ++ / --
         if self.starts_with("++") {
             self.pos += 2;
+            self.skip_ws();
+            let target_at = self.pos;
             let inner = self.parse_unary()?;
+            self.check_receiver_write(&inner, target_at)?;
             return Ok(JavaExpr::UnaryOp {
                 op: JavaUnaryOp::PreInc,
                 operand: Box::new(inner),
@@ -1231,7 +1270,10 @@ impl<'a> Parser<'a> {
         }
         if self.starts_with("--") {
             self.pos += 2;
+            self.skip_ws();
+            let target_at = self.pos;
             let inner = self.parse_unary()?;
+            self.check_receiver_write(&inner, target_at)?;
             return Ok(JavaExpr::UnaryOp {
                 op: JavaUnaryOp::PreDec,
                 operand: Box::new(inner),
@@ -1404,6 +1446,8 @@ impl<'a> Parser<'a> {
 
     /// 后缀链：`.field` / `.method(args)` / `[idx]` / `++` / `--`。
     fn parse_postfix(&mut self) -> Result<JavaExpr, ParseError> {
+        self.skip_ws();
+        let target_at = self.pos;
         let mut expr = self.parse_primary()?;
         loop {
             self.skip_ws();
@@ -1440,12 +1484,14 @@ impl<'a> Parser<'a> {
                 }
                 _ => {
                     if self.starts_with("++") {
+                        self.check_receiver_write(&expr, target_at)?;
                         self.pos += 2;
                         expr = JavaExpr::UnaryOp {
                             op: JavaUnaryOp::PostInc,
                             operand: Box::new(expr),
                         };
                     } else if self.starts_with("--") {
+                        self.check_receiver_write(&expr, target_at)?;
                         self.pos += 2;
                         expr = JavaExpr::UnaryOp {
                             op: JavaUnaryOp::PostDec,

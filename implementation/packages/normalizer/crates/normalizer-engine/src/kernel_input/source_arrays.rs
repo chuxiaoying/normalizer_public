@@ -25,6 +25,11 @@ pub(super) enum ConcreteLocalArray {
         length: Expr,
         identity: i64,
     },
+    Projection {
+        source: String,
+        field: String,
+        identity: i64,
+    },
 }
 
 impl LocalIntArray {
@@ -69,6 +74,7 @@ impl ConcreteLocalArray {
         match self {
             Self::Initialized { values, .. } => b::lit_int(values.len() as i64),
             Self::Zeroed { length, .. } => length.clone(),
+            Self::Projection { source, .. } => borrowed_array_length(source),
         }
     }
 
@@ -76,14 +82,15 @@ impl ConcreteLocalArray {
         match self {
             Self::Initialized { values, .. } => Some(values.len() as i64),
             Self::Zeroed { length, .. } => literal_integer(length),
+            Self::Projection { .. } => None,
         }
     }
 
     pub(super) fn reference(&self) -> Expr {
         match self {
-            Self::Initialized { identity, .. } | Self::Zeroed { identity, .. } => {
-                b::heap_ref(*identity)
-            }
+            Self::Initialized { identity, .. }
+            | Self::Zeroed { identity, .. }
+            | Self::Projection { identity, .. } => b::heap_ref(*identity),
         }
     }
 
@@ -92,7 +99,30 @@ impl ConcreteLocalArray {
         // enumerate initialized slots or previously written in-bounds slots.
         match self {
             Self::Initialized { values, .. } => values[index as usize].clone(),
+            _ => self.initial_symbolic_value(&b::lit_int(index)),
+        }
+    }
+
+    fn initial_symbolic_value(&self, index: &Expr) -> Expr {
+        match self {
             Self::Zeroed { .. } => b::lit_int(0),
+            Self::Projection { source, field, .. } => {
+                if index.as_lit().and_then(math::Lit::as_integer).is_some_and(|n| n == 0.into()) {
+                    r::relation_first_value(
+                        RelationExpr::base(source, "r"),
+                        b::row_value(format!("r.{field}")),
+                        b::lit_null(),
+                    )
+                } else {
+                    r::relation_nth_value(
+                        RelationExpr::RecordProjection { source: source.clone(), field: field.clone() },
+                        index.clone(),
+                    )
+                }
+            }
+            Self::Initialized { .. } => {
+                normalizer_feedback::unreachable!("initialized array reads use its acquired slots")
+            }
         }
     }
 }
@@ -117,20 +147,6 @@ fn array_root(value: Value) -> Result<(String, Expr)> {
         ));
     };
     Ok((name, null))
-}
-
-fn index_value(index: Value) -> Result<i64> {
-    (need(
-        index.ty() == Ty::Integer,
-        "array subscript must be an exact integer",
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:131:1", None, None));
-    let value = literal_integer(&index.scalar()?)
-        .ok_or_else(|| fail("array subscript must be a constant"))?;
-    (need(
-        i32::try_from(value).is_ok(),
-        "array subscript outside Java int range",
-    )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:137:1", None, None));
-    Ok(value)
 }
 
 fn initial_array(root: &str) -> RelationExpr {
@@ -223,7 +239,8 @@ impl Engine<'_> {
                 let no = self.array_return_reference(Value::LocalIntArray((**no).clone()))?;
                 return Ok(b::case_when(vec![(guard.clone(), yes)], no));
             }
-            Value::Sequence { item: Ty::Integer, .. } => b::heap_ref(self.heap.new_path_object().id()),
+            Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. } =>
+                b::heap_ref(self.heap.new_path_object().id()),
             _ => return Err(fail("integer array return requires an acquired array")),
         };
         let identity = reference.as_heap_ref().expect_invariant("array return has a reference");
@@ -354,25 +371,18 @@ impl Engine<'_> {
                         self.snapshot_local_choice(yes, &b::and(path.clone(), guard.clone()))?;
                     let other = self
                         .snapshot_local_choice(no, &b::and(path.clone(), b::not(guard.clone())))?;
-                    // Choice observes possible values, not array identity, order,
-                    // multiplicity or probability. The underlying arrays keep
-                    // their own identities for all other source operations.
-                    let constant_support = |values: &[Expr]| {
-                        values
-                            .iter()
-                            .map(|value| value.as_lit()?.as_integer())
-                            .collect::<Option<BTreeSet<_>>>()
-                    };
-                    let same_support = a == other
-                        || constant_support(&a).is_some_and(|support| {
-                            constant_support(&other).is_some_and(|other| support == other)
-                        });
-                    need(same_support, "conditional local array choice needs a closed candidate snapshot for each path")?;
+                    need(a == other, "conditional local array choice needs a closed candidate snapshot for each path")?;
                     Ok(a)
                 }
             };
         }
         let array = array.concrete();
+        if let ConcreteLocalArray::Projection { source, .. } = array {
+            let empty = b::eq(borrowed_array_length(source), b::lit_int(0));
+            if self.condition_under_path(empty, path).as_bool() == Some(true) {
+                return Ok(Vec::new());
+            }
+        }
         let reference = array.reference();
         let length = array.closed_length()
             .ok_or_else(|| fail("local member choice needs a closed candidate snapshot"))?;
@@ -387,6 +397,11 @@ impl Engine<'_> {
             self.budget();
             values.push(self.read_local_array_slot(array, &reference, slot, path));
         }
+        // An explicit choice observes possible acquired values. The local
+        // array itself still has its original identity and slot order.
+        let order = self.execution_order(values.iter().any(Expr::has_heap_ref));
+        values.sort_by_cached_key(|value| math::canonical_order_key(value, &order));
+        values.dedup();
         Ok(values)
     }
 
@@ -396,6 +411,56 @@ impl Engine<'_> {
 
     fn source_array_reference(&mut self, root: &str) -> Expr {
         b::heap_ref(self.source_array_identity(root))
+    }
+
+    fn observed_array_reference(&mut self, name: &str) -> Expr {
+        let identity = self.source_array_identity(name);
+        let state = self.source_objects.state_bindings.iter().find_map(|(&binding, root)| {
+            (source_state_symbol(root) == name).then_some(binding)
+        });
+        if let Some(binding) = state {
+            self.source_objects.compared_states.insert(identity, (binding, Vec::new()));
+        } else {
+            self.source_objects.compared_parameters.insert(identity, name.to_owned());
+        }
+        b::heap_ref(identity)
+    }
+
+    pub(super) fn borrowed_array_reference_value(&mut self, value: &Value) -> Result<Expr> {
+        match value {
+            Value::Sequence { item: Ty::Integer, name, .. } => Ok(self.observed_array_reference(name)),
+            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
+                vec![(guard.clone(), self.borrowed_array_reference_value(yes)?)],
+                self.borrowed_array_reference_value(no)?,
+            )),
+            _ => Err(fail("replacing an array state requires an acquired input or state array")),
+        }
+    }
+
+    pub(super) fn borrowed_array_from_reference(&self, reference: &Expr) -> Result<Value> {
+        if let Some(id) = reference.as_heap_ref() {
+            let (name, null) = if let Some(name) = self.source_objects.compared_parameters.get(&id) {
+                let null = if self.entry_context.parameter_type(name) == Some("number[]?") {
+                    b::eq(reference.clone(), b::lit_null())
+                } else {
+                    b::lit_bool(false)
+                };
+                (name.clone(), null)
+            } else {
+                let (binding, _) = self.source_objects.compared_states.get(&id)
+                    .expect_invariant("a stored array reference retains its source");
+                let root = &self.source_objects.state_bindings[binding];
+                (source_state_symbol(root), b::lit_bool(false))
+            };
+            return Ok(Value::Sequence { item: Ty::Integer, name, null });
+        }
+        let (arms, fallback) = reference.as_total_case_when()
+            .expect_invariant("an array field stores an acquired array or a complete selection");
+        let mut value = self.borrowed_array_from_reference(fallback)?;
+        for (guard, reference) in arms.iter().rev() {
+            value = select_symbolic(guard.clone(), self.borrowed_array_from_reference(reference)?, value)?;
+        }
+        Ok(value)
     }
 
     pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Expr {
@@ -411,12 +476,108 @@ impl Engine<'_> {
         self.normal_path(path)
     }
 
+    fn local_text_array_length(&mut self, reference: &Expr, path: Expr) -> Result<Expr> {
+        if path.as_bool() == Some(false) {
+            return Ok(b::lit_null());
+        }
+        if reference.is_null() {
+            self.throw_source_on_path(path, "java.lang.NullPointerException");
+            return Ok(b::lit_null());
+        }
+        if let Some(id) = reference.as_heap_ref() {
+            let elements = self.local_array_elements.get(&id)
+                .ok_or_else(|| fail("unknown local text array reference"))?;
+            return Ok(b::lit_integer(math::Integer::from(elements.len())));
+        }
+        let (arms, fallback) = reference.as_total_case_when()
+            .ok_or_else(|| fail("text array length needs an acquired array"))?;
+        let mut remaining = path;
+        let mut lengths = Vec::with_capacity(arms.len());
+        for (test, selected) in arms {
+            let (active, rest) = b::first_match_domains(remaining, test);
+            lengths.push((test.clone(), self.local_text_array_length(selected, active)?));
+            remaining = rest;
+        }
+        Ok(b::case_when(lengths, self.local_text_array_length(fallback, remaining)?))
+    }
+
+    pub(super) fn acquired_array_length(&mut self, array: Value, path: Expr) -> Result<Expr> {
+        if let Some(length) = array.materialized_array_length() {
+            return Ok(length);
+        }
+        match array {
+            Value::Term(Ty::Seq(item), reference) if *item == Ty::Text =>
+                self.local_text_array_length(&reference, path),
+            Value::Term(Ty::Seq(_), reference) => self.local_integer_matrix_length(&reference),
+            Value::Sequence { name, null, .. } => {
+                let length = borrowed_array_length(&name);
+                if null.as_bool() == Some(false) {
+                    self.source_relations.acquired_lengths.insert(length.clone());
+                }
+                self.source_nonnull_array_path(path, null);
+                Ok(length)
+            }
+            Value::SelectedArray { guard, yes, no } => self.observe_array_selection(
+                &guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                    Ok(Value::Term(Ty::Integer, engine.acquired_array_length(source.clone(), active)?))
+                },
+            )?.scalar(),
+            _ => normalizer_feedback::unreachable!(
+                "the Java adapter emits length only for an acquired array or row relation"
+            ),
+        }
+    }
+
+    pub(super) fn acquired_array_null(array: &Value) -> Result<Expr> {
+        match array {
+            Value::Sequence { null, .. } => Ok(null.clone()),
+            Value::LocalIntArray(_) => Ok(b::lit_bool(false)),
+            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
+                vec![(guard.clone(), Self::acquired_array_null(yes)?)],
+                Self::acquired_array_null(no)?,
+            )),
+            _ => Err(fail("array null test needs an acquired reference")),
+        }
+    }
+
+    pub(super) fn acquired_array_identity_eq(&mut self, left: &Value, right: &Value) -> Result<Expr> {
+        match (left, right) {
+            (Value::SelectedArray { guard, yes, no }, _) => Ok(b::case_when(
+                vec![(guard.clone(), self.acquired_array_identity_eq(yes, right)?)],
+                self.acquired_array_identity_eq(no, right)?,
+            )),
+            (_, Value::SelectedArray { guard, yes, no }) => Ok(b::case_when(
+                vec![(guard.clone(), self.acquired_array_identity_eq(left, yes)?)],
+                self.acquired_array_identity_eq(left, no)?,
+            )),
+            (Value::LocalIntArray(left), Value::LocalIntArray(right)) => self.local_array_identity_eq(left, right),
+            (Value::Sequence { item: Ty::Integer, name: left, .. },
+                Value::Sequence { item: Ty::Integer, name: right, .. }) =>
+                self.borrowed_array_identity_eq(left, right),
+            (Value::LocalIntArray(_), Value::Sequence { item: Ty::Integer, .. })
+            | (Value::Sequence { item: Ty::Integer, .. }, Value::LocalIntArray(_)) =>
+                Ok(b::lit_bool(false)),
+            _ => Err(fail("array identity requires acquired dense numeric arrays")),
+        }
+    }
+
     fn array_roots_may_alias(&self, left: &str, right: &str) -> bool {
         if left == right {
             return true;
         }
         let arrays = self.entry_context.scalar_array_symbols();
-        arrays.contains(left) && arrays.contains(right)
+        if !arrays.contains(left) || !arrays.contains(right) {
+            return false;
+        }
+        let components = &self.entry_context.integral_array_components;
+        let component = |root: &str| {
+            if let Some(state) = root.strip_prefix(SOURCE_STATE_PREFIX) {
+                components.states.get(state)
+            } else {
+                components.parameters.get(root)
+            }
+        };
+        component(left).zip(component(right)).is_none_or(|(left, right)| left == right)
     }
 
     pub(super) fn source_array_may_have_writes(&self, root: &str, path: &Expr) -> bool {
@@ -426,23 +587,30 @@ impl Engine<'_> {
                 .copied()
                 .map(b::heap_ref)
         };
-        self.source_array_writes.keys().any(|other| {
-            if !self.array_roots_may_alias(root, other) {
+        self.realtime_effects.events().iter().any(|event| {
+            let realtime_state::EffectOperation::ArrayWrite { root: other, .. } = &event.operation
+            else {
+                return false;
+            };
+            if !self.array_roots_may_alias(root, other)
+                || b::path_implies(path, &b::not(event.guard.clone()))
+            {
                 return false;
             }
             if root == other {
-                return path.as_bool() != Some(false);
+                return true;
             }
             let (first, second) = if root <= other {
                 (root, other.as_str())
             } else {
                 (other.as_str(), root)
             };
-            // Only trust a distinctness fact on the currently read domain.
+            // Only trust distinctness on the overlap of the read and write.
             // Without both acquired identities a same-typed root may alias.
-            identity(first)
-                .zip(identity(second))
-                .is_none_or(|(a, z)| !b::path_implies(path, &b::not(b::eq(a, z))))
+            identity(first).zip(identity(second)).is_none_or(|(a, z)| {
+                let overlap = b::and(path.clone(), event.guard.clone());
+                !b::path_implies(&overlap, &b::not(b::eq(a, z)))
+            })
         })
     }
 
@@ -451,9 +619,8 @@ impl Engine<'_> {
             .ok_or_else(|| fail("array comparison requires compatible acquired array identities"))
     }
 
-    // Input arrays with the same Java element type may denote the same
-    // object. Use the public identity map rather than comparing heap numbers.
-    // Other root kinds are not admitted to cross-root mutation below.
+    // Compatible acquired arrays may denote the same object across P and E.
+    // Keep each root's public identity when comparing them.
     fn array_alias_guard(&mut self, left: &str, right: &str) -> Option<Expr> {
         if left == right {
             return Some(b::lit_bool(true));
@@ -466,14 +633,7 @@ impl Engine<'_> {
         } else {
             (right, left)
         };
-        let first = self.source_array_identity(left);
-        let second = self.source_array_identity(right);
-        for (identity, name) in [(first, left), (second, right)] {
-            self.source_objects
-                .compared_parameters
-                .insert(identity, name.to_owned());
-        }
-        Some(b::eq(b::heap_ref(first), b::heap_ref(second)))
+        Some(b::eq(self.observed_array_reference(left), self.observed_array_reference(right)))
     }
 
     fn array_slot_sources(&mut self, root: &str, index: i64) -> Vec<(Expr, Expr)> {
@@ -566,7 +726,7 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(array, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
@@ -622,6 +782,13 @@ impl Engine<'_> {
             rhs.ty() == Ty::Integer,
             "source array update requires an exact integer value",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:497:1", None, None));
+        if let Value::SelectedArray { guard, yes, no } = array {
+            self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, target, active| {
+                engine.store_integer_array(target.clone(), index.clone(), rhs.clone(), active, bounds)?;
+                Ok(Value::Term(Ty::Unit, b::lit_null()))
+            })?;
+            return Ok(());
+        }
         if let Value::LocalIntArray(local) = array {
             return self.store_owned_integer_array(&local, index, rhs, path, bounds);
         }
@@ -630,30 +797,25 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        // Borrowed integer sequences retain the identity assigned at entry or state acquisition.
-        let input_arrays = self
-            .selected_entry
-            .signature
-            .parameters
-            .iter()
-            .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer))
-            .count();
-        let state_arrays = self
-            .entry_context
-            .environment
-            .values()
-            .filter(|state| state.ty.as_deref() == Some("number[]"))
-            .count();
-        let may_alias_state = state_arrays != 0 && state_arrays + input_arrays > 1;
-        let index = index_value(index)?;
-        let value = rhs.scalar()?;
+        normalizer_feedback::assert_invariant!(
+            index.ty() == Ty::Integer,
+            "array subscript must be an exact integer"
+        );
+        let index = index.scalar()?;
         let path = self.normal_path(path);
+        let Some(index) = literal_integer(&index) else {
+            let live = self.array_in_bounds(&borrowed_array_length(&root), &index, path, bounds);
+            // A failing access needs no write target. Require a concrete
+            // position only when a borrowed array slot can actually change.
+            return need(live.as_bool() == Some(false), "array subscript must be a constant");
+        };
+        normalizer_feedback::assert_invariant!(
+            i32::try_from(index).is_ok(),
+            "array subscript outside Java int range"
+        );
+        let value = rhs.scalar()?;
         let guard = self.check_source_bounds(&root, index, &path, bounds);
         if guard.as_bool() != Some(false) {
-            need(
-                !may_alias_state,
-                "borrowed array write cannot establish aliases across entry state and array inputs",
-            )?;
             let identity = self.source_array_reference(&root);
             self.realtime_store.store_guarded(
                 guard.clone(),
@@ -757,6 +919,43 @@ impl Engine<'_> {
         Ok(b::case_when(checked, fallback))
     }
 
+    pub(super) fn read_record_array_field(
+        &mut self,
+        array: Value,
+        index: Value,
+        path: Expr,
+        field: &str,
+        returns: &Ty,
+    ) -> Result<Value> {
+        let Value::Sequence { item: Ty::Ref, name, null } = array else {
+            normalizer_feedback::unreachable!("an indexed record field requires its acquired record array");
+        };
+        let primitive = match returns {
+            Ty::Integer => math::Primitive::Number,
+            Ty::Bool => math::Primitive::Boolean,
+            _ => normalizer_feedback::unreachable!("the adapter types an indexed record field"),
+        };
+        let index = self.normalize_execution_value(index.scalar()?);
+        let active = self.source_nonnull_array_path(path, null);
+        let outside = if let Some(position) = literal_integer(&index) {
+            bounds_failure(&name, position)
+        } else {
+            b::or(
+                b::lt(index.clone(), b::lit_int(0)),
+                b::ge(index.clone(), borrowed_array_length(&name)),
+            )
+        };
+        let outside = self.condition_under_path(outside, &active);
+        self.throw_source_on_path(
+            b::and(active, outside),
+            "java.lang.ArrayIndexOutOfBoundsException",
+        );
+        Ok(Value::Term(
+            returns.clone(),
+            math::domains::relation::positional::field_at(&name, index, field, primitive),
+        ))
+    }
+
     pub(super) fn read_integer_array(
         &mut self,
         array: Value,
@@ -764,48 +963,10 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<Value> {
-        if let Value::EagerIntProjection { source, field } = array {
-            (need(
-                index.ty() == Ty::Integer,
-                "projected array index must be an exact integer",
-            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:557:1", None, None));
-            let index = math::normalize(index.scalar()?);
-            let base = RelationExpr::base(&source, "r");
-            // Projection has already read every row. Its failures precede
-            // bounds even when the actual index is provably negative.
-            let constant = index.as_lit().and_then(math::Lit::as_integer);
-            if constant.as_ref().is_some_and(|value| *value < 0.into()) {
-                self.throw_source_on_path(path, bounds);
-                return Ok(Value::Term(Ty::Integer, b::lit_null()));
-            }
-            let zero = constant.as_ref().is_some_and(|value| *value == 0.into());
-            let outside = if zero {
-                b::not(r::relation_exists(base.clone()))
-            } else {
-                let upper = b::ge(index.clone(), borrowed_array_length(&source));
-                if constant.is_some() {
-                    upper
-                } else {
-                    let negative = b::lt(index.clone(), b::lit_int(0));
-                    let lazy = b::case_when(
-                        vec![(b::not(negative.clone()), upper.clone())],
-                        b::lit_bool(true),
-                    );
-                    if let Some(bit) = self.condition_under_path(lazy, &path).as_bool() {
-                        b::lit_bool(bit)
-                    } else {
-                        b::or(negative, upper)
-                    }
-                }
-            };
-            let outside = self.condition_under_path(outside, &path);
-            self.throw_source_on_path(b::and(path, outside), bounds);
-            let result = if zero {
-                r::relation_first_value(base, b::row_value(format!("r.{field}")), b::lit_null())
-            } else {
-                r::relation_nth_value(RelationExpr::RecordProjection { source, field }, index)
-            };
-            return Ok(Value::Term(Ty::Integer, result));
+        if let Value::SelectedArray { guard, yes, no } = array {
+            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                engine.read_integer_array(source.clone(), index.clone(), active, bounds)
+            });
         }
         if let Value::LocalIntArray(local) = array {
             (need(
@@ -855,6 +1016,26 @@ impl Engine<'_> {
 
     fn local_array_in_bounds(
         &mut self,
+        array: &ConcreteLocalArray,
+        index: &Expr,
+        path: Expr,
+        out_of_bounds: &str,
+    ) -> Expr {
+        if let ConcreteLocalArray::Projection { source, .. } = array {
+            if literal_integer(index) == Some(0) {
+                // The first position exists exactly when the complete
+                // projection's source has a row.
+                let outside = b::not(r::relation_exists(RelationExpr::base(source, "r")));
+                let outside = self.condition_under_path(outside, &path);
+                self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
+                return self.normal_path(path);
+            }
+        }
+        self.array_in_bounds(&array.length_expr(), index, path, out_of_bounds)
+    }
+
+    fn array_in_bounds(
+        &mut self,
         length: &Expr,
         index: &Expr,
         path: Expr,
@@ -862,7 +1043,9 @@ impl Engine<'_> {
     ) -> Expr {
         if literal_integer(length).is_some_and(|length| {
             length == 0 || literal_integer(index).is_some_and(|slot| !(0..length).contains(&slot))
-        }) {
+        }) || self.condition_under_path(b::eq(length.clone(), b::lit_int(0)), &path)
+            .as_bool() == Some(true)
+        {
             self.throw_source_on_path(path, out_of_bounds);
             return b::lit_bool(false);
         }
@@ -870,6 +1053,7 @@ impl Engine<'_> {
             b::lt(index.clone(), b::lit_int(0)),
             b::ge(index.clone(), length.clone()),
         );
+        let outside = self.condition_under_path(outside, &path);
         self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
         self.normal_path(path)
     }
@@ -882,7 +1066,7 @@ impl Engine<'_> {
         out_of_bounds: &str,
     ) -> Result<Value> {
         if let LocalIntArray::Selection { guard, yes, no } = array {
-            return self.observe_local_array_selection(
+            return self.observe_array_selection(
                 guard,
                 yes,
                 no,
@@ -893,15 +1077,56 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(array, &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
+        Ok(self.read_owned_integer_array_in_bounds(array, index, live))
+    }
+
+    /// Read the earliest position on a certified local array range. A slice
+    /// without an explicit upper bound extends to the selected array's end.
+    pub(super) fn first_owned_integer_array(
+        &mut self,
+        array: &LocalIntArray,
+        index: &Expr,
+        upper: Option<&Expr>,
+        fallback: &Value,
+        path: Expr,
+    ) -> Result<Value> {
+        if let LocalIntArray::Selection { guard, yes, no } = array {
+            return self.observe_array_selection(guard, yes, no, path, |engine, arm, domain| {
+                engine.first_owned_integer_array(arm, index, upper, fallback, domain)
+            });
+        }
+        let array = array.concrete();
+        let length = array.length_expr();
+        let end = upper.unwrap_or(&length);
+        let available = self.condition_under_path(b::lt(index.clone(), end.clone()), &path);
+        if available.as_bool() == Some(false) {
+            return Ok(fallback.clone());
+        }
+        let live = self.normal_path(b::and(path, available.clone()));
+        let index = super::kernel_execution::project_normal_return(index.clone(), &live);
+        let value = self.read_owned_integer_array_in_bounds(array, index, live);
+        if available.as_bool() == Some(true) {
+            Ok(value)
+        } else {
+            self.choose(available, value, fallback.clone())
+        }
+    }
+
+    fn read_owned_integer_array_in_bounds(
+        &mut self,
+        array: &ConcreteLocalArray,
+        index: Expr,
+        live: Expr,
+    ) -> Value {
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
         } else if array.closed_length().is_none() {
-            self.realtime_store.read_index(&reference, &index, &live, b::lit_int(0))
+            self.realtime_store.read_index(&reference, &index, &live, array.initial_symbolic_value(&index))
         } else {
             let positions = self.source_local_array_positions(array, &reference);
             let mut arms = Vec::new();
@@ -928,10 +1153,13 @@ impl Engine<'_> {
                         .1
                 }
                 ConcreteLocalArray::Zeroed { .. } => b::lit_int(0),
+                ConcreteLocalArray::Projection { .. } => {
+                    normalizer_feedback::unreachable!("a projection with symbolic length uses the indexed store")
+                }
             };
             self.normalize_execution_value(b::case_when(arms, fallback))
         };
-        Ok(Value::Term(Ty::Integer, value))
+        Value::Term(Ty::Integer, value)
     }
 
     pub(super) fn local_array_identity_eq(
@@ -998,18 +1226,21 @@ impl Engine<'_> {
                     })
                     .collect()
             }
+            ConcreteLocalArray::Projection { .. } => {
+                normalizer_feedback::unreachable!("symbolic projection slots are inspected through the indexed store")
+            }
         }
     }
 
     // The selection has already been evaluated. Dispatch only the current
     // observation, preserving the original array identity in each arm.
-    fn observe_local_array_selection(
+    pub(super) fn observe_array_selection<T>(
         &mut self,
         guard: &Expr,
-        yes: &LocalIntArray,
-        no: &LocalIntArray,
+        yes: &T,
+        no: &T,
         path: Expr,
-        mut observe: impl FnMut(&mut Self, &LocalIntArray, Expr) -> Result<Value>,
+        mut observe: impl FnMut(&mut Self, &T, Expr) -> Result<Value>,
     ) -> Result<Value> {
         self.budget();
         let mut on = |array, path| -> Result<Option<Value>> {
@@ -1142,7 +1373,13 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn sum_symbolic_array_writes(&mut self, reference: &Expr, path: &Expr, mut total: Expr) -> Expr {
+    fn sum_symbolic_array_writes(
+        &mut self,
+        array: &ConcreteLocalArray,
+        reference: &Expr,
+        path: &Expr,
+        mut total: Expr,
+    ) -> Expr {
         // Each guarded write changes the sum by its value minus the value
         // at that same index immediately before the write. Aliasing indices
         // therefore overwrite correctly without enumerating the length.
@@ -1159,7 +1396,7 @@ impl Engine<'_> {
             let domain = math::normalize(b::and(path.clone(), guard.clone()));
             let index = entry.index();
             let prior = self.realtime_store.read_index_before(
-                position, reference, index, &domain, b::lit_int(0),
+                position, reference, index, &domain, array.initial_symbolic_value(index),
             );
             let delta = b::sub(entry.value, prior);
             total = b::add(total, b::case_when(vec![(guard, delta)], b::lit_int(0)));
@@ -1174,13 +1411,18 @@ impl Engine<'_> {
         offset: i64,
         path: Expr,
     ) -> Result<Value> {
+        if let Value::SelectedArray { guard, yes, no } = array {
+            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                engine.sum_acquired_integer_array(source.clone(), start.clone(), offset, active)
+            });
+        }
         let path = self.normal_path(path);
         if let Value::LocalIntArray(local) = array {
             if let LocalIntArray::Selection { guard, yes, no } = local {
-                return self.observe_local_array_selection(
+                return self.observe_array_selection(
                     &guard,
-                    &yes,
-                    &no,
+                    yes.as_ref(),
+                    no.as_ref(),
                     path,
                     |engine, arm, domain| {
                         engine.sum_acquired_integer_array(
@@ -1197,10 +1439,20 @@ impl Engine<'_> {
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
             // contribution at the loop's entry on this path.
-            let adjustment = b::mul(b::lit_int(offset), local.length_expr());
-            let mut total = b::add(start, adjustment);
+            let mut total = if offset == 0 {
+                start
+            } else {
+                b::add(start, b::mul(b::lit_int(offset), local.length_expr()))
+            };
             if local.closed_length().is_none() {
-                total = self.sum_symbolic_array_writes(&reference, &path, total);
+                if let ConcreteLocalArray::Projection { source, field, .. } = local {
+                    let first = r::relation_sum(
+                        RelationExpr::base(source, "r"),
+                        b::row_value(format!("r.{field}")),
+                    );
+                    total = b::add(total, first);
+                }
+                total = self.sum_symbolic_array_writes(local, &reference, &path, total);
             } else {
                 for slot in self.source_local_array_positions(local, &reference) {
                     self.budget();

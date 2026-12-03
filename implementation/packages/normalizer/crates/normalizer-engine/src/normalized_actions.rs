@@ -2,7 +2,10 @@
 //! simulator as pure definitions. Only the effect carrier lives in the executor.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use normalizer_ir::{carrier::LocalAction, executable::source_identifier};
+use normalizer_ir::{
+    carrier::{AcquiredLoopBound, AcquiredLoopLimit, LocalAction},
+    executable::source_identifier,
+};
 use normalizer_feedback::Invariant as _;
 pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
 use realtime_state::Completion;
@@ -518,7 +521,11 @@ impl Engine<'_> {
                     return Ok(Value::Term(Ty::Seq(Box::new(Ty::Integer)), b::lit_null()));
                 }
                 self.observe_declared_state_root(root);
-                return symbolic(&source_state_symbol(root), &Ty::Seq(Box::new(Ty::Integer)));
+                let initial = symbolic(&source_state_symbol(root), &Ty::Seq(Box::new(Ty::Integer)))?;
+                let initial = self.borrowed_array_reference_value(&initial)?;
+                let field = self.declared_state_reference(root);
+                let selected = self.realtime_store.read_with_initial(&field, "", guard, initial);
+                return self.borrowed_array_from_reference(&selected);
             }
             if let Some(layout) = context.nominal_fields(domain) {
                 if guard.as_bool() == Some(false) {
@@ -544,6 +551,25 @@ impl Engine<'_> {
             self.realtime_store
                 .read_with_initial(&reference, &fields.join("."), guard, initial);
         Ok(Value::Term(ty, value))
+    }
+
+    fn replace_declared_reference(
+        &mut self,
+        field: &str,
+        domain: &str,
+        value: &Value,
+        guard: Expr,
+    ) -> Result<()> {
+        let reference = if domain == "number[]" {
+            self.borrowed_array_reference_value(value)?
+        } else {
+            self.borrowed_record_state_value(value, domain, &guard)?
+        };
+        self.observe_declared_state_root(field);
+        let target = self.declared_state_reference(field);
+        self.realtime_store.store_guarded(guard.clone(), target, String::new(), reference.clone());
+        self.realtime_effects.write_state(guard, &[field.to_owned()], reference);
+        Ok(())
     }
 
     /// Acquire one condition, then execute each arm only on its live domain.
@@ -807,6 +833,7 @@ impl Engine<'_> {
         &mut self,
         setup: &[Action],
         body: &[Action],
+        present: &Node,
         release: &Node,
         ignored_primary: &BTreeSet<String>,
         env: &Env,
@@ -822,14 +849,21 @@ impl Engine<'_> {
             base.clone(),
             self.realtime_completion.continuing_guard(),
         )));
+        let close_path = if acquired.as_bool() == Some(false) {
+            acquired
+        } else {
+            let presence = self.node(present, &mut local, acquired.clone())?;
+            normalizer_feedback::assert_invariant!(presence.ty() == Ty::Bool, "resource presence is Boolean");
+            math::normalize(b::and(acquired, presence.scalar()?))
+        };
         self.action_path = base.clone();
         self.action_steps(body, &mut local, returns)?;
         let pending = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         self.realtime_throws.truncate(throws_before);
-        let close = if acquired.as_bool() == Some(false) {
+        let close = if close_path.as_bool() == Some(false) {
             Completion::Continue
         } else {
-            let released = self.node(release, &mut local, acquired.clone())?;
+            let released = self.node(release, &mut local, close_path.clone())?;
             normalizer_feedback::assert_invariant!(
                 released.ty() == Ty::Unit,
                 "resource release must have a void result"
@@ -839,7 +873,7 @@ impl Engine<'_> {
         let closed = close.alternatives();
         let mut combined = Vec::new();
         for primary in pending.alternatives() {
-            let skipped = math::normalize(b::and(primary.guard.clone(), b::not(acquired.clone())));
+            let skipped = math::normalize(b::and(primary.guard.clone(), b::not(close_path.clone())));
             if skipped.as_bool() != Some(false) {
                 combined.push(CompletionAlternative {
                     guard: skipped,
@@ -849,7 +883,7 @@ impl Engine<'_> {
             for secondary in &closed {
                 let both = math::normalize(b::and(
                     primary.guard.clone(),
-                    b::and(acquired.clone(), secondary.guard.clone()),
+                    b::and(close_path.clone(), secondary.guard.clone()),
                 ));
                 if both.as_bool() == Some(false) {
                     continue;
@@ -983,7 +1017,7 @@ impl Engine<'_> {
     fn action_handlers<'b>(
         &mut self,
         body: &[Action],
-        handlers: impl IntoIterator<Item = (&'b [String], &'b [Action])>,
+        handlers: impl IntoIterator<Item = (&'b [String], Option<&'b str>, &'b [Action])>,
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
@@ -998,7 +1032,7 @@ impl Engine<'_> {
         self.merge_frame_slots(&mut finished_frame, &protected_frame, &b::lit_bool(true))?;
         let mut pending = self.realtime_completion.clone().alternatives();
         let mut exits = Vec::new();
-        for (classes, handler) in handlers {
+        for (classes, binding, handler) in handlers {
             let mut unique = BTreeSet::new();
             for class in classes {
                 need(unique.insert(class), "duplicate caught exception class")?;
@@ -1020,12 +1054,30 @@ impl Engine<'_> {
             self.realtime_throws.truncate(before);
             self.realtime_completion = Completion::Continue;
             self.action_path = math::normalize(b::and(path.clone(), guard.clone()));
-            let enclosing = self.caught_exceptions.replace(caught);
             let mut handler_frame = env.clone();
             self.merge_frame_slots(&mut handler_frame, &protected_frame, &b::lit_bool(true))?;
-            self.action_steps_with_live_frames(handler, &mut handler_frame, returns)?;
+            if let Some(name) = binding {
+                let mut references = caught.iter().map(|alt| match &alt.outcome {
+                    CompletionOutcome::Throw { object: Some(object), .. } => {
+                        Ok((alt.guard.clone(), object.clone()))
+                    }
+                    _ => Err(crate::preprocess::required(
+                        "NORM-CATCH-TYPE",
+                        self.selected_entry.id,
+                        "the selected exception completion did not supply a source object",
+                        "只有实际获得异常对象时才能读取它的字段。",
+                    )),
+                }).collect::<std::result::Result<Vec<_>, _>>()?;
+                let (_, fallback) = references.pop()
+                    .expect_invariant("an executed catch has a matching completion");
+                let reference = self.normalize_execution_value(b::case_when(references, fallback));
+                Self::bind_local(&mut handler_frame, name, Value::Term(Ty::Ref, reference))?;
+            }
+            self.caught_exceptions.push(caught);
+            let executed = self.action_steps_with_live_frames(handler, &mut handler_frame, returns);
+            self.caught_exceptions.pop();
+            executed?;
             self.merge_frame_slots(&mut finished_frame, &handler_frame, &guard)?;
-            self.caught_exceptions = enclosing;
             for mut alt in self.realtime_completion.clone().alternatives() {
                 alt.guard = math::normalize(b::and(guard.clone(), alt.guard));
                 exits.push(alt);
@@ -1092,11 +1144,9 @@ impl Engine<'_> {
     }
 
     fn acquired_loop_limit(
-        &self, bound: &normalizer_ir::carrier::AcquiredLoopBound, frame: &Env,
+        &self, value: Expr, step: i64, end: i64, inclusive: bool, limits: (i64, i64),
     ) -> Result<usize> {
-        let value = frame.get(&bound.counter)
-            .expect_invariant("induction setup establishes its counter").scalar()?;
-        let (min, max) = (i128::from(bound.limits.0), i128::from(bound.limits.1));
+        let (min, max) = (i128::from(limits.0), i128::from(limits.1));
         let start = value.as_lit().and_then(|literal| literal.as_integer())
             .and_then(|integer| i128::try_from(integer).ok())
             .filter(|start| (min..=max).contains(start))
@@ -1105,9 +1155,9 @@ impl Engine<'_> {
                 "the acquired induction start needs an exact integer in its native range",
                 "保留原初始化表达式，补齐实际起点的有限范围证明。",
             ))?;
-        let step = i128::from(bound.step);
+        let step = i128::from(step);
         let count = normalizer_ir::carrier::integer_trip_count(
-            start, i128::from(bound.end), step, bound.inclusive,
+            start, i128::from(end), step, inclusive,
         );
         if !(min..=max).contains(&(start + count * step)) {
             return Err(crate::preprocess::required(
@@ -1119,13 +1169,128 @@ impl Engine<'_> {
         Ok(usize::try_from(count).unwrap_or(usize::MAX))
     }
 
+    fn acquired_local_loop_limit(
+        &mut self,
+        value: Expr,
+        path: Expr,
+        start: i64,
+        step: i64,
+        inclusive: bool,
+        limits: (i64, i64),
+    ) -> Result<usize> {
+        let mut remaining = vec![(value, path)];
+        let mut limit = 0;
+        while let Some((value, active)) = remaining.pop() {
+            self.budget();
+            if active.as_bool() == Some(false) {
+                continue;
+            }
+            if let Some(end) = value.as_lit().and_then(|number| number.as_integer())
+                .and_then(|integer| i64::try_from(integer).ok())
+            {
+                limit = limit.max(self.acquired_loop_limit(
+                    b::lit_int(start), step, end, inclusive, limits,
+                )?);
+                continue;
+            }
+            let (arms, fallback) = value.as_total_case_when().ok_or_else(|| {
+                crate::preprocess::required(
+                    "NORM-LOOP", self.selected_entry.id,
+                    "the acquired induction bound has no finite set of native integer values",
+                    "保留原循环及上界，补齐实际取值范围证明。",
+                )
+            })?;
+            let mut later = active;
+            for (test, value) in arms {
+                let test = self.condition_under_path(test.clone(), &later);
+                let (selected, rest) = b::first_match_domains(later, &test);
+                remaining.push((value.clone(), selected));
+                later = rest;
+            }
+            remaining.push((fallback.clone(), later));
+        }
+        Ok(limit)
+    }
+
+    fn execute_integer_sum_loop(
+        &self, frame: &Env, env: &mut Env, counter: &str, upper: &str, accumulator: &str,
+    ) -> Result<()> {
+        let read = |name| frame.get(name).expect_invariant("interval induction binds its operands").scalar();
+        let lower = read(counter)?;
+        let upper = read(upper)?;
+        let initial = read(accumulator)?;
+        let exact_int = |value: &Expr| value.as_lit().and_then(|literal| literal.as_integer())
+            .and_then(|integer| i32::try_from(integer).ok());
+        let start = i64::from(exact_int(&lower).expect_invariant("interval setup is a native int literal"));
+        let end = if upper.as_lit().is_some() {
+            i64::from(exact_int(&upper).ok_or_else(|| crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired end is outside the proved native int range",
+                "保留原循环与上界，补齐实际范围证明。",
+            ))?)
+        } else {
+            i64::from(i32::MAX)
+        };
+        // The negative prefix is the smallest change and the positive
+        // segment limits any growth. Both sums fit in long for int inputs.
+        let sum_between = |first: i64, end: i64| {
+            (end - first).max(0) * (first + end - 1) / 2
+        };
+        let minimum = sum_between(start, end.min(0));
+        let maximum = sum_between(start.max(0), end);
+        let safe = b::and(
+            b::ge(initial.clone(), b::lit_int(i64::MIN - minimum)),
+            b::le(initial.clone(), b::lit_int(i64::MAX - maximum)),
+        );
+        if self.condition_under_path(safe, &self.action_path).as_bool() != Some(true) {
+            return Err(crate::preprocess::required(
+                "NORM-LOOP", self.selected_entry.id,
+                "the acquired accumulator has no proven long range for every prefix",
+                "保留原循环与初值，补齐累加器值域证明。",
+            ).into());
+        }
+        let sum = math::domains::relation::positional::interval_sum(lower, upper);
+        env.insert(accumulator.into(), Value::Term(Ty::Integer, math::normalize(b::add(initial, sum))));
+        Ok(())
+    }
+
+    fn execute_last_while_iteration(
+        &mut self, condition: &Node, body: &[Action], env: &mut Env, returns: &Ty,
+        counter: &str, upper: &str,
+    ) -> Result<()> {
+        let test = self.action_value(condition, env)?;
+        need(test.ty() == Ty::Bool, "loop guard needs a Boolean")?;
+        self.action_alternatives(test.scalar()?, env, None, |engine, taken, frame| {
+            if taken {
+                let read = |name| frame.get(name).expect_invariant("loop binding is initialized").scalar();
+                let start = read(counter)?;
+                let end = read(upper)?;
+                if [&start, &end].iter().any(|value| value.as_lit().is_some_and(|literal| {
+                    !literal.as_integer().is_some_and(|integer| i32::try_from(integer).is_ok())
+                })) {
+                    return Err(crate::preprocess::required(
+                        "NORM-LOOP", engine.selected_entry.id,
+                        "the acquired counter and end must be within the native int range",
+                        "保留原循环，补齐起点及上界的整数范围证明。",
+                    ).into());
+                }
+                let previous = math::normalize(b::sub(end, b::lit_int(1)));
+                frame.insert(counter.into(), Value::Term(Ty::Integer, previous));
+                // This body's inputs are independent of all preceding trips.
+                // Its final statement performs the actual counter increment.
+                engine.action_steps(body, frame, returns)?;
+            }
+            Ok(())
+        })
+    }
+
     /// A static bound certifies analysis cost, not a substitute for the
     /// original loop test. The final false test and each actual increment
     /// are still evaluated in the frame before the following statement.
     fn action_loop(
         &mut self,
         max_iterations: usize,
-        acquired_bound: Option<&normalizer_ir::carrier::AcquiredLoopBound>,
+        acquired_bound: Option<&AcquiredLoopBound>,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1133,8 +1298,23 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
+        if let Some(AcquiredLoopBound {
+            step,
+            limit: AcquiredLoopLimit::LocalEnd { start, end, inclusive, limits },
+            ..
+        }) = acquired_bound {
+            let live = self.node_live_path(self.action_path.clone());
+            if live.as_bool() == Some(false) {
+                return Ok(());
+            }
+            let upper = env.get(end).expect_invariant("the acquired end is an initialized local").scalar()?;
+            let limit = self.acquired_local_loop_limit(upper, live, *start, *step, *inclusive, *limits)?;
+            return self.action_induction_loop(
+                limit, limit, None, setup, condition, update, body, env, returns,
+            );
+        }
         if {
-            let condition = max_iterations == 0 && setup.is_empty();
+            let condition = max_iterations == 0 && setup.is_empty() && acquired_bound.is_none();
             if condition {
                 normalizer_feedback::expect_condition(
                     (update.is_empty()),
@@ -1162,7 +1342,44 @@ impl Engine<'_> {
         self.action_steps(setup, &mut frame, returns)?;
         let max_iterations = match acquired_bound {
             Some(bound) if self.node_live_path(entry.clone()).as_bool() != Some(false) => {
-                self.acquired_loop_limit(bound, &frame)?
+                match &bound.limit {
+                    AcquiredLoopLimit::FixedEnd { end, inclusive, limits } => {
+                        let value = frame.get(&bound.counter)
+                            .expect_invariant("induction setup establishes its counter").scalar()?;
+                        self.acquired_loop_limit(value, bound.step, *end, *inclusive, *limits)?
+                    }
+                    AcquiredLoopLimit::FixedFieldEnd { field, end, inclusive, limits } => {
+                        let field = Node::ObjectField {
+                            object: Box::new(Node::Var { name: bound.counter.clone() }),
+                            field: field.clone(),
+                            returns: Ty::Integer,
+                        };
+                        let Some((start, _)) = self.node_operand(&field, &mut frame, entry.clone())? else {
+                            self.action_path = entry;
+                            return Ok(());
+                        };
+                        let start = start.scalar()?;
+                        if start.as_lit().is_some() {
+                            self.acquired_loop_limit(start, bound.step, *end, *inclusive, *limits)?
+                        } else {
+                            // The original test can still prove a zero-trip loop.
+                            0
+                        }
+                    }
+                    AcquiredLoopLimit::IntegerSum { upper, accumulator } => {
+                        self.execute_integer_sum_loop(&frame, env, &bound.counter, upper, accumulator)?;
+                        self.action_path = entry;
+                        return Ok(());
+                    }
+                    AcquiredLoopLimit::LastIteration { upper } => {
+                        self.execute_last_while_iteration(condition, body, env, returns, &bound.counter, upper)?;
+                        self.action_path = entry;
+                        return Ok(());
+                    }
+                    AcquiredLoopLimit::LocalEnd { .. } => {
+                        normalizer_feedback::unreachable!("a local end executes in the path-aware induction loop");
+                    }
+                }
             }
             _ => max_iterations,
         };
@@ -1232,6 +1449,8 @@ impl Engine<'_> {
     fn action_induction_loop(
         &mut self,
         max_iterations: usize,
+        max_updates: usize,
+        inactive_tail: Option<&Node>,
         setup: &[Action],
         condition: &Node,
         update: &[Action],
@@ -1239,10 +1458,9 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
-        use realtime_state::{CompletionOutcome, RegionExit};
+        use realtime_state::{CompletionAlternative, CompletionOutcome, RegionExit};
         let entry = self.action_path.clone();
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
-        let before_effects = self.realtime_effects.events().len();
         let mut frame = env.clone();
         self.action_steps(setup, &mut frame, returns)?;
         let mut exits = Vec::new();
@@ -1265,13 +1483,26 @@ impl Engine<'_> {
             let predicate = self.condition_under_path(test.scalar()?, &active);
             let finished = math::normalize(b::and(active.clone(), b::not(predicate.clone())));
             if finished.as_bool() != Some(false) {
-                exits.push((finished, frame.clone()));
+                exits.push((CompletionAlternative {
+                    guard: finished,
+                    outcome: CompletionOutcome::Continue,
+                }, frame.clone()));
             }
             live = math::normalize(b::and(active, predicate));
             if live.as_bool() == Some(false) {
                 break;
             }
             if n == max_iterations {
+                if let Some(tail) = inactive_tail {
+                    let guard = self.node(tail, &mut frame, live.clone())?.scalar()?;
+                    if self.condition_under_path(guard, &live).as_bool() == Some(true) {
+                        exits.push((CompletionAlternative {
+                            guard: live,
+                            outcome: CompletionOutcome::Continue,
+                        }, frame));
+                        break;
+                    }
+                }
                 return Err(crate::preprocess::required(
                     "NORM-LOOP",
                     self.selected_entry.id,
@@ -1288,74 +1519,92 @@ impl Engine<'_> {
                     .expect_invariant("an induction frame retains its outer binding")
                     .clone();
             }
-            let outcome = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
+            let outcomes = std::mem::replace(&mut self.realtime_completion, Completion::Continue)
                 .alternatives();
-            match outcome.as_slice() {
-                [only] => { normalizer_feedback::expect_condition((only.guard.as_bool() == Some(true)), true, "unobserved condition R441"); match only.outcome {
-                    CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
-                        exits.push((live, frame.clone()));
-                        break;
-                    }
+            let mut continuing = b::lit_bool(false);
+            for mut alternative in outcomes {
+                alternative.guard = self.normalize_execution_value(b::and(live.clone(), alternative.guard));
+                if alternative.guard.as_bool() == Some(false) {
+                    continue;
+                }
+                match alternative.outcome {
                     CompletionOutcome::Continue
-                    | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {}
-                    _ => normalizer_feedback::unreachable!(
-                        "source scalar induction permits only loop transfers"
-                    ),
-                } },
-                _ => normalizer_feedback::unreachable!(
-                    "source scalar induction has one definite body outcome"
-                ),
+                    | CompletionOutcome::RegionExit(RegionExit::LoopNext) => {
+                        continuing = b::or(continuing, alternative.guard);
+                    }
+                    CompletionOutcome::RegionExit(RegionExit::LoopBreak) => {
+                        alternative.outcome = CompletionOutcome::Continue;
+                        exits.push((alternative, frame.clone()));
+                    }
+                    // Returns and exceptions leave the loop in their original
+                    // completion channel. The caller's cleanup or catch owns them.
+                    _ => exits.push((alternative, frame.clone())),
+                }
+            }
+            live = self.normalize_execution_value(continuing);
+            if live.as_bool() == Some(false) {
+                break;
+            }
+            if n >= max_updates {
+                return Err(crate::preprocess::required(
+                    "NORM-LOOP",
+                    self.selected_entry.id,
+                    "a continuing induction path reaches native counter wrap",
+                    "保留源码更新及回绕语义，补齐有限边界证明。",
+                ).into());
             }
             self.action_path = live.clone();
             self.action_steps(update, &mut frame, returns)?;
         }
-        normalizer_feedback::assert_invariant!(
-            self.realtime_effects.events().len() == before_effects,
-            "scalar induction cannot add an unmodeled effect"
-        );
-        (need(
-            !exits.is_empty(),
-            "certified induction did not reach a finished frame",
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1034:1", None, None));
-        for (name, slot) in env {
-            if exits.iter().all(|(_, e)| {
-                e.get(name)
-                    .expect_invariant("an induction exit retains its outer binding")
-                    == slot
-            }) {
-                continue;
+
+        let frames = exits.iter().filter(|(alternative, _)| {
+            self.retain_abrupt_frame || matches!(alternative.outcome, CompletionOutcome::Continue)
+        }).map(|(alternative, frame)| {
+            let mut guard = alternative.guard.clone();
+            if entry.as_bool().is_none() && !Expr::any_may_observe_sql_unknown([&entry, &guard]) {
+                // These slots are read inside the loop's entry domain. Keep
+                // the full guards above for completion, including escapes.
+                let mut tests = Vec::new();
+                guard.for_each_conjunct(|test| {
+                    if !b::path_implies(&entry, test) {
+                        tests.push(test.clone());
+                    }
+                });
+                guard = self.normalize_execution_value(tests.into_iter().fold(b::lit_bool(true), b::and));
             }
-            let ty = slot.ty();
-            let mut alternatives = exits
-                .iter()
-                .map(|(guard, e)| {
-                    let value = e
-                        .get(name)
-                        .expect_invariant("an induction exit retains its outer binding");
-                    need(
-                        matches!(ty, Ty::Integer | Ty::Bool) && value.ty() == ty,
-                        "certified induction requires a consistent integer or Boolean frame slot",
-                    )?;
-                    Ok((guard.clone(), value.scalar()?))
-                })
-                .collect::<Result<Vec<_>>>()?;
-            let (_, last) = alternatives
-                .pop()
-                .expect_invariant("nonempty induction completion");
-            let result = if alternatives.is_empty() {
-                last
-            } else {
-                b::case_when(alternatives, last)
-            };
-            let acquired = Value::Term(ty, self.normalize_execution_value(result));
-            *slot = if parent.has_pending_region_exit() {
-                self.choose(parent.continuing_guard(), acquired, slot.clone())?
-            } else {
-                acquired
-            };
+            (guard, frame)
+        }).collect::<Vec<_>>();
+        for (name, slot) in env {
+            let mut alternatives = frames.iter().map(|(guard, frame)| {
+                (guard.clone(), frame[name].clone())
+            }).collect::<Vec<_>>();
+            let Some((_, mut acquired)) = alternatives.pop() else { continue };
+            for (guard, value) in alternatives.into_iter().rev() {
+                if acquired != value {
+                    acquired = if guard.as_bool() == Some(true) {
+                        value
+                    } else {
+                        self.choose(guard, value, acquired)?
+                    };
+                }
+            }
+            if acquired != *slot {
+                *slot = if self.preserve_exited_slots(&parent) {
+                    self.choose(parent.continuing_guard(), acquired, slot.clone())?
+                } else {
+                    acquired
+                };
+            }
         }
-        self.action_path = entry;
-        self.realtime_completion = parent;
+        self.action_path = entry.clone();
+        self.realtime_completion = if exits.iter().all(|(alternative, _)| {
+            matches!(alternative.outcome, CompletionOutcome::Continue)
+        }) {
+            parent
+        } else {
+            let outcomes = exits.into_iter().map(|(alternative, _)| alternative).collect();
+            parent.replace_continue(Completion::from_alternatives(outcomes).on_call_domain(entry))
+        };
         Ok(())
     }
 
@@ -1519,7 +1768,11 @@ impl Engine<'_> {
                         self.source_nonnull_array_path(self.action_path.clone(), null.clone());
                     if path.as_bool() != Some(false) {
                         let value = self.eager_integer_field(name, link, leaf, *optional, path);
-                        Self::bind_local(env, binding, value)?;
+                        if env.contains_key(binding) {
+                            self.assign_local_value(env, binding, value)?;
+                        } else {
+                            Self::bind_local(env, binding, value)?;
+                        }
                     }
                 }
                 Action::ProjectedUnionCount {
@@ -1550,7 +1803,7 @@ impl Engine<'_> {
                     }
                 }
                 Action::LocalMapEmpty { binding } => {
-                    Self::bind_local(env, binding, Value::LocalTextMap(Default::default()))?;
+                    self.assign_local_value(env, binding, Value::LocalTextMap(Default::default()))?;
                 }
                 Action::LocalMapPut {
                     binding,
@@ -1630,6 +1883,12 @@ impl Engine<'_> {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
+                    if let Some(domain) = fields.is_empty().then(|| context.reference_state_root_domain(root)).flatten() {
+                        if let Some((value, guard)) = self.node_operand(value, env, self.action_path.clone())? {
+                            self.replace_declared_reference(root, domain, &value, guard)?;
+                        }
+                        continue;
+                    }
                     let malformed = |detail: String| {
                         crate::preprocess::required(
                             "NORM-STATE-DECLARATION",
@@ -1730,7 +1989,6 @@ impl Engine<'_> {
                     // after acquiring the RHS, never after an already
                     // abrupt receiver or value.
                     let runtime_type = value.ty();
-                    let value = value.scalar()?;
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         let id = reference.as_heap_ref().unwrap_invariant();
                         need(
@@ -1743,10 +2001,15 @@ impl Engine<'_> {
                         )?;
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
+                            if let Some(domain) = context.reference_state_root_domain(field) {
+                                self.replace_declared_reference(field, domain, &value, guard)?;
+                                continue;
+                            }
                             let (expected, _) = adapter_state_domain(
                                 context.state_field(field, &[])?,
                                 context.dense_state_number(field),
                             );
+                            let value = value.scalar()?;
                             normalizer_feedback::assert_invariant!(
                                 runtime_type == expected,
                                 "entry receiver write disagrees with its declared state"
@@ -1766,6 +2029,10 @@ impl Engine<'_> {
                             );
                             continue;
                         }
+                        let value = value.scalar()?;
+                        // A local graph may contain borrowed identities, but
+                        // changing a borrowed object's reference field requires
+                        // a separate public observation contract.
                         if runtime_type == Ty::Ref {
                             need(
                                 self.source_objects.allocation_owner(&reference).is_some()
@@ -1929,6 +2196,8 @@ impl Engine<'_> {
                 }
                 Action::ClosedInductionLoop {
                     max_iterations,
+                    max_updates,
+                    inactive_tail,
                     setup,
                     condition,
                     update,
@@ -1936,6 +2205,8 @@ impl Engine<'_> {
                 } => {
                     self.action_induction_loop(
                         *max_iterations,
+                        *max_updates,
+                        inactive_tail.as_ref(),
                         setup,
                         condition,
                         update,
@@ -2066,10 +2337,11 @@ impl Engine<'_> {
                 Action::ResourceScope {
                     setup,
                     body,
+                    present,
                     release,
                     ignored_primary,
                 } => {
-                    self.action_resource(setup, body, release, ignored_primary, env, returns)?;
+                    self.action_resource(setup, body, present, release, ignored_primary, env, returns)?;
                 }
                 Action::Unwind { protected, cleanup } => {
                     self.action_unwind(protected, cleanup, env, returns)?;
@@ -2081,7 +2353,7 @@ impl Engine<'_> {
                 } => {
                     (self.action_handlers(
                         body,
-                        [(classes.as_slice(), handler.as_slice())],
+                        [(classes.as_slice(), None, handler.as_slice())],
                         env,
                         returns,
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1611:1", None, None));
@@ -2091,7 +2363,7 @@ impl Engine<'_> {
                         body,
                         handlers
                             .iter()
-                            .map(|arm| (arm.classes.as_slice(), arm.body.as_slice())),
+                            .map(|arm| (arm.classes.as_slice(), arm.binding.as_deref(), arm.body.as_slice())),
                         env,
                         returns,
                     )?;
@@ -2138,6 +2410,7 @@ impl Engine<'_> {
                             self.realtime_completion.replace_continue(Completion::Throw {
                                 class: class.clone(),
                                 payload: Some(b::array_lit(values)),
+                                object: Some(reference),
                             });
                         break;
                     }
@@ -2172,8 +2445,41 @@ impl Engine<'_> {
                                 .replace_continue(Completion::Throw {
                                     class: class.clone(),
                                     payload,
+                                    object: None,
                                 });
                     }
+                    break;
+                }
+                Action::ThrowObject { value } => {
+                    let Some((value, live)) =
+                        self.node_operand(value, env, self.action_path.clone())?
+                    else {
+                        break;
+                    };
+                    let mut thrown = Vec::new();
+                    for (guard, reference) in self.local_object_choices(value, b::lit_bool(true))? {
+                        let class = if reference.is_null() {
+                            "java.lang.NullPointerException"
+                        } else {
+                            self.source_objects.allocation_owner(&reference)
+                                .expect_invariant("a source throw carries an allocated object")
+                        };
+                        need(self.project.type_only_exception(class), "object is outside the declared exception hierarchy")?;
+                        let active = math::normalize(b::and(live.clone(), guard.clone()));
+                        if active.as_bool() != Some(false) {
+                            self.realtime_throws.push(active);
+                        }
+                        thrown.push(realtime_state::CompletionAlternative {
+                            guard,
+                            outcome: realtime_state::CompletionOutcome::Throw {
+                                class: class.into(),
+                                payload: None,
+                                object: (!reference.is_null()).then_some(reference),
+                            },
+                        });
+                    }
+                    self.realtime_completion = self.realtime_completion
+                        .replace_continue_with_alternatives(thrown);
                     break;
                 }
                 Action::ThrowValue { value } => {
@@ -2193,15 +2499,14 @@ impl Engine<'_> {
                         .replace_continue(Completion::ThrowValue(value));
                     break;
                 }
-                Action::Rethrow => {
-                    let caught = self.caught_exceptions.as_ref().unwrap_or_else(|| {
+                Action::Rethrow { enclosing_handlers } => {
+                    let caught = self.caught_exceptions.iter().rev().nth(*enclosing_handlers).unwrap_or_else(|| {
                         normalizer_feedback::unreachable!(
-                            "a source rethrow is inside its catch handler"
+                            "a source rethrow binds an active lexical handler"
                         )
                     });
-                    self.realtime_completion = self.realtime_completion.replace_continue(
-                        realtime_state::Completion::from_alternatives(caught.clone()),
-                    );
+                    self.realtime_completion = self.realtime_completion
+                        .replace_continue_with_alternatives(caught.clone());
                     break;
                 }
             }

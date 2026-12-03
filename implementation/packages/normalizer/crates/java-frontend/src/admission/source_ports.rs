@@ -83,6 +83,25 @@ pub(crate) fn endpoint_declaration<'a>(
         .ok_or_else(|| error("NORM-EXTERNAL-TYPE", endpoint))
 }
 
+/// An abstract port signature cannot replace the selected source body
+/// of a concrete receiver supplied by startup assembly.
+pub(crate) fn validate_assembled_port(
+    program: &JavaProgram,
+    field: &JavaField,
+    allocated: &JavaClass,
+) -> Result<(), String> {
+    let declared = endpoint_declaration(program, field)?;
+    if declared.is_interface()
+        && declared.methods().iter().filter(|method| external_member(declared, method))
+            .any(|signature| source_class_chain(program, allocated)
+                .flat_map(|owner| owner.methods())
+                .any(|implementation| override_matches(signature, implementation)))
+    {
+        return Err(error("NORM-EXTERNAL-FIELD", field.name()));
+    }
+    Ok(())
+}
+
 pub(crate) fn declarations(
     program: &JavaProgram,
     exceptions: &BTreeMap<String, String>,
@@ -121,14 +140,18 @@ pub(crate) fn declarations(
                         nullable_text,
                     });
                 }
+                // Resolve before deduplication so two spellings of one
+                // declaration describe the same completion.
                 let throws = method
                     .throws()
                     .iter()
                     .map(|name| {
-                        exception_name(name, &interface, exceptions)
+                        exception_name(program, name, exceptions)
                             .ok_or_else(|| error("NORM-EXTERNAL-EXCEPTION", name))
                     })
-                    .collect::<Result<Vec<_>, _>>()?;
+                    .collect::<Result<BTreeSet<_>, _>>()?
+                    .into_iter()
+                    .collect();
                 let endpoint = format!("{}.{}", field.name(), method.name());
                 let id = format!("{}.{endpoint}", owner.full_name());
                 if ports

@@ -36,9 +36,9 @@ fn collect_java_paths(dir: &Path, paths: &mut Vec<PathBuf>) -> Result<(), Pipeli
 }
 
 pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError> {
-    let Ok(scope) = fs::canonicalize(root) else {
-        raise(Unexpected, "the selected Java directory has no canonical path", None, None);
-    };
+    let scope = fs::canonicalize(root).map_err(|error| {
+        PipelineError::Resolve(format!("[SOURCE-WALK-FAILED] {}: {error}", root.display()))
+    })?;
     let mut paths = Vec::new();
     collect_java_paths(root, &mut paths)?;
     if paths.is_empty() {
@@ -83,12 +83,13 @@ pub fn parse_source_directory(root: &Path) -> Result<JavaProgram, PipelineError>
             ))
         })?;
         let parsed = parse(content, file).map_err(|error| {
-            PipelineError::Resolve(crate::preprocess::required(
-                "SOURCE-PARSE-FAILED",
-                file,
-                &error.to_string(),
-                "核对源码语法；合法输入被解析器拒绝时保留原样并报告实现缺口，不得跳过文件或改写行为。",
-            ))
+            let (code, action) = if error.is_receiver_write() {
+                ("NORM-SOURCE-TYPE", "保留 this 的接收者身份；只能向可写变量或字段赋值。")
+            } else {
+                ("SOURCE-PARSE-FAILED",
+                    "核对源码语法；合法输入被解析器拒绝时保留原样并报告实现缺口，不得跳过文件或改写行为。")
+            };
+            PipelineError::Resolve(crate::preprocess::required(code, file, &error.to_string(), action))
         })?;
         program.extend_source(parsed);
     }

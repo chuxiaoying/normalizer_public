@@ -10,7 +10,6 @@ use std::cmp::Ordering;
 pub const VALUE_TAG: &str = "exact_decimal";
 
 const LITERAL: &str = "decimal.literal";
-const PRODUCT: &str = "decimal.multiply";
 const ROUND: &str = "decimal.round";
 
 // This caps work for expansion, not the business value or its scale.
@@ -60,7 +59,6 @@ impl Mode {
 
 pub enum View<'a> {
     Literal(BigInt, u32),
-    Multiply(&'a Expr, &'a Expr),
     Round(&'a Expr, &'a Expr, Mode),
 }
 
@@ -72,7 +70,6 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
             value.as_lit()?.as_integer()?,
             natural(scale)?,
         )),
-        (PRODUCT, [a, b]) => Some(View::Multiply(a, b)),
         (ROUND, [value, scale, mode]) => {
             let Some(crate::Lit::Str(mode)) = mode.as_lit() else {
                 normalizer_feedback::unreachable!(
@@ -160,6 +157,63 @@ fn coefficient(expr: &Expr) -> Option<(BigInt, u32)> {
     } else {
         Some((expr.as_lit()?.as_integer()?, 0))
     }
+}
+
+/// Divide two acquired decimal literals when their exact quotient terminates.
+pub fn divide_literals(left: &Expr, right: &Expr) -> Result<Expr, &'static str> {
+    let (mut numerator, left_scale) =
+        coefficient(left).ok_or("decimal division needs an acquired exact dividend on each path")?;
+    let (divisor, right_scale) =
+        coefficient(right).ok_or("decimal division needs an acquired exact divisor on each path")?;
+    if divisor.sign() == Sign::NoSign {
+        return Err("native decimal division by zero needs a non-finite number contract");
+    }
+    if numerator.sign() == Sign::NoSign {
+        return Ok(b::lit_int(0));
+    }
+    if divisor.sign() == Sign::Minus {
+        numerator = -numerator;
+    }
+    let mut denominator = BigInt::from(divisor.magnitude().clone());
+
+    fn count_factors(denominator: &mut BigInt, prime: u32) -> u32 {
+        let mut count = 0;
+        while (&*denominator % prime).sign() == Sign::NoSign {
+            *denominator /= prime;
+            count += 1;
+            check_expansion(count);
+        }
+        count
+    }
+
+    let twos = count_factors(&mut denominator, 2);
+    let fives = count_factors(&mut denominator, 5);
+    // All other factors must cancel against the unscaled dividend.
+    if (&numerator % &denominator).sign() != Sign::NoSign {
+        return Err("exact quotient does not terminate as a decimal");
+    }
+    numerator /= denominator;
+
+    let scale = twos.max(fives);
+    numerator *= BigInt::from(2).pow(scale - twos) * BigInt::from(5).pow(scale - fives);
+    let scale = i64::from(scale) + i64::from(left_scale) - i64::from(right_scale);
+    if scale < 0 {
+        let shift = scale.unsigned_abs().try_into()
+            .unwrap_or_else(|_| expansion_limit());
+        check_expansion(shift);
+        return Ok(literal(numerator * BigInt::from(10).pow(shift), 0));
+    }
+    let scale = scale
+        .try_into()
+        .unwrap_or_else(|_| resource_limit("exact decimal scale exceeds its representation"));
+    Ok(literal(numerator, scale))
+}
+
+pub fn to_saturated_integer_literal(expr: &Expr, min: i64, max: i64) -> Option<Expr> {
+    let (value, scale) = coefficient(expr)?;
+    check_expansion(scale);
+    let whole = value / BigInt::from(10).pow(scale);
+    Some(b::lit_integer(whole.clamp(BigInt::from(min), BigInt::from(max))))
 }
 
 /// Lower integral lattice endpoint for a literal that is actually fractional.
@@ -270,14 +324,7 @@ pub fn binary(op: Operator, left: Expr, right: Expr) -> Expr {
 }
 
 pub fn multiply(a: Expr, b: Expr) -> Expr {
-    if let (Some((x, s)), Some((y, t))) = (coefficient(&a), coefficient(&b)) {
-        return literal(x * y, combined_scale(s, t));
-    }
-    apply(
-        PRODUCT,
-        vec![a, b],
-        vec![Primitive::Composite, Primitive::Composite],
-    )
+    binary(Operator::Mul, a, b)
 }
 
 /// Round a declared exact decimal with an already evaluated integer scale.

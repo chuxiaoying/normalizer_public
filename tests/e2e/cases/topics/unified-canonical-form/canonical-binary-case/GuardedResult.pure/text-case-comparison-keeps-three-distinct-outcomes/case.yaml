@@ -7,4 +7,4 @@ expected:
     parameters:
       rush: {position: 0, type: bool}
       approved: {position: 1, type: bool}
-  R: 'approved AND NOT (rush)'
+  R: 'approved != (approved AND rush)'

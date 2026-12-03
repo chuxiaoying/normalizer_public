@@ -80,14 +80,9 @@ fn expression(
                     math::domains::relation::positional::minimum(left, right),
                 ));
             }
-            let cmp = if *bound == IntegerBound::Min {
-                b::lt
-            } else {
-                b::gt
-            };
             (
                 Ty::Integer,
-                b::case_when(vec![(cmp(left.clone(), right.clone()), left)], right),
+                math::case_orientation::integer_extremum(left, right, *bound == IntegerBound::Min),
             )
         }
         Scalar::Binary(op, lhs, rhs) => {
@@ -161,7 +156,17 @@ impl Position<'_, '_> {
             Some(Value::Sequence {
                 item, name, null, ..
             }) => (item, name, null.clone(), None),
-            Some(Value::EagerIntProjection { source, field }) => {
+            Some(Value::LocalIntArray(super::source_arrays::LocalIntArray::Concrete(
+                super::source_arrays::ConcreteLocalArray::Projection { source, field, identity },
+            ))) => {
+                let reference = b::heap_ref(*identity);
+                need(
+                    !self.engine.realtime_store.entries().iter().any(|entry| {
+                        entry.reference == reference
+                            && !b::path_implies(self.path, &b::not(entry.guard.clone()))
+                    }),
+                    "index projection needs its acquired sequence without potentially overlapping writes",
+                )?;
                 (&Ty::Integer, source, b::lit_bool(false), Some(field))
             }
             _ => {
@@ -386,7 +391,7 @@ impl Engine<'_> {
     }
 
     pub(super) fn source_integer_range(
-        &self,
+        &mut self,
         range: &IntegerRange,
         env: &mut Env,
         path: &Expr,
@@ -411,7 +416,7 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn integer_range_value(&self, range: &IntegerRange, env: &Env, path: &Expr) -> Result<Expr> {
+    fn integer_range_value(&mut self, range: &IntegerRange, env: &Env, path: &Expr) -> Result<Expr> {
         let lower = integer(expression(&range.lower, env, None, path)?)?;
         let upper = integer(expression(&range.upper, env, None, path)?)?;
         Ok(match &range.select {
@@ -446,13 +451,47 @@ impl Engine<'_> {
                 value,
                 fallback,
             } => {
-                let (domain, local, position) =
-                    indexed_domain(self, scope, env, &lower, &upper, path)?;
-                r::relation_first_value(
-                    domain,
-                    integer(expression(value, &local, Some(&position), path)?)?,
-                    integer(expression(fallback, env, None, path)?)?,
-                )
+                let local = match value {
+                    Scalar::Indexed { source, index, fields }
+                        if scope.filters.is_empty()
+                            && fields.is_empty()
+                            && source != &scope.alias
+                            && matches!(
+                                index.as_ref(),
+                                Scalar::Path(names) if names.as_slice() == [scope.alias.as_str()]
+                            ) => env.get(source),
+                    _ => None,
+                };
+                if let Some(Value::LocalIntArray(array)) = local {
+                    let length = math::normalize(array.length_expr());
+                    let nonempty = math::normalize(b::and(
+                        path.clone(),
+                        b::lt(lower.clone(), upper.clone()),
+                    ));
+                    let nonnegative = math::normalize(b::ge(lower.clone(), b::lit_int(0)));
+                    need(
+                        b::path_implies(&nonempty, &nonnegative)
+                            && upper_bounded_by(&upper, &length, &nonempty),
+                        "index projection cannot prove its subscript stays within the sequence",
+                    )?;
+                    let fallback = integer(expression(fallback, env, None, path)?)?;
+                    self.first_owned_integer_array(
+                        array,
+                        &lower,
+                        Some(&upper),
+                        &Value::Term(Ty::Integer, fallback),
+                        path.clone(),
+                    )?
+                    .scalar()?
+                } else {
+                    let (domain, local, position) =
+                        indexed_domain(self, scope, env, &lower, &upper, path)?;
+                    r::relation_first_value(
+                        domain,
+                        integer(expression(value, &local, Some(&position), path)?)?,
+                        integer(expression(fallback, env, None, path)?)?,
+                    )
+                }
             }
         })
     }

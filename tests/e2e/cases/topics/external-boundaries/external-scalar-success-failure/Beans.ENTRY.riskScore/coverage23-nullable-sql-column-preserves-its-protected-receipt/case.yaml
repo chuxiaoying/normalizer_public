@@ -9,6 +9,12 @@ expected:
       enabled: {position: 1, type: bool}
   E:
     bill: {kind: table, source: bill, columns: {id: number, memo: 'text?'}}
+    $a_0:
+      kind: acquisition
+      source: bill
+      when: 'CASE WHEN enabled THEN completion.is_return($e_0) ELSE false END'
+      after:
+        - result: $e_0
   S:
     - call:
         external: src/RiskService.java#Beans.ENTRY.riskClient.fetchMemo
@@ -17,18 +23,15 @@ expected:
         result: $e_0
         when: enabled
   R: |-
-    CASE
-      WHEN NOT (enabled) THEN 31
-      ELSE COALESCE(
-        SUM(
-          SELECT 1
-          FROM bill
-          WHERE 0 < bill.id
-            AND bill.memo == $e_0
-        ),
-        0
-      )
-    END
+    CASE WHEN enabled THEN COALESCE(
+      SUM(
+        SELECT 1
+        FROM $a_0 AS bill
+        WHERE $e_0 == bill.memo
+          AND bill.id > 0
+      ),
+      0
+    ) ELSE 31 END
   throws:
     - type: Timeout
       when: 'CASE WHEN enabled THEN completion.is_throw($e_0, Timeout) ELSE false END'

@@ -566,6 +566,10 @@ impl Expr {
                 op: UnaryOpKind::Neg,
                 operand,
             } => operand.has_dense_number_type(),
+            ExprKind::CaseWhen { .. } => self.as_total_case_when().is_some_and(|(arms, fallback)| {
+                fallback.has_dense_number_type()
+                    || arms.iter().any(|(_, value)| value.has_dense_number_type())
+            }),
             ExprKind::RelationAggregate {
                 kind: RelationAggregateKind::Sum,
                 select_expr: Some(selected),
@@ -603,6 +607,10 @@ impl Expr {
                 left,
                 right,
             } => left.has_exact_numeric_order() && right.has_exact_numeric_order(),
+            ExprKind::CaseWhen { .. } => self.as_total_case_when().is_some_and(|(arms, fallback)| {
+                fallback.has_exact_numeric_order()
+                    && arms.iter().all(|(_, value)| value.has_exact_numeric_order())
+            }),
             ExprKind::RelationAggregate {
                 kind: RelationAggregateKind::Count,
                 ..
@@ -636,9 +644,6 @@ RelationExpr::Select { input, .. } | RelationExpr::Distinct(input) => immutable_
             }
             ExprKind::Call { .. } => match decimal::view(self) {
                 Some(View::Literal(..)) => true,
-                Some(View::Multiply(left, right)) => {
-                    left.has_exact_numeric_order() && right.has_exact_numeric_order()
-                }
                 Some(View::Round(value, ..)) => value.has_exact_numeric_order(),
                 None => {
                     crate::domains::integer_quotient::is_quotient(self)

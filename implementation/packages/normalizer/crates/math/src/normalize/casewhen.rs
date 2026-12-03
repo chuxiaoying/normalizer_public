@@ -97,29 +97,49 @@ fn null_boolean_arms<'a>(condition: &'a Expr, is_null: &Expr) -> Option<(&'a Exp
     }
 }
 
-fn restrict_nonnull_guard(guard: &Expr, is_null: &Expr) -> Expr {
+fn restrict_null_partition(guard: &Expr, is_null: &Expr, on_null: bool) -> Expr {
     use crate::{
         builder as b,
         BinOpKind::{And, Or},
     };
     if guard == is_null {
-        return b::lit_bool(false);
+        return b::lit_bool(on_null);
     }
     if guard.is_comparison_complement(is_null) {
-        return b::lit_bool(true);
+        return b::lit_bool(!on_null);
     }
-    if let Some((_, on_nonnull)) = null_boolean_arms(guard, is_null) {
-        return restrict_nonnull_guard(on_nonnull, is_null);
+    let restrict = |expr| restrict_null_partition(expr, is_null, on_null);
+    if let Some((branches, mut fallback)) = guard.as_total_case_when() {
+        let mut selected = Vec::new();
+        for (condition, value) in branches {
+            let condition = restrict(condition);
+            match condition.as_bool() {
+                Some(false) => continue,
+                Some(true) => {
+                    fallback = value;
+                    break;
+                }
+                None => selected.push((condition, restrict(value))),
+            }
+        }
+        let fallback = restrict(fallback);
+        return if selected.is_empty() {
+            fallback
+        } else {
+            b::case_when(selected, fallback)
+        };
     }
     if let Some((op @ (And | Or), left, right)) = guard.as_binop() {
-        return b::binop_public(
-            op,
-            restrict_nonnull_guard(left, is_null),
-            restrict_nonnull_guard(right, is_null),
-        );
+        let left = restrict(left);
+        if (op == And && left.as_bool() == Some(false))
+            || (op == Or && left.as_bool() == Some(true))
+        {
+            return left;
+        }
+        return b::binop_public(op, left, restrict(right));
     }
     if let Some(operand) = guard.as_not() {
-        return b::not(restrict_nonnull_guard(operand, is_null));
+        return b::not(restrict(operand));
     }
     guard.clone()
 }
@@ -151,12 +171,12 @@ fn factor_short_circuit_null_test(branches: &[(Expr, Expr)]) -> Option<Vec<(Expr
         let mut result = branches[..index].to_vec();
         result.push((is_null.clone(), on_null.clone()));
         result.push((
-            restrict_nonnull_guard(when_nonnull, is_null),
+            restrict_null_partition(when_nonnull, is_null, false),
             selected.clone(),
         ));
         result.extend(branches[index + 2..].iter().map(|(guard, value)| {
             (
-                crate::normalize(restrict_nonnull_guard(guard, is_null)),
+                crate::normalize(restrict_null_partition(guard, is_null, false)),
                 value.clone(),
             )
         }));
@@ -166,8 +186,8 @@ fn factor_short_circuit_null_test(branches: &[(Expr, Expr)]) -> Option<Vec<(Expr
 }
 
 /// Project a CASE of already computed results onto one acquired reference's
-/// null partition. On the null side every guard before the first match
-/// must reduce to a Boolean constant without inspecting the protected value.
+/// null partition. A conditional null-side result may depend only on
+/// already acquired, total guards without inspecting the protected value.
 /// On the non-null side prove an unconditional fallback before publishing a
 /// total CASE. Neither proof changes the executor's observation order.
 fn factor_acquired_null_partition(
@@ -197,38 +217,13 @@ fn factor_acquired_null_partition(
     }
 
     fn find_test(guard: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
-        if let Some(([(test, _)], _)) = guard.as_total_case_when() {
+        if let Some(([(test, _), ..], _)) = guard.as_total_case_when() {
             return observed_null_test(test, ctx);
         }
         if let Some(inner) = guard.as_not() {
             return find_test(inner, ctx);
         }
         observed_null_test(guard, ctx)
-    }
-
-    fn null_cell(guard: &Expr, is_null: &Expr) -> Expr {
-        if guard == is_null {
-            return b::lit_bool(true);
-        }
-        if guard.is_comparison_complement(is_null) {
-            return b::lit_bool(false);
-        }
-        if let Some((on_null, _)) = null_boolean_arms(guard, is_null) {
-            return null_cell(on_null, is_null);
-        }
-        if let Some((op @ (And | Or), first, second)) = guard.as_binop() {
-            let first = null_cell(first, is_null);
-            if (op == And && first.as_bool() == Some(false))
-                || (op == Or && first.as_bool() == Some(true))
-            {
-                return first;
-            }
-            return b::binop_public(op, first, null_cell(second, is_null));
-        }
-        if let Some(inner) = guard.as_not() {
-            return b::not(null_cell(inner, is_null));
-        }
-        guard.clone()
     }
 
     if branches.len() < 3
@@ -244,29 +239,40 @@ fn factor_acquired_null_partition(
         return None;
     }
 
-    let mut on_null = None;
+    let mut on_null = Vec::new();
+    let mut null_is_closed = false;
     let mut on_present = Vec::new();
     let mut present_is_closed = false;
     for (guard, value) in branches {
-        if on_null.is_none() {
-            let guard = crate::normalize_with(null_cell(guard, &is_null), ctx);
-            match guard.as_bool()? {
-                true => on_null = Some(value.clone()),
-                false => (),
+        if !null_is_closed {
+            let guard = crate::normalize_with(restrict_null_partition(guard, &is_null, true), ctx);
+            if !super::boolean_casewhen::total_value_with_context(&guard, ctx) {
+                return None;
+            }
+            null_is_closed = guard.as_bool() == Some(true);
+            if guard.as_bool() != Some(false) {
+                on_null.push((guard, value.clone()));
             }
         }
         if !present_is_closed {
-            let guard = crate::normalize_with(restrict_nonnull_guard(guard, &is_null), ctx);
+            let guard = crate::normalize_with(restrict_null_partition(guard, &is_null, false), ctx);
             present_is_closed = guard.as_bool() == Some(true);
             if guard.as_bool() != Some(false) {
                 on_present.push((guard, value.clone()));
             }
         }
-        if present_is_closed && on_null.is_some() {
+        if present_is_closed && null_is_closed {
             break;
         }
     }
-    let on_null = on_null?;
+    let (last_null, earlier_null) = on_null.split_last()?;
+    if !null_is_closed
+        && !b::conditions_cover_all(
+            &on_null.iter().map(|(guard, _)| guard.clone()).collect::<Vec<_>>(),
+        )
+    {
+        return None;
+    }
     let (last, earlier) = on_present.split_last()?;
     let present = if last.0.as_bool() == Some(true) {
         b::case_when(earlier.to_vec(), last.1.clone())
@@ -283,7 +289,23 @@ fn factor_acquired_null_partition(
         return None;
     };
     let present = crate::normalize_with(present, ctx);
-    let candidate = b::case_when(vec![(is_null, on_null)], present);
+    let candidate = if earlier_null.is_empty() {
+        b::case_when(vec![(is_null, last_null.1.clone())], present)
+    } else {
+        // All null outcomes precede the non-null cell. Its guards still
+        // cannot read the field when the reference is null.
+        let mut arms = earlier_null
+            .iter()
+            .map(|(guard, value)| (b::and(is_null.clone(), guard.clone()), value.clone()))
+            .collect::<Vec<_>>();
+        arms.push((is_null, last_null.1.clone()));
+        if let Some((present_arms, default)) = present.as_total_case_when() {
+            arms.extend_from_slice(present_arms);
+            b::case_when(arms, default.clone())
+        } else {
+            b::case_when(arms, present)
+        }
+    };
     crate::canonical_order_compare(&candidate, expr, ctx)
         .is_lt()
         .then_some(candidate)
@@ -336,6 +358,133 @@ fn factor_total_nonnull_tail(expr: &Expr, ctx: &dyn crate::SortContext) -> Optio
         .then_some(candidate)
 }
 
+/// On a complete binary partition with a total guard, every result already
+/// requires the common summands. Extract only identical exact integer
+/// expressions. In particular, different table acquisitions are distinct
+/// operands, even when their projections and physical table names agree.
+fn factor_common_integer_summands(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    use super::integer_ac::{exact_business_integer, strict_leaves};
+    use crate::{builder as b, BinOpKind::Add};
+
+    let ([(guard, yes)], no) = expr.as_total_case_when()? else {
+        return None;
+    };
+    if !(matches!(yes.as_binop(), Some((Add, _, _))) || matches!(no.as_binop(), Some((Add, _, _))))
+        || !super::boolean_casewhen::total_value_with_context(guard, ctx)
+        || !exact_business_integer(yes, ctx)
+        || !exact_business_integer(no, ctx)
+    {
+        return None;
+    }
+    let mut yes_terms = Vec::new();
+    let mut no_terms = Vec::new();
+    strict_leaves(yes, Add, &mut yes_terms);
+    strict_leaves(no, Add, &mut no_terms);
+
+    let mut shared = Vec::new();
+    no_terms.retain(|term| {
+        let Some(index) = yes_terms.iter().position(|candidate| candidate == term) else {
+            return true;
+        };
+        if !crate::canonical_order::comparison_operands_are_bound(term, ctx) {
+            return true;
+        }
+        shared.push(yes_terms.remove(index));
+        false
+    });
+    let common = shared.into_iter().reduce(b::add)?;
+    let sum = |terms: Vec<Expr>| {
+        terms
+            .into_iter()
+            .reduce(b::add)
+            .unwrap_or_else(|| b::lit_int(0))
+    };
+    let adjustment = b::case_when(vec![(guard.clone(), sum(yes_terms))], sum(no_terms));
+    let candidate = b::add(common, adjustment);
+    crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
+/// In a completed host CASE, an identical borrowed integer array total can
+/// be shared by both returns. Keep every other operand inside its own arm.
+pub fn factor_acquired_array_total(expression: &Expr) -> Option<Expr> {
+    use crate::domains::relation::RelationExpr;
+    use crate::{builder as b, BinOpKind, RelationAggregateKind, DefaultSortContext};
+
+    fn collect_terms<'a>(
+        value: &'a Expr,
+        array: &RelationExpr,
+        positive: &mut Vec<&'a Expr>,
+        negative: &mut Vec<&'a Expr>,
+    ) -> Option<()> {
+        if let Some((op @ (BinOpKind::Add | BinOpKind::Sub), left, right)) = value.as_binop() {
+            collect_terms(left, array, positive, negative)?;
+            return if op == BinOpKind::Sub {
+                collect_terms(right, array, negative, positive)
+            } else {
+                collect_terms(right, array, positive, negative)
+            };
+        }
+        let exact = super::integer_ac::exact_business_integer(value, &DefaultSortContext)
+            || matches!(
+                value.as_relation_aggregate(),
+                Some((RelationAggregateKind::NthValue, input, ..)) if input == array
+            );
+        if !exact {
+            return None;
+        }
+        positive.push(value);
+        Some(())
+    }
+
+    let ([(guard, yes)], no) = expression.as_total_case_when()? else {
+        return None;
+    };
+    let sum = |terms: Vec<&Expr>| {
+        terms
+            .into_iter()
+            .cloned()
+            .reduce(b::add)
+            .map(|value| super::order_acquired_integer_sum(value, &DefaultSortContext))
+    };
+    [(no, yes, guard.clone()), (yes, no, b::not(guard.clone()))]
+        .into_iter()
+        .find_map(|(total, adjusted, enabled)| {
+            let (RelationAggregateKind::Sum, input, Some(row), None) =
+                total.as_relation_aggregate()?
+            else {
+                return None;
+            };
+            let (_, binder) = input.as_borrowed_sequence()?;
+            if row.as_row_value() != Some(binder)
+                || !super::integer_ac::exact_business_integer(row, &DefaultSortContext)
+            {
+                return None;
+            }
+            let mut positive = Vec::new();
+            let mut negative = Vec::new();
+            collect_terms(adjusted, input, &mut positive, &mut negative)?;
+            let shared = positive.iter().position(|term| *term == total)?;
+            positive.remove(shared);
+            let guard_delta = |delta| b::case_when(vec![(enabled.clone(), delta)], b::lit_int(0));
+            let removed = sum(negative);
+            let candidate = if let Some(added) = sum(positive) {
+                let delta = match removed {
+                    Some(removed) => b::sub(added, removed),
+                    None => added,
+                };
+                b::add(total.clone(), guard_delta(delta))
+            } else {
+                b::sub(total.clone(), guard_delta(removed?))
+            };
+            let candidate = super::normalize(candidate);
+            crate::canonical_order::canonical_cost_compare(&candidate, expression, &DefaultSortContext)
+                .is_lt()
+                .then_some(candidate)
+        })
+}
+
 fn simplify_impl(
     expr: &Expr,
     branches: &[(Expr, Expr)],
@@ -356,6 +505,16 @@ fn simplify_impl(
     // branch order cannot choose two different normal forms.
     if let Some(oriented) = crate::case_orientation::canonicalize_binary_case(expr, ctx, parent) {
         return oriented;
+    }
+    if let Some(factored) = factor_common_integer_summands(expr, ctx) {
+        return factored;
+    }
+
+    if let Some(candidate) = flatten_guarded_fallback(expr, ctx) {
+        return candidate;
+    }
+    if let Some(candidate) = remove_tested_default_arm(expr) {
+        return candidate;
     }
 
     // For an acquired Boolean selector, writing its complement first
@@ -507,6 +666,11 @@ fn simplify_impl(
     }
 
     if let Some(rewritten) = orient_complete_suffix(&filtered, ctx) {
+        return rewritten;
+    }
+    if let Some(rewritten) =
+        orient_snapshot_integer_suffix(&filtered, ctx).filter(|rewritten| rewritten != expr)
+    {
         return rewritten;
     }
     if let Some(((last_guard, fallback), prior)) = filtered.split_last() {
@@ -700,6 +864,127 @@ fn orient_complete_suffix(
     Some(crate::builder::case_when(arms, fallback))
 }
 
+/// The field becomes available only in the first-match domain after its
+/// enclosing snapshot reference tested unequal to null.
+fn snapshot_field_is_present(
+    subject: &Expr,
+    earlier: &[(Expr, Expr)],
+    ctx: &dyn crate::SortContext,
+) -> bool {
+    use crate::{BinOpKind::Eq, HeapBindingIdentity, ObservationIdentity, SymVarOrigin};
+    let Some(SymVarOrigin::External {
+        binding_id,
+        path,
+        primitive_type,
+    }) = subject.as_sym_var()
+    else {
+        return false;
+    };
+    let Some((_, parent)) = path.split_last() else {
+        return false;
+    };
+    let Some(ObservationIdentity::EntrySnapshot(root)) = ctx
+        .observation_identities()
+        .and_then(|ids| ids.get(binding_id))
+    else {
+        return false;
+    };
+    primitive_type == "integer"
+        && earlier.iter().any(|(guard, _)| {
+            let Some((Eq, reference, ())) = guard.as_binop().and_then(|comparison| {
+                super::constraint::comparison_literal_rhs(comparison, |value| {
+                    value.is_null().then_some(())
+                })
+            }) else {
+                return false;
+            };
+            matches!(
+                reference.as_heap_ref().and_then(|id| ctx.heap_binding_identity(id)),
+                Some(HeapBindingIdentity::EntrySnapshot(fields))
+                    if fields.iter().eq(root.iter().chain(parent))
+            )
+        })
+}
+
+/// Align the exact integer half-lines around the cut between k and k+1.
+fn integer_halfline(guard: &Expr) -> Option<(&Expr, num_bigint::BigInt, bool)> {
+    use super::constraint::{comparison_literal_rhs, integer_literal};
+    use crate::BinOpKind::{Ge, Gt, Le, Lt};
+    let (op, subject, end) = comparison_literal_rhs(guard.as_binop()?, integer_literal)?;
+    let (cut, above) = match op {
+        Gt => (end, true),
+        Ge => (end - 1, true),
+        Lt => (end - 1, false),
+        Le => (end, false),
+        _ => return None,
+    };
+    Some((subject, cut, above))
+}
+
+/// Select the same complete suffix whether Java supplied the complementary
+/// bound or reached an explicit fallback. Both new guards test the same
+/// acquired field in exactly the original non-null first-match domain.
+fn orient_snapshot_integer_suffix(
+    branches: &[(Expr, Expr)],
+    ctx: &dyn crate::SortContext,
+) -> Option<Expr> {
+    use crate::{
+        builder as b,
+        canonical_order::{canonical_order_compare, orient_ordered_expression},
+    };
+    let candidate = |prefix: &[(Expr, Expr)],
+                     field: &Expr,
+                     cut: num_bigint::BigInt,
+                     above: bool,
+                     yes: &Expr,
+                     no: &Expr| {
+        let (upper, lower) = if above { (yes, no) } else { (no, yes) };
+        [
+            (b::gt(field.clone(), b::lit_integer(cut.clone())), upper, lower),
+            (b::lt(field.clone(), b::lit_integer(cut + 1)), lower, upper),
+        ]
+        .into_iter()
+        .map(|(guard, value, default)| {
+            let mut arms = prefix.to_vec();
+            arms.push((orient_ordered_expression(&guard, ctx), value.clone()));
+            b::case_when(arms, default.clone())
+        })
+        .min_by(|left, right| canonical_order_compare(left, right, ctx))
+    };
+    let ((last_guard, fallback), prior) = branches.split_last()?;
+    let explicit_default = last_guard.as_bool() == Some(true);
+    let comparisons = if explicit_default { prior } else { branches };
+    if let [earlier @ .., (guard, yes), (other, no)] = comparisons {
+        if let (Some((field, cut, above)), Some((other_field, other_cut, other_above))) =
+            (integer_halfline(guard), integer_halfline(other))
+        {
+            if field == other_field
+                && cut == other_cut
+                && above != other_above
+                && snapshot_field_is_present(field, earlier, ctx)
+            {
+                return candidate(earlier, field, cut, above, yes, no);
+            }
+        }
+    }
+    if !explicit_default {
+        return None;
+    }
+    let ((guard, selected), earlier) = prior.split_last()?;
+    let (field, cut, above) = integer_halfline(guard)?;
+    // A preceding bound on this field may narrow the remaining integer
+    // domain. A complete two-way cut over the full domain would then miss
+    // candidates specific to the narrowed domain, such as equality.
+    if !snapshot_field_is_present(field, earlier, ctx)
+        || earlier.iter().any(|(guard, _)| {
+            integer_halfline(guard).is_some_and(|(previous, _, _)| previous == field)
+        })
+    {
+        return None;
+    }
+    candidate(earlier, field, cut, above, selected, fallback)
+}
+
 /// 嵌套 CaseWhen 展平：若 branch value 是 CaseWhen，展开为笛卡尔积。
 ///
 /// `(outer_cond, CaseWhen[(ic1, v1), (ic2, v2), ..., (true, vn)])`
@@ -849,6 +1134,62 @@ fn first_match_effective_domains(branches: &[(Expr, Expr)]) -> Vec<Expr> {
         remaining = later;
     }
     out
+}
+
+fn remove_tested_default_arm(expr: &Expr) -> Option<Expr> {
+    let (arms, fallback) = expr.as_total_case_when()?;
+    for (index, (guard, value)) in arms.iter().enumerate() {
+        let later = &arms[index + 1..];
+        if value != fallback || later.is_empty() || guard.may_observe_sql_unknown() {
+            continue;
+        }
+        let facts = flatten_and(guard);
+        let tested_false = later.iter().all(|(test, _)| {
+            if test.may_observe_sql_unknown() {
+                return false;
+            }
+            let mut false_factor = false;
+            for factor in flatten_and(test) {
+                if facts.contains(&factor) {
+                    continue;
+                }
+                if !facts.iter().any(|fact| {
+                    fact.as_not() == Some(&factor) || factor.as_not() == Some(fact)
+                }) {
+                    return false;
+                }
+                false_factor = true;
+            }
+            false_factor
+        });
+        // The removed arm returned the default and had already tested
+        // every fact a later guard can read on that path.
+        if tested_false {
+            let mut retained = arms.to_vec();
+            retained.remove(index);
+            return Some(crate::builder::case_when(retained, fallback.clone()));
+        }
+    }
+    None
+}
+
+fn flatten_guarded_fallback(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    let ([(condition, selected)], fallback) = expr.as_total_case_when()? else {
+        return None;
+    };
+    let (earlier, test) = condition.as_total_case_when()?;
+    if earlier.is_empty() || !earlier.iter().all(|(_, outcome)| outcome.as_bool() == Some(false)) {
+        return None;
+    }
+    // The early tests still run first. A failed early test is the
+    // prerequisite for evaluating the next test or the final selected value.
+    let mut arms = Vec::with_capacity(earlier.len() + 1);
+    arms.extend(earlier.iter().map(|(guard, _)| (guard.clone(), fallback.clone())));
+    arms.push((test.clone(), selected.clone()));
+    let candidate = crate::builder::case_when(arms, fallback.clone());
+    crate::canonical_order_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {

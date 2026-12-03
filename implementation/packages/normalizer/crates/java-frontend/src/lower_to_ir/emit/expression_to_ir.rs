@@ -2,6 +2,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::carrier::{NarrowIntegerStorage, SignedShift, WordWidth};
 use super::*;
+use crate::decimal_bindings::RoundMode;
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
     Some(if expression.literal_word_is_long()? {
@@ -12,6 +13,87 @@ fn literal_word_width(expression: &J) -> Option<WordWidth> {
 }
 
 impl<'a> Lowering<'a> {
+    fn array_operands(&mut self, target: &J, index: &J, scope: &Scope) -> Option<(Domain, Node, Node)> {
+        let (domain, array) = self.expression(target, scope)?;
+        let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
+            return None;
+        };
+        Some((domain, array, index))
+    }
+
+    fn array_element(domain: Domain, array: Node, index: Node) -> Option<(Domain, Node)> {
+        match domain {
+            Domain::Rows(layout) => Some((
+                Domain::OrderedRow(layout),
+                Node::OrderedRowIndex { rows: Box::new(array), index: Box::new(index) },
+            )),
+            Domain::Array | Domain::NonIntArray(_) => Some((
+                Domain::Integer,
+                Node::ArrayRead {
+                    array: Box::new(array),
+                    index: Box::new(index),
+                    out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
+                },
+            )),
+            _ => None,
+        }
+    }
+
+    pub(super) fn fresh_scoped_slot(&mut self, purpose: &str) -> String {
+        let slot = format!("<{purpose}:{}>", self.next_scoped_slot);
+        self.next_scoped_slot += 1;
+        slot
+    }
+
+    fn round_with_mode(&mut self, mode: RoundMode<'_>, value: &Node, scale: &Node, scope: &Scope) -> Option<Node> {
+        Some(match mode {
+            RoundMode::Fixed(mode) => Node::DecimalRound {
+                value: Box::new(value.clone()),
+                scale: Box::new(scale.clone()),
+                mode,
+            },
+            RoundMode::Conditional { condition, when_true, when_false } => {
+                let (domain, condition) = self.expression(condition, scope)?;
+                let (Domain::Bool, condition) = domain.unbox(condition) else {
+                    return None;
+                };
+                Node::If {
+                    cond: Box::new(condition),
+                    then: Box::new(self.round_with_mode(*when_true, value, scale, scope)?),
+                    otherwise: Box::new(self.round_with_mode(*when_false, value, scale, scope)?),
+                }
+            }
+        })
+    }
+
+    fn decimal_round(&mut self, mode: RoundMode<'_>, value: Node, scale: Node, scope: &Scope) -> Option<Node> {
+        if let RoundMode::Fixed(mode) = mode {
+            return Some(Node::DecimalRound {
+                value: Box::new(value),
+                scale: Box::new(scale),
+                mode,
+            });
+        }
+        // Java acquires the first two arguments before evaluating the mode.
+        // Only read those same acquired values in the selected rounding arm.
+        let value_name = self.fresh_scoped_slot("round-value");
+        let scale_name = self.fresh_scoped_slot("round-scale");
+        let value_ref = Node::Var { name: value_name.clone() };
+        let scale_ref = Node::Var { name: scale_name.clone() };
+        let body = self.round_with_mode(mode, &value_ref, &scale_ref, scope)?;
+        Some(Node::LetValue {
+            name: value_name,
+            initializer: Box::new(value),
+            body: Box::new(Node::LetValue {
+                name: scale_name,
+                initializer: Box::new(scale),
+                body: Box::new(body),
+                returns: Ty::Decimal,
+            }),
+            returns: Ty::Decimal,
+        })
+    }
+
     fn concat_operand(&self, source: &J, domain: Domain, value: Node) -> (Domain, Node) {
         if domain == Domain::Integer && self.evidence.call_site_bindings.integer_string_operand(source) {
             (Domain::Text, Node::TextFromInteger { value: Box::new(value) })
@@ -86,19 +168,23 @@ impl<'a> Lowering<'a> {
         let component = declaration.fields().iter().find(|f| f.name() == method)?;
         let domain = self.field_domain(declaration, component)?;
         let value = Box::new(receiver);
-        let node = if projected {
-            Node::Field {
-                value,
-                name: method.into(),
-            }
+        if projected {
+            Some(Self::projected_field(domain, value, method))
         } else {
-            Node::ObjectField {
+            Some((domain, Node::ObjectField {
                 object: value,
                 field: method.into(),
                 returns: domain.ty(),
-            }
+            }))
+        }
+    }
+
+    fn projected_field(domain: Domain, value: Box<Node>, name: &str) -> (Domain, Node) {
+        let domain = match domain {
+            Domain::Object(child) => Domain::ProjectedRecord(child),
+            scalar => scalar,
         };
-        Some((domain, node))
+        (domain, Node::Field { value, name: name.into() })
     }
 
     fn generic_product_field(
@@ -160,8 +246,7 @@ impl<'a> Lowering<'a> {
         let names = arguments
             .iter()
             .map(|_| {
-                let name = format!("<product-argument:{}>", self.next_pattern);
-                self.next_pattern += 1;
+                let name = self.fresh_scoped_slot("product-argument");
                 name
             })
             .collect::<Vec<_>>();
@@ -415,7 +500,7 @@ impl<'a> Lowering<'a> {
                     Node::AssemblyReference {
                         identity: slot.identity.clone(),
                         nominal: slot.nominal.clone(),
-                        fields: BTreeMap::new(),
+                        fields: slot.fields.clone(),
                     },
                 )
             }
@@ -469,6 +554,30 @@ impl<'a> Lowering<'a> {
                     Node::ReadState { path: vec![name] },
                 )
             }
+            J::ArrayInitializer { element_type, elements }
+                if crate::admission::platform_string_type(self.program, element_type) =>
+            {
+                let values = elements.iter()
+                    .map(|value| self.destination_expression(value, scope, Domain::NullableText))
+                    .collect::<Option<Vec<_>>>()?;
+                (Domain::TextArray, Node::NewTextArray { values })
+            }
+            J::ArrayInitializer {
+                element_type: JavaType::Array(element),
+                elements,
+            } if crate::admission::java_int(element) => {
+                let rows = elements
+                    .iter()
+                    .map(|row| {
+                        let (domain, node) = self.expression(row, scope)?;
+                        matches!(domain, Domain::Array | Domain::NullReference).then_some(node)
+                    })
+                    .collect::<Option<Vec<_>>>()?;
+                (
+                    Domain::NestedArray(crate::admission::IntegralSource::Int),
+                    Node::NewIntegerMatrix { rows },
+                )
+            }
             J::ArrayInitializer {
                 element_type: JavaType::Primitive(kind),
                 elements,
@@ -506,30 +615,8 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::ArrayAccess { target, index } => {
-                let (domain, array) = self.expression(target, scope)?;
-                let (Integer, index) = self.primitive_expression(index, scope)? else {
-                    return None;
-                };
-                if let Domain::Rows(layout) = domain {
-                    return Some((
-                        Domain::OrderedRow(layout),
-                        Node::OrderedRowIndex {
-                            rows: Box::new(array),
-                            index: Box::new(index),
-                        },
-                    ));
-                }
-                if !matches!(domain, Domain::Array | Domain::NonIntArray(_)) {
-                    return None;
-                }
-                (
-                    Integer,
-                    Node::ArrayRead {
-                        array: Box::new(array),
-                        index: Box::new(index),
-                        out_of_bounds: "java.lang.ArrayIndexOutOfBoundsException".into(),
-                    },
-                )
+                let (domain, array, index) = self.array_operands(target, index, scope)?;
+                Self::array_element(domain, array, index)?
             }
             J::FieldAccess { target, field }
                 if field == "length"
@@ -558,15 +645,36 @@ impl<'a> Lowering<'a> {
                     let domain = self.local_domain(&JavaType::Class(owner.into()))?;
                     return Some((domain, enum_member_reference(owner, field)));
                 }
-                let (shape, object) = self.expression(target, scope)?;
+                let (shape, object) = if let J::ArrayAccess { target, index } = target.as_ref() {
+                    let (domain, array, index) = self.array_operands(target, index, scope)?;
+                    if let Domain::RecordArray(layout) = domain {
+                        let field_domain = self.layout_field(layout, field)?;
+                        if !matches!(field_domain, Integer | Bool) {
+                            return None;
+                        }
+                        return Some((
+                            field_domain,
+                            Node::RecordArrayField {
+                                array: Box::new(array),
+                                index: Box::new(index),
+                                field: field.clone(),
+                                returns: field_domain.ty(),
+                            },
+                        ));
+                    }
+                    Self::array_element(domain, array, index)?
+                } else {
+                    self.expression(target, scope)?
+                };
                 if field == "length"
                     && matches!(
                         shape,
                         Domain::Array
                             | Domain::NonIntArray(_)
-                            | Domain::NestedArray | Domain::NestedTextArray
+                            | Domain::NestedArray(_) | Domain::NestedTextArray
                             | Domain::RecordArray(_)
                             | Domain::ReferenceArrayView
+                            | Domain::TextArray
                             | Domain::Rows(_)
                     )
                 {
@@ -590,24 +698,15 @@ impl<'a> Lowering<'a> {
                         }
                         f.name() == field
                     })?;
-                    let domain = match self.field_domain(record, field_info)? {
-                        Domain::Object(child) => Domain::ProjectedRecord(child),
-                        scalar => scalar,
-                    };
+                    let domain = self.field_domain(record, field_info)?;
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
-                            | Domain::ProjectedRecord(_)
+                            | Domain::Object(_) | Domain::WideValue
                     ) {
                         return None;
                     }
-                    return Some((
-                        domain,
-                        Node::Field {
-                            value: Box::new(object),
-                            name: field.clone(),
-                        },
-                    ));
+                    return Some(Self::projected_field(domain, Box::new(object), field));
                 }
                 let layout = match shape {
                     Domain::Object(layout) | Domain::OrderedRow(layout) => layout,
@@ -688,11 +787,15 @@ impl<'a> Lowering<'a> {
                 digits,
                 radix,
                 power,
-                ..
-            }) => Self::constant(
-                Domain::NativeDecimal,
-                b::from_radix_digits(digits, *radix, (*power)?)?,
-            ),
+                single,
+            }) => {
+                let literal = b::from_radix_digits(digits, *radix, (*power)?)?;
+                if self.evidence.call_site_bindings.observes_native_decimal_display {
+                    (Domain::NativeDecimal, literal.admit_native_decimal(*single))
+                } else {
+                    Self::constant(Domain::NativeDecimal, literal)
+                }
+            }
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
             J::Lit(JavaLit::Bool(value)) => Self::constant(Bool, b::lit_bool(*value)),
@@ -839,7 +942,7 @@ impl<'a> Lowering<'a> {
                     (Bool, Node::WideTextTest { value })
                 } else if crate::admission::root_object_type(self.program, target) {
                     match domain {
-                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray | Domain::NestedTextArray
+                        Domain::Array | Domain::NonIntArray(_) | Domain::NestedArray(_) | Domain::NestedTextArray
                         | Domain::RecordArray(_) | Domain::ReferenceArrayView => (
                             Bool,
                             Node::ArrayNullTest { array: value, present: true },
@@ -859,35 +962,32 @@ impl<'a> Lowering<'a> {
                     return None;
                 }
             }
-            J::Cast { target_type, operand } if crate::admission::java_int(target_type) => {
-                let (_, value) = self.expression(operand, scope).filter(|(domain, _)| *domain == Integer)?;
-                (
-                    Integer,
-                    Node::NarrowInteger {
-                        storage: NarrowIntegerStorage::SignedInt,
-                        value: Box::new(value),
-                    },
-                )
-            }
             J::Cast {
                 target_type: JavaType::Primitive(target),
                 operand,
             } => {
-                if target != "long" {
-                    normalizer_feedback::unreachable!(
-                        "source expression admission only lowers the primitive long cast"
-                    );
-                }
-                match self.expression(operand, scope)? {
-                    (Integer, value) => (Integer, value),
-                    (Domain::KnownWideReference, value) => {
+                let value = match self.primitive_expression(operand, scope)? {
+                    (Integer, operand) if self.evidence.call_site_bindings.narrows_int_cast(expression) => {
+                        Node::NarrowInteger {
+                            storage: NarrowIntegerStorage::SignedInt,
+                            value: Box::new(operand),
+                        }
+                    }
+                    (Integer, operand) => operand,
+                    (Domain::NativeDecimal, operand) => Node::DecimalToSignedInteger {
+                        value: Box::new(operand),
+                        width: match target.as_str() {
+                            "int" => WordWidth::Int32,
+                            "long" => WordWidth::Int64,
+                            _ => normalizer_feedback::unreachable!("admitted decimal cast has a signed integer target"),
+                        },
+                    },
+                    (Domain::KnownWideReference, value) if target == "long" => {
                         // This domain holds null or source object references.
                         // A present object cannot pass the narrowing to Long.
-                        (
-                            Integer,
-                            Node::Action {
-                                returns: Ty::Integer,
-                                steps: vec![Action::Branch {
+                        Node::Action {
+                            returns: Ty::Integer,
+                            steps: vec![Action::Branch {
                                     condition: Node::ReferencePresent { value: Box::new(value) },
                                     yes: vec![Action::Throw {
                                         class: "java.lang.ClassCastException".into(),
@@ -898,11 +998,11 @@ impl<'a> Lowering<'a> {
                                         payload: None,
                                     }],
                                 }],
-                            },
-                        )
+                        }
                     }
                     _ => return None,
-                }
+                };
+                (Integer, value)
             }
             J::Ternary {
                 cond,
@@ -919,14 +1019,14 @@ impl<'a> Lowering<'a> {
                 } else if yes_type == Domain::NullReference
                     && matches!(
                         no_type,
-                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_)
+                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_) | Domain::TextArray
                     )
                 {
                     no_type
                 } else if no_type == Domain::NullReference
                     && matches!(
                         yes_type,
-                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_)
+                        Domain::Object(_) | Domain::Boxed(_) | Domain::GenericProduct(_) | Domain::TextArray
                     )
                 {
                     yes_type
@@ -957,6 +1057,56 @@ impl<'a> Lowering<'a> {
                 )
             }
             J::BinOp { op, left, right } => {
+                if *op == B::EagerAnd {
+                    if let Some((operand, modulus)) = crate::admission::low_bit_mask(left, right) {
+                        let (Integer, operand) = self.primitive_expression(operand, scope)? else {
+                            return None;
+                        };
+                        let divisor = Self::constant(Integer,
+                            b::integral_from_radix_digits(&modulus.to_string(), 10, 0)?,
+                        ).1;
+                        let remainder = exact_integer_arithmetic(
+                            B::Mod, Box::new(operand), Box::new(divisor.clone()),
+                        )?;
+                        let name = self.fresh_scoped_slot("mask-remainder");
+                        let value = Node::Var { name: name.clone() };
+                        let condition = Node::Lt {
+                            left: Box::new(value.clone()),
+                            right: Box::new(Self::constant(Integer, b::lit_int(0)).1),
+                        };
+                        let adjusted = Node::Add {
+                            left: Box::new(value.clone()),
+                            right: Box::new(divisor),
+                        };
+                        return Some((Integer, Node::LetValue {
+                            name,
+                            initializer: Box::new(remainder),
+                            body: Box::new(Node::If {
+                                cond: Box::new(condition),
+                                then: Box::new(adjusted),
+                                otherwise: Box::new(value),
+                            }),
+                            returns: Ty::Integer,
+                        }));
+                    }
+                }
+                match (op, left.as_ref(), right.as_ref()) {
+                    (B::Eq | B::Ne, J::Ident(name), J::Lit(JavaLit::Null))
+                    | (B::Eq | B::Ne, J::Lit(JavaLit::Null), J::Ident(name))
+                        if scope.get(name) == Some(&Domain::LocalTextMap) =>
+                    {
+                        let present = Node::ReferencePresent {
+                            value: Box::new(Node::Var { name: name.clone() }),
+                        };
+                        let test = if *op == B::Eq {
+                            Node::Not { value: Box::new(present) }
+                        } else {
+                            present
+                        };
+                        return Some((Bool, test));
+                    }
+                    _ => {}
+                }
                 let (lhs, left_value) = self.expression(left, scope)?;
                 let (rhs, right_value) = self.expression(right, scope)?;
                 let (lhs, lhs_value, rhs, rhs_value) = if matches!(
@@ -978,35 +1128,9 @@ impl<'a> Lowering<'a> {
                 let (lhs, left) = self.concat_operand(left, lhs, lhs_value);
                 let (rhs, right) = self.concat_operand(right, rhs, rhs_value);
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
-                    use ExactDecimalOperator as O;
-                    let op = match op {
-                        B::Add => O::Add,
-                        B::Sub => O::Sub,
-                        B::Mul => O::Mul,
-                        B::Eq => O::Eq,
-                        B::Ne => O::Ne,
-                        B::Lt => O::Lt,
-                        B::Le => O::Le,
-                        B::Gt => O::Gt,
-                        B::Ge => O::Ge,
-                        _ => raise(Unexpected, format_args!(
-                            "admitted decimal operator has an IR lowering"
-                        ), None, None),
-                    };
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
-                    return Some((
-                        if op.result() == Ty::Bool {
-                            Bool
-                        } else {
-                            domain
-                        },
-                        Node::ExactDecimalBinary {
-                            operator: op,
-                            left,
-                            right,
-                        },
-                    ));
+                    return Some(exact_decimal_operation(*op, left, right));
                 }
                 let (left, right) = (Box::new(left), Box::new(right));
                 let concat = |left, right, nullable| {
@@ -1020,6 +1144,14 @@ impl<'a> Lowering<'a> {
                     )
                 };
                 match (*op, lhs, rhs) {
+                    (B::Add, Text | Domain::NullableText, Domain::NativeDecimal) => {
+                        let right = Box::new(Node::TextFromDisplayedDecimal { value: right });
+                        concat(left, right, lhs == Domain::NullableText)
+                    }
+                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => {
+                        let left = Box::new(Node::TextFromDisplayedDecimal { value: left });
+                        concat(left, right, rhs == Domain::NullableText)
+                    }
                     (B::Add, Text | Domain::NullableText, Bool) => {
                         concat(left, Self::boolean_as_text(right), lhs == Domain::NullableText)
                     }
@@ -1125,6 +1257,19 @@ impl<'a> Lowering<'a> {
                             different: *op == B::Ne,
                         },
                     ),
+                    (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText)
+                        if self.evidence.call_site_bindings.compares_interned_text(expression) =>
+                    {
+                        let test = Node::TextEqual { left, right };
+                        (
+                            Bool,
+                            if *op == B::Eq {
+                                test
+                            } else {
+                                Node::Not { value: Box::new(test) }
+                            },
+                        )
+                    }
                     (B::Eq | B::Ne, Domain::NullableDecimal, Domain::NullReference)
                     | (B::Eq | B::Ne, Domain::NullReference, Domain::NullableDecimal)
                     | (B::Eq | B::Ne, Text | Domain::NullableText, Text | Domain::NullableText) => (
@@ -1265,7 +1410,7 @@ impl<'a> Lowering<'a> {
                 )
                 .is_some() =>
             {
-                use crate::decimal_bindings::{decimal_intrinsic, round_mode, DecimalIntrinsic};
+                use crate::decimal_bindings::{decimal_intrinsic, DecimalIntrinsic};
                 match (
                     decimal_intrinsic(self.program, self.owner, &format!("N.{method}"))?,
                     args.as_slice(),
@@ -1286,7 +1431,7 @@ impl<'a> Lowering<'a> {
                         )
                     }
                     (DecimalIntrinsic::Round, [value, scale, mode]) => {
-                        let mode = round_mode(mode)?;
+                        let mode = RoundMode::parse(mode)?;
                         let (Domain::Decimal, value) = self.expression(value, scope)? else {
                             return None;
                         };
@@ -1295,11 +1440,7 @@ impl<'a> Lowering<'a> {
                         };
                         (
                             Domain::Decimal,
-                            Node::DecimalRound {
-                                value: Box::new(value),
-                                scale: Box::new(scale),
-                                mode,
-                            },
+                            self.decimal_round(mode, value, scale, scope)?,
                         )
                     }
                     _ => normalizer_feedback::unreachable!(
@@ -1344,9 +1485,7 @@ impl<'a> Lowering<'a> {
                         },
                     ),
                     SourceIntrinsic::DefaultIfBlank => {
-                        let (Text, fallback) = self.expression(args.get(1)?, scope)? else {
-                            return None;
-                        };
+                        let fallback = self.checked_value(args.get(1)?, scope, Text)?;
                         (
                             Text,
                             Node::DefaultTextIfBlank {
@@ -1411,6 +1550,9 @@ impl<'a> Lowering<'a> {
                 }) =>
             {
                 let field = crate::admission::source_ports::receiver(receiver)?;
+                if let Some(target) = self.evidence.call_site_bindings.source_body(expression) {
+                    return self.assembled_port_source_call(field, target, args, scope);
+                }
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
                 let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
@@ -1432,7 +1574,7 @@ impl<'a> Lowering<'a> {
                         Domain::NullableText
                     } else {
                         Domain::declared(&declared.returns, self.program).or_else(|| {
-                            self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
+                            self.declared_record_owner(&declared.returns).map(Domain::ProjectedRecord)
                         })?
                     };
                     self.used_ports.insert(contract.clone(), PortUse {
@@ -1513,6 +1655,7 @@ impl<'a> Lowering<'a> {
                         target: format!("{}.{}", interface.full_name(), method),
                         returns: returns.ty(),
                         operands,
+                        check_object_receiver: false,
                     },
                 )
             }
@@ -1595,7 +1738,7 @@ impl<'a> Lowering<'a> {
                 let owner = self.program.classes().get(layout)?;
                 if let Some((field, _)) = crate::admission::source_record_accessor(owner, method, args.len()) {
                     let domain = self.layout_field(layout, field)?;
-                    (domain, Node::Field { value: Box::new(value), name: field.into() })
+                    Self::projected_field(domain, Box::new(value), field)
                 } else {
                     return self.local_call(ReceiverLayout::Receipt(layout), value, method, args, scope);
                 }
@@ -1806,6 +1949,7 @@ impl<'a> Lowering<'a> {
                             target: key,
                             returns: returns.ty(),
                             operands: args,
+                            check_object_receiver: !chosen.is_static(),
                         },
                     ));
                 }

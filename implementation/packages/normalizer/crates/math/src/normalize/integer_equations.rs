@@ -56,6 +56,65 @@ pub(super) fn isolate_offset(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr>
     (result != *expr).then_some(result)
 }
 
+/// The remainder of an acquired exact integer uses its already settled
+/// quotient. Move the constant to the multiple only when that whole
+/// comparison is the smaller representation.
+pub(super) fn isolate_remainder(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    let operands @ (BinOpKind::Eq | BinOpKind::Ne, ..) = expr.as_binop()? else {
+        return None;
+    };
+    let (op, value, residue) = super::constraint::comparison_literal_rhs(operands, |value| {
+        value.as_lit()?.as_integer()
+    })?;
+    let (BinOpKind::Sub, dividend, multiple) = value.as_binop()? else {
+        return None;
+    };
+    let (BinOpKind::Mul, left, right) = multiple.as_binop()? else {
+        return None;
+    };
+    let (factor, quotient) = if left.as_lit().is_some() { (left, right) } else { (right, left) };
+    if !crate::domains::integer_quotient::is_quotient(quotient) {
+        return None;
+    }
+    let (_, [number, divisor]) = quotient.as_call()? else {
+        return None;
+    };
+    if number != dividend
+        || divisor != factor
+        || value.may_observe_sql_unknown()
+        || !super::integer_ac::total_with_temporals(value, ctx)
+    {
+        return None;
+    }
+    let adjusted = crate::normalize_with(b::add(multiple.clone(), b::lit_integer(residue)), ctx);
+    let candidate = crate::canonical_order::orient_ordered_expression(
+        &b::binop_public(op, dividend.clone(), adjusted), ctx,
+    );
+    crate::canonical_order_compare(&candidate, expr, ctx).is_lt().then_some(candidate)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
+
+    #[test]
+    fn exact_remainder_comparison_converges_with_the_quotient_equation() {
+        let value = b::param("n", crate::ScalarSymbolType::Integer);
+        let divisor = b::lit_int(3);
+        let residue = b::lit_int(2);
+        let remainder = remainder_on_nonzero_path(value.clone(), divisor.clone());
+        let multiple = b::mul(divisor.clone(), on_nonzero_path(value.clone(), divisor));
+        let shifted = b::add(residue.clone(), multiple);
+        for op in [BinOpKind::Eq, BinOpKind::Ne] {
+            let original = b::binop_public(op, residue.clone(), remainder.clone());
+            let canonical = b::binop_public(op, value.clone(), shifted.clone());
+            assert_eq!(crate::normalize(original), canonical);
+            assert_eq!(crate::normalize(canonical.clone()), canonical);
+        }
+    }
+}
+
 fn integer_row(expr: &Expr) -> Option<&str> {
     match expr.kind() {
         crate::expr::ExprKind::RowValue {

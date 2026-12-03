@@ -1,5 +1,6 @@
 //! Resolve public source entry identity before the execution key is selected.
 type Result<T> = std::result::Result<T, String>;
+use normalizer_feedback::Invariant as _;
 use simulator_parser::{
     JavaBinOp, JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement,
     JavaType,
@@ -46,6 +47,7 @@ pub(crate) struct SourceReceiver {
     // not the service class name (two roots may have the same class).
     links: BTreeMap<String, BTreeMap<String, AssemblyLink>>,
     scalar_fields: BTreeMap<String, JavaExpr>,
+    pub(crate) port_arguments: BTreeMap<String, usize>,
     pub(crate) startup_setters: BTreeSet<String>,
     pub(crate) startup_checks: Vec<StartupCheck>,
     checked_auxiliary_startups: BTreeSet<String>,
@@ -122,6 +124,7 @@ enum AssemblyArgument<'a> {
 pub(crate) struct ConstructorFields {
     pub(crate) dependencies: BTreeMap<String, AssemblyLink>,
     pub(crate) scalars: BTreeMap<String, JavaExpr>,
+    pub(crate) port_arguments: BTreeMap<String, usize>,
 }
 
 impl ConstructorFields {
@@ -133,15 +136,35 @@ impl ConstructorFields {
                 && (self.scalars.contains_key(field.name())
                     || self.dependencies.contains_key(field.name()))
     }
+
+    fn validate_assembled_ports(
+        &self,
+        program: &JavaProgram,
+        owner: &JavaClass,
+        args: &[JavaExpr],
+    ) -> Result<()> {
+        for field in owner.fields() {
+            let Some(&index) = self.port_arguments.get(field.name()) else {
+                continue;
+            };
+            let JavaExpr::New { java_type: JavaType::Class(name), .. } = &args[index] else {
+                normalizer_feedback::unreachable!("a certified port argument is an allocation");
+            };
+            let allocated = program.find_class(name)
+                .expect_invariant("a certified port argument has a source declaration");
+            super::source_ports::validate_assembled_port(program, field, allocated)?;
+        }
+        Ok(())
+    }
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
-fn startup_throws_admitted(program: &JavaProgram, owner: &JavaClass, method: &JavaMethod) -> bool {
+fn startup_throws_admitted(program: &JavaProgram, method: &JavaMethod) -> bool {
     use normalizer_ir::exception_catalog::{subtype, RUNTIME_EXCEPTION};
     method.throws().is_empty()
         || super::source_exceptions(program).is_ok_and(|parents| {
             method.throws().iter().all(|name| {
-                super::exception_name(name, &owner.full_name(), &parents)
+                super::exception_name(program, name, &parents)
                     .is_some_and(|class| subtype(&class, RUNTIME_EXCEPTION, &parents))
             })
         })
@@ -283,7 +306,7 @@ fn startup_scalar_value(
         || helper.return_type() != expected
         || !helper.type_parameters().is_empty()
         || !helper.annotations().is_empty()
-        || !startup_throws_admitted(program, owner, helper)
+        || !startup_throws_admitted(program, helper)
     {
         return None;
     }
@@ -414,6 +437,18 @@ fn startup_slot(name: &str) -> String {
     format!("constructor:{name}")
 }
 
+/// Ancestors are initialized before a selected host's startup blocks.
+/// Admit a closed chain when it has no startup work to account for.
+fn inert_assembly_ancestors(program: &JavaProgram, host: &JavaClass) -> bool {
+    let ancestors: Vec<_> = super::source_class_chain(program, host).skip(1).collect();
+    ancestors.last().is_some_and(|root| root.supertype().is_none())
+        && ancestors.into_iter().all(|class| {
+            class.interfaces().is_empty()
+                && class.static_initializers().is_empty()
+                && class.fields().iter().all(|field| !field.is_static() || !field.has_initializer())
+        })
+}
+
 /// An identity cast preserves both the static field and the class used for member lookup.
 fn assembled_receiver<'a>(
     expression: &'a JavaExpr,
@@ -505,7 +540,7 @@ impl SourceReceiver {
         };
         if *method.return_type() != JavaType::Void
             || !super::instance_member_visible(root, holder, method)
-            || !startup_throws_admitted(program, holder, method)
+            || !startup_throws_admitted(program, method)
             || !method.annotations().is_empty()
         {
             return Err(invalid());
@@ -573,7 +608,7 @@ impl SourceReceiver {
             .filter(|(_, setter)| {
                 !setter.is_static()
                     && crate::admission::instance_member_visible(root, holder, setter)
-                    && startup_throws_admitted(program, holder, setter)
+                    && startup_throws_admitted(program, setter)
                     && setter.annotations().is_empty()
             })
             .and_then(|(key, setter)| {
@@ -643,6 +678,16 @@ impl SourceReceiver {
         {
             return Err("unsupported receiver assembly class".into());
         }
+        for field in class.fields().iter().filter(|field| super::entry_state(class, field)) {
+            if let Some(value @ JavaExpr::New { .. }) = field.initializer() {
+                if !assembly_allocation(program, field.java_type(), value) {
+                    return Err(format!(
+                        "entry state {} requires a non-throwing startup allocation",
+                        field.name()
+                    ));
+                }
+            }
+        }
         let constructor = if class.methods().iter().any(|method| method.is_constructor()) {
             let (_, selected) = crate::admission::constructor_for_arity(class, args.len())
                 .ok_or("receiver assembly requires a unique constructor of the invoked arity")?;
@@ -674,11 +719,10 @@ impl SourceReceiver {
             .collect::<Vec<_>>();
         // Validate even unused actuals, after binding ports so a null port
         // keeps its precise startup diagnostic.
-        let mut attached_ports = BTreeSet::new();
         let mut fields = ConstructorFields::default();
         let mut stores = Vec::new();
         if let Some(constructor) = constructor {
-            if !startup_throws_admitted(program, class, constructor) {
+            if !startup_throws_admitted(program, constructor) {
                 return Err("receiver constructor may throw".into());
             }
             let mut seen = BTreeSet::new();
@@ -794,7 +838,7 @@ impl SourceReceiver {
                     }
                     _ => return Err("external receiver field must be bound to a declared port object".into()),
                 }
-                attached_ports.insert(field);
+                fields.port_arguments.insert(field.into(), index);
             } else if !crate::admission::entry_state(class, declaration) {
                 let outside_contract = "receiver constructor writes a field outside its entry contract";
                 if !plain_or_nullable_field(class, declaration) {
@@ -827,7 +871,7 @@ impl SourceReceiver {
         if class.fields().iter().any(|f| {
             !f.is_static()
                 && crate::admission::source_ports::marked(class, f)
-                && !attached_ports.contains(f.name())
+                && !fields.port_arguments.contains_key(f.name())
         }) {
             return Err("external receiver field must have a proven binding".into());
         }
@@ -914,7 +958,7 @@ impl SourceReceiver {
         if root.static_initializers().is_empty() {
             return Ok(());
         }
-        if root.supertype().is_some() {
+        if root.supertype().is_some() && !inert_assembly_ancestors(program, root) {
             return Err("unsupported assembly host".into());
         }
         let mut initialized = std::collections::BTreeMap::new();
@@ -948,17 +992,39 @@ impl SourceReceiver {
                 });
                 continue;
             }
+            let mut integer_locals = BTreeMap::new();
             for stmt in block {
+                if let JavaStatement::VarDecl { java_type, name, initializer: Some(value), .. } = stmt {
+                    let integer = matches!(super::integral_source(java_type), Some(super::IntegralSource::Int));
+                    let known = integer.then(|| super::static_constants::checked_int(value, &integer_locals))
+                        .flatten()
+                        .ok_or("static assembly local needs a closed int initializer")?;
+                    if integer_locals.insert(name.as_str(), known).is_some() {
+                        return Err("duplicate static assembly local".into());
+                    }
+                    continue;
+                }
                 if let JavaStatement::ExprStmt(JavaExpr::MethodCall {
                     target: Some(target),
                     method,
                     args,
                 }) = stmt
                 {
+                    if assembled_receiver(target, &initialized)
+                        .is_some_and(|name| integer_locals.contains_key(name))
+                    {
+                        return Err("static assembly local cannot serve as a receiver".into());
+                    }
+                    let arguments = args.iter().map(|argument| match argument {
+                        JavaExpr::Ident(name) if integer_locals.contains_key(name.as_str()) => {
+                            JavaExpr::Lit(JavaLit::Int(integer_locals[name.as_str()]))
+                        }
+                        _ => argument.clone(),
+                    }).collect::<Vec<_>>();
                     if !self.certify_startup_static_call(
-                        program, root, &initialized, target, method, args,
+                        program, root, &initialized, target, method, &arguments,
                     )? {
-                        self.certify_setter(program, root, &initialized, target, method, args)?;
+                        self.certify_setter(program, root, &initialized, target, method, &arguments)?;
                     }
                     continue;
                 }
@@ -970,7 +1036,9 @@ impl SourceReceiver {
                 else {
                     return Err("static assembly only supports direct field assignments".into());
                 };
-                let Some(receiver) = assembled_receiver(target, &initialized) else {
+                let Some(receiver) = assembled_receiver(target, &initialized)
+                    .filter(|name| !integer_locals.contains_key(name))
+                else {
                     return Err("static assembly write must target a freshly assembled root".into());
                 };
                 let Some(JavaType::Class(owner)) = initialized.get(receiver).copied()
@@ -1036,15 +1104,20 @@ impl SourceReceiver {
                 }
                 let valid = match value {
                     JavaExpr::Ident(name) => {
-                        initialized.get(name.as_str()).copied() == Some(assigned_type)
+                        if let Some(&value) = integer_locals.get(name.as_str()) {
+                            assembly_argument(program, root, assigned_type, &JavaExpr::Lit(JavaLit::Int(value))).is_some()
+                        } else {
+                            initialized.get(name.as_str()).copied() == Some(assigned_type)
+                        }
                     }
                     JavaExpr::ArrayAllocation {
                         element_type,
                         length,
                     } if matches!(assigned_type, JavaType::Array(item) if item.as_ref() == element_type)
-                        && matches!(element_type, JavaType::Primitive(name) if name == "int") =>
+                        && super::integral(element_type) =>
                     {
-                        matches!(length.as_ref(), JavaExpr::Lit(JavaLit::Int(n)) if *n >= 0)
+                        super::static_constants::checked_int(length, &integer_locals)
+                            .is_some_and(|length| length >= 0)
                     }
                     _ => {
                         assembly_argument(program, root, assigned_type, value).is_some()
@@ -1089,7 +1162,7 @@ impl SourceReceiver {
 /// Recognize a static singleton with a checked startup independently of
 /// whether it is the selected entry receiver.
 pub(crate) fn inert_singleton(program: &JavaProgram, owner: &JavaClass, field: &JavaField) -> bool {
-    inert_singleton_target(program, owner, field).is_some()
+    inert_singleton_assembly(program, owner, field).is_some()
 }
 
 // A factory in the singleton's own class can certify the same startup
@@ -1123,7 +1196,7 @@ fn singleton_factory_allocation<'a>(
     if !factory.is_static()
         || !factory.type_parameters().is_empty()
         || !factory.annotations().is_empty()
-        || !startup_throws_admitted(program, owner, factory)
+        || !startup_throws_admitted(program, factory)
     {
         return None;
     }
@@ -1194,11 +1267,11 @@ pub(super) fn inert_implicit_super_constructor(
                 constructor.body().is_some_and(<[JavaStatement]>::is_empty)
                     && constructor.annotations().is_empty()
                     && super::instance_member_visible(child, parent, constructor)
-                    && startup_throws_admitted(program, parent, constructor)
+                    && startup_throws_admitted(program, constructor)
             }))
 }
 
-fn inert_singleton_target<'a>(
+fn inert_singleton_assembly<'a>(
     program: &'a JavaProgram,
     owner: &JavaClass,
     field: &JavaField,
@@ -1231,6 +1304,7 @@ fn inert_singleton_target<'a>(
         return None;
     }
     let mut fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
+    fields.validate_assembled_ports(program, class, args).ok()?;
     for field in class.fields() {
         if let Some(initializer) = immutable_field_initializer(class, field) {
             fields
@@ -1265,7 +1339,7 @@ pub(crate) fn inert_call_receiver<'a>(
     field: &str,
 ) -> Option<InertCallReceiver<'a>> {
     let field = owner.fields().iter().find(|decl| decl.name() == field)?;
-    let (allocated, fields) = inert_singleton_target(program, owner, field)?;
+    let (allocated, fields) = inert_singleton_assembly(program, owner, field)?;
     // A distinct static receiver may use its certified external bindings.
     // A mutable E snapshot needs a separate rooted identity and is not
     // interchangeable with the selected entry receiver's existing state.
@@ -1386,10 +1460,23 @@ fn dependency_allocation_class<'a>(
         return None;
     };
     let class = program.find_class(name)?;
-    (class.fields().is_empty()
+    let closed_fields = class.fields().is_empty() || (
+        class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
+            && class.fields().iter().all(|field| assembled_scalar_field(class, field))
+    );
+    (closed_fields
         && args.is_empty()
         && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
+}
+
+fn assembled_scalar_field(owner: &JavaClass, field: &JavaField) -> bool {
+    let ty = field.java_type();
+    !field.is_static()
+        && plain_or_nullable_field(owner, field)
+        && (super::integral(ty) || matches!(ty, JavaType::Primitive(name) if name == "boolean")
+            || matches!(ty, JavaType::Class(name) if matches!(name.as_str(), "String" | "java.lang.String")))
+        && field.initializer().is_none_or(|value| super::accepts_field_initializer(ty, value))
 }
 
 fn assembly_dependency_assignable(
@@ -1417,11 +1504,12 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
                 && !class.is_abstract()
                 && class.supertype().is_none()
                 && class.static_initializers().is_empty()
-                && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, class, ctor))
+                && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
                 && class
                     .fields()
                     .iter()
-                    .all(|f| { normalizer_feedback::expect_condition((!f.is_static()), true, "unobserved condition R31"); !f.has_initializer() })
+                    .all(|field| !field.is_static()
+                        && (!field.has_initializer() || assembled_scalar_field(class, field)))
         })
 }
 
@@ -1502,10 +1590,10 @@ impl SourceEntry {
                 Some(JavaExpr::New {
                     java_type: JavaType::Class(allocated),
                     args,
-                }) if field.is_static() && field.is_final() => (allocated, args),
+                }) if field.is_static() => (allocated, args),
                 _ => {
                     return Err(fail(
-                        "receiver field must be static final with a matching explicit constructor",
+                        "receiver field must be static with a matching explicit constructor",
                     ))
                 }
             };
@@ -1549,6 +1637,7 @@ impl SourceEntry {
                 assembly_fields: BTreeSet::new(),
                 links: BTreeMap::new(),
                 scalar_fields: BTreeMap::new(),
+                port_arguments: BTreeMap::new(),
                 startup_setters: BTreeSet::new(),
                 startup_checks: Vec::new(),
                 checked_auxiliary_startups: BTreeSet::new(),
@@ -1558,10 +1647,12 @@ impl SourceEntry {
             let receiver_is_host = class.full_name() == declaration.full_name();
             let fields = SourceReceiver::certify(program, class, declaration, args, receiver_is_host)
                 .map_err(|detail| fail(&detail))?;
+            fields.validate_assembled_ports(program, declaration, args)?;
             if !fields.dependencies.is_empty() {
                 receiver.links.insert(field.name().into(), fields.dependencies);
             }
             receiver.scalar_fields = fields.scalars;
+            receiver.port_arguments = fields.port_arguments;
             receiver
                 .certify_static_assembly(program, class)
                 .map_err(|detail| fail(&detail))?;

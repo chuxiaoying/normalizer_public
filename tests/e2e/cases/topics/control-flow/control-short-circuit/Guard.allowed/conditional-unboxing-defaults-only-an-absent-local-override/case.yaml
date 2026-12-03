@@ -7,4 +7,4 @@ expected:
     parameters:
       supplied: {position: 0, type: bool}
       approved: {position: 1, type: bool}
-  R: approved OR NOT (supplied)
+  R: 'approved == (approved OR supplied)'

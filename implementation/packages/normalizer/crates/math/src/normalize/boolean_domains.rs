@@ -4,7 +4,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::{builder as b, BinOpKind as Op, Expr, SortContext, SymVarOrigin, UnaryOpKind};
 use normalizer_feedback::Invariant as _;
-use num_bigint::BigUint;
+use num_bigint::{BigInt, BigUint};
 use num_traits::{One, Zero};
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -14,7 +14,12 @@ fn is_input(name: &str) -> bool {
     !name.starts_with('$') && !name.contains(['.', '[', ']'])
 }
 
-fn boolean(expr: &Expr, param: &mut impl FnMut(&str) -> Truth, all: &Truth) -> Option<Truth> {
+fn boolean(
+    expr: &Expr,
+    param: &mut impl FnMut(&str) -> Truth,
+    all: &Truth,
+    scope: Option<&dyn SortContext>,
+) -> Option<Truth> {
     if let Some(value) = expr.as_bool() {
         return Some(if value { all.clone() } else { Truth::zero() });
     }
@@ -23,13 +28,18 @@ fn boolean(expr: &Expr, param: &mut impl FnMut(&str) -> Truth, all: &Truth) -> O
         primitive_type,
     }) = expr.as_sym_var()
     {
-        return (primitive_type == "boolean" && is_input(name)).then(|| param(name));
+        return (primitive_type == "boolean"
+            && (is_input(name) || scope.is_some_and(|ctx| ctx.is_total_boolean_parameter_projection(name))))
+            .then(|| param(name));
     }
     if let Some((UnaryOpKind::Not, operand)) = expr.as_unary_op() {
-        return Some(all ^ boolean(operand, param, all)?);
+        return Some(all ^ boolean(operand, param, all, scope)?);
+    }
+    if scope.is_some() && expr.as_total_case_when().is_some() {
+        return boolean_result(expr, param, all, scope);
     }
     let (op, left, right) = expr.as_binop()?;
-    let (left, right) = (boolean(left, param, all)?, boolean(right, param, all)?);
+    let (left, right) = (boolean(left, param, all, scope)?, boolean(right, param, all, scope)?);
     match op {
         Op::Eq => Some(all ^ (left ^ right)),
         Op::Ne => Some(left ^ right),
@@ -40,27 +50,33 @@ fn boolean(expr: &Expr, param: &mut impl FnMut(&str) -> Truth, all: &Truth) -> O
 }
 
 pub(super) fn is_closed_boolean(expr: &Expr) -> bool {
-    boolean(expr, &mut |_| Truth::zero(), &Truth::zero()).is_some()
+    is_closed_boolean_in_scope(expr, None)
 }
 
-fn closed_result(value: &Expr) -> bool {
+fn is_closed_boolean_in_scope(expr: &Expr, scope: Option<&dyn SortContext>) -> bool {
+    boolean(expr, &mut |_| Truth::zero(), &Truth::zero(), scope).is_some()
+}
+
+fn closed_result(value: &Expr, scope: Option<&dyn SortContext>) -> bool {
     if let Some((arms, fallback)) = value.as_total_case_when() {
         // CF-11 owns a full Boolean partition, not only its outer arm.
         // A nested numeric or protected guard has its own domain proof.
         // Do not return an unchanged outer CASE and thereby block it.
         return arms
             .iter()
-            .all(|(guard, arm)| is_closed_boolean(guard) && closed_result(arm))
-            && closed_result(fallback);
+            .all(|(guard, arm)| is_closed_boolean_in_scope(guard, scope) && closed_result(arm, scope))
+            && closed_result(fallback, scope);
     }
-    if super::boolean_casewhen::total_value(value) {
+    if super::boolean_casewhen::total_value(value)
+        || (scope.is_some() && is_closed_boolean_in_scope(value, scope))
+    {
         return true;
     }
     if let Some(values) = value.as_array_lit() {
-        return values.iter().all(closed_result);
+        return values.iter().all(|value| closed_result(value, scope));
     }
     if let Some(entries) = crate::domains::composite::ordered_text_map_entries(value) {
-        return entries.iter().all(closed_result);
+        return entries.iter().all(|value| closed_result(value, scope));
     }
     matches!(
         crate::domains::decimal::view(value),
@@ -72,10 +88,38 @@ struct Guards<'a> {
     all: Truth,
     sort: &'a dyn SortContext,
     known: BTreeMap<Truth, Expr>,
+    projected_inputs: BTreeMap<Truth, Expr>,
     layers: Vec<Vec<(Truth, Expr)>>,
 }
 
-impl Guards<'_> {
+impl<'a> Guards<'a> {
+    fn new(sort: &'a dyn SortContext, all: Truth, vars: BTreeMap<String, Truth>) -> Self {
+        let mut known = BTreeMap::from([
+            (Truth::zero(), b::lit_bool(false)),
+            (all.clone(), b::lit_bool(true)),
+        ]);
+        let mut projected_inputs = BTreeMap::new();
+        for (name, truth) in vars {
+            let inputs = if is_input(&name) {
+                &mut known
+            } else {
+                &mut projected_inputs
+            };
+            inputs.insert(truth, b::param(name, crate::ScalarSymbolType::Boolean));
+        }
+        let layers = vec![known
+            .iter()
+            .map(|(truth, value)| (truth.clone(), value.clone()))
+            .collect()];
+        Self {
+            all,
+            sort,
+            known,
+            projected_inputs,
+            layers,
+        }
+    }
+
     fn guard(&mut self, active: &Truth, desired: &Truth) -> Option<Expr> {
         loop {
             if let Some(best) = self
@@ -93,13 +137,14 @@ impl Guards<'_> {
 
     fn expand(&mut self) -> Option<()> {
         let cost = self.layers.len();
-        let mut added = BTreeMap::<Truth, Expr>::new();
+        // An input field is a read. Its cost is one, unlike a direct binding.
+        let mut added = std::mem::take(&mut self.projected_inputs);
         let mut propose = |truth: Truth, expr: Expr| -> Option<()> {
-            if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
-                return None;
-            }
             if self.known.contains_key(&truth) {
                 return Some(());
+            }
+            if !super::require_candidate_budget(1 + (truth.bits() / 64) as usize, expr.size()) {
+                return None;
             }
             let expr = crate::normalize_with(expr, self.sort);
             if added
@@ -214,45 +259,11 @@ fn least_chain(
     Some(best)
 }
 
-pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>) -> Option<Expr> {
-    fn inspectable(value: &Expr) -> Option<(&[(Expr, Expr)], Option<&Expr>)> {
-        let (arms, fallback) = match value.as_total_case_when() {
-            Some((arms, fallback)) => (arms, Some(fallback)),
-            None => (value.as_case_when()?, None),
-        };
-        arms.iter()
-            .all(|(guard, _)| is_closed_boolean(guard))
-            .then_some((arms, fallback))
-    }
-    let (arms, fallback) = inspectable(expr)?;
-    if !arms.iter().all(|(_, value)| closed_result(value))
-        || fallback.is_some_and(|value| !closed_result(value))
-    {
-        return None;
-    }
-    fn collect_names(value: &Expr, names: &mut BTreeSet<String>) {
-        let Some((arms, fallback)) = inspectable(value) else {
-            return;
-        };
-        for (guard, result) in arms {
-            boolean(
-                guard,
-                &mut |name| {
-                    names.insert(name.to_owned());
-                    Truth::zero()
-                },
-                &Truth::zero(),
-            )
-            .expect_invariant("closed Boolean guard");
-            collect_names(result, names);
-        }
-        if let Some(fallback) = fallback {
-            collect_names(fallback, names);
-        }
-    }
-    inspectable(expr)?;
-    let mut names = BTreeSet::new();
-    collect_names(expr, &mut names);
+fn truth_table(
+    mut names: BTreeSet<String>,
+    parent: Option<&Expr>,
+    scope: Option<&dyn SortContext>,
+) -> Option<(BTreeMap<String, Truth>, Truth, Truth)> {
     if let Some(parent) = parent {
         boolean(
             parent,
@@ -261,6 +272,7 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
                 Truth::zero()
             },
             &Truth::zero(),
+            scope,
         )?;
     }
     let Some(count) = 1usize.checked_shl(u32::try_from(names.len()).unwrap_or(u32::MAX)) else {
@@ -285,71 +297,234 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
         })
         .collect();
     let active = match parent {
-        Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all)
+        Some(parent) => boolean(parent, &mut |name| vars[name].clone(), &all, scope)
             .expect_invariant("parent was checked while collecting Boolean parameters"),
         None => all.clone(),
     };
+    Some((vars, all, active))
+}
+
+/// Evaluate a complete CASE whose guards and results contain only pure,
+/// total Boolean operations over acquired input parameters.
+fn boolean_result(
+    expr: &Expr,
+    param: &mut impl FnMut(&str) -> Truth,
+    all: &Truth,
+    scope: Option<&dyn SortContext>,
+) -> Option<Truth> {
+    let Some((arms, fallback)) = expr.as_total_case_when() else {
+        return boolean(expr, param, all, scope);
+    };
+    let mut result = boolean_result(fallback, param, all, scope)?;
+    for (guard, value) in arms.iter().rev() {
+        let guard = boolean(guard, param, all, scope)?;
+        let value = boolean_result(value, param, all, scope)?;
+        result = (&guard & value) | ((all ^ guard) & result);
+    }
+    Some(result)
+}
+
+pub(super) fn simplify_boolean_result(
+    expr: &Expr,
+    ctx: &dyn SortContext,
+    parent: Option<&Expr>,
+    scope: Option<&dyn SortContext>,
+) -> Option<Expr> {
+    expr.as_total_case_when()?;
+    let mut names = BTreeSet::new();
+    boolean_result(
+        expr,
+        &mut |name| {
+            names.insert(name.to_owned());
+            Truth::zero()
+        },
+        &Truth::zero(),
+        scope,
+    )?;
+    let (vars, all, active) = truth_table(names, parent, scope)?;
+    if active.is_zero() {
+        return Some(expr.clone());
+    }
+    let truth = boolean_result(expr, &mut |name| vars[name].clone(), &all, scope)? & &active;
+    Guards::new(ctx, all, vars).guard(&active, &truth)
+}
+
+fn inspectable<'a>(
+    value: &'a Expr,
+    scope: Option<&dyn SortContext>,
+) -> Option<(&'a [(Expr, Expr)], Option<&'a Expr>)> {
+    let (arms, fallback) = match value.as_total_case_when() {
+        Some((arms, fallback)) => (arms, Some(fallback)),
+        None => (value.as_case_when()?, None),
+    };
+    arms.iter()
+        .all(|(guard, _)| is_closed_boolean_in_scope(guard, scope))
+        .then_some((arms, fallback))
+}
+
+fn collect_names(value: &Expr, names: &mut BTreeSet<String>, scope: Option<&dyn SortContext>) {
+    let Some((arms, fallback)) = inspectable(value, scope) else {
+        return;
+    };
+    for (guard, result) in arms {
+        boolean(
+            guard,
+            &mut |name| {
+                names.insert(name.to_owned());
+                Truth::zero()
+            },
+            &Truth::zero(),
+            scope,
+        )
+        .expect_invariant("closed Boolean guard");
+        collect_names(result, names, scope);
+    }
+    if let Some(fallback) = fallback {
+        collect_names(fallback, names, scope);
+    }
+}
+
+fn collect_domains(
+    value: &Expr,
+    active: Truth,
+    all: &Truth,
+    vars: &BTreeMap<String, Truth>,
+    groups: &mut Vec<(Truth, Expr)>,
+    scope: Option<&dyn SortContext>,
+) -> Option<()> {
+    if active.is_zero() {
+        return Some(());
+    }
+    if let Some((arms, fallback)) = inspectable(value, scope) {
+        let mut remaining = active;
+        for (guard, result) in arms {
+            let truth = boolean(guard, &mut |name| vars[name].clone(), all, scope)?;
+            collect_domains(result, &remaining & &truth, all, vars, groups, scope)?;
+            remaining &= all ^ truth;
+        }
+        if let Some(fallback) = fallback {
+            collect_domains(fallback, remaining, all, vars, groups, scope)?;
+        } else if !remaining.is_zero() {
+            // A missing ELSE is admissible only if earlier first-match
+            // domains exhaust the actual parent, never as a guessed value.
+            return None;
+        }
+    } else if let Some((mask, _)) = groups.iter_mut().find(|(_, old)| old == value) {
+        *mask |= active;
+    } else {
+        groups.push((active, value.clone()));
+    }
+    Some(())
+}
+
+/// Fold literal integer results on each shared Boolean assignment before
+/// constructing a CASE. No product of the operands' original arms is emitted.
+pub(super) fn simplify_integer_arithmetic(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
+    fn count_closed_arms(value: &Expr) -> Option<usize> {
+        if value.as_lit().and_then(crate::Lit::as_integer).is_some() {
+            return Some(0);
+        }
+        let (arms, fallback) = value.as_total_case_when()?;
+        let mut count = arms.len() + 1 + count_closed_arms(fallback)?;
+        for (guard, result) in arms {
+            if !is_closed_boolean(guard) {
+                return None;
+            }
+            count += count_closed_arms(result)?;
+        }
+        Some(count)
+    }
+
+    let (op, left, right) = expr.as_binop()?;
+    if left.as_total_case_when().is_none() || right.as_total_case_when().is_none() {
+        return None;
+    }
+    let calculate: fn(BigInt, BigInt) -> BigInt = match op {
+        Op::Add => |left, right| left + right,
+        Op::Sub => |left, right| left - right,
+        Op::Mul => |left, right| left * right,
+        _ => return None,
+    };
+    let original_arms = count_closed_arms(left)? + count_closed_arms(right)?;
+    let mut names = BTreeSet::new();
+    collect_names(left, &mut names, None);
+    let mut right_names = BTreeSet::new();
+    collect_names(right, &mut right_names, None);
+    // Independent choices keep their own partitions.
+    if names.is_disjoint(&right_names) {
+        return None;
+    }
+    names.extend(right_names);
+    let rows = 1usize.checked_shl(u32::try_from(names.len()).ok()?)?;
+    if !super::consume_proof_budget(rows.saturating_mul(expr.size()), expr.size()) {
+        return None;
+    }
+    let (vars, all, active) = truth_table(names, None, None)?;
+    let mut left_results = Vec::new();
+    let mut right_results = Vec::new();
+    collect_domains(left, active.clone(), &all, &vars, &mut left_results, None)?;
+    collect_domains(right, active, &all, &vars, &mut right_results, None)?;
+    let mut results = BTreeMap::<BigInt, Truth>::new();
+    for row in 0..all.bits() {
+        let result = |groups: &[(Truth, Expr)]| {
+            let (_, value) = groups.iter().find(|(domain, _)| domain.bit(row))?;
+            value.as_lit()?.as_integer()
+        };
+        let value = calculate(result(&left_results)?, result(&right_results)?);
+        results.entry(value).or_default().set_bit(row, true);
+        if results.len() > original_arms {
+            return None;
+        }
+    }
+    if results.len() == 1 {
+        return results.into_keys().next().map(b::lit_integer);
+    }
+    let groups = results
+        .into_iter()
+        .map(|(result, mask)| (mask, b::lit_integer(result)))
+        .collect::<Vec<_>>();
+    let subset = (Truth::one() << groups.len()) - Truth::one();
+    let mut guards = Guards::new(ctx, all, vars);
+    let candidate = least_chain(&subset, &groups, &mut guards, &mut HashMap::new())?.expression();
+    crate::canonical_order::canonical_cost_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
+}
+
+pub(super) fn simplify(
+    expr: &Expr,
+    ctx: &dyn SortContext,
+    parent: Option<&Expr>,
+    projected_inputs: bool,
+) -> Option<Expr> {
+    let scope = projected_inputs.then_some(ctx);
+    if let Some(scope) = scope {
+        if let Some(value) = simplify_boolean_result(expr, ctx, parent, Some(scope)) {
+            return Some(value);
+        }
+    }
+    let (arms, fallback) = inspectable(expr, scope)?;
+    if !arms.iter().all(|(_, value)| closed_result(value, scope))
+        || fallback.is_some_and(|value| !closed_result(value, scope))
+    {
+        return None;
+    }
+    let mut names = BTreeSet::new();
+    collect_names(expr, &mut names, scope);
+    let (vars, all, active) = truth_table(names, parent, scope)?;
     if active.is_zero() {
         // The caller's path is unreachable. Do not publish false as a
         // replacement value for the unreachable expression.
         return Some(expr.clone());
     }
     let mut groups = Vec::<(Truth, Expr)>::new();
-    fn collect_domains(
-        value: &Expr,
-        active: Truth,
-        all: &Truth,
-        vars: &BTreeMap<String, Truth>,
-        groups: &mut Vec<(Truth, Expr)>,
-    ) -> Option<()> {
-        if active.is_zero() {
-            return Some(());
-        }
-        if let Some((arms, fallback)) = inspectable(value) {
-            let mut remaining = active;
-            for (guard, result) in arms {
-                let truth = boolean(guard, &mut |name| vars[name].clone(), all)?;
-                collect_domains(result, &remaining & &truth, all, vars, groups)?;
-                remaining &= all ^ truth;
-            }
-            if let Some(fallback) = fallback {
-                collect_domains(fallback, remaining, all, vars, groups)?;
-            } else if !remaining.is_zero() {
-                // A missing ELSE is admissible only if earlier first-match
-                // domains exhaust the actual parent, never as a guessed value.
-                return None;
-            }
-        } else if let Some((mask, _)) = groups.iter_mut().find(|(_, old)| old == value) {
-            *mask |= active;
-        } else {
-            groups.push((active, value.clone()));
-        }
-        Some(())
-    }
     // Native execution may build a tree of local CASEs. Derive each leaf's
     // actual result domain instead of taking one nested spelling as a leaf.
-    collect_domains(expr, active.clone(), &all, &vars, &mut groups)?;
+    collect_domains(expr, active.clone(), &all, &vars, &mut groups, scope)?;
     if groups.len() == 1 {
         return Some(groups.pop()?.1);
     }
-    let mut known = BTreeMap::from([
-        (Truth::zero(), b::lit_bool(false)),
-        (all.clone(), b::lit_bool(true)),
-    ]);
-    known.extend(
-        vars.into_iter()
-            .map(|(name, truth)| (truth, b::param(name, crate::ScalarSymbolType::Boolean))),
-    );
-    let layers = vec![known
-        .iter()
-        .map(|(truth, value)| (truth.clone(), value.clone()))
-        .collect()];
-    let mut guards = Guards {
-        sort: ctx,
-        all,
-        known,
-        layers,
-    };
+    let mut guards = Guards::new(ctx, all, vars);
     if groups.iter().all(|(_, value)| value.as_bool().is_some()) {
         let truth = groups
             .iter()
@@ -359,4 +534,40 @@ pub(super) fn simplify(expr: &Expr, ctx: &dyn SortContext, parent: Option<&Expr>
     }
     let subset = (Truth::one() << groups.len()) - Truth::one();
     least_chain(&subset, &groups, &mut guards, &mut HashMap::new()).map(|chain| chain.expression())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{DefaultSortContext, ScalarSymbolType};
+
+    #[test]
+    fn boolean_result_uses_the_effective_parent_domain() {
+        let select = b::param("select", ScalarSymbolType::Boolean);
+        let left = b::param("left", ScalarSymbolType::Boolean);
+        let right = b::param("right", ScalarSymbolType::Boolean);
+        let value = b::case_when(vec![(select.clone(), left.clone())], right);
+
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, Some(&select), None),
+            Some(left)
+        );
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, Some(&b::lit_bool(false)), None),
+            Some(value)
+        );
+    }
+
+    #[test]
+    fn boolean_result_cannot_promote_a_protected_value() {
+        let select = b::param("select", ScalarSymbolType::Boolean);
+        let right = b::param("right", ScalarSymbolType::Boolean);
+        let receipt = b::sym_e(3, ScalarSymbolType::Boolean);
+        let value = b::case_when(vec![(select, receipt)], right);
+
+        assert_eq!(
+            simplify_boolean_result(&value, &DefaultSortContext, None, None),
+            None
+        );
+    }
 }

@@ -46,6 +46,7 @@ impl Engine<'_> {
                     outcome: realtime_state::CompletionOutcome::Throw {
                         class,
                         payload: None,
+                        object: None,
                     },
                 });
             }

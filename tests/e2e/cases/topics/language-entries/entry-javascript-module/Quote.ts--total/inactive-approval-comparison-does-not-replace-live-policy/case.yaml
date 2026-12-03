@@ -10,4 +10,4 @@ expected:
       delegateReview: {position: 2, type: bool}
       qualified: {position: 3, type: bool}
       frozen: {position: 4, type: bool}
-  R: qualified AND NOT (frozen)
+  R: 'frozen != (frozen OR qualified)'

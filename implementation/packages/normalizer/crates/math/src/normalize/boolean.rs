@@ -49,7 +49,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
     match expr.kind() {
         ExprKind::BinOp {
             op: BinOpKind::And, ..
-        } => simplify_and_multi(expr, ctx).unwrap_or_else(|| expr.clone()),
+        } => {
+            if crate::domains::completion::requires_disjoint_outcomes(expr) {
+                return builder::lit_bool(false);
+            }
+            simplify_and_multi(expr, ctx).unwrap_or_else(|| expr.clone())
+        }
         ExprKind::BinOp {
             op: BinOpKind::Or, ..
         } => simplify_or_multi(expr, ctx).unwrap_or_else(|| expr.clone()),
@@ -177,6 +182,8 @@ fn expr_is_false_under_and_context(
         !profile_pair_can_skip_proof_check(c, expr)
             && (is_complement(c, expr)
                 || is_acquired_numeric_complement(c, expr, ctx)
+                || borrowed_empty_and_positive_cover(c, expr)
+                || borrowed_empty_and_positive_cover(expr, c)
                 || different_throw_tags(c, expr)
                 || empty_input_implies_empty_selection(c, &builder::not(expr.clone())))
     }) {
@@ -316,8 +323,39 @@ fn factor_common_or_disjunct_under_and(conjuncts: &[Expr]) -> Option<Expr> {
 // 多元 AND 化简
 // =============================================================================
 
+// A complete CASE with false explicit arms is true only when every
+// earlier test failed and its fallback was true. Keep the CASE while
+// removing a conjunct established by those facts.
+fn strip_fact_implied_by_guarded_choice(terms: &[Expr]) -> Option<Expr> {
+    for choice in terms {
+        let Some((arms, fallback)) = choice.as_total_case_when() else {
+            continue;
+        };
+        if arms.is_empty() || !arms.iter().all(|(test, value)| {
+            value.as_bool() == Some(false) && !test.may_observe_sql_unknown()
+        }) {
+            continue;
+        }
+        let mut facts = flatten_and(fallback);
+        facts.extend(arms.iter().map(|(test, _)| builder::not(test.clone())));
+        if let Some(index) = terms.iter().position(|term| {
+            term != choice && expr_is_true_under_and_context(term, &facts)
+        }) {
+            let retained: Vec<_> = terms.iter().enumerate()
+                .filter(|(position, _)| *position != index)
+                .map(|(_, term)| term.clone())
+                .collect();
+            return Some(rebuild_and(&retained));
+        }
+    }
+    None
+}
+
 fn simplify_and_multi(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) -> Option<Expr> {
     let flat = flatten_and(expr);
+    if let Some(reduced) = strip_fact_implied_by_guarded_choice(&flat) {
+        return Some(reduced);
+    }
     if let Some(solved) = super::integer_equations::solve(&flat) {
         return Some(solved);
     }
@@ -1358,6 +1396,11 @@ fn tighter_bound(
 
 // This proof is shared by an explicit OR and a short-circuit CASE.
 pub(super) fn absorbed_cardinality_disjunction(left: &Expr, right: &Expr) -> Option<Expr> {
+    if borrowed_empty_and_positive_cover(left, right)
+        || borrowed_empty_and_positive_cover(right, left)
+    {
+        return Some(builder::lit_bool(true));
+    }
     if empty_relation_is_within_count(left, right) {
         return Some(right.clone());
     }
@@ -1490,7 +1533,9 @@ fn is_acquired_numeric_complement(a: &Expr, b: &Expr, ctx: &dyn crate::SortConte
 }
 
 fn is_complement(a: &Expr, b: &Expr) -> bool {
-    if crate::domains::completion::single_failure_complement(a, b) { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:1482:8", None, None) }
+    if crate::domains::completion::single_failure_complement(a, b) {
+        return true;
+    }
     // SQL UNKNOWN survives negation, so a syntactic NOT does not prove
     // excluded middle or contradiction for a nullable row predicate.
     if let ExprKind::UnaryOp {

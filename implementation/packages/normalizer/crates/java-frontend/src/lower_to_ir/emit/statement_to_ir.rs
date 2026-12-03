@@ -1,6 +1,7 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
 use normalizer_feedback::{raise, PanicKind};
+use normalizer_ir::carrier::{ExactDecimalOperator, WordWidth};
 
 fn loop_carrier_capacity<T>(value: i128, part: &str, key: &str) -> T
 where
@@ -21,6 +22,50 @@ fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
     (0usize..)
         .map(|sequence| format!("_normalizer_{stem}_{sequence}"))
         .find(|name| !scope.contains_key(name))
+}
+
+fn compound_array_store(
+    scope: &Scope,
+    array: Node,
+    index: Node,
+    op: B,
+    rhs: (Domain, Node),
+    out_of_bounds: String,
+) -> Option<Action> {
+    // Acquire the array and index once, then read the old slot before the RHS.
+    let array_name = fresh_assignment_slot(scope, "array")?;
+    let index_name = fresh_assignment_slot(scope, "index")?;
+    let array_slot = Node::Var { name: array_name.clone() };
+    let index_slot = Node::Var { name: index_name.clone() };
+    let old = Node::ArrayRead {
+        array: Box::new(array_slot.clone()),
+        index: Box::new(index_slot.clone()),
+        out_of_bounds: out_of_bounds.clone(),
+    };
+    let value = match rhs {
+        (Domain::Integer, rhs) => exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?,
+        (Domain::NativeDecimal, rhs) => {
+            let old = Box::new(Node::WidenInteger { value: Box::new(old) });
+            let (_, result) = exact_decimal_operation(op, old, Box::new(rhs));
+            Node::DecimalToSignedInteger {
+                value: Box::new(result),
+                width: WordWidth::Int32,
+            }
+        }
+        _ => return None,
+    };
+    Some(Action::Scope {
+        body: vec![
+            Action::Let { name: array_name, value: array },
+            Action::Let { name: index_name, value: index },
+            Action::StoreArray {
+                array: array_slot,
+                index: index_slot,
+                value,
+                out_of_bounds,
+            },
+        ],
+    })
 }
 
 impl Lowering<'_> {
@@ -109,6 +154,12 @@ impl Lowering<'_> {
                     ..
                 } => {
                     use normalizer_ir::local::LocalIr;
+                    if self.evidence.call_site_bindings.declares_local_map(statement) {
+                        scope.insert(name.clone(), Domain::LocalTextMap);
+                        switch_locals.as_deref_mut().unwrap_or(&mut steps)
+                            .push(Action::DeclareLocal { name: name.clone() });
+                        continue;
+                    }
                     let Some(instruction) = crate::admission::initializer_directive(
                         java_type, name, &statements[index + 1..],
                     ) else {
@@ -125,12 +176,6 @@ impl Lowering<'_> {
                         continue;
                     };
                     let expected = match instruction {
-                        LocalIr::LocalMapEmpty { .. }
-                            if matches!(java_type,JavaType::Class(name)
-                            if self.program.find_class(name).is_some_and(|owner|!owner.is_interface())) =>
-                        {
-                            Domain::LocalTextMap
-                        }
                         LocalIr::LocalMapGet { .. }
                             if crate::admission::platform_string_type(self.program, java_type) =>
                         {
@@ -166,7 +211,6 @@ impl Lowering<'_> {
                         expected
                     };
                     let (destination, result_type) = match instruction {
-                        LocalIr::LocalMapEmpty { binding } => (binding, Domain::LocalTextMap),
                         LocalIr::LocalMapGet { binding, .. } => (binding, Domain::NullableText),
                         LocalIr::IntegerRange(range) if !range.accumulate => {
                             (&range.binding, Domain::Integer)
@@ -232,23 +276,7 @@ impl Lowering<'_> {
                     continue;
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::LocalMapEmpty { binding }) => {
-                    if scope.get(binding) != Some(&Domain::LocalTextMap)
-                        || !(match index.checked_sub(1).and_then(|i| statements.get(i)) {
-                            Some(S::VarDecl {
-                                name,
-                                initializer: None,
-                                ..
-                            }) => {
-                                normalizer_feedback::expect_condition(
-                                    (name == binding),
-                                    true,
-                                    "unobserved condition R106",
-                                );
-                                true
-                            }
-                            _ => false,
-                        })
-                    {
+                    if scope.get(binding) != Some(&Domain::LocalTextMap) {
                         return None;
                     }
                     (
@@ -328,14 +356,13 @@ impl Lowering<'_> {
                                 "record choice needs a same-type record parameter fallback",
                             );
                         }
-                        let shape = self.row_layout(layout)?;
                         let owner = self.program.classes().get(layout)?;
                         steps.push(Action::ChooseRecordMember {
                             binding: binding.clone(),
                             members: members.clone(),
                             empty: empty.clone(),
                             nominal: owner.full_name(),
-                            layout: shape.fields,
+                            layout: self.record_field_types(layout, &mut BTreeSet::new())?,
                         });
                         continue;
                     }
@@ -363,18 +390,24 @@ impl Lowering<'_> {
                 }
                 S::LocalIr(normalizer_ir::local::LocalIr::SqlWrite(statement)) => {
                     use normalizer_ir::local::ScalarOperand;
+                    let exception = crate::admission::exception_name(
+                        self.program,
+                        &statement.exception,
+                        self.evidence.exception_parents,
+                    )?;
                     if scope.get(&statement.binding) != Some(&Domain::Integer)
                         || !matches!(index.checked_sub(1).and_then(|i| statements.get(i)),
                             Some(S::VarDecl {name, initializer: None,..}) if name == &statement.binding)
-                        || !({ normalizer_feedback::expect_condition(((normalizer_ir::exception_catalog::builtin_exception_name(&statement.exception) == Some(statement.exception.as_str()))), false, "unobserved condition R108"); self.evidence.exception_parents.contains_key(&statement.exception) })
                         || statement.operands().any(|(_,value)| {
-                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text)))
+                            matches!(value,ScalarOperand::Local(name) if !matches!(scope.get(name),Some(Domain::Integer|Domain::Text|Domain::Bool)))
                         }) {
                         return None;
                     }
+                    let mut statement = statement.clone();
+                    statement.exception = exception;
                     (
                         Action::WriteSql {
-                            statement: Box::new(statement.clone()),
+                            statement: Box::new(statement),
                         },
                         false,
                     )
@@ -450,7 +483,7 @@ impl Lowering<'_> {
                         continue;
                     }
                     let source_layout = if let Some(Domain::RecordArray(row)) = source {
-                        Some(Box::new(self.row_layout(row)?))
+                        Some(Box::new(self.record_query_layout(row)?))
                     } else {
                         None
                     };
@@ -481,7 +514,7 @@ impl Lowering<'_> {
                         (
                             Operation::NestedSum { .. },
                             Domain::Integer,
-                            Some(Domain::NestedArray),
+                            Some(Domain::NestedArray(crate::admission::IntegralSource::Int)),
                         ) => (None, None),
 
                         (
@@ -657,7 +690,12 @@ impl Lowering<'_> {
                         } else if let Domain::ProjectedRecord(layout) | Domain::OrderedRow(layout) =
                             actual
                         {
-                            if self.declared_row_owner(java_type) != Some(layout) {
+                            let declared_layout = if matches!(actual, Domain::ProjectedRecord(_)) {
+                                self.declared_record_owner(java_type)
+                            } else {
+                                self.declared_row_owner(java_type)
+                            };
+                            if declared_layout != Some(layout) {
                                 return None;
                             }
                             (actual, value)
@@ -707,6 +745,7 @@ impl Lowering<'_> {
                                 target: format!("{}.{}", owner.full_name(), field.name()),
                                 returns: Ty::Unit,
                                 operands: Vec::new(),
+                                check_object_receiver: false,
                             },
                         });
                         continue;
@@ -714,7 +753,14 @@ impl Lowering<'_> {
                     self.require_static_slot_contract(target, scope)?;
                     if let J::Ident(name) = target {
                         if let Some(expected) = scope.get(name).copied() {
-                            let value = self.destination_expression(value, scope, expected)?;
+                            let value = if expected == Domain::LocalTextMap
+                                && !is_compound
+                                && matches!(value, J::Ident(source) if source == name)
+                            {
+                                Node::Var { name: name.clone() }
+                            } else {
+                                self.destination_expression(value, scope, expected)?
+                            };
                             steps.push(Action::AssignLocal {
                                 name: name.clone(),
                                 value,
@@ -738,42 +784,8 @@ impl Lowering<'_> {
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.primitive_expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33", None, None) };
-                            // The receiver and index are acquired once. The
-                            // old-slot read runs before the RHS. These nodes
-                            // describe evaluation; Java lowering does none.
-                            let array_name = fresh_assignment_slot(scope, "array")?;
-                            let index_name = fresh_assignment_slot(scope, "index")?;
-                            let array_slot = Node::Var {
-                                name: array_name.clone(),
-                            };
-                            let index_slot = Node::Var {
-                                name: index_name.clone(),
-                            };
-                            let old = Node::ArrayRead {
-                                array: Box::new(array_slot.clone()),
-                                index: Box::new(index_slot.clone()),
-                                out_of_bounds: out_of_bounds.clone(),
-                            };
-                            let value = exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?;
-                            steps.push(Action::Scope {
-                                body: vec![
-                                    Action::Let {
-                                        name: array_name,
-                                        value: array,
-                                    },
-                                    Action::Let {
-                                        name: index_name,
-                                        value: index,
-                                    },
-                                    Action::StoreArray {
-                                        array: array_slot,
-                                        index: index_slot,
-                                        value,
-                                        out_of_bounds,
-                                    },
-                                ],
-                            });
+                            let rhs = self.primitive_expression(rhs, scope)?;
+                            steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds)?);
                         } else {
                             let value = if reference_array {
                                 self.expression(value, scope)?.1
@@ -930,10 +942,10 @@ impl Lowering<'_> {
                     }
                     let field = self.entry_field(target, scope)?;
                     let expected = self.state_domains[&field];
-                    if !matches!(
+                    if expected.integral_array_component().is_none() && !matches!(
                         expected,
-                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
-                            | Domain::Object(_)
+                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text
+                            | Domain::NullableText | Domain::Object(_)
                     ) {
                         return None;
                     }
@@ -942,7 +954,7 @@ impl Lowering<'_> {
                         .or_else(|| {
                             self.refuse(
                                 "NORM-PROJECT",
-                                "entry scalar state assignment type mismatch",
+                                "entry state assignment type mismatch",
                             )
                         })?;
                     (
@@ -958,6 +970,20 @@ impl Lowering<'_> {
                 {
                     let (_, value) = self.expression(expression, scope)?;
                     (Action::Discard { value }, false)
+                }
+                S::ExprStmt(expression) if crate::admission::source_array_update(expression).is_some() => {
+                    let (target, index, delta) = crate::admission::source_array_update(expression)?;
+                    let (Domain::Array, array) = self.expression(target, scope)? else {
+                        return self.refuse("NORM-EXPRESSION", "array increment or decrement needs an int component");
+                    };
+                    let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
+                        return None;
+                    };
+                    let rhs = Self::constant(Domain::Integer, b::lit_int(delta));
+                    let action = compound_array_store(
+                        scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(),
+                    )?;
+                    (action, false)
                 }
                 S::ExprStmt(expression @ (J::MethodCall { .. } | J::New { .. })) => {
                     let (_, value) = self.expression(expression, scope)?;
@@ -1018,19 +1044,15 @@ impl Lowering<'_> {
                     (unit_return(), true)
                 }
                 S::Return(Some(expression)) => {
-                    let value = self.return_value(expression, scope, returns)?;
+                    let value = self.checked_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
                 }
-                S::SwitchBreak
-                | S::ScopedLoopBreak
-                | S::ScopedLoopContinue
-                | S::LoopBreak
-                | S::LoopContinue => {
+                S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {
                     use normalizer_ir::executable::RegionExit;
                     let target = match statement {
                         S::SwitchBreak => RegionExit::Switch,
-                        S::ScopedLoopBreak | S::LoopBreak => RegionExit::LoopBreak,
-                        S::ScopedLoopContinue | S::LoopContinue => RegionExit::LoopNext,
+                        S::ScopedLoopBreak => RegionExit::LoopBreak,
+                        S::ScopedLoopContinue => RegionExit::LoopNext,
                         _ => normalizer_feedback::unreachable!(),
                     };
                     (Action::LeaveRegion { target }, true)
@@ -1064,7 +1086,8 @@ impl Lowering<'_> {
                     let action = match (post, max_iterations) {
                         (true, None) => Action::PostTestLoop { body, condition },
                         (post, max_iterations) => Action::BoundedLoop {
-                            acquired_bound: None,
+                            acquired_bound: self.evidence.call_site_bindings
+                                .acquired_loop_bound(statement).cloned(),
                             max_iterations: max_iterations.unwrap_or(0),
                             setup: if post {
                                 vec![Action::Scope { body: body.clone() }]
@@ -1226,56 +1249,97 @@ impl Lowering<'_> {
                         body,
                     )
                     .expect_invariant("fixed field loop proof was selected by the arm guard");
-                    let reference = |name: &str| Node::Var { name: name.into() };
-                    // FixedFieldFor proves a closed integer initializer and
-                    // an ordered comparison. Lower operands and preserve refusals.
+                    // Each source receiver remains the original field
+                    // path. The alias check can use it because admission
+                    // proved its links immutable over this loop.
                     let initial = self.expression(proof.initial_value, scope)?.1;
                     let condition_source = cond
                         .as_ref()
                         .expect_invariant("the fixed field loop proof checked the comparison");
                     let condition = self.expression(condition_source, scope)?.1;
-                    let setup = vec![
-                        Action::RequirePrivateAlias {
-                            references: proof.receivers.into_iter().map(reference).collect(),
-                        },
-                        Action::StoreObjectField {
-                            object: reference(proof.receivers[0]),
+                    let stride = Self::constant(
+                        Domain::Integer,
+                        b::lit_int(i64::try_from(proof.step).expect_invariant(
+                            "the induction proof checked the signed stride",
+                        )),
+                    ).1;
+                    let increment = |current| Node::Add {
+                        left: Box::new(current),
+                        right: Box::new(stride.clone()),
+                    };
+                    let (setup, update) = if proof.uses_this() {
+                        let field = self.entry_field(proof.initial_target, scope)?;
+                        let target = vec![field];
+                        (
+                            vec![Action::WriteState { target: target.clone(), value: initial }],
+                            vec![Action::WriteState {
+                                target: target.clone(),
+                                value: increment(Node::ReadState { path: target }),
+                            }],
+                        )
+                    } else {
+                        let [start_root, test_root, update_root] = proof.receivers;
+                        let start_receiver = self.expression(start_root, scope)?.1;
+                        let update_receiver = self.expression(update_root, scope)?.1;
+                        // The bound path is unchanged by the loop body. Let
+                        // the initializer perform the first actual access.
+                        let uses_one_slot = proof.uses_one_receiver_path()
+                            && body.iter().all(|statement| {
+                                matches!(statement, S::Assign { target: J::Ident(name), .. }
+                                    if scope.contains_key(name))
+                            });
+                        let mut setup = if uses_one_slot {
+                            Vec::new()
+                        } else {
+                            let test_receiver = self.expression(test_root, scope)?.1;
+                            if let Some(progress_root) = proof.progress_receiver() {
+                                let progress_receiver = self.expression(progress_root, scope)?.1;
+                                vec![
+                                    Action::RequirePrivateAlias {
+                                        references: vec![start_receiver.clone(), update_receiver.clone()],
+                                    },
+                                    Action::RequirePrivateAlias {
+                                        references: vec![test_receiver, progress_receiver],
+                                    },
+                                ]
+                            } else {
+                                vec![Action::RequirePrivateAlias {
+                                    references: vec![start_receiver.clone(), test_receiver, update_receiver.clone()],
+                                }]
+                            }
+                        };
+                        setup.push(Action::StoreObjectField {
+                            object: start_receiver,
                             field: proof.field.into(),
                             value: initial,
-                        },
-                    ];
-                    let update = vec![Action::StoreObjectField {
-                        object: reference(proof.receivers[2]),
-                        field: proof.field.into(),
-                        value: Node::Add {
-                            left: Box::new(Node::ObjectField {
-                                object: Box::new(reference(proof.receivers[2])),
+                        });
+                        let update = vec![Action::StoreObjectField {
+                            object: update_receiver.clone(),
+                            field: proof.field.into(),
+                            value: increment(Node::ObjectField {
+                                object: Box::new(update_receiver),
                                 field: proof.field.into(),
                                 returns: Ty::Integer,
                             }),
-                            right: Box::new(
-                                Self::constant(
-                                    Domain::Integer,
-                                    b::lit_int(i64::try_from(proof.step).expect_invariant(
-                                        "the induction proof checked the signed stride",
-                                    )),
-                                )
-                                .1,
-                            ),
-                        },
-                    }];
+                        }];
+                        (setup, update)
+                    };
                     let (body, _) = self.statements(body, &mut scope.clone(), returns, key)?;
-                    (
+                    let action = if let Some(count) = proof.count {
                         Action::BoundedLoop {
                             acquired_bound: None,
-                            max_iterations: loop_carrier_capacity(proof.count, "trip count", key),
-                            setup,
-                            condition,
-                            update,
-                            body,
-                        },
-                        false,
-                    )
+                            max_iterations: loop_carrier_capacity(count, "trip count", key),
+                            setup, condition, update, body,
+                        }
+                    } else {
+                        let (max_iterations, max_updates) =
+                            self.evidence.call_site_bindings.field_progress_limits(statement)?;
+                        Action::ClosedInductionLoop {
+                            max_iterations, max_updates, inactive_tail: None,
+                            setup, condition, update, body,
+                        }
+                    };
+                    (action, false)
                 }
                 S::For { .. }
                     if crate::admission::fixed_for::RepeatedLocalWrite::from_for(statement).is_some() =>
@@ -1393,11 +1457,11 @@ impl Lowering<'_> {
                             key,
                         )).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1159:1", None, None))
                         .0;
-                    // The proved ordered comparison lowers to a Boolean or refuses.
-                    let condition_source = cond
-                        .as_ref()
-                        .expect_invariant("the proved loop has a comparison");
-                    let condition = self.expression(condition_source, &lexical)?.1;
+                    let condition = if let Some(condition) = cond {
+                        self.expression(condition, &lexical)?.1
+                    } else {
+                        Self::constant(Domain::Bool, b::lit_bool(true)).1
+                    };
                     let update = vec![Action::AssignLocal {
                         name: proof.counter.into(),
                         value: Node::Add {
@@ -1415,10 +1479,16 @@ impl Lowering<'_> {
                             ),
                         },
                     }];
+                    let inactive_tail = match proof.inactive_tail {
+                        Some((_, guard)) => Some(self.expression(guard, &lexical)?.1),
+                        None => None,
+                    };
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
                     (
                         Action::ClosedInductionLoop {
                             max_iterations: proof.candidate_limit,
+                            max_updates: proof.max_updates,
+                            inactive_tail,
                             setup,
                             condition,
                             update,
@@ -1462,19 +1532,16 @@ impl Lowering<'_> {
                         FixedFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref())?;
                     let count = loop_carrier_capacity(header.count, "trip count", key);
                     let mut lexical = scope.clone();
+                    let domain = if header.assigns_outer {
+                        *lexical.get(header.counter)?
+                    } else {
+                        Domain::Integer
+                    };
                     let setup = if header.assigns_outer {
-                        { normalizer_feedback::expect_condition(lexical.get(header.counter) != Some(&Domain::Integer), false, "unobserved condition R123");  }
+                        let (_, _, initial) = crate::admission::fixed_for::assignment_init(init.as_deref()?)?;
                         vec![Action::AssignLocal {
                             name: header.counter.into(),
-                            value: Self::constant(
-                                Domain::Integer,
-                                b::lit_int(loop_carrier_capacity(
-                                    header.start,
-                                    "initial value",
-                                    key,
-                                )),
-                            )
-                            .1,
+                            value: self.destination_expression(initial, &lexical, domain)?,
                         }]
                     } else {
                         let proved_init = init
@@ -1491,30 +1558,31 @@ impl Lowering<'_> {
                         .as_ref()
                         .expect_invariant("the proved loop has a comparison");
                     let condition = self.expression(condition_source, &lexical)?.1;
-                    let update = vec![Action::AssignLocal {
-                        name: header.counter.into(),
-                        value: Node::Add {
-                            left: Box::new(Node::Var {
-                                name: header.counter.into(),
-                            }),
-                            right: Box::new(
-                                Self::constant(
-                                    Domain::Integer,
-                                    b::lit_int(i64::try_from(header.step).expect_invariant(
-                                        "the induction proof checked the signed stride",
-                                    )),
-                                )
-                                .1,
-                            ),
-                        },
-                    }];
+                    let stride = Self::constant(
+                        Domain::Integer,
+                        b::lit_int(i64::try_from(header.step).expect_invariant(
+                            "the induction proof checked the signed stride",
+                        )),
+                    );
+                    let left = Box::new(Node::Var { name: header.counter.into() });
+                    let right = Box::new(Self::assignment(self.program, stride, domain)?);
+                    let value = if domain == Domain::NativeDecimal {
+                        Node::ExactDecimalBinary { operator: ExactDecimalOperator::Add, left, right }
+                    } else {
+                        Node::Add { left, right }
+                    };
+                    let update = vec![Action::AssignLocal { name: header.counter.into(), value }];
                     let farthest = Self::forward_counter_writes(
                         body, header.counter, header.step, None, header.last_active_bound,
                     );
+                    let has_transfer = Self::leaves_current_loop(body);
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if count != 0
+                    let writes_counter = count != 0 && Self::assigns_slot(&body, header.counter);
+                    if writes_counter && domain == Domain::NativeDecimal {
+                        return self.refuse("NORM-LOOP", "the loop body may change the proved floating counter");
+                    }
+                    if writes_counter
                         && !farthest.is_some_and(|bound| header.completes_update_without_wrap(bound))
-                        && Self::assigns_slot(&body, header.counter)
                     {
                         // A lone selector write runs once on each continuing
                         // iteration. Its exact stride can skip the last value
@@ -1536,7 +1604,19 @@ impl Lowering<'_> {
                             return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                         }
                     }
-                    (
+                    let loop_action = if writes_counter || has_transfer {
+                        // A body write or transfer can end each path at a
+                        // different point. Keep each completed frame.
+                        Action::ClosedInductionLoop {
+                            max_iterations: count,
+                            max_updates: count,
+                            inactive_tail: None,
+                            setup,
+                            condition,
+                            update,
+                            body,
+                        }
+                    } else {
                         Action::BoundedLoop {
                             acquired_bound: None,
                             max_iterations: count,
@@ -1544,9 +1624,9 @@ impl Lowering<'_> {
                             condition,
                             update,
                             body,
-                        },
-                        false,
-                    )
+                        }
+                    };
+                    (loop_action, false)
                 }
                 S::Try {
                     resource,
@@ -1556,22 +1636,35 @@ impl Lowering<'_> {
                 } => {
                     let mut lexical = scope.clone();
                     let resource_plan = if let Some(r) = resource.as_deref() {
-                        let (binding, close) =
-                            crate::admission::closed_resource_binding(self.program, r)?;
-                        let setup = self
-                            .statements(std::slice::from_ref(r), &mut lexical, returns, key)?
-                            .0;
+                        let (binding, close, setup) = if let S::ExprStmt(J::Ident(name)) = r {
+                            let close = self.evidence.call_site_bindings.resource_reference_close(r)?;
+                            (name.as_str(), close.to_owned(), Vec::new())
+                        } else {
+                            let (binding, close) = crate::admission::closed_resource_binding(self.program, r)?;
+                            let setup = self.statements(
+                                std::slice::from_ref(r), &mut lexical, returns, key,
+                            )?.0;
+                            (binding, close, setup)
+                        };
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {
                             normalizer_feedback::unreachable!(
                                 "resource setup binds the same concrete class it constructs"
                             );
                         };
-                        let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
-                        let release = Node::InvokeObject {
-                            function,
-                            args: vec![Node::Var {
-                                name: binding.into(),
-                            }],
+                        let (owner, _) = close.rsplit_once('.')?;
+                        let method = crate::admission::method_for_key(self.program.find_class(owner)?, &close)?;
+                        let args = vec![Node::Var { name: binding.into() }];
+                        let release = if method.is_native() {
+                            Node::UnavailableCall {
+                                location: self.entry_locator.into(),
+                                target: close,
+                                returns: Ty::Unit,
+                                operands: args,
+                                check_object_receiver: true,
+                            }
+                        } else {
+                            let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
+                            Node::InvokeObject { function, args }
                         };
                         let ignore = catches
                             .iter()
@@ -1595,16 +1688,20 @@ impl Lowering<'_> {
                                 })
                             })
                             .collect();
-                        Some((setup, release, known))
+                        let present = Node::ReferencePresent {
+                            value: Box::new(Node::Var { name: binding.into() }),
+                        };
+                        Some((setup, present, release, known))
                     } else {
                         None
                     };
                     let (mut protected, mut exits) =
                         self.statements(body, &mut lexical, returns, key)?;
-                    if let Some((setup, release, ignored_primary)) = resource_plan {
+                    if let Some((setup, present, release, ignored_primary)) = resource_plan {
                         protected = vec![Action::ResourceScope {
                             setup,
                             body: protected,
+                            present,
                             release,
                             ignored_primary,
                         }];
@@ -1633,16 +1730,21 @@ impl Lowering<'_> {
                                 .collect::<BTreeSet<_>>()
                                 .into_iter()
                                 .collect();
+                            let mut lexical = scope.clone();
+                            lexical.remove(catch.var_name());
+                            let binding = if self.evidence.call_site_bindings.reads_catch_object(catch) {
+                                let ty = JavaType::Class((*declared.first()?).clone());
+                                let name = catch.var_name().to_owned();
+                                lexical.insert(name.clone(), self.local_domain(&ty)?);
+                                Some(name)
+                            } else {
+                                None
+                            };
                             let (steps, terminates) =
-                                if crate::admission::rethrows_caught_value(catch) {
-                                    (vec![Action::Rethrow], true)
-                                } else {
-                                    let mut lexical = scope.clone();
-                                    lexical.remove(catch.var_name());
-                                    self.statements(catch.body(), &mut lexical, returns, key)?
-                                };
+                                self.statements(catch.body(), &mut lexical, returns, key)?;
                             handlers.push(HandlerArm {
                                 classes,
+                                binding,
                                 body: steps,
                             });
                             exits &= terminates;
@@ -1664,6 +1766,14 @@ impl Lowering<'_> {
                         );
                         (handle, exits)
                     }
+                }
+                S::Throw(_) if self.evidence.call_site_bindings.rethrow_depth(statement).is_some() => {
+                    let enclosing_handlers = self.evidence.call_site_bindings.rethrow_depth(statement)?;
+                    (Action::Rethrow { enclosing_handlers }, true)
+                }
+                S::Throw(expression) if self.evidence.call_site_bindings.throws_object(statement) => {
+                    let (_, value) = self.expression(expression, scope)?;
+                    (Action::ThrowObject { value }, true)
                 }
                 S::Throw(expression) => {
                     let (class, payload) = if let Some((class, message)) =
@@ -1701,8 +1811,7 @@ impl Lowering<'_> {
                         );
                     }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
-                    let captured = format!("<pattern:{}>", self.next_pattern);
-                    self.next_pattern += 1;
+                    let captured = self.fresh_scoped_slot("pattern");
                     let target = self.local_domain(pattern.target)?;
                     let value = Box::new(Node::Var {
                         name: captured.clone(),
@@ -1891,6 +2000,27 @@ impl Lowering<'_> {
         })
     }
 
+    fn leaves_current_loop(body: &[S]) -> bool {
+        body.iter().any(|statement| match statement {
+            S::ScopedLoopBreak | S::ScopedLoopContinue => true,
+            S::Block(body) => Self::leaves_current_loop(body),
+            S::If { then_block, else_block, .. } => {
+                Self::leaves_current_loop(then_block)
+                    || Self::leaves_current_loop(else_block.as_deref().unwrap_or_default())
+            }
+            S::Switch { cases, default, .. } => {
+                cases.iter().any(|(_, body)| Self::leaves_current_loop(body))
+                    || Self::leaves_current_loop(default)
+            }
+            S::Try { body, catches, finally_block, .. } => {
+                Self::leaves_current_loop(body)
+                    || catches.iter().any(|handler| Self::leaves_current_loop(handler.body()))
+                    || Self::leaves_current_loop(finally_block.as_deref().unwrap_or_default())
+            }
+            _ => false,
+        })
+    }
+
     pub(super) fn assigns_slot(steps: &[Action], name: &str) -> bool {
         Self::any_slot_assignment(steps, Some(name))
     }
@@ -1925,13 +2055,8 @@ impl Lowering<'_> {
                 if slot.is_none_or(|slot|slot==name))
                     || groups.iter().any(|group| assigns(&group.body))
             }
-            Action::ClosedInductionLoop { .. } => raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1650:1", None, None),
-            Action::BoundedLoop {
-                setup,
-                update,
-                body,
-                ..
-            } => ({ let condition = assigns(setup); if !condition { normalizer_feedback::expect_condition((assigns(update)), false, "unobserved condition R130"); } condition }) || assigns(body),
+            Action::ClosedInductionLoop { setup, update, body, .. }
+            | Action::BoundedLoop { setup, update, body, .. } => ({ let condition = assigns(setup); if !condition { normalizer_feedback::expect_condition((assigns(update)), false, "unobserved condition R130"); } condition }) || assigns(body),
             Action::ResourceScope { setup, body, .. } => {
                 if assigns(setup) {
                     normalizer_feedback::unreachable!(

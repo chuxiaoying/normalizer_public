@@ -1,7 +1,7 @@
 //! 关系与区间蕴含证明规则。
 
 use super::*;
-use crate::domains::relation::RelationExpr;
+use crate::domains::relation::{BaseOrigin, RelationExpr};
 use crate::normalize::relation::relation_count_bound;
 
 pub(super) fn conjunction_implies(conjs_left: &[Expr], conjs_right: &[Expr]) -> bool {
@@ -35,7 +35,25 @@ pub(super) fn relation_count_nonzero_implies_exists(left: &Expr, right: &Expr) -
     let Some(right_relation) = relation_exists_true_relation(right) else {
         return false;
     };
-    left_relation == right_relation
+    left_relation == right_relation || same_borrowed_sequence(left_relation, right_relation)
+}
+
+// Alias spelling contributes no value to an unfiltered borrowed sequence's
+// cardinality or its existence test. Distinct acquired roots remain distinct.
+fn same_borrowed_sequence(left: &RelationExpr, right: &RelationExpr) -> bool {
+    matches!((left, right), (
+        RelationExpr::Base { name: left, origin: BaseOrigin::Sequence, .. },
+        RelationExpr::Base { name: right, origin: BaseOrigin::Sequence, .. },
+    ) if left == right)
+}
+
+pub(super) fn borrowed_empty_and_positive_cover(empty: &Expr, positive: &Expr) -> bool {
+    let empty = empty.as_not().and_then(relation_exists_true_relation);
+    let positive = relation_exists_true_relation(positive).or_else(|| {
+        let (op, relation, lower) = relation_count_bound(positive)?;
+        (op == BinOpKind::Gt && lower == 0.into()).then_some(relation)
+    });
+    empty.zip(positive).is_some_and(|(empty, positive)| same_borrowed_sequence(empty, positive))
 }
 
 /// The empty member of an exact cardinality interval is the length-zero

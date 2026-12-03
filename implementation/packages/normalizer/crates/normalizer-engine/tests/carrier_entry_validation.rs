@@ -58,6 +58,7 @@ fn probe_body(
         filter_state_to_observed: false,
         dense_state_numbers: false,
         executable_layouts: BTreeMap::new(),
+        integral_array_components: Default::default(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
         startup_checks: Vec::new(),
@@ -154,6 +155,7 @@ fn project_with_contexts(context_keys: &[&str]) -> Project {
                         filter_state_to_observed: false,
                         dense_state_numbers: false,
                         executable_layouts: BTreeMap::new(),
+                        integral_array_components: Default::default(),
                         open_references: BTreeSet::new(),
                         bound_port_locations: BTreeMap::new(),
                         startup_checks: Vec::new(),
@@ -724,7 +726,7 @@ fn rethrow_preserves_caught_exception() {
     let rethrown = run(vec![Action::Catch {
         classes: vec![class.into()],
         body: vec![throw()],
-        handler: vec![Action::Rethrow],
+        handler: vec![Action::Rethrow { enclosing_handlers: 0 }],
     }])
     .unwrap();
     assert_eq!(rethrown, direct);

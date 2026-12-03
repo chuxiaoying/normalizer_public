@@ -323,16 +323,21 @@ pub fn trim(value: Expr) -> Expr {
     crate::normalize(b::call(key, vec![value]))
 }
 
+/// The standard trim operation preserves null and never turns text into null.
+pub fn trim_input(value: &Expr) -> Option<&Expr> {
+    let (key, [input]) = value.as_call()? else {
+        return None;
+    };
+    (TRIM.get() == Some(&key)).then_some(input)
+}
+
 /// A nested use of the same typed trim is already a complete trim.
 pub(crate) fn repeat_trim(key: crate::FuncKey, args: &[Expr]) -> Option<Expr> {
     if TRIM.get() != Some(&key) {
         return None;
     }
     let value = args.first()?;
-    value
-        .as_call()
-        .is_some_and(|(inner, _)| inner == key)
-        .then(|| value.clone())
+    trim_input(value).is_some().then(|| value.clone())
 }
 
 /// Character.isWhitespace(char), Java 17: Unicode spaces excluding NBSPs,

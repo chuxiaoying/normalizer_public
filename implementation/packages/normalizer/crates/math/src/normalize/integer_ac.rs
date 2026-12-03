@@ -55,9 +55,9 @@ pub(super) fn total_with_temporals(value: &Expr, ctx: &dyn SortContext) -> bool 
             left,
             right,
         } => total_with_temporals(left, ctx) && total_with_temporals(right, ctx),
-        ExprKind::Call { args, .. } if crate::domains::integer_quotient::is_quotient(value) => {
-            args[1].as_lit().and_then(Lit::as_integer).is_some_and(|d| !d.is_zero())
-                && total_with_temporals(&args[0], ctx)
+        ExprKind::Call { .. } => {
+            crate::domains::integer_quotient::dividend_with_nonzero_literal_divisor(value)
+                .is_some_and(|dividend| total_with_temporals(dividend, ctx))
         }
         // A numeric result annotation does not prove totality. In particular,
         // E/T and CASE values may exist only on an acquisition/completion domain.
@@ -112,7 +112,7 @@ pub(super) fn exact_business_integer(value: &Expr, ctx: &dyn SortContext) -> boo
             args.iter().all(|arg| exact_business_integer(arg, ctx))
         }
         ExprKind::Call { .. } => crate::domains::composite::field_projection(value)
-            .is_some_and(|(_, _, ty)| ty == crate::Primitive::Number),
+            .is_some_and(|(_, _, ty)| ty == Some(crate::Primitive::Number)),
         // Strict addition/multiplication require both operands on the
         // same live path regardless of their display order. This type
         // evidence does not authorize dropping an operand or its guard.
@@ -218,16 +218,6 @@ fn simplify_admitted(
         // A strict AC expression still requires every acquired operand.
         // Canonicalize the whole chain but never erase an observation,
         // even if a multiplication by zero would hide its unavailability.
-        fn strict_leaves(value: &Expr, op: B, out: &mut Vec<Expr>) {
-            if let Some((inner, left, right)) = value.as_binop() {
-                if inner == op {
-                    strict_leaves(left, op, out);
-                    strict_leaves(right, op, out);
-                    return;
-                }
-            }
-            out.push(value.clone());
-        }
         let mut leaves = Vec::new();
         strict_leaves(expr, op, &mut leaves);
         leaves.sort_by_cached_key(|value| crate::canonical_order_key(value, ctx));
@@ -341,6 +331,17 @@ fn simplify_admitted(
     terms.into_iter().reduce(combine).unwrap_invariant()
 }
 
+pub(super) fn strict_leaves(value: &Expr, op: B, out: &mut Vec<Expr>) {
+    if let Some((inner, left, right)) = value.as_binop() {
+        if inner == op {
+            strict_leaves(left, op, out);
+            strict_leaves(right, op, out);
+            return;
+        }
+    }
+    out.push(value.clone());
+}
+
 fn literal_offset(value: &Expr) -> Option<(&Expr, BigInt)> {
     let (op, left, right) = value.as_binop()?;
     let integer = |value: &Expr| value.as_lit()?.as_integer();
@@ -351,6 +352,28 @@ fn literal_offset(value: &Expr) -> Option<(&Expr, BigInt)> {
         B::Sub => integer(right).map(|offset| (left, -offset)),
         _ => None,
     }
+}
+
+/// Cancel a shared exact integer base once the caller proves it was acquired
+/// on the current path. Literal offsets do not introduce new observations.
+pub fn cancel_acquired_integer_difference(
+    left: &Expr,
+    right: &Expr,
+    is_acquired: impl FnOnce(&Expr) -> bool,
+) -> Option<Expr> {
+    fn base_and_offset(mut value: &Expr) -> (&Expr, BigInt) {
+        let mut offset = BigInt::zero();
+        while let Some((base, amount)) = literal_offset(value) {
+            value = base;
+            offset += amount;
+        }
+        (value, offset)
+    }
+
+    let (left_base, left_offset) = base_and_offset(left);
+    let (right_base, right_offset) = base_and_offset(right);
+    (left_base == right_base && is_acquired(left_base))
+        .then(|| b::lit_integer(left_offset - right_offset))
 }
 
 // A proven total exact integer base is evaluated once. Combine only the two

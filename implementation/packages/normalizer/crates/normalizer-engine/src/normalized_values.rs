@@ -25,6 +25,9 @@ pub(super) fn field(record: Value, name: &str) -> Result<Value> {
         .get(name)
         .ok_or_else(|| fail("unknown record field"))?
         .clone();
+    if ty == Ty::UnknownInput {
+        return Ok(Value::Term(ty, data::opaque_field(value, name)));
+    }
     if matches!(ty, Ty::Integer | Ty::Decimal) {
         // Nonthrowing ports expose their declared record as the direct
         // completion root. Preserve the declared integer field in math's

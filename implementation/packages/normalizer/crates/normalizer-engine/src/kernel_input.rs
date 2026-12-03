@@ -59,25 +59,71 @@ enum Value {
         value: Box<Value>,
     },
     Term(Ty, Expr),
+    DisplayedDecimal {
+        value: Expr,
+        display: DecimalDisplay,
+    },
     TupleFlag(tuple_observation::FieldRead),
     /// A host-proven lower bound, never inferred from the displayed Expr.
     IntegerFloor {
         value: Expr,
-        lower: math::Integer,
-        domain: Expr,
+        evidence: IntegerFloor,
     },
     Rows(business_relation::AcquiredRows),
     LocalIntArray(source_arrays::LocalIntArray),
     LocalTextMap(source_map::LocalTextMap),
-    EagerIntProjection {
-        source: String,
-        field: String,
-    },
     Sequence {
         item: Ty,
         /// Identity of the acquired array, unchanged by lexical aliasing.
         name: String,
         null: Expr,
+    },
+    SelectedArray {
+        guard: Expr,
+        yes: Box<Value>,
+        no: Box<Value>,
+    },
+}
+
+#[derive(Clone, PartialEq)]
+struct DecimalDisplay {
+    text: Expr,
+    negated: Expr,
+    acquired_on: Expr,
+}
+
+impl DecimalDisplay {
+    fn select(guard: Expr, yes: Option<Self>, no: Option<Self>) -> Self {
+        let join = realtime_state::join_value;
+        match (yes, no) {
+            (Some(yes), Some(no)) => Self {
+                text: join(guard.clone(), yes.text, no.text),
+                negated: join(guard.clone(), yes.negated, no.negated),
+                acquired_on: join(guard, yes.acquired_on, no.acquired_on),
+            },
+            (Some(yes), None) => Self {
+                acquired_on: b::and(guard, yes.acquired_on),
+                ..yes
+            },
+            (None, Some(no)) => Self {
+                acquired_on: b::and(b::not(guard), no.acquired_on),
+                ..no
+            },
+            (None, None) => normalizer_feedback::unreachable!("a decimal join has display evidence"),
+        }
+    }
+}
+
+#[derive(Clone, PartialEq)]
+enum IntegerFloor {
+    Lower {
+        lower: math::Integer,
+        domain: Expr,
+    },
+    Selected {
+        condition: Expr,
+        yes: Box<Value>,
+        no: Box<Value>,
     },
 }
 
@@ -87,9 +133,6 @@ impl Value {
     fn materialized_array_length(&self) -> Option<Expr> {
         match self {
             Self::LocalIntArray(array) => Some(array.length_expr()),
-            Self::EagerIntProjection { source, .. } => {
-                Some(source_arrays::borrowed_array_length(source))
-            }
             Self::Rows(rows) => Some(rows.length_expr()),
             _ => None,
         }
@@ -100,22 +143,33 @@ impl Value {
             Self::PendingLocal => Ty::UnknownInput,
             Self::ConditionalLocal { value, .. } => value.ty(),
             Self::Term(t, _) | Self::UnreadArgument(t) => t.clone(),
+            Self::DisplayedDecimal { .. } => Ty::Decimal,
             Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,
             Self::LocalTextMap(_) => Ty::LocalTextMap,
-            Self::LocalIntArray(_) | Self::EagerIntProjection { .. } => {
-                Ty::Seq(Box::new(Ty::Integer))
-            }
+            Self::LocalIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
+            Self::SelectedArray { yes, .. } => yes.ty(),
         }
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
         match self {
-            Self::IntegerFloor { lower, domain, .. }
+            Self::IntegerFloor { evidence: IntegerFloor::Lower { lower, domain }, .. }
                 if { normalizer_feedback::expect_condition((path.as_bool() != Some(false)), true, "unobserved condition R291"); b::path_implies(path, domain) } =>
             {
                 Some(lower.clone())
+            }
+            Self::IntegerFloor { evidence: IntegerFloor::Selected { condition, yes, no }, .. } => {
+                let (yes_path, no_path) = b::first_match_domains(path.clone(), condition);
+                match (yes_path.as_bool(), no_path.as_bool()) {
+                    (Some(false), Some(false)) => None,
+                    (Some(false), _) => no.certified_integer_floor(&no_path),
+                    (_, Some(false)) => yes.certified_integer_floor(&yes_path),
+                    _ => Some(yes.certified_integer_floor(&yes_path)?.min(
+                        no.certified_integer_floor(&no_path)?,
+                    )),
+                }
             }
             Self::Term(Ty::Integer, value) => value.as_lit()?.as_integer(),
             _ => None,
@@ -124,7 +178,8 @@ impl Value {
 
     fn scalar(&self) -> Result<Expr> {
         match self {
-            Self::Term(_, e) | Self::IntegerFloor { value: e, .. } => Ok(e.clone()),
+            Self::Term(_, e) | Self::IntegerFloor { value: e, .. }
+            | Self::DisplayedDecimal { value: e, .. } => Ok(e.clone()),
             Self::TupleFlag(read) => read.evaluate(),
             _ => Err(fail("expected scalar")),
         }
@@ -266,6 +321,7 @@ impl Loaded {
             temporal_definitions: Vec::new(),
             source_array_writes: Default::default(),
             returned_arrays: BTreeMap::new(),
+            local_array_elements: BTreeMap::new(),
             project: &self.project,
             executable,
             initializations: BTreeMap::new(),
@@ -280,7 +336,7 @@ impl Loaded {
             state_roots: BTreeMap::new(),
             checked_ports,
             pending_completions: BTreeMap::new(),
-            caught_exceptions: None,
+            caught_exceptions: Vec::new(),
             retain_abrupt_frame: false,
             next_binding: 0,
             heap: Heap::new(),
@@ -483,8 +539,10 @@ pub fn binding_identifier(s: &str) -> bool {
         normalizer_ir::executable::source_identifier(s)
     }
 }
+const SOURCE_STATE_PREFIX: &str = "$initial_state.";
+
 fn source_state_symbol(name: &str) -> String {
-    format!("$initial_state.{name}")
+    format!("{SOURCE_STATE_PREFIX}{name}")
 }
 
 fn temporal_definition_id(expr: &Expr) -> Option<u64> {
@@ -514,7 +572,10 @@ fn is_record_choice(expr: &Expr) -> bool {
 }
 
 fn record_choice_projection(expr: &Expr) -> Option<&Expr> {
-    let (record, _, _) = math::domains::composite::field_projection(expr)?;
+    let (mut record, _, _) = math::domains::composite::field_projection(expr)?;
+    while let Some((parent, _, _)) = math::domains::composite::field_projection(record) {
+        record = parent;
+    }
     is_record_choice(record).then_some(record)
 }
 
@@ -568,6 +629,19 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         .or_else(|| (then_ty == else_ty).then_some(then_ty))
         .ok_or_else(|| fail("branch result type mismatch"))?;
     let (yes, no) = match (yes, no) {
+        (yes, no) if matches!(yes, Value::DisplayedDecimal { .. })
+            || matches!(no, Value::DisplayedDecimal { .. }) =>
+        {
+            let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
+            let evidence = |value| match value {
+                Value::DisplayedDecimal { display, .. } => Some(display),
+                _ => None,
+            };
+            return Ok(Value::DisplayedDecimal {
+                value,
+                display: DecimalDisplay::select(c, evidence(yes), evidence(no)),
+            });
+        }
         (Value::Rows(yes), Value::Rows(no)) => {
             return Ok(Value::Rows(business_relation::AcquiredRows::select(c, yes, no)));
         }
@@ -579,29 +653,35 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
                 source_arrays::LocalIntArray::select_symbolic(c, yes, no),
             ))
         }
+        (yes, no)
+            if matches!(yes, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
+                    | Value::SelectedArray { .. })
+                && matches!(no, Value::LocalIntArray(_) | Value::Sequence { item: Ty::Integer, .. }
+                    | Value::SelectedArray { .. }) =>
+        {
+            return Ok(if yes == no { yes } else {
+                Value::SelectedArray {
+                    guard: c,
+                    yes: Box::new(yes),
+                    no: Box::new(no),
+                }
+            });
+        }
         other => other,
     };
-    // A selected count keeps the weaker of the two lower bounds, and only
-    // where its selected arm supplied evidence. An integer literal has its
-    // own exact bound on every path.
-    let floor = if matches!(yes, Value::IntegerFloor { .. })
-        || matches!(no, Value::IntegerFloor { .. })
+    if ty == Ty::Integer
+        && (matches!(yes, Value::IntegerFloor { .. }) || matches!(no, Value::IntegerFloor { .. }))
     {
-        let evidence = |value: &Value| match value {
-            Value::IntegerFloor { lower, domain, .. } => Some((lower.clone(), domain.clone())),
-            _ => value
-                .certified_integer_floor(&b::lit_bool(true))
-                .map(|lower| (lower, b::lit_bool(true))),
-        };
-        evidence(&yes).zip(evidence(&no)).map(
-            |((yes_floor, yes_domain), (no_floor, no_domain))| {
-                let domain = realtime_state::join_value(c.clone(), yes_domain, no_domain);
-                (yes_floor.min(no_floor), domain)
+        let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
+        return Ok(Value::IntegerFloor {
+            value,
+            evidence: IntegerFloor::Selected {
+                condition: c,
+                yes: Box::new(yes),
+                no: Box::new(no),
             },
-        )
-    } else {
-        None
-    };
+        });
+    }
     let (yes, no) = (yes.scalar()?, no.scalar()?);
     if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
@@ -609,8 +689,5 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
     }
     let value = realtime_state::join_value(c, yes, no);
-    Ok(match floor {
-        Some((lower, domain)) => Value::IntegerFloor { value, lower, domain },
-        None => Value::Term(ty, value),
-    })
+    Ok(Value::Term(ty, value))
 }

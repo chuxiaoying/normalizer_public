@@ -1,7 +1,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
-use normalizer_ir::carrier::{RecordSnapshot, SignedShift, WordWidth};
+use normalizer_ir::carrier::{RecordSnapshot, RecurrenceBase, SignedShift, WordWidth};
 
 fn literal_word_operand(value: Value) -> Result<i128> {
     value.scalar()?.as_lit().and_then(|lit| lit.as_integer())
@@ -61,8 +61,9 @@ fn periodic_price(
     base: &Expr,
     step: i128,
     increment: i128,
-    points: &[(i128, i128)],
-) -> Expr {
+    points: &[(i128, RecurrenceBase)],
+    mut evaluate: impl FnMut(&RecurrenceBase, &Expr) -> Result<Option<Expr>>,
+) -> Result<(Expr, BTreeMap<i128, Expr>)> {
     use math::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
 
     let divisor = b::lit_integer(step);
@@ -72,19 +73,99 @@ fn periodic_price(
     );
     let charge = b::mul(rounds, b::lit_integer(increment));
     if points.is_empty() {
-        return b::add(charge, base.clone());
+        return Ok((b::add(charge, base.clone()), BTreeMap::new()));
     }
     let remainder = remainder_on_nonzero_path(distance, divisor);
-    let adjustments = points
-        .iter()
-        .map(|&(offset, value)| {
+    let mut adjustments = Vec::with_capacity(points.len());
+    let mut prices = BTreeMap::new();
+    for (offset, point) in points {
+        let residue = offset % step;
+        let guard = b::eq(remainder.clone(), b::lit_integer(residue));
+        if let Some(value) = evaluate(point, &guard)? {
+            adjustments.push((guard, b::sub(value.clone(), b::lit_integer(increment))));
+            prices.insert(residue, value);
+        }
+    }
+    Ok((b::add(charge, b::case_when(adjustments, base.clone())), prices))
+}
+
+/// On d > 0, write d = step*q + r. An integral slope charges slope*d
+/// plus a constant depending only on r and the first base that r reaches.
+fn flat_periodic_price(
+    distance: &Expr,
+    lower: &Expr,
+    positive: &Expr,
+    step: i128,
+    increment: i128,
+    prices: &BTreeMap<i128, Expr>,
+    ctx: &dyn math::SortContext,
+) -> Option<Expr> {
+    let slope = increment / step;
+    if distance.as_lit().is_some()
+        || slope == 0
+        || increment % step != 0
+        || Expr::any_may_observe_sql_unknown([distance, positive])
+    {
+        return None;
+    }
+    // With a nonzero slope, implicit residues have distinct offsets. If
+    // they already require more arms than the round-count representation,
+    // additional explicit prices cannot make enumerating them profitable.
+    let explicit = prices.len() as i128;
+    if step - explicit > explicit + 2 {
+        return None;
+    }
+
+    let base = lower.as_lit()?.as_integer()?;
+    let mut groups = BTreeMap::<_, Vec<i128>>::new();
+    for residue in 0..step {
+        let offset = match prices.get(&residue) {
+            Some(price) => {
+                let first = if residue == 0 { step } else { residue };
+                price.as_lit()?.as_integer()? - slope * first
+            }
+            None => &base + slope * ((step - residue) % step),
+        };
+        groups.entry(offset).or_default().push(residue);
+    }
+
+    let remainder = math::domains::integer_quotient::remainder_on_nonzero_path(
+        distance.clone(), b::lit_integer(step),
+    );
+    let linear = b::mul(b::lit_integer(slope), distance.clone());
+    let mut alternatives: Vec<_> = groups
+        .into_iter()
+        .map(|(offset, residues)| {
+            let guard = residues
+                .into_iter()
+                .map(|residue| b::eq(remainder.clone(), b::lit_integer(residue)))
+                .fold(b::lit_bool(false), b::or);
             (
-                b::eq(remainder.clone(), b::lit_integer(offset % step)),
-                b::sub(b::lit_integer(value), b::lit_integer(increment)),
+                math::normalize_with(guard, ctx),
+                math::normalize_with(b::add(linear.clone(), b::lit_integer(offset)), ctx),
             )
         })
         .collect();
-    b::add(charge, b::case_when(adjustments, base.clone()))
+    // The residue sets are disjoint and exhaustive in the positive domain.
+    // Order the surviving guards independently and compare each possible ELSE.
+    alternatives.sort_by_cached_key(|(guard, _)| math::canonical_order_key(guard, ctx));
+    let lower_guard = math::normalize_with(b::not(positive.clone()), ctx);
+    alternatives
+        .iter()
+        .enumerate()
+        .map(|(fallback, (_, value))| {
+            let arms = std::iter::once((lower_guard.clone(), lower.clone()))
+                .chain(
+                    alternatives
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| *index != fallback)
+                        .map(|(_, pair)| pair.clone()),
+                )
+                .collect();
+            math::normalize_with(b::case_when(arms, value.clone()), ctx)
+        })
+        .min_by(|left, right| math::canonical_order_compare(left, right, ctx))
 }
 
 #[derive(Clone, Copy)]
@@ -115,6 +196,7 @@ pub(super) struct Engine<'a> {
     pub(super) source_objects: super::source_objects::SourceObjects,
     pub(super) source_array_writes: BTreeMap<String, BTreeSet<i64>>,
     pub(super) returned_arrays: BTreeMap<i64, Value>,
+    pub(super) local_array_elements: BTreeMap<i64, Vec<Value>>,
     // Observability counters; normalized expression depth is bounded at the
     // only deserialization boundary, and Java calls have their own active stack.
     pub(super) node_depth: usize,
@@ -134,7 +216,7 @@ pub(super) struct Engine<'a> {
     pub(super) state_roots: BTreeMap<String, i64>,
     pub(super) checked_ports: BTreeMap<String, actions::CheckedPort>,
     pub(super) pending_completions: BTreeMap<u64, std::sync::Arc<port_completion::PortSpec>>,
-    pub(super) caught_exceptions: Option<Vec<realtime_state::CompletionAlternative>>,
+    pub(super) caught_exceptions: Vec<Vec<realtime_state::CompletionAlternative>>,
     /// Catch/finally can observe local slots after an abrupt completion.
     pub(super) retain_abrupt_frame: bool,
     pub(super) next_binding: u64,
@@ -275,9 +357,32 @@ fn specialize_effect_guard(value: &Expr, domain: &Expr, depth: usize) -> Expr {
 }
 
 fn project_port_argument(value: Expr, domain: &Expr) -> Expr {
-    project_acquired_case(value, domain, |test, remaining| {
-        specialize_effect_guard(test, remaining, 8)
-    })
+    let Some(arms) = value.as_case_when() else {
+        return value;
+    };
+    if Expr::any_may_observe_sql_unknown(
+        std::iter::once(domain).chain(arms.iter().map(|(test, _)| test)),
+    ) {
+        return value;
+    }
+    let mut remaining = domain.clone();
+    let mut reachable = Vec::new();
+    for (test, result) in arms {
+        let specialized = math::normalize(specialize_effect_guard(test, &remaining, 8));
+        if specialized.as_bool() == Some(false) {
+            continue;
+        }
+        if specialized.as_bool() == Some(true) {
+            let result = project_port_argument(result.clone(), &remaining);
+            return if reachable.is_empty() { result } else { b::case_when(reachable, result) };
+        }
+        let (selected, later) = b::first_match_domains(remaining, &specialized);
+        reachable.push((specialized, project_port_argument(result.clone(), &selected)));
+        remaining = later;
+    }
+    // A partial CASE may become total in the action domain. If the proof
+    // cannot establish a fallback, retain the original guarded value.
+    value
 }
 
 pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
@@ -287,7 +392,9 @@ pub(super) fn project_normal_return(value: Expr, domain: &Expr) -> Expr {
     project_acquired_case(value, domain, |test, remaining| {
         if b::total_boolean_inputs_imply(remaining, test) {
             b::lit_bool(true)
-        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:194:19", None, None) } else {
+        } else if b::total_boolean_inputs_imply(remaining, &b::not(test.clone())) {
+            b::lit_bool(false)
+        } else {
             test.clone()
         }
     })
@@ -376,11 +483,10 @@ impl<'a> Engine<'a> {
         if domain.as_bool() == Some(false) {
             return values;
         }
-        let unconditional = domain.as_bool() == Some(true);
         values
             .into_iter()
             .map(|value| {
-                if unconditional || value.as_lit().is_some() || value.as_sym_var().is_some() {
+                if value.as_lit().is_some() || value.as_sym_var().is_some() {
                     return self.normalize_execution_value(value);
                 }
                 let value = project_port_argument(value, domain);
@@ -1095,6 +1201,41 @@ impl<'a> Engine<'a> {
         Ok(value)
     }
 
+    fn read_acquired_record_field(
+        &mut self,
+        acquired: Value,
+        name: &str,
+        path: Expr,
+    ) -> Result<Value> {
+        fn is_source_reference(value: &Expr) -> bool {
+            value.as_heap_ref().is_some()
+                || value.is_null()
+                || value.as_total_case_when().is_some_and(|(arms, fallback)| {
+                    is_source_reference(fallback)
+                        && arms.iter().all(|(_, value)| is_source_reference(value))
+                })
+        }
+
+        if let Value::Term(Ty::Record(fields), reference) = &acquired {
+            if is_source_reference(reference) {
+                let ty = fields.get(name).ok_or_else(|| fail("unknown record field"))?;
+                let source_type = if matches!(ty, Ty::Record(_)) {
+                    &Ty::Ref
+                } else {
+                    ty
+                };
+                let receiver = Value::Term(Ty::Ref, reference.clone());
+                let choices = self.executable_object_accesses(receiver, path)?;
+                let reads = choices.iter().map(|(guard, reference)| (guard, reference, name));
+                let value = self.read_source_field_choices(reads, source_type, || {
+                    fail("source field does not match the selected record layout")
+                })?;
+                return Ok(Value::Term(ty.clone(), value));
+            }
+        }
+        self.read_checked_field(acquired, name)
+    }
+
     fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
         if let Value::Term(Ty::Record(fields), expr) = &acquired {
             if let Some((arms, fallback)) = expr.as_total_case_when() {
@@ -1580,38 +1721,110 @@ impl<'a> Engine<'a> {
         Ok(Some((values, path)))
     }
 
-    fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
-        self.budget();
-        self.node_visits += 1;
-        let path = self.normal_path(path);
-        if crate::profile::selected("kernel_execution.node") {
-            crate::profile::event(
-                "kernel_execution.node",
-                &format!(
-                    "step={} node={:?} path={}",
-                    self.steps,
-                    n,
-                    crate::format_expr_sql(&path)
-                ),
-            );
+    fn invoke_node(
+        &mut self,
+        function: &str,
+        args: &[Node],
+        env: &mut Env,
+        path: Expr,
+        with_receiver: bool,
+    ) -> Result<Value> {
+        let program = self.executable;
+        let (name, function) =
+            program
+                .functions
+                .get_key_value(function)
+                .unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "source call targets a linked executable body"
+                    )
+                });
+        let returns = &function.signature.returns;
+        (need(
+            function.signature.parameters.len() == args.len(),
+            "executable argument count mismatch",
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
+        let active = |this: &Self| {
+            this.normal_path(math::normalize(b::and(
+                path.clone(),
+                this.realtime_completion.continuing_guard(),
+            )))
+        };
+        let mut values = Vec::with_capacity(args.len());
+        for arg in args {
+            let path = active(self);
+            if path.as_bool() == Some(false) {
+                return Ok(Value::Term(returns.clone(), b::lit_null()));
+            }
+            values.push(self.node(arg, env, path)?);
         }
+        let path = active(self);
+        if path.as_bool() == Some(false) {
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        }
+        let path = if with_receiver {
+            let receiver = values
+                .first()
+                .unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "source instance calls include a receiver"
+                    )
+                })
+                .clone();
+            self.source_call_receiver_domain(receiver, path)?
+        } else {
+            path
+        };
+        if path.as_bool() == Some(false) {
+            Ok(Value::Term(returns.clone(), b::lit_null()))
+        } else {
+            self.execute_call_frame(name, function, values, path)
+        }
+    }
+
+    fn source_call_receiver_domain(&mut self, receiver: Value, path: Expr) -> Result<Expr> {
+        let live = self.executable_object_accesses(receiver, path)?;
+        Ok(math::normalize(
+            live.into_iter()
+                .fold(b::lit_bool(false), |domain, (guard, _)| b::or(domain, guard)),
+        ))
+    }
+
+    fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         match n {
             Node::UnavailableCall {
                 location,
                 target,
                 returns,
                 operands,
+                check_object_receiver,
             } => {
                 let unreachable = || Ok(Value::Term(returns.clone(), b::lit_null()));
                 let mut active = self.node_live_path(path);
                 if active.as_bool() == Some(false) {
                     return unreachable();
                 }
-                for operand in operands {
+                let (receiver, arguments) = if *check_object_receiver {
+                    let (operand, arguments) = operands.split_first()
+                        .expect_invariant("a checked instance call carries its receiver");
+                    let Some((receiver, continuing)) = self.node_operand(operand, env, active)? else {
+                        return unreachable();
+                    };
+                    active = continuing;
+                    (Some(receiver), arguments)
+                } else {
+                    (None, operands.as_slice())
+                };
+                for operand in arguments {
                     let Some((_, continuing)) = self.node_operand(operand, env, active)? else {
                         return unreachable();
                     };
                     active = continuing;
+                }
+                if let Some(receiver) = receiver {
+                    if self.source_call_receiver_domain(receiver, active)?.as_bool() == Some(false) {
+                        return unreachable();
+                    }
                 }
                 crate::preprocess::out_of_source(location, target)
             }
@@ -1737,6 +1950,19 @@ impl<'a> Engine<'a> {
                     math::domains::text::from_decimal(value.scalar()?),
                 ))
             }
+            Node::TextFromDisplayedDecimal { value } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                let Value::DisplayedDecimal { display, .. } = value else {
+                    return Err(fail("native decimal conversion needs a proved display value on each live path"));
+                };
+                need(
+                    self.condition_under_path(display.acquired_on, &active).as_bool() == Some(true),
+                    "native decimal conversion needs a proved display value on each live path",
+                )?;
+                Ok(Value::Term(Ty::Text, project_normal_return(display.text, &active)))
+            }
             Node::AssertPresentText { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
@@ -1752,6 +1978,9 @@ impl<'a> Engine<'a> {
                     }
                     if intrinsically_present_text(value) {
                         return true;
+                    }
+                    if let Some(input) = math::domains::text::trim_input(value) {
+                        return present(input, path);
                     }
                     if value.as_lit().is_some() {
                         return false;
@@ -1828,7 +2057,9 @@ impl<'a> Engine<'a> {
                 ))
             }
             Node::TrimText { value } => {
-                let text = self.node(value, env, path)?;
+                let Some((text, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
                 {
                     if !(text.ty() == Ty::Text) {
                         normalizer_feedback::expect_condition(
@@ -1838,10 +2069,7 @@ impl<'a> Engine<'a> {
                         );
                     }
                 };
-                Ok(Value::Term(
-                    Ty::Text,
-                    math::domains::text::trim(text.scalar()?),
-                ))
+                Ok(Value::Term(Ty::Text, math::domains::text::trim(text.scalar()?)))
             }
             Node::TextUtf16Length { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
@@ -1999,6 +2227,9 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
+                if matches!(value, Value::LocalTextMap(_)) {
+                    return Ok(Value::Term(Ty::Bool, b::lit_bool(true)));
+                }
                 let scalar = value.scalar()?;
                 let test = match value.ty() {
                     Ty::UnknownInput
@@ -2290,7 +2521,7 @@ impl<'a> Engine<'a> {
                 if acquired.ty() == Ty::Ref {
                     self.read_data_field(acquired, name, active, None)
                 } else {
-                    self.read_checked_field(acquired, name)
+                    self.read_acquired_record_field(acquired, name, active)
                 }
             }
             Node::FieldWithDefault {
@@ -2338,10 +2569,33 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Decimal,
                     "negation requires an exact decimal"
                 );
-                Ok(Value::Term(
-                    Ty::Decimal,
-                    math::domains::decimal::negate(value.scalar()?),
-                ))
+                let exact = math::domains::decimal::negate(value.scalar()?);
+                Ok(match value {
+                    Value::DisplayedDecimal { display, .. } => Value::DisplayedDecimal {
+                        value: exact,
+                        display: DecimalDisplay {
+                            text: display.negated,
+                            negated: display.text,
+                            acquired_on: display.acquired_on,
+                        },
+                    },
+                    _ => Value::Term(Ty::Decimal, exact),
+                })
+            }
+            Node::DecimalToSignedInteger { value, width } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                normalizer_feedback::assert_invariant!(
+                    value.ty() == Ty::Decimal,
+                    "saturating integer conversion requires an acquired decimal"
+                );
+                let bounds = match width {
+                    WordWidth::Int32 => (i64::from(i32::MIN), i64::from(i32::MAX)),
+                    WordWidth::Int64 => (i64::MIN, i64::MAX),
+                };
+                let result = self.decimal_to_signed_integer(&value.scalar()?, active, bounds)?;
+                Ok(Value::Term(Ty::Integer, self.normalize_execution_value(result)))
             }
             Node::ExactDecimalBinary {
                 operator: op,
@@ -2364,6 +2618,29 @@ impl<'a> Engine<'a> {
                         right.scalar()?,
                     )),
                 ))
+            }
+            Node::ExactDecimalQuotient { left, right } => {
+                let Some((left, right, live)) = self.node_pair(left, right, env, path)? else {
+                    return Ok(Value::Term(Ty::Decimal, b::lit_null()));
+                };
+                need(
+                    left.ty() == Ty::Decimal && right.ty() == Ty::Decimal,
+                    "exact decimal division requires two decimal operands",
+                )?;
+                let (left, right) = (left.scalar()?, right.scalar()?);
+                let quotient = self.map_acquired_decimal_cases(&left, live, &mut |engine, left, active| {
+                    engine.map_acquired_decimal_cases(&right, active, &mut |engine, right, _| {
+                        math::domains::decimal::divide_literals(left, right).map_err(|detail| {
+                            crate::preprocess::required(
+                                "NORM-DECIMAL-OP",
+                                engine.selected_entry.id,
+                                detail,
+                                "保留原除法，核对每条正常路径的数值及除法合同。",
+                            )
+                        })
+                    })
+                })?;
+                Ok(Value::Term(Ty::Decimal, self.normalize_execution_value(quotient)))
             }
             Node::DecimalProduct { left, right } => {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
@@ -2429,28 +2706,71 @@ impl<'a> Engine<'a> {
                     "recurrence step must be positive"
                 );
                 let input = value.scalar()?;
-                let closed = |input: &Expr| {
+                let mut closed = |input: &Expr, path: &Expr| -> Result<Expr> {
                     let distance =
                         math::normalize(b::sub(input.clone(), b::lit_integer(*boundary)));
                     let lower = b::lit_integer(*base);
-                    let above = match positive_bases {
+                    let positive = self.condition_under_path(
+                        b::gt(input.clone(), b::lit_integer(*boundary)),
+                        path,
+                    );
+                    if positive.as_bool() == Some(false) {
+                        return Ok(lower);
+                    }
+                    let (above, prices) = match positive_bases {
                         None => {
                             normalizer_feedback::assert_invariant!(
                                 increment % step == 0,
                                 "a uniform recurrence requires an integral slope"
                             );
-                            b::add(
-                                lower.clone(),
-                                b::mul(distance, b::lit_integer(increment / step)),
+                            (
+                                b::add(
+                                    lower.clone(),
+                                    b::mul(distance.clone(), b::lit_integer(increment / step)),
+                                ),
+                                None,
                             )
                         }
-                        Some(points) => periodic_price(distance, &lower, *step, *increment, points),
+                        Some(points) => {
+                            let (value, prices) = periodic_price(
+                                distance.clone(),
+                                &lower,
+                                *step,
+                                *increment,
+                                points,
+                                |point, guard| {
+                                    match point {
+                                        RecurrenceBase::Literal(value) => Ok(Some(b::lit_integer(*value))),
+                                        RecurrenceBase::Computed(body) => {
+                                            let active = math::normalize(b::and(
+                                                b::and(path.clone(), positive.clone()), guard.clone(),
+                                            ));
+                                            if active.as_bool() == Some(false) {
+                                                return Ok(None);
+                                            }
+                                            // The base has its own first-period formal and locals.
+                                            let value = self.node(body, &mut Env::new(), active)?;
+                                            Ok(Some(value.scalar()?))
+                                        }
+                                    }
+                                },
+                            )?;
+                            (value, Some(prices))
+                        }
                     };
-                    let positive = self.condition_under_path(
-                        b::gt(input.clone(), b::lit_integer(*boundary)),
-                        &path,
+                    let round_count = self.normalize_execution_value(b::case_when(
+                        vec![(positive.clone(), above)], lower.clone(),
+                    ));
+                    let Some(prices) = prices else {
+                        return Ok(round_count);
+                    };
+                    let order = self.execution_order(round_count.has_heap_ref() || distance.has_heap_ref());
+                    let flat = flat_periodic_price(
+                        &distance, &lower, &positive, *step, *increment, &prices, &order,
                     );
-                    self.normalize_execution_value(b::case_when(vec![(positive, above)], lower))
+                    Ok(flat
+                        .filter(|flat| math::canonical_order_compare(flat, &round_count, &order).is_lt())
+                        .unwrap_or(round_count))
                 };
                 // Cost each known integer on the guard that originally selected it.
                 // The caller has already evaluated the argument, including its effects.
@@ -2459,13 +2779,17 @@ impl<'a> Engine<'a> {
                         if fallback.as_lit().is_some()
                             && arms.iter().all(|(_, arm)| arm.as_lit().is_some()) =>
                     {
-                        let prices = arms
-                            .iter()
-                            .map(|(guard, arm)| (guard.clone(), closed(arm)))
-                            .collect();
-                        self.normalize_execution_value(b::case_when(prices, closed(fallback)))
+                        let mut remaining = path.clone();
+                        let mut prices = Vec::with_capacity(arms.len());
+                        for (guard, arm) in arms {
+                            let (selected, later) = b::first_match_domains(remaining, guard);
+                            prices.push((guard.clone(), closed(arm, &selected)?));
+                            remaining = later;
+                        }
+                        let default = closed(fallback, &remaining)?;
+                        self.normalize_execution_value(b::case_when(prices, default))
                     }
-                    _ => closed(&input),
+                    _ => closed(&input, &path)?,
                 };
                 Ok(Value::Term(Ty::Integer, result))
             }
@@ -2653,64 +2977,8 @@ impl<'a> Engine<'a> {
                 );
                 self.call_optional_closure(value.scalar()?, arguments, fallback, returns, env, path)
             }
-            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
-                let program = self.executable;
-                let (name, function) =
-                    program
-                        .functions
-                        .get_key_value(function)
-                        .unwrap_or_else(|| {
-                            normalizer_feedback::unreachable!(
-                                "source call targets a linked executable body"
-                            )
-                        });
-                let returns = &function.signature.returns;
-                (need(
-                    function.signature.parameters.len() == args.len(),
-                    "executable argument count mismatch",
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
-                let active = |this: &Self| {
-                    this.normal_path(math::normalize(b::and(
-                        path.clone(),
-                        this.realtime_completion.continuing_guard(),
-                    )))
-                };
-                let mut values = Vec::with_capacity(args.len());
-                for arg in args {
-                    let path = active(self);
-                    if path.as_bool() == Some(false) {
-                        return Ok(Value::Term(returns.clone(), b::lit_null()));
-                    }
-                    values.push(self.node(arg, env, path)?);
-                }
-                let path = active(self);
-                if path.as_bool() == Some(false) {
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
-                }
-                let path = if matches!(n, Node::InvokeObject { .. }) {
-                    let receiver = values
-                        .first()
-                        .unwrap_or_else(|| {
-                            normalizer_feedback::unreachable!(
-                                "source instance calls include a receiver"
-                            )
-                        })
-                        .clone();
-                    let live = self.executable_object_accesses(receiver, path)?;
-                    math::normalize(
-                        live.into_iter()
-                            .fold(b::lit_bool(false), |domain, (guard, _)| {
-                                b::or(domain, guard)
-                            }),
-                    )
-                } else {
-                    path
-                };
-                if path.as_bool() == Some(false) {
-                    Ok(Value::Term(returns.clone(), b::lit_null()))
-                } else {
-                    self.execute_call_frame(name, function, values, path)
-                }
+            Node::Invoke { .. } | Node::InvokeObject { .. } => {
+                normalizer_feedback::unreachable!("invocations use the dedicated node dispatch")
             }
             Node::ExternalCall {
                 contract,
@@ -2841,6 +3109,36 @@ impl<'a> Engine<'a> {
                 self.source_local_array_initializer(acquired)
                     .map(Value::LocalIntArray)
             }
+            Node::NewTextArray { values } => {
+                let identity = self.heap.new_path_object().id();
+                let ty = Ty::Seq(Box::new(Ty::Text));
+                let mut path = path;
+                let mut elements = Vec::with_capacity(values.len());
+                for value in values {
+                    let Some((value, active)) = self.node_operand(value, env, path)? else {
+                        return Ok(Value::Term(ty, b::lit_null()));
+                    };
+                    elements.push(value);
+                    path = active;
+                }
+                self.local_array_elements.insert(identity, elements);
+                Ok(Value::Term(ty, b::heap_ref(identity)))
+            }
+            Node::NewIntegerMatrix { rows } => {
+                let identity = self.heap.new_path_object().id();
+                let ty = Ty::Seq(Box::new(Ty::Seq(Box::new(Ty::Integer))));
+                let mut path = path;
+                let mut acquired = Vec::with_capacity(rows.len());
+                for row in rows {
+                    let Some((row, active)) = self.node_operand(row, env, path)? else {
+                        return Ok(Value::Term(ty, b::lit_null()));
+                    };
+                    acquired.push(row);
+                    path = active;
+                }
+                self.local_array_elements.insert(identity, acquired);
+                Ok(Value::Term(ty, b::heap_ref(identity)))
+            }
             Node::ZeroIntegerArray {
                 length,
                 negative_length,
@@ -2892,28 +3190,14 @@ impl<'a> Engine<'a> {
                 let Some((array, active)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
-                let length = if let Some(length) = array.materialized_array_length() {
-                    length
-                } else if let Value::Sequence { name, null, .. } = array {
-                    let length = source_arrays::borrowed_array_length(&name);
-                    // Length is a total observation of this acquired identity
-                    // only when the carrier is intrinsically non-null.
-                    if null.as_bool() == Some(false) {
-                        self.source_relations
-                            .acquired_lengths
-                            .insert(length.clone());
-                    }
-                    self.source_nonnull_array_path(active, null);
-                    length
-                } else {
-                    normalizer_feedback::unreachable!(
-                        "the Java adapter emits length only for an acquired array or row relation"
-                    );
-                };
-                Ok(Value::Term(
-                    Ty::Integer,
-                    self.normalize_execution_value(length),
-                ))
+                let length = self.acquired_array_length(array, active.clone())?;
+                Ok(Value::IntegerFloor {
+                    value: self.normalize_execution_value(length),
+                    evidence: IntegerFloor::Lower {
+                        lower: 0.into(),
+                        domain: self.node_live_path(active),
+                    },
+                })
             }
             Node::ArrayRead {
                 array,
@@ -2928,6 +3212,12 @@ impl<'a> Engine<'a> {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
                 self.read_integer_array(array, index, path, out_of_bounds)
+            }
+            Node::RecordArrayField { array, index, field, returns } => {
+                let Some((array, index, path)) = self.node_pair(array, index, env, path)? else {
+                    return Ok(Value::Term(returns.clone(), b::lit_null()));
+                };
+                self.read_record_array_field(array, index, path, field, returns)
             }
             Node::AssignArrayElement {
                 array,
@@ -2953,11 +3243,7 @@ impl<'a> Engine<'a> {
                 let Some((array, path)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let null = match array {
-                    Value::Sequence { null, .. } => null,
-                    Value::LocalIntArray(_) => b::lit_bool(false),
-                    _ => return Err(fail("array null test needs an acquired reference")),
-                };
+                let null = Self::acquired_array_null(&array)?;
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(if *present { b::not(null) } else { null }, &path),
@@ -2967,40 +3253,7 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let result = match (left, right) {
-                    (Value::LocalIntArray(left), Value::LocalIntArray(right)) => {
-                        self.local_array_identity_eq(&left, &right)?
-                    }
-                    (
-                        Value::Sequence {
-                            item: Ty::Integer,
-                            name: left,
-                            ..
-                        },
-                        Value::Sequence {
-                            item: Ty::Integer,
-                            name: right,
-                            ..
-                        },
-                    ) => self.borrowed_array_identity_eq(&left, &right)?,
-                    (
-                        Value::LocalIntArray(_),
-                        Value::Sequence {
-                            item: Ty::Integer, ..
-                        },
-                    )
-                    | (
-                        Value::Sequence {
-                            item: Ty::Integer, ..
-                        },
-                        Value::LocalIntArray(_),
-                    ) => b::lit_bool(false),
-                    _ => {
-                        return Err(fail(
-                            "array identity requires acquired dense numeric arrays",
-                        ))
-                    }
-                };
+                let result = self.acquired_array_identity_eq(&left, &right)?;
                 Ok(Value::Term(Ty::Bool, result))
             }
             Node::EntryReceiverReference { nominal, fields } => {
@@ -3042,7 +3295,7 @@ impl<'a> Engine<'a> {
                                 | Ty::Text
                                 | Ty::Ref
                                 | Ty::UnknownInput
-                        ),
+                        ) || matches!(&ty, Ty::Seq(item) if **item == Ty::Text),
                         "record argument requires a scalar value or an acquired object reference",
                     )?;
                     acquired.push(AdmittedConstant {
@@ -3185,6 +3438,14 @@ impl<'a> Engine<'a> {
                 let Some((value, path)) = self.node_operand(object, env, path)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
+                if self.source_objects.is_entry_receiver(&value.scalar()?) {
+                    let value = self.read_declared_state(std::slice::from_ref(field), &path)?;
+                    normalizer_feedback::assert_invariant!(
+                        value.ty() == *returns,
+                        "entry state field does not match its declared type"
+                    );
+                    return Ok(value);
+                }
                 let choices = self.executable_object_accesses(value, path)?;
                 let reads = choices.iter().map(|(path, reference)| (path, reference, field.as_str()));
                 let observed = self.read_source_field_choices(reads, returns, || {
@@ -3394,25 +3655,32 @@ impl<'a> Engine<'a> {
                     }
                     value => value,
                 };
-                let Value::Term(ty, mut expression) = value else {
-                    return Ok(value);
-                };
                 // A merged slot can retain an older value for a handler or
                 // a regional exit. An ordinary read sees only its live path.
-                while let Some((arms, fallback)) = expression.as_total_case_when() {
-                    let mut selected = Some(fallback);
-                    for (guard, branch) in arms {
-                        match self.condition_under_path(guard.clone(), &path).as_bool() {
-                            Some(false) => continue,
-                            Some(true) => selected = Some(branch),
-                            None => selected = None,
+                let project = |mut expression: Expr| {
+                    while let Some((arms, fallback)) = expression.as_total_case_when() {
+                        let mut selected = Some(fallback);
+                        for (guard, branch) in arms {
+                            match self.condition_under_path(guard.clone(), &path).as_bool() {
+                                Some(false) => continue,
+                                Some(true) => selected = Some(branch),
+                                None => selected = None,
+                            }
+                            break;
                         }
-                        break;
+                        let Some(selected) = selected else { break };
+                        expression = selected.clone();
                     }
-                    let Some(selected) = selected else { break };
-                    expression = selected.clone();
-                }
-                Ok(Value::Term(ty, expression))
+                    expression
+                };
+                Ok(match value {
+                    Value::Term(ty, expression) => Value::Term(ty, project(expression)),
+                    Value::DisplayedDecimal { value, display } => Value::DisplayedDecimal {
+                        value: project(value),
+                        display,
+                    },
+                    value => value,
+                })
             }
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
             Node::InitializeOnce {
@@ -3422,6 +3690,14 @@ impl<'a> Engine<'a> {
                 body,
                 returns,
             } => self.initialize_once(key, initializer, retry_exception, body, returns, env, path),
+            Node::DisplayedDecimalLiteral { exact, display } => Ok(Value::DisplayedDecimal {
+                value: exact.value.clone(),
+                display: DecimalDisplay {
+                    text: b::lit_str(display),
+                    negated: b::lit_str(&format!("-{display}")),
+                    acquired_on: b::lit_bool(true),
+                },
+            }),
             Node::LetValue {
                 name,
                 initializer,
@@ -3636,7 +3912,7 @@ impl<'a> Engine<'a> {
                     }
                 };
                 if let Some(value) = compare_integer_floor(op, &l, &r, &path) {
-                    return Ok(Value::Term(Ty::Bool, b::lit_bool(value)));
+                    return Ok(Value::Term(Ty::Bool, value));
                 }
                 let (left, right) = (l.scalar()?, r.scalar()?);
                 // Ordered operands are exact integers on this live path.
@@ -3735,8 +4011,7 @@ impl<'a> Engine<'a> {
                     self.normalize_execution_value(op.build(left.scalar()?, right.scalar()?));
                 return Ok(Value::IntegerFloor {
                     value,
-                    lower,
-                    domain,
+                    evidence: IntegerFloor::Lower { lower, domain },
                 });
             }
         }
@@ -3771,8 +4046,15 @@ impl<'a> Engine<'a> {
                 if self.source_objects.state_bindings.contains_key(binding_id))
                 || self.acquired_number_receipt(value, path)
         };
-        if op == Arithmetic::Sub && left == right && acquired(&left) {
-            return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
+        if op == Arithmetic::Sub {
+            if let Some(difference) =
+                math::normalize::cancel_acquired_integer_difference(&left, &right, |base| {
+                    acquired(base)
+                        || self.acquired_choice(base, path, Self::acquired_integer_choice_operand)
+                })
+            {
+                return Ok(Value::Term(Ty::Integer, difference));
+            }
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
@@ -3787,6 +4069,113 @@ impl<'a> Engine<'a> {
             Ty::Integer,
             self.normalize_execution_value(op.build(left, right)),
         ))
+    }
+
+    // The choice itself was already computed by the interpreter. Prove
+    // that each live result and each reached guard is defined here before
+    // removing the last reference to it.
+    fn acquired_choice(
+        &self,
+        value: &Expr,
+        path: &Expr,
+        result_is_acquired: fn(&Self, &Expr, &Expr) -> bool,
+    ) -> bool {
+        let Some((arms, fallback)) = value.as_total_case_when() else {
+            return false;
+        };
+        let mut remaining = path.clone();
+        for (guard, selected) in arms {
+            if !self.acquired_integer_choice_guard(guard, &remaining) {
+                return false;
+            }
+            let (selected_path, later) = b::first_match_domains(remaining, guard);
+            if selected_path.as_bool() != Some(false)
+                && !result_is_acquired(self, selected, &selected_path)
+            {
+                return false;
+            }
+            if later.as_bool() == Some(false) {
+                return true;
+            }
+            remaining = later;
+        }
+        result_is_acquired(self, fallback, &remaining)
+    }
+
+    fn decimal_to_signed_integer(
+        &mut self, value: &Expr, path: Expr, (min, max): (i64, i64),
+    ) -> Result<Expr> {
+        self.map_acquired_decimal_cases(value, path, &mut |engine, value, _| {
+            math::domains::decimal::to_saturated_integer_literal(value, min, max).ok_or_else(|| {
+                crate::preprocess::required(
+                    "NORM-DECIMAL-OP", engine.selected_entry.id,
+                    "integer conversion requires a proved finite decimal value on each acquired path",
+                    "保留原显式转换，补齐其实际小数取值证明。",
+                )
+            })
+        })
+    }
+
+    /// Map values already acquired by a complete first-match CASE, keeping
+    /// each operation within its original live domain.
+    fn map_acquired_decimal_cases(
+        &mut self,
+        value: &Expr,
+        path: Expr,
+        apply: &mut impl FnMut(&mut Self, &Expr, Expr) -> Result<Expr>,
+    ) -> Result<Expr> {
+        self.budget();
+        let Some((arms, fallback)) = value.as_total_case_when() else {
+            return apply(self, value, path);
+        };
+        let mut remaining = path;
+        let mut mapped = Vec::with_capacity(arms.len());
+        for (test, arm) in arms {
+            let guard = self.condition_under_path(test.clone(), &remaining);
+            let (selected, later) = b::first_match_domains(remaining, &guard);
+            if selected.as_bool() != Some(false) {
+                let branch = self.map_acquired_decimal_cases(arm, selected, apply)?;
+                if later.as_bool() == Some(false) {
+                    return Ok(b::case_when(mapped, branch));
+                }
+                mapped.push((guard, branch));
+            }
+            remaining = later;
+        }
+        let default = self.map_acquired_decimal_cases(fallback, remaining, apply)?;
+        Ok(b::case_when(mapped, default))
+    }
+
+    fn acquired_integer_choice_operand(&self, value: &Expr, path: &Expr) -> bool {
+        value.as_lit().and_then(|lit| lit.as_integer()).is_some()
+            || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+                if primitive_type == "integer" && !name.starts_with('$'))
+            || self.acquired_number_receipt(value, path)
+            || self.acquired_choice(value, path, Self::acquired_integer_choice_operand)
+    }
+
+    fn acquired_integer_choice_guard(&self, guard: &Expr, path: &Expr) -> bool {
+        if guard.as_bool().is_some()
+            || matches!(guard.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+                if primitive_type == "boolean" && !name.starts_with('$'))
+        {
+            return true;
+        }
+        if let Some((math::UnaryOpKind::Not, operand)) = guard.as_unary_op() {
+            return self.acquired_integer_choice_guard(operand, path);
+        }
+        match guard.as_binop() {
+            Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
+                self.acquired_integer_choice_guard(left, path)
+                    && self.acquired_integer_choice_guard(right, path)
+            }
+            Some((BinOpKind::Eq | BinOpKind::Ne | BinOpKind::Lt | BinOpKind::Le
+                | BinOpKind::Gt | BinOpKind::Ge, left, right)) => {
+                self.acquired_integer_choice_operand(left, path)
+                    && self.acquired_integer_choice_operand(right, path)
+            }
+            _ => self.acquired_choice(guard, path, Self::acquired_integer_choice_guard),
+        }
     }
 
     fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
@@ -3865,28 +4254,64 @@ fn compare_integer_floor(
     left: &Value,
     right: &Value,
     domain: &Expr,
-) -> Option<bool> {
+) -> Option<Expr> {
     fn against_literal(
         op: BinOpKind,
         subject: &Value,
-        bound: &Value,
+        bound: &Expr,
+        limit: &math::Integer,
         domain: &Expr,
-    ) -> Option<bool> {
-        let lower = subject.certified_integer_floor(domain)?;
+    ) -> Option<Expr> {
+        if let Value::Term(Ty::Integer, value) = subject {
+            value.as_lit()?.as_integer()?;
+            return Some(math::normalize(b::binop_public(op, value.clone(), bound.clone())));
+        }
+        let Value::IntegerFloor {
+            evidence: IntegerFloor::Selected { condition, yes, no },
+            ..
+        } = subject else {
+            let lower = &subject.certified_integer_floor(domain)?;
+            let proof = match op {
+                BinOpKind::Lt if lower >= limit => Some(false),
+                BinOpKind::Le | BinOpKind::Eq if lower > limit => Some(false),
+                BinOpKind::Gt if lower > limit => Some(true),
+                BinOpKind::Ge if lower >= limit => Some(true),
+                _ => None,
+            };
+            return proof.map(b::lit_bool);
+        };
+        let (yes_path, no_path) = b::first_match_domains(domain.clone(), condition);
+        if yes_path.as_bool() == Some(false) {
+            return against_literal(op, no, bound, limit, &no_path);
+        }
+        if no_path.as_bool() == Some(false) {
+            return against_literal(op, yes, bound, limit, &yes_path);
+        }
+        let yes_cmp = against_literal(op, yes, bound, limit, &yes_path);
+        let no_cmp = against_literal(op, no, bound, limit, &no_path);
+        if yes_cmp.is_none() && no_cmp.is_none() {
+            return None;
+        }
+        let compare = |value: &Value, proof: Option<Expr>| {
+            proof.or_else(|| Some(b::binop_public(op, value.scalar().ok()?, bound.clone())))
+        };
+        Some(realtime_state::join_value(
+            condition.clone(),
+            compare(yes, yes_cmp)?,
+            compare(no, no_cmp)?,
+        ))
+    }
+    if domain.as_bool() == Some(false) {
+        return None;
+    }
+    let compare = |op, subject: &Value, bound: &Value| {
         let Value::Term(Ty::Integer, bound) = bound else {
             return None;
         };
-        let bound = bound.as_lit()?.as_integer()?;
-        match op {
-            BinOpKind::Lt if lower >= bound => Some(false),
-            BinOpKind::Le | BinOpKind::Eq if lower > bound => Some(false),
-            BinOpKind::Gt if lower > bound => Some(true),
-            BinOpKind::Ge if lower >= bound => Some(true),
-            _ => None,
-        }
-    }
-    against_literal(op, left, right, domain)
-        .or_else(|| against_literal(op.swapped_comparison()?, right, left, domain))
+        let limit = bound.as_lit()?.as_integer()?;
+        against_literal(op, subject, bound, &limit, domain)
+    };
+    compare(op, left, right).or_else(|| compare(op.swapped_comparison()?, right, left))
 }
 
 impl Engine<'_> {
@@ -3934,7 +4359,7 @@ impl Engine<'_> {
         self.text_null_condition(text.clone(), false)
     }
 
-    /// Reuse a previously acquired FIRST null test without moving the read.
+    /// Test already acquired text within its original decision structure.
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
         if let Some((arms, fallback)) = value.as_total_case_when() {
             let arms = arms
@@ -3943,8 +4368,23 @@ impl Engine<'_> {
                 .collect();
             return b::case_when(arms, self.text_null_condition(fallback.clone(), different));
         }
-        if math::domains::source_type_guard::is_nonnull_text_symbol(&value) {
+        if intrinsically_present_text(&value) {
             return b::lit_bool(different);
+        }
+        if value.is_null() {
+            return b::lit_bool(!different);
+        }
+        if let Some(input) = math::domains::text::trim_input(&value) {
+            return self.text_null_condition(input.clone(), different);
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, text)| {
+                    (guard.clone(), self.text_null_condition(text.clone(), different))
+                })
+                .collect();
+            return b::case_when(arms, self.text_null_condition(fallback.clone(), different));
         }
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {
@@ -3996,7 +4436,7 @@ impl Engine<'_> {
             math::domains::completion::output_name(&math::func_name(key)) == "completion.value"
         }) {
             Observation::CompletedScalar(value)
-        } else if let Some((record, field, math::Primitive::Number | math::Primitive::Composite)) =
+        } else if let Some((record, field, Some(math::Primitive::Number | math::Primitive::Composite))) =
             math::domains::composite::field_projection(value)
         {
             Observation::ProjectedField(record, field)
@@ -4203,7 +4643,28 @@ impl Engine<'_> {
     pub(super) fn node(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         self.node_depth += 1;
         self.max_node_depth = self.max_node_depth.max(self.node_depth);
-        let result = self.node_inner(n, env, path);
+        self.budget();
+        self.node_visits += 1;
+        let path = self.normal_path(path);
+        if crate::profile::selected("kernel_execution.node") {
+            crate::profile::event(
+                "kernel_execution.node",
+                &format!(
+                    "step={} node={:?} path={}",
+                    self.steps,
+                    n,
+                    crate::format_expr_sql(&path)
+                ),
+            );
+        }
+        // Calls may nest far deeper than the other operations in this
+        // interpreter. Keep their frame separate from the general dispatch.
+        let result = match n {
+            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
+                self.invoke_node(function, args, env, path, matches!(n, Node::InvokeObject { .. }))
+            }
+            _ => self.node_inner(n, env, path),
+        };
         self.node_depth -= 1;
         result
     }

@@ -48,6 +48,7 @@ fn sql_failure_declared_as_text_error() {
         filter_state_to_observed: false,
         dense_state_numbers: false,
         executable_layouts: BTreeMap::new(),
+        integral_array_components: Default::default(),
         open_references: BTreeSet::new(),
         bound_port_locations: BTreeMap::new(),
         startup_checks: Vec::new(),

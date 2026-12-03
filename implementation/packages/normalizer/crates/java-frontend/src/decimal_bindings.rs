@@ -20,20 +20,51 @@ pub(crate) fn decimal_intrinsic(
     }
 }
 
-pub(crate) fn round_mode(
-    mode: &simulator_parser::JavaExpr,
-) -> Option<normalizer_ir::source_literals::DecimalRounding> {
-    use normalizer_ir::source_literals::DecimalRounding as Mode;
-    use simulator_parser::JavaExpr as E;
-    let E::FieldAccess { target, field } = mode else {
-        return None;
-    };
-    if !matches!(target.as_ref(), E::Ident(name) if name == "N") {
-        return None;
+/// A rounding strategy specified entirely by standard constants and source guards.
+pub(crate) enum RoundMode<'a> {
+    Fixed(normalizer_ir::source_literals::DecimalRounding),
+    Conditional {
+        condition: &'a simulator_parser::JavaExpr,
+        when_true: Box<Self>,
+        when_false: Box<Self>,
+    },
+}
+
+impl<'a> RoundMode<'a> {
+    pub(crate) fn parse(mode: &'a simulator_parser::JavaExpr) -> Option<Self> {
+        use normalizer_ir::source_literals::DecimalRounding;
+        use simulator_parser::JavaExpr as E;
+
+        match mode {
+            E::FieldAccess { target, field }
+                if matches!(target.as_ref(), E::Ident(name) if name == "N") =>
+            {
+                match field.as_str() {
+                    "HALF_UP" => Some(Self::Fixed(DecimalRounding::HalfUp)),
+                    "HALF_EVEN" => Some(Self::Fixed(DecimalRounding::HalfEven)),
+                    _ => None,
+                }
+            }
+            E::Ternary { cond, then_expr, else_expr } => Some(Self::Conditional {
+                condition: cond,
+                when_true: Box::new(Self::parse(then_expr)?),
+                when_false: Box::new(Self::parse(else_expr)?),
+            }),
+            _ => None,
+        }
     }
-    match field.as_str() {
-        "HALF_UP" => Some(Mode::HalfUp),
-        "HALF_EVEN" => Some(Mode::HalfEven),
-        _ => None,
+
+    pub(crate) fn check_guards(
+        &self,
+        check: &mut impl FnMut(&simulator_parser::JavaExpr) -> Result<(), String>,
+    ) -> Result<(), String> {
+        match self {
+            Self::Fixed(_) => Ok(()),
+            Self::Conditional { condition, when_true, when_false } => {
+                check(condition)?;
+                when_true.check_guards(check)?;
+                when_false.check_guards(check)
+            }
+        }
     }
 }
