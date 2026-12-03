@@ -1349,7 +1349,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     const [first, ...remaining] = declaration.body.statements;
     const terminal = first && !remaining.length && ts.isReturnStatement(first) && first.expression;
     if (terminal && !patterns.length) return returnValue(terminal, scope, target);
-    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, entryScope);
+    const expressionFor = expression => emitOperand(lowerExpression(expression, ast, lowerCall), scope, false);
     const steps = [];
     for (const {pattern, name} of patterns) bindRecordPattern(pattern, variable(name), scope, steps, expressionFor);
     return internal('action', {returns: wire(returns),
