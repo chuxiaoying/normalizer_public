@@ -1,0 +1,25 @@
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_bf25257a817dfa::t_0d698d62bf011e 1113-1116,1136-1138,1142-1144,1147,1149-1159,1161-1168
+implementation/packages/normalizer/crates/math/src/lib.rs
+  s_bf25257a817dfa::t_ae498c8a9b6859 27
+implementation/packages/normalizer/crates/normalizer-engine/src/formatting/sql.rs
+  s_bf25257a817dfa::t_1d13af05f51247 679-683
+tests/e2e/cases/topics/unified-canonical-form/canonical-ordinary-case-reuse/CaseParity.evaluate/decimal-adjustment-reuses-the-integer-choice/case.yaml
+  s_bf25257a817dfa::t_04828b7f25df80 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4778f9a85e640aa434264b78fe225019e0b33ce3",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
