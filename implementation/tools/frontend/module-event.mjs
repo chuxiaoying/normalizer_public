@@ -451,8 +451,42 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return fields;
   }
+  function countedLoop(statement, scope) {
+    const {initializer, condition, incrementor} = statement;
+    if (!initializer || !ts.isVariableDeclarationList(initializer)
+        || !(initializer.flags & ts.NodeFlags.Let) || initializer.declarations.length !== 1
+        || !condition || !ts.isBinaryExpression(condition) || !incrementor
+        || !(ts.isPrefixUnaryExpression(incrementor) || ts.isPostfixUnaryExpression(incrementor))) return;
+    const [counter] = initializer.declarations;
+    const tested = unwrapParens(condition.left);
+    const updated = unwrapParens(incrementor.operand);
+    if (!counter.initializer || !ts.isIdentifier(counter.name) || !ts.isIdentifier(tested)
+        || !ts.isIdentifier(updated) || symbol(tested) !== counter || symbol(updated) !== counter) return;
+    const increasing = incrementor.operator === ts.SyntaxKind.PlusPlusToken;
+    const operator = condition.operatorToken.kind;
+    const strict = operator === (increasing ? ts.SyntaxKind.LessThanToken : ts.SyntaxKind.GreaterThanToken);
+    const inclusive = operator === (increasing ? ts.SyntaxKind.LessThanEqualsToken : ts.SyntaxKind.GreaterThanEqualsToken);
+    if ((!increasing && incrementor.operator !== ts.SyntaxKind.MinusMinusToken) || (!strict && !inclusive)) return;
+    const start = exactIntegerLiteral(counter.initializer, sf);
+    const end = exactIntegerLiteral(condition.right, sf);
+    if (start === undefined || end === undefined
+        || !Number.isSafeInteger(Number(start)) || !Number.isSafeInteger(Number(end))) return;
+    // Prove a finite bound without executing the source test or body here.
+    const distance = (BigInt(end) - BigInt(start)) * (increasing ? 1n : -1n) + BigInt(inclusive);
+    const bound = Number(distance > 0n ? distance : 0n);
+    if (!Number.isSafeInteger(bound)) panic.capacity('event loop bound exceeds exact transport range');
+    const name = local();
+    const frame = new Map(scope);
+    frame.set(counter.name.text, {declaration: counter, transport: name});
+    const unit = {op: 'widen_integer', value: {op: 'const', type: 'number', value: '1'}};
+    const update = {op: 'assign_local', name, value: {
+      op: 'exact_decimal_binary', operator: increasing ? 'Add' : 'Sub', left: variable(name), right: unit,
+    }};
+    return {bound, frame, setup: {op: 'let', name, value: lowerValue(counter.initializer, scope)},
+      condition: lowerValue(condition, frame), update};
+  }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
-      statements = block.statements, returns = result) {
+      statements = block.statements, returns = result, inLoop = false) {
     const action = inActionScope();
     const scope = new Map(enclosing);
     const steps = [];
@@ -477,6 +511,15 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       if (!st) break;
       before = st.end;
+      if (action && ts.isForStatement(st)) {
+        const loop = countedLoop(st, scope);
+        if (loop) {
+          const body = ts.isBlock(st.statement) ? st.statement.statements : [st.statement];
+          steps.push({op: 'bounded_loop', max_iterations: loop.bound, setup: [loop.setup], condition: loop.condition,
+            update: [loop.update], body: sequence(st.statement, caught, caughtTypes, loop.frame, outstanding, body, returns, true)});
+          continue;
+        }
+      }
       if (ts.isVariableStatement(st) && st.declarationList.declarations.length === 1) {
         const dec = st.declarationList.declarations[0];
         const init = dec.initializer;
@@ -618,6 +661,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
           if (slot?.recordFields && symbol(root) === slot.declaration) {
+            if (inLoop && !locals.has(root.text)) fail('loop cannot update an enclosing local record');
             if (target.length !== 1 || !slot.recordFields.has(target[0])) fail('unbound local record write');
             const previous = variable(slot.recordFields.get(target[0]));
             const value = logical
@@ -689,6 +733,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (action && ts.isIfStatement(st) && !st.elseStatement
           && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
+        if (inLoop) {
+          steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [voidReturn()], no: []});
+          continue;
+        }
         const condition = {op: 'not', value: lowerValue(st.expression, scope)};
         // The opposite arm reaches the end of this void function. Keep the
         // following statements in the admitted branch without moving effects.

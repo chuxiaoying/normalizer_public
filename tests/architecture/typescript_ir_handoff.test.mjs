@@ -1011,6 +1011,34 @@ test('a conditional state receiver selects its own old value before the compound
   assert.deepEqual(finish.target, ['draft', 'ready']);
 });
 
+test('a counted event loop retains its setup, test, update and original write', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const state = { count: 0 };
+    export function run(): void {
+      for (let i = 0; i < 2; i++) { state.count = i; }
+      state.count = 9;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [loop, after] = ir.functions[entry].body.steps;
+  assert.equal(loop.op, 'bounded_loop');
+  assert.equal(loop.max_iterations, 2);
+  const [setup] = loop.setup;
+  const [update] = loop.update;
+  const counter = {op: 'var', name: setup.name};
+  assert.equal(setup.op, 'let');
+  assert.equal(loop.condition.operator, 'Lt');
+  assert.deepEqual(loop.condition.left, counter);
+  assert.equal(update.op, 'assign_local');
+  assert.equal(update.name, setup.name);
+  assert.equal(update.value.operator, 'Add');
+  assert.deepEqual(update.value.left, counter);
+  assert.deepEqual(loop.body, [{op: 'write_state', target: ['state', 'count'], value: counter}]);
+  assert.equal(after.op, 'write_state');
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {

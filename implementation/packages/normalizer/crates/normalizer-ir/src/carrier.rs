@@ -1301,6 +1301,11 @@ fn validate_sync_scope(steps: &[Action]) -> Result<()> {
                 validate_sync_scope(yes)?;
                 validate_sync_scope(no)?;
             }
+            Action::BoundedLoop { setup, update, body, .. } => {
+                validate_sync_scope(setup)?;
+                validate_sync_scope(update)?;
+                validate_sync_scope(body)?;
+            }
             Action::Scope { body } => validate_sync_scope(body)?,
             _ => normalizer_feedback::unreachable!(
                 "the TypeScript adapter emits admitted synchronous actions"
