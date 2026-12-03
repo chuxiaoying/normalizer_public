@@ -1389,7 +1389,7 @@ impl<'a> Lowering<'a> {
             .map(|(declaration, field)| {
                 let domain = self.field_domain(declaration, field)?;
                 let default = match domain {
-                    Domain::Integer => b::lit_int(0),
+                    Domain::Integer | Domain::NativeDecimal => b::lit_int(0),
                     Domain::Bool => b::lit_bool(false),
                     // Text, references and the remaining admitted domains all
                     // start as an unset value.

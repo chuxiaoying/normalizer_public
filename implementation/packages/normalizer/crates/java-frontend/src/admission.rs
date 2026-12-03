@@ -867,7 +867,7 @@ pub(crate) fn source_layouts(
             }
             let ty = match field.java_type() {
                 t if integral(t) => "number",
-                t if state && native_decimal_type(t) => "decimal",
+                t if native_decimal_type(t) && (state || !class.is_record()) => "decimal",
                 t if state && numeric_array(t) => "seq<number>",
                 JavaType::Primitive(n) if n == "boolean" => "bool",
                 JavaType::Class(n) if n == "String" || n == "java.lang.String" => "text?",

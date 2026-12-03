@@ -507,7 +507,7 @@ impl<'a> Engine<'a> {
             fields
                 .values()
                 .all(|constant| {
-                    matches!(constant.ty, Ty::Integer | Ty::Bool | Ty::Text | Ty::Ref)
+                    matches!(constant.ty, Ty::Integer | Ty::Decimal | Ty::Bool | Ty::Text | Ty::Ref)
                         || (constant.ty == Ty::UnknownInput && constant.value.is_null())
                 }),
             "local object layout needs closed scalar fields",

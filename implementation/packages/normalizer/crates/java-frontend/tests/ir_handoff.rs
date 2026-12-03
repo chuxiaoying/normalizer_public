@@ -1769,6 +1769,60 @@ fn instance_initializer_blocks_stay_between_field_stores_and_the_constructor_bod
 }
 
 #[test]
+fn a_native_decimal_field_widens_the_constructor_store_and_keeps_fractional_arithmetic() {
+    use normalizer_ir::{carrier::ExactDecimalOperator, executable::ValueType};
+
+    let lowered = lower(
+        "class Rate {
+            final double amount;
+            Rate(int value) { this.amount = value; }
+            double result() { return amount * 0.5; }
+         }
+         class Entry {
+            static double run(int value) { return new Rate(value).result(); }
+         }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call on the constructed Rate");
+    };
+    let [Node::Construct {
+        fields,
+        initializer,
+        args: actuals,
+        ..
+    }] = args.as_slice()
+    else {
+        panic!("expected one allocated object carrying the constructor argument");
+    };
+    assert!(matches!(actuals.as_slice(), [Node::Var { name }] if name == "value"));
+    assert_eq!(fields["amount"].ty, ValueType::Decimal);
+    assert_eq!(
+        fields["amount"]
+            .value
+            .as_lit()
+            .and_then(|lit| lit.as_integer()),
+        Some(0.into())
+    );
+    let Node::Action { steps, .. } = &lowered.functions[initializer].body else {
+        panic!("expected executable construction");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::StoreObjectField {
+            object: Node::Var { name: receiver },
+            field,
+            value: Node::WidenInteger { value },
+        },
+        Action::Return { .. },
+    ] if receiver == "this" && field == "amount"
+        && matches!(value.as_ref(), Node::Var { name } if name == "value")));
+    assert!(matches!(&lowered.functions[function].body,
+        Node::ExactDecimalBinary { operator: ExactDecimalOperator::Mul, left, right }
+        if matches!(left.as_ref(), Node::ObjectField { field, returns: ValueType::Decimal, .. }
+            if field == "amount")
+            && matches!(right.as_ref(), Node::Const(value) if value.ty == ValueType::Decimal)));
+}
+
+#[test]
 fn fresh_object_field_initializer_is_an_ir_operation_not_a_folded_default() {
     let lowered = lower(
         "class Boxed { int n = -(-2); }
