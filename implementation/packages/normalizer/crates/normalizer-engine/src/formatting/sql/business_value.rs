@@ -151,17 +151,44 @@ fn proof_boolean_domain(value: &Expr, budget: &mut usize) -> Option<Expr> {
     Some(value.clone())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use math::ScalarSymbolType;
+
+    #[test]
+    fn partial_case_that_supplies_no_new_facts_cannot_prove_availability() {
+        let mut ctx = FormatCtx::default();
+        let issued = b::param("issued", ScalarSymbolType::Boolean);
+        ctx.business_receipt_guards.insert(7, issued);
+        let other = b::param("other", ScalarSymbolType::Boolean);
+        let partial = b::normal_return_case_when(Vec::new(), (other, b::lit_bool(true)));
+        let response = b::sym_e(7, ScalarSymbolType::Boolean);
+
+        assert!(!receipts_available(&response, Some(&partial), &ctx));
+    }
+}
+
 /// A short-circuit candidate must be safe to observe, not merely algebraically
 /// equivalent on total Boolean values.
 pub(super) fn receipts_available(value: &Expr, domain: Option<&Expr>, ctx: &FormatCtx) -> bool {
     use math::domains::completion;
     let proves = |requirement: &Expr| {
         domain.is_some_and(|active| {
-            b::path_implies(active, requirement)
-                || (({ let condition = active.has_case_when(); if condition { normalizer_feedback::expect_condition((!active.may_observe_sql_unknown()), true, "unobserved condition R229"); } condition })
-                    && proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
-                        { normalizer_feedback::expect_condition((proof != *active), true, "unobserved condition R231"); b::path_implies(&math::normalize(proof), requirement) }
-                    }))
+            if b::path_implies(active, requirement) {
+                return true;
+            }
+            if !active.has_case_when() {
+                return false;
+            }
+            normalizer_feedback::expect_condition(
+                !active.may_observe_sql_unknown(), true, "unobserved condition R229",
+            );
+            // For example, a partial CASE can remain an opaque atom. In
+            // that case this alternate proof has learned nothing new.
+            proof_boolean_domain(active, &mut 32).is_some_and(|proof| {
+                proof != *active && b::path_implies(&math::normalize(proof), requirement)
+            })
         })
     };
     let mut available = true;

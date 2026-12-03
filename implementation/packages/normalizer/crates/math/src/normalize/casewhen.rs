@@ -412,6 +412,9 @@ fn simplify_impl(
     if let Some(candidate) = flatten_guarded_fallback(expr, ctx) {
         return candidate;
     }
+    if let Some(candidate) = remove_tested_default_arm(expr) {
+        return candidate;
+    }
 
     // For an acquired Boolean selector, writing its complement first
     // also preserves the inner CASE's original lazy evaluation domain.
@@ -904,6 +907,43 @@ fn first_match_effective_domains(branches: &[(Expr, Expr)]) -> Vec<Expr> {
         remaining = later;
     }
     out
+}
+
+fn remove_tested_default_arm(expr: &Expr) -> Option<Expr> {
+    let (arms, fallback) = expr.as_total_case_when()?;
+    for (index, (guard, value)) in arms.iter().enumerate() {
+        let later = &arms[index + 1..];
+        if value != fallback || later.is_empty() || guard.may_observe_sql_unknown() {
+            continue;
+        }
+        let facts = flatten_and(guard);
+        let tested_false = later.iter().all(|(test, _)| {
+            if test.may_observe_sql_unknown() {
+                return false;
+            }
+            let mut false_factor = false;
+            for factor in flatten_and(test) {
+                if facts.contains(&factor) {
+                    continue;
+                }
+                if !facts.iter().any(|fact| {
+                    fact.as_not() == Some(&factor) || factor.as_not() == Some(fact)
+                }) {
+                    return false;
+                }
+                false_factor = true;
+            }
+            false_factor
+        });
+        // The removed arm returned the default and had already tested
+        // every fact a later guard can read on that path.
+        if tested_false {
+            let mut retained = arms.to_vec();
+            retained.remove(index);
+            return Some(crate::builder::case_when(retained, fallback.clone()));
+        }
+    }
+    None
 }
 
 fn flatten_guarded_fallback(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {

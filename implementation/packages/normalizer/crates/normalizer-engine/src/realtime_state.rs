@@ -156,6 +156,22 @@ impl TerminalAlternatives {
             return Some(canonicalize_realtime_case(value));
         }
         if let [first] = returns.as_slice() {
+            if self.0.iter().any(|alternative| {
+                matches!(&alternative.outcome, TerminalOutcome::Throw { .. } | TerminalOutcome::ThrowValue(_))
+            }) {
+                // The caller can observe this value only after the frame
+                // resumes normally. For two literal Boolean exits, the
+                // original true guard is sufficient in that domain. Keep
+                // its acquisition tests and leave throws in the completion.
+                let true_guard = match (first.1.as_bool(), last.1.as_bool()) {
+                    (Some(true), Some(false)) => Some(&first.0),
+                    (Some(false), Some(true)) => Some(&last.0),
+                    _ => None,
+                };
+                if let Some(guard) = true_guard.filter(|guard| !guard.may_observe_sql_unknown()) {
+                    return Some(guard.clone());
+                }
+            }
             if let Some(expression) = native_text_partition(first, &last) {
                 return Some(canonicalize_realtime_case(expression));
             }
@@ -193,6 +209,7 @@ impl TerminalAlternatives {
         }
         Self::strip_redundant_normal_guards(&mut returns, &last_guard);
         let selected = canonicalize_realtime_case(math::normalize(b::case_when(returns, fallback)));
+        let selected = simplify_escaping_completions_in_return(&self.0, selected);
         // Use the original facts before stripping any shared normal guard.
         Some(normal_boolean_parameter_partition(self.as_slice(), &selected).unwrap_or(selected))
     }
@@ -266,6 +283,158 @@ impl TerminalAlternatives {
             });
             *guard = terms.into_iter().fold(b::lit_bool(true), b::and);
         }
+    }
+}
+
+/// R is defined only on normal exits. A tag that would propagate on this
+/// exact acquisition path cannot be true there. Keep the enclosing CASE
+/// tests so no completion is inferred on an unissued path.
+fn simplify_escaping_completions_in_return(
+    alternatives: &[TerminalAlternative],
+    value: Expr,
+) -> Expr {
+    use math::{domains::completion, BinOpKind};
+
+    let mut escaping = Vec::new();
+    for alternative in alternatives {
+        let TerminalOutcome::Throw { class, .. } = &alternative.outcome else {
+            continue;
+        };
+        let mut terms = Vec::new();
+        alternative.guard.for_each_conjunct(|term| terms.push(term.clone()));
+        for (index, term) in terms.iter().enumerate() {
+            if completion::throw_tag(term).is_some_and(|(_, identity)| identity == class) {
+                let prerequisite = terms.iter().enumerate()
+                    .filter(|(other, _)| *other != index)
+                    .map(|(_, term)| term.clone())
+                    .fold(b::lit_bool(true), b::and);
+                escaping.push((term.clone(), math::normalize(prerequisite)));
+            }
+        }
+    }
+    if escaping.is_empty() {
+        return value;
+    }
+
+    fn all_excluded(failed: &Expr, excluded: &impl Fn(&Expr) -> bool) -> bool {
+        if let Some((BinOpKind::Or, left, right)) = failed.as_binop() {
+            return all_excluded(left, excluded) && all_excluded(right, excluded);
+        }
+        excluded(failed)
+    }
+
+    fn project(value: &Expr, path: &Expr, escaping: &[(Expr, Expr)]) -> Expr {
+        let excluded = |test: &Expr| {
+            escaping.iter().any(|(tag, required)| {
+                tag == test
+                    && !Expr::any_may_observe_sql_unknown([path, required])
+                    && b::path_implies(path, required)
+            })
+        };
+        if excluded(value) {
+            return b::lit_bool(false);
+        }
+        if let Some((key, _)) = value.as_call() {
+            if math::func_name(key) == "completion.is_return" {
+                let failed = math::normalize(b::not(value.clone()));
+                if all_excluded(&failed, &excluded) {
+                    return b::lit_bool(true);
+                }
+            }
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let mut remaining = path.clone();
+            let mut projected = Vec::with_capacity(arms.len());
+            for (guard, result) in arms {
+                if guard.may_observe_sql_unknown() {
+                    return value.clone();
+                }
+                let guard = project(guard, &remaining, escaping);
+                let (selected, later) = b::first_match_domains(remaining, &guard);
+                projected.push((guard, project(result, &selected, escaping)));
+                remaining = later;
+            }
+            return b::case_when(projected, project(fallback, &remaining, escaping));
+        }
+        if let Some((op @ (BinOpKind::And | BinOpKind::Or), left, right)) = value.as_binop() {
+            // A conjunct matters only if its peer is true. Use that fact
+            // to specialize guarded alternatives without changing reads.
+            if op == BinOpKind::And && !value.may_observe_sql_unknown() {
+                let left_path = b::and(path.clone(), right.clone());
+                let left = project(left, &left_path, escaping);
+                let right_path = b::and(path.clone(), left.clone());
+                let right = project(right, &right_path, escaping);
+                return b::and(left, right);
+            }
+            return b::binop_public(op, project(left, path, escaping), project(right, path, escaping));
+        }
+        if let Some((math::UnaryOpKind::Not, operand)) = value.as_unary_op() {
+            return b::not(project(operand, path, escaping));
+        }
+        value.clone()
+    }
+
+    let candidate = project(&value, &b::lit_bool(true), &escaping);
+    if candidate == value {
+        return value;
+    }
+    let candidate = canonicalize_realtime_case(math::normalize(candidate));
+    if math::canonical_order_compare(&candidate, &value, &math::DefaultSortContext).is_lt() {
+        candidate
+    } else {
+        value
+    }
+}
+
+#[cfg(test)]
+mod normal_exit_tests {
+    use super::*;
+    use math::{domains::completion, ScalarSymbolType};
+
+    #[test]
+    fn escaping_tag_is_removed_only_in_its_own_normal_return_scope() {
+        let recover = b::param("recover", ScalarSymbolType::Boolean);
+        let first = b::external_completion(4);
+        let second = b::external_completion(5);
+        let escaped = completion::is_throw(first, "Unavailable");
+        let other = completion::is_throw(second, "Unavailable");
+        let alternatives = [TerminalAlternative {
+            guard: b::and(b::not(recover.clone()), escaped.clone()),
+            outcome: TerminalOutcome::Throw {
+                class: "Unavailable".into(),
+                payload: None,
+                object: None,
+            },
+        }];
+        let value = b::case_when(
+            vec![(recover.clone(), escaped.clone())],
+            b::or(escaped.clone(), other.clone()),
+        );
+        let expected = math::normalize(b::case_when(vec![(recover, escaped)], other));
+
+        assert_eq!(simplify_escaping_completions_in_return(&alternatives, value), expected);
+    }
+
+    #[test]
+    fn normal_return_does_not_imply_port_success_when_a_failure_is_caught() {
+        let receipt = b::external_completion(9);
+        let success = completion::closed_return(receipt.clone(), &["First", "Second"]);
+        let escaped = |class: &str| TerminalAlternative {
+            guard: completion::is_throw(receipt.clone(), class),
+            outcome: TerminalOutcome::Throw {
+                class: class.into(),
+                payload: None,
+                object: None,
+            },
+        };
+        assert_eq!(
+            simplify_escaping_completions_in_return(&[escaped("First")], success.clone()),
+            success,
+        );
+        assert_eq!(
+            simplify_escaping_completions_in_return(&[escaped("First"), escaped("Second")], success),
+            b::lit_bool(true),
+        );
     }
 }
 
