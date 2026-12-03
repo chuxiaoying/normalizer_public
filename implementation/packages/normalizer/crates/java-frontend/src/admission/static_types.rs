@@ -2629,6 +2629,16 @@ impl Admission<'_> {
                             super::CallSiteBindings::site(statement), bound,
                         );
                     }
+                    let fixed = super::fixed_for::FixedFor::from_header(
+                        Some(init), cond.as_ref(), Some(update),
+                    );
+                    if let Some(header) = &fixed {
+                        // Its own update has already been classified by the
+                        // header proof, even when it reuses an outer counter.
+                        loop_scope.get_mut(header.counter).expect_invariant(
+                            "the fixed induction setup established its counter",
+                        ).fixed_counter = false;
+                    }
                     if let (Some(_), E::Assign { target, value, is_compound }) =
                         (&field_counter, update)
                     {
@@ -2638,9 +2648,6 @@ impl Admission<'_> {
                     } else {
                         self.expression(update, &loop_scope)?;
                     }
-                    let fixed = super::fixed_for::FixedFor::from_header(
-                        Some(init), cond.as_ref(), Some(update),
-                    );
                     if let Some(header) = &fixed {
                         loop_scope.get_mut(header.counter).expect_invariant(
                             "the fixed induction setup established its counter",

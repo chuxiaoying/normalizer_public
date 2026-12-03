@@ -3264,6 +3264,37 @@ fn acquired_loop_start_keeps_one_linked_invocation_in_setup() {
 }
 
 #[test]
+fn an_inner_zero_trip_loop_keeps_its_outer_counter_write() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int trips = 0;
+                 for (int i = 0; i < 3; i++) {
+                     for (i = 3; i < 3; i++) trips += 10;
+                     trips += 1;
+                 }
+                 return trips;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source entry frame");
+    };
+    let [_, Action::ClosedInductionLoop { body, .. }, _] = steps.as_slice() else {
+        panic!("expected the outer induction to observe the inner write");
+    };
+    let [Action::BoundedLoop { max_iterations: 0, setup, condition, body, .. }, Action::AssignLocal { name, .. }] =
+        body.as_slice() else {
+        panic!("expected the inner loop before the outer accumulation");
+    };
+    assert_eq!(name, "trips");
+    assert!(matches!(setup.as_slice(), [Action::AssignLocal { name, value: Node::Const(value) }]
+        if name == "i" && value.value.as_lit().is_some_and(|n| n.as_integer().is_some_and(|n| n == 3.into()))));
+    assert!(matches!(condition, Node::Lt { .. }));
+    assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "trips"));
+}
+
+#[test]
 fn forward_counter_write_keeps_the_branch_and_native_update() {
     let lowered = lower(
         "class Entry {

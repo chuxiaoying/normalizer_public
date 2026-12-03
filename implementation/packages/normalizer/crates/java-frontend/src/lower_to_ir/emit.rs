@@ -1419,10 +1419,15 @@ impl<'a> Lowering<'a> {
                 target: J::Ident(slot),
                 value,
                 ..
-            } if slot == name => at
-                .zip(crate::admission::integer_token(value).map(i128::from))
-                .filter(|(old, new)| (new - old) * step >= 0)
-                .map(|(_, new)| later(farthest, new)),
+            } if slot == name => {
+                if let Some(delta) = crate::admission::fixed_for::counter_assignment_stride(value, name) {
+                    (delta.signum() == step.signum() || delta == 0).then_some(farthest + delta)
+                } else {
+                    at.zip(crate::admission::integer_token(value).map(i128::from))
+                        .filter(|(old, new)| (new - old) * step >= 0)
+                        .map(|(_, new)| later(farthest, new))
+                }
+            }
             S::Block(body) => Self::forward_counter_writes(body, name, step, at, farthest),
             S::Switch { selector, cases, default, fall_through, .. } => {
                 // Every possible entry sees one evaluated selector. Visiting
@@ -1436,6 +1441,27 @@ impl<'a> Lowering<'a> {
                 ).into_iter().try_fold(farthest + step.signum(), |bound, (_, body)| {
                     Self::forward_counter_writes(body, name, step, None, bound)
                 })
+            }
+            S::Try { resource: None, body, catches, finally_block } => {
+                let protected = Self::forward_counter_writes(body, name, step, at, farthest)?;
+                let after_handler = catches.iter().try_fold(protected, |bound, handler| {
+                    let caught = Self::forward_counter_writes(
+                        handler.body(), name, step, None, protected,
+                    )?;
+                    Some(later(bound, caught))
+                })?;
+                Self::forward_counter_writes(
+                    finally_block.as_deref().unwrap_or_default(), name, step, None, after_handler,
+                )
+            }
+            S::For { init, cond, update, .. } => {
+                let header = crate::admission::fixed_for::FixedFor::from_header(
+                    init.as_deref(), cond.as_ref(), update.as_ref(),
+                )?;
+                // A zero-trip loop still executes its initialization.
+                (header.count == 0 && header.assigns_outer && header.counter == name
+                    && (header.start - farthest).signum() * step.signum() >= 0)
+                    .then_some(header.start)
             }
             S::If {
                 cond,
@@ -1471,7 +1497,8 @@ impl<'a> Lowering<'a> {
                 target: J::Ident(_),
                 ..
             }
-            | S::VarDecl { .. } => Some(farthest),
+            | S::VarDecl { .. }
+            | S::Throw(_) => Some(farthest),
             _ => None,
         })
     }

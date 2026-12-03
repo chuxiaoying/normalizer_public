@@ -170,6 +170,15 @@ fn assignment_stride(value: &E, is_subject: &impl Fn(&E) -> bool) -> Option<i128
     }
 }
 
+pub(crate) fn counter_assignment_stride(value: &E, counter: &str) -> Option<i128> {
+    let E::BinOp { left, right, .. } = value else { return None };
+    let subject = |expr: &E| is_counter(expr, counter);
+    if !subject(left) && !subject(right) {
+        return None;
+    }
+    assignment_stride(value, &subject)
+}
+
 fn checked_stride(stride: i128) -> Option<i128> {
     (stride != 0 && i64::try_from(stride).is_ok()).then_some(stride)
 }
