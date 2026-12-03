@@ -347,6 +347,10 @@ pub enum Node {
         left: Box<Node>,
         right: Box<Node>,
     },
+    #[serde(skip_deserializing)]
+    TextFromInteger {
+        value: Box<Node>,
+    },
     AssertPresentText {
         value: Box<Node>,
     },

@@ -1070,6 +1070,7 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
 pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
+    integer_string_operands: BTreeSet<usize>,
 }
 
 #[derive(Clone, Copy)]
@@ -1105,6 +1106,10 @@ impl CallSiteBindings {
 
     pub(crate) fn computed_receiver(&self, expression: &E) -> Option<ComputedReceiver> {
         self.computed_receivers.get(&Self::site(expression)).copied()
+    }
+
+    pub(crate) fn integer_string_operand(&self, expression: &E) -> bool {
+        self.integer_string_operands.contains(&Self::site(expression))
     }
 }
 
@@ -1493,6 +1498,9 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .computed_receivers
             .extend(method_call_bindings.computed_receivers);
+        call_site_bindings
+            .integer_string_operands
+            .extend(method_call_bindings.integer_string_operands);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {

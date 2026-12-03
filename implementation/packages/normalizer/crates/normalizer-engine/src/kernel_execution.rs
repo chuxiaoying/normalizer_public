@@ -20,6 +20,9 @@ fn intrinsically_present_text(value: &Expr) -> bool {
     if let Some(literal) = value.as_lit() {
         return literal.is_text();
     }
+    if math::domains::text::is_integer_text(value) {
+        return true;
+    }
     if matches!(
         value.as_sym_var(),
         Some(SymVarOrigin::Parameter { primitive_type, .. }
@@ -1227,6 +1230,13 @@ impl<'a> Engine<'a> {
                     Ty::Text,
                     self.normalize_execution_value(math::domains::text::concat_acquired(a, z)),
                 ))
+            }
+            Node::TextFromInteger { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(value.ty() == Ty::Integer, "decimal string conversion requires an integer")?;
+                Ok(Value::Term(Ty::Text, math::domains::text::from_integer(value.scalar()?)))
             }
             Node::AssertPresentText { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
@@ -3098,7 +3108,12 @@ impl<'a> Engine<'a> {
             // No projection is consumed on an unmatched arm.
             (b::lit_bool(false), reference)
         } else if value.ty() == Ty::Text {
-            (b::ne(reference.clone(), b::lit_null()), reference)
+            let present = if intrinsically_present_text(&reference) {
+                b::lit_bool(true)
+            } else {
+                b::ne(reference.clone(), b::lit_null())
+            };
+            (present, reference)
         } else if let Some(text) = math::domains::source_type_guard::widened_text_content(&reference) {
             (b::not(self.widened_text_null(text)), text.clone())
         } else if matches!(reference.as_sym_var(), Some(math::SymVarOrigin::Parameter { primitive_type, .. }) if primitive_type == "opaque_reference")

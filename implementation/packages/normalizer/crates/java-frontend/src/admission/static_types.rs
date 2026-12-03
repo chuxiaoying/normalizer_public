@@ -836,11 +836,10 @@ impl Admission<'_> {
         }
         if super::platform_string_type(self.program, target) {
             if kind == Kind::Null
-                || self.declared_type(value, scope).is_some_and(|source| {
+                || self.declared_type(value, scope).map_or(kind == Kind::Text, |source| {
                     self.root_object_target(&source)
                         || super::platform_string_type(self.program, &source)
                 })
-                || matches!(value, E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
             {
                 return Ok(Kind::Bool);
             }
@@ -1363,8 +1362,9 @@ impl Admission<'_> {
                 Kind::Sequence
             }
             E::BinOp { op, left, right } => {
-                let left = self.expression(left, scope)?;
-                let right = self.expression(right, scope)?;
+                let (left_source, right_source) = (left.as_ref(), right.as_ref());
+                let left = self.expression(left_source, scope)?;
+                let right = self.expression(right_source, scope)?;
                 if left == Kind::CalendarDate || right == Kind::CalendarDate {
                     return Err(self.diagnostic("NORM-SOURCE-TYPE",
                         "the calendar-date carrier is a business value; no Java binary operation is admitted for it"));
@@ -1415,7 +1415,22 @@ impl Admission<'_> {
                         Kind::Bool
                     }
                     B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Kind::Bool,
-                    B::Add if text_concat => Kind::Text,
+                    B::Add if text_concat => {
+                        let operand = match (left, right) {
+                            (Kind::Number, Kind::Text) => Some(left_source),
+                            (Kind::Text, Kind::Number) => Some(right_source),
+                            _ => None,
+                        };
+                        if let Some(operand) =
+                            operand.filter(|operand| self.uses_decimal_string_conversion(operand, scope))
+                        {
+                            self.call_sites
+                                .borrow_mut()
+                                .integer_string_operands
+                                .insert(super::CallSiteBindings::site(operand));
+                        }
+                        Kind::Text
+                    }
                     B::Add | B::Sub | B::Mul | B::Div | B::Mod
                         if left == Kind::Bool || right == Kind::Bool =>
                     {
@@ -1587,6 +1602,27 @@ impl Admission<'_> {
             ));
         }
         Ok(())
+    }
+
+    // Numeric promotion can produce an int or long from a char operand.
+    // A bare char, however, uses Java's character string conversion.
+    fn uses_decimal_string_conversion(&self, expr: &E, scope: &Scope) -> bool {
+        use super::IntegralSource::{Byte, Int, Long, Short};
+        match expr {
+            E::Lit(JavaLit::Int(_) | JavaLit::Long(_)) => true,
+            E::UnaryOp { op: U::Neg | U::BitNot, .. }
+            | E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod | B::ShiftLeft | B::ShiftRight, .. } =>
+                self.integer_width(expr, scope).is_some(),
+            E::ScopedLocalValue { declaration, value } => self
+                .scoped_declaration(declaration, scope)
+                .is_ok_and(|scope| self.uses_decimal_string_conversion(value, &scope)),
+            E::Ternary { then_expr, else_expr, .. } =>
+                self.uses_decimal_string_conversion(then_expr, scope)
+                    && self.uses_decimal_string_conversion(else_expr, scope),
+            _ => self.declared_type(expr, scope).is_some_and(|ty| {
+                matches!(super::integral_source(&ty), Some(Byte | Short | Int | Long))
+            }),
+        }
     }
 
     // Source width proves assignment conversion before evaluation. It never

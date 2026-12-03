@@ -33,6 +33,37 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
     b::add(left, right)
 }
 
+static INTEGER_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+/// Decimal text of an acquired integer. A symbolic conversion is internal
+/// until it reduces to text expressions supported by the publication contract.
+pub fn from_integer(value: Expr) -> Expr {
+    if let Some((arms, fallback)) = value.as_total_case_when() {
+        return b::case_when(
+            arms.iter().map(|(guard, arm)| (guard.clone(), from_integer(arm.clone()))).collect(),
+            from_integer(fallback.clone()),
+        );
+    }
+    let key = *INTEGER_TEXT.get_or_init(|| {
+        crate::register_func(
+            "normalized.text.integer_decimal",
+            vec![Primitive::Number],
+            Some(Primitive::String),
+            FuncSemantics::pure_function().with_evaluator(|args| {
+                let [value] = args else {
+                    normalizer_feedback::unreachable!("integer text conversion takes one operand");
+                };
+                Some(Lit::Str(value.as_integer()?.to_string()))
+            }),
+        )
+    });
+    crate::normalize(b::call(key, vec![value]))
+}
+
+pub fn is_integer_text(value: &Expr) -> bool {
+    value.as_call().is_some_and(|(key, _)| INTEGER_TEXT.get() == Some(&key))
+}
+
 /// A total choice among literal labels can be compared without inventing a
 /// second decision. The acquired guards preserve source order and domain.
 pub fn equal_literal_choice(left: &Expr, right: &Expr) -> Option<Expr> {

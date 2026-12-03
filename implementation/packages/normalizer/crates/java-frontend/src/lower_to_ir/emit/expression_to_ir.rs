@@ -12,6 +12,14 @@ fn literal_word_width(expression: &J) -> Option<WordWidth> {
 }
 
 impl Lowering<'_> {
+    fn concat_operand(&self, source: &J, domain: Domain, value: Node) -> (Domain, Node) {
+        if domain == Domain::Integer && self.evidence.call_site_bindings.integer_string_operand(source) {
+            (Domain::Text, Node::TextFromInteger { value: Box::new(value) })
+        } else {
+            (domain, value)
+        }
+    }
+
     fn static_constant(
         &mut self,
         owner: &simulator_parser::JavaClass,
@@ -675,8 +683,10 @@ impl Lowering<'_> {
                 )
             }
             J::BinOp { op, left, right } => {
-                let (lhs, left) = self.expression(left, scope)?;
-                let (rhs, right) = self.expression(right, scope)?;
+                let (lhs, left_value) = self.expression(left, scope)?;
+                let (rhs, right_value) = self.expression(right, scope)?;
+                let (lhs, left) = self.concat_operand(left, lhs, left_value);
+                let (rhs, right) = self.concat_operand(right, rhs, right_value);
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
                     use ExactDecimalOperator as O;
                     let op = match op {

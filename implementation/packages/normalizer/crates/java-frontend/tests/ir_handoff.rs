@@ -52,6 +52,28 @@ fn interface_typed_assembly_selects_the_concrete_source_body() {
 }
 
 #[test]
+fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
+    let lowered = lower(
+        "class Entry { static boolean run(int divisor) {
+            return (\"batch-\" + (64 / divisor)) instanceof String;
+         }}",
+    );
+    let Node::WideTextTest { value } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original String type test");
+    };
+    let Node::TextConcat { left, right } = value.as_ref() else {
+        panic!("expected the whole string concatenation");
+    };
+    assert!(matches!(left.as_ref(), Node::Const(_)));
+    let Node::TextFromInteger { value } = right.as_ref() else {
+        panic!("expected string conversion of the acquired integer");
+    };
+    assert!(matches!(value.as_ref(), Node::IntegerQuotient { right, remainder: false, zero_exception, .. }
+        if zero_exception == "java.lang.ArithmeticException"
+            && matches!(right.as_ref(), Node::Var { name } if name == "divisor")));
+}
+
+#[test]
 fn a_nullable_text_choice_keeps_the_original_reference_comparison() {
     let lowered = lower(
         "class Entry { static boolean run(boolean completed) {
