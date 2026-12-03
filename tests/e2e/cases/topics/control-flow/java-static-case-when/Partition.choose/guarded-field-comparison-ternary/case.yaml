@@ -17,12 +17,11 @@ expected:
     Box: {fields: {value: number}}
   R: |-
     CASE
+      WHEN pair.inner == null THEN 2
       WHEN CASE
-        WHEN pair.inner == null THEN false
         WHEN a THEN 3 < pair.inner.value
         WHEN b THEN 7 < pair.inner.value
         ELSE flag
       END THEN 1
-      WHEN pair.inner == null THEN 2
       ELSE 3
     END

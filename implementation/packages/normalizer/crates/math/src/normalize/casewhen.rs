@@ -97,29 +97,49 @@ fn null_boolean_arms<'a>(condition: &'a Expr, is_null: &Expr) -> Option<(&'a Exp
     }
 }
 
-fn restrict_nonnull_guard(guard: &Expr, is_null: &Expr) -> Expr {
+fn restrict_null_partition(guard: &Expr, is_null: &Expr, on_null: bool) -> Expr {
     use crate::{
         builder as b,
         BinOpKind::{And, Or},
     };
     if guard == is_null {
-        return b::lit_bool(false);
+        return b::lit_bool(on_null);
     }
     if guard.is_comparison_complement(is_null) {
-        return b::lit_bool(true);
+        return b::lit_bool(!on_null);
     }
-    if let Some((_, on_nonnull)) = null_boolean_arms(guard, is_null) {
-        return restrict_nonnull_guard(on_nonnull, is_null);
+    let restrict = |expr| restrict_null_partition(expr, is_null, on_null);
+    if let Some((branches, mut fallback)) = guard.as_total_case_when() {
+        let mut selected = Vec::new();
+        for (condition, value) in branches {
+            let condition = restrict(condition);
+            match condition.as_bool() {
+                Some(false) => continue,
+                Some(true) => {
+                    fallback = value;
+                    break;
+                }
+                None => selected.push((condition, restrict(value))),
+            }
+        }
+        let fallback = restrict(fallback);
+        return if selected.is_empty() {
+            fallback
+        } else {
+            b::case_when(selected, fallback)
+        };
     }
     if let Some((op @ (And | Or), left, right)) = guard.as_binop() {
-        return b::binop_public(
-            op,
-            restrict_nonnull_guard(left, is_null),
-            restrict_nonnull_guard(right, is_null),
-        );
+        let left = restrict(left);
+        if (op == And && left.as_bool() == Some(false))
+            || (op == Or && left.as_bool() == Some(true))
+        {
+            return left;
+        }
+        return b::binop_public(op, left, restrict(right));
     }
     if let Some(operand) = guard.as_not() {
-        return b::not(restrict_nonnull_guard(operand, is_null));
+        return b::not(restrict(operand));
     }
     guard.clone()
 }
@@ -151,12 +171,12 @@ fn factor_short_circuit_null_test(branches: &[(Expr, Expr)]) -> Option<Vec<(Expr
         let mut result = branches[..index].to_vec();
         result.push((is_null.clone(), on_null.clone()));
         result.push((
-            restrict_nonnull_guard(when_nonnull, is_null),
+            restrict_null_partition(when_nonnull, is_null, false),
             selected.clone(),
         ));
         result.extend(branches[index + 2..].iter().map(|(guard, value)| {
             (
-                crate::normalize(restrict_nonnull_guard(guard, is_null)),
+                crate::normalize(restrict_null_partition(guard, is_null, false)),
                 value.clone(),
             )
         }));
@@ -197,38 +217,13 @@ fn factor_acquired_null_partition(
     }
 
     fn find_test(guard: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
-        if let Some(([(test, _)], _)) = guard.as_total_case_when() {
+        if let Some(([(test, _), ..], _)) = guard.as_total_case_when() {
             return observed_null_test(test, ctx);
         }
         if let Some(inner) = guard.as_not() {
             return find_test(inner, ctx);
         }
         observed_null_test(guard, ctx)
-    }
-
-    fn null_cell(guard: &Expr, is_null: &Expr) -> Expr {
-        if guard == is_null {
-            return b::lit_bool(true);
-        }
-        if guard.is_comparison_complement(is_null) {
-            return b::lit_bool(false);
-        }
-        if let Some((on_null, _)) = null_boolean_arms(guard, is_null) {
-            return null_cell(on_null, is_null);
-        }
-        if let Some((op @ (And | Or), first, second)) = guard.as_binop() {
-            let first = null_cell(first, is_null);
-            if (op == And && first.as_bool() == Some(false))
-                || (op == Or && first.as_bool() == Some(true))
-            {
-                return first;
-            }
-            return b::binop_public(op, first, null_cell(second, is_null));
-        }
-        if let Some(inner) = guard.as_not() {
-            return b::not(null_cell(inner, is_null));
-        }
-        guard.clone()
     }
 
     if branches.len() < 3
@@ -250,7 +245,7 @@ fn factor_acquired_null_partition(
     let mut present_is_closed = false;
     for (guard, value) in branches {
         if !null_is_closed {
-            let guard = crate::normalize_with(null_cell(guard, &is_null), ctx);
+            let guard = crate::normalize_with(restrict_null_partition(guard, &is_null, true), ctx);
             if !super::boolean_casewhen::total_value_with_context(&guard, ctx) {
                 return None;
             }
@@ -260,7 +255,7 @@ fn factor_acquired_null_partition(
             }
         }
         if !present_is_closed {
-            let guard = crate::normalize_with(restrict_nonnull_guard(guard, &is_null), ctx);
+            let guard = crate::normalize_with(restrict_null_partition(guard, &is_null, false), ctx);
             present_is_closed = guard.as_bool() == Some(true);
             if guard.as_bool() != Some(false) {
                 on_present.push((guard, value.clone()));
