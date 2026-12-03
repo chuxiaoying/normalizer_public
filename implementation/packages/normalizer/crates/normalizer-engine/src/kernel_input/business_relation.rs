@@ -210,6 +210,52 @@ fn closed_count_table<'a>(
     Some((name.as_str(), columns, predicates))
 }
 
+fn guarded_query_locals<'a>(query: &'a Query, env: &Env) -> Vec<&'a str> {
+    fn reads<'a>(scalar: &'a Scalar, alias: &str, locals: &mut Vec<&'a str>) {
+        match scalar {
+            Scalar::Path(path) => {
+                if let [name] = path.as_slice() {
+                    if name != alias && !locals.contains(&name.as_str()) {
+                        locals.push(name);
+                    }
+                }
+            }
+            Scalar::Binary(_, left, right) => {
+                reads(left, alias, locals);
+                reads(right, alias, locals);
+            }
+            _ => {}
+        }
+    }
+
+    let Operation::OnRows(operation) = &query.operation else {
+        return vec![];
+    };
+    // Resolve a selection of scalar inputs only for rows already acquired.
+    // A fresh physical read must stay one observation at its source location.
+    if !matches!(env.get(&query.source), Some(Value::Sequence { .. } | Value::Rows(_))) {
+        return vec![];
+    }
+    let mut locals = Vec::new();
+    let mut read = |scalar| reads(scalar, &query.alias, &mut locals);
+    for clause in &query.clauses {
+        match clause {
+            Clause::Where(scalar) | Clause::Let(_, scalar) => read(scalar),
+            Clause::Order(keys) => keys.iter().for_each(&mut read),
+        }
+    }
+    match operation {
+        RowOperation::Project(fields) => fields.iter().for_each(|(_, scalar)| read(scalar)),
+        RowOperation::Sum(scalar) | RowOperation::CountProjection { value: scalar, .. } => read(scalar),
+        RowOperation::FirstValue { value, fallback } => {
+            read(value);
+            read(fallback);
+        }
+        _ => {}
+    }
+    locals
+}
+
 impl<'a> Engine<'a> {
     /// Lookup only a vector already acquired from this very port occurrence,
     /// independent of any local name later bound to it. Type evidence from
@@ -675,6 +721,42 @@ impl<'a> Engine<'a> {
         self.choose(condition, yes, no)
     }
 
+    fn with_guarded_query_locals(
+        &mut self,
+        names: &[&str],
+        env: &Env,
+        path: &Expr,
+        evaluate: &impl Fn(&mut Self, &Env, &Expr) -> Result<Value>,
+    ) -> Result<Value> {
+        let selected = names.iter().find_map(|&name| {
+            let Value::Term(ty, value) = env.get(name)? else {
+                return None;
+            };
+            let (arms, fallback) = value.as_total_case_when()?;
+            let ((condition, yes), rest) = arms.split_first()?;
+            // Only an available, two-valued guard can select the query
+            // branch before any of its operands are read.
+            (!condition.may_observe_sql_unknown()
+                && !self.scalar_needs_acquisition_guard(condition, path)
+                && self.scalar_needs_acquisition_guard(value, path))
+            .then_some((name, ty, condition, yes, rest, fallback))
+        });
+        let Some((name, ty, condition, yes, rest, fallback)) = selected else {
+            return evaluate(self, env, path);
+        };
+        let no = if rest.is_empty() {
+            fallback.clone()
+        } else {
+            b::case_when(rest.to_vec(), fallback.clone())
+        };
+        self.with_row_choice(condition, path, &mut |engine, taken, active| {
+            let mut local = env.clone();
+            let value = if taken { yes } else { &no };
+            local.insert(name.to_owned(), Value::Term(ty.clone(), value.clone()));
+            engine.with_guarded_query_locals(names, &local, active, evaluate)
+        })
+    }
+
     pub(super) fn projected_union_count(
         &mut self,
         binding: &str,
@@ -814,8 +896,11 @@ impl<'a> Engine<'a> {
         if let Operation::JoinCount { source, .. } = &query.operation {
             sources.push(source);
         }
+        let scalar_locals = guarded_query_locals(query, env);
         let value = self.with_acquired_row_inputs(&sources, env, guard, &|engine, local, active| {
-            engine.evaluate_query(query, layout, source_layout, first_destination, local, active)
+            engine.with_guarded_query_locals(&scalar_locals, local, active, &|engine, local, active| {
+                engine.evaluate_query(query, layout, source_layout, first_destination, local, active)
+            })
         })?;
         if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&query.binding) {
             return self.assign_local_value(env, &query.binding, value);

@@ -143,7 +143,7 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn fallback_needs_guard(&self, value: &Expr, path: &Expr) -> bool {
+    pub(super) fn scalar_needs_acquisition_guard(&self, value: &Expr, path: &Expr) -> bool {
         let mut partial = false;
         value.walk_pruned(&mut |part| {
             if let Some(id) = integer_definition_id(part) {
@@ -169,7 +169,7 @@ impl Engine<'_> {
         // One occurrence per execution. A fallback acquired in just one arm
         // must keep that choice inside the arm where its inputs exist.
         if let Some((arms, otherwise)) = empty.as_total_case_when() {
-            if self.fallback_needs_guard(empty, &path) {
+            if self.scalar_needs_acquisition_guard(empty, &path) {
                 let mut remaining = path;
                 let mut choices = Vec::new();
                 let tail = (b::lit_bool(true), otherwise.clone());
