@@ -1,0 +1,26 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean_casewhen.rs
+  s_85b97adf1e602f::t_8f617befff7b62 70-76
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_c5371a01d2f7c1 52-57
+implementation/packages/normalizer/crates/math/src/domains/completion.rs
+  s_85b97adf1e602f::t_066a8851afab72 297-300
+  s_85b97adf1e602f::t_d670fccf91409c 229-230,256-259,270-272,279-296,301-309
+  s_85b97adf1e602f::t_c5371a01d2f7c1 234,246-250,253-254,273-274
+  s_85b97adf1e602f::t_8f617befff7b62 231-233,235-245,251-252,255,260-269,275-278,310-311
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "747b926b2a8b50681517f1272889e30837585c22",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
