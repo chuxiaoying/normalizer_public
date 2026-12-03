@@ -3389,6 +3389,37 @@ fn nullable_resource_delivers_the_conditional_initializer_and_presence_test() {
 }
 
 #[test]
+fn source_and_platform_homonyms_keep_distinct_exception_classes_in_ir() {
+    let lowered = lower(
+        "class IllegalArgumentException extends RuntimeException {}
+         class Entry {
+             static int run(boolean source) {
+                 try {
+                     if (source) throw new IllegalArgumentException();
+                     throw new java.lang.IllegalArgumentException();
+                 } catch (IllegalArgumentException local) { return 12; }
+                   catch (java.lang.IllegalArgumentException platform) { return 4; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected exception handling in the original entry frame");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected both source throws in the protected region");
+    };
+    let [Action::Branch { yes, .. }, Action::Throw { class, .. }] = body.as_slice() else {
+        panic!("expected separate source and platform throw sites");
+    };
+    assert_eq!(handlers.len(), 2);
+    assert_eq!(handlers[0].classes, ["IllegalArgumentException"]);
+    assert_eq!(handlers[1].classes, ["java.lang.IllegalArgumentException"]);
+    assert!(matches!(yes.as_slice(), [Action::Throw { class, .. }]
+        if class == "IllegalArgumentException"));
+    assert_eq!(class, "java.lang.IllegalArgumentException");
+}
+
+#[test]
 fn existing_resource_has_no_setup_and_releases_the_original_local() {
     let lowered = lower(
         "class Lease implements AutoCloseable {

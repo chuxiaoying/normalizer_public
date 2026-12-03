@@ -545,7 +545,10 @@ impl Names<'_> {
                 format!("[NORM-IMPORT] platform type {name} is outside the source allowlist")
             });
         } else if matches!(name.as_str(), "Boolean" | "Integer")
-            || (self.qualify_names && matches!(name.as_str(), "Object" | "String"))
+            || (self.qualify_names
+                && (matches!(name.as_str(), "Object" | "String")
+                    || (!name.contains('.')
+                        && normalizer_ir::exception_catalog::builtin_exception_name(name).is_some())))
         {
             // The implicit java.lang import is considered only after lexical
             // and explicit application bindings. Another package's short

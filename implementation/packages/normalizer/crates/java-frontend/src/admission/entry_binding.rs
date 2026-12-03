@@ -75,12 +75,12 @@ struct ConstructorFields {
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
-fn startup_throws_admitted(program: &JavaProgram, owner: &JavaClass, method: &JavaMethod) -> bool {
+fn startup_throws_admitted(program: &JavaProgram, method: &JavaMethod) -> bool {
     use normalizer_ir::exception_catalog::{subtype, RUNTIME_EXCEPTION};
     method.throws().is_empty()
         || super::source_exceptions(program).is_ok_and(|parents| {
             method.throws().iter().all(|name| {
-                super::exception_name(name, &owner.full_name(), &parents)
+                super::exception_name(program, name, &parents)
                     .is_some_and(|class| subtype(&class, RUNTIME_EXCEPTION, &parents))
             })
         })
@@ -177,7 +177,7 @@ impl SourceReceiver {
             .filter(|(_, setter)| {
                 !setter.is_static()
                     && crate::admission::instance_member_visible(root, holder, setter)
-                    && startup_throws_admitted(program, holder, setter)
+                    && startup_throws_admitted(program, setter)
                     && setter.annotations().is_empty()
             })
             .and_then(|(key, setter)| {
@@ -281,7 +281,7 @@ impl SourceReceiver {
         let mut fields = ConstructorFields::default();
         let mut stores = Vec::new();
         if let Some(constructor) = constructor {
-            if !startup_throws_admitted(program, class, constructor) {
+            if !startup_throws_admitted(program, constructor) {
                 return Err("receiver constructor may throw".into());
             }
             let mut seen = BTreeSet::new();
@@ -732,7 +732,7 @@ pub(crate) fn assembly_allocation(program: &JavaProgram, ty: &JavaType, arg: &Ja
             !class.is_interface()
                 && class.supertype().is_none()
                 && class.static_initializers().is_empty()
-                && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, class, ctor))
+                && class.has_trivial_noarg_constructor(|ctor| startup_throws_admitted(program, ctor))
                 && class
                     .fields()
                     .iter()

@@ -1062,18 +1062,15 @@ fn declared_reference(t: &JavaType, layouts: &BTreeMap<String, BTreeMap<String, 
 }
 
 pub(crate) fn exception_name(
+    program: &JavaProgram,
     name: &str,
-    owner: &str,
     parents: &BTreeMap<String, String>,
 ) -> Option<String> {
-    if let Some(canonical) = builtin_exception_name(name) {
-        return Some(canonical.into());
+    // Source linking has already resolved lexical names to declaration identities.
+    if program.find_class(name).is_some() {
+        return parents.contains_key(name).then(|| name.to_owned());
     }
-    if parents.contains_key(name) {
-        return Some(name.into());
-    }
-    let lexical = format!("{owner}.{name}");
-    parents.contains_key(&lexical).then_some(lexical)
+    builtin_exception_name(name).map(str::to_owned)
 }
 pub(crate) fn source_class_chain<'a>(
     program: &'a JavaProgram,
@@ -1160,21 +1157,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
         .collect::<BTreeSet<_>>();
     let mut parents = BTreeMap::new();
     for class in program.classes() {
-        // The tiny builtin hierarchy is authoritative only when source cannot
-        // shadow one of its names. Reject rather than guess lexical rebinding.
         let identity = class.full_name();
-        let shadow_name = if class.package().is_empty() {
-            let source_name = class.simple_name();
-            match source_name.rsplit_once('.') {
-                Some((_, nested)) => nested,
-                None => source_name,
-            }
-        } else {
-            &identity
-        };
-        if builtin_exception_name(shadow_name).is_some() {
-            return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
-        }
         if let Some(parent) = class.supertype() {
             if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
                 continue;
@@ -1187,8 +1170,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     }
     let snapshot = parents.clone();
     for (name, parent) in &mut parents {
-        let owner = name.rsplit_once('.').map(|(owner, _)| owner).unwrap_or("");
-        *parent = exception_name(parent, owner, &snapshot)
+        *parent = exception_name(program, parent, &snapshot)
             .ok_or_else(|| error("NORM-EXCEPTION-BASE", name))?;
     }
     for name in parents.keys() {
@@ -2131,13 +2113,8 @@ struct CatchAdmission<'a> {
 }
 impl CatchAdmission<'_> {
     fn bind(&mut self, at: &str, raw: &str) -> Result<String, String> {
-        let owner = at
-            .rsplit_once('.')
-            .expect_invariant("source method has a declaring class")
-            .0;
-        let name = exception_name(raw, owner, self.parents).ok_or_else(|| {
-            let problem = if { let condition = self.program.find_class(raw).is_some(); if !condition { normalizer_feedback::expect_condition((self.program.find_class(&format!("{owner}.{raw}")).is_some()), false, "unobserved condition R21"); } condition }
-            {
+        let name = exception_name(self.program, raw, self.parents).ok_or_else(|| {
+            let problem = if self.program.find_class(raw).is_some() {
                 format!("catch class {raw} is not a Throwable")
             } else {
                 format!("undeclared catch class {raw}")
@@ -2154,10 +2131,9 @@ impl CatchAdmission<'_> {
     }
 
     fn bind_type_only_throw(&mut self, at: &str, raw: &str) -> Result<(), String> {
-        let owner = at.rsplit_once('.').map_or("", |(owner, _)| owner);
-        let name = exception_name(raw, owner, self.parents)
+        let name = exception_name(self.program, raw, self.parents)
             .filter(|name| {
-                builtin_exception_name(name).is_some()
+                builtin_exception_name(name) == Some(name.as_str())
                     || self
                         .program
                         .find_class(name)
