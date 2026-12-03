@@ -882,6 +882,7 @@ impl Lowering<'_> {
                     if !matches!(
                         expected,
                         Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
+                            | Domain::Object(_)
                     ) {
                         return None;
                     }

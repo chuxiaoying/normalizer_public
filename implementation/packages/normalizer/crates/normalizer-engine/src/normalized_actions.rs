@@ -527,7 +527,9 @@ impl Engine<'_> {
                 let fields = layout.clone();
                 let binding = self.observe_declared_state_root(root);
                 let id = self.declared_state_id(root);
-                return self.bind_executable_state_object(id, binding, domain, &fields);
+                let initial = self.bind_executable_state_object(id, binding, domain, &fields)?.scalar()?;
+                let value = self.realtime_store.read_with_initial(&b::heap_ref(id), "", guard, initial);
+                return Ok(Value::Term(Ty::Ref, value));
             }
         }
         let domain = context.state_field(root, fields)?;
@@ -1532,13 +1534,17 @@ impl Engine<'_> {
                     } else {
                         None
                     };
-                    let domain = match &receiver {
-                        Some((_, shape, _)) => *shape,
-                        None => Some(context.state_field(root, fields).map_err(malformed)?),
+                    let expected = if context.nominal_state_root(root, fields) {
+                        Ty::Ref
+                    } else {
+                        let domain = match &receiver {
+                            Some((_, shape, _)) => *shape,
+                            None => Some(context.state_field(root, fields).map_err(malformed)?),
+                        };
+                        domain.map_or(Ty::Ref, |domain| {
+                            adapter_state_domain(domain, context.dense_state_number(root)).0
+                        })
                     };
-                    let expected = domain.map_or(Ty::Ref, |domain| {
-                        adapter_state_domain(domain, context.dense_state_number(root)).0
-                    });
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
@@ -1551,10 +1557,10 @@ impl Engine<'_> {
                         self.realtime_completion.continuing_guard(),
                     ));
                     if guard.as_bool() != Some(false) {
+                        if expected == Ty::Ref {
+                            self.observe_stored_reference(&value)?;
+                        }
                         if let Some((field, _, object)) = receiver {
-                            if expected == Ty::Ref {
-                                self.observe_stored_reference(&value)?;
-                            }
                             for (path, reference) in self.executable_object_accesses(object, guard.clone())? {
                                 self.realtime_store.store_guarded(
                                     path, reference, field.clone(), value.clone(),

@@ -287,7 +287,7 @@ pub(super) fn observations(
                 } else if let Some((arms, fallback)) = value.as_total_case_when() {
                     values.extend(arms.iter().map(|(_, value)| value));
                     values.push(fallback);
-                } else {
+                } else if !value.is_null() {
                     closed = false;
                 }
             }
@@ -314,7 +314,8 @@ pub(super) fn observations(
         let reference_write = match &event.operation {
             EffectOperation::StateWrite { target: FieldWriteTarget::EntryState(path), .. } => {
                 path.split_first().is_some_and(|(root, fields)| {
-                    matches!(entry.state_shape_at(root, fields), Ok(None))
+                    entry.nominal_state_root(root, fields)
+                        || matches!(entry.state_shape_at(root, fields), Ok(None))
                 })
             }
             _ => false,

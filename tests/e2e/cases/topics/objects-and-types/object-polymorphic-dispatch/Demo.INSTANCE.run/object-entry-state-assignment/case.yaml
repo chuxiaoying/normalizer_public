@@ -18,7 +18,8 @@ expected:
     holder:
       kind: state
       source: src/Demo.java#Demo.INSTANCE.holder
-      type: Holder
+      fields:
+        v: number
   S:
     - write:
         target: holder

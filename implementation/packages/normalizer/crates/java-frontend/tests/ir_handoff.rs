@@ -1620,6 +1620,35 @@ fn integer_and_decimal_state_keep_their_own_execution_domains() {
 }
 
 #[test]
+fn entry_state_root_assignment_keeps_the_parameter_reference_and_later_read() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        class Holder { int value; }
+        class Entry {
+            @N.EntryState Holder holder;
+            int run(Holder input) {
+                holder = input;
+                return holder.value;
+            }
+        }
+        class Beans { static final Entry ENTRY = new Entry(); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert_eq!(entry.context.environment["holder"].ty.as_deref(), Some("Holder"));
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the state write before the field read");
+    };
+    let [Action::WriteState { target, value: Node::Var { name } },
+        Action::Return { value: Node::ObjectField { object, field, .. } }] = steps.as_slice() else {
+        panic!("expected to store the reference and read from the updated root, found {steps:?}");
+    };
+    assert_eq!(target, &["holder"]);
+    assert_eq!(name, "input");
+    assert_eq!(field, "value");
+    assert!(matches!(object.as_ref(), Node::ReadState { path } if path == &["holder"]));
+}
+
+#[test]
 fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_guard() {
     let source = "import normalizer.intrinsics.N;
         class Entry {

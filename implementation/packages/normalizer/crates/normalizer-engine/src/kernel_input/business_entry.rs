@@ -93,6 +93,12 @@ impl EntryContext {
             .flatten()
     }
 
+    pub(super) fn nominal_state_root(&self, root: &str, fields: &[String]) -> bool {
+        fields.is_empty()
+            && self.bound_state_root_domain(root)
+                .is_some_and(|domain| self.nominal_fields(domain).is_some())
+    }
+
     pub(super) fn dense_state_number(&self, root: &str) -> bool {
         self.dense_state_numbers || self.environment[root].exact_decimal
     }

@@ -318,6 +318,9 @@ impl Engine<'_> {
     }
 
     pub(super) fn observe_stored_reference(&mut self, value: &Expr) -> Result<()> {
+        if value.is_null() {
+            return Ok(());
+        }
         if let Some((arms, fallback)) = value.as_total_case_when() {
             for (_, value) in arms {
                 self.observe_stored_reference(value)?;
