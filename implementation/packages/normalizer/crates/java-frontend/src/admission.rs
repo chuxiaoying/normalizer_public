@@ -1446,7 +1446,7 @@ fn superclass_method_declaration<'a>(
     Some((owner, key, method))
 }
 
-/// Select a source superclass body before entering the runtime call frame.
+/// Bind an explicit superclass call before entering the runtime call frame.
 pub(crate) fn class_super_method<'a>(
     program: &'a JavaProgram,
     caller: &'a JavaClass,
@@ -1454,7 +1454,7 @@ pub(crate) fn class_super_method<'a>(
     arity: usize,
 ) -> Option<(String, &'a JavaMethod)> {
     let (_, key, method) = superclass_method_declaration(program, caller, member, arity)?;
-    method.body().is_some().then_some((key, method))
+    (method.body().is_some() || method.is_native()).then_some((key, method))
 }
 
 pub(crate) fn selected_class_method(
@@ -1501,7 +1501,7 @@ pub(crate) fn inherited_instance_method<'a>(
     }
     let (owner, key, method) = superclass_method_declaration(program, class, name, arity)?;
     (!method.is_private()
-        && (method.body().is_some() || method.is_abstract())
+        && (method.body().is_some() || method.is_abstract() || method.is_native())
         && instance_member_visible(caller, owner, method))
         .then_some((owner, key, method))
 }
@@ -1925,11 +1925,11 @@ pub(crate) fn validate_with_receiver(
                                 .map(|(_, key, method)| (key, method)))
                             .filter(|(_, method)| {
                                 !method.is_static()
-                                    && (method.body().is_some() || method.is_abstract())
+                                    && (method.body().is_some() || method.is_abstract() || method.is_native())
                                     && !method.is_constructor()
                             })
                         {
-                            if !method.is_abstract() {
+                            if method.body().is_some() {
                                 targets.push(key);
                             }
                             continue;

@@ -1930,7 +1930,9 @@ impl<'a> Lowering<'a> {
             }
             (Domain::RecordArray(_), node) if expected == Domain::ReferenceArrayView => Some(node),
             (Domain::KnownWideReference, node) => Some(node),
-            (Domain::NullReference, node) if matches!(expected, Domain::Object(_) | Domain::GenericTextProduct(_)) => Some(node),
+            (Domain::NullReference, node) if matches!(expected,
+                Domain::Object(_) | Domain::GenericTextProduct(_) | Domain::Interface(_) | Domain::SpecializedInterface(_, _)
+            ) => Some(node),
             (Domain::NullReference, _) if expected == Domain::NullableText => {
                 Some(Self::constant(expected, b::lit_null()).1)
             }
