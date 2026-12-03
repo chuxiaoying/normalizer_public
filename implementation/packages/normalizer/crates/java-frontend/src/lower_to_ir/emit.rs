@@ -902,6 +902,16 @@ impl<'a> Lowering<'a> {
                 }
             }
         };
+        let body = if method.is_static() {
+            let return_type = if returns_integer_array {
+                Ty::Seq(Box::new(Ty::Integer))
+            } else {
+                returns.ty()
+            };
+            self.with_class_startup(self.owner, body, return_type)?
+        } else {
+            body
+        };
         let mut params = Vec::new();
         if let Some(receiver) = self.receiver_layout {
             params.push(Parameter {
@@ -975,13 +985,23 @@ impl<'a> Lowering<'a> {
         }
         let primary = match site {
             J::MethodCall { target: Some(primary), .. }
-                if self.evidence.call_site_bindings.static_primary(site).is_some()
-                    && (self.bound_assembly(primary, scope).is_some()
-                        || !matches!(primary.as_ref(), J::FieldAccess { .. })) =>
+                if self.evidence.call_site_bindings.static_primary(site).is_some() =>
             {
-                Some(self.expression(primary, scope)?.1)
+                if self.bound_assembly(primary, scope).is_some()
+                    || !matches!(primary.as_ref(), J::FieldAccess { .. })
+                {
+                    Some(self.expression(primary, scope)?.1)
+                } else if let Some((holder, _)) = self.qualified_static_receiver(primary, scope)
+                    .filter(|(holder, _)| self.has_class_startup(holder))
+                {
+                    // This field's value is discarded, but reading a
+                    // nonconstant static field still initializes its owner.
+                    let unit = Self::constant(Domain::Unit, b::lit_null()).1;
+                    Some(self.with_class_startup(holder, unit, Ty::Unit)?)
+                } else {
+                    None
+                }
             }
-            // Class qualifiers and certified inert singleton fields need no runtime acquisition.
             _ => None,
         };
         if let Some(parameter) = crate::admission::generic_identity_parameter(method) {
@@ -1045,7 +1065,7 @@ impl<'a> Lowering<'a> {
                 .collect::<Option<Vec<_>>>()?;
             args.push(Node::NewIntegerArray { values });
         }
-        if method.is_native() {
+        if method.is_native() && primary.is_none() && !self.has_class_startup(owner) {
             let returns = self.local_domain(method.return_type())?;
             return Some((
                 returns,
@@ -1092,6 +1112,84 @@ impl<'a> Lowering<'a> {
         self.receiver_layout = prior_receiver_layout;
         self.state_domains = prior_state;
         result
+    }
+
+    fn has_class_startup(&self, owner: &simulator_parser::JavaClass) -> bool {
+        !owner.static_initializers().is_empty()
+            && entry_binding::closed_class_startup(self.program, owner)
+    }
+
+    fn with_class_startup(
+        &mut self,
+        owner: &'a simulator_parser::JavaClass,
+        body: Node,
+        returns: Ty,
+    ) -> Option<Node> {
+        if !self.has_class_startup(owner) {
+            return Some(body);
+        }
+        let blocks = owner.static_initializers();
+        let key = format!("{}:<class-initializer>", owner.full_name());
+        if !self.functions.contains_key(&key) {
+            let source = Path::new(owner.source_file())
+                .strip_prefix(self.root)
+                .ok()?
+                .to_str()?;
+            let (prior_owner, prior_source) = (self.owner, self.source);
+            self.owner = owner;
+            self.source = source;
+            let steps = blocks
+                .iter()
+                .map(|(_, block)| {
+                    self.statements(block, &mut Scope::new(), Domain::Unit, &key)
+                        .map(|(body, _)| Action::Scope { body })
+                })
+                .collect::<Option<Vec<_>>>();
+            self.owner = prior_owner;
+            self.source = prior_source;
+            let classes = normalizer_ir::exception_catalog::builtin_exception_names()
+                .filter(|class| {
+                    normalizer_ir::exception_catalog::builtin_unchecked_exception(class)
+                })
+                .map(str::to_owned)
+                .collect();
+            let steps = vec![
+                Action::Catch {
+                    classes,
+                    body: steps?,
+                    handler: vec![Action::Throw {
+                        class: "java.lang.ExceptionInInitializerError".into(),
+                        payload: None,
+                    }],
+                },
+                unit_return(),
+            ];
+            self.functions.insert(
+                key.clone(),
+                Function {
+                    params: Vec::new(),
+                    returns: Domain::Unit.wire().into(),
+                    origin: Origin {
+                        path: source.into(),
+                        excerpt: "static initializer".into(),
+                    },
+                    body: Node::Action {
+                        returns: Ty::Unit,
+                        steps,
+                    },
+                },
+            );
+        }
+        Some(Node::InitializeOnce {
+            key: key.clone(),
+            initializer: Box::new(Node::Invoke {
+                function: key,
+                args: Vec::new(),
+            }),
+            retry_exception: "java.lang.NoClassDefFoundError".into(),
+            body: Box::new(body),
+            returns,
+        })
     }
 
     fn startup_actions(
@@ -1581,6 +1679,7 @@ impl<'a> Lowering<'a> {
             nominal,
             fields,
         };
+        let receiver = self.with_class_startup(holder, receiver, Ty::Ref)?;
         let arguments = std::iter::once(receiver).chain(arguments).collect();
         Some((returns, layout.invoke(function, arguments)))
     }

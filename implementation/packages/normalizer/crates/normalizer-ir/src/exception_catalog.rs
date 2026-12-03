@@ -4,6 +4,16 @@ pub const RUNTIME_EXCEPTION: &str = "java.lang.RuntimeException";
 // exception hierarchy. Qualified names are also the published identities.
 const SOURCE_BUILTIN_EXCEPTIONS: &[(&str, Option<&str>)] = &[
     ("java.lang.Throwable", None),
+    ("java.lang.Error", Some("java.lang.Throwable")),
+    ("java.lang.LinkageError", Some("java.lang.Error")),
+    (
+        "java.lang.ExceptionInInitializerError",
+        Some("java.lang.LinkageError"),
+    ),
+    (
+        "java.lang.NoClassDefFoundError",
+        Some("java.lang.LinkageError"),
+    ),
     ("java.lang.Exception", Some("java.lang.Throwable")),
     (RUNTIME_EXCEPTION, Some("java.lang.Exception")),
     ("java.lang.NullPointerException", Some(RUNTIME_EXCEPTION)),

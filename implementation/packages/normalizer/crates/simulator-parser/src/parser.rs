@@ -804,7 +804,7 @@ impl<'a> Parser<'a> {
             });
         }
         if class.is_record {
-            if class.fields.len() != component_count || !class.static_initializers.is_empty() {
+            if class.fields.len() != component_count {
                 return Err(self.err_at(
                     body_at,
                     "[JAVA-RECORD] this record form does not admit explicit fields or initialization blocks",

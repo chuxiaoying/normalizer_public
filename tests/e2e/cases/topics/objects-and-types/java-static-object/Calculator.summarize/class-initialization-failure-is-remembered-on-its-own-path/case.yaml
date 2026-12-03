@@ -1,0 +1,9 @@
+intent: "类初始化首次失败时向调用方报告初始化错误。若该路径已捕获首次失败，再次使用同一类型应报告类不可用；未执行过首次使用的路径仍得到初始化错误。"
+entry: src/Calculator.java#Calculator.summarize
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Calculator.java#Calculator.summarize, returns: number}
+  P:
+    parameters:
+      preflight: {position: 0, type: bool}
+  R: CASE WHEN preflight THEN 2 ELSE 1 END

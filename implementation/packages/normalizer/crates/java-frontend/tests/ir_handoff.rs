@@ -3777,6 +3777,80 @@ fn compact_record_updates_parameter_before_its_implicit_component_store() {
 }
 
 #[test]
+fn record_allocation_preserves_the_static_initializer_before_constructor_arguments() {
+    let lowered = lower(
+        "record Amount(int value) {
+             static {
+                 int minimum = 0;
+                 int maximum = 100;
+                 if (minimum > maximum) throw new IllegalStateException();
+             }
+         }
+         class Entry {
+             static int run(int value) { return new Amount(value).value(); }
+         }",
+    );
+    let Node::ObjectField { object, field, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the record component read");
+    };
+    assert_eq!(field, "value");
+    let Node::InitializeOnce {
+        key,
+        initializer,
+        body,
+        ..
+    } = object.as_ref()
+    else {
+        panic!("class initialization must precede the record allocation");
+    };
+    assert!(
+        matches!(initializer.as_ref(), Node::Invoke { function, args }
+        if function == key && args.is_empty())
+    );
+    assert!(
+        matches!(body.as_ref(), Node::ConstructRecord { arguments, .. }
+        if matches!(arguments.as_slice(), [Node::Var { name }] if name == "value"))
+    );
+    let Node::Action { steps, .. } = &lowered.functions[key].body else {
+        panic!("expected executable initialization steps");
+    };
+    let [Action::Catch { body, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the failure handler around the initializer");
+    };
+    let [Action::Scope { body }] = body.as_slice() else {
+        panic!("expected a fresh scope for the source block");
+    };
+    assert!(
+        matches!(body.as_slice(), [Action::Let { .. }, Action::Let { .. },
+        Action::Branch { condition: Node::Gt { .. }, yes, .. }]
+        if matches!(yes.as_slice(), [Action::Throw { class, .. }] if class == "java.lang.IllegalStateException"))
+    );
+}
+
+#[test]
+fn static_receiver_initializes_its_declaring_class_before_the_call_arguments() {
+    let lowered = lower(
+        "class Delegate { int calc(int value) { return value; } }
+         class Holder {
+             static final Delegate GLOBAL = new Delegate();
+             static { if (true) throw new IllegalArgumentException(); }
+         }
+         class Entry { static int run(int amount) { return Holder.GLOBAL.calc(amount); } }",
+    );
+    let Node::InvokeObject { args, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call on the selected singleton");
+    };
+    let [Node::InitializeOnce { key, body, .. }, Node::Var { name }] = args.as_slice() else {
+        panic!("expected initialization in the receiver operand before the actual argument");
+    };
+    assert_eq!(key, "Holder:<class-initializer>");
+    assert_eq!(name, "amount");
+    assert!(
+        matches!(body.as_ref(), Node::AssemblyReference { nominal, .. } if nominal == "Delegate")
+    );
+}
+
+#[test]
 fn record_static_constants_do_not_enter_compact_constructor_components() {
     let lowered = lower(
         "class Entry { static int run(int value) { return new Parcel(value).bill(); } }

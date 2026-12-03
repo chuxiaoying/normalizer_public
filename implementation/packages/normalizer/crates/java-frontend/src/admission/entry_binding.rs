@@ -215,6 +215,18 @@ impl StartupType {
 
 // Only certify closure and types here. The engine runs the guard and any
 // throw in the pre-entry phase, with no business inputs or state accesses.
+/// A closed validation block has no observable action except abrupt completion.
+pub(crate) fn closed_class_startup(program: &JavaProgram, class: &JavaClass) -> bool {
+    class.supertype().is_none()
+        && class.type_parameters().is_empty()
+        && class.interfaces().is_empty()
+        && class.enum_members().is_none()
+        && class
+            .static_initializers()
+            .iter()
+            .all(|(_, block)| closed_startup_check(program, block))
+}
+
 fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool {
     closed_startup_body(program, block, BTreeMap::new())
 }
@@ -1163,7 +1175,7 @@ fn inert_singleton_target<'a>(
     if !field.is_static()
         || !field.is_final()
         || !plain_or_nullable_field(owner, field)
-        || !owner.static_initializers().is_empty()
+        || (!owner.static_initializers().is_empty() && !closed_class_startup(program, owner))
         || !inert_superclass_startup(program, owner)
     {
         return None;

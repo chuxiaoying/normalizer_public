@@ -103,6 +103,12 @@ pub(super) struct CheckedClosure<'a> {
 
 pub(super) type DataFields = BTreeMap<String, AdmittedConstant>;
 
+#[derive(Clone)]
+pub(super) struct Initialization {
+    started: Expr,
+    failed: Expr,
+}
+
 pub(super) struct Engine<'a> {
     pub(super) temporal_definitions: Vec<super::temporal_graph::Definition>,
     pub(super) source_relations: super::business_relation::Relations,
@@ -116,6 +122,7 @@ pub(super) struct Engine<'a> {
     pub(super) project: &'a Project,
     // Executing without an admitted program and entry binding is not a mode.
     pub(super) executable: &'a ExecutableProgram<'a>,
+    pub(super) initializations: BTreeMap<String, Initialization>,
     pub(super) closure_captures: BTreeMap<i64, CheckedClosure<'a>>,
     pub(super) lexical_cells: BTreeSet<i64>,
     pub(super) local_object_layouts: BTreeMap<i64, BTreeMap<String, AdmittedConstant>>,
@@ -448,6 +455,60 @@ impl<'a> Engine<'a> {
         let value = self.node(operand, env, path.clone())?;
         let path = self.node_live_path(path);
         Ok((path.as_bool() != Some(false)).then_some((value, path)))
+    }
+
+    fn initialize_once(
+        &mut self,
+        key: &str,
+        initializer: &Node,
+        retry_exception: &str,
+        body: &Node,
+        returns: &Ty,
+        env: &mut Env,
+        path: Expr,
+    ) -> Result<Value> {
+        let state = self
+            .initializations
+            .get(key)
+            .cloned()
+            .unwrap_or(Initialization {
+                started: b::lit_bool(false),
+                failed: b::lit_bool(false),
+            });
+        let failed_path = self.node_live_path(b::and(path.clone(), state.failed.clone()));
+        if failed_path.as_bool() != Some(false) {
+            self.throw_source_on_path(failed_path, retry_exception);
+        }
+        let first_use = self.node_live_path(b::and(path.clone(), b::not(state.started.clone())));
+        if first_use.as_bool() != Some(false) {
+            // Mark the first use before running it so a path cannot start the
+            // initializer again from within its own call.
+            self.initializations.insert(
+                key.to_owned(),
+                Initialization {
+                    started: math::normalize(b::or(state.started, first_use.clone())),
+                    failed: state.failed,
+                },
+            );
+            let before = self.realtime_throws.len();
+            if let Some((result, _)) = self.node_operand(initializer, env, first_use)? {
+                need(
+                    result.ty() == Ty::Unit,
+                    "initialization must have no result value",
+                )?;
+            }
+            if let Some(guard) = self.realtime_throws[before..].iter().cloned().reduce(b::or) {
+                let state = self
+                    .initializations
+                    .get_mut(key)
+                    .expect_invariant("first use retains its initialization identity");
+                state.failed = math::normalize(b::or(state.failed.clone(), guard));
+            }
+        }
+        Ok(self.node_operand(body, env, path)?.map_or_else(
+            || Value::Term(returns.clone(), b::lit_null()),
+            |(value, _)| value,
+        ))
     }
 
     fn conditional_value(
@@ -3215,6 +3276,13 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(ty, expression))
             }
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
+            Node::InitializeOnce {
+                key,
+                initializer,
+                retry_exception,
+                body,
+                returns,
+            } => self.initialize_once(key, initializer, retry_exception, body, returns, env, path),
             Node::LetValue {
                 name,
                 initializer,

@@ -536,6 +536,15 @@ pub enum Node {
         name: String,
     },
     Const(AdmittedConstant),
+    /// Initialize an internal resource on first use in each execution path.
+    #[serde(skip_deserializing)]
+    InitializeOnce {
+        key: String,
+        initializer: Box<Node>,
+        retry_exception: String,
+        body: Box<Node>,
+        returns: Ty,
+    },
     #[serde(skip_deserializing)]
     LetValue {
         name: String,

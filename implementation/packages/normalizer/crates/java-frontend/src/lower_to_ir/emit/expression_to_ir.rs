@@ -232,7 +232,7 @@ impl<'a> Lowering<'a> {
         })
     }
 
-    fn qualified_static_receiver<'j>(
+    pub(super) fn qualified_static_receiver<'j>(
         &self,
         receiver: &'j J,
         scope: &Scope,
@@ -669,7 +669,9 @@ impl<'a> Lowering<'a> {
                 let Domain::Object(layout) = self.local_domain(java_type)? else {
                     return None;
                 };
-                return self.construct(layout, expression, args, scope);
+                let (domain, body) = self.construct(layout, expression, args, scope)?;
+                let owner = self.program.classes().get(layout)?;
+                return Some((domain, self.with_class_startup(owner, body, domain.ty())?));
             }
             J::Lit(JavaLit::Null) => Self::constant(Domain::NullReference, b::lit_null()),
             J::Lit(JavaLit::Int(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
@@ -1765,6 +1767,7 @@ impl<'a> Lowering<'a> {
                 };
                 if crate::admission::generic_identity_parameter(chosen).is_some()
                     || self.evidence.call_site_bindings.expands_varargs(expression)
+                    || (chosen.is_static() && chosen.is_native() && self.has_class_startup(owner))
                 {
                     return self.static_call(owner, method, args, expression, scope);
                 }

@@ -268,6 +268,7 @@ impl Loaded {
             returned_arrays: BTreeMap::new(),
             project: &self.project,
             executable,
+            initializations: BTreeMap::new(),
             closure_captures: BTreeMap::new(),
             lexical_cells: BTreeSet::new(),
             local_object_layouts: BTreeMap::new(),

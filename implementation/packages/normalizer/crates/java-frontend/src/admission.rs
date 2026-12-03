@@ -849,6 +849,7 @@ pub(crate) fn source_layouts(
     for class in program.classes() {
         let startup_assignments = if !class.static_initializers().is_empty()
             && !receiver.is_some_and(|receiver| receiver.covers_static_startup(class))
+            && !entry_binding::closed_class_startup(program, class)
         {
             static_constants::prove_startup(program, class)
                 .ok_or_else(|| error("NORM-STATIC-INITIALIZER", &class.full_name()))?
