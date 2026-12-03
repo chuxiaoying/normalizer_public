@@ -898,11 +898,11 @@ impl<'a> Engine<'a> {
         Ok(vec![(active, fields)])
     }
 
-    fn allocate_data_record(&mut self, fields: DataFields) -> Expr {
+    fn allocate_data_record(&mut self, fields: DataFields, nominal: &str) -> Expr {
         let id = self.heap.new_path_object().id();
         self.data_record_layouts
             .insert(id, vec![(b::lit_bool(true), fields)]);
-        self.register_executable_allocation(id, "<structural-data-record>");
+        self.register_executable_allocation(id, nominal);
         b::heap_ref(id)
     }
 
@@ -1915,7 +1915,7 @@ impl<'a> Engine<'a> {
                 };
                 Ok(Value::Term(Ty::Bool, b::lit_bool(value.ty() == Ty::Unit)))
             }
-            Node::DataRecord { parts } => {
+            Node::DataRecord { parts, nominal } => {
                 use normalizer_ir::carrier::DataPart;
                 let mut layouts = vec![(b::lit_bool(true), BTreeMap::new())];
                 let mut active = path;
@@ -1962,12 +1962,13 @@ impl<'a> Engine<'a> {
                         }
                     }
                 }
+                let nominal = nominal.as_deref().unwrap_or("<structural-data-record>");
                 let mut references = layouts
                     .into_iter()
                     .filter_map(|(guard, fields)| {
                         let guard = self.condition_under_path(guard, &active);
                         (guard.as_bool() != Some(false))
-                            .then(|| (guard, self.allocate_data_record(fields)))
+                            .then(|| (guard, self.allocate_data_record(fields, nominal)))
                     })
                     .collect::<Vec<_>>();
                 let selected = references

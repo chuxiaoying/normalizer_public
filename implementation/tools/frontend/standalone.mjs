@@ -617,6 +617,10 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (ts.isIdentifier(node) && node.text === 'undefined'
         && !bindings?.getSymbolAtLocation(node)?.declarations?.some(decl => !decl.getSourceFile().isDeclarationFile))
       return {op: 'undefined'};
+    if (ts.isNewExpression(node)) {
+      const declaration = localClassAtConstruction(node, node.getSourceFile());
+      if (declaration) return {op: 'construct-local-class', declaration};
+    }
     if (ts.isObjectLiteralExpression(node)) {
       return {op: 'make-record', parts: node.properties.map(prop => {
         if (ts.isSpreadAssignment(prop)) return {kind: 'spread', value: lower(prop.expression)};
@@ -893,6 +897,13 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     if (expr.op === 'make-record') return {type: 'data-record', node: internal('value.data_record', {
       parts: expr.parts.map(part => ({...part, value: lowerChild(part.value).node})),
     })};
+    if (expr.op === 'construct-local-class') {
+      const {name, values} = localClassFields(expr.declaration, 'local class');
+      return {type: 'data-record', node: internal('value.data_record', {
+        nominal: name,
+        parts: [...values].map(([field, value]) => ({kind: 'field', name: field, value})),
+      })};
+    }
     if (expr.op === 'text-length') {
       return {type: 'number', node: asDecimal(internal('value.text_utf16_length', {
         value: lowerChild(expr.value).node,
@@ -1309,35 +1320,52 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
     }
   }
 
-  function localThrownRecord(expression, ast) {
-    const source = unwrap(expression);
+  function localClassAtConstruction(source, ast) {
     if (!ts.isNewExpression(source) || source.arguments?.length || !ts.isIdentifier(source.expression)) return;
     const declaration = bindings.getSymbolAtLocation(source.expression)?.valueDeclaration;
     if (declaration?.parent !== ast || !inertSourceClass(declaration) || declaration.modifiers?.length) return;
+    return declaration;
+  }
+
+  function localClassFields(declaration, role) {
     const name = declaration.name.text;
-    if (!admissibleRecordName(name)) fail('local exception needs an admissible class name');
+    if (!admissibleRecordName(name)) fail(role + ' needs an admissible class name');
+    if (active.has(declaration)) fail('local class initialization needs a closed finite call graph');
+    consumeHelperCall('class initialization', file + '#' + name, active.size >= 128);
     const fields = new Map();
-    const argumentsInOrder = [];
-    const fieldArguments = [];
-    // Instance initializers run at the throw site with module lexical bindings.
+    const values = new Map();
+    // Instance initializers run at construction with module lexical bindings.
     const moduleScope = new Map();
-    for (const member of declaration.members) {
-      const field = member.name.text;
-      const type = bindings.getBaseTypeOfLiteralType(bindings.getTypeAtLocation(member.name));
-      const domain = resolvedParameter(type, bindings);
-      if (!scalar(domain) || !member.initializer || fields.has(field))
-        fail('local exception needs distinct initialized scalar fields');
-      const value = emitOperand(lowerExpression(member.initializer, ast, lowerCall), moduleScope, false);
-      if (value.type !== scalar(domain)) fail('local exception initializer needs its checked field type');
-      fields.set(field, domain);
-      fieldArguments.push([field, argumentsInOrder.length]);
-      argumentsInOrder.push(value.node);
+    const ast = declaration.getSourceFile();
+    active.add(declaration);
+    try {
+      for (const member of declaration.members) {
+        const field = member.name.text;
+        const type = bindings.getBaseTypeOfLiteralType(bindings.getTypeAtLocation(member.name));
+        const domain = resolvedParameter(type, bindings);
+        if (!scalar(domain) || !member.initializer || fields.has(field))
+          fail(role + ' needs distinct initialized scalar fields');
+        const value = emitOperand(lowerExpression(member.initializer, ast, lowerCall), moduleScope, false);
+        if (value.type !== scalar(domain)) fail(role + ' initializer needs its checked field type');
+        fields.set(field, domain);
+        values.set(field, value.node);
+      }
+    } finally {
+      active.delete(declaration);
     }
+    return {name, fields, values};
+  }
+
+  function localThrownRecord(expression, ast) {
+    const declaration = localClassAtConstruction(unwrap(expression), ast);
+    if (!declaration) return;
+    const {name, fields, values} = localClassFields(declaration, 'local exception');
     const wire = 'record<' + Array.from(fields, ([field, domain]) => field + ':' + recordFieldWire(domain)).sort().join(',') + '>';
     bindRecord({name, declaration, fields, wire});
     exceptions.set(name, name);
     return {op: 'throw', class: name, payload: {
-      op: 'construct_record', nominal: name, arguments: argumentsInOrder, field_arguments: fieldArguments,
+      op: 'construct_record', nominal: name,
+      arguments: [...values.values()], field_arguments: [...values.keys()].map((field, index) => [field, index]),
     }};
   }
 

@@ -351,6 +351,8 @@ pub enum Node {
     ObserveTuple(Observation),
     #[serde(rename = "value.data_record")]
     DataRecord {
+        #[serde(default)]
+        nominal: Option<String>,
         parts: Vec<DataPart>,
     },
     #[serde(rename = "value.field_at")]
