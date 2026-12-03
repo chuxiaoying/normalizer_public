@@ -1557,11 +1557,16 @@ impl Lowering<'_> {
                 } => {
                     let mut lexical = scope.clone();
                     let resource_plan = if let Some(r) = resource.as_deref() {
-                        let (binding, close) =
-                            crate::admission::closed_resource_binding(self.program, r)?;
-                        let setup = self
-                            .statements(std::slice::from_ref(r), &mut lexical, returns, key)?
-                            .0;
+                        let (binding, close, setup) = if let S::ExprStmt(J::Ident(name)) = r {
+                            let close = self.evidence.call_site_bindings.resource_reference_close(r)?;
+                            (name.as_str(), close.to_owned(), Vec::new())
+                        } else {
+                            let (binding, close) = crate::admission::closed_resource_binding(self.program, r)?;
+                            let setup = self.statements(
+                                std::slice::from_ref(r), &mut lexical, returns, key,
+                            )?.0;
+                            (binding, close, setup)
+                        };
                         let Domain::Object(layout) = lexical.get(binding).copied()? else {
                             normalizer_feedback::unreachable!(
                                 "resource setup binds the same concrete class it constructs"

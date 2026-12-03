@@ -1233,6 +1233,7 @@ pub(crate) struct CallSiteBindings {
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
     field_progress_limits: BTreeMap<usize, (usize, usize)>,
+    resource_references: BTreeMap<usize, String>,
 }
 
 #[derive(Clone, Copy)]
@@ -1280,6 +1281,10 @@ impl CallSiteBindings {
 
     pub(crate) fn acquired_loop_bound(&self, statement: &S) -> Option<&normalizer_ir::carrier::AcquiredLoopBound> {
         self.acquired_loop_bounds.get(&Self::site(statement))
+    }
+
+    pub(crate) fn resource_reference_close(&self, resource: &S) -> Option<&str> {
+        self.resource_references.get(&Self::site(resource)).map(String::as_str)
     }
 
     pub(crate) fn field_progress_limits(&self, statement: &S) -> Option<(usize, usize)> {
@@ -1705,6 +1710,10 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
         call_site_bindings.field_progress_limits.extend(method_call_bindings.field_progress_limits);
+        let mut resource_calls: Vec<_> = method_call_bindings.resource_references.values().cloned().collect();
+        resource_calls.sort_unstable();
+        calls.extend(resource_calls.into_iter().map(|close| (SourceCall::Resolved(close), 0)));
+        call_site_bindings.resource_references.extend(method_call_bindings.resource_references);
         product_constructor_bindings.0.extend(product_bindings.0);
         let mut targets = Vec::new();
         for (call, arity) in calls {
@@ -2249,10 +2258,12 @@ fn statements(
                 finally_block,
             } => {
                 if let Some(resource) = resource {
-                    let (_, close) = closed_resource_binding(catch_admission.program, resource)
-                        .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
-                    statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
-                    calls.push((SourceCall::Resolved(close), 0));
+                    if !matches!(resource.as_ref(), S::ExprStmt(E::Ident(_))) {
+                        let (_, close) = closed_resource_binding(catch_admission.program, resource)
+                            .ok_or_else(|| error("NORM-RESOURCE-CLOSURE", at))?;
+                        statements(std::slice::from_ref(resource.as_ref()), at, calls, catch_admission)?;
+                        calls.push((SourceCall::Resolved(close), 0));
+                    }
                 }
                 // Protected code and handlers use the same statement contracts as other
                 // lexical scopes. Their region controls which completion runs next.

@@ -742,8 +742,19 @@ impl<'a> Parser<'a> {
         Ok(JavaStatement::Throw(expr))
     }
 
-    fn parse_resource_declaration(&mut self) -> Result<JavaStatement, ParseError> {
-        self.eat_keyword("final");
+    fn parse_resource_header(&mut self) -> Result<JavaStatement, ParseError> {
+        if !self.eat_keyword("final") {
+            let start = self.pos;
+            if let Some(name) = self.read_ident() {
+                self.eat_char(b';');
+                self.skip_ws();
+                if self.peek().is_none() {
+                    self.require_local_binding_name(&name)?;
+                    return Ok(JavaStatement::ExprStmt(JavaExpr::Ident(name)));
+                }
+            }
+            self.pos = start;
+        }
         let java_type = parse_type(self)
             .ok_or_else(|| self.err("[JAVA-RESOURCE] expected resource type"))?;
         let name = self
@@ -785,7 +796,7 @@ impl<'a> Parser<'a> {
             parser.official_n = self.official_n;
             parser.imports.clone_from(&self.imports);
             parser.transfer_targets = self.transfer_targets;
-            let declaration = parser.parse_resource_declaration()
+            let declaration = parser.parse_resource_header()
                 .map_err(|error| self.rebase_slice(header_at, error))?;
             Some(Box::new(declaration))
         } else {

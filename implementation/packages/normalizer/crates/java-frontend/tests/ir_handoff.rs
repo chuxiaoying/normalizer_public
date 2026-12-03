@@ -3389,6 +3389,37 @@ fn nullable_resource_delivers_the_conditional_initializer_and_presence_test() {
 }
 
 #[test]
+fn existing_resource_has_no_setup_and_releases_the_original_local() {
+    let lowered = lower(
+        "class Lease implements AutoCloseable {
+             int units;
+             public void close() { units += 1; }
+         }
+         class Entry {
+             static int run() {
+                 Lease lease = new Lease();
+                 try (lease) { lease.units = 4; }
+                 return lease.units;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the local declaration and protected resource");
+    };
+    let [Action::Let { name, .. }, Action::ResourceScope { setup, present, release, .. }, Action::Return { .. }] =
+        steps.as_slice()
+    else {
+        panic!("expected resource scope between the original declaration and return");
+    };
+    assert!(setup.is_empty());
+    assert!(matches!(present, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name: tested } if tested == name)));
+    assert!(matches!(release, Node::InvokeObject { function, args }
+        if function.contains("Lease.close")
+            && matches!(args.as_slice(), [Node::Var { name: receiver }] if receiver == name)));
+}
+
+#[test]
 fn symbolic_while_keeps_the_original_test_and_body_with_last_iteration_evidence() {
     use normalizer_ir::carrier::AcquiredLoopLimit;
     let lowered = lower(

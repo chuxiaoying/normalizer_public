@@ -163,6 +163,7 @@ struct Binding {
     initialized_final: bool,
     initialized_local: bool,
     fixed_counter: bool,
+    reference_local: Option<usize>,
     blank: Option<BlankLocal>,
 }
 
@@ -230,6 +231,7 @@ impl Binding {
             initialized_final: false,
             initialized_local: false,
             fixed_counter: false,
+            reference_local: None,
             blank: None,
         }
     }
@@ -278,6 +280,8 @@ struct Admission<'a> {
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
+    reassigned_reference_locals: std::cell::RefCell<std::collections::BTreeSet<usize>>,
+    resource_reference_locals: std::cell::RefCell<Vec<(usize, String)>>,
 }
 
 // An array element is a runtime value. Its loop variable can use the same
@@ -2099,6 +2103,16 @@ impl Admission<'_> {
                     ),
                 ));
             }
+            if let Some(binding) = scope.get(name) {
+                if let Some(id) = binding.reference_local {
+                    let first_assignment = binding.blank.is_some_and(|blank| {
+                        !blank.assigned_on_some_path && !blank.first_write_needs_proof
+                    });
+                    if !first_assignment {
+                        self.reassigned_reference_locals.borrow_mut().insert(id);
+                    }
+                }
+            }
         }
         Ok(())
     }
@@ -2300,6 +2314,8 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "nullable local requires a reference type"));
                     }
                     scope.insert(name.clone(), Binding {
+                        reference_local: matches!(&ty, JavaType::Class(_))
+                            .then(|| super::CallSiteBindings::site(statement)),
                         ty,
                         initialized_final: *is_final,
                         initialized_local: true,
@@ -2322,6 +2338,8 @@ impl Admission<'_> {
                         self.compatible(Kind::declared(java_type), actual, &label)?;
                     }
                     scope.insert(name.clone(), Binding {
+                        reference_local: matches!(java_type, JavaType::Class(_))
+                            .then(|| super::CallSiteBindings::site(statement)),
                         ty: java_type.clone(),
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
@@ -2407,6 +2425,7 @@ impl Admission<'_> {
                         self.check_local_name(pattern.name, scope)?;
                         let binding = Binding {
                             ty: JavaType::Class("java.lang.String".into()),
+                            reference_local: None,
                             initialized_final: false,
                             initialized_local: true,
                             fixed_counter: false,
@@ -2533,6 +2552,7 @@ impl Admission<'_> {
                                 if let S::VarDecl { name, is_final, .. } = statement {
                                     let after = &group[name];
                                     let mut binding = Binding::plain(after.ty.clone());
+                                    binding.reference_local = after.reference_local;
                                     binding.initialized_local = false;
                                     binding.blank = Some(BlankLocal {
                                         assigned_on_every_path: false,
@@ -2568,8 +2588,23 @@ impl Admission<'_> {
                 }
                 S::Try { resource, body, catches, finally_block } => {
                     let mut body_scope = with_unproved_first_writes(scope);
-                    if let Some(resource) = resource {
-                        self.block(std::slice::from_ref(resource.as_ref()), &mut body_scope)?;
+                    if let Some(resource) = resource.as_deref() {
+                        if let S::ExprStmt(E::Ident(name)) = resource {
+                            let binding = scope.get(name).filter(|slot| slot.initialized_local)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs an initialized local binding"))?;
+                            let (class, id) = self.source_class(&binding.ty).zip(binding.reference_local)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs a concrete source class"))?;
+                            let close = super::closed_resource_close(self.program, class)
+                                .ok_or_else(|| self.diagnostic("NORM-RESOURCE-CLOSURE",
+                                    "resource reference needs a bound close method"))?;
+                            self.resource_reference_locals.borrow_mut().push((id, name.clone()));
+                            self.call_sites.borrow_mut().resource_references
+                                .insert(super::CallSiteBindings::site(resource), close);
+                        } else {
+                            self.block(std::slice::from_ref(resource), &mut body_scope)?;
+                        }
                     }
                     self.block(body, &mut body_scope)?;
                     for handler in catches {
@@ -3045,6 +3080,8 @@ pub(super) fn validate(
         .iter()
         .map(|(ty, name)| {
             let binding = Binding {
+                reference_local: matches!(ty, JavaType::Class(_))
+                    .then(|| super::CallSiteBindings::site(name)),
                 ty: ty.clone(),
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
@@ -3068,6 +3105,8 @@ pub(super) fn validate(
         call_sites: Default::default(),
         product_constructors: Default::default(),
         local_receiver_owners: Default::default(),
+        reassigned_reference_locals: Default::default(),
+        resource_reference_locals: Default::default(),
     };
     if method.initializes_instance() {
         for (fields_before, block) in class.instance_initializers() {
@@ -3077,6 +3116,12 @@ pub(super) fn validate(
         check.initializer_fields_before.set(None);
     }
     check.block(body, &mut scope)?;
+    for (id, name) in check.resource_reference_locals.borrow().iter() {
+        if check.reassigned_reference_locals.borrow().contains(id) {
+            return Err(check.diagnostic("NORM-SOURCE-TYPE",
+                &format!("resource reference {name} must be final or effectively final")));
+        }
+    }
     Ok((
         check.call_sites.into_inner(),
         check.local_receiver_owners.into_inner(),
