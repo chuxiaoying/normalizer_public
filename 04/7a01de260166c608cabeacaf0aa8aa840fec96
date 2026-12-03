@@ -1,0 +1,69 @@
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-local-read-requires-an-assignment-on-both-continuing-arms/src/HelloWorld.java
+  s_85b97adf1e602f::t_b52d90b33d7956 1-7
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_b52d90b33d7956 2592-2623
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/protected-branches-join-their-assigned-local-before-reading/case.yaml
+  s_85b97adf1e602f::t_4c42942571a17d 1-10,12,14-15
+  s_85b97adf1e602f::t_5fba9bdc79a052 11,13
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/continuing-protected-path-reads-its-first-assignment/case.yaml
+  s_85b97adf1e602f::t_b52d90b33d7956 1-10
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/block-assigns-a-previously-unassigned-final-local/src/HelloWorld.java
+  s_85b97adf1e602f::t_b52d90b33d7956 1-7
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/blank-text-retains-the-assigned-nullable-reference/src/Guard.java
+  s_85b97adf1e602f::t_17db25f30841c7 1-10
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-final-cannot-be-reassigned-after-one-branch-writes/case.yaml
+  s_85b97adf1e602f::t_b52d90b33d7956 1-4
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-final-cannot-be-reassigned-after-one-branch-writes/src/HelloWorld.java
+  s_85b97adf1e602f::t_b52d90b33d7956 1-8
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_8dd46d7dd7d50e 55-59,99-100
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-local-first-assignment-cannot-read-its-own-value/src/HelloWorld.java
+  s_85b97adf1e602f::t_b52d90b33d7956 1-7
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/block-assigns-a-previously-unassigned-final-local/case.yaml
+  s_85b97adf1e602f::t_b52d90b33d7956 1-9
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-local-first-assignment-cannot-read-its-own-value/case.yaml
+  s_85b97adf1e602f::t_b52d90b33d7956 1-4
+tests/e2e/cases/topics/control-flow/control-short-circuit/Guard.allowed/blank-text-retains-the-assigned-nullable-reference/case.yaml
+  s_85b97adf1e602f::t_17db25f30841c7 1-10
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/protected-branches-join-their-assigned-local-before-reading/src/HelloWorld.java
+  s_85b97adf1e602f::t_4c42942571a17d 1-8,10-17
+  s_85b97adf1e602f::t_36e2a3b6dc8448 9
+implementation/packages/normalizer/crates/simulator-parser/src/ast.rs
+  s_85b97adf1e602f::t_a4295eb88f8315 472-476,478-490
+  s_85b97adf1e602f::t_8dd46d7dd7d50e 477,499-500
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_e5eb23989f81e7 165-172,174-175,187-205,214,1004-1011,1965,1968-1971,1997-2002,2151,2183-2188,2190,2216-2221,2250,2261-2274,2337-2342,2653
+  s_85b97adf1e602f::t_e16336744eb178 173,176-186,1958-1963,2189,2314,2316,2319,2325,2335-2336,2364,2372,2401,2413,2433
+  s_85b97adf1e602f::t_4aca18925fed80 1964,2213-2215
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_8dd46d7dd7d50e 197,216-220,236-265
+  s_85b97adf1e602f::t_01a2aedcac400b 266-267,924,1688
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/continuing-protected-path-reads-its-first-assignment/src/HelloWorld.java
+  s_85b97adf1e602f::t_b52d90b33d7956 1-12
+tests/e2e/cases/topics/expression-simplification/java-static/HelloWorld.addOne/blank-local-read-requires-an-assignment-on-both-continuing-arms/case.yaml
+  s_85b97adf1e602f::t_b52d90b33d7956 1-4
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_8dd46d7dd7d50e 818-822
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_6c10f03bc45b8f 116-132
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_3ac7097149b072 101-113
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_1d9f51aa40bf83 2738-2748
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "047a01de260166c608cabeacaf0aa8aa840fec96",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
