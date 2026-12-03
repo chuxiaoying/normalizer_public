@@ -2768,6 +2768,19 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             expr(initializer, at, calls)?;
             expr(value, at, calls)?;
         }
+        E::LinkedClosure { helper, captures, arity, .. } => {
+            for value in captures {
+                expr(value, at, calls)?;
+            }
+            calls.push((SourceCall::Implicit {
+                member: helper.clone(), site: CallSiteBindings::site(e),
+            }, captures.len() + arity));
+        }
+        E::LinkedClosureCall { args, .. } => {
+            for value in args {
+                expr(value, at, calls)?;
+            }
+        }
         E::Cast {
             target_type,
             operand,

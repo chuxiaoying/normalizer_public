@@ -594,6 +594,20 @@ pub enum JavaExpr {
     },
     /// A source-only method reference capturing its receiver at creation.
     LocalBoundMethodReference { receiver: String, member: String },
+    /// A linked local SAM value. Captures precede invocation arguments in its helper.
+    LinkedClosure {
+        java_type: JavaType,
+        helper: String,
+        captures: Vec<JavaExpr>,
+        arity: usize,
+    },
+    /// A call through a lexical slot containing a linked SAM value.
+    LinkedClosureCall {
+        name: String,
+        args: Vec<JavaExpr>,
+        parameters: Vec<JavaType>,
+        returns: JavaType,
+    },
     /// 字面量
     Lit(JavaLit),
 

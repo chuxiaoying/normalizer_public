@@ -786,6 +786,7 @@ impl Admission<'_> {
         match expr {
             E::Ident(name) if name == "this" => Some(JavaType::Class(self.class.full_name())),
             E::Ident(name) => self.binding(name, scope).cloned(),
+            E::LinkedClosure { java_type, .. } | E::LinkedClosureCall { returns: java_type, .. } => Some(java_type.clone()),
             E::ScopedLocalValue { declaration, value } => {
                 self.declared_type(value, &self.scoped_declaration(declaration, scope).ok()?)
             }
@@ -1100,6 +1101,22 @@ impl Admission<'_> {
                 let result = self.expression_in_context(value, &nested, target)?;
                 merge_blank_locals(scope, &[&nested]);
                 result
+            }
+            E::LinkedClosure { captures, .. } => {
+                for capture in captures {
+                    self.expression(capture, scope)?;
+                }
+                Kind::Ref
+            }
+            E::LinkedClosureCall { name, args, parameters, returns } => {
+                self.expression(&E::Ident(name.clone()), scope)?;
+                for (argument, parameter) in args.iter().zip(parameters) {
+                    let actual = self.expression(argument, scope)?;
+                    let label = "local closure argument";
+                    self.check_assignment_narrowing(Some(parameter), argument, scope, label)?;
+                    self.compatible(Kind::declared(parameter), actual, label)?;
+                }
+                Kind::declared(returns)
             }
             E::Lit(JavaLit::Bool(_)) => Kind::Bool,
             E::Lit(JavaLit::Int(_) | JavaLit::Long(_) | JavaLit::Char(_)) => Kind::Number,
@@ -2783,6 +2800,8 @@ pub(super) fn uses_inferred_name(expr: &E, name: &str) -> bool {
             target.as_deref().is_some_and(used) || args.iter().any(used)
         }
         E::New { args, .. } | E::ArrayInitializer { elements: args, .. } => args.iter().any(used),
+        E::LinkedClosure { captures, .. } => captures.iter().any(used),
+        E::LinkedClosureCall { name: receiver, args, .. } => receiver == name || args.iter().any(used),
         E::Ternary {
             cond,
             then_expr,

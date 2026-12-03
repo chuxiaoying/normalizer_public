@@ -191,6 +191,27 @@ impl<'a> Lowering<'a> {
             }
         }
         Some(match expression {
+            J::LinkedClosure { java_type, helper, captures, arity } => {
+                let owner = self.owner;
+                let (key, method) = crate::admission::method_for_call(owner, helper, captures.len() + arity, None)?;
+                let captures = captures.iter().zip(method.params()).map(|(capture, (ty, name))| {
+                    self.destination_expression(capture, scope, self.formal_domain(owner, method, ty, name)?)
+                }).collect::<Option<Vec<_>>>()?;
+                self.lower_static_callable(owner, method, &key)?;
+                (self.local_domain(java_type)?, Node::AllocateClosure {
+                    function: key, captures, arity: *arity, unused_tail: 0,
+                })
+            }
+            J::LinkedClosureCall { name, args, parameters, returns } => {
+                let arguments = args.iter().zip(parameters).map(|(arg, ty)| {
+                    Some(CallPart::Value { value: self.destination_expression(arg, scope, self.local_domain(ty)?)? })
+                }).collect::<Option<Vec<_>>>()?;
+                let returns = self.local_domain(returns)?;
+                (returns, Node::InvokeClosure {
+                    callee: Box::new(Node::Var { name: name.clone() }), arguments,
+                    missing: "java.lang.NullPointerException".into(), returns: returns.ty(),
+                })
+            }
             J::ScopedLocalValue { declaration, value } => {
                 let mut nested = scope.clone();
                 let (actions, _) = self.statements(

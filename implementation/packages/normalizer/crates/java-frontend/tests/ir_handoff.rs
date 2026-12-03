@@ -3402,6 +3402,42 @@ fn a_lambda_field_receiver_is_acquired_inside_the_invoked_helper() {
 }
 
 #[test]
+fn rebound_java_closure_keeps_its_assignment_and_invokes_the_lexical_slot() {
+    let lowered = lower(
+        "interface Reader { int get(int value); }
+         class Entry {
+             static int run(boolean priority, int input) {
+                 Reader current = value -> value + 1;
+                 if (priority) {
+                     int delta = input + 3;
+                     Reader expedited = value -> value + delta;
+                     current = expedited;
+                 }
+                 return current.get(input);
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected source actions for the rebinding");
+    };
+    let [Action::Let { name, value: Node::AllocateClosure { .. } },
+         Action::Branch { yes, .. },
+         Action::Return { value: Node::InvokeClosure { callee, arguments, .. } }] = steps.as_slice()
+    else {
+        panic!("expected allocation, conditional rebinding and invocation");
+    };
+    assert_eq!(name, "current");
+    assert!(matches!(yes.as_slice(), [Action::Let { .. },
+        Action::Let { value: Node::AllocateClosure { captures, .. }, .. },
+        Action::AssignLocal { name, value: Node::Var { name: source } }]
+        if name == "current" && source == "expedited"
+            && matches!(captures.as_slice(), [Node::Var { name }] if name == "delta")));
+    assert!(matches!(callee.as_ref(), Node::Var { name } if name == "current"));
+    assert!(matches!(arguments.as_slice(), [CallPart::Value { value: Node::Var { name } }]
+        if name == "input"));
+}
+
+#[test]
 fn a_block_bound_method_reference_keeps_its_snapshot_and_null_check_inside_the_arm() {
     let lowered = lower(
         "interface Reader { int get(int value); }

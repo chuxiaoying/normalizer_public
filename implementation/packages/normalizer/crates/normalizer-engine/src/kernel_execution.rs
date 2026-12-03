@@ -1014,6 +1014,61 @@ impl<'a> Engine<'a> {
         }
     }
 
+    fn invoke_acquired_closure(
+        &mut self,
+        reference: Expr,
+        actuals: &[Value],
+        returns: &Ty,
+        missing: &str,
+        path: Expr,
+    ) -> Result<Value> {
+        if let Some((arms, fallback)) = reference.as_total_case_when() {
+            let mut remaining = path;
+            let mut choices = Vec::with_capacity(arms.len() + 1);
+            let cases = arms.iter().map(|(test, value)| (Some(test), value))
+                .chain(std::iter::once((None, fallback)));
+            for (test, value) in cases {
+                self.budget();
+                let (guard, next) = match test {
+                    Some(test) => b::first_match_domains(remaining, test),
+                    None => (remaining, b::lit_bool(false)),
+                };
+                remaining = next;
+                let guard = self.normal_path(guard);
+                if guard.as_bool() == Some(false) {
+                    continue;
+                }
+                let value = self.invoke_acquired_closure(value.clone(), actuals, returns, missing, guard.clone())?;
+                if self.normal_path(guard.clone()).as_bool() != Some(false) {
+                    choices.push((guard, value));
+                }
+            }
+            let Some((_, mut result)) = choices.pop() else {
+                return Ok(Value::Term(returns.clone(), b::lit_null()));
+            };
+            for (guard, value) in choices.into_iter().rev() {
+                result = self.choose(guard, value, result)?;
+            }
+            return Ok(result);
+        }
+        let Some(id) = self.checked_callback(Value::Term(Ty::Ref, reference))?.1 else {
+            normalizer_feedback::assert_invariant!(
+                self.project.type_only_exception(missing),
+                "missing closure exception must be declared"
+            );
+            self.throw_source_on_path(path, missing);
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        };
+        let CheckedClosure { name, function, mut captures, .. } = self.closure_captures
+            .get(&id).expect_invariant("a checked callback retains its registered closure").clone();
+        captures.extend_from_slice(actuals);
+        normalizer_feedback::assert_invariant!(
+            function.signature.returns == *returns,
+            "callback result disagrees with its call site"
+        );
+        self.execute_call_frame(name, function, captures, path)
+    }
+
     fn call_optional_closure(
         &mut self,
         reference: Expr,
@@ -2939,30 +2994,11 @@ impl<'a> Engine<'a> {
                 let Some((actuals, path)) = self.call_arguments(arguments, env, path, None)? else {
                     return Ok(Value::Term(returns.clone(), b::lit_null()));
                 };
-                let Some(id) = self.checked_callback(value)?.1 else {
-                    normalizer_feedback::assert_invariant!(
-                        self.project.type_only_exception(missing),
-                        "missing closure exception must be declared"
-                    );
-                    self.throw_source_on_path(path, missing);
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
-                };
-                let CheckedClosure {
-                    name,
-                    function,
-                    mut captures,
-                    ..
-                } = self
-                    .closure_captures
-                    .get(&id)
-                    .expect_invariant("a checked callback retains its registered closure")
-                    .clone();
-                captures.extend(actuals);
                 normalizer_feedback::assert_invariant!(
-                    function.signature.returns == *returns,
-                    "callback result disagrees with its call site"
+                    value.ty() == Ty::Ref,
+                    "callback requires an acquired reference"
                 );
-                self.execute_call_frame(name, function, captures, path)
+                self.invoke_acquired_closure(value.scalar()?, &actuals, returns, missing, path)
             }
             Node::Var { name } => {
                 let value = env.get(name).cloned().unwrap_or_else(|| {

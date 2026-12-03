@@ -21,8 +21,9 @@ struct Callable {
     interface: String,
     member: String,
     helper: String,
-    arity: usize,
     captured: Vec<String>,
+    parameters: Vec<JavaType>,
+    returns: JavaType,
 }
 
 fn error(message: &str) -> String {
@@ -178,7 +179,7 @@ fn lower(
             } => *declarations.entry(name.clone()).or_default() += 1,
             _ => {}
         },
-        &mut |_| {},
+        &mut |_, _| {},
     );
     if !found {
         return Ok(());
@@ -201,8 +202,12 @@ fn lower(
             captured_names.extend(free.into_iter().filter(|name| !parameters.contains(name)));
         }
     }
-    scan(body, &mut |_| {}, &mut |name| {
-        *declarations.entry(name.to_owned()).or_default() += 1
+    let mut sam_locals = Names::new();
+    scan(body, &mut |_| {}, &mut |name, ty| {
+        *declarations.entry(name.to_owned()).or_default() += 1;
+        if matches!(ty, Some(JavaType::Class(target)) if interfaces.contains_key(target)) {
+            sam_locals.insert(name.to_owned());
+        }
     });
     for (_, name) in parameters {
         *declarations.entry(name.clone()).or_default() += 1;
@@ -229,7 +234,7 @@ fn lower(
             }
             _ => {}
         },
-        &mut |_| {},
+        &mut |_, _| {},
     );
     let mut scope = ClosureScope {
         known: parameters
@@ -248,6 +253,7 @@ fn lower(
         helpers,
         declarations: &declarations,
         writes: &writes,
+        runtime_rebinding: !sam_locals.is_disjoint(&writes),
     };
     link_block(&mut linker, body, &mut scope)
 }
@@ -268,6 +274,7 @@ struct ClosureLinker<'a, F> {
     helpers: &'a mut Vec<JavaMethod>,
     declarations: &'a BTreeMap<String, usize>,
     writes: &'a Names,
+    runtime_rebinding: bool,
 }
 
 fn link_block(
@@ -288,12 +295,14 @@ fn link_block(
                 if target != &callable.interface {
                     return Err(error("local closure alias must use its declared SAM type"));
                 }
-                if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
+                if linker.declarations.get(name) != Some(&1) {
                     return Err(error("local closure may not be shadowed or rebound"));
                 }
-                // An alias shares the existing invocation and its acquired captures.
                 scope.callables.insert(name.clone(), callable.clone());
                 scope.local_names.insert(name.clone());
+                if linker.runtime_rebinding {
+                    lowered.push(stmt);
+                }
                 continue;
             }
         }
@@ -304,7 +313,7 @@ fn link_block(
             ..
         } = &stmt
         {
-            if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
+            if linker.declarations.get(name) != Some(&1) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
             let sam = linker.interfaces.get(target).ok_or_else(|| {
@@ -362,7 +371,12 @@ fn link_block(
                 .iter()
                 .map(|(_, name)| JavaExpr::Ident(name.clone()))
                 .collect();
-            parameters.push((receiver_type.clone(), snapshot.clone()));
+            let capture = (receiver_type.clone(), snapshot.clone());
+            if linker.runtime_rebinding {
+                parameters.insert(0, capture);
+            } else {
+                parameters.push(capture);
+            }
             linker.helpers.push(make_helper(
                 sam,
                 &helper,
@@ -373,17 +387,12 @@ fn link_block(
                     args,
                 },
             ));
-            scope.local_names.insert(name.clone());
-            scope.callables.insert(
-                name.clone(),
-                Callable {
-                    interface: target.clone(),
-                    member: sam.name.clone(),
-                    helper,
-                    arity: sam.params.len(),
-                    captured: vec![snapshot],
-                },
-            );
+            let closure = bind_closure(scope, name, target, sam, helper, vec![snapshot]);
+            if linker.runtime_rebinding {
+                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { unreachable!() };
+                *initializer = Some(closure);
+                lowered.push(stmt);
+            }
             continue;
         }
         let lambda = match &stmt {
@@ -396,7 +405,7 @@ fn link_block(
             _ => None,
         };
         if let Some((ty, name, lambda_params, value)) = lambda {
-            if linker.declarations.get(name) != Some(&1) || linker.writes.contains(name) {
+            if linker.declarations.get(name) != Some(&1) {
                 return Err(error("local closure may not be shadowed or rebound"));
             }
             let JavaType::Class(target) = ty else {
@@ -438,12 +447,7 @@ fn link_block(
                 )?;
             }
             let captured = free.difference(&formals).cloned().collect::<Vec<_>>();
-            let mut helper_params = sam
-                .params
-                .iter()
-                .zip(lambda_params)
-                .map(|((ty, _), name)| (ty.clone(), name.clone()))
-                .collect::<Vec<_>>();
+            let mut helper_params = Vec::new();
             for capture in &captured {
                 if linker.writes.contains(capture) || linker.declarations.get(capture) != Some(&1) {
                     return Err(error("captured local is not effectively final"));
@@ -457,29 +461,41 @@ fn link_block(
                     })?;
                 helper_params.push((ty.clone(), capture.clone()));
             }
+            let arguments = sam.params.iter().zip(lambda_params)
+                .map(|((ty, _), name)| (ty.clone(), name.clone()));
+            if linker.runtime_rebinding {
+                helper_params.extend(arguments);
+            } else {
+                helper_params = arguments.chain(helper_params).collect();
+            }
             // Angle brackets and colon cannot appear in a source identifier.
             let helper = format!("<lambda:{}>", linker.helpers.len());
             linker.helpers.push(make_helper(sam, &helper, helper_params, value.clone()));
-            scope.local_names.insert(name.clone());
-            scope.callables.insert(
-                name.clone(),
-                Callable {
-                    interface: target.clone(),
-                    member: sam.name.clone(),
-                    helper,
-                    arity: lambda_params.len(),
-                    captured,
-                },
-            );
+            let closure = bind_closure(scope, name, target, sam, helper, captured);
+            if linker.runtime_rebinding {
+                let JavaStatement::VarDecl { initializer, .. } = &mut stmt else { unreachable!() };
+                *initializer = Some(closure);
+                lowered.push(stmt);
+            }
             continue;
         }
         match &mut stmt {
+            JavaStatement::Assign { target: JavaExpr::Ident(name), value, is_compound }
+                if scope.callables.contains_key(name) => {
+                let assigned = match value {
+                    JavaExpr::Ident(source) => scope.callables.get(source),
+                    _ => None,
+                };
+                if *is_compound || !assigned.is_some_and(|source| source.interface == scope.callables[name].interface) {
+                    return Err(error("local closure assignment requires its declared SAM type"));
+                }
+            }
             JavaStatement::If {
                 cond,
                 then_block,
                 else_block,
             } => {
-                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables))?;
+                walk_expr(cond, &mut |expr| rewrite(expr, &scope.callables, linker.runtime_rebinding))?;
                 for arm in std::iter::once(then_block).chain(else_block.iter_mut()) {
                     link_block(linker, arm, &mut scope.clone())?;
                 }
@@ -487,8 +503,8 @@ fn link_block(
             JavaStatement::Block(block) => link_block(linker, block, &mut scope.clone())?,
             _ => walk(
                 std::slice::from_mut(&mut stmt),
-                &mut |expr| rewrite(expr, &scope.callables),
-                &mut |_| {},
+                &mut |expr| rewrite(expr, &scope.callables, linker.runtime_rebinding),
+                &mut |_, _| {},
             )?,
         }
         if let JavaStatement::VarDecl {
@@ -507,6 +523,27 @@ fn link_block(
     }
     *body = lowered;
     Ok(())
+}
+
+fn bind_closure(
+    scope: &mut ClosureScope, name: &str, interface: &str, sam: &JavaMethod,
+    helper: String, captures: Vec<String>,
+) -> JavaExpr {
+    scope.local_names.insert(name.to_owned());
+    scope.callables.insert(name.to_owned(), Callable {
+        interface: interface.to_owned(),
+        member: sam.name.clone(),
+        helper: helper.clone(),
+        captured: captures.clone(),
+        parameters: sam.params.iter().map(|(ty, _)| ty.clone()).collect(),
+        returns: sam.return_type.clone(),
+    });
+    JavaExpr::LinkedClosure {
+        java_type: JavaType::Class(interface.to_owned()),
+        helper,
+        captures: captures.into_iter().map(JavaExpr::Ident).collect(),
+        arity: sam.params.len(),
+    }
 }
 
 fn make_helper(
@@ -567,7 +604,7 @@ fn initialize_captured_blanks(
                         mentioned = true;
                     }
                 },
-                &mut |_| {},
+                &mut |_, _| {},
             );
             if mentioned {
                 found = Some(i);
@@ -807,7 +844,7 @@ fn reads(expr: &JavaExpr, out: &mut Names) -> Result<(), String> {
     Ok(())
 }
 
-fn rewrite(expr: &mut JavaExpr, callables: &Callables) -> Result<(), String> {
+fn rewrite(expr: &mut JavaExpr, callables: &Callables, runtime_rebinding: bool) -> Result<(), String> {
     use JavaExpr::*;
     match expr {
         LocalLambda { .. } => {
@@ -830,17 +867,22 @@ fn rewrite(expr: &mut JavaExpr, callables: &Callables) -> Result<(), String> {
         } => {
             if let Some(Ident(name)) = target.as_deref() {
                 if let Some(callable) = callables.get(name) {
-                    if *method != callable.member || args.len() != callable.arity {
+                    if *method != callable.member || args.len() != callable.parameters.len() {
                         return Err(error(
                             "call does not match the local closure's declared SAM",
                         ));
                     }
-                    *target = None;
-                    *method = callable.helper.clone();
-                    // Lexical bindings are proved effectively final.
-                    // Reading them after the real arguments cannot change the
-                    // captured value or add an observable action.
-                    args.extend(callable.captured.iter().cloned().map(Ident));
+                    if runtime_rebinding {
+                        *expr = LinkedClosureCall {
+                            name: name.clone(), args: std::mem::take(args),
+                            parameters: callable.parameters.clone(), returns: callable.returns.clone(),
+                        };
+                    } else {
+                        *target = None;
+                        *method = callable.helper.clone();
+                        // Immutable lexical captures can be read after acquiring call arguments.
+                        args.extend(callable.captured.iter().cloned().map(Ident));
+                    }
                 }
             }
         }
@@ -852,7 +894,7 @@ fn rewrite(expr: &mut JavaExpr, callables: &Callables) -> Result<(), String> {
 fn scan(
     body: &mut [JavaStatement],
     visit: &mut impl FnMut(&mut JavaExpr),
-    declare: &mut impl FnMut(&str),
+    declare: &mut impl FnMut(&str, Option<&JavaType>),
 ) {
     let result: Result<(), std::convert::Infallible> = walk(
         body,
@@ -873,15 +915,15 @@ fn scan(
 fn walk<E>(
     body: &mut [JavaStatement],
     visit: &mut impl FnMut(&mut JavaExpr) -> Result<(), E>,
-    declare: &mut impl FnMut(&str),
+    declare: &mut impl FnMut(&str, Option<&JavaType>),
 ) -> Result<(), E> {
     use JavaStatement::*;
     for stmt in body {
         match stmt {
             VarDecl {
-                name, initializer, ..
+                name, java_type, initializer, ..
             } => {
-                declare(name);
+                declare(name, Some(java_type));
                 if let Some(expr) = initializer {
                     walk_expr(expr, visit)?;
                 }
@@ -956,7 +998,7 @@ fn walk<E>(
                 body,
                 ..
             } => {
-                declare(var_name);
+                declare(var_name, None);
                 walk_expr(iterable, visit)?;
                 walk(body, visit, declare)?;
             }
@@ -971,7 +1013,7 @@ fn walk<E>(
                 }
                 walk(body, visit, declare)?;
                 for clause in catches {
-                    declare(&clause.var_name);
+                    declare(&clause.var_name, None);
                     walk(&mut clause.body, visit, declare)?;
                 }
                 if let Some(body) = finally_block {
@@ -1001,7 +1043,7 @@ fn walk_expr<E>(
     match expr {
         Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
         ScopedLocalValue { declaration, value } => {
-            walk(std::slice::from_mut(declaration.as_mut()), visit, &mut |_| {})?;
+            walk(std::slice::from_mut(declaration.as_mut()), visit, &mut |_, _| {})?;
             walk_expr(value, visit)?;
         }
         LocalLambda { value, .. }
@@ -1018,7 +1060,8 @@ fn walk_expr<E>(
                 walk_expr(arg, visit)?;
             }
         }
-        New { args: elements, .. } | ArrayInitializer { elements, .. } => {
+        New { args: elements, .. } | ArrayInitializer { elements, .. }
+        | LinkedClosure { captures: elements, .. } | LinkedClosureCall { args: elements, .. } => {
             for value in elements {
                 walk_expr(value, visit)?;
             }

@@ -751,7 +751,7 @@ impl Names<'_> {
         match value {
             Lit(_) | Ident(_) | LocalBoundMethodReference { .. } => {}
             // Closure binding introduces this wrapper after linking its original block.
-            ScopedLocalValue { .. } => {}
+            ScopedLocalValue { .. } | LinkedClosure { .. } | LinkedClosureCall { .. } => {}
             LocalLambda { parameters, value } => {
                 let mut declared = locals.clone();
                 declared.extend(parameters.iter().cloned());
