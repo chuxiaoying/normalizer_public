@@ -266,6 +266,7 @@ impl JavaProgram {
                 })
                 .collect();
             for field in class.fields.iter_mut().chain(&mut class.record_static_fields) {
+                scope.check_intrinsic_annotations(&field.annotations, &types);
                 if scope.bind_public_bootstrap_allocation(field) {
                     continue;
                 }
@@ -284,6 +285,10 @@ impl JavaProgram {
             for method in &mut class.methods {
                 let mut method_types = types.clone();
                 method_types.extend(method.type_parameters.iter().cloned());
+                scope.check_intrinsic_annotations(&method.annotations, &method_types);
+                for annotations in method.param_annotations.values() {
+                    scope.check_intrinsic_annotations(annotations, &method_types);
+                }
                 let mut values = member_names.clone();
                 for (parameter, name) in &mut method.params {
                     scope.ty(parameter, &method_types);
@@ -446,7 +451,9 @@ impl Names<'_> {
             .split_once('.')
             .map_or((raw, ""), |(head, tail)| (head, tail));
         if let Some(import) = self.imports.get(short) {
-            if PlatformCarrier::from_qualified_name(import).is_some() {
+            if import == NORMALIZER_INTRINSICS_IMPORT
+                || PlatformCarrier::from_qualified_name(import).is_some()
+            {
                 return None;
             }
             let candidate = if tail.is_empty() {
@@ -599,6 +606,29 @@ impl Names<'_> {
             }
             JavaType::Array(item) => self.ty(item, types),
             JavaType::Primitive(_) | JavaType::Platform(_) | JavaType::Void => {}
+        }
+    }
+
+    fn check_intrinsic_annotations(&self, annotations: &[AnnotationRef], types: &BTreeSet<String>) {
+        for annotation in annotations {
+            let name = annotation.name();
+            let head = if name
+                .strip_prefix(NORMALIZER_INTRINSICS_IMPORT)
+                .is_some_and(|tail| tail.starts_with('.'))
+            {
+                "normalizer"
+            } else if name.starts_with("N.")
+                && self.imports.get("N").is_some_and(|name| name == NORMALIZER_INTRINSICS_IMPORT)
+            {
+                "N"
+            } else {
+                continue;
+            };
+            if types.contains(head) || self.declared_name(head).is_some() {
+                self.issue.borrow_mut().get_or_insert_with(|| {
+                    format!("[NORM-INTRINSIC-SHADOW] @{name}: {head} resolves to a source type")
+                });
+            }
         }
     }
 
@@ -785,8 +815,10 @@ impl Names<'_> {
                     java_type,
                     initializer,
                     name,
+                    nullable,
                     ..
                 } => {
+                    self.check_intrinsic_annotations(nullable.as_slice(), types);
                     self.ty(java_type, types);
                     locals.insert(name.clone());
                     if let Some(value) = initializer {

@@ -223,7 +223,7 @@ fn closed_startup_body<'a>(
             java_type: JavaType::Primitive(ty),
             name,
             initializer: Some(value),
-            nullable: false,
+            nullable: None,
             ..
         } => {
             use StartupType::*;
@@ -554,7 +554,7 @@ impl SourceReceiver {
                         name: slot,
                         initializer: Some(value),
                         is_final: *is_final,
-                        nullable: *nullable,
+                        nullable: nullable.clone(),
                     });
                     continue;
                 }

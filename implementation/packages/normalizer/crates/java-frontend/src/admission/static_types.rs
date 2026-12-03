@@ -2266,7 +2266,7 @@ impl Admission<'_> {
                     let actual = self.expression(value, scope)?;
                     let ty = self.inferred_local_type(value, actual, scope).ok_or_else(||
                         self.diagnostic("NORM-SOURCE-TYPE", "var initializer has no supported standalone source type"))?;
-                    if *nullable && matches!(ty, JavaType::Primitive(_)) {
+                    if nullable.is_some() && matches!(ty, JavaType::Primitive(_)) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "nullable local requires a reference type"));
                     }
                     scope.insert(name.clone(), Binding {

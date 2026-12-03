@@ -907,11 +907,13 @@ use simulator_parser::NORMALIZER_INTRINSICS_IMPORT as N_IMPORT;
 /// Refuse counterfeit official definitions and ambiguous local bindings.
 fn validate_official_namespace(program: &JavaProgram) -> Result<(), String> {
     let counterfeit_namespace = program.classes().iter().any(|class| {
-        let name = class.full_name();
-        name == N_IMPORT
-            || name
+        let package = class.package();
+        package == N_IMPORT
+            || package
                 .strip_prefix(N_IMPORT)
                 .is_some_and(|tail| tail.starts_with('.'))
+            || package == "normalizer.intrinsics"
+                && class.simple_name().split('.').next() == Some("N")
     });
     if let Some(class) = program
         .classes()

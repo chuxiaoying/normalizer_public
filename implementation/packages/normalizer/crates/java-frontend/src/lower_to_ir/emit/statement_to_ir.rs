@@ -160,7 +160,7 @@ impl Lowering<'_> {
                             .local_domain(java_type)
                             .or_else(|| self.projected_row_domain(java_type))?,
                     };
-                    let expected = if expected == Domain::Text && *nullable {
+                    let expected = if expected == Domain::Text && nullable.is_some() {
                         Domain::NullableText
                     } else {
                         expected
@@ -583,7 +583,7 @@ impl Lowering<'_> {
                 } => {
                     let shape = self.local_domain(java_type).map(|shape| {
                         if shape == Domain::Text
-                            && (*nullable
+                            && (nullable.is_some()
                                 || (matches!(
                                     returns,
                                     Domain::Bool | Domain::Integer | Domain::NullableText
@@ -607,7 +607,7 @@ impl Lowering<'_> {
                     };
                     let (expected, value) = if java_type.is_inferred_local() {
                         let (actual, value) = self.expression(initializer, scope)?;
-                        let declared = if actual == Domain::Text && *nullable {
+                        let declared = if actual == Domain::Text && nullable.is_some() {
                             Domain::NullableText
                         } else {
                             actual

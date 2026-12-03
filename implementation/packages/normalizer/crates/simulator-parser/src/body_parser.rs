@@ -767,7 +767,7 @@ impl<'a> Parser<'a> {
                 name,
                 initializer: Some(initializer),
                 is_final: true,
-                nullable: false,
+                nullable: None,
             }))
         } else {
             None
@@ -972,11 +972,9 @@ impl<'a> Parser<'a> {
                 && (annotation.name() == "normalizer.intrinsics.N.Nullable"
                     || (self.official_n && annotation.name() == "N.Nullable"))
         };
-        let nullable_count = annotations
-            .iter()
-            .filter(|annotation| nullable_marker(annotation))
-            .count();
-        if nullable_count > 1
+        let mut markers = annotations.iter().filter(|annotation| nullable_marker(annotation));
+        let nullable = markers.next().cloned();
+        if markers.next().is_some()
             || annotations.iter().any(|annotation| {
                 annotation.name() != "java.lang.SuppressWarnings" && !nullable_marker(annotation)
             })
@@ -996,7 +994,7 @@ impl<'a> Parser<'a> {
 
         // This marker describes the local's reference domain and does not
         // initialize it. Assignment and normal branch selection remain required.
-        if nullable_count == 1 && matches!(ty, JavaType::Primitive(_)) {
+        if nullable.is_some() && matches!(ty, JavaType::Primitive(_)) {
             return Err(self.err_at(
                 annotation_at,
                 "[JAVA-LOCAL-ANNOTATION] nullable local requires a reference type",
@@ -1026,7 +1024,7 @@ impl<'a> Parser<'a> {
             let ty2 = parse_array_type_suffix(self, base_ty.clone())
                 .ok_or_else(|| self.err("expected ']' in array declarator"))?;
             self.skip_ws();
-            if nullable_count == 1 && matches!(ty2, JavaType::Primitive(_)) {
+            if nullable.is_some() && matches!(ty2, JavaType::Primitive(_)) {
                 return Err(self.err_at(
                     annotation_at,
                     "[JAVA-LOCAL-ANNOTATION] nullable local requires a reference type",
@@ -1038,7 +1036,7 @@ impl<'a> Parser<'a> {
                 java_type: ty2,
                 initializer: i2,
                 is_final,
-                nullable: nullable_count == 1,
+                nullable: nullable.clone(),
             });
             self.skip_ws();
         }
@@ -1049,7 +1047,7 @@ impl<'a> Parser<'a> {
             java_type: ty,
             initializer: init,
             is_final,
-            nullable: nullable_count == 1,
+            nullable,
         };
         Ok(Some((main, extras)))
     }

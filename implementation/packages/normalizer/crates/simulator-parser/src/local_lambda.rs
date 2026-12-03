@@ -342,7 +342,7 @@ fn link_block(
                 name: snapshot.clone(),
                 initializer: Some(JavaExpr::Ident(receiver.clone())),
                 is_final: true,
-                nullable: false,
+                nullable: None,
             });
             lowered.push(JavaStatement::If {
                 cond: JavaExpr::BinOp {
@@ -556,7 +556,7 @@ fn initialize_captured_blanks(
             index += 1;
             continue;
         }
-        let (ty, name, nullable) = (java_type.clone(), name.clone(), *nullable);
+        let (ty, name, nullable) = (java_type.clone(), name.clone(), nullable.clone());
         let mut found = None;
         for (i, stmt) in body.iter_mut().enumerate().skip(index + 1) {
             let mut mentioned = false;

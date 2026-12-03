@@ -114,6 +114,69 @@ fn nullable_record_parameter_return_keeps_the_borrowed_reference() {
 }
 
 #[test]
+fn official_import_and_same_named_nested_intrinsic_class_keep_their_bindings() {
+    let lowered = lower(
+        r#"import normalizer.intrinsics.N;
+         class normalizer {
+             static class intrinsics {
+                 static class N { static String label() { return "source"; } }
+             }
+         }
+         class Entry {
+             static String run(@N.Nullable String value) {
+                 return value == null ? normalizer.intrinsics.N.label() : N.trim(" text ");
+             }
+         }"#,
+    );
+    assert_eq!(lowered.context.parameters["value"].ty, "text?");
+    let Node::If { then, otherwise, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the null guard and original arms");
+    };
+    assert!(matches!(then.as_ref(), Node::Invoke { function, args }
+        if function == "normalizer.intrinsics.N.label" && args.is_empty()));
+    assert!(matches!(otherwise.as_ref(), Node::TrimText { .. }));
+}
+
+#[test]
+fn source_type_qualifiers_do_not_bind_official_annotations() {
+    for entry in [
+        "class Entry {
+             @normalizer.intrinsics.N.Nullable String label;
+             static int run() { return 0; }
+         }",
+        "class Entry {
+             @normalizer.intrinsics.N.Nullable static String run() { return null; }
+         }",
+        "class Entry {
+             static int run(@normalizer.intrinsics.N.Nullable String value) { return 0; }
+         }",
+        "class Entry {
+             static int run() {
+                 @normalizer.intrinsics.N.Nullable String value = null;
+                 return 0;
+             }
+         }",
+        "class Entry {
+             static class N {}
+             static int run(@N.Nullable String value) { return 0; }
+         }",
+    ] {
+        let source = format!(
+            "import normalizer.intrinsics.N;
+             class normalizer {{ static class intrinsics {{ static class N {{}} }} }}
+             {entry}"
+        );
+        let error = lower_at(&source, "src/Entry.java#Entry.run")
+            .err()
+            .expect("source qualifiers must not activate official annotations");
+        assert!(
+            error.contains("[NORM-INTRINSIC-SHADOW]") && error.contains("resolves to a source type"),
+            "{error}"
+        );
+    }
+}
+
+#[test]
 fn platform_imports_and_same_named_nested_classes_keep_their_bindings() {
     let lowered = lower(
         "import java.math.BigDecimal;
