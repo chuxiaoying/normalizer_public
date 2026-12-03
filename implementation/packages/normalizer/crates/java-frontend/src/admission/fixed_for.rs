@@ -264,6 +264,9 @@ fn stride_body_value(value: &E) -> bool {
                 .as_deref()
                 .is_none_or(|receiver| matches!(receiver, E::Ident(_)))), true, "unobserved condition R39"); args.iter().all(stride_body_value) }
         }
+        E::ArrayAccess { target, index } => {
+            matches!(target.as_ref(), E::Ident(_)) && closed_integer_value(index)
+        }
         E::BinOp {
             op: B::Add | B::Sub | B::Mul,
             left,
@@ -273,19 +276,35 @@ fn stride_body_value(value: &E) -> bool {
     }
 }
 
-/// A native while/do header and an adjacent, actually executed literal
-/// declaration prove a finite count only when every continuing body ends
-/// with the same closed update. The caller emits the original condition
-/// and body; the proof does not compute any business value.
+/// A native while/do header and its executed literal declaration prove a
+/// finite count when later initializers leave the counter untouched and
+/// the body ends with the same closed update on every continuing path.
 pub(crate) fn fixed_while_count(
-    initial: &S,
+    preceding: &[S],
     cond: &E,
     body: &[S],
     post: bool,
 ) -> Option<usize> {
-    let (counter, ty, initial) = declares_counter(initial)?;
-    counter_type(ty, initial)?;
     let (update, prefix) = body.split_last()?;
+    let target = match update {
+        S::Assign { target, .. } => target,
+        S::ExprStmt(E::Assign { target, .. } | E::UnaryOp { operand: target, .. }) => target,
+        _ => return None,
+    };
+    let E::Ident(counter) = target else {
+        return None;
+    };
+    let mut preceding = preceding.iter().rev();
+    let initial = loop {
+        let (name, ty, value) = declares_counter(preceding.next()?)?;
+        if name == counter {
+            counter_type(ty, value)?;
+            break literal(value)?;
+        }
+        if !closed_integer_value(value) {
+            return None;
+        }
+    };
     if !prefix.iter().all(|statement| {
         matches!(statement,
             S::Assign { target: E::Ident(name), value, .. }
@@ -306,7 +325,7 @@ pub(crate) fn fixed_while_count(
     let inclusive = comparison_includes_bound(op, step)?;
     // A post-test loop takes its first real body/update before it looks
     // at the condition. The remaining proof starts at that updated value.
-    let start = literal(initial)? + if post { step } else { 0 };
+    let start = initial + if post { step } else { 0 };
     usize::try_from(literal_iterations(start, literal(end)?, step, inclusive)).ok()
 }
 

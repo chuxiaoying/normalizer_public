@@ -947,17 +947,16 @@ impl Lowering<'_> {
                     (Action::LeaveRegion { target }, true)
                 }
                 S::While { cond, body } | S::DoWhile { cond, body }
-                    if index > 0
-                        && crate::admission::fixed_for::fixed_while_count(
-                            &statements[index - 1],
-                            cond,
-                            body,
-                            matches!(statement, S::DoWhile { .. }),
-                        )
-                        .is_some() =>
+                    if crate::admission::fixed_for::fixed_while_count(
+                        &statements[..index],
+                        cond,
+                        body,
+                        matches!(statement, S::DoWhile { .. }),
+                    )
+                    .is_some() =>
                 {
                     let max_iterations = crate::admission::fixed_for::fixed_while_count(
-                        &statements[index - 1],
+                        &statements[..index],
                         cond,
                         body,
                         matches!(statement, S::DoWhile { .. }),

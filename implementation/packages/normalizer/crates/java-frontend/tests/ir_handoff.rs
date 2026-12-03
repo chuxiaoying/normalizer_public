@@ -1751,6 +1751,41 @@ fn nonliteral_post_condition_and_slot_update_are_not_executed_at_handoff() {
 }
 
 #[test]
+fn bounded_while_keeps_the_array_read_before_the_counter_update() {
+    let lowered = lower(
+        "class Entry {
+             static int run(int[] values) {
+                 int index = 0;
+                 int result = 0;
+                 while (index < 2) {
+                     result = values[index];
+                     index++;
+                 }
+                 return result;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the native while loop in the executable frame");
+    };
+    let [Action::Let { name: counter, .. }, Action::Let { name: result, .. },
+        Action::BoundedLoop { max_iterations: 2, setup, condition, update, body },
+        Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the initial declarations and original loop");
+    };
+    assert_eq!(counter, "index");
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(condition, Node::Lt { left, .. }
+        if matches!(left.as_ref(), Node::Var { name } if name == counter)));
+    assert!(matches!(body.as_slice(), [
+        Action::AssignLocal { name, value: Node::ArrayRead { array, index, .. } },
+        Action::Discard { value: Node::UpdateIntegerLocal { name: changed, delta: 1, .. } },
+    ] if name == result && changed == counter
+        && matches!(array.as_ref(), Node::Var { name } if name == "values")
+        && matches!(index.as_ref(), Node::Var { name } if name == counter)));
+}
+
+#[test]
 fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
     let lowered = lower(
         "class Entry {
