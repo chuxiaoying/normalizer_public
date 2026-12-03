@@ -1,0 +1,29 @@
+design/chapters/08-统一定形.md
+  s_85b97adf1e602f::t_e7ae0c8c941d8a 333-334
+implementation/packages/normalizer/crates/math/src/domains/decimal.rs
+  s_85b97adf1e602f::t_50d2ed59765820 277
+implementation/packages/normalizer/crates/math/src/expr.rs
+  s_85b97adf1e602f::t_e43b50ad01f559 569-572,610-613
+tests/e2e/cases/compositions/collections-and-expression-simplification/composition-filter-boolean-equation/Filter.run/selected-exact-quantity-remains-ordered-in-a-product-bound/case.yaml
+  s_85b97adf1e602f::t_85c97308fa3e66 14
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/chosen-exact-rate-multiplies-the-whole-branch-value/case.yaml
+  s_85b97adf1e602f::t_88dc4805231e60 12
+tests/e2e/cases/topics/number-domain/number-decimal-rounding/DecimalPrice.roundPrice/var-keeps-the-intrinsic-decimal-product-until-explicit-rounding/case.yaml
+  s_85b97adf1e602f::t_fc79164d4556a2 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "0e8fb7ea318ad869fc2f0f30fcc6928c678bf031",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
