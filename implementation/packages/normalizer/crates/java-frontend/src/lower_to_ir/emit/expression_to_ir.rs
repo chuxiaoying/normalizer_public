@@ -2,6 +2,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use normalizer_ir::carrier::{SignedShift, WordWidth};
 use super::*;
+use crate::decimal_bindings::RoundMode;
 
 fn literal_word_width(expression: &J) -> Option<WordWidth> {
     Some(if expression.literal_word_is_long()? {
@@ -12,6 +13,61 @@ fn literal_word_width(expression: &J) -> Option<WordWidth> {
 }
 
 impl<'a> Lowering<'a> {
+    pub(super) fn fresh_scoped_slot(&mut self, purpose: &str) -> String {
+        let slot = format!("<{purpose}:{}>", self.next_scoped_slot);
+        self.next_scoped_slot += 1;
+        slot
+    }
+
+    fn round_with_mode(&mut self, mode: RoundMode<'_>, value: &Node, scale: &Node, scope: &Scope) -> Option<Node> {
+        Some(match mode {
+            RoundMode::Fixed(mode) => Node::DecimalRound {
+                value: Box::new(value.clone()),
+                scale: Box::new(scale.clone()),
+                mode,
+            },
+            RoundMode::Conditional { condition, when_true, when_false } => {
+                let (domain, condition) = self.expression(condition, scope)?;
+                let (Domain::Bool, condition) = domain.unbox(condition) else {
+                    return None;
+                };
+                Node::If {
+                    cond: Box::new(condition),
+                    then: Box::new(self.round_with_mode(*when_true, value, scale, scope)?),
+                    otherwise: Box::new(self.round_with_mode(*when_false, value, scale, scope)?),
+                }
+            }
+        })
+    }
+
+    fn decimal_round(&mut self, mode: RoundMode<'_>, value: Node, scale: Node, scope: &Scope) -> Option<Node> {
+        if let RoundMode::Fixed(mode) = mode {
+            return Some(Node::DecimalRound {
+                value: Box::new(value),
+                scale: Box::new(scale),
+                mode,
+            });
+        }
+        // Java acquires the first two arguments before evaluating the mode.
+        // Only read those same acquired values in the selected rounding arm.
+        let value_name = self.fresh_scoped_slot("round-value");
+        let scale_name = self.fresh_scoped_slot("round-scale");
+        let value_ref = Node::Var { name: value_name.clone() };
+        let scale_ref = Node::Var { name: scale_name.clone() };
+        let body = self.round_with_mode(mode, &value_ref, &scale_ref, scope)?;
+        Some(Node::LetValue {
+            name: value_name,
+            initializer: Box::new(value),
+            body: Box::new(Node::LetValue {
+                name: scale_name,
+                initializer: Box::new(scale),
+                body: Box::new(body),
+                returns: Ty::Decimal,
+            }),
+            returns: Ty::Decimal,
+        })
+    }
+
     fn concat_operand(&self, source: &J, domain: Domain, value: Node) -> (Domain, Node) {
         if domain == Domain::Integer && self.evidence.call_site_bindings.integer_string_operand(source) {
             (Domain::Text, Node::TextFromInteger { value: Box::new(value) })
@@ -1034,7 +1090,7 @@ impl<'a> Lowering<'a> {
                 )
                 .is_some() =>
             {
-                use crate::decimal_bindings::{decimal_intrinsic, round_mode, DecimalIntrinsic};
+                use crate::decimal_bindings::{decimal_intrinsic, DecimalIntrinsic};
                 match (
                     decimal_intrinsic(self.program, self.owner, &format!("N.{method}"))?,
                     args.as_slice(),
@@ -1055,7 +1111,7 @@ impl<'a> Lowering<'a> {
                         )
                     }
                     (DecimalIntrinsic::Round, [value, scale, mode]) => {
-                        let mode = round_mode(mode)?;
+                        let mode = RoundMode::parse(mode)?;
                         let (Domain::Decimal, value) = self.expression(value, scope)? else {
                             return None;
                         };
@@ -1064,11 +1120,7 @@ impl<'a> Lowering<'a> {
                         };
                         (
                             Domain::Decimal,
-                            Node::DecimalRound {
-                                value: Box::new(value),
-                                scale: Box::new(scale),
-                                mode,
-                            },
+                            self.decimal_round(mode, value, scale, scope)?,
                         )
                     }
                     _ => normalizer_feedback::unreachable!(

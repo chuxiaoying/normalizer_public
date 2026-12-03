@@ -1735,8 +1735,7 @@ impl Lowering<'_> {
                     ) {
                         return None;
                     }
-                    let captured = format!("<pattern:{}>", self.next_pattern);
-                    self.next_pattern += 1;
+                    let captured = self.fresh_scoped_slot("pattern");
                     steps.push(Action::Let {
                         name: captured.clone(),
                         value: operand,

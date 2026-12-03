@@ -1294,7 +1294,7 @@ impl Admission<'_> {
                             return Ok(Kind::Number);
                         }
                         use crate::decimal_bindings::{
-                            decimal_intrinsic, round_mode, DecimalIntrinsic,
+                            decimal_intrinsic, DecimalIntrinsic, RoundMode,
                         };
                         if let Some(intrinsic) =
                             decimal_intrinsic(self.program, self.class, &callee)
@@ -1305,10 +1305,14 @@ impl Admission<'_> {
                             };
                             let operands = match (intrinsic, args.as_slice()) {
                                 (DecimalIntrinsic::Multiply, [_, _]) => &args[..],
-                                (DecimalIntrinsic::Round, [_, scale, mode])
-                                    if round_mode(mode).is_some()
-                                        && self.expression(scale, scope)? == Kind::Number =>
-                                {
+                                (DecimalIntrinsic::Round, [_, scale, mode]) => {
+                                    let mode = RoundMode::parse(mode).ok_or_else(bad)?;
+                                    if self.expression(scale, scope)? != Kind::Number {
+                                        return Err(bad());
+                                    }
+                                    mode.check_guards(&mut |guard| {
+                                        self.condition(self.expression(guard, scope)?, "rounding mode condition")
+                                    })?;
                                     &args[..1]
                                 }
                                 _ => return Err(bad()),
