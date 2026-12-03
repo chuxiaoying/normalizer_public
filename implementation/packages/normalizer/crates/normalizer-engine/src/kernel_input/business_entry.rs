@@ -97,6 +97,15 @@ impl EntryContext {
         self.dense_state_numbers || self.environment[root].exact_decimal
     }
 
+    pub(super) fn nested_inline_state(&self, root: &str) -> Option<&BTreeMap<String, Field>> {
+        if !self.dense_state_numbers {
+            return None;
+        }
+        let fields = &self.environment.get(root)?.fields;
+        fields.values().any(|field| matches!(field, Field::Record(_)))
+            .then_some(fields)
+    }
+
     pub(super) fn nominal_fields(&self, nominal: &str) -> Option<&BTreeMap<String, String>> {
         self.types.get(nominal).map(|shapes| &shapes.fields)
     }
@@ -185,7 +194,7 @@ impl EntryContext {
 
     // None means an inline record. A named (potentially nullable) record
     // can instead be a typed leaf without recursively unfolding its shape.
-    fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
+    pub(super) fn state_shape_at(&self, root: &str, fields: &[String]) -> Result<Option<&str>> {
         let state = self.environment.get(root).ok_or("undeclared state root")?;
         if state.source.is_empty() { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:181:12", None, None) }
         if state.fields.is_empty() {
@@ -453,7 +462,7 @@ impl EntryContext {
         if fields.is_empty() {
             return Ok(self.qualified("E", root));
         }
-        self.state_field(root, fields)?;
+        self.state_shape_at(root, fields)?;
         Ok(format!(
             "{}.{}",
             self.qualified("E", root),

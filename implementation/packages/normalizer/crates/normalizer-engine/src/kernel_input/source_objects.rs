@@ -4,6 +4,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
 use normalizer_feedback::Invariant as _;
+use normalizer_ir::carrier::Field;
 
 #[derive(Clone)]
 enum Origin {
@@ -201,6 +202,9 @@ impl Engine<'_> {
         let mut installed = BTreeMap::new();
         for (field, domain) in fields {
             let scalar = match domain.as_str() {
+                "number" if context.dense_state_numbers => {
+                    Some((Ty::Decimal, ScalarSymbolType::ExactDecimal))
+                }
                 "number" => Some((Ty::Integer, ScalarSymbolType::Integer)),
                 "bool" => Some((Ty::Bool, ScalarSymbolType::Boolean)),
                 "text" => Some((Ty::Text, ScalarSymbolType::Text)),
@@ -268,6 +272,72 @@ impl Engine<'_> {
             )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_objects.rs:263:1", None, None));
         }
         Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
+    }
+
+    pub(super) fn bind_inline_state_object(
+        &mut self,
+        id: i64,
+        binding: u64,
+        fields: &BTreeMap<String, Field>,
+        dense_numbers: bool,
+    ) -> Value {
+        if !self.local_object_layouts.contains_key(&id) {
+            self.install_inline_state_layout(id, binding, Vec::new(), fields, dense_numbers);
+        }
+        Value::Term(Ty::Ref, b::heap_ref(id))
+    }
+
+    fn install_inline_state_layout(
+        &mut self,
+        id: i64,
+        binding: u64,
+        path: Vec<String>,
+        fields: &BTreeMap<String, Field>,
+        dense_numbers: bool,
+    ) {
+        let mut layout = BTreeMap::new();
+        for (field, shape) in fields {
+            let mut field_path = path.clone();
+            field_path.push(field.clone());
+            let (ty, value) = match shape {
+                Field::Record(fields) => {
+                    let child = self.heap.new_path_object().id();
+                    self.install_inline_state_layout(child, binding, field_path, fields, dense_numbers);
+                    (Ty::Ref, b::heap_ref(child))
+                }
+                Field::Leaf(domain) => {
+                    let (ty, scalar) = super::actions::adapter_state_domain(domain, dense_numbers);
+                    (ty, b::sym_e_path(binding, field_path, scalar))
+                }
+            };
+            layout.insert(field.clone(), AdmittedConstant { ty, value });
+        }
+        let origin = Origin::State { binding, path, nullable: false };
+        self.source_objects.objects.insert(id, ("<inline-state-record>".into(), origin));
+        self.local_object_layouts.insert(id, layout);
+    }
+
+    pub(super) fn observe_stored_reference(&mut self, value: &Expr) -> Result<()> {
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            for (_, value) in arms {
+                self.observe_stored_reference(value)?;
+            }
+            return self.observe_stored_reference(fallback);
+        }
+        let id = value.as_heap_ref()
+            .ok_or_else(|| fail("a state record write needs an acquired reference"))?;
+        let origin = self.source_objects.objects.get(&id)
+            .and_then(|(_, origin)| borrowed_root(origin));
+        match origin {
+            Some(BorrowedRoot::Parameter(path)) => {
+                self.source_objects.compared_parameters.insert(id, path.to_owned());
+            }
+            Some(BorrowedRoot::State(binding, path)) => {
+                self.source_objects.compared_states.insert(id, (binding, path.to_vec()));
+            }
+            None => return Err(fail("a state record write needs a reference from declared input or state")),
+        }
+        Ok(())
     }
 
     fn acquire_declared_child(&mut self, parent: i64, field: &str) -> Result<()> {
@@ -434,6 +504,7 @@ impl Engine<'_> {
         if matches!(source_origin, Origin::Allocation) {
             return self.read_source_field_on_path(reference, field, path);
         }
+        let fixed_state_root = matches!(source_origin, Origin::State { path, .. } if path.is_empty());
         let source_owner = source_owner.clone();
         self.acquire_declared_child(id, field)?;
         let initial = self.read_source_field_on_path(reference, field, path)?;
@@ -451,8 +522,16 @@ impl Engine<'_> {
                     .objects
                     .get(other)
                     .is_some_and(|(owner, origin)| {
-                        owner == &source_owner
-                            && matches!(origin, Origin::State { .. } | Origin::Parameter { .. })
+                        if !matches!(origin, Origin::State { .. } | Origin::Parameter { .. }) {
+                            return false;
+                        }
+                        if !self.entry_context.dense_state_numbers {
+                            return owner == &source_owner;
+                        }
+                        let other_fixed_root = matches!(origin, Origin::State { path, .. } if path.is_empty());
+                        !(fixed_state_root && other_fixed_root)
+                            && self.local_object_layouts[other].get(field)
+                                .is_some_and(|slot| slot.ty == initial.ty())
                     })
             })
             .collect::<BTreeSet<_>>();

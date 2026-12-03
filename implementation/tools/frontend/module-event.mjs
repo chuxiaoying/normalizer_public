@@ -174,6 +174,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       });
     }
   }
+  const nestedState = Object.values(states).some(state => Object.values(state.fields).some(field => typeof field === 'object'));
+  const borrowedInputs = new Set(Object.entries(parameters).filter(([, {type}]) =>
+    synchronous && nestedState && Object.hasOwn(types, type)
+      && Object.values(types[type].fields).every(domain => Object.hasOwn(eventScalarTypes, domain) && domain !== 'void'))
+    .map(([name]) => name));
   const sourceNames = new Set();
   function collectSourceNames(node) {
     if (ts.isIdentifier(node)) sourceNames.add(node.text);
@@ -192,12 +197,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   function localObject(node, scope) {
     node = unwrapParens(node);
     if (!ts.isIdentifier(node)) return;
+    const declaration = symbol(node);
+    if (borrowedInputs.has(node.text) && inputs.get(node.text) === declaration) return true;
     const slot = scope.get(node.text);
-    if (slot?.localObject && symbol(node) === slot.declaration) return slot;
+    return slot?.localObject && declaration === slot.declaration;
   }
   function localFieldDomain(node) {
     const type = checker.getTypeAtLocation(node);
     return scalarDomain(type) ?? (isNullableTextType(type) ? 'text?' : undefined);
+  }
+  function stateRecordValue(value) {
+    if (value.op !== 'source.state_value') return false;
+    const [root, ...path] = value.path;
+    const field = path.reduce((fields, name) => fields?.[name], states[root].fields);
+    return typeof field === 'object';
   }
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
@@ -297,7 +310,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           // reads its member, and the selected fallback is acquired once.
           const receiver = lowerValue(source, scope);
           const cond = {op: 'reference_present', value: receiver};
-          const member = {op: 'value.field', value: receiver, name: key};
+          const member = localObject(source, scope)
+            ? {op: 'object_field', object: receiver, field: key, returns: eventScalarTypes[localFieldDomain(selected)]}
+            : {op: 'value.field', value: receiver, name: key};
           const fallback = lowerValue(n.right, scope);
           const fieldType = checker.getTypeOfSymbolAtLocation(field, selected);
           const then = isNullableTextType(fieldType)
@@ -652,8 +667,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             continue;
           }
         }
-        steps.push({ op: 'let', name, value: lowerValue(init, scope) });
-        scope.set(name, {declaration: dec, localObject: Boolean(localObject(init, scope))});
+        const value = lowerValue(init, scope);
+        steps.push({ op: 'let', name, value });
+        const objectAlias = action && Boolean(localObject(init, scope) || stateRecordValue(value));
+        scope.set(name, {declaration: dec, localObject: objectAlias});
         continue;
       }
       if (
@@ -913,6 +930,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     types,
     environment,
     parameters,
+    borrowedInputs,
     openReferences: [...openReceivers.keys()].map(parameter => parameter.name.text),
     returns: result,
     helpers,

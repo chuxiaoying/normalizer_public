@@ -52,7 +52,8 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     functions: {...functions, run: {
       params: Object.entries(event.parameters)
         .sort(([, a], [, b]) => a.position - b.position)
-        .map(([name, p]) => ({name, type: event.openReferences.includes(name) ? 'ts_unknown_input' : kernelType(p.type)})),
+        .map(([name, p]) => ({name, type: event.borrowedInputs.has(name) ? 'ref?'
+          : event.openReferences.includes(name) ? 'ts_unknown_input' : kernelType(p.type)})),
       returns,
       origin: {path: 'Prepared.ts', excerpt: event.excerpt},
       body: {op: event.synchronous ? 'action' : 'settled', returns, steps: event.steps}}},

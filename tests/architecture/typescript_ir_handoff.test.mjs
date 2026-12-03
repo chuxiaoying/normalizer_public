@@ -1067,6 +1067,29 @@ test('a conditional state receiver selects its own old value before the compound
   assert.deepEqual(finish.target, ['draft', 'ready']);
 });
 
+test('a nested event state field receives the acquired input reference', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    type Input = { units: number };
+    /** @N entryState */
+    const state = { inner: { units: 0 }, count: 0 };
+    export function run(input: Input): void {
+      state.inner = input;
+      input.units = 7;
+      state.count = state.inner.units;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  assert.deepEqual(ir.functions[entry].params, [{name: 'input', type: 'ref?'}]);
+  assert.deepEqual(ir.entry_contexts[entry].parameters.input, {position: 0, type: 'Input'});
+  const [replace, mutate, publish] = ir.functions[entry].body.steps;
+  const input = {op: 'var', name: 'input'};
+  assert.deepEqual(replace, {op: 'write_state', target: ['state', 'inner'], value: input});
+  assert.equal(mutate.op, 'store_object_field');
+  assert.deepEqual(mutate.object, input);
+  assert.deepEqual(publish.value, {op: 'source.state_value', path: ['state', 'inner', 'units']});
+});
+
 test('a counted event loop retains its setup, test, update and original write', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `

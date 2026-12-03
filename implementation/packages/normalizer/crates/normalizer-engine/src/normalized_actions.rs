@@ -185,7 +185,7 @@ pub fn builtin_exception(name: &str) -> bool {
 }
 // Reads and writes share the declared state domain. Nullable text keeps
 // its own symbol contract even though both carriers have Ty::Text.
-fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, ScalarSymbolType) {
+pub(super) fn adapter_state_domain(domain: &str, dense_numbers: bool) -> (Ty, ScalarSymbolType) {
     match domain {
         "bool" => (Ty::Bool, ScalarSymbolType::Boolean),
         "number" if dense_numbers => (Ty::Decimal, ScalarSymbolType::ExactDecimal),
@@ -468,9 +468,46 @@ impl Engine<'_> {
         }
     }
 
+    fn read_inline_state(&mut self, root: &str, fields: &[String], guard: &Expr) -> Result<Value> {
+        let entry = self.entry_context;
+        let layout = entry.nested_inline_state(root)
+            .expect_invariant("inline state has a declared layout");
+        let binding = self.observe_declared_state_root(root);
+        let id = self.declared_state_id(root);
+        let mut receiver = self.bind_inline_state_object(
+            id, binding, layout, entry.dense_state_number(root),
+        );
+        for field in fields {
+            let choices = self.executable_object_accesses(receiver, guard.clone())?;
+            let mut values = Vec::with_capacity(choices.len());
+            for (path, object) in choices {
+                let value = self.read_guarded_source_scalar(&object, field, &path)?;
+                values.push((path, value));
+            }
+            let Some((_, mut value)) = values.pop() else {
+                return Ok(Value::Term(Ty::Unit, b::lit_null()));
+            };
+            for (path, other) in values.into_iter().rev() {
+                value = select_symbolic(path, other, value)?;
+            }
+            receiver = value;
+        }
+        Ok(receiver)
+    }
+
     pub(super) fn read_declared_state(&mut self, target: &[String], guard: &Expr) -> Result<Value> {
         let (root, fields) = split_declared_state_path(target, "empty state read path")?;
         let context = self.entry_context;
+        if context.nested_inline_state(root).is_some() {
+            let shape = context.state_shape_at(root, fields)?;
+            if guard.as_bool() == Some(false) {
+                let ty = shape.map_or(Ty::Ref, |domain| {
+                    adapter_state_domain(domain, context.dense_state_number(root)).0
+                });
+                return Ok(Value::Term(ty, b::lit_null()));
+            }
+            return self.read_inline_state(root, fields, guard);
+        }
         if let Some(domain) = fields
             .is_empty()
             .then(|| context.bound_state_root_domain(root))
@@ -1478,15 +1515,30 @@ impl Engine<'_> {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
-                    let domain = context.state_field(root, fields).map_err(|detail| {
+                    let malformed = |detail: String| {
                         crate::preprocess::required(
                             "NORM-STATE-DECLARATION",
                             &format!("{root}.{}", fields.join(".")),
                             &detail,
                             "请在当前入口声明真实的状态字段和类型。",
                         )
-                    })?;
-                    let (expected, _) = adapter_state_domain(domain, context.dense_state_number(root));
+                    };
+                    let receiver = if context.nested_inline_state(root).is_some() {
+                        let (field, parents) = fields.split_last()
+                            .ok_or_else(|| malformed("expected a declared state field".into()))?;
+                        let shape = context.state_shape_at(root, fields).map_err(malformed)?;
+                        let object = self.read_inline_state(root, parents, &self.action_path.clone())?;
+                        Some((field, shape, object))
+                    } else {
+                        None
+                    };
+                    let domain = match &receiver {
+                        Some((_, shape, _)) => *shape,
+                        None => Some(context.state_field(root, fields).map_err(malformed)?),
+                    };
+                    let expected = domain.map_or(Ty::Ref, |domain| {
+                        adapter_state_domain(domain, context.dense_state_number(root)).0
+                    });
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
@@ -1499,14 +1551,22 @@ impl Engine<'_> {
                         self.realtime_completion.continuing_guard(),
                     ));
                     if guard.as_bool() != Some(false) {
-                        self.observe_declared_state_root(root);
-                        let reference = self.declared_state_reference(root);
-                        self.realtime_store.store_guarded(
-                            guard.clone(),
-                            reference,
-                            fields.join("."),
-                            value.clone(),
-                        );
+                        if let Some((field, _, object)) = receiver {
+                            if expected == Ty::Ref {
+                                self.observe_stored_reference(&value)?;
+                            }
+                            for (path, reference) in self.executable_object_accesses(object, guard.clone())? {
+                                self.realtime_store.store_guarded(
+                                    path, reference, field.clone(), value.clone(),
+                                );
+                            }
+                        } else {
+                            self.observe_declared_state_root(root);
+                            let reference = self.declared_state_reference(root);
+                            self.realtime_store.store_guarded(
+                                guard.clone(), reference, fields.join("."), value.clone(),
+                            );
+                        }
                         self.realtime_effects.write_state(guard, target, value);
                     }
                 }

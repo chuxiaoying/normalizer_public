@@ -4,7 +4,7 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{
     business_entry::BusinessObservations,
     business_entry::EntryContext,
-    realtime_state::{EffectOperation, EffectReceipt, TerminalOutcome},
+    realtime_state::{EffectOperation, EffectReceipt, FieldWriteTarget, TerminalOutcome},
     *,
 };
 use normalizer_feedback::Invariant as _;
@@ -204,9 +204,10 @@ pub(super) fn observations(
     let mut temporal_receipts = BTreeMap::new();
     let mut total_port_receipts = BTreeSet::new();
     let mut receipt_throw_partitions = Vec::new();
-    let validate_ids = |expr: &Expr,
-                        issued: &BTreeSet<u64>,
-                        temporals: Option<&BTreeMap<u64, usize>>|
+    let validate_expression = |expr: &Expr,
+                               issued: &BTreeSet<u64>,
+                               temporals: Option<&BTreeMap<u64, usize>>,
+                               reference_value: bool|
      -> Result<()> {
         let mut closed = true;
         let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
@@ -278,8 +279,21 @@ pub(super) fn observations(
                 };
             }
         });
-        // Named source references are permitted only as identity/null
-        // comparison operands, never as naked objects in settled output.
+        if reference_value {
+            let mut values = vec![expr];
+            while let Some(value) = values.pop() {
+                if let Some(id) = value.as_heap_ref() {
+                    heap_operands.entry(id).or_default().1 += 1;
+                } else if let Some((arms, fallback)) = value.as_total_case_when() {
+                    values.extend(arms.iter().map(|(_, value)| value));
+                    values.push(fallback);
+                } else {
+                    closed = false;
+                }
+            }
+        }
+        // Bare source identities are public only as reference-valued writes.
+        // In other expressions they can only participate in identity tests.
         need(
             closed
                 && heap_operands
@@ -288,6 +302,8 @@ pub(super) fn observations(
             "unbound local or external value in settled output",
         )
     };
+    let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>|
+        validate_expression(expr, issued, temporals, false);
     let event_identities = result
         .realtime_effects
         .observation_identities()
@@ -295,8 +311,16 @@ pub(super) fn observations(
     let mut closed_ports = BTreeMap::new();
     for event in result.realtime_effects.events() {
         validate_ids(&event.guard, &issued, None)?;
+        let reference_write = match &event.operation {
+            EffectOperation::StateWrite { target: FieldWriteTarget::EntryState(path), .. } => {
+                path.split_first().is_some_and(|(root, fields)| {
+                    matches!(entry.state_shape_at(root, fields), Ok(None))
+                })
+            }
+            _ => false,
+        };
         for arg in event.arguments() {
-            validate_ids(arg, &issued, None)?;
+            validate_expression(arg, &issued, None, reference_write)?;
         }
         // Port/state guard text is rendered before registering any receipt.
         // SQL uses its original expression formatter after projecting the SQL item.
@@ -507,7 +531,6 @@ pub(super) fn observations(
                         crate::formatting::sql::business_value::format_value(value, ctx)
                     })),
                 };
-                use super::realtime_state::FieldWriteTarget;
                 let target = match target {
                     FieldWriteTarget::EntryState(path) => entry.state_name(path)?,
                     FieldWriteTarget::Parameter(path) => entry
