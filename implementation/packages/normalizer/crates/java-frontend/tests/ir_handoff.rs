@@ -3485,6 +3485,52 @@ fn existing_resource_has_no_setup_and_releases_the_original_local() {
 }
 
 #[test]
+fn field_while_retains_its_heap_test_stores_and_final_cleanup() {
+    use normalizer_ir::carrier::AcquiredLoopLimit;
+
+    let lowered = lower(
+        "class Stock { int units = 3; }
+         class Entry {
+             static int run() {
+                 Stock stock = new Stock();
+                 int total = 0;
+                 try {
+                     while (stock.units > 0) {
+                         stock.units -= 1;
+                         total += 2;
+                     }
+                     return total;
+                 } finally { total += 1; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected original method frame");
+    };
+    let [_, _, Action::Unwind { protected, cleanup }] = steps.as_slice() else {
+        panic!("expected the allocated stock and the protected loop");
+    };
+    let [Action::BoundedLoop { acquired_bound: Some(bound), setup, condition, body, update, .. }, Action::Return { .. }] =
+        protected.as_slice() else {
+        panic!("the source loop and return must stay inside the protected region");
+    };
+    assert_eq!(bound.counter, "stock");
+    assert_eq!(bound.step, -1);
+    assert_eq!(bound.limit, AcquiredLoopLimit::FixedFieldEnd {
+        field: "units".into(), end: 0, inclusive: false,
+        limits: (i64::from(i32::MIN), i64::from(i32::MAX)),
+    });
+    assert!(setup.is_empty() && update.is_empty());
+    assert!(matches!(condition, Node::Gt { left, .. }
+        if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "units")));
+    assert!(matches!(body.as_slice(), [Action::Scope { body: store }, Action::AssignLocal { name, .. }]
+        if name == "total" && matches!(store.as_slice(),
+            [Action::Let { value: Node::Var { name: receiver }, .. }, Action::StoreObjectField { field, .. }]
+            if receiver == "stock" && field == "units")));
+    assert!(matches!(cleanup.as_slice(), [Action::AssignLocal { name, .. }] if name == "total"));
+}
+
+#[test]
 fn symbolic_while_keeps_the_original_test_and_body_with_last_iteration_evidence() {
     use normalizer_ir::carrier::AcquiredLoopLimit;
     let lowered = lower(

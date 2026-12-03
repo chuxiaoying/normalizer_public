@@ -211,12 +211,16 @@ fn induction<'a>(
 }
 
 fn counter_comparison<'a>(name: &str, cond: &'a E) -> Option<(&'a E, B)> {
+    subject_comparison(cond, |expr| is_counter(expr, name))
+}
+
+fn subject_comparison(cond: &E, is_subject: impl Fn(&E) -> bool) -> Option<(&E, B)> {
     let E::BinOp { op, left, right } = cond else {
         return None;
     };
-    if is_counter(left, name) {
+    if is_subject(left) {
         Some((right, *op))
-    } else if is_counter(right, name) {
+    } else if is_subject(right) {
         Some((
             left,
             match op {
@@ -410,6 +414,53 @@ pub(crate) fn fixed_while_count(
     // at the condition. The remaining proof starts at that updated value.
     let start = initial + if post { step } else { 0 };
     usize::try_from(literal_iterations(start, literal(end)?, step, inclusive)).ok()
+}
+
+/// A field read from the same local receiver and one exact update per trip
+/// prove a count from the value in the heap when the loop begins.
+pub(super) fn acquired_field_while<'a>(
+    cond: &E,
+    body: &[S],
+    field_type: impl Fn(&str, &str) -> Option<&'a JavaType>,
+    is_local: impl Fn(&str) -> bool,
+) -> Option<AcquiredLoopBound> {
+    let E::BinOp { left, right, .. } = cond else { return None };
+    fn field(expr: &E) -> Option<(&str, &str)> {
+        let E::FieldAccess { target, field } = expr else { return None };
+        let E::Ident(receiver) = target.as_ref() else { return None };
+        Some((receiver, field))
+    }
+    let (receiver, member) = field(left.as_ref()).or_else(|| field(right.as_ref()))?;
+    let is_counter_field = |operand: &E| field(operand) == Some((receiver, member));
+    let (end, operator) = subject_comparison(cond, is_counter_field)?;
+    let end = i64::try_from(literal(end)?).ok()?;
+    let width = declared_counter_width(field_type(receiver, member)?)?;
+    let mut step = None;
+    for statement in body {
+        let S::Assign { target, value, .. } = statement else { return None };
+        if is_counter_field(target) {
+            if step.replace(checked_stride(assignment_stride(value, &is_counter_field)?)?).is_some() {
+                return None;
+            }
+        } else if !matches!(target, E::Ident(name) if name != receiver && is_local(name))
+            || !read_only_field_loop_operand(value)
+        {
+            return None;
+        }
+    }
+    let step = step?;
+    let inclusive = comparison_includes_bound(operator, step)?;
+    let (min, max) = width.bounds();
+    Some(AcquiredLoopBound {
+        counter: receiver.into(),
+        step: i64::try_from(step).ok()?,
+        limit: AcquiredLoopLimit::FixedFieldEnd {
+            field: member.into(),
+            end,
+            inclusive,
+            limits: (i64::try_from(min).ok()?, i64::try_from(max).ok()?),
+        },
+    })
 }
 
 /// A bounded scalar induction candidate. Validation checks the shape of both
@@ -827,6 +878,25 @@ pub(crate) struct FixedFieldFor<'a> {
     progress: Option<(&'a E, i128, i128, &'a E)>,
 }
 
+fn field_loop_root(expr: &E) -> Option<&str> {
+    match expr {
+        E::Ident(name) => Some(name),
+        E::FieldAccess { target, .. } => field_loop_root(target),
+        _ => None,
+    }
+}
+
+fn read_only_field_loop_operand(expr: &E) -> bool {
+    match expr {
+        E::Ident(_) => true,
+        E::FieldAccess { target, .. } => field_loop_root(target).is_some(),
+        E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
+            read_only_field_loop_operand(left) && read_only_field_loop_operand(right)
+        }
+        _ => literal(expr).is_some(),
+    }
+}
+
 impl<'a> FixedFieldFor<'a> {
     pub fn from_header(
         init: Option<&'a S>,
@@ -834,13 +904,6 @@ impl<'a> FixedFieldFor<'a> {
         update: Option<&'a E>,
         body: &'a [S],
     ) -> Option<Self> {
-        fn root_of(expr: &E) -> Option<&str> {
-            match expr {
-                E::Ident(name) => Some(name),
-                E::FieldAccess { target, .. } => root_of(target),
-                _ => None,
-            }
-        }
         fn same_path(left: &E, right: &E) -> bool {
             match (left, right) {
                 (E::Ident(left), E::Ident(right)) => left == right,
@@ -853,18 +916,8 @@ impl<'a> FixedFieldFor<'a> {
         }
         fn field(expr: &E) -> Option<(&E, &str)> {
             let E::FieldAccess { target, field } = expr else { return None };
-            root_of(target)?;
+            field_loop_root(target)?;
             Some((target, field))
-        }
-        fn read_only_operand(expr: &E) -> bool {
-            match expr {
-                E::Ident(_) => true,
-                E::FieldAccess { target, .. } => root_of(target).is_some(),
-                E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
-                    read_only_operand(left) && read_only_operand(right)
-                }
-                _ => literal(expr).is_some(),
-            }
         }
 
         let S::ExprStmt(E::Assign { target, value, is_compound: false }) = init? else {
@@ -900,7 +953,7 @@ impl<'a> FixedFieldFor<'a> {
             name == stepped && same_path(receiver, step_root)
         }))?;
         let receivers = [start_root, test_root, step_root];
-        let roots = [root_of(start_root)?, root_of(test_root)?, root_of(step_root)?];
+        let roots = [field_loop_root(start_root)?, field_loop_root(test_root)?, field_loop_root(step_root)?];
         let mut progress = None;
 
         // Binding and scalar types are checked independently. Plain field
@@ -909,10 +962,10 @@ impl<'a> FixedFieldFor<'a> {
         for statement in body {
             let S::Assign { target, value, .. } = statement else { return None };
             match target {
-                E::Ident(name) if !roots.contains(&name.as_str()) && read_only_operand(value) => {}
+                E::Ident(name) if !roots.contains(&name.as_str()) && read_only_field_loop_operand(value) => {}
                 target if tested != member && progress.is_none() => {
                     let (writer, field_name) = field(target)?;
-                    let writer_root = root_of(writer)?;
+                    let writer_root = field_loop_root(writer)?;
                     if field_name != tested || body.iter().any(|statement| {
                         matches!(statement, S::Assign { target: E::Ident(name), .. } if name == writer_root)
                     }) {

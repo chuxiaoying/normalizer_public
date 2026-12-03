@@ -1042,10 +1042,8 @@ impl Engine<'_> {
     }
 
     fn acquired_loop_limit(
-        &self, counter: &str, step: i64, end: i64, inclusive: bool, limits: (i64, i64), frame: &Env,
+        &self, value: Expr, step: i64, end: i64, inclusive: bool, limits: (i64, i64),
     ) -> Result<usize> {
-        let value = frame.get(counter)
-            .expect_invariant("induction setup establishes its counter").scalar()?;
         let (min, max) = (i128::from(limits.0), i128::from(limits.1));
         let start = value.as_lit().and_then(|literal| literal.as_integer())
             .and_then(|integer| i128::try_from(integer).ok())
@@ -1186,7 +1184,27 @@ impl Engine<'_> {
             Some(bound) if self.node_live_path(entry.clone()).as_bool() != Some(false) => {
                 match &bound.limit {
                     AcquiredLoopLimit::FixedEnd { end, inclusive, limits } => {
-                        self.acquired_loop_limit(&bound.counter, bound.step, *end, *inclusive, *limits, &frame)?
+                        let value = frame.get(&bound.counter)
+                            .expect_invariant("induction setup establishes its counter").scalar()?;
+                        self.acquired_loop_limit(value, bound.step, *end, *inclusive, *limits)?
+                    }
+                    AcquiredLoopLimit::FixedFieldEnd { field, end, inclusive, limits } => {
+                        let field = Node::ObjectField {
+                            object: Box::new(Node::Var { name: bound.counter.clone() }),
+                            field: field.clone(),
+                            returns: Ty::Integer,
+                        };
+                        let Some((start, _)) = self.node_operand(&field, &mut frame, entry.clone())? else {
+                            self.action_path = entry;
+                            return Ok(());
+                        };
+                        let start = start.scalar()?;
+                        if start.as_lit().is_some() {
+                            self.acquired_loop_limit(start, bound.step, *end, *inclusive, *limits)?
+                        } else {
+                            // The original test can still prove a zero-trip loop.
+                            0
+                        }
                     }
                     AcquiredLoopLimit::IntegerSum { upper, accumulator } => {
                         self.execute_integer_sum_loop(&frame, env, &bound.counter, upper, accumulator)?;

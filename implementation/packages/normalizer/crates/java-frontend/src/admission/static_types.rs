@@ -2866,9 +2866,16 @@ impl Admission<'_> {
                         let is_int = |name: &str| local_type(name).is_some_and(super::java_int);
                         let is_total_local = |name: &str| matches!(local_type(name),
                             Some(JavaType::Primitive(kind)) if matches!(kind.as_str(), "int" | "long" | "boolean"));
-                        if let Some(bound) = super::fixed_for::last_while_iteration(
-                            cond, body, is_int, is_total_local,
-                        ) {
+                        let field_type = |receiver: &str, name: &str| {
+                            let class = self.source_class(local_type(receiver)?)?;
+                            let (_, field) = super::source_field(self.program, class, name)?;
+                            (!field.is_static()).then(|| field.java_type())
+                        };
+                        let bound = super::fixed_for::last_while_iteration(cond, body, is_int, is_total_local)
+                            .or_else(|| super::fixed_for::acquired_field_while(cond, body, field_type, |name| {
+                                scope.contains_key(name)
+                            }));
+                        if let Some(bound) = bound {
                             self.call_sites.borrow_mut().acquired_loop_bounds.insert(
                                 super::CallSiteBindings::site(statement), bound,
                             );

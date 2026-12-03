@@ -871,6 +871,8 @@ pub struct AcquiredLoopBound {
 #[derive(Clone, Debug, PartialEq)]
 pub enum AcquiredLoopLimit {
     FixedEnd { end: i64, inclusive: bool, limits: (i64, i64) },
+    /// The counter is a field of the object held in the bound frame slot.
+    FixedFieldEnd { field: String, end: i64, inclusive: bool, limits: (i64, i64) },
     /// An exclusive upper bound and a long accumulator. Only the private
     /// int counter and this accumulator change during a unit-step loop.
     IntegerSum { upper: String, accumulator: String },
