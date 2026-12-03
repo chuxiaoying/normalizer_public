@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/two-fields-call-the-same-pure-initializer/src/main.ts
+  s_bf25257a817dfa::t_e5defa4bb5fc80 1-9
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_410ccd131aa292 1009-1024,1026-1033
+  s_bf25257a817dfa::t_9a49216cac882d 1025
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_410ccd131aa292 480-481
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/two-fields-call-the-same-pure-initializer/case.yaml
+  s_bf25257a817dfa::t_e5defa4bb5fc80 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6b45486047c9c860bbc87cb4f6d39f949d7698d9",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
