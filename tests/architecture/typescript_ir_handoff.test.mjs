@@ -1104,7 +1104,7 @@ test('an aliased input stays the receiver of its unavailable source method', t =
 test('event IR retains unavailable input methods at their respective source statements', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `
-    type Input = { read(): number; use(value: number): void };
+    type Input = { label: string | null; read(): number; use(value: number): void };
     /** @N entryState */
     const state = { count: 0 };
     export function run(input: Input, expected: number): void {

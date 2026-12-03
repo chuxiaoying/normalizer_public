@@ -84,7 +84,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
-    if (synchronous && callableInput(parameter, checker, scalarDomain)) {
+    if (synchronous && callableInput(parameter, checker, type => isNullableTextType(type) ? 'text?' : scalarDomain(type))) {
       openReceivers.set(parameter, declared?.aliasSymbol);
       return 'unknown';
     }
