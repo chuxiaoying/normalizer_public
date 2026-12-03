@@ -208,6 +208,36 @@ fn virtual_text_result_is_checked_after_the_selected_implementation_runs() {
 }
 
 #[test]
+fn virtual_call_without_a_source_implementation_is_kept_behind_its_guard() {
+    let lowered = lower(
+        "interface Fee { int apply(int value); }
+         class Lookup {
+             static native Fee acquire();
+             static int read() { Fee receiver = Lookup.acquire(); return receiver.apply(7); }
+         }
+         class Entry {
+             static int run() { if (false) return Lookup.read(); return 7; }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source guard to reach the engine");
+    };
+    let [Action::Branch { yes, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected both the guarded call and the normal return: {steps:?}");
+    };
+    assert!(matches!(yes.as_slice(), [Action::Return { value: Node::Invoke { function, .. } }]
+        if function == "Lookup.read"));
+    let Node::Action { steps, .. } = &lowered.functions["Lookup.read"].body else {
+        panic!("expected the acquisition and the dependent virtual call");
+    };
+    assert!(matches!(steps.as_slice(),
+        [Action::Let { value: Node::UnavailableCall { target, .. }, .. },
+         Action::Return { value: Node::InvokeVirtual { targets, receiver, args, .. } }]
+        if target == "Lookup.acquire" && targets.is_empty() && args.len() == 1
+            && matches!(receiver.as_ref(), Node::Var { name } if name == "receiver")));
+}
+
+#[test]
 fn a_checked_interface_upcast_preserves_both_operands_of_reference_equality() {
     for (comparison, first, second, different) in
         [("parent == child", "parent", "child", false), ("child != parent", "child", "parent", true)]

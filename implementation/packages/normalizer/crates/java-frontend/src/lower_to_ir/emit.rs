@@ -1048,9 +1048,6 @@ impl<'a> Lowering<'a> {
             }
             targets.insert(owner.full_name(), entry);
         }
-        if targets.is_empty() {
-            return None;
-        }
         Some((
             returns,
             Node::InvokeVirtual {
