@@ -1155,46 +1155,61 @@ impl<'a> Engine<'a> {
                 let Ty::Vector(item) = &ty else {
                     return Err(fail("expected a row vector"));
                 };
-                let Ty::Record(fields) = item.as_ref() else {
-                    return Err(fail("row vector element requires named fields"));
-                };
                 let acquired = vector.scalar()?;
-                let port = fields
-                    .values()
-                    .any(|ty| ty == &Ty::Text)
-                    .then(|| self.acquired_vector_port(&acquired, guard))
-                    .flatten();
                 // A vector binds one canonical row slot; source aliases
                 // resolve paths but must not escape into PERS. Do not
                 // shadow a public input or a declared state name.
-                let mut alias = String::from("row");
+                let scalar = matches!(item.as_ref(), Ty::Integer | Ty::Decimal);
+                let mut alias = String::from(if scalar { "value" } else { "row" });
                 while self.entry_context.parameters.contains_key(&alias)
                     || self.entry_context.environment.contains_key(&alias)
                 {
                     alias.push('_');
                 }
-                let fields = fields
-                    .iter()
-                    .map(|(name, kind)| {
-                        let path = format!("{alias}.{name}");
-                        let domain = (kind == &Ty::Text)
-                            .then(|| {
-                                self.entry_context
-                                    .external_vector_field_domain(port?, &ty, name)
-                            })
-                            .flatten();
-                        let field = match kind {
-                            Ty::Integer => normalizer_feedback::unreachable!(
-                                "an admitted external record vector has no integer field"
-                            ),
-                            Ty::Decimal => b::acquired_decimal_row(path),
-                            Ty::Text if domain == Some("text?") => b::acquired_text_row(path, true),
-                            Ty::Text if domain == Some("text") => b::acquired_text_row(path, false),
-                            _ => b::row_value(path),
+                let fields = match item.as_ref() {
+                    kind @ (Ty::Integer | Ty::Decimal) => {
+                        let element = if *kind == Ty::Integer {
+                            b::acquired_integer_row(&alias)
+                        } else {
+                            b::acquired_decimal_row(&alias)
                         };
-                        (name.clone(), Value::Term(kind.clone(), field))
-                    })
-                    .collect();
+                        BTreeMap::from([(String::new(), Value::Term(kind.clone(), element))])
+                    }
+                    Ty::Record(fields) => {
+                        let port = fields.values().any(|ty| *ty == Ty::Text)
+                            .then(|| self.acquired_vector_port(&acquired, guard))
+                            .flatten();
+                        fields
+                            .iter()
+                            .map(|(name, kind)| {
+                                let path = format!("{alias}.{name}");
+                                let domain = (kind == &Ty::Text)
+                                    .then(|| {
+                                        self.entry_context
+                                            .external_vector_field_domain(port?, &ty, name)
+                                    })
+                                    .flatten();
+                                let field = match kind {
+                                    Ty::Integer => normalizer_feedback::unreachable!(
+                                        "an admitted external record vector has no integer field"
+                                    ),
+                                    Ty::Decimal => b::acquired_decimal_row(path),
+                                    Ty::Text if domain == Some("text?") => {
+                                        b::acquired_text_row(path, true)
+                                    }
+                                    Ty::Text if domain == Some("text") => {
+                                        b::acquired_text_row(path, false)
+                                    }
+                                    _ => b::row_value(path),
+                                };
+                                (name.clone(), Value::Term(kind.clone(), field))
+                            })
+                            .collect()
+                    }
+                    _ => {
+                        return Err(fail("row vector element requires named fields or a numeric scalar"));
+                    }
+                };
                 Rows {
                     input: RelationExpr::vector(acquired, &alias),
                     fields,

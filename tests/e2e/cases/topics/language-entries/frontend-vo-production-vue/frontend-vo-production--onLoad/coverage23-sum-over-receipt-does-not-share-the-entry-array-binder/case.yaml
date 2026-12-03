@@ -16,9 +16,7 @@ expected:
     - call: {external: 'src/Amounts.ts#reader.read', args: [], returns: 'number[]', result: $e_0}
     - write:
         target: state.total
-        value: |-
-          CASE
-            WHEN prefer THEN COALESCE(SUM(SELECT value FROM $e_0), 0)
-            ELSE COALESCE(SUM(SELECT value FROM local), 0)
-          END
+        value: >-
+          CASE WHEN prefer THEN COALESCE(SUM(SELECT value FROM $e_0), 0)
+          ELSE COALESCE(SUM(SELECT value FROM local), 0) END
   R: void

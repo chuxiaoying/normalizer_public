@@ -266,6 +266,10 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
     let nested = matches!(input, RelationExpr::Base {name, origin: BaseOrigin::Sequence, ..} if ctx.nested_arrays.contains(name));
     let correlated =
         matches!(input, RelationExpr::Vector {value, ..} if value.as_row_value().is_some());
+    // Direct scalar vectors use the same implicit element name as
+    // parameter sequences. A correlated vector owns an explicit row slot.
+    let scalar_vector = matches!(input, RelationExpr::Vector { value, alias }
+        if value.as_row_value().is_none() && alias.trim_end_matches('_') == "value");
     let finite_indices = r::positional::integer_domain(input).map(|domain| domain.alias);
     let from = match input {
         RelationExpr::Base {
@@ -277,6 +281,9 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             super::array_name(name, ctx).to_owned()
         }
         RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
+        RelationExpr::Vector { value, alias } if scalar_vector && alias == "value" => {
+            crate::format_expr_with_ctx(value, ctx)
+        }
         RelationExpr::Vector { value, alias } => {
             format!("{} AS {alias}", crate::format_expr_with_ctx(value, ctx))
         }
@@ -388,7 +395,13 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         return None;
     }
     let (lead, default) = ("SUM(", "0");
-    if scalar_array.is_some() || record_array || nested || correlated || finite_indices.is_some() {
+    if scalar_array.is_some()
+        || scalar_vector
+        || record_array
+        || nested
+        || correlated
+        || finite_indices.is_some()
+    {
         return Some(format!(
             "COALESCE({lead}SELECT {projection} {}), {default})",
             inline_body(&clauses)
