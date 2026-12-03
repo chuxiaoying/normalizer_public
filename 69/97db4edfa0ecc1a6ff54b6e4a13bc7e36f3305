@@ -1,0 +1,53 @@
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_f2d2956ee41b79 1267-1297
+  s_85b97adf1e602f::t_7842d55a158528 1266
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_85b97adf1e602f::t_850082a463ebbc 184-206,1000-1002,1377-1379
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_85b97adf1e602f::t_6ae264cd849cb8 356,358-363
+  s_85b97adf1e602f::t_0a94fee0c1dcf4 461,489
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/case.yaml
+  s_85b97adf1e602f::t_408ee1f62afccd 12-14,17,19,21
+  s_85b97adf1e602f::t_2350b2ef900cc4 1-11,15-16,18,20
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/covariant-store-partitions-null-bounds-and-component-failures/src/Batch.java
+  s_85b97adf1e602f::t_408ee1f62afccd 7-8
+  s_85b97adf1e602f::t_2350b2ef900cc4 1-6,9-13
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_eadb8b128d1b6d 27,112,168,615,663-664,680,1437-1441,1597
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_eadb8b128d1b6d 676-677,680,725-730
+  s_85b97adf1e602f::t_6a3d3bb134f84a 679
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_eadb8b128d1b6d 361,598-599
+implementation/packages/normalizer/crates/normalizer-ir/src/exception_catalog.rs
+  s_85b97adf1e602f::t_850082a463ebbc 11
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_85b97adf1e602f::t_850082a463ebbc 1278,1791-1802,2044-2058
+implementation/packages/normalizer/crates/simulator-parser/src/source_link.rs
+  s_85b97adf1e602f::t_850082a463ebbc 36
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_e26bf8fb7bad80 741,1418-1448
+  s_85b97adf1e602f::t_ecdabe819230c1 727-731,737-740
+  s_85b97adf1e602f::t_fff75281b841d8 732-736
+  s_85b97adf1e602f::t_41dc6a1f02c59e 351,721-723,1417
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_806f7a7c5a947f 565,573-575,629-715
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_ca40c08e3a3626 1382
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "6997db4edfa0ecc1a6ff54b6e4a13bc7e36f3305",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
