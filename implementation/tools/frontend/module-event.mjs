@@ -5,7 +5,7 @@ import { expectCondition, panic } from '../diagnostics/internal.mjs';
 import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
-import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
+import { assertTypeScript, callableInput, typeScriptProgram } from './typed-module.mjs';
 import { isOfficialNamespaceImport, standardCalls } from './standard-library.mjs';
 
 function fail(message) {
@@ -13,6 +13,7 @@ function fail(message) {
 }
 
 const parameterAliases = new Map([['boolean', 'bool'], ['string', 'text']]);
+export const eventScalarTypes = {bool: 'bool', text: 'text?', 'text?': 'text?', number: 'decimal', void: 'unit'};
 function hostType(node, checker) {
   if (!node) fail('entry and external bindings require explicit types');
   const declared = checker.getTypeAtLocation(node);
@@ -64,6 +65,10 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function entryDomain(parameter) {
     const declared = parameter.type && checker.getTypeAtLocation(parameter.type);
+    if (synchronous && callableInput(parameter, checker, scalarDomain)) {
+      openReceivers.set(parameter, declared?.aliasSymbol);
+      return 'unknown';
+    }
     if (declared?.isUnion() && declared.types.length === 2
         && declared.types.some(member => member.flags & ts.TypeFlags.Null)) {
       const name = sourceRecord(checker.getNonNullableType(declared));
@@ -75,6 +80,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   const types = Object.create(null), states = Object.create(null), parameters = Object.create(null);
   const typedIRReads = new Set();
   const inputs = new Map(), ports = new Map(), stateDeclarations = new Map();
+  const openReceivers = new Map();
   const fn = definedModuleExport(sf, entryName, fail);
   const async = fn.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword);
   // A local directive can prove definite assignment later in this pass.
@@ -106,10 +112,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     parameters[p.name] = {position, type: p.type};
     inputs.set(p.name, p.declaration);
   }
+  const openTypes = new Set(openReceivers.values());
   for (const st of sf.statements) {
     const marks = normalizerMarkers(st, message =>
       fail(`event host marks must attach to one declaration with a valid role: ${message}`));
-    if (ts.isTypeAliasDeclaration(st) && ts.isTypeLiteralNode(st.type) && !unreferencedName(st.name, sf)) {
+    if (ts.isTypeAliasDeclaration(st) && ts.isTypeLiteralNode(st.type) && !unreferencedName(st.name, sf)
+        && !openTypes.has(checker.getSymbolAtLocation(st.name))) {
       const fields = Object.create(null);
       for (const field of st.type.members) {
         if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || field.questionToken ||
@@ -200,6 +208,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (official?.name === 'currentTimeMillis' && !official.args.length)
         return {op: 'widen_integer', value: {op: 'source.clock'}};
       if (official?.name === 'trim') return {op: 'value.text_trim', value: official.args[0]};
+      const unavailable = unavailableSourceCall(n, scope);
+      if (unavailable) return unavailable;
       const resolved = localHelperCall(n, scope);
       if (resolved) return resolved;
     }
@@ -334,6 +344,25 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const port = ports.get(callee.expression.text + '.' + callee.name.text);
     if (port && symbol(callee.expression) === port.declaration
         && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
+  }
+  function unavailableSourceCall(call, scope) {
+    if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
+    const target = unwrapParens(call.expression);
+    const member = target.questionDotToken ? undefined : staticMemberName(target);
+    if (member === undefined) return;
+    const receiver = unwrapParens(target.expression);
+    if (!ts.isIdentifier(receiver) || !openReceivers.has(symbol(receiver))) return;
+    const declaration = checker.getResolvedSignature(call)?.getDeclaration();
+    if (!declaration || declaration.body) return;
+    const type = checker.getTypeAtLocation(call);
+    const domain = scalarDomain(type)
+      ?? (type.flags & ts.TypeFlags.Void ? 'void' : isNullableTextType(type) ? 'text?' : undefined);
+    const returns = domain && eventScalarTypes[domain];
+    if (!returns) fail('source call needs a supported result at ' + target.getText(sf));
+    const {line, character} = sf.getLineAndCharacterOfPosition(call.getStart(sf));
+    return {op: 'source.unavailable_call', target: target.getText(sf), returns,
+      location: `${modulePath}#${entryName}:call:${line + 1}:${character + 1}`,
+      operands: [lowerValue(receiver, scope), ...call.arguments.map(arg => lowerValue(arg, scope))]};
   }
   function localHelperCall(call, scope, {discard = false, asyncBody = false} = {}) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
@@ -745,6 +774,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     types,
     environment,
     parameters,
+    openReferences: [...openReceivers.keys()].map(parameter => parameter.name.text),
     returns: result,
     helpers,
     synchronous,

@@ -11,7 +11,7 @@ import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
 import { compileTypedListener, isListenerSlot } from './module-listener.mjs';
-import { checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
+import { callableInput, checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
@@ -140,24 +140,6 @@ function namedParameters(parameters) {
     names.add(param.name.text);
   }
   return {names};
-}
-
-// A strongly typed project interface may describe a caller-supplied callable
-// without supplying its implementation. Preserve its receiver as an opaque
-// input, not as an external port or a source body.
-function callableInput(parameter, checker) {
-  if (!checker) panic.unexpected('a checked standalone callable input requires its TypeScript checker');
-  const type = checker.getTypeAtLocation(parameter.name);
-  if (!(type.flags & ts.TypeFlags.Object) || type.getSymbol()?.declarations?.some(libraryDeclaration)) return false;
-  const members = checker.getPropertiesOfType(type);
-  let hasCall = false;
-  for (const member of members) {
-    const memberType = checker.getTypeOfSymbolAtLocation(member, parameter.name);
-    const signatures = checker.getSignaturesOfType(memberType, ts.SignatureKind.Call);
-    if (signatures.length) hasCall = true;
-    else if (!resolvedParameter(memberType, checker)) return false;
-  }
-  return hasCall;
 }
 
 function orderedMapText(node, names, provenNonNull) {
@@ -440,7 +422,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {
   };
   const unavailableReceivers = new Set();
   const params = fn.parameters.filter(param => param.name.text !== 'this').map((param, position) => {
-    if (formals.has(param.name.text) && callableInput(param, bindings)) {
+    if (formals.has(param.name.text) && callableInput(param, bindings, type => resolvedParameter(type, bindings))) {
       const name = param.name.text;
       unavailableReceivers.add(bindings.getSymbolAtLocation(param.name));
       names.set(name, {name, type: 'opaque-callable'});

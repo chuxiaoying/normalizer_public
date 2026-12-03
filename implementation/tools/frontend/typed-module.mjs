@@ -30,6 +30,20 @@ export function libraryDeclaration(declaration) {
   return file?.isDeclarationFile && isCompilerLibrary(file.fileName, dirname(file.fileName));
 }
 
+// A caller may supply a typed receiver without supplying its implementation.
+export function callableInput(parameter, checker, valueDomain) {
+  if (!checker) panic.unexpected('a checked callable input requires its TypeScript checker');
+  const type = checker.getTypeAtLocation(parameter.name);
+  if (!(type.flags & ts.TypeFlags.Object) || type.getSymbol()?.declarations?.some(libraryDeclaration)) return false;
+  let hasCall = false;
+  for (const member of checker.getPropertiesOfType(type)) {
+    const memberType = checker.getTypeOfSymbolAtLocation(member, parameter.name);
+    if (checker.getSignaturesOfType(memberType, ts.SignatureKind.Call).length) hasCall = true;
+    else if (!valueDomain(memberType)) return false;
+  }
+  return hasCall;
+}
+
 // ECMAScript declarations supply language types, not runtime implementations.
 // Do not let the compiler inject browser/worker declarations by default.
 export const analysisCompilerOptions = {

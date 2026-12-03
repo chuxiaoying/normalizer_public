@@ -1,17 +1,12 @@
 // Keep a single source-linked event carrier, shared by scenario and module CLI paths.
-import { readModuleEvent } from './module-event.mjs';
-
-const carriers = {
-  bool: 'bool', text: 'text?', 'text?': 'text?',
-  number: 'decimal', void: 'unit',
-};
+import { eventScalarTypes, readModuleEvent } from './module-event.mjs';
 
 export function eventContract(modulePath, moduleText, name, physicalPath, options) {
   const event = readModuleEvent(modulePath, moduleText, name, physicalPath, options);
   const entry = 'run';
   function kernelType(domain, seen = new Set()) {
     if (domain.endsWith('[]')) return `vector<${kernelType(domain.slice(0, -2), seen)}>`;
-    if (Object.hasOwn(carriers, domain)) return carriers[domain];
+    if (Object.hasOwn(eventScalarTypes, domain)) return eventScalarTypes[domain];
     const name = domain.endsWith('?') ? domain.slice(0, -1) : domain;
     const record = event.types[name];
     if (!record || seen.has(name)) throw new Error(`SCENARIO_MODULE_INPUT: unknown or recursive entry type ${domain}`);
@@ -49,13 +44,14 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     schema: 'normalizer.kernel-input/1', entries: [entry], exceptions, ports,
     entry_contexts: {[entry]: {
       function: event.function, returns: event.returns, parameters: event.parameters,
+      ...(event.openReferences.length && {open_references: event.openReferences}),
       types: event.types, environment: event.environment, dense_state_numbers: true,
       external_results: externalResults,
     }},
     functions: {...functions, run: {
       params: Object.entries(event.parameters)
         .sort(([, a], [, b]) => a.position - b.position)
-        .map(([name, p]) => ({name, type: kernelType(p.type)})),
+        .map(([name, p]) => ({name, type: event.openReferences.includes(name) ? 'ts_unknown_input' : kernelType(p.type)})),
       returns,
       origin: {path: 'Prepared.ts', excerpt: event.excerpt},
       body: {op: event.synchronous ? 'action' : 'settled', returns, steps: event.steps}}},

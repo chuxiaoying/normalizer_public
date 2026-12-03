@@ -927,6 +927,25 @@ test('an aliased input stays the receiver of its unavailable source method', t =
   assert.deepEqual(result.value.operands, [{op: 'var', name: second.name}]);
 });
 
+test('event IR retains an unavailable input method used as a write operand', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    type Input = { read(): number };
+    /** @N entryState */
+    const state = { count: 0 };
+    export function run(input: Input): void {
+      state.count = input.read();
+    }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  assert.deepEqual(ir.entry_contexts[entry].open_references, ['input']);
+  assert.deepEqual(ir.functions[entry].params[0], {name: 'input', type: 'ts_unknown_input'});
+  assert.deepEqual(ir.ports, {});
+  const [write] = ir.functions[entry].body.steps;
+  assert.equal(write.op, 'write_state');
+  assert.equal(write.value.op, 'source.unavailable_call');
+  assert.equal(write.value.target, 'input.read');
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
