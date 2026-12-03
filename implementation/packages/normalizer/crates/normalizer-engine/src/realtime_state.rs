@@ -769,11 +769,30 @@ fn collapse_return_values<'a>(
 }
 
 #[derive(Clone, Debug, PartialEq)]
+enum StoreSlot {
+    Field(String),
+    Index(Expr),
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub(crate) struct StoreEntry {
     pub(crate) guard: Expr,
     pub(crate) reference: Expr,
-    pub(crate) field: String,
+    slot: StoreSlot,
     pub(crate) value: Expr,
+}
+
+impl StoreEntry {
+    pub(crate) fn has_field(&self, field: &str) -> bool {
+        matches!(&self.slot, StoreSlot::Field(name) if name == field)
+    }
+
+    pub(crate) fn index(&self) -> &Expr {
+        let StoreSlot::Index(index) = &self.slot else {
+            normalizer_feedback::unreachable!("an owned array identity uses index slots");
+        };
+        index
+    }
 }
 
 /// Path-local symbolic storage for stack slots and heap fields.
@@ -1143,10 +1162,24 @@ impl SymbolicStore {
         field: impl Into<String>,
         value: Expr,
     ) {
+        self.store_slot(guard, reference, StoreSlot::Field(field.into()), value);
+    }
+
+    pub(crate) fn store_index(
+        &mut self,
+        guard: Expr,
+        reference: Expr,
+        index: Expr,
+        value: Expr,
+    ) {
+        self.store_slot(guard, reference, StoreSlot::Index(index), value);
+    }
+
+    fn store_slot(&mut self, guard: Expr, reference: Expr, slot: StoreSlot, value: Expr) {
         self.entries.push(StoreEntry {
             guard: math::normalize(guard),
             reference,
-            field: field.into(),
+            slot,
             value,
         });
     }
@@ -1169,40 +1202,70 @@ impl SymbolicStore {
         field: &str,
         path: &Expr,
         initial: Expr,
-        aliases: impl FnMut(&Expr) -> Option<Expr>,
+        mut aliases: impl FnMut(&Expr) -> Option<Expr>,
     ) -> Expr {
-        let (branches, fallback) = self.reaching_writes(field, path, aliases);
-        Self::apply_writes(branches, fallback.unwrap_or(initial))
+        Self::read_slot(&self.entries, path, initial, |entry| {
+            if !entry.has_field(field) {
+                return None;
+            }
+            aliases(&entry.reference).map(|identity| b::and(entry.guard.clone(), identity))
+        })
     }
 
-    // A write reaches a read only when the same field, source identity and
-    // path all match. Newest writes take priority over earlier ones.
-    fn reaching_writes(
+    pub(crate) fn read_index(
         &self,
-        field: &str,
+        reference: &Expr,
+        index: &Expr,
         path: &Expr,
-        mut aliases: impl FnMut(&Expr) -> Option<Expr>,
-    ) -> (Vec<(Expr, Expr)>, Option<Expr>) {
+        initial: Expr,
+    ) -> Expr {
+        self.read_index_before(self.entries.len(), reference, index, path, initial)
+    }
+
+    pub(crate) fn read_index_before(
+        &self,
+        before: usize,
+        reference: &Expr,
+        index: &Expr,
+        path: &Expr,
+        initial: Expr,
+    ) -> Expr {
+        Self::read_slot(&self.entries[..before], path, initial, |entry| {
+            if &entry.reference != reference {
+                return None;
+            }
+            let written = entry.index();
+            if written == index {
+                return Some(entry.guard.clone());
+            }
+            // A symbolic write index may depend on an acquisition that
+            // only happened on the write's path.
+            let equal = b::eq(written.clone(), index.clone());
+            Some(b::case_when(vec![(entry.guard.clone(), equal)], b::lit_bool(false)))
+        })
+    }
+
+    // Newest matching writes take priority over earlier ones.
+    fn read_slot(
+        entries: &[StoreEntry],
+        path: &Expr,
+        initial: Expr,
+        mut matches: impl FnMut(&StoreEntry) -> Option<Expr>,
+    ) -> Expr {
         let mut branches = Vec::new();
-        for entry in self
-            .entries
-            .iter()
-            .rev()
-            .filter(|entry| entry.field == field)
-        {
-            let Some(identity) = aliases(&entry.reference) else {
+        for entry in entries.iter().rev() {
+            let Some(guard) = matches(entry).map(math::normalize) else {
                 continue;
             };
-            let guard = math::normalize(b::and(entry.guard.clone(), identity));
             if guard.as_bool() == Some(false) || b::path_implies(path, &b::not(guard.clone())) {
                 continue;
             }
             if guard.as_bool() == Some(true) || b::path_implies(path, &guard) {
-                return (branches, Some(math::normalize(entry.value.clone())));
+                return Self::apply_writes(branches, math::normalize(entry.value.clone()));
             }
             branches.push((guard, entry.value.clone()));
         }
-        (branches, None)
+        Self::apply_writes(branches, initial)
     }
 
     fn apply_writes(branches: Vec<(Expr, Expr)>, initial: Expr) -> Expr {

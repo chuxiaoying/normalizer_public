@@ -22,7 +22,7 @@ pub(super) enum ConcreteLocalArray {
         identity: i64,
     },
     Zeroed {
-        length: i32,
+        length: Expr,
         identity: i64,
     },
 }
@@ -44,7 +44,7 @@ impl LocalIntArray {
             Self::Selection { guard, yes, no } => {
                 b::case_when(vec![(guard.clone(), yes.length_expr())], no.length_expr())
             }
-            Self::Concrete(array) => b::lit_int(array.length()),
+            Self::Concrete(array) => array.length_expr(),
             Self::Unreachable => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:47:1", None, None) },
         }
     }
@@ -65,10 +65,17 @@ impl LocalIntArray {
 }
 
 impl ConcreteLocalArray {
-    fn length(&self) -> i64 {
+    fn length_expr(&self) -> Expr {
         match self {
-            Self::Initialized { values, .. } => values.len() as i64,
-            Self::Zeroed { length, .. } => i64::from(*length),
+            Self::Initialized { values, .. } => b::lit_int(values.len() as i64),
+            Self::Zeroed { length, .. } => length.clone(),
+        }
+    }
+
+    fn closed_length(&self) -> Option<i64> {
+        match self {
+            Self::Initialized { values, .. } => Some(values.len() as i64),
+            Self::Zeroed { length, .. } => literal_integer(length),
         }
     }
 
@@ -95,14 +102,6 @@ fn literal_integer(value: &Expr) -> Option<i64> {
         Some(math::Lit::Int(value)) => Some(*value),
         _ => None,
     }
-}
-
-fn exact_java_int(value: &Expr) -> Result<i32> {
-    let value = literal_integer(value)
-        .ok_or_else(|| fail("local array operand must be a closed Java int constant"))?;
-    i32::try_from(value).map_err(|_| {
-        normalizer_feedback::unreachable!("local array operand exceeds Java int range")
-    })
 }
 
 fn array_root(value: Value) -> Result<(String, Expr)> {
@@ -290,13 +289,19 @@ impl Engine<'_> {
                 LocalIntArray::select_symbolic(guard, yes, no)
             }));
         }
-        let length = exact_java_int(size)?;
-        if length < 0 {
-            self.throw_source_on_path(path, negative_length);
+        if let Some(closed) = size.as_lit().and_then(math::Lit::as_integer) {
+            normalizer_feedback::assert_invariant!(
+                i32::try_from(closed).is_ok(),
+                "local array operand exceeds Java int range"
+            );
+        }
+        let negative = self.condition_under_path(b::lt(size.clone(), b::lit_int(0)), &path);
+        self.throw_source_on_path(b::and(path, negative.clone()), negative_length);
+        if negative.as_bool() == Some(true) {
             return Ok(LocalIntArray::Unreachable);
         }
         Ok(LocalIntArray::Concrete(ConcreteLocalArray::Zeroed {
-            length,
+            length: size.clone(),
             identity: self.heap.new_object().id(),
         }))
     }
@@ -336,9 +341,11 @@ impl Engine<'_> {
         }
         let array = array.concrete();
         let reference = array.reference();
+        let length = array.closed_length()
+            .ok_or_else(|| fail("local member choice needs a closed candidate snapshot"))?;
         let positions = self.source_local_array_positions(array, &reference);
         let remaining_zeroes = matches!(array, ConcreteLocalArray::Zeroed { .. })
-            && (positions.len() as i64) < array.length();
+            && (positions.len() as i64) < length;
         let mut values = Vec::new();
         if remaining_zeroes {
             values.push(b::lit_int(0));
@@ -526,33 +533,31 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let length = array.length();
-        let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(());
         }
         let reference = array.reference();
         let value = value.scalar()?;
-        if let Some(slot) = literal_integer(&index) {
-            self.realtime_store
-                .store_guarded(live, reference, slot.to_string(), value);
-        } else {
+        if let Some(length) = array.closed_length().filter(|_| literal_integer(&index).is_none()) {
             // Each real slot receives one guarded write in the already
             // acquired interpreter domain. This never repeats the index,
             // RHS, or any of their effects, and spends the ordinary budget.
-            for slot in 0..array.length() {
+            for slot in 0..length {
                 self.budget();
                 let equal = b::eq(index.clone(), b::lit_int(slot));
                 let guard = self.normalize_execution_value(b::and(live.clone(), equal));
                 if guard.as_bool() != Some(false) {
-                    self.realtime_store.store_guarded(
+                    self.realtime_store.store_index(
                         guard,
                         reference.clone(),
-                        slot.to_string(),
+                        b::lit_int(slot),
                         value.clone(),
                     );
                 }
             }
+        } else {
+            self.realtime_store.store_index(live, reference, index, value);
         }
         Ok(())
     }
@@ -716,18 +721,20 @@ impl Engine<'_> {
 
     fn local_array_in_bounds(
         &mut self,
-        length: i64,
+        length: &Expr,
         index: &Expr,
         path: Expr,
         out_of_bounds: &str,
     ) -> Expr {
-        if length == 0 || literal_integer(index).is_some_and(|slot| !(0..length).contains(&slot)) {
+        if literal_integer(length).is_some_and(|length| {
+            length == 0 || literal_integer(index).is_some_and(|slot| !(0..length).contains(&slot))
+        }) {
             self.throw_source_on_path(path, out_of_bounds);
             return b::lit_bool(false);
         }
         let outside = b::or(
             b::lt(index.clone(), b::lit_int(0)),
-            b::ge(index.clone(), b::lit_int(length)),
+            b::ge(index.clone(), length.clone()),
         );
         self.throw_source_on_path(b::and(path.clone(), outside), out_of_bounds);
         self.normal_path(path)
@@ -752,14 +759,15 @@ impl Engine<'_> {
             );
         }
         let array = array.concrete();
-        let length = array.length();
-        let live = self.local_array_in_bounds(length, &index, path, out_of_bounds);
+        let live = self.local_array_in_bounds(&array.length_expr(), &index, path, out_of_bounds);
         if live.as_bool() == Some(false) {
             return Ok(Value::Term(Ty::Integer, b::lit_null()));
         }
         let reference = array.reference();
         let value = if let Some(slot) = literal_integer(&index) {
             self.read_local_array_slot(array, &reference, slot, &live)
+        } else if array.closed_length().is_none() {
+            self.realtime_store.read_index(&reference, &index, &live, b::lit_int(0))
         } else {
             let positions = self.source_local_array_positions(array, &reference);
             let mut arms = Vec::new();
@@ -831,7 +839,7 @@ impl Engine<'_> {
     ) -> Expr {
         let initial = array.initial_value(slot);
         self.realtime_store
-            .read_with_initial(reference, &slot.to_string(), domain, initial)
+            .read_index(reference, &b::lit_int(slot), domain, initial)
     }
 
     fn source_local_array_positions(
@@ -840,7 +848,7 @@ impl Engine<'_> {
         reference: &Expr,
     ) -> BTreeSet<i64> {
         match array {
-            ConcreteLocalArray::Initialized { .. } => (0..array.length()).collect(),
+            ConcreteLocalArray::Initialized { values, .. } => (0..values.len() as i64).collect(),
             // Only written positions can depart from zero, even when the
             // allocated array would be too large to enumerate.
             ConcreteLocalArray::Zeroed { .. } => {
@@ -849,8 +857,9 @@ impl Engine<'_> {
                     .iter()
                     .filter(|entry| entry.reference == *reference)
                     .map(|entry| {
-                        entry.field.parse::<i64>().expect_invariant(
-                            "invariant: local array store contains a non-index field",
+                        let index = entry.index();
+                        literal_integer(index).expect_invariant(
+                            "closed array writes are assigned to enumerated index slots"
                         )
                     })
                     .collect()
@@ -973,7 +982,12 @@ impl Engine<'_> {
         let array = array.concrete();
         let reference = array.reference();
         let entry = self.action_path.clone();
-        for slot in 0..array.length() {
+        let length = array.closed_length().ok_or_else(|| crate::preprocess::required(
+            "NORM-LOOP", self.selected_entry.id,
+            "iteration over an array with symbolic length needs a proved whole-body evaluation",
+            "保留数组及循环体，给出可整体求值的等价规则。",
+        ))?;
+        for slot in 0..length {
             self.action_path = self.node_live_path(entry.clone());
             if self.action_path.as_bool() == Some(false) {
                 break;
@@ -992,6 +1006,31 @@ impl Engine<'_> {
         }
         self.action_path = entry;
         Ok(())
+    }
+
+    fn sum_symbolic_array_writes(&mut self, reference: &Expr, path: &Expr, mut total: Expr) -> Expr {
+        // Each guarded write changes the sum by its value minus the value
+        // at that same index immediately before the write. Aliasing indices
+        // therefore overwrite correctly without enumerating the length.
+        let writes: Vec<_> = self.realtime_store.entries().iter().enumerate()
+            .filter(|(_, entry)| &entry.reference == reference)
+            .map(|(position, entry)| (position, entry.clone()))
+            .collect();
+        for (position, entry) in writes {
+            self.budget();
+            let guard = self.condition_under_path(entry.guard.clone(), path);
+            if guard.as_bool() == Some(false) {
+                continue;
+            }
+            let domain = math::normalize(b::and(path.clone(), guard.clone()));
+            let index = entry.index();
+            let prior = self.realtime_store.read_index_before(
+                position, reference, index, &domain, b::lit_int(0),
+            );
+            let delta = b::sub(entry.value, prior);
+            total = b::add(total, b::case_when(vec![(guard, delta)], b::lit_int(0)));
+        }
+        total
     }
 
     pub(super) fn sum_acquired_integer_array(
@@ -1024,14 +1063,18 @@ impl Engine<'_> {
             // Contribution from the fixed per-element offset is independent
             // of slot contents. Read the actual shared store for each other
             // contribution at the loop's entry on this path.
-            let adjustment = math::Integer::from(offset) * local.length();
-            let mut total = b::add(start, b::lit_integer(adjustment));
-            for slot in self.source_local_array_positions(local, &reference) {
-                self.budget();
-                total = b::add(
-                    total,
-                    self.read_local_array_slot(local, &reference, slot, &path),
-                );
+            let adjustment = b::mul(b::lit_int(offset), local.length_expr());
+            let mut total = b::add(start, adjustment);
+            if local.closed_length().is_none() {
+                total = self.sum_symbolic_array_writes(&reference, &path, total);
+            } else {
+                for slot in self.source_local_array_positions(local, &reference) {
+                    self.budget();
+                    total = b::add(
+                        total,
+                        self.read_local_array_slot(local, &reference, slot, &path),
+                    );
+                }
             }
             return Ok(Value::Term(
                 Ty::Integer,

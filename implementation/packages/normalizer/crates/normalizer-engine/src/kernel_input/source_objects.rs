@@ -443,7 +443,7 @@ impl Engine<'_> {
             .realtime_store
             .entries()
             .iter()
-            .filter(|entry| entry.field == field && entry.reference != *reference)
+            .filter(|entry| entry.has_field(field) && entry.reference != *reference)
             .filter(|entry| !b::path_implies(&path, &b::not(entry.guard.clone())))
             .filter_map(|entry| entry.reference.as_heap_ref())
             .filter(|other| {
