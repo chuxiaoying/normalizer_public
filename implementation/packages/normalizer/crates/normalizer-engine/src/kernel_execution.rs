@@ -63,7 +63,7 @@ fn periodic_price(
     increment: i128,
     points: &[(i128, RecurrenceBase)],
     mut evaluate: impl FnMut(&RecurrenceBase, &Expr) -> Result<Option<Expr>>,
-) -> Result<Expr> {
+) -> Result<(Expr, BTreeMap<i128, Expr>)> {
     use math::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
 
     let divisor = b::lit_integer(step);
@@ -73,17 +73,99 @@ fn periodic_price(
     );
     let charge = b::mul(rounds, b::lit_integer(increment));
     if points.is_empty() {
-        return Ok(b::add(charge, base.clone()));
+        return Ok((b::add(charge, base.clone()), BTreeMap::new()));
     }
     let remainder = remainder_on_nonzero_path(distance, divisor);
     let mut adjustments = Vec::with_capacity(points.len());
+    let mut prices = BTreeMap::new();
     for (offset, point) in points {
-        let guard = b::eq(remainder.clone(), b::lit_integer(offset % step));
+        let residue = offset % step;
+        let guard = b::eq(remainder.clone(), b::lit_integer(residue));
         if let Some(value) = evaluate(point, &guard)? {
-            adjustments.push((guard, b::sub(value, b::lit_integer(increment))));
+            adjustments.push((guard, b::sub(value.clone(), b::lit_integer(increment))));
+            prices.insert(residue, value);
         }
     }
-    Ok(b::add(charge, b::case_when(adjustments, base.clone())))
+    Ok((b::add(charge, b::case_when(adjustments, base.clone())), prices))
+}
+
+/// On d > 0, write d = step*q + r. An integral slope charges slope*d
+/// plus a constant depending only on r and the first base that r reaches.
+fn flat_periodic_price(
+    distance: &Expr,
+    lower: &Expr,
+    positive: &Expr,
+    step: i128,
+    increment: i128,
+    prices: &BTreeMap<i128, Expr>,
+    ctx: &dyn math::SortContext,
+) -> Option<Expr> {
+    let slope = increment / step;
+    if distance.as_lit().is_some()
+        || slope == 0
+        || increment % step != 0
+        || Expr::any_may_observe_sql_unknown([distance, positive])
+    {
+        return None;
+    }
+    // With a nonzero slope, implicit residues have distinct offsets. If
+    // they already require more arms than the round-count representation,
+    // additional explicit prices cannot make enumerating them profitable.
+    let explicit = prices.len() as i128;
+    if step - explicit > explicit + 2 {
+        return None;
+    }
+
+    let base = lower.as_lit()?.as_integer()?;
+    let mut groups = BTreeMap::<_, Vec<i128>>::new();
+    for residue in 0..step {
+        let offset = match prices.get(&residue) {
+            Some(price) => {
+                let first = if residue == 0 { step } else { residue };
+                price.as_lit()?.as_integer()? - slope * first
+            }
+            None => &base + slope * ((step - residue) % step),
+        };
+        groups.entry(offset).or_default().push(residue);
+    }
+
+    let remainder = math::domains::integer_quotient::remainder_on_nonzero_path(
+        distance.clone(), b::lit_integer(step),
+    );
+    let linear = b::mul(b::lit_integer(slope), distance.clone());
+    let mut alternatives: Vec<_> = groups
+        .into_iter()
+        .map(|(offset, residues)| {
+            let guard = residues
+                .into_iter()
+                .map(|residue| b::eq(remainder.clone(), b::lit_integer(residue)))
+                .fold(b::lit_bool(false), b::or);
+            (
+                math::normalize_with(guard, ctx),
+                math::normalize_with(b::add(linear.clone(), b::lit_integer(offset)), ctx),
+            )
+        })
+        .collect();
+    // The residue sets are disjoint and exhaustive in the positive domain.
+    // Order the surviving guards independently and compare each possible ELSE.
+    alternatives.sort_by_cached_key(|(guard, _)| math::canonical_order_key(guard, ctx));
+    let lower_guard = math::normalize_with(b::not(positive.clone()), ctx);
+    alternatives
+        .iter()
+        .enumerate()
+        .map(|(fallback, (_, value))| {
+            let arms = std::iter::once((lower_guard.clone(), lower.clone()))
+                .chain(
+                    alternatives
+                        .iter()
+                        .enumerate()
+                        .filter(|(index, _)| *index != fallback)
+                        .map(|(_, pair)| pair.clone()),
+                )
+                .collect();
+            math::normalize_with(b::case_when(arms, value.clone()), ctx)
+        })
+        .min_by(|left, right| math::canonical_order_compare(left, right, ctx))
 }
 
 #[derive(Clone, Copy)]
@@ -1907,37 +1989,60 @@ impl<'a> Engine<'a> {
                     if positive.as_bool() == Some(false) {
                         return Ok(lower);
                     }
-                    let above = match positive_bases {
+                    let (above, prices) = match positive_bases {
                         None => {
                             normalizer_feedback::assert_invariant!(
                                 increment % step == 0,
                                 "a uniform recurrence requires an integral slope"
                             );
-                            b::add(
-                                lower.clone(),
-                                b::mul(distance, b::lit_integer(increment / step)),
+                            (
+                                b::add(
+                                    lower.clone(),
+                                    b::mul(distance.clone(), b::lit_integer(increment / step)),
+                                ),
+                                None,
                             )
                         }
-                        Some(points) => periodic_price(
-                            distance, &lower, *step, *increment, points, |point, guard| {
-                                match point {
-                                    RecurrenceBase::Literal(value) => Ok(Some(b::lit_integer(*value))),
-                                    RecurrenceBase::Computed(body) => {
-                                        let active = math::normalize(b::and(
-                                            b::and(path.clone(), positive.clone()), guard.clone(),
-                                        ));
-                                        if active.as_bool() == Some(false) {
-                                            return Ok(None);
+                        Some(points) => {
+                            let (value, prices) = periodic_price(
+                                distance.clone(),
+                                &lower,
+                                *step,
+                                *increment,
+                                points,
+                                |point, guard| {
+                                    match point {
+                                        RecurrenceBase::Literal(value) => Ok(Some(b::lit_integer(*value))),
+                                        RecurrenceBase::Computed(body) => {
+                                            let active = math::normalize(b::and(
+                                                b::and(path.clone(), positive.clone()), guard.clone(),
+                                            ));
+                                            if active.as_bool() == Some(false) {
+                                                return Ok(None);
+                                            }
+                                            // The base has its own first-period formal and locals.
+                                            let value = self.node(body, &mut Env::new(), active)?;
+                                            Ok(Some(value.scalar()?))
                                         }
-                                        // The base has its own first-period formal and locals.
-                                        let value = self.node(body, &mut Env::new(), active)?;
-                                        Ok(Some(value.scalar()?))
                                     }
-                                }
-                            },
-                        )?,
+                                },
+                            )?;
+                            (value, Some(prices))
+                        }
                     };
-                    Ok(self.normalize_execution_value(b::case_when(vec![(positive, above)], lower)))
+                    let round_count = self.normalize_execution_value(b::case_when(
+                        vec![(positive.clone(), above)], lower.clone(),
+                    ));
+                    let Some(prices) = prices else {
+                        return Ok(round_count);
+                    };
+                    let order = self.execution_order(round_count.has_heap_ref() || distance.has_heap_ref());
+                    let flat = flat_periodic_price(
+                        &distance, &lower, &positive, *step, *increment, &prices, &order,
+                    );
+                    Ok(flat
+                        .filter(|flat| math::canonical_order_compare(flat, &round_count, &order).is_lt())
+                        .unwrap_or(round_count))
                 };
                 // Cost each known integer on the guard that originally selected it.
                 // The caller has already evaluated the argument, including its effects.

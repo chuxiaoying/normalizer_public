@@ -12,7 +12,7 @@ expected:
         type: number
   R: |-
     CASE
-      WHEN n <= 0 THEN 0
+      WHEN n < 1 THEN 0
       WHEN n == 2 * QUOTIENT(n, 2) THEN n
       ELSE n + 4
     END
