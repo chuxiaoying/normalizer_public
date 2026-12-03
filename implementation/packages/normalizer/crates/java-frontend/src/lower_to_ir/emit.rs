@@ -684,6 +684,52 @@ impl<'a> Lowering<'a> {
         }
     }
 
+    fn static_forward_target(&self, method: &JavaMethod) -> Option<(String, &'a JavaMethod)> {
+        let [S::Return(Some(site @ J::MethodCall {
+            target: None,
+            method: member,
+            args,
+        }))] = method.body()? else {
+            return None;
+        };
+        if !args.iter().all(|arg| matches!(
+            arg, J::Ident(name) if method.params().iter().any(|(_, formal)| formal == name)
+        )) {
+            return None;
+        }
+        crate::admission::method_for_call(
+            self.owner,
+            member,
+            args.len(),
+            self.evidence.call_site_bindings.selected(site),
+        )
+    }
+
+    /// Lower a chain of checked, receiver-free forwarding calls from the
+    /// terminal declaration back to the caller. Each body still uses the
+    /// normal lowering path and keeps its own signature and diagnostics.
+    fn prepare_static_forwarders(&mut self, method: &JavaMethod) -> Option<()> {
+        let mut pending = Vec::new();
+        let mut discovered = BTreeSet::new();
+        let mut next = self.static_forward_target(method);
+        while let Some((key, callee)) = next {
+            if !callee.is_static()
+                || callee.is_native()
+                || self.functions.contains_key(&key)
+                || self.visiting.contains(&key)
+                || !discovered.insert(key.clone())
+            {
+                break;
+            }
+            pending.push((key, callee));
+            next = self.static_forward_target(callee);
+        }
+        for (key, method) in pending.into_iter().rev() {
+            self.function(method, &key)?;
+        }
+        Some(())
+    }
+
     fn function(&mut self, method: &JavaMethod, key: &str) -> Option<Domain> {
         let nullable_return = crate::admission::nullable_text_return(self.owner, method);
         let mut returns = if nullable_return {
@@ -710,6 +756,9 @@ impl<'a> Lowering<'a> {
             || !self.visiting.insert(runtime_key.clone())
         {
             return None;
+        }
+        if method.is_static() && self.receiver_layout.is_none() {
+            self.prepare_static_forwarders(method)?;
         }
         let mut scope = method
             .params()

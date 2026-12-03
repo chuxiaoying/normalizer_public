@@ -1274,21 +1274,74 @@ impl<'a> Engine<'a> {
         Ok(Some((values, path)))
     }
 
-    fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
-        self.budget();
-        self.node_visits += 1;
-        let path = self.normal_path(path);
-        if crate::profile::selected("kernel_execution.node") {
-            crate::profile::event(
-                "kernel_execution.node",
-                &format!(
-                    "step={} node={:?} path={}",
-                    self.steps,
-                    n,
-                    crate::format_expr_sql(&path)
-                ),
-            );
+    fn invoke_node(
+        &mut self,
+        function: &str,
+        args: &[Node],
+        env: &mut Env,
+        path: Expr,
+        with_receiver: bool,
+    ) -> Result<Value> {
+        let program = self.executable;
+        let (name, function) =
+            program
+                .functions
+                .get_key_value(function)
+                .unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "source call targets a linked executable body"
+                    )
+                });
+        let returns = &function.signature.returns;
+        (need(
+            function.signature.parameters.len() == args.len(),
+            "executable argument count mismatch",
+        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
+        let active = |this: &Self| {
+            this.normal_path(math::normalize(b::and(
+                path.clone(),
+                this.realtime_completion.continuing_guard(),
+            )))
+        };
+        let mut values = Vec::with_capacity(args.len());
+        for arg in args {
+            let path = active(self);
+            if path.as_bool() == Some(false) {
+                return Ok(Value::Term(returns.clone(), b::lit_null()));
+            }
+            values.push(self.node(arg, env, path)?);
         }
+        let path = active(self);
+        if path.as_bool() == Some(false) {
+            return Ok(Value::Term(returns.clone(), b::lit_null()));
+        }
+        let path = if with_receiver {
+            let receiver = values
+                .first()
+                .unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "source instance calls include a receiver"
+                    )
+                })
+                .clone();
+            let live = self.executable_object_accesses(receiver, path)?;
+            math::normalize(
+                live.into_iter()
+                    .fold(b::lit_bool(false), |domain, (guard, _)| {
+                        b::or(domain, guard)
+                    }),
+            )
+        } else {
+            path
+        };
+        if path.as_bool() == Some(false) {
+            Ok(Value::Term(returns.clone(), b::lit_null()))
+        } else {
+            self.execute_call_frame(name, function, values, path)
+        }
+    }
+
+    fn node_inner(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         match n {
             Node::UnavailableCall {
                 location,
@@ -2279,64 +2332,8 @@ impl<'a> Engine<'a> {
                 );
                 self.call_optional_closure(value.scalar()?, arguments, fallback, returns, env, path)
             }
-            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
-                let program = self.executable;
-                let (name, function) =
-                    program
-                        .functions
-                        .get_key_value(function)
-                        .unwrap_or_else(|| {
-                            normalizer_feedback::unreachable!(
-                                "source call targets a linked executable body"
-                            )
-                        });
-                let returns = &function.signature.returns;
-                (need(
-                    function.signature.parameters.len() == args.len(),
-                    "executable argument count mismatch",
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1674:1", None, None));
-                let active = |this: &Self| {
-                    this.normal_path(math::normalize(b::and(
-                        path.clone(),
-                        this.realtime_completion.continuing_guard(),
-                    )))
-                };
-                let mut values = Vec::with_capacity(args.len());
-                for arg in args {
-                    let path = active(self);
-                    if path.as_bool() == Some(false) {
-                        return Ok(Value::Term(returns.clone(), b::lit_null()));
-                    }
-                    values.push(self.node(arg, env, path)?);
-                }
-                let path = active(self);
-                if path.as_bool() == Some(false) {
-                    return Ok(Value::Term(returns.clone(), b::lit_null()));
-                }
-                let path = if matches!(n, Node::InvokeObject { .. }) {
-                    let receiver = values
-                        .first()
-                        .unwrap_or_else(|| {
-                            normalizer_feedback::unreachable!(
-                                "source instance calls include a receiver"
-                            )
-                        })
-                        .clone();
-                    let live = self.executable_object_accesses(receiver, path)?;
-                    math::normalize(
-                        live.into_iter()
-                            .fold(b::lit_bool(false), |domain, (guard, _)| {
-                                b::or(domain, guard)
-                            }),
-                    )
-                } else {
-                    path
-                };
-                if path.as_bool() == Some(false) {
-                    Ok(Value::Term(returns.clone(), b::lit_null()))
-                } else {
-                    self.execute_call_frame(name, function, values, path)
-                }
+            Node::Invoke { .. } | Node::InvokeObject { .. } => {
+                normalizer_feedback::unreachable!("invocations use the dedicated node dispatch")
             }
             Node::ExternalCall {
                 contract,
@@ -3948,7 +3945,28 @@ impl Engine<'_> {
     pub(super) fn node(&mut self, n: &Node, env: &mut Env, path: Expr) -> Result<Value> {
         self.node_depth += 1;
         self.max_node_depth = self.max_node_depth.max(self.node_depth);
-        let result = self.node_inner(n, env, path);
+        self.budget();
+        self.node_visits += 1;
+        let path = self.normal_path(path);
+        if crate::profile::selected("kernel_execution.node") {
+            crate::profile::event(
+                "kernel_execution.node",
+                &format!(
+                    "step={} node={:?} path={}",
+                    self.steps,
+                    n,
+                    crate::format_expr_sql(&path)
+                ),
+            );
+        }
+        // Calls may nest far deeper than the other operations in this
+        // interpreter. Keep their frame separate from the general dispatch.
+        let result = match n {
+            Node::Invoke { function, args } | Node::InvokeObject { function, args } => {
+                self.invoke_node(function, args, env, path, matches!(n, Node::InvokeObject { .. }))
+            }
+            _ => self.node_inner(n, env, path),
+        };
         self.node_depth -= 1;
         result
     }
