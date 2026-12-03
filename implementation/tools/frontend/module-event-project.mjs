@@ -27,7 +27,7 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     }];
   }));
   const ports = {};
-  const exceptions = {}, externalResults = {};
+  const exceptions = Object.create(null), externalResults = {};
   for (const port of event.ports) {
     ports[port.id] = {
       endpoint: port.endpoint, effect: port.effect, heap_effect: 'none', argument_observation: 'immutable_value',

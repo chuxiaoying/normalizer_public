@@ -226,6 +226,30 @@ test('event calls share their source helper but keep their resolved value domain
   assert.deepEqual(writeCount.value, {op: 'var', name: count.name});
 });
 
+test('an event port keeps the declared exception identity in its serialized handoff', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `class __proto__ extends Error {}
+    interface Reader {
+      /** @N rejects __proto__ */
+      read(): Promise<number>;
+    }
+    /** @N external */
+    declare const reader: Reader;
+    /** @N entryState */
+    const state = {total: 0};
+    export async function onLoad(): Promise<void> {
+      const total = await reader.read();
+      state.total = total;
+    }`);
+  const {project: ir} = lowerScenario({
+    scene: 'frontend-vo-production', root, file, name: 'onLoad',
+  });
+  const snapshot = JSON.parse(JSON.stringify(ir));
+  assert.equal(Object.hasOwn(snapshot.exceptions, '__proto__'), true);
+  assert.equal(snapshot.exceptions['__proto__'], 'unit');
+  assert.deepEqual(Object.values(snapshot.ports)[0].throws, ['__proto__']);
+});
+
 test('event property updates retain acquired values and guard the next write', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `/** @N entryState */
