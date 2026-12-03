@@ -1,4 +1,4 @@
-use math::builder::{eq, lit_bool, lit_null, lit_str, not, param, path_implies, sql_column};
+use math::builder::{and, eq, lit_bool, lit_null, lit_str, not, or, param, path_implies, sql_column};
 use math::domains::relation::TableSource;
 use math::ScalarSymbolType;
 
@@ -20,6 +20,11 @@ fn nullable_sql_comparison_cannot_supply_a_two_valued_proof() {
     assert!(opposite.may_observe_sql_unknown());
     assert!(!path_implies(&unknown, &opposite));
     assert!(!path_implies(&opposite, &unknown));
+
+    // Both implications would succeed from the Boolean flag alone. The SQL
+    // comparison in either operand still requires the proof to decline.
+    assert!(!path_implies(&and(unknown.clone(), flag.clone()), &flag));
+    assert!(!path_implies(&flag, &or(flag.clone(), unknown.clone())));
 
     let is_null = eq(column, lit_null());
     assert!(!is_null.may_observe_sql_unknown());
