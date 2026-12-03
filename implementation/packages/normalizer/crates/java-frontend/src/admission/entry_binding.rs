@@ -519,7 +519,7 @@ impl SourceReceiver {
                         element_type,
                         length,
                     } if matches!(assigned_type, JavaType::Array(item) if item.as_ref() == element_type)
-                        && matches!(element_type, JavaType::Primitive(name) if name == "int") =>
+                        && super::integral(element_type) =>
                     {
                         matches!(length.as_ref(), JavaExpr::Lit(JavaLit::Int(n)) if *n >= 0)
                     }

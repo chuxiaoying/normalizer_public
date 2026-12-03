@@ -1082,6 +1082,25 @@ fn integer_and_decimal_state_keep_their_own_execution_domains() {
 }
 
 #[test]
+fn statically_assembled_long_array_length_reads_the_entry_snapshot() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.EntryState long[] values;
+             int length() { return values.length; }
+         }
+         class Beans {
+             static final Entry ENTRY = new Entry();
+             static { ENTRY.values = new long[2]; }
+         }",
+        "src/Entry.java#Beans.ENTRY.length",
+    );
+    assert_eq!(entry.context.environment["values"].ty.as_deref(), Some("number[]"));
+    assert!(matches!(&entry.functions[&entry.entry].body, Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::ReadState { path } if path == &["values"])));
+}
+
+#[test]
 fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_guard() {
     let source = "import normalizer.intrinsics.N;
         class Entry {

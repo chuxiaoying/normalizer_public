@@ -396,6 +396,7 @@ fn lower_graph<'a>(
                         | Domain::Text
                         | Domain::NullableText
                         | Domain::Array
+                        | Domain::NonIntArray(_)
                         | Domain::Object(_)
                 ) {
                     return None;
