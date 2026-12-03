@@ -1022,6 +1022,21 @@ fn private_generic_helper_does_not_enter_the_default_dispatch_table() {
 }
 
 #[test]
+fn unused_abstract_generic_declarations_still_reject_an_erased_signature_collision() {
+    let source = "interface Lookup<T> {
+                      T read(T value);
+                      Object read(Object value);
+                  }
+                  interface Raw extends Lookup { int available(int quantity); }
+                  class Entry { static int run(int units) { return units; } }";
+    let Err(error) = lower_at(source, "src/Entry.java#Entry.run") else {
+        panic!("unused interface declarations still need distinct erased signatures");
+    };
+    assert!(error.contains("[NORM-CLASS-SHAPE]"), "{error}");
+    assert!(error.contains("location=Lookup"), "{error}");
+}
+
+#[test]
 fn private_generic_helper_cannot_duplicate_the_erased_default_signature() {
     let Err(error) = lower_at(
         "interface Service {

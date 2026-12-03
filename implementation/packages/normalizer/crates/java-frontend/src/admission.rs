@@ -246,6 +246,95 @@ pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> boo
         })
 }
 
+/// Check that an interface can remain a source declaration without a
+/// specialized calling contract. Its declarations never enter dispatch.
+fn abstract_interface_declarations(program: &JavaProgram, root: &JavaClass) -> bool {
+    fn erased_type(program: &JavaProgram, owner: &JavaClass, ty: &JavaType) -> Option<String> {
+        Some(match ty {
+            JavaType::Primitive(name) => name.clone(),
+            JavaType::Class(name)
+                if owner.type_parameters().contains(name) || root_object_type(program, ty) =>
+            {
+                "java.lang.Object".into()
+            }
+            JavaType::Class(_) if platform_string_type(program, ty) => "java.lang.String".into(),
+            JavaType::Class(name) => {
+                if let Some(class) = program.find_class(name) {
+                    class.full_name()
+                } else {
+                    builtin_exception_name(name)?.into()
+                }
+            }
+            JavaType::Array(item) => format!("{}[]", erased_type(program, owner, item)?),
+            JavaType::Platform(carrier) => carrier.qualified_name().into(),
+            _ => return None,
+        })
+    }
+
+    fn visit(
+        program: &JavaProgram,
+        owner: &JavaClass,
+        visited: &mut BTreeMap<String, bool>,
+        signatures: &mut BTreeSet<(String, Vec<String>)>,
+    ) -> Option<()> {
+        let name = owner.full_name();
+        if let Some(done) = visited.get(&name) {
+            return done.then_some(());
+        }
+        if !owner.is_interface() || !owner.fields().is_empty() || !owner.annotations().is_empty() {
+            return None;
+        }
+        visited.insert(name.clone(), false);
+        for parent in owner.interfaces() {
+            if !owner.interface_arguments(parent).is_empty() {
+                return None;
+            }
+            visit(program, program.find_class(parent)?, visited, signatures)?;
+        }
+        for method in owner.methods() {
+            if method.body().is_some()
+                || method.is_static()
+                || method.is_private()
+                || method.is_native()
+                || method.is_default()
+                || !method.type_parameters().is_empty()
+                || !method.annotations().is_empty()
+                || !method.throws().is_empty()
+            {
+                return None;
+            }
+            if method.return_type() != &JavaType::Void {
+                erased_type(program, owner, method.return_type())?;
+            }
+            let parameters = method
+                .params()
+                .iter()
+                .map(|(ty, name)| {
+                    method
+                        .param_annotations(name)
+                        .is_empty()
+                        .then(|| erased_type(program, owner, ty))?
+                })
+                .collect::<Option<Vec<_>>>()?;
+            // Resolving collisions with inherited erased signatures would
+            // require a source override proof, which this subset has none of.
+            if !signatures.insert((method.name().into(), parameters)) {
+                return None;
+            }
+        }
+        visited.insert(name, true);
+        Some(())
+    }
+
+    let mut visited = BTreeMap::new();
+    visit(program, root, &mut visited, &mut BTreeSet::new()).is_some()
+        && visited.keys().any(|name| {
+            program
+                .find_class(name)
+                .is_some_and(|owner| !owner.type_parameters().is_empty())
+        })
+}
+
 pub(crate) fn override_matches(
     interface: &simulator_parser::JavaMethod,
     concrete: &simulator_parser::JavaMethod,
@@ -1756,8 +1845,9 @@ pub(crate) fn validate_with_receiver(
     let mut nullable_entry_parameters = BTreeSet::new();
     for c in program.classes() {
         let name = c.full_name();
+        let plain_interface = plain_source_interface(c);
         let valid_interfaces = if c.is_interface() {
-            !plain_source_interface(c) && c.interfaces().is_empty()
+            !plain_interface && c.interfaces().is_empty()
                 || effective_interface_members(program, [c]).is_some_and(|members| {
                     !members
                         .iter()
@@ -1820,13 +1910,17 @@ pub(crate) fn validate_with_receiver(
                         })
                     })
         };
-        if !valid_interfaces
+        let declaration_only = c.is_interface()
+            && (!valid_interfaces || !plain_interface)
+            && abstract_interface_declarations(program, c);
+        if (!valid_interfaces && !declaration_only)
             || (!c.is_interface()
                 && !c.type_parameters().is_empty()
                 && !(c.fields().is_empty() && c.methods().is_empty())
                 && generic_product::prove(c).is_none())
             || (c.is_interface()
-                && !plain_source_interface(c)
+                && !plain_interface
+                && !declaration_only
                 && ({ let condition = !is_port_interface(&name); if !condition { normalizer_feedback::expect_condition((!c.fields().is_empty()), false, "unobserved condition R16"); } condition }))
             || !c.annotations().is_empty()
         {
