@@ -1495,7 +1495,9 @@ fn is_acquired_numeric_complement(a: &Expr, b: &Expr, ctx: &dyn crate::SortConte
 }
 
 fn is_complement(a: &Expr, b: &Expr) -> bool {
-    if crate::domains::completion::single_failure_complement(a, b) { raise(Unexpected, "coverage blind spot: math/src/normalize/boolean.rs:1482:8", None, None) }
+    if crate::domains::completion::single_failure_complement(a, b) {
+        return true;
+    }
     // SQL UNKNOWN survives negation, so a syntactic NOT does not prove
     // excluded middle or contradiction for a nullable row predicate.
     if let ExprKind::UnaryOp {

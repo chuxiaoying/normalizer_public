@@ -390,6 +390,16 @@ pub(crate) fn format_guarded_boolean(
         ShortCircuit::And => (value.clone(), b::lit_bool(false)),
         ShortCircuit::Or => (b::lit_bool(true), value.clone()),
     };
+    // Expose the guard's own acquisition order before comparing complete
+    // CASE shapes. Formatting the inner guard later would hide its arms.
+    let planned_guard = guard.as_binop().and_then(|(operation, left, right)| {
+        ShortCircuit::from_op(operation)?;
+        if receipts_available(guard, domain, ctx) {
+            return None;
+        }
+        plan_short_circuit(operation, left, right, domain, ctx)
+    });
+    let guard = planned_guard.as_ref().unwrap_or(guard);
     let lazy = b::case_when(vec![(guard.clone(), yes)], no);
     if matches!(op, ShortCircuit::And) {
         if !receipts_available(guard, domain, ctx) || guard.as_case_when().is_some() {

@@ -409,6 +409,10 @@ fn simplify_impl(
         return factored;
     }
 
+    if let Some(candidate) = flatten_guarded_fallback(expr, ctx) {
+        return candidate;
+    }
+
     // For an acquired Boolean selector, writing its complement first
     // also preserves the inner CASE's original lazy evaluation domain.
     // Consider this whole-tree candidate before repeating the selector in
@@ -900,6 +904,25 @@ fn first_match_effective_domains(branches: &[(Expr, Expr)]) -> Vec<Expr> {
         remaining = later;
     }
     out
+}
+
+fn flatten_guarded_fallback(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
+    let ([(condition, selected)], fallback) = expr.as_total_case_when()? else {
+        return None;
+    };
+    let (earlier, test) = condition.as_total_case_when()?;
+    if earlier.is_empty() || !earlier.iter().all(|(_, outcome)| outcome.as_bool() == Some(false)) {
+        return None;
+    }
+    // The early tests still run first. A failed early test is the
+    // prerequisite for evaluating the next test or the final selected value.
+    let mut arms = Vec::with_capacity(earlier.len() + 1);
+    arms.extend(earlier.iter().map(|(guard, _)| (guard.clone(), fallback.clone())));
+    arms.push((test.clone(), selected.clone()));
+    let candidate = crate::builder::case_when(arms, fallback.clone());
+    crate::canonical_order_compare(&candidate, expr, ctx)
+        .is_lt()
+        .then_some(candidate)
 }
 
 fn flatten_selected_case(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> {
