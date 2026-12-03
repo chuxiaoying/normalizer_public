@@ -3184,7 +3184,10 @@ impl<'a> Engine<'a> {
                 if self.source_objects.state_bindings.contains_key(binding_id))
                 || self.acquired_number_receipt(value, path)
         };
-        if op == Arithmetic::Sub && left == right && acquired(&left) {
+        if op == Arithmetic::Sub && left == right
+            && (acquired(&left)
+                || self.acquired_choice(&left, path, Self::acquired_integer_choice_operand))
+        {
             return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
         }
         if op == Arithmetic::Mul {
@@ -3200,6 +3203,69 @@ impl<'a> Engine<'a> {
             Ty::Integer,
             self.normalize_execution_value(op.build(left, right)),
         ))
+    }
+
+    // The choice itself was already computed by the interpreter. Prove
+    // that each live result and each reached guard is defined here before
+    // removing the last reference to it.
+    fn acquired_choice(
+        &self,
+        value: &Expr,
+        path: &Expr,
+        result_is_acquired: fn(&Self, &Expr, &Expr) -> bool,
+    ) -> bool {
+        let Some((arms, fallback)) = value.as_total_case_when() else {
+            return false;
+        };
+        let mut remaining = path.clone();
+        for (guard, selected) in arms {
+            if !self.acquired_integer_choice_guard(guard, &remaining) {
+                return false;
+            }
+            let (selected_path, later) = b::first_match_domains(remaining, guard);
+            if selected_path.as_bool() != Some(false)
+                && !result_is_acquired(self, selected, &selected_path)
+            {
+                return false;
+            }
+            if later.as_bool() == Some(false) {
+                return true;
+            }
+            remaining = later;
+        }
+        result_is_acquired(self, fallback, &remaining)
+    }
+
+    fn acquired_integer_choice_operand(&self, value: &Expr, path: &Expr) -> bool {
+        value.as_lit().and_then(|lit| lit.as_integer()).is_some()
+            || matches!(value.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+                if primitive_type == "integer" && !name.starts_with('$'))
+            || self.acquired_number_receipt(value, path)
+            || self.acquired_choice(value, path, Self::acquired_integer_choice_operand)
+    }
+
+    fn acquired_integer_choice_guard(&self, guard: &Expr, path: &Expr) -> bool {
+        if guard.as_bool().is_some()
+            || matches!(guard.as_sym_var(), Some(SymVarOrigin::Parameter { name, primitive_type })
+                if primitive_type == "boolean" && !name.starts_with('$'))
+        {
+            return true;
+        }
+        if let Some((math::UnaryOpKind::Not, operand)) = guard.as_unary_op() {
+            return self.acquired_integer_choice_guard(operand, path);
+        }
+        match guard.as_binop() {
+            Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
+                self.acquired_integer_choice_guard(left, path)
+                    && self.acquired_integer_choice_guard(right, path)
+            }
+            Some((BinOpKind::Eq | BinOpKind::Ne | BinOpKind::Lt | BinOpKind::Le
+                | BinOpKind::Gt | BinOpKind::Ge, left, right)) => {
+                self.acquired_integer_choice_operand(left, path)
+                    && self.acquired_integer_choice_operand(right, path)
+            }
+            _ => self.acquired_choice(guard, path, Self::acquired_integer_choice_guard),
+        }
     }
 
     fn acquired_text_pattern(&self, value: Value) -> Result<(Expr, Value)> {
