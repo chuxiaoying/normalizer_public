@@ -929,7 +929,8 @@ fn collapse_return_values<'a>(
     // really are a complete binary choice, so CF-04 applies directly.
     if let [(condition, value)] = branches.as_slice() {
         let joined = join_value(condition.clone(), value.clone(), last_value.clone());
-        return Some(split_selected_text_return(&joined).unwrap_or(joined));
+        let value = split_selected_text_return(&joined).unwrap_or(joined);
+        return Some(math::normalize::factor_acquired_array_total(&value).unwrap_or(value));
     }
     // Reference acquisition needs a total choice. The caller has already
     // proved that the original guards cover the whole domain.
@@ -1471,7 +1472,7 @@ fn canonicalize_realtime_case(expression: Expr) -> Expr {
     // a multi-arm chain are not a free-standing binary decision: the
     // earlier arms delimit their remaining domain and priority.
     let expression = math::normalize(b::normal_return_case_when(earlier.to_vec(), last.clone()));
-    factor_array_sum_delta(&expression).unwrap_or(expression)
+    math::normalize::factor_acquired_array_total(&expression).unwrap_or(expression)
 }
 
 // A type test and a text result can share the selector of an already
@@ -1529,78 +1530,6 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
     math::canonical_order_compare(&candidate, expression, &math::DefaultSortContext)
         .is_lt()
         .then_some(candidate)
-}
-
-// A successful slot replacement and its caught-failure return both observe
-// the same input total. Reuse that acquired pure sum; do not move the
-// possibly out-of-bounds slot observation outside the success arm.
-fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
-    use math::domains::relation::{BaseOrigin, RelationExpr};
-    use math::{
-        BinOpKind::{Add, Sub},
-        RelationAggregateKind::{FirstValue, NthValue, Sum},
-    };
-    let ([(guard, yes)], no) = expression.as_total_case_when()? else {
-        return None;
-    };
-    let ctx = &math::DefaultSortContext;
-    let mut best = None;
-    for (adjusted, original, enabled) in
-        [(yes, no, guard.clone()), (no, yes, b::not(guard.clone()))]
-    {
-        let Some((Sum, input, Some(row), None)) = original.as_relation_aggregate() else {
-            continue;
-        };
-        let Some((name, binder)) = input.as_borrowed_sequence() else {
-            continue;
-        };
-        if row.as_row_value() != Some(binder) {
-            continue;
-        }
-        let Some((Add, left, right)) = adjusted.as_binop() else {
-            continue;
-        };
-        for (remainder, replacement) in [(left, right), (right, left)] {
-            let Some((Sub, total, slot)) = remainder.as_binop() else {
-                continue;
-            };
-            if total != original {
-                continue;
-            }
-            let Some((
-                FirstValue | NthValue,
-                RelationExpr::Base {
-                    name: source,
-                    alias,
-                    origin: BaseOrigin::Sequence,
-                },
-                _,
-                _,
-            )) = slot.as_relation_aggregate()
-            else {
-                continue;
-            };
-            if source != name {
-                continue;
-            }
-            normalizer_feedback::assert_invariant!(
-                alias == "value",
-                "source integer sequences have a fixed value binding"
-            );
-            let delta = b::case_when(
-                vec![(enabled.clone(), b::sub(replacement.clone(), slot.clone()))],
-                b::lit_int(0),
-            );
-            let candidate = math::normalize(b::add(original.clone(), delta));
-            if { normalizer_feedback::expect_condition((math::canonical_order::canonical_cost_compare(&candidate, expression, ctx).is_lt()), true, "unobserved condition R463"); best
-                    .as_ref()
-                    .is_none_or(|old| math::canonical_order_compare(&candidate, old, ctx).is_lt()) }
-            {
-                best = Some(candidate);
-            }
-        }
-    }
-    best
 }
 
 /// Join two completion outcomes at their earliest common continuation.

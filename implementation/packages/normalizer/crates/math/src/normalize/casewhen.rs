@@ -384,6 +384,85 @@ fn factor_common_integer_summands(expr: &Expr, ctx: &dyn crate::SortContext) -> 
         .then_some(candidate)
 }
 
+/// In a completed host CASE, an identical borrowed integer array total can
+/// be shared by both returns. Keep every other operand inside its own arm.
+pub fn factor_acquired_array_total(expression: &Expr) -> Option<Expr> {
+    use crate::domains::relation::RelationExpr;
+    use crate::{builder as b, BinOpKind, RelationAggregateKind, DefaultSortContext};
+
+    fn collect_terms<'a>(
+        value: &'a Expr,
+        array: &RelationExpr,
+        positive: &mut Vec<&'a Expr>,
+        negative: &mut Vec<&'a Expr>,
+    ) -> Option<()> {
+        if let Some((op @ (BinOpKind::Add | BinOpKind::Sub), left, right)) = value.as_binop() {
+            collect_terms(left, array, positive, negative)?;
+            return if op == BinOpKind::Sub {
+                collect_terms(right, array, negative, positive)
+            } else {
+                collect_terms(right, array, positive, negative)
+            };
+        }
+        let exact = super::integer_ac::exact_business_integer(value, &DefaultSortContext)
+            || matches!(
+                value.as_relation_aggregate(),
+                Some((RelationAggregateKind::NthValue, input, ..)) if input == array
+            );
+        if !exact {
+            return None;
+        }
+        positive.push(value);
+        Some(())
+    }
+
+    let ([(guard, yes)], no) = expression.as_total_case_when()? else {
+        return None;
+    };
+    let sum = |terms: Vec<&Expr>| {
+        terms
+            .into_iter()
+            .cloned()
+            .reduce(b::add)
+            .map(|value| super::order_acquired_integer_sum(value, &DefaultSortContext))
+    };
+    [(no, yes, guard.clone()), (yes, no, b::not(guard.clone()))]
+        .into_iter()
+        .find_map(|(total, adjusted, enabled)| {
+            let (RelationAggregateKind::Sum, input, Some(row), None) =
+                total.as_relation_aggregate()?
+            else {
+                return None;
+            };
+            let (_, binder) = input.as_borrowed_sequence()?;
+            if row.as_row_value() != Some(binder)
+                || !super::integer_ac::exact_business_integer(row, &DefaultSortContext)
+            {
+                return None;
+            }
+            let mut positive = Vec::new();
+            let mut negative = Vec::new();
+            collect_terms(adjusted, input, &mut positive, &mut negative)?;
+            let shared = positive.iter().position(|term| *term == total)?;
+            positive.remove(shared);
+            let guard_delta = |delta| b::case_when(vec![(enabled.clone(), delta)], b::lit_int(0));
+            let removed = sum(negative);
+            let candidate = if let Some(added) = sum(positive) {
+                let delta = match removed {
+                    Some(removed) => b::sub(added, removed),
+                    None => added,
+                };
+                b::add(total.clone(), guard_delta(delta))
+            } else {
+                b::sub(total.clone(), guard_delta(removed?))
+            };
+            let candidate = super::normalize(candidate);
+            crate::canonical_order::canonical_cost_compare(&candidate, expression, &DefaultSortContext)
+                .is_lt()
+                .then_some(candidate)
+        })
+}
+
 fn simplify_impl(
     expr: &Expr,
     branches: &[(Expr, Expr)],

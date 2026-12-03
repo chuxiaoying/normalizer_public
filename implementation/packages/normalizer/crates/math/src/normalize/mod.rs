@@ -21,6 +21,7 @@ pub use boolean::compact_total_input_boolean_value;
 mod boolean_casewhen;
 mod boolean_domains;
 mod casewhen;
+pub use casewhen::factor_acquired_array_total;
 mod constant;
 pub(crate) mod constraint;
 mod decimal_ac;

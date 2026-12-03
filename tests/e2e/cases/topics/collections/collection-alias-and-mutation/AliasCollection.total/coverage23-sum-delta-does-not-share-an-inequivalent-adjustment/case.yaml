@@ -1,4 +1,4 @@
-intent: "基础总和与调整首项绑定不同数组，即使只有分支差额不同也不能用相同来源的共享规则；越界保留基础总和，不读取失败的调整值。"
+intent: "完整二分可提取同一个已取得的基础总和；来自独立数组的首项和额外偏移仍由调整分支的有效域保护。"
 entry: src/AliasCollection.java#AliasCollection.total
 expected:
   schema: normalizer.pers/1
@@ -11,5 +11,5 @@ expected:
   R: |-
     COALESCE(SUM(SELECT value FROM values), 0) + CASE
       WHEN 0 == LENGTH(adjustments) THEN 0
-      ELSE (replacement + 13) - FIRST(value FROM adjustments)
+      ELSE replacement + 13 - FIRST(value FROM adjustments)
     END
