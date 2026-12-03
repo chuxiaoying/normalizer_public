@@ -226,6 +226,89 @@ pub(crate) fn single_failure_complement(a: &Expr, b: &Expr) -> bool {
     })
 }
 
+// A one-arm CASE with a false default can be true only when both its guard
+// and selected result are true. Each collected fact was read on that path.
+pub(crate) fn requires_disjoint_outcomes(value: &Expr) -> bool {
+    let mut pending = vec![value];
+    let mut outcomes = std::collections::HashMap::new();
+    let mut exact_tests = std::collections::HashMap::new();
+    while let Some(test) = pending.pop() {
+        if let Some((crate::BinOpKind::And, left, right)) = test.as_binop() {
+            pending.extend([left, right]);
+            continue;
+        }
+        if let Some(([(guard, selected)], fallback)) = test.as_total_case_when() {
+            if fallback.as_bool() == Some(false) {
+                pending.extend([guard, selected]);
+                continue;
+            }
+        }
+        let (atom, positive) = match test.as_not() {
+            Some(atom) => (atom, false),
+            None => (test, true),
+        };
+        let observed = throw_tag(atom)
+            .map(|(receipt, class)| (receipt, Some(class)))
+            .or_else(|| {
+                let (key, args) = atom.as_call()?;
+                let receipt = singleton_return_tag(atom)
+                    .map(|(receipt, _)| receipt)
+                    .or_else(|| {
+                        multi_failure_return(&crate::func_name(key), args)
+                            .map(|(receipt, _)| receipt)
+                    })?;
+                Some((receipt, None))
+            });
+        let Some((receipt, outcome)) = observed else {
+            continue;
+        };
+        if !matches!(receipt.as_sym_var(), Some(crate::SymVarOrigin::External {
+            primitive_type, path, ..
+        }) if primitive_type == "normalized.completion" && path.is_empty()) {
+            continue;
+        }
+        if exact_tests
+            .insert(atom, positive)
+            .is_some_and(|truth| truth != positive)
+            || (positive && outcomes.insert(receipt, outcome).is_some_and(|other| other != outcome))
+        {
+            return true;
+        }
+    }
+    false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn guarded_tests_exclude_conflicting_outcomes_of_one_receipt() {
+        let issued = b::param("enabled", crate::ScalarSymbolType::Boolean);
+        let receipt = b::external_completion(7);
+        let failed = is_throw(receipt.clone(), "Failure");
+        let guarded = |predicate| {
+            b::case_when(vec![(issued.clone(), predicate)], b::lit_bool(false))
+        };
+        let conflict = b::and(guarded(b::not(failed.clone())), guarded(failed.clone()));
+        assert_eq!(crate::normalize(conflict).as_bool(), Some(false));
+
+        let returned = closed_return(receipt.clone(), &["Failure", "Other"]);
+        let conflict = b::case_when(
+            vec![(guarded(returned), guarded(failed.clone()))],
+            b::lit_bool(false),
+        );
+        assert_eq!(crate::normalize(conflict).as_bool(), Some(false));
+
+        let other = is_throw(b::external_completion(8), "Failure");
+        let independent = b::and(guarded(b::not(failed.clone())), guarded(other));
+        assert!(!requires_disjoint_outcomes(&independent));
+
+        let allowed = b::and(guarded(b::not(failed)), guarded(is_throw(receipt, "Other")));
+        assert!(!requires_disjoint_outcomes(&allowed));
+    }
+}
+
 pub(crate) fn failure_domain_of_typed_return(expr: &Expr) -> Option<Expr> {
     if let Some((receipt, class)) = singleton_return_tag(expr) {
         return Some(is_throw(receipt.clone(), class));

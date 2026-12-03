@@ -49,7 +49,12 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::sort_context::SortContext) 
     match expr.kind() {
         ExprKind::BinOp {
             op: BinOpKind::And, ..
-        } => simplify_and_multi(expr, ctx).unwrap_or_else(|| expr.clone()),
+        } => {
+            if crate::domains::completion::requires_disjoint_outcomes(expr) {
+                return builder::lit_bool(false);
+            }
+            simplify_and_multi(expr, ctx).unwrap_or_else(|| expr.clone())
+        }
         ExprKind::BinOp {
             op: BinOpKind::Or, ..
         } => simplify_or_multi(expr, ctx).unwrap_or_else(|| expr.clone()),

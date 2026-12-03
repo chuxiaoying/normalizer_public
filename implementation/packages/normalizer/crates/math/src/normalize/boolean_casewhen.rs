@@ -67,6 +67,13 @@ pub(crate) fn simplify(expr: &Expr, ctx: &dyn crate::SortContext) -> Expr {
     let Some((arms, fallback)) = expr.as_total_case_when() else {
         return expr.clone();
     };
+    if matches!(arms, [(_, selected)] if is_boolean_expr_in(selected, ctx))
+        && fallback.as_bool() == Some(false)
+        && !expr.may_observe_sql_unknown()
+        && crate::domains::completion::requires_disjoint_outcomes(expr)
+    {
+        return crate::builder::lit_bool(false);
+    }
     if !total_value_with_context(expr, ctx)
         || !arms.iter().all(|(_, value)| is_boolean_expr_in(value, ctx))
         || !is_boolean_expr_in(fallback, ctx)
