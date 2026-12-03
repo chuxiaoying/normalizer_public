@@ -1,0 +1,30 @@
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/guarded-method-keeps-a-nullable-data-field-receiver/case.yaml
+  s_bf25257a817dfa::t_da7d8b3b6fe406 1-19
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_7c06705471573c 1107
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/nullable-data-field-does-not-hide-the-source-method/case.yaml
+  s_bf25257a817dfa::t_da7d8b3b6fe406 1-8
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/guarded-method-keeps-a-nullable-data-field-receiver/src/Click.ts
+  s_bf25257a817dfa::t_da7d8b3b6fe406 1-4,6
+  s_bf25257a817dfa::t_788c4af147c2a9 5
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_5723b736c52ea5 87
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/nullable-data-field-does-not-hide-the-source-method/src/Click.ts
+  s_bf25257a817dfa::t_da7d8b3b6fe406 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "63db3fcb2645e2664fdfee6fa905cb496f341dcd",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
