@@ -1,0 +1,37 @@
+implementation/packages/normalizer/crates/math/src/normalize/boolean.rs
+  s_85b97adf1e602f::t_17910a34931fdf 122-138,563-564,580-582,589-595,597
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_ad564d1851f7eb 2276-2279,2296-2306
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/an-excluded-row-arm-cannot-supply-presence/case.yaml
+  s_85b97adf1e602f::t_0a8d02ad1ab5e5 1-21
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/an-excluded-row-arm-cannot-supply-presence/src/OrderedMemo.java
+  s_85b97adf1e602f::t_6b0416c055401b 1-29
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/different-selectors-preserve-independent-empty-and-value-routes/case.yaml
+  s_bf25257a817dfa::t_6e626fc0431104 1-39
+tests/e2e/cases/compositions/relational-data-and-collections/composition-relation-to-array/OrderedMemo.atOffset/different-selectors-preserve-independent-empty-and-value-routes/src/OrderedMemo.java
+  s_bf25257a817dfa::t_58c1682a57312e 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "49f724cf14861d130a8761a3e0ca1aff7412a966",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
