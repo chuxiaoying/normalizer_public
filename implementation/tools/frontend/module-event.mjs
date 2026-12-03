@@ -665,6 +665,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               }
             }
           }
+          const background = localHelperCall(call, scope, {asyncBody: true});
+          if (background) {
+            emitDetachedInvocation(background, steps);
+            continue;
+          }
         }
       }
       if (!action && ts.isTryStatement(st) && st.catchClause && !st.finallyBlock) {

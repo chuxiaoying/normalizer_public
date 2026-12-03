@@ -813,17 +813,21 @@ test('a discarded local async result acquires the call argument in the caller fr
     async function send(amount: number): Promise<number> { return amount; }
     export function load(input: number): void {
       const unused = send(prepare(input));
+      void send(input);
       view.amount = input;
     }`);
   const {project: ir, entry} = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
   assert.deepEqual(ir.ports, {});
-  const [acquire, start, write] = ir.functions[entry].body.steps;
+  const [acquire, start, acquireDiscarded, discard, write] = ir.functions[entry].body.steps;
   assert.equal(acquire.op, 'let');
   assert.equal(acquire.value.op, 'invoke');
   assert.deepEqual(acquire.value.args, [{op: 'var', name: 'input'}]);
   assert.equal(start.op, 'invoke_detached');
   assert.deepEqual(start.args, [acquire.name]);
   assert.notEqual(start.function, acquire.value.function);
+  assert.equal(acquireDiscarded.op, 'let');
+  assert.deepEqual(acquireDiscarded.value, {op: 'var', name: 'input'});
+  assert.deepEqual(discard, {op: 'invoke_detached', function: start.function, args: [acquireDiscarded.name]});
   assert.equal(write.op, 'write_state');
 });
 
