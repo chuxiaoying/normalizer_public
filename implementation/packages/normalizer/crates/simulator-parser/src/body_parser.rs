@@ -8,7 +8,9 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::ast::*;
 use crate::java_unicode::Surrogates;
-use crate::parser::{parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser};
+use crate::parser::{
+    parse_array_type_suffix, parse_creation_type, parse_type, ParseError, Parser, TransferTargets,
+};
 use normalizer_feedback::Invariant as _;
 
 pub(crate) fn parse_method_body_text(
@@ -97,15 +99,24 @@ impl<'a> Parser<'a> {
         self.skip_ws();
         let body_at = self.pos + 1;
         let text = self.skip_balanced_braces()?;
-        parse_method_body_text(
-            text,
-            &self.file,
-            self.surrogates.subspan(body_at),
-            self.static_context,
-            self.official_n,
-            &self.imports,
-        )
-        .map_err(|error| self.rebase_slice(body_at, error))
+        let mut body = Parser::new(text, &self.file).with_surrogates(self.surrogates.subspan(body_at));
+        body.static_context = self.static_context;
+        body.official_n = self.official_n;
+        body.imports.clone_from(&self.imports);
+        body.transfer_targets = self.transfer_targets;
+        body.parse_statements_until_end()
+            .map_err(|error| self.rebase_slice(body_at, error))
+    }
+
+    fn with_transfer_targets<T>(
+        &mut self,
+        targets: TransferTargets,
+        parse: impl FnOnce(&mut Self) -> Result<T, ParseError>,
+    ) -> Result<T, ParseError> {
+        let outer = std::mem::replace(&mut self.transfer_targets, targets);
+        let result = parse(self);
+        self.transfer_targets = outer;
+        result
     }
 
     fn reject_after_direct_return(&self, earlier: &[JavaStatement]) -> Result<(), ParseError> {
@@ -182,14 +193,19 @@ impl<'a> Parser<'a> {
             return Err(self.err("assert requires explicit preprocessing"));
         }
         let jump_at = self.pos;
-        for (keyword, statement) in [
-            ("break", JavaStatement::LoopBreak),
-            ("continue", JavaStatement::LoopContinue),
+        for (keyword, statement, has_target) in [
+            ("break", JavaStatement::LoopBreak, self.transfer_targets != TransferTargets::None),
+            ("continue", JavaStatement::LoopContinue, self.transfer_targets == TransferTargets::Loop),
         ] {
             if self.eat_keyword(keyword) {
                 if !self.eat_char(b';') {
                     return Err(self.err_at(jump_at,
                         "[JAVA-LOOP-CONTROL] labeled or malformed loop transfer requires explicit preprocessing"));
+                }
+                if !has_target {
+                    return Err(self.err_at(jump_at, &format!(
+                        "[JAVA-LOOP-CONTROL] {keyword} has no enclosing transfer target"
+                    )));
                 }
                 return Ok(statement);
             }
@@ -325,13 +341,20 @@ impl<'a> Parser<'a> {
                 return Err(self.err("[JAVA-SWITCH] cannot mix ':' and '->' switch groups"));
             }
             rule_style = Some(arrow);
-            let (mut body, enters_next) = if returning_value {
-                (self.parse_return_switch_rule()?, false)
-            } else if arrow {
-                (self.parse_switch_rule()?, false)
-            } else {
-                self.parse_switch_colon_group()?
+            let targets = match (returning_value, self.transfer_targets) {
+                (true, _) => TransferTargets::None,
+                (false, TransferTargets::Loop) => TransferTargets::Loop,
+                (false, _) => TransferTargets::Switch,
             };
+            let (mut body, enters_next) = self.with_transfer_targets(targets, |parser| {
+                if returning_value {
+                    Ok((parser.parse_return_switch_rule()?, false))
+                } else if arrow {
+                    Ok((parser.parse_switch_rule()?, false))
+                } else {
+                    parser.parse_switch_colon_group()
+                }
+            })?;
             bind_switch_breaks(&mut body);
             if let Some(labels) = labels {
                 cases.push((labels, body));
@@ -529,7 +552,7 @@ impl<'a> Parser<'a> {
     }
 
     fn parse_do_while(&mut self) -> Result<JavaStatement, ParseError> {
-        let mut body = self.parse_single_or_block()?;
+        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         if !self.eat_keyword("while") {
             return Err(self.err("[JAVA-POST-TEST-LOOP] expected while after do body"));
         }
@@ -545,7 +568,7 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'while'")?;
         let condition = self.parse_expression()?;
         self.require_delimiter(b')', "expected ')' after while condition")?;
-        let mut body = self.parse_single_or_block()?;
+        let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         bind_loop_exits(&mut body);
         Ok(JavaStatement::While {
             cond: condition,
@@ -557,7 +580,7 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
-            let mut body = self.parse_single_or_block()?;
+            let mut body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
             bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
                 var_type: fe.0,
@@ -605,7 +628,7 @@ impl<'a> Parser<'a> {
             Some(self.parse_expression()?)
         };
         self.require_delimiter(b')', "expected ')' after for clauses")?;
-        let body = self.parse_single_or_block()?;
+        let body = self.with_transfer_targets(TransferTargets::Loop, Self::parse_single_or_block)?;
         Ok(JavaStatement::For {
             init,
             cond: condition,
@@ -861,7 +884,7 @@ impl<'a> Parser<'a> {
         }
         self.skip_ws();
         let value = if self.peek() == Some(b'{') {
-            let body = self.parse_braced_statements()?;
+            let body = self.with_transfer_targets(TransferTargets::None, Self::parse_braced_statements)?;
             let [JavaStatement::Return(Some(value))] = body.as_slice() else {
                 return Err(self.err(
                     "[JAVA-LAMBDA-BODY] expected a single value-return in the local lambda block",

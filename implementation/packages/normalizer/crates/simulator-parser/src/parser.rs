@@ -74,6 +74,13 @@ fn collect_inner_classes(class: &mut JavaClass, out: &mut Vec<JavaClass>) {
     out.extend(inners);
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum TransferTargets {
+    None,
+    Switch,
+    Loop,
+}
+
 pub(crate) struct Parser<'a> {
     pub(crate) source: &'a str,
     pub(crate) surrogates: Surrogates<'a>,
@@ -85,6 +92,7 @@ pub(crate) struct Parser<'a> {
     pub(crate) unbound_imports: Vec<String>,
     pub(crate) static_context: bool,
     pub(crate) official_n: bool,
+    pub(crate) transfer_targets: TransferTargets,
 }
 
 impl<'a> Parser<'a> {
@@ -99,6 +107,7 @@ impl<'a> Parser<'a> {
             unbound_imports: Vec::new(),
             static_context: false,
             official_n: false,
+            transfer_targets: TransferTargets::None,
         }
     }
 

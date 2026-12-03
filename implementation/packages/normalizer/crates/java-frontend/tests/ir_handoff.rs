@@ -2675,6 +2675,37 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn nested_switch_break_and_continue_keep_their_lexical_targets() {
+    let lowered = lower(
+        "class Entry {
+             static int run(boolean active, boolean bypass, int mode) {
+                 while (active) {
+                     switch (mode) {
+                         case 0 -> { if (bypass) break; continue; }
+                         default -> { }
+                     }
+                     break;
+                 }
+                 return 1;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the surrounding while loop");
+    };
+    let [Action::BoundedLoop { body, .. }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the loop and following return");
+    };
+    let [Action::Dispatch { groups, .. }, Action::LeaveRegion { target: RegionExit::LoopBreak }] =
+        body.as_slice() else {
+        panic!("expected the outer break to leave the loop");
+    };
+    assert!(matches!(groups[0].body.as_slice(), [
+        Action::Branch { yes, .. }, Action::LeaveRegion { target: RegionExit::LoopNext },
+    ] if matches!(yes.as_slice(), [Action::LeaveRegion { target: RegionExit::Switch }])));
+}
+
+#[test]
 fn qualified_platform_string_dispatch_survives_a_project_string_type() {
     let lowered = lower(
         "class String { int priority; }
