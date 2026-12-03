@@ -354,6 +354,28 @@ fn literal_offset(value: &Expr) -> Option<(&Expr, BigInt)> {
     }
 }
 
+/// Cancel a shared exact integer base once the caller proves it was acquired
+/// on the current path. Literal offsets do not introduce new observations.
+pub fn cancel_acquired_integer_difference(
+    left: &Expr,
+    right: &Expr,
+    is_acquired: impl FnOnce(&Expr) -> bool,
+) -> Option<Expr> {
+    fn base_and_offset(mut value: &Expr) -> (&Expr, BigInt) {
+        let mut offset = BigInt::zero();
+        while let Some((base, amount)) = literal_offset(value) {
+            value = base;
+            offset += amount;
+        }
+        (value, offset)
+    }
+
+    let (left_base, left_offset) = base_and_offset(left);
+    let (right_base, right_offset) = base_and_offset(right);
+    (left_base == right_base && is_acquired(left_base))
+        .then(|| b::lit_integer(left_offset - right_offset))
+}
+
 // A proven total exact integer base is evaluated once. Combine only the two
 // literal offsets; do not commute subtraction or expand a symbolic sign.
 fn combine_constant_offset(difference: &Expr, addition: &Expr) -> Option<Expr> {

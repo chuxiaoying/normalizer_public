@@ -3381,11 +3381,15 @@ impl<'a> Engine<'a> {
                 if self.source_objects.state_bindings.contains_key(binding_id))
                 || self.acquired_number_receipt(value, path)
         };
-        if op == Arithmetic::Sub && left == right
-            && (acquired(&left)
-                || self.acquired_choice(&left, path, Self::acquired_integer_choice_operand))
-        {
-            return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
+        if op == Arithmetic::Sub {
+            if let Some(difference) =
+                math::normalize::cancel_acquired_integer_difference(&left, &right, |base| {
+                    acquired(base)
+                        || self.acquired_choice(base, path, Self::acquired_integer_choice_operand)
+                })
+            {
+                return Ok(Value::Term(Ty::Integer, difference));
+            }
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);

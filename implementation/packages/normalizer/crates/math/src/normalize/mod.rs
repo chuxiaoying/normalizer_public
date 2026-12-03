@@ -26,6 +26,7 @@ mod constant;
 pub(crate) mod constraint;
 mod decimal_ac;
 mod integer_ac;
+pub use integer_ac::cancel_acquired_integer_difference;
 mod integer_equations;
 pub(crate) mod integer_ranges;
 
