@@ -1,0 +1,58 @@
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_be670db478da04 1480-1481,1488-1504,1574
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_be670db478da04 470-471,473
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_entry_validation.rs
+  s_85b97adf1e602f::t_73585f1e131b23 61,157
+implementation/packages/normalizer/crates/normalizer-engine/tests/temporal_integer_fallback.rs
+  s_85b97adf1e602f::t_73585f1e131b23 88
+implementation/packages/normalizer/crates/normalizer-engine/tests/temporal_undefined_definition.rs
+  s_85b97adf1e602f::t_73585f1e131b23 71
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_sql_exception.rs
+  s_85b97adf1e602f::t_73585f1e131b23 51
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_a7b70803819299 2,34-67
+  s_bf25257a817dfa::t_0bbe34f132a9da 68-69
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_external_binding.rs
+  s_85b97adf1e602f::t_73585f1e131b23 76,289
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_be670db478da04 364-375
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_ordered_row_fields.rs
+  s_85b97adf1e602f::t_73585f1e131b23 69
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_void_return.rs
+  s_85b97adf1e602f::t_73585f1e131b23 32
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_port_type.rs
+  s_85b97adf1e602f::t_73585f1e131b23 34
+implementation/packages/normalizer/crates/normalizer-engine/tests/carrier_receiver_state.rs
+  s_85b97adf1e602f::t_73585f1e131b23 48
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_be670db478da04 9,44-51,478-479,482-484,514-516
+implementation/packages/normalizer/crates/normalizer-engine/tests/parameter_field_write.rs
+  s_85b97adf1e602f::t_73585f1e131b23 65
+implementation/packages/normalizer/crates/normalizer-engine/tests/temporal_record_fallback.rs
+  s_85b97adf1e602f::t_73585f1e131b23 105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4166c2d82ccfc7e56fdd7c50a0495efe9134a855",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
