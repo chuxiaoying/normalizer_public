@@ -804,6 +804,7 @@ fn evaluate_boolean_facts(
             }
             let right = evaluate_boolean_facts(right, facts, closed_boolean_inputs);
             match (left, right) {
+                (_, Some(true)) => Some(true),
                 (Some(false), Some(false)) => Some(false),
                 _ => None,
             }
