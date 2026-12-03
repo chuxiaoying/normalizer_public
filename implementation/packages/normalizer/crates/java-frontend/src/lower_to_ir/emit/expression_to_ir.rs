@@ -1139,9 +1139,7 @@ impl<'a> Lowering<'a> {
                         },
                     ),
                     SourceIntrinsic::DefaultIfBlank => {
-                        let (Text, fallback) = self.expression(args.get(1)?, scope)? else {
-                            return None;
-                        };
+                        let fallback = self.checked_value(args.get(1)?, scope, Text)?;
                         (
                             Text,
                             Node::DefaultTextIfBlank {

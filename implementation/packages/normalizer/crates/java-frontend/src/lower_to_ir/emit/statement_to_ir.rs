@@ -979,7 +979,7 @@ impl Lowering<'_> {
                     (unit_return(), true)
                 }
                 S::Return(Some(expression)) => {
-                    let value = self.return_value(expression, scope, returns)?;
+                    let value = self.checked_value(expression, scope, returns)?;
                     (Action::Return { value }, true)
                 }
                 S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {

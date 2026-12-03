@@ -1487,6 +1487,9 @@ impl<'a> Engine<'a> {
                     if intrinsically_present_text(value) {
                         return true;
                     }
+                    if let Some(input) = math::domains::text::trim_input(value) {
+                        return present(input, path);
+                    }
                     if value.as_lit().is_some() {
                         return false;
                     }
@@ -1562,7 +1565,9 @@ impl<'a> Engine<'a> {
                 ))
             }
             Node::TrimText { value } => {
-                let text = self.node(value, env, path)?;
+                let Some((text, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
                 {
                     if !(text.ty() == Ty::Text) {
                         normalizer_feedback::expect_condition(
@@ -1572,10 +1577,7 @@ impl<'a> Engine<'a> {
                         );
                     }
                 };
-                Ok(Value::Term(
-                    Ty::Text,
-                    math::domains::text::trim(text.scalar()?),
-                ))
+                Ok(Value::Term(Ty::Text, math::domains::text::trim(text.scalar()?)))
             }
             Node::TextUtf16Length { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
@@ -3712,20 +3714,28 @@ impl Engine<'_> {
     /// Preserve the acquired text's nullability after widening, including
     /// the original guard on each arm of a text choice.
     pub(super) fn widened_text_null(&self, text: &Expr) -> Expr {
-        if let Some((arms, fallback)) = text.as_total_case_when() {
-            let arms = arms
-                .iter()
-                .map(|(guard, value)| (guard.clone(), self.widened_text_null(value)))
-                .collect();
-            return b::case_when(arms, self.widened_text_null(fallback));
-        }
         self.text_null_condition(text.clone(), false)
     }
 
-    /// Reuse a previously acquired FIRST null test without moving the read.
+    /// Test already acquired text within its original decision structure.
     fn text_null_condition(&self, value: Expr, different: bool) -> Expr {
-        if math::domains::source_type_guard::is_nonnull_text_symbol(&value) {
+        if intrinsically_present_text(&value) {
             return b::lit_bool(different);
+        }
+        if value.is_null() {
+            return b::lit_bool(!different);
+        }
+        if let Some(input) = math::domains::text::trim_input(&value) {
+            return self.text_null_condition(input.clone(), different);
+        }
+        if let Some((arms, fallback)) = value.as_total_case_when() {
+            let arms = arms
+                .iter()
+                .map(|(guard, text)| {
+                    (guard.clone(), self.text_null_condition(text.clone(), different))
+                })
+                .collect();
+            return b::case_when(arms, self.text_null_condition(fallback.clone(), different));
         }
         self.compare_first_text_to_null(&value, different)
             .unwrap_or_else(|| {

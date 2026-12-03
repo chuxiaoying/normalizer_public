@@ -1927,7 +1927,7 @@ impl<'a> Lowering<'a> {
         }
     }
 
-    fn return_value(&mut self, expression: &J, scope: &Scope, expected: Domain) -> Option<Node> {
+    fn checked_value(&mut self, expression: &J, scope: &Scope, expected: Domain) -> Option<Node> {
         let (actual, value) = self.expression(expression, scope)?;
         if actual == Domain::NullableText && expected == Domain::Text {
             return Some(Node::AssertPresentText {
