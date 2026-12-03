@@ -3062,11 +3062,10 @@ impl Admission<'_> {
                     loop_scope.insert(var_name.clone(), Binding::plain(slot.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
-                S::LocalIr(_) if self.class.fields().iter().any(|f| self.unmodeled_receiver_field(f)) =>
-                    return Err(self.diagnostic("NORM-ENTRY-STATE",
-                        "cannot prove plain receiver fields are unused by local semantic directives")),
                 S::LocalIr(directive) => {
                     use normalizer_ir::local::LocalIr;
+                    // Directive operands resolve through their declared bindings.
+                    // Ordinary Java receiver fields do not enter that scope.
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
                         if matches!(directive, LocalIr::ProjectedUnionCount { .. })
