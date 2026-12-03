@@ -19,4 +19,4 @@ expected:
       other:
         position: 3
         type: bool
-  R: other OR common AND (first OR NOT (second))
+  R: 'other OR common AND first == (first OR second)'

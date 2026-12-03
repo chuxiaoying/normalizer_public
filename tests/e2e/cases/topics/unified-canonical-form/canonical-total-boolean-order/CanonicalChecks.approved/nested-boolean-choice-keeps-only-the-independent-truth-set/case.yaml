@@ -16,4 +16,4 @@ expected:
       consent:
         position: 2
         type: bool
-  R: address OR NOT (consent)
+  R: 'address == (address OR consent)'

@@ -1,4 +1,4 @@
-intent: "取反后的布尔量仍是可参与等值比较的独立已取得值；规范比较需保留否定、等值和外层活动约束。"
+intent: "已取得布尔量的取反仍能参与等值比较；将否定吸收到不等式时应保留两个来源和外层活动约束。"
 entry: src/CanonicalChecks.java#CanonicalChecks.approved
 expected:
   schema: normalizer.pers/1
@@ -8,4 +8,4 @@ expected:
       manual: {position: 0, type: bool}
       verified: {position: 1, type: bool}
       active: {position: 2, type: bool}
-  R: active AND verified == NOT (manual)
+  R: 'active AND manual != verified'
