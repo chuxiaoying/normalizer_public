@@ -1,0 +1,28 @@
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/adjacent-bounds-null-partition/case.yaml
+  s_85b97adf1e602f::t_05823d413f5a4d 19
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/nullable-nested-selection-precedes-integer-fallback/case.yaml
+  s_85b97adf1e602f::t_05823d413f5a4d 26
+implementation/packages/normalizer/crates/math/src/normalize/casewhen.rs
+  s_85b97adf1e602f::t_4cf5d71f95f967 921-922,925-929,953-960
+  s_85b97adf1e602f::t_05823d413f5a4d 649-652,853-884,890,909-918,920,923-924,930,939-941,944,948-950,961-963
+  s_85b97adf1e602f::t_932fc5dfb995c5 653,845-852,885-889,891-908,919,931-938,942-943,945-947,951-952,964
+  s_85b97adf1e602f::t_3b1ba22ec88c97 965
+tests/e2e/cases/topics/control-flow/java-static-case-when/Partition.choose/inclusive-bound-after-null-test/case.yaml
+  s_85b97adf1e602f::t_05823d413f5a4d 19-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "fa33870f521a78385139c9bf837a5a4ed8fc35a5",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
