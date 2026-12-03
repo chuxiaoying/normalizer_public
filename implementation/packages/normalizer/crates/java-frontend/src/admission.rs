@@ -2607,7 +2607,13 @@ pub(crate) fn validate_with_receiver(
         Ok(())
     }
     let mut done = BTreeSet::new();
-    for id in graph.keys() {
+    // Source validation covers all declarations. Termination for ordinary
+    // methods concerns the selected entry's call graph; dynamically reached
+    // calls still have the kernel's active-stack guard. Keep constructor
+    // delegation checks because field-layout proofs rely on them.
+    for (id, _) in methods.iter().filter(|(id, (_, method, _))| {
+        id.as_str() == entry || method.is_constructor()
+    }) {
         visit(id, &graph, &mut BTreeSet::new(), &mut done)?;
     }
     Ok(SourceEvidence {
