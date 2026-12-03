@@ -1,0 +1,42 @@
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_337924e0f7e004 893
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_7214c4fb3a473a 2558,2605,2615
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_arrays.rs
+  s_85b97adf1e602f::t_25079f7275a040 179-180
+  s_85b97adf1e602f::t_6019be1d742ffa 410-467
+  s_85b97adf1e602f::t_d8a3e02d556ec2 689,691-695,833,835-837,1121,1124-1125,1127,1292,1294-1296
+  s_85b97adf1e602f::t_7214c4fb3a473a 690,834,1293
+  s_85b97adf1e602f::t_88a470fc36aa57 347-396,540
+  s_85b97adf1e602f::t_ad89de59dee4bb 959,988,1300
+  s_85b97adf1e602f::t_f5005db2011395 1302-1303
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_851afda29ecc2b 71-112
+  s_85b97adf1e602f::t_e71d533abc772d 70
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_85b97adf1e602f::t_6ab42dd39e031b 214,216-217,221-240,304-305,324-326,328
+  s_85b97adf1e602f::t_f5005db2011395 314-316
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_85b97adf1e602f::t_b8fa36331e8dd4 464-468,494-502,1690-1695,1772-1775,1780,1800
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input.rs
+  s_85b97adf1e602f::t_337924e0f7e004 80-84,127,576-586
+  s_85b97adf1e602f::t_cd494f73282708 587
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_337924e0f7e004 156,168
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "04649b69ab9aa37a031628196d197fe6ceea970b",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
