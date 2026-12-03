@@ -24,7 +24,7 @@ fn try_simplify(expr: &Expr, ctx: &dyn SortContext) -> Option<Expr> {
         // Identity cancellation is not a cross product. Check the whole
         // acquired value, including every guard and a real fallback: two
         // identical partial CASEs still have an unobserved domain.
-        if *op == BinOpKind::Sub && left == right && acquired_integer(left) {
+        if *op == BinOpKind::Sub && left == right && acquired_integer(left, ctx) {
             return Some(b::lit_int(0));
         }
         let operator = match op {
@@ -73,11 +73,11 @@ fn reduce_same_partition(
         || [left, right]
             .into_iter()
             .any(|expr| expr.size() > 2048 || expr.depth() > 48)
-        || !acquired_guard(guard)
+        || !acquired_guard(guard, ctx)
         || [left_yes, left_no, right_yes, right_no]
             .into_iter()
             .any(|expr| {
-                !acquired_integer(expr)
+                !acquired_integer(expr, ctx)
                     && !(expr.has_dense_number_type() && super::exact_acquired_arithmetic(expr, ctx))
             })
     {
@@ -121,7 +121,7 @@ fn reduce_text_concatenation(
         || !fixed.as_lit().is_some_and(crate::Lit::is_text)
         || !fallback.as_lit().is_some_and(crate::Lit::is_text)
         || !arms.iter().all(|(guard, value)| {
-            acquired_guard(guard) && value.as_lit().is_some_and(crate::Lit::is_text)
+            acquired_guard(guard, ctx) && value.as_lit().is_some_and(crate::Lit::is_text)
         })
     {
         return None;
@@ -162,7 +162,7 @@ fn reduce_text_comparison(
         (right, left)
     };
     let (arms, fallback) = choice.as_total_case_when()?;
-    if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g)) {
+    if choice.size() > 2048 || choice.depth() > 48 || !arms.iter().all(|(g, _)| acquired_guard(g, ctx)) {
         return None;
     }
     let fixed = fixed.as_lit()?.text_units()?;
@@ -205,10 +205,10 @@ fn reduce_integer_case(
     if [case, fixed]
         .into_iter()
         .any(|value| value.size() > 2048 || value.depth() > 48)
-        || !acquired_integer(fixed)
+        || !acquired_integer(fixed, ctx)
         || !branches
             .iter()
-            .all(|(guard, value)| acquired_guard(guard) && acquired_integer(value))
+            .all(|(guard, value)| acquired_guard(guard, ctx) && acquired_integer(value, ctx))
     {
         return None;
     }
@@ -254,12 +254,12 @@ fn acquired_parameter(name: &str) -> bool {
     !name.starts_with('$') && !name.contains(['[', ']'])
 }
 
-fn acquired_integer(value: &Expr) -> bool {
+fn acquired_integer(value: &Expr, ctx: &dyn SortContext) -> bool {
     if let Some((arms, fallback)) = value.as_total_case_when() {
-        return acquired_integer(fallback)
+        return acquired_integer(fallback, ctx)
             && arms
                 .iter()
-                .all(|(guard, value)| acquired_guard(guard) && acquired_integer(value));
+                .all(|(guard, value)| acquired_guard(guard, ctx) && acquired_integer(value, ctx));
     }
     if !super::integer_ac::total_integer(value) {
         return false;
@@ -289,7 +289,7 @@ fn acquired_text(value: &Expr) -> bool {
     false
 }
 
-fn acquired_guard(value: &Expr) -> bool {
+fn acquired_guard(value: &Expr, ctx: &dyn SortContext) -> bool {
     if value.as_bool().is_some() {
         return true;
     }
@@ -300,15 +300,28 @@ fn acquired_guard(value: &Expr) -> bool {
     {
         return { normalizer_feedback::expect_condition((primitive_type == "boolean"), true, "unobserved condition R186"); acquired_parameter(name) };
     }
+    if let Some(SymVarOrigin::External {
+        binding_id,
+        path,
+        primitive_type,
+    }) = value.as_sym_var()
+    {
+        return primitive_type == "boolean"
+            && path.is_empty()
+            && ctx
+                .observation_identities()
+                .and_then(|identities| identities.get(binding_id))
+                .is_some_and(|identity| matches!(identity, crate::ObservationIdentity::EntrySnapshot(_)));
+    }
     if let Some((UnaryOpKind::Not, operand)) = value.as_unary_op() {
-        return acquired_guard(operand);
+        return acquired_guard(operand, ctx);
     }
     match value.as_binop() {
         Some((BinOpKind::And | BinOpKind::Or, left, right)) => {
-            acquired_guard(left) && acquired_guard(right)
+            acquired_guard(left, ctx) && acquired_guard(right, ctx)
         }
         Some((op, left, right)) => { normalizer_feedback::expect_condition((op.swapped_comparison().is_some()), true, "unobserved condition R188"); {
-            acquired_integer(left) && acquired_integer(right)
+            acquired_integer(left, ctx) && acquired_integer(right, ctx)
                 || (matches!(op, BinOpKind::Eq | BinOpKind::Ne)
                     && acquired_text(left) && acquired_text(right))
         } },
