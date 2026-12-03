@@ -891,6 +891,46 @@ impl<'a> Engine<'a> {
         Ok(value)
     }
 
+    fn read_computed_data_field(&mut self, record: &Value, key: &Expr, path: Expr) -> Result<Value> {
+        let Some((arms, fallback)) = key.as_total_case_when() else {
+            let key = data_key_text(key)?;
+            return match record {
+                Value::Term(Ty::Record(_), _) => self.read_checked_field(record.clone(), key),
+                _ => self.read_data_field(record.clone(), key, path, None),
+            };
+        };
+        let mut remaining = path;
+        let mut fields = Vec::with_capacity(arms.len() + 1);
+        for (test, selected) in arms {
+            let guard = self.condition_under_path(test.clone(), &remaining);
+            let (selected_path, rest) = b::first_match_domains(remaining, &guard);
+            if selected_path.as_bool() != Some(false) {
+                self.budget();
+                fields.push((
+                    guard,
+                    self.read_computed_data_field(record, selected, selected_path)?,
+                ));
+            }
+            remaining = rest;
+            if remaining.as_bool() == Some(false) {
+                break;
+            }
+        }
+        if remaining.as_bool() != Some(false) {
+            fields.push((
+                b::lit_bool(true),
+                self.read_computed_data_field(record, fallback, remaining)?,
+            ));
+        }
+        let Some((_, mut value)) = fields.pop() else {
+            return Ok(Value::Term(Ty::Unit, b::lit_null()));
+        };
+        for (guard, selected) in fields.into_iter().rev() {
+            value = self.choose(guard, selected, value)?;
+        }
+        Ok(value)
+    }
+
     fn read_checked_field(&self, acquired: Value, name: &str) -> Result<Value> {
         if let Value::Term(Ty::Record(fields), expr) = &acquired {
             if let Some((arms, fallback)) = expr.as_total_case_when() {
@@ -1632,19 +1672,20 @@ impl<'a> Engine<'a> {
                     .map(|(_, fallback)| b::case_when(references, fallback));
                 Ok(Value::Term(Ty::Ref, selected.unwrap_or_else(b::lit_null)))
             }
-            Node::FieldAt { value, key } | Node::DeleteDataField { value, key } => {
+            Node::FieldAt { value, key } => {
+                let Some((record, key, path)) = self.node_pair(value, key, env, path)? else {
+                    return Ok(Value::Term(Ty::Unit, b::lit_null()));
+                };
+                need(key.ty() == Ty::Text, "computed data field requires an acquired text key")?;
+                self.read_computed_data_field(&record, &key.scalar()?, path)
+            }
+            Node::DeleteDataField { value, key } => {
                 let Some((record, key, path)) = self.node_pair(value, key, env, path)? else {
                     return Ok(Value::Term(Ty::Unit, b::lit_null()));
                 };
                 let key = data_key(&key)?;
-                if matches!(n, Node::DeleteDataField { .. }) {
-                    self.delete_data_field(record, &key, path)?;
-                    Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
-                } else if matches!(record.ty(), Ty::Record(_)) {
-                    self.read_checked_field(record, &key)
-                } else {
-                    self.read_data_field(record, &key, path, None)
-                }
+                self.delete_data_field(record, &key, path)?;
+                Ok(Value::Term(Ty::Bool, b::lit_bool(true)))
             }
             Node::HasDataField { key, value } => {
                 let Some((key, record, path)) = self.node_pair(key, value, env, path)? else {
@@ -3492,8 +3533,14 @@ impl Engine<'_> {
 
 fn data_key(value: &Value) -> Result<String> {
     let scalar = value.scalar()?;
+    let key = data_key_text(&scalar)?;
+    normalizer_feedback::expect_condition(value.ty() == Ty::Text, true, "unobserved condition R289");
+    Ok(key.to_owned())
+}
+
+fn data_key_text(scalar: &Expr) -> Result<&str> {
     match scalar.as_lit() {
-        Some(math::Lit::Str(key)) => { normalizer_feedback::expect_condition((value.ty() == Ty::Text), true, "unobserved condition R289"); Ok(key.clone()) },
+        Some(math::Lit::Str(key)) => Ok(key),
         _ => Err(fail("data property key must be an acquired text literal")),
     }
 }
