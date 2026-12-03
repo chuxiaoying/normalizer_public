@@ -637,6 +637,26 @@ impl Expr {
         inputs.into_iter().any(Self::may_observe_sql_unknown)
     }
 
+    // FIRST takes its value from the selected projection, or from the
+    // fallback on empty input. Its filters are not part of the value.
+    fn nullable_sql_comparison_operand(&self) -> bool {
+        match self.kind() {
+            ExprKind::Lit(Lit::Null) => true,
+            ExprKind::SymVar { origin } => origin.primitive_type() == "text?",
+            ExprKind::RowValue { .. } => self.text_row_nullable() == Some(true),
+            ExprKind::RelationAggregate {
+                kind: RelationAggregateKind::FirstValue,
+                select_expr: Some(selected),
+                default_expr: Some(fallback),
+                ..
+            } => {
+                selected.nullable_sql_comparison_operand()
+                    || fallback.nullable_sql_comparison_operand()
+            }
+            _ => false,
+        }
+    }
+
     /// A nullable physical column can produce SQL UNKNOWN. Stop at
     /// aggregate/relationship boundaries: an acquired COUNT is not a row value.
     pub fn may_observe_sql_unknown(&self) -> bool {
@@ -656,11 +676,7 @@ impl Expr {
                 if matches!(op, BinOpKind::Eq | BinOpKind::Ne) && peer.is_null() {
                     return false;
                 }
-                // A nullable parameter can make comparison with a non-null
-                // column unknown. Otherwise inspect the column's own domain.
-                nullable |= peer
-                    .as_sym_var()
-                    .is_some_and(|symbol| symbol.primitive_type() == "text?");
+                nullable |= peer.nullable_sql_comparison_operand();
                 !nullable
             }
             ExprKind::RowValue {

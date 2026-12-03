@@ -32,3 +32,29 @@ fn nullable_sql_comparison_cannot_supply_a_two_valued_proof() {
     assert!(path_implies(&flag, &lit_bool(true)));
     assert!(!path_implies(&flag, &not(flag.clone())));
 }
+
+#[test]
+fn first_text_nullability_depends_on_the_projection_and_empty_default() {
+    use math::domains::relation::{order_by, relation_first_value, RelationExpr};
+
+    let table = TableSource {
+        name: "message".into(),
+        snapshot: None,
+    };
+    let field = |name: &str, ty: &'static str| sql_column("m", table.clone(), 0, name, ty);
+    let memo = field("memo", "text?");
+    let rows = RelationExpr::select(
+        eq(field("tag", "text?"), lit_str("published")),
+        RelationExpr::base("message", "m"),
+    );
+    let ordered = order_by(rows, field("id", "number"), std::iter::empty());
+    let flag = param("approved", ScalarSymbolType::Boolean);
+    let implies_flag = |selected, fallback| {
+        let first = relation_first_value(ordered.clone(), selected, fallback);
+        let predicate = eq(field("status", "text"), first);
+        path_implies(&and(predicate, flag.clone()), &flag)
+    };
+    assert!(!implies_flag(memo, lit_str("missing")));
+    assert!(!implies_flag(field("status", "text"), lit_null()));
+    assert!(implies_flag(field("status", "text"), lit_str("missing")));
+}

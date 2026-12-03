@@ -1,0 +1,18 @@
+intent: "消息首行备注为 NULL 时，两份相同的标签比较仍得 UNKNOWN，不能把筛选计数化成标签总数。"
+entry: src/Review.java#Review.read
+expected:
+  schema: normalizer.pers/1
+  entry: { function: src/Review.java#Review.read, returns: number }
+  P: { parameters: {} }
+  E:
+    message: { kind: table, source: message, columns: { id: number, memo: 'text?' } }
+    label: { kind: table, source: label, columns: { id: number, status: text } }
+  R: |-
+    COALESCE(
+      SUM(
+        SELECT 1
+        FROM label
+        WHERE (label.status == (CASE WHEN 0 < COALESCE(SUM(SELECT 1 FROM message), 0) THEN FIRST(message.memo FROM message ORDER BY message.id) ELSE "missing" END)) == (label.status == (CASE WHEN 0 < COALESCE(SUM(SELECT 1 FROM message), 0) THEN FIRST(message.memo FROM message ORDER BY message.id) ELSE "missing" END))
+      ),
+      0
+    )
