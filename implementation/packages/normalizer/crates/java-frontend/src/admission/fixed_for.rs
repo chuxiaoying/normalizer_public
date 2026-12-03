@@ -1,5 +1,6 @@
 //! An induction variable with two literal endpoints has a closed integer trip count.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
+use normalizer_ir::carrier::NarrowIntegerStorage;
 use simulator_parser::{
     JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U,
 };
@@ -69,16 +70,24 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
 
 #[derive(Clone, Copy)]
 enum CounterWidth {
+    Narrow(NarrowIntegerStorage),
     Int,
     Long,
 }
 
 impl CounterWidth {
+    fn bounds(self) -> (i128, i128) {
+        let (min, max) = match self {
+            Self::Narrow(storage) => storage.bounds(),
+            Self::Int => (i64::from(i32::MIN), i64::from(i32::MAX)),
+            Self::Long => (i64::MIN, i64::MAX),
+        };
+        (i128::from(min), i128::from(max))
+    }
+
     fn contains(self, value: i128) -> bool {
-        match self {
-            Self::Int => i32::try_from(value).is_ok(),
-            Self::Long => i64::try_from(value).is_ok(),
-        }
+        let (min, max) = self.bounds();
+        (min..=max).contains(&value)
     }
 }
 
@@ -108,6 +117,17 @@ fn counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
         }
     }
     native_literal_width(initial)
+}
+
+fn fixed_counter_type(ty: &JavaType, initial: &E) -> Option<CounterWidth> {
+    use super::IntegralSource;
+    let storage = match super::integral_source(ty) {
+        Some(IntegralSource::Byte) => NarrowIntegerStorage::SignedByte,
+        Some(IntegralSource::Short) => NarrowIntegerStorage::SignedShort,
+        Some(IntegralSource::Char) => NarrowIntegerStorage::UnsignedChar,
+        _ => return counter_type(ty, initial),
+    };
+    Some(CounterWidth::Narrow(storage))
 }
 
 fn declares_counter(statement: &S) -> Option<(&str, &JavaType, &E)> {
@@ -226,7 +246,7 @@ impl<'a> FixedFor<'a> {
     pub fn from_header(init: Option<&'a S>, cond: Option<&E>, update: Option<&E>) -> Option<Self> {
         let init = init?;
         let (name, value, counter_width) = if let Some((name, ty, value)) = declares_counter(init) {
-            (name, value, Some(counter_type(ty, value)?))
+            (name, value, Some(fixed_counter_type(ty, value)?))
         } else if let S::Block(declarations) = init {
             let counter = updated_subject(update?)?;
             let E::Ident(induction_name) = counter else {
@@ -235,7 +255,7 @@ impl<'a> FixedFor<'a> {
             let mut induction = None;
             for declaration in declarations {
                 let (name, ty, value) = declares_counter(declaration)?;
-                let width = counter_type(ty, value)?;
+                let width = fixed_counter_type(ty, value)?;
                 if name == induction_name {
                     if induction.replace((name, value, width)).is_some() {
                         return None;
@@ -255,11 +275,19 @@ impl<'a> FixedFor<'a> {
         let (bound, step, inclusive) = induction(name, cond, update)?;
         let start = literal(value)?;
         let end = literal(bound)?;
+        let count = literal_iterations(start, end, step, inclusive);
+        if let Some(width @ CounterWidth::Narrow(_)) = counter_width {
+            // Every header increment stays in range when both ends of the
+            // monotone sequence fit, including the first failing test.
+            if !width.contains(start) || !width.contains(start + count * step) {
+                return None;
+            }
+        }
         Some(Self {
             counter: name,
             start,
             step,
-            count: literal_iterations(start, end, step, inclusive),
+            count,
             assigns_outer: counter_width.is_none(),
             last_active_bound: end - step.signum() * i128::from(!inclusive),
             counter_width,
@@ -506,12 +534,8 @@ impl<'a> BoundedControlFor<'a> {
         let candidate_count = literal_end.map_or(PREFIX_LIMIT as i128, |end| {
             literal_iterations(start, end, step, inclusive)
         });
-        let host_end = match (host, step.is_positive()) {
-            (CounterWidth::Int, true) => i128::from(i32::MAX),
-            (CounterWidth::Int, false) => i128::from(i32::MIN),
-            (CounterWidth::Long, true) => i128::from(i64::MAX),
-            (CounterWidth::Long, false) => i128::from(i64::MIN),
-        };
+        let (host_min, host_max) = host.bounds();
+        let host_end = if step.is_positive() { host_max } else { host_min };
         let host_limit = literal_iterations(start, host_end, step, true);
         let candidate_limit = usize::try_from(candidate_count.min(host_limit)).ok()?;
         Some(Self {

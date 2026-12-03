@@ -1416,7 +1416,7 @@ impl Lowering<'_> {
                         });
                         let exact_bound = match (writes.next(), writes.next()) {
                             (Some(Action::Dispatch {
-                                selector: Node::UpdateIntegerLocal { name, delta, storage: None, .. }, groups, ..
+                                selector: Node::UpdateIntegerLocal { name, delta, .. }, groups, ..
                             }), None) if farthest.is_some() && name == header.counter
                                 && !groups.iter().any(|group| Self::assigns_slot(&group.body, name)) =>
                             {
