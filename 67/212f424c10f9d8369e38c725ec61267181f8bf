@@ -1,0 +1,23 @@
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_0331d117951d06 3015-3018,3020-3027,3032-3037,3040-3041,3049-3051,3053,3096-3103
+  s_bf25257a817dfa::t_9a1f12dd61511a 3000-3005,3008-3014,3028-3031,3059,3066,3072,3081,3088,3095,3106,3120-3122,3130,3149,3173
+  s_bf25257a817dfa::t_15a62d8b17acbe 3019,3052
+tests/e2e/cases/topics/objects-and-types/object-collection-records/Demo.run/record-ternary-call-condition/case.yaml
+  s_bf25257a817dfa::t_9a1f12dd61511a 15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "67212f424c10f9d8369e38c725ec61267181f8bf",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
