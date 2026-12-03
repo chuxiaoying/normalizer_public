@@ -254,7 +254,8 @@ function compileUnknownValue(sf, fn, file, entry, checker, allowTypeImports = fa
   const general = nativeTextFlow(sf, fn, checker, file + '#' + entry, allowTypeImports);
   if (general) {
     return projectInput(file, entry, general.params, 'string', false, 'text',
-      {op: 'action', returns: 'text?', steps: general.steps}, fn.getText(sf), {exceptions: general.exceptions});
+      {op: 'action', returns: 'text?', steps: general.steps}, fn.getText(sf),
+      {exceptions: general.exceptions, literalCallTargets: general.literalCallTargets});
   }
   const first = fn.body.statements[0];
   if (!first || !ts.isIfStatement(first))
@@ -1308,6 +1309,12 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
   const binding = 'run';
   const moduleFile = 'Module.ts';
   const wireType = param => param.record ? param.record.wire : valueType(param.domain);
+  const run = {
+    params: params.map(param => ({name: param.name, type: wireType(param)})),
+    returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain),
+    origin: {path: moduleFile, excerpt},
+    body,
+  };
   return {binding, moduleFile, helperSources: typed.helperSources, project: {
     schema: 'normalizer.kernel-input/1', entries: [binding],
     ...(typed.ports && {ports: typed.ports}),
@@ -1323,11 +1330,11 @@ function projectInput(file, entry, params, returnDomain, orderedMap, returns, bo
         position: param.position, type: param.record?.name ?? parameter(param.domain),
       }])),
     }},
-    functions: {...Object.fromEntries(typed.helperBodies ?? []), run: {
-      params: params.map(param => ({name: param.name, type: wireType(param)})),
-      returns: returns === 'void' ? 'unit' : orderedMap ? 'map<text,text>' : !typed.numericWire && returnDomain === 'number' ? 'number' : valueType(returnDomain), origin: {path: moduleFile, excerpt},
-      body,
-    }},
+    functions: {
+      ...Object.fromEntries(typed.helperBodies ?? []),
+      ...Object.fromEntries((typed.literalCallTargets ?? []).map(target => [target, run])),
+      run,
+    },
   }};
 }
 

@@ -79,6 +79,29 @@ test('a tail after two completed native text arms still reaches the engine as so
   assert.equal(steps[1].value.value, 'unreachable');
 });
 
+test('literal recursive text calls preserve guarded source bodies and acquire the concrete operands', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run<Tag>(value: unknown): string {
+    if (value === "retry") return run<"confirmation">("pending");
+    if (value === "pending") return run<"confirmation">("ready");
+    return "ready";
+  }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [first, second, completion] = ir.functions[entry].body.steps;
+  const pending = first.yes[0].value, ready = second.yes[0].value;
+  assert.deepEqual(first.condition.literal, {op: 'const', type: 'text?', value: 'retry'});
+  assert.deepEqual(second.condition.literal, {op: 'const', type: 'text?', value: 'pending'});
+  assert.deepEqual(completion.value, {op: 'const', type: 'text?', value: 'ready'});
+  assert.notEqual(pending.function, ready.function);
+  for (const [call, operand] of [[pending, 'pending'], [ready, 'ready']]) {
+    assert.equal(call.op, 'invoke_arguments');
+    assert.deepEqual(call.arguments, [{kind: 'value', value: {
+      op: 'as_wide_value', value: {op: 'const', type: 'text?', value: operand},
+    }}]);
+    assert.deepEqual(ir.functions[call.function].body, ir.functions[entry].body);
+  }
+});
+
 test('a loose typeof comparison keeps the guard before a redundant text assertion', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(value: unknown): string {

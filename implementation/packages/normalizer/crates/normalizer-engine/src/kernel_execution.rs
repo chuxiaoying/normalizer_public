@@ -1531,7 +1531,9 @@ impl<'a> Engine<'a> {
                         "native wide-text comparison has acquired inputs on a live path"
                     );
                 };
-                let test = b::eq(value.scalar()?, text.scalar()?);
+                let value = value.scalar()?;
+                let content = math::domains::source_type_guard::widened_text_content(&value);
+                let test = b::eq(content.cloned().unwrap_or(value), text.scalar()?);
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(test, &path),
@@ -3584,10 +3586,14 @@ impl Engine<'_> {
             "executable argument type mismatch",
         )?;
         let frame = format!("semantic:{name}");
-        normalizer_feedback::assert_invariant!(
-            self.active.insert(frame.clone()),
-            "recursive executable invocation"
-        );
+        if !self.active.insert(frame.clone()) {
+            return Err(crate::preprocess::required(
+                "NORM-RECURSION",
+                &self.entry_context.function,
+                "recursive invocation re-entered an active call",
+                "查明调用边界并保留完整源码，不输出部分结果。",
+            ));
+        }
         let mut env = signature
             .parameters
             .iter()

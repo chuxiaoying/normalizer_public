@@ -31,6 +31,7 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const bindings = new Map(fn.parameters.map((param, i) => [checker.getSymbolAtLocation(param.name), params[i]]));
   const bound = node => node && ts.isIdentifier(node) && bindings.get(checker.getSymbolAtLocation(node));
   const locals = new Map();
+  const literalCalls = new Map();
   const literal = node => ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node);
   const guardDepth = depth => {
     if (depth > 96) panic.capacity('native text decision nesting budget exceeded at ' + location, {location});
@@ -48,6 +49,20 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
     }
     if (ts.isAssertionExpression(node) && node.type.kind === ts.SyntaxKind.StringKeyword)
       return value(node.expression, depth + 1);
+    if (ts.isCallExpression(node) && !node.questionDotToken
+        && node.arguments.length === params.length
+        && checker.getResolvedSignature(node)?.declaration === fn
+        && node.arguments.every(argument => literal(unwrapParens(argument)))) {
+      const args = node.arguments.map(argument => textWireValue(unwrapParens(argument).text));
+      const key = JSON.stringify(args);
+      if (!literalCalls.has(key)) {
+        // Each distinct argument tuple can add one active frame and one serialized body.
+        if (literalCalls.size >= 32)
+          panic.capacity('literal recursive call domain exceeds the frontend budget at ' + location, {location});
+        literalCalls.set(key, 'literal_call_' + literalCalls.size);
+      }
+      return {kind: 'call', target: literalCalls.get(key), args};
+    }
     if (ts.isCallExpression(node) && !node.questionDotToken
         && !node.typeArguments?.length && node.arguments.length === 1) {
       const callee = unwrapParens(node.expression);
@@ -106,6 +121,16 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   const text = (node, narrowed) => {
     if (node.kind === 'binding') return narrowed.get(node.name) ?? variable(node.name);
     if (node.kind === 'literal') return constant(node.value);
+    if (node.kind === 'call') {
+      const argumentsInOrder = node.args.map((argument, index) => {
+        const value = constant(argument);
+        return {
+          kind: 'value',
+          value: params[index].domain === 'unknown' ? {op: 'as_wide_value', value} : value,
+        };
+      });
+      return {op: 'invoke_arguments', function: node.target, arguments: argumentsInOrder, defaults: []};
+    }
     if (node.kind === 'nonempty') {
       const empty = {op: 'value.text_equal', left: text(node.input, narrowed), right: constant('')};
       return {op: 'if', cond: empty, then: text(node.no, narrowed), else: text(node.yes, narrowed)};
@@ -171,6 +196,6 @@ export function nativeTextFlow(sf, fn, checker, location, allowTypeImports = fal
   };
   if (fn.body.statements.length && ts.isIfStatement(fn.body.statements[0])) {
     const steps = sequence(fn.body.statements, 0);
-    if (steps) return {params, steps, exceptions};
+    if (steps) return {params, steps, exceptions, literalCallTargets: [...literalCalls.values()]};
   }
 }
