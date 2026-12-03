@@ -2546,17 +2546,18 @@ impl<'a> Engine<'a> {
                             .acquired_lengths
                             .insert(length.clone());
                     }
-                    self.source_nonnull_array_path(active, null);
+                    self.source_nonnull_array_path(active.clone(), null);
                     length
                 } else {
                     normalizer_feedback::unreachable!(
                         "the Java adapter emits length only for an acquired array or row relation"
                     );
                 };
-                Ok(Value::Term(
-                    Ty::Integer,
-                    self.normalize_execution_value(length),
-                ))
+                Ok(Value::IntegerFloor {
+                    value: self.normalize_execution_value(length),
+                    lower: 0.into(),
+                    domain: self.node_live_path(active),
+                })
             }
             Node::ArrayRead {
                 array,
