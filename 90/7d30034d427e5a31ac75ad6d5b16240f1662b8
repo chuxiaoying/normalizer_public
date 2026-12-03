@@ -1,0 +1,33 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_6bf9c0690c23be 1714,1716-1717,1745-1747,1766-1779
+  s_bf25257a817dfa::t_f5d4d51eea50a3 1713,1715
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/read-after-borrowed-record-field-write/src/Calculator.java
+  s_bf25257a817dfa::t_019f3b2b169d04 1-16
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_bf25257a817dfa::t_6bf9c0690c23be 358-389,391-393,408-411
+  s_bf25257a817dfa::t_f5d4d51eea50a3 48,54-61,394-405,407
+  s_bf25257a817dfa::t_d081ce16788ec1 390,406
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/read-after-borrowed-record-field-write/case.yaml
+  s_bf25257a817dfa::t_019f3b2b169d04 1-20
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_bf25257a817dfa::t_f5d4d51eea50a3 1006
+  s_bf25257a817dfa::t_6bf9c0690c23be 868-871,895,997-1005,1007-1012,1098-1100
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_6bf9c0690c23be 543-560
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "907d30034d427e5a31ac75ad6d5b16240f1662b8",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
