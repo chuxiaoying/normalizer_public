@@ -695,6 +695,24 @@ test('an event port acquires the operands of a closed spread in source order', t
   assert.deepEqual(wait.task, {op: 'var', name: call.name});
 });
 
+test('a detached event port acquires the operands of a closed spread in source order', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `interface Writer { send(first: number, second: number, third: number): Promise<void>; }
+    /** @N external */
+    declare const writer: Writer;
+    async function publish(): Promise<void> {
+      await writer.send(...([9, ...([2, 5] as const)] as const));
+    }
+    export function load(): void { void publish(); }`);
+  const handoff = lowerScenario({scene: 'frontend-vo-production', root, file, name: 'load'});
+  const [call] = bodyOf(handoff).steps;
+  assert.equal(call.op, 'start_detached');
+  assert.equal(handoff.project.ports[call.port].endpoint, file + '#writer.send');
+  assert.deepEqual(call.args, ['9', '2', '5'].map(value => ({
+    op: 'widen_integer', value: {op: 'const', type: 'number', value},
+  })));
+});
+
 test('an inherited generic event port uses the receiver’s instantiated signature', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `interface Base<T> { read(value: T): Promise<T>; }

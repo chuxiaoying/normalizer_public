@@ -412,6 +412,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const methods = externalReceivers.get(symbol(callee.expression));
     return methods?.get(checker.getResolvedSignature(call)?.getDeclaration());
   }
+  function lowerPortArguments(call, scope) {
+    return expandLiteralArguments(call.arguments).map(arg => lowerValue(arg, scope));
+  }
   function unavailableSourceCall(call, scope) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
     const target = unwrapParens(call.expression);
@@ -660,7 +663,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (!action && ts.isCallExpression(argument)) {
           const port = externalCall(argument);
           if (port?.effect === 'async-barrier') {
-            const args = expandLiteralArguments(argument.arguments).map(arg => lowerValue(arg, scope));
+            const args = lowerPortArguments(argument, scope);
             const task = local();
             steps.push({op: 'task_invoke', port: port.id, site: 'call_' + st.getStart(sf), args, name: task});
             if (wait) {
@@ -897,7 +900,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
               if (target?.effect === 'async-barrier' && target.returns === 'void' && !target.throws.length) {
                 promiseValue(helper.type, ts.SyntaxKind.VoidKeyword);
                 steps.push({op: 'start_detached', port: target.id, site: 'detached_' + st.getStart(sf),
-                  args: expandLiteralArguments(awaited.arguments).map(arg => lowerValue(arg, new Map()))});
+                  args: lowerPortArguments(awaited, new Map())});
                 continue;
               }
             }
