@@ -1,0 +1,44 @@
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_86a21f1eb9b0ff 214-217,220,262,310,313-315,334,506,544-548,656,824-827,830-834
+  s_bf25257a817dfa::t_c5cf24f03d445f 255-261,335,732
+  s_bf25257a817dfa::t_f416be8c527986 500-502,505,584,614-615
+  s_bf25257a817dfa::t_8b05bff8d51bb9 845
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_8b05bff8d51bb9 1195-1197,1201-1230
+  s_bf25257a817dfa::t_6904a81a130573 1231-1232
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_e159e4ba7fd3da 1042-1047,1139-1142
+  s_bf25257a817dfa::t_ee5a1078a0cae2 1036-1041,1048-1049,1053,1138,1143-1152,1160-1167
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/conditional-returned-records-may-have-different-fields/case.yaml
+  s_bf25257a817dfa::t_dd123268c72ca8 1-29
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/conditional-returned-records-may-have-different-fields/src/Click.ts
+  s_bf25257a817dfa::t_0a14e8aed9b9cb 1-14
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/conditional-returned-record-keeps-its-selected-reference/case.yaml
+  s_bf25257a817dfa::t_204dcbb22f06eb 1-26
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/conditional-returned-record-keeps-its-selected-reference/src/Click.ts
+  s_bf25257a817dfa::t_6e93e3ee76fc56 1-10
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/returned-local-record-shares-its-alias/case.yaml
+  s_bf25257a817dfa::t_9eb9b1cd4e45d8 1-23
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/returned-local-record-shares-its-alias/src/Click.ts
+  s_bf25257a817dfa::t_a2656aadeb65b9 1-14
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/returned-record-literal-shares-its-alias/case.yaml
+  s_bf25257a817dfa::t_e70e0f35779dae 1-23
+tests/e2e/cases/topics/language-entries/entry-event-handler/Click.ts--onClick/returned-record-literal-shares-its-alias/src/Click.ts
+  s_bf25257a817dfa::t_28136c3956589f 1-12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "e301bd2f76822b7470a48c86823a0353f6ef8898",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
