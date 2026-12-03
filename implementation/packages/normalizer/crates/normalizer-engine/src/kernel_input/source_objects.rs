@@ -479,6 +479,31 @@ impl Engine<'_> {
         Ok(Value::Term(initial.ty(), value))
     }
 
+    pub(super) fn read_query_parameter_field(&self, reference: &Expr, name: &str) -> Result<Value> {
+        let Some((owner, Origin::Parameter { nullable: false, .. })) = reference
+            .as_heap_ref()
+            .and_then(|id| self.source_objects.objects.get(&id))
+        else {
+            return Err(fail("query field requires an acquired non-null parameter"));
+        };
+        let may_be_written = self.realtime_store.entries().iter().any(|entry| {
+            entry.has_field(name)
+                && entry.reference.as_heap_ref().is_some_and(|id| {
+                    self.source_objects.objects.get(&id).is_some_and(|(candidate, origin)| {
+                        candidate == owner
+                            && matches!(origin, Origin::Parameter { .. } | Origin::State { .. })
+                    })
+                })
+        });
+        need(!may_be_written, "query field requires an unchanged parameter value")?;
+        let value = self.read_source_field_on_path(reference, name, &b::lit_bool(true))?;
+        need(
+            matches!(value.ty(), Ty::Integer | Ty::Bool | Ty::Text),
+            "query field requires a scalar parameter field",
+        )?;
+        Ok(value)
+    }
+
     fn read_source_field_on_path(
         &self,
         reference: &Expr,

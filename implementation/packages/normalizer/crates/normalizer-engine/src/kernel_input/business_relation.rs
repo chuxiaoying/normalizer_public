@@ -524,13 +524,14 @@ impl<'a> Engine<'a> {
     }
 
     fn apply_row_clauses(
+        &self,
         mut rows: Rows,
         alias: &str,
         clauses: &[Clause],
         locals: &mut Env,
         where_type_error: &'static str,
     ) -> Result<Rows> {
-        let filters = Self::row_filters(
+        let filters = self.row_filters(
             alias, clauses, &rows.fields, locals, &mut rows.ordering, where_type_error,
         )?;
         for filter in filters {
@@ -540,6 +541,7 @@ impl<'a> Engine<'a> {
     }
 
     fn row_filters(
+        &self,
         alias: &str,
         clauses: &[Clause],
         fields: &BTreeMap<String, Value>,
@@ -552,7 +554,7 @@ impl<'a> Engine<'a> {
         for clause in clauses {
             match clause {
                 Clause::Where(expr) => {
-                    let val = Self::query_value(expr, alias, fields, locals)?;
+                    let val = self.query_value(expr, alias, fields, locals)?;
                     need(val.ty() == Ty::Bool, where_type_error)?;
                     filters.push(val.scalar()?);
                 }
@@ -563,7 +565,7 @@ impl<'a> Engine<'a> {
                     )?;
                     locals.insert(
                         name.clone(),
-                        Self::query_value(expr, alias, fields, locals)?,
+                        self.query_value(expr, alias, fields, locals)?,
                     );
                 }
                 Clause::Order(keys) => {
@@ -571,7 +573,7 @@ impl<'a> Engine<'a> {
                     *ordering = keys
                         .iter()
                         .map(|key| {
-                            let value = Self::query_value(key, alias, fields, locals)?;
+                            let value = self.query_value(key, alias, fields, locals)?;
                             need(
                                 matches!(value.ty(), Ty::Integer | Ty::Decimal),
                                 "ordered query requires numeric sort keys",
@@ -586,6 +588,7 @@ impl<'a> Engine<'a> {
     }
 
     fn nested_row_sum(
+        &self,
         input: RelationExpr,
         item: Expr,
         alias: &str,
@@ -603,10 +606,10 @@ impl<'a> Engine<'a> {
             ordering: vec![],
         };
         let mut locals = outer_locals.clone();
-        let rows = Self::apply_row_clauses(
+        let rows = self.apply_row_clauses(
             rows, alias, clauses, &mut locals, "inner where requires bool",
         )?;
-        let value = Self::query_value(value, alias, &rows.fields, &locals)?;
+        let value = self.query_value(value, alias, &rows.fields, &locals)?;
         need(value.ty() == Ty::Integer, "sum requires exact integers")?;
         Ok(r::relation_sum(rows.input, value.scalar()?))
     }
@@ -683,7 +686,7 @@ impl<'a> Engine<'a> {
                     !self.source_array_may_have_writes(&name, &live),
                     "filtered nested sum needs the current sequence after row writes",
                 )?;
-                Self::nested_row_sum(
+                self.nested_row_sum(
                     RelationExpr::base(name, "value"), b::acquired_integer_row("value"),
                     alias, clauses, value, locals,
                 )?
@@ -696,6 +699,7 @@ impl<'a> Engine<'a> {
     // Scalar relation expressions read already-bound values. The enclosing
     // operation owns acquisition paths, exceptions, and effects.
     fn query_value(
+        &self,
         scalar: &Scalar,
         alias: &str,
         fields: &BTreeMap<String, Value>,
@@ -736,7 +740,12 @@ impl<'a> Engine<'a> {
                     })?
                 };
                 for member in parts {
-                    value = values::field(value, member)?;
+                    value = match value {
+                        Value::Term(Ty::Ref, reference) => {
+                            self.read_query_parameter_field(&reference, member)?
+                        }
+                        _ => values::field(value, member)?,
+                    };
                 }
                 Ok(value)
             }
@@ -763,8 +772,8 @@ impl<'a> Engine<'a> {
                 Ok(Value::Term(Ty::Bool, op(value, b::lit_null())))
             }
             Scalar::Binary(op, left, right) => {
-                let left = Self::query_value(left, alias, fields, locals)?;
-                let right = Self::query_value(right, alias, fields, locals)?;
+                let left = self.query_value(left, alias, fields, locals)?;
+                let right = self.query_value(right, alias, fields, locals)?;
                 let (lhs, rhs) = (left.ty(), right.ty());
                 let numeric = |ty: &Ty| matches!(ty, Ty::Integer | Ty::Decimal);
                 let both_numeric = numeric(&lhs) && numeric(&rhs);
@@ -1067,7 +1076,7 @@ impl<'a> Engine<'a> {
         let operation = match &query.operation {
             Operation::FirstArray { offset, fallback } => {
                 let fallback = || -> Result<Value> {
-                    let value = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
+                    let value = self.query_value(fallback, "", &BTreeMap::new(), env)?;
                     need(
                         value.ty() == Ty::Integer,
                         "scalar first requires a numeric fallback",
@@ -1118,7 +1127,7 @@ impl<'a> Engine<'a> {
                 // Sort keys are checked in their own scope. Reordering the
                 // resulting exact summands cannot change the sum.
                 let mut ordering = Vec::new();
-                let filters = Self::row_filters(
+                let filters = self.row_filters(
                     &query.alias, &query.clauses, &BTreeMap::new(), &mut locals, &mut ordering,
                     "outer where requires bool",
                 )?;
@@ -1136,7 +1145,7 @@ impl<'a> Engine<'a> {
                         let outer = filters.into_iter().fold(RelationExpr::base(name, &group), |rows, predicate| {
                             RelationExpr::select(predicate, rows)
                         });
-                        let inner = Self::nested_row_sum(
+                        let inner = self.nested_row_sum(
                             RelationExpr::vector(b::row_value(&group), &item), b::row_value(&item),
                             alias, clauses, value, &locals,
                         )?;
@@ -1279,7 +1288,7 @@ impl<'a> Engine<'a> {
                 let left = bind(&query.source, &query.alias, 0)?;
                 let right = bind(other, rhs, 1)?;
                 let predicate = |expr| {
-                    let value = Self::query_value(expr, "", &BTreeMap::new(), &names)?;
+                    let value = self.query_value(expr, "", &BTreeMap::new(), &names)?;
                     need(value.ty() == Ty::Bool, "join predicate must be bool")?;
                     value.scalar()
                 };
@@ -1427,7 +1436,7 @@ impl<'a> Engine<'a> {
                 self.table_rows(query, layout, fields, env, guard)?
             }
         };
-        let mut rows = Self::apply_row_clauses(
+        let mut rows = self.apply_row_clauses(
             rows, &query.alias, &query.clauses, &mut locals, "where requires bool",
         )?;
         let result = match operation {
@@ -1437,7 +1446,7 @@ impl<'a> Engine<'a> {
                     .map(|(k, e)| {
                         Ok((
                             k.clone(),
-                            Self::query_value(e, &query.alias, &rows.fields, &locals)?,
+                            self.query_value(e, &query.alias, &rows.fields, &locals)?,
                         ))
                     })
                     .collect::<Result<_>>()?;
@@ -1461,7 +1470,7 @@ impl<'a> Engine<'a> {
                 return Ok(Value::Rows(AcquiredRows::Bound(Box::new(rows))));
             }
             RowOperation::Sum(expr) => {
-                let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
+                let value = self.query_value(expr, &query.alias, &rows.fields, &locals)?;
                 let mut ty = value.ty();
                 need(
                     matches!(ty, Ty::Integer | Ty::Decimal),
@@ -1486,7 +1495,7 @@ impl<'a> Engine<'a> {
                 Value::Term(ty, math::normalize(sum))
             }
             RowOperation::CountProjection { distinct, value } => {
-                let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
+                let value = self.query_value(value, &query.alias, &rows.fields, &locals)?;
                 need(
                     matches!(value.ty(), Ty::Integer | Ty::Decimal | Ty::Text | Ty::Bool),
                     "projected count requires a declared scalar value",
@@ -1548,7 +1557,7 @@ impl<'a> Engine<'a> {
                     .ok_or_else(|| fail("group count requires a declared table"))?;
                 let physical_column = |key| {
                     let value =
-                        Self::query_value(key, &query.alias, &rows.fields, &locals)?.scalar()?;
+                        self.query_value(key, &query.alias, &rows.fields, &locals)?.scalar()?;
                     let (_, column) = value
                         .as_row_value()
                         .and_then(|path| path.split_once('.'))
@@ -1578,8 +1587,8 @@ impl<'a> Engine<'a> {
                 let first_key = keys
                     .next()
                     .ok_or_else(|| fail("first requires an ordered input"))?;
-                let value = Self::query_value(value, &query.alias, &rows.fields, &locals)?;
-                let fallback = Self::query_value(fallback, "", &BTreeMap::new(), env)?;
+                let value = self.query_value(value, &query.alias, &rows.fields, &locals)?;
+                let fallback = self.query_value(fallback, "", &BTreeMap::new(), env)?;
                 let ty = value.ty();
                 let projection = value.scalar()?;
                 let text_nullable = projection.text_value_nullable();
