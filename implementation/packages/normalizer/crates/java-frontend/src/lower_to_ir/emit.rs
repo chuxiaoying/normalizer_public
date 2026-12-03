@@ -183,6 +183,7 @@ fn enum_member_reference(owner: &str, name: &str) -> Node {
     Node::AssemblyReference {
         identity: format!("{owner}#{name}"),
         nominal: owner.into(),
+        fields: BTreeMap::new(),
     }
 }
 
@@ -977,6 +978,7 @@ impl<'a> Lowering<'a> {
                 let reference = |reference: &StartupReference| Node::AssemblyReference {
                     identity: format!("{}.{}", check.owner, reference.field),
                     nominal: reference.nominal.clone(),
+                    fields: BTreeMap::new(),
                 };
                 let arguments = std::iter::once(CallPart::Discard {
                     value: reference(primary),
@@ -1230,7 +1232,31 @@ impl<'a> Lowering<'a> {
         self.public_receiver = old_public;
         self.wrapper_receiver = old_wrapper;
         let (function, returns) = lowered?;
-        let receiver = Node::AssemblyReference { identity, nominal };
+        let mut fields = BTreeMap::new();
+        for (name, initializer) in &receiver.fields.scalars {
+            let member = allocated.fields().iter().find(|field| field.name() == name)?;
+            let domain = self.field_domain(allocated, member)?;
+            let value = self.destination_expression(initializer, &Scope::new(), domain)?;
+            fields.insert(name.clone(), value);
+        }
+        for (name, link) in &receiver.fields.dependencies {
+            let entry_binding::AssemblyObject::ConstructorArgument(index) = &link.object else {
+                return None;
+            };
+            fields.insert(
+                name.clone(),
+                Node::AssemblyReference {
+                    identity: format!("{identity}:argument:{index}"),
+                    nominal: link.target_class.clone(),
+                    fields: BTreeMap::new(),
+                },
+            );
+        }
+        let receiver = Node::AssemblyReference {
+            identity,
+            nominal,
+            fields,
+        };
         let arguments = std::iter::once(receiver).chain(arguments).collect();
         Some((returns, layout.invoke(function, arguments)))
     }

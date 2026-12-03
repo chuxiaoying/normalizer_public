@@ -99,9 +99,20 @@ enum AssemblyArgument<'a> {
 }
 
 #[derive(Default)]
-struct ConstructorFields {
-    dependencies: BTreeMap<String, AssemblyLink>,
-    scalars: BTreeMap<String, JavaExpr>,
+pub(crate) struct ConstructorFields {
+    pub(crate) dependencies: BTreeMap<String, AssemblyLink>,
+    pub(crate) scalars: BTreeMap<String, JavaExpr>,
+}
+
+impl ConstructorFields {
+    fn covers_immutable_field(&self, owner: &JavaClass, field: &JavaField) -> bool {
+        field.is_static()
+            || super::source_ports::marked(owner, field)
+            || field.is_final()
+                && !super::entry_state(owner, field)
+                && (self.scalars.contains_key(field.name())
+                    || self.dependencies.contains_key(field.name()))
+    }
 }
 
 // A throws clause imposes a startup obligation only for checked exceptions.
@@ -817,9 +828,8 @@ impl SourceReceiver {
     }
 }
 
-/// Recognize a closed, inert static singleton declaration independently of
-/// whether it is the selected entry receiver. This proves startup can be
-/// ignored, not that code can read the object by guessing its declared type.
+/// Recognize a static singleton with a checked startup independently of
+/// whether it is the selected entry receiver.
 pub(crate) fn inert_singleton(program: &JavaProgram, owner: &JavaClass, field: &JavaField) -> bool {
     inert_singleton_target(program, owner, field).is_some()
 }
@@ -828,7 +838,7 @@ fn inert_singleton_target<'a>(
     program: &'a JavaProgram,
     owner: &JavaClass,
     field: &JavaField,
-) -> Option<&'a JavaClass> {
+) -> Option<(&'a JavaClass, ConstructorFields)> {
     if !field.is_static()
         || !field.is_final()
         || !plain_or_nullable_field(owner, field)
@@ -843,23 +853,46 @@ fn inert_singleton_target<'a>(
     let Some(JavaExpr::New {
         java_type: actual @ JavaType::Class(target),
         args,
-    }) = field.initializer() else {
+    }) = field.initializer()
+    else {
         return None;
     };
     let class = program.find_class(target)?;
     if !assembly_dependency_assignable(program, field.java_type(), actual, class) {
         return None;
     }
-    let fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
-    if !fields.dependencies.is_empty() || !fields.scalars.is_empty() {
+    let mut fields = SourceReceiver::certify(program, owner, class, args, false).ok()?;
+    for field in class.fields().iter().filter(|field| {
+        !field.is_static()
+            && field.is_final()
+            && !super::entry_state(class, field)
+            && plain_or_nullable_field(class, field)
+    }) {
+        if let Some(initializer) = field
+            .initializer()
+            .filter(|value| super::accepts_field_initializer(field.java_type(), value))
+        {
+            fields
+                .scalars
+                .entry(field.name().into())
+                .or_insert_with(|| initializer.clone());
+        }
+    }
+    if (!fields.dependencies.is_empty() || !fields.scalars.is_empty())
+        && !class
+            .fields()
+            .iter()
+            .all(|field| fields.covers_immutable_field(class, field))
+    {
         return None;
     }
-    Some(class)
+    Some((class, fields))
 }
 
 pub(crate) struct InertCallReceiver<'a> {
     pub(crate) declared: &'a JavaClass,
     pub(crate) allocated: &'a JavaClass,
+    pub(crate) fields: ConstructorFields,
     holder: &'a JavaClass,
     field: &'a JavaField,
 }
@@ -871,14 +904,14 @@ pub(crate) fn inert_call_receiver<'a>(
     field: &str,
 ) -> Option<InertCallReceiver<'a>> {
     let field = owner.fields().iter().find(|decl| decl.name() == field)?;
-    let allocated = inert_singleton_target(program, owner, field)?;
+    let (allocated, fields) = inert_singleton_target(program, owner, field)?;
     // A distinct static receiver may use its certified external bindings.
     // A mutable E snapshot needs a separate rooted identity and is not
     // interchangeable with the selected entry receiver's existing state.
     if allocated
         .fields()
         .iter()
-        .any(|f| !f.is_static() && !crate::admission::source_ports::marked(allocated, f))
+        .any(|field| !fields.covers_immutable_field(allocated, field))
     {
         return None;
     }
@@ -888,6 +921,7 @@ pub(crate) fn inert_call_receiver<'a>(
     Some(InertCallReceiver {
         declared: program.find_class(declared)?,
         allocated,
+        fields,
         holder: owner,
         field,
     })

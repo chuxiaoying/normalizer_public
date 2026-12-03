@@ -2433,8 +2433,33 @@ impl<'a> Engine<'a> {
                 self.local_object_layouts.entry(id).or_default();
                 Ok(Value::Term(Ty::Ref, b::heap_ref(id)))
             }
-            Node::AssemblyReference { identity, nominal } => {
-                Ok(self.executable_assembly_object(identity, nominal))
+            Node::AssemblyReference {
+                identity,
+                nominal,
+                fields,
+            } => {
+                let reference = self.executable_assembly_object(identity, nominal);
+                if fields.is_empty() {
+                    return Ok(reference);
+                }
+                let id = reference.scalar()?.as_heap_ref().unwrap_invariant();
+                if self.local_object_layouts[&id].is_empty() {
+                    // Assembly values are closed and independent of the
+                    // invocation. Install them on the existing identity once.
+                    let mut layout = BTreeMap::new();
+                    for (name, field) in fields {
+                        let value = self.node(field, &mut Env::new(), b::lit_bool(true))?;
+                        layout.insert(
+                            name.clone(),
+                            AdmittedConstant {
+                                ty: value.ty(),
+                                value: value.scalar()?,
+                            },
+                        );
+                    }
+                    self.local_object_layouts.insert(id, layout);
+                }
+                Ok(reference)
             }
             Node::ConstructRecord {
                 nominal,

@@ -600,6 +600,9 @@ pub enum Node {
     AssemblyReference {
         identity: String,
         nominal: String,
+        /// Closed immutable field values carried by the source assembly proof.
+        #[serde(skip)]
+        fields: BTreeMap<String, Node>,
     },
     ConstructRecord {
         nominal: String,

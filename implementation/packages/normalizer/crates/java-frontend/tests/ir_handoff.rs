@@ -413,7 +413,7 @@ fn a_static_field_declared_as_an_interface_keeps_its_assembled_receiver() {
         };
         assert!(function.ends_with(target));
         assert!(matches!(args.as_slice(),
-            [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+            [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
             if identity == "src/Entry.java#Registry.INSTANCE" && nominal == "Standard" && name == "value"));
         assert!(matches!(graph.functions[function].body, Node::Add { .. }));
 
@@ -436,7 +436,7 @@ fn a_static_call_keeps_the_body_bound_through_an_interface_field() {
         panic!("expected a call on the object held in the interface field");
     };
     assert!(function.ends_with(":Helper.bump"));
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Globals.ENTRY" && nominal == "Helper" && name == "input"));
     assert!(matches!(lowered.functions[function].body, Node::Add { .. }));
 }
@@ -469,7 +469,7 @@ fn a_static_wrapper_retains_the_identity_returned_by_its_assembled_helper() {
     let Node::InvokeObject { function: quote, args } = &lowered.functions[&lowered.entry].body else {
         panic!("expected the outer call to acquire its assembled receiver");
     };
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Tariff.RETAIL" && nominal == "Tariff" && name == "units"));
     let Node::If { cond, .. } = &lowered.functions[quote].body else {
         panic!("expected the original identity-dependent conditional");
@@ -508,7 +508,7 @@ fn two_assembled_fields_keep_their_receiver_and_method_at_each_call() {
             panic!("expected {field} to be passed as the instance receiver");
         };
         assert!(function.ends_with(target));
-        assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+        assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
             if identity == &format!("src/Entry.java#Entry.{field}") && nominal == class && name == "x"));
         assert!(matches!(&lowered.functions[function].body, Node::Var { name } if name == "x"));
     }
@@ -571,7 +571,7 @@ fn interface_default_uses_the_receiver_named_by_a_qualified_static_field() {
         panic!("expected the default body to call the object named by the qualified field");
     };
     assert!(function.ends_with(":SourceOffset.adjust"));
-    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Holder.INSTANCE" && nominal == "SourceOffset" && name == "input"));
     assert!(matches!(&lowered.functions[function].body, Node::Add { .. }));
 }
@@ -676,6 +676,52 @@ fn an_assembled_final_field_keeps_its_constructor_local_separate_from_the_reader
 }
 
 #[test]
+fn an_assembled_singleton_carries_its_constant_and_constructor_dependency() {
+    let lowered = lower(
+        "class Step { int advance(int value) { return value + 1; } }
+         class Service {
+             static final Service INSTANCE = new Service(new Step());
+             private final int offset = 2;
+             private final Step step;
+             Service(Step step) { this.step = step; }
+             int run(int value) { return step.advance(value) + offset; }
+         }
+         class Entry {
+             static int run(int value) { return Service.INSTANCE.run(value); }
+         }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the call on the assembled service");
+    };
+    let [Node::AssemblyReference {
+        identity,
+        nominal,
+        fields,
+    }, Node::Var { name }] = args.as_slice()
+    else {
+        panic!("expected the assembly identity and the original input");
+    };
+    assert_eq!(identity, "src/Entry.java#Service.INSTANCE");
+    assert_eq!(nominal, "Service");
+    assert_eq!(name, "value");
+    assert!(matches!(&fields["offset"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())));
+    assert!(matches!(&fields["step"], Node::AssemblyReference {
+        identity: dependency, nominal, ..
+    } if dependency == &format!("{identity}:argument:0") && nominal == "Step"));
+    let Node::Add { left, right } = &lowered.functions[function].body else {
+        panic!("expected a method call and the configured offset");
+    };
+    assert!(
+        matches!(left.as_ref(), Node::InvokeObject { function, args }
+        if function.ends_with(":Step.advance") && matches!(args.as_slice(),
+            [Node::ObjectField { field, .. }, Node::Var { name }]
+                if field == "step" && name == "value"))
+    );
+    assert!(matches!(right.as_ref(), Node::ObjectField { field, .. } if field == "offset"));
+}
+
+#[test]
 fn a_static_call_through_an_assembled_field_acquires_the_primary_before_its_actual() {
     let lowered = lower_at(
         "class Price { static int quote(int input) { return input * 2; } }
@@ -729,7 +775,7 @@ fn a_later_local_only_shadows_the_enclosing_static_receiver_after_its_declaratio
         panic!("expected both calls and the local allocation between them: {steps:?}");
     };
     assert!(before.ends_with(":Worker.adjust"));
-    assert!(matches!(static_args.as_slice(), [Node::AssemblyReference { identity, nominal }, Node::Var { name }]
+    assert!(matches!(static_args.as_slice(), [Node::AssemblyReference { identity, nominal, .. }, Node::Var { name }]
         if identity == "src/Entry.java#Outer.primary" && nominal == "Worker" && name == "value"));
     assert_eq!(name, "primary");
     assert_eq!(nominal, "Alternate");
@@ -1002,8 +1048,8 @@ fn a_static_startup_call_acquires_its_primary_before_its_argument() {
     assert_eq!(function, "Counter.verify");
     assert!(defaults.is_empty());
     assert!(matches!(arguments.as_slice(), [
-        CallPart::Discard { value: Node::AssemblyReference { identity: primary, nominal: receiver } },
-        CallPart::Value { value: Node::AssemblyReference { identity: actual, nominal: parameter } },
+        CallPart::Discard { value: Node::AssemblyReference { identity: primary, nominal: receiver, .. } },
+        CallPart::Value { value: Node::AssemblyReference { identity: actual, nominal: parameter, .. } },
     ] if primary == "Entry.INSTANCE" && receiver == "Counter"
         && actual == "Entry.HELPER" && parameter == "Step"));
     assert!(
@@ -3208,10 +3254,10 @@ fn switch_enum_handoff_preserves_member_identity_and_nominal_type() {
     ] = steps.as_slice() else {
         panic!("expected the source choice and enum dispatch");
     };
-    let Node::AssemblyReference { identity: early, nominal } = then.as_ref() else {
+    let Node::AssemblyReference { identity: early, nominal, .. } = then.as_ref() else {
         panic!("expected the first declared enum member");
     };
-    let Node::AssemblyReference { identity: late, nominal: other_nominal } = otherwise.as_ref() else {
+    let Node::AssemblyReference { identity: late, nominal: other_nominal, .. } = otherwise.as_ref() else {
         panic!("expected the second declared enum member");
     };
     assert_eq!(nominal, "Mode");
