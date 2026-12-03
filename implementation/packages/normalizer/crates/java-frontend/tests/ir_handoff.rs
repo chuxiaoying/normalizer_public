@@ -2108,7 +2108,7 @@ fn native_throw_keeps_its_message_operand_for_the_engine_to_acquire() {
         "class Entry {
             static native String loadMessage();
             static int run(boolean invalid) {
-                if (invalid) throw new IllegalArgumentException(loadMessage());
+                if (invalid) throw new IllegalArgumentException((String) loadMessage());
                 return 7;
             }
         }",

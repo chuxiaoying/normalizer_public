@@ -1895,29 +1895,15 @@ pub(crate) fn native_throw_source<'a>(
     }
     match args.as_slice() {
         [] => Some((class, None)),
+        // Admission still checks the operand as platform text. Dropping
+        // this overload-selection cast never skips its source acquisition.
+        [E::Cast { target_type, operand }] if platform_string_type(program, target_type) => {
+            Some((class, Some(operand)))
+        }
         // Bare null would not select the String overload unambiguously.
         [value] if !matches!(value, E::Lit(JavaLit::Null)) => Some((class, Some(value))),
         _ => None,
     }
-}
-
-/// A typed String cast of null selects the native text constructor. It
-/// does not require the engine to attempt a reference downcast.
-pub(crate) fn native_throw_text_null(program: &JavaProgram, value: &E) -> bool {
-    (match value {
-        E::Cast {
-            target_type,
-            operand,
-        } => {
-            normalizer_feedback::expect_condition(
-                (platform_string_type(program, target_type)),
-                true,
-                "unobserved condition R19",
-            );
-            matches!(operand.as_ref(), E::Lit(JavaLit::Null))
-        }
-        _ => false,
-    })
 }
 
 /// Per-method exception classes for catches and terminal finally throws.
@@ -2191,9 +2177,7 @@ fn statements(
             S::Throw(e) => {
                 if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
-                        if !native_throw_text_null(catch_admission.program, message) {
-                            expr(message, at, calls)?;
-                        }
+                        expr(message, at, calls)?;
                     }
                 } else if let Some(class) = type_only_throw_name(stmt) {
                     catch_admission.bind_type_only_throw(at, class)?;

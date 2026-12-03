@@ -1480,14 +1480,6 @@ impl Lowering<'_> {
                     {
                         let payload = match message {
                             None => None,
-                            Some(value)
-                                if crate::admission::native_throw_text_null(
-                                    self.program,
-                                    value,
-                                ) =>
-                            {
-                                Some(Node::Const(b::lit_null().admit(Ty::Text)))
-                            }
                             Some(value) => Some(self.destination_expression(value, scope, Domain::NullableText).unwrap_or_else(|| raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:1417:1", None, None))),
                         };
                         (class.to_owned(), payload)
