@@ -4379,6 +4379,25 @@ fn affine_recurrence_keeps_a_shifted_boundary_and_the_first_period_body() {
 }
 
 #[test]
+fn single_step_recursion_keeps_the_source_guard_and_evaluates_its_argument() {
+    let entry = lower("class Entry {
+        static int run(int units) {
+            if (units <= -2) return 4;
+            return run(units - units - 2) + 3;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source guard and finite continuation");
+    };
+    assert!(matches!(steps.as_slice(), [
+        Action::Branch { yes, no, .. },
+        Action::Discard { value: Node::Sub { left, .. } },
+        Action::Return { value: Node::Add { .. } },
+    ] if matches!(yes.as_slice(), [Action::Return { value: Node::Const(_) }])
+        && no.is_empty() && matches!(left.as_ref(), Node::Sub { .. })));
+}
+
+#[test]
 fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
     let entry = lower(
         "class Counter { int position; final int weight = 4; }

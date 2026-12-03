@@ -724,8 +724,10 @@ impl<'a> Lowering<'a> {
         if let Some(receiver) = self.receiver_layout {
             scope.insert("this".into(), receiver.domain());
         }
-        let affine = crate::admission::affine_recursion::prove(method);
-        let body = if let Some(proof) = affine {
+        use crate::admission::affine_recursion::{self, Recurrence};
+
+        let recurrence = affine_recursion::prove(method);
+        let body = if let Some(Recurrence::Affine(proof)) = recurrence {
             use crate::admission::affine_recursion::BasePrice;
             use normalizer_ir::carrier::RecurrenceBase;
 
@@ -778,6 +780,21 @@ impl<'a> Lowering<'a> {
                 increment: proof.increment,
                 positive_bases,
             }
+        } else if let Some(Recurrence::OneStep { stop, base, argument, increment }) = recurrence {
+            let mut lexical = scope.clone();
+            let (mut steps, _) = self.statements(
+                std::slice::from_ref(stop), &mut lexical, returns, key,
+            )?;
+            let (_, argument) = self.expression(argument, &scope)?;
+            let (_, base) = self.expression(base, &scope)?;
+            let (_, increment) = self.expression(increment, &scope)?;
+            // The proof places the actual recursive argument in the lower
+            // base. It still executes before the callee's base and the addend.
+            steps.push(Action::Discard { value: argument });
+            steps.push(Action::Return {
+                value: Node::Add { left: Box::new(base), right: Box::new(increment) },
+            });
+            Node::Action { returns: Ty::Integer, steps }
         } else {
             match method.body()? {
                 [S::Return(Some(expression))] if !returns_integer_array => {

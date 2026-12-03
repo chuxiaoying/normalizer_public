@@ -1,6 +1,7 @@
 //! A small total family of pure static integer recurrences. The source guard
 //! proves decreasing distance from a boundary; the base cases describe the first
 //! period before the same increment is added on every later step.
+use super::fixed_for::literal;
 use simulator_parser::{JavaBinOp as B, JavaExpr as E, JavaMethod, JavaStatement as S, JavaType, JavaUnaryOp as U};
 
 pub(crate) enum BasePrice<'a> {
@@ -16,12 +17,18 @@ pub(crate) struct AffineRecurrence<'a> {
     pub positive_bases: Option<Vec<(i128, BasePrice<'a>)>>,
 }
 
-fn integral(ty: &JavaType) -> bool {
-    matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long"))
+pub(crate) enum Recurrence<'a> {
+    Affine(AffineRecurrence<'a>),
+    OneStep {
+        stop: &'a S,
+        base: &'a E,
+        argument: &'a E,
+        increment: &'a E,
+    },
 }
 
-fn literal(expr: &E) -> Option<i128> {
-    super::integer_token(expr).map(i128::from)
+fn integral(ty: &JavaType) -> bool {
+    matches!(ty, JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long"))
 }
 
 // This only recognizes a shifted formal for the stop boundary. Neither the
@@ -37,6 +44,25 @@ fn formal_offset(expr: &E, name: &str) -> Option<i128> {
         }
         E::BinOp { op: B::Sub, left, right } => {
             formal_offset(left, name)?.checked_sub(literal(right)?)
+        }
+        _ => None,
+    }
+}
+
+fn constant_argument(expr: &E, name: &str) -> Option<i128> {
+    if let Some(value) = literal(expr) {
+        return Some(value);
+    }
+    let E::BinOp { op, left, right } = expr else {
+        return None;
+    };
+    match op {
+        B::Add => constant_argument(left, name)?.checked_add(constant_argument(right, name)?),
+        B::Sub => {
+            if let (Some(left), Some(right)) = (formal_offset(left, name), formal_offset(right, name)) {
+                return left.checked_sub(right);
+            }
+            constant_argument(left, name)?.checked_sub(constant_argument(right, name)?)
         }
         _ => None,
     }
@@ -76,7 +102,7 @@ fn point_price<'a>(body: &'a [S], formal: &str) -> Option<BasePrice<'a>> {
     pure_integer(result, &available).then_some(BasePrice::Body(body))
 }
 
-pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence<'_>> {
+pub(crate) fn prove(method: &JavaMethod) -> Option<Recurrence<'_>> {
     if !method.is_static() || !integral(method.return_type()) {
         return None;
     }
@@ -115,15 +141,15 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence<'_>> {
     let (true, boundary) = base_guard(cond)? else {
         return None;
     };
-    let [S::Return(Some(base))] = then_block.as_slice() else {
+    let [S::Return(Some(base_expr))] = then_block.as_slice() else {
         return None;
     };
-    let base = literal(base)?;
+    let base = literal(base_expr)?;
     let (last, explicit) = rest.split_last()?;
     let S::Return(Some(E::BinOp {
         op: B::Add,
         left,
-        right,
+        right: increment_expr,
     })) = last
     else {
         return None;
@@ -139,11 +165,23 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence<'_>> {
     if callee != method.name() {
         return None;
     }
-    let [E::BinOp {
+    let [argument] = args.as_slice() else {
+        return None;
+    };
+    let increment = literal(increment_expr)?;
+    if explicit.is_empty() && constant_argument(argument, name).is_some_and(|value| value <= boundary) {
+        return Some(Recurrence::OneStep {
+            stop: first,
+            base: base_expr,
+            argument,
+            increment: increment_expr,
+        });
+    }
+    let E::BinOp {
         op: B::Sub,
         left,
         right: step,
-    }] = args.as_slice()
+    } = argument
     else {
         return None;
     };
@@ -151,7 +189,6 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence<'_>> {
         return None;
     }
     let step = literal(step)?;
-    let increment = literal(right)?;
     if step <= 0 {
         return None;
     }
@@ -195,11 +232,11 @@ pub(crate) fn prove(method: &JavaMethod) -> Option<AffineRecurrence<'_>> {
             .map(|(point, value)| (point - boundary, value))
             .collect()
     });
-    Some(AffineRecurrence {
+    Some(Recurrence::Affine(AffineRecurrence {
         boundary,
         base,
         step,
         increment,
         positive_bases,
-    })
+    }))
 }
