@@ -211,18 +211,26 @@ fn closed_count_table<'a>(
 }
 
 fn guarded_query_locals<'a>(query: &'a Query, env: &Env) -> Vec<&'a str> {
-    fn reads<'a>(scalar: &'a Scalar, alias: &str, locals: &mut Vec<&'a str>) {
+    fn reads<'a>(
+        scalar: &'a Scalar,
+        alias: &str,
+        row_locals: &std::collections::BTreeSet<&str>,
+        locals: &mut Vec<&'a str>,
+    ) {
         match scalar {
             Scalar::Path(path) => {
                 if let [name] = path.as_slice() {
-                    if name != alias && !locals.contains(&name.as_str()) {
+                    if name != alias
+                        && !row_locals.contains(name.as_str())
+                        && !locals.contains(&name.as_str())
+                    {
                         locals.push(name);
                     }
                 }
             }
             Scalar::Binary(_, left, right) => {
-                reads(left, alias, locals);
-                reads(right, alias, locals);
+                reads(left, alias, row_locals, locals);
+                reads(right, alias, row_locals, locals);
             }
             _ => {}
         }
@@ -237,19 +245,25 @@ fn guarded_query_locals<'a>(query: &'a Query, env: &Env) -> Vec<&'a str> {
         return vec![];
     }
     let mut locals = Vec::new();
-    let mut read = |scalar| reads(scalar, &query.alias, &mut locals);
+    let mut row_locals = std::collections::BTreeSet::new();
     for clause in &query.clauses {
+        let mut read = |scalar| reads(scalar, &query.alias, &row_locals, &mut locals);
         match clause {
-            Clause::Where(scalar) | Clause::Let(_, scalar) => read(scalar),
+            Clause::Where(scalar) => read(scalar),
+            Clause::Let(name, scalar) => {
+                read(scalar);
+                row_locals.insert(name.as_str());
+            }
             Clause::Order(keys) => keys.iter().for_each(&mut read),
         }
     }
+    let mut read = |scalar| reads(scalar, &query.alias, &row_locals, &mut locals);
     match operation {
         RowOperation::Project(fields) => fields.iter().for_each(|(_, scalar)| read(scalar)),
         RowOperation::Sum(scalar) | RowOperation::CountProjection { value: scalar, .. } => read(scalar),
         RowOperation::FirstValue { value, fallback } => {
             read(value);
-            read(fallback);
+            reads(fallback, "", &std::collections::BTreeSet::new(), &mut locals);
         }
         _ => {}
     }
@@ -534,6 +548,7 @@ impl<'a> Engine<'a> {
         where_type_error: &'static str,
     ) -> Result<Vec<Expr>> {
         let mut filters = Vec::new();
+        let mut row_locals = std::collections::BTreeSet::new();
         for clause in clauses {
             match clause {
                 Clause::Where(expr) => {
@@ -543,7 +558,7 @@ impl<'a> Engine<'a> {
                 }
                 Clause::Let(name, expr) => {
                     need(
-                        !locals.contains_key(name) && name != alias,
+                        name != alias && row_locals.insert(name.as_str()),
                         "duplicate local query binding",
                     )?;
                     locals.insert(
