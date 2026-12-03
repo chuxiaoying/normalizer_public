@@ -573,6 +573,15 @@ impl<'a> Lowering<'a> {
     }
 
     fn declared_row_owner(&self, ty: &JavaType) -> Option<usize> {
+        let layout = self.declared_record_owner(ty)?;
+        self.program.classes()[layout]
+            .fields()
+            .iter()
+            .all(|field| !field.is_static())
+            .then_some(layout)
+    }
+
+    fn declared_record_owner(&self, ty: &JavaType) -> Option<usize> {
         let JavaType::Class(name) = ty else {
             return None;
         };
@@ -584,7 +593,6 @@ impl<'a> Lowering<'a> {
                 !c.is_interface()
                     && c.supertype().is_none()
                     && c.full_name() == *name
-                    && c.fields().iter().all(|f| !f.is_static())
             })
             .map(|(index, _)| index)
     }
@@ -953,30 +961,29 @@ impl<'a> Lowering<'a> {
     }
 
     fn signature_type(&self, domain: Domain) -> Option<String> {
-        Some(if let Domain::ProjectedRecord(layout) = domain {
-            let declaration = self.program.classes().get(layout)?;
-            let fields = declaration
-                .fields()
+        fn record_signature(fields: &BTreeMap<String, Ty>) -> Option<String> {
+            let fields = fields
                 .iter()
-                .map(|field| {
-                    let ty = self.field_domain(declaration, field)?;
-                    if !matches!(
-                        ty,
-                        Domain::Integer
-                            | Domain::Bool
-                            | Domain::Text
-                            | Domain::NullableText
-                    ) {
-                        return None;
-                    }
-                    Some(format!("{}:{}", field.name(), ty.wire()))
+                .map(|(name, ty)| {
+                    let wire = match ty {
+                        Ty::Integer => Domain::Integer.wire().to_owned(),
+                        Ty::Bool => Domain::Bool.wire().to_owned(),
+                        Ty::Text => Domain::Text.wire().to_owned(),
+                        Ty::Record(fields) => record_signature(fields)?,
+                        _ => return None,
+                    };
+                    Some(format!("{name}:{wire}"))
                 })
-                .collect::<Option<Vec<_>>>()?
-                .join(",");
-            format!("record<{fields}>")
-        } else {
-            domain.wire().into()
-        })
+                .collect::<Option<Vec<_>>>()?;
+            Some(format!("record<{}>", fields.join(",")))
+        }
+
+        match domain {
+            Domain::ProjectedRecord(layout) => {
+                record_signature(&self.record_field_types(layout, &mut BTreeSet::new())?)
+            }
+            _ => Some(domain.wire().into()),
+        }
     }
 
     // Statement lowering retains lexical bindings and exits in the IR. It
@@ -1578,7 +1585,7 @@ impl<'a> Lowering<'a> {
         })
     }
 
-    fn choice_record_fields(
+    fn record_field_types(
         &self,
         layout: usize,
         active: &mut BTreeSet<usize>,
@@ -1587,9 +1594,9 @@ impl<'a> Lowering<'a> {
             return None;
         }
         let declaration = self.program.classes().get(layout)?;
-        let fields = declaration.fields().iter().map(|field| {
+        let fields = declaration.fields().iter().filter(|field| !field.is_static()).map(|field| {
             let ty = match self.field_domain(declaration, field)? {
-                Domain::Object(child) => Ty::Record(self.choice_record_fields(child, active)?.into()),
+                Domain::Object(child) => Ty::Record(self.record_field_types(child, active)?.into()),
                 domain => domain.ty(),
             };
             Some((field.name().to_owned(), ty))
@@ -1786,8 +1793,7 @@ impl<'a> Lowering<'a> {
             return Some(Domain::Object(index));
         }
         let domain = Domain::declared(field.java_type(), self.program).or_else(|| {
-            self.declared_row_owner(field.java_type())
-                .map(Domain::Object)
+            self.declared_record_owner(field.java_type()).map(Domain::Object)
         })?;
         if domain == Domain::Text && crate::admission::nullable_text_field(class, field) {
             return Some(Domain::NullableText);

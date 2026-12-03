@@ -362,7 +362,7 @@ impl Lowering<'_> {
                             members: members.clone(),
                             empty: empty.clone(),
                             nominal: owner.full_name(),
-                            layout: self.choice_record_fields(layout, &mut BTreeSet::new())?,
+                            layout: self.record_field_types(layout, &mut BTreeSet::new())?,
                         });
                         continue;
                     }
@@ -676,7 +676,12 @@ impl Lowering<'_> {
                         } else if let Domain::ProjectedRecord(layout) | Domain::OrderedRow(layout) =
                             actual
                         {
-                            if self.declared_row_owner(java_type) != Some(layout) {
+                            let declared_layout = if matches!(actual, Domain::ProjectedRecord(_)) {
+                                self.declared_record_owner(java_type)
+                            } else {
+                                self.declared_row_owner(java_type)
+                            };
+                            if declared_layout != Some(layout) {
                                 return None;
                             }
                             (actual, value)

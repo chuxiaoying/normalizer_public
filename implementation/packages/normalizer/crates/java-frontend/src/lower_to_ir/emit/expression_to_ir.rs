@@ -1217,7 +1217,7 @@ impl<'a> Lowering<'a> {
                         Domain::NullableText
                     } else {
                         Domain::declared(&declared.returns, self.program).or_else(|| {
-                            self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
+                            self.declared_record_owner(&declared.returns).map(Domain::ProjectedRecord)
                         })?
                     };
                     self.used_ports.insert(contract.clone(), PortUse {
