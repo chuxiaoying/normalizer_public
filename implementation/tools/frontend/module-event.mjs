@@ -189,6 +189,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     return name;
   };
   const variable = (name) => ({ op: 'var', name });
+  function localObject(node, scope) {
+    node = unwrapParens(node);
+    if (!ts.isIdentifier(node)) return;
+    const slot = scope.get(node.text);
+    if (slot?.localObject && symbol(node) === slot.declaration) return slot;
+  }
+  function localFieldDomain(node) {
+    const type = checker.getTypeAtLocation(node);
+    return scalarDomain(type) ?? (isNullableTextType(type) ? 'text?' : undefined);
+  }
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
   function lowerValue(n, scope) {
@@ -236,6 +246,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       fail('optional event member access requires a checked fallback');
     const member = staticMemberName(n);
     if (member !== undefined) {
+      const object = localObject(n.expression, scope);
+      if (object) {
+        const returns = eventScalarTypes[localFieldDomain(n)];
+        if (!returns) fail('local event object field requires a checked scalar type');
+        return {op: 'object_field', object: lowerValue(n.expression, scope), field: member, returns};
+      }
       const fields = [];
       let root = n, name;
       while ((name = staticMemberName(root)) !== undefined) {
@@ -390,6 +406,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const params = closedFormals(helper.parameters, 'local helper', checker, domain);
     if (params.some(param => !param.type)) return;
     if (params.length !== call.arguments.length) fail('local helper argument count does not match');
+    for (const [index, param] of params.entries()) {
+      if (Object.hasOwn(types, param.type) && localObject(call.arguments[index], scope)) param.type = 'ref?';
+    }
     const args = call.arguments.map(argument => lowerValue(argument, scope));
     let instances = helperKeys.get(helper);
     if (!instances) {
@@ -407,7 +426,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       const frame = new Map();
       const formals = params.map(param => {
         const name = local();
-        frame.set(param.name, {declaration: param.declaration, transport: name});
+        frame.set(param.name, {declaration: param.declaration, transport: name, localObject: param.type === 'ref?'});
         return {name, type: param.type};
       });
       active.add(helper);
@@ -556,11 +575,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           continue;
         }
         if (action && ts.isObjectLiteralExpression(init) && !writable) {
-          // These nonescaping records are local to this synchronous entry.
-          // Use bound field versions so updating a shadowing local does
-          // not become a write to the module's entry-state object.
           const recordFields = acquireLocalRecord(init, scope, steps);
-          scope.set(name, {declaration: dec, recordFields});
+          const scalarFields = init.properties.every(property => localFieldDomain(property.name));
+          if (scalarFields) {
+            const value = {op: 'construct_record', nominal: '<structural-data-record>',
+              arguments: Array.from(recordFields.values(), variable),
+              field_arguments: Array.from(recordFields.keys(), (field, index) => [field, index])};
+            steps.push({op: 'let', name, value});
+            scope.set(name, {declaration: dec, localObject: true});
+          } else {
+            scope.set(name, {declaration: dec, recordFields});
+          }
           continue;
         }
         const wait = ts.isAwaitExpression(init);
@@ -628,7 +653,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
         }
         steps.push({ op: 'let', name, value: lowerValue(init, scope) });
-        scope.set(name, {declaration: dec});
+        scope.set(name, {declaration: dec, localObject: Boolean(localObject(init, scope))});
         continue;
       }
       if (
@@ -660,6 +685,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           if (leftDomain === 'text') return {op: 'value.text_concat', ...operands};
           return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
+        if (localObject(root, scope)) {
+          if (target.length !== 1 || !localFieldDomain(left)) fail('local event object write requires one checked scalar field');
+          const write = {op: 'store_object_field', object: lowerValue(root, scope), field: target[0], value: assignedValue()};
+          if (logical) {
+            const previous = lowerValue(left, scope);
+            steps.push({op: 'guarded', condition: logicalGuard(left, previous, operator), body: [write]});
+          } else {
+            steps.push(write);
+          }
+          continue;
+        }
         if (ts.isIdentifier(root)) {
           const slot = scope.get(root.text);
           if (slot?.recordFields && symbol(root) === slot.declaration) {

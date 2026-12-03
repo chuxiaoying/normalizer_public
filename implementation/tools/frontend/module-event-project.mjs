@@ -14,9 +14,10 @@ export function eventContract(modulePath, moduleText, name, physicalPath, option
     const fields = Object.entries(record.fields).map(([key, type]) => key + ':' + kernelType(type, next));
     return `record<${fields.join(',')}>`;
   }
+  const helperType = domain => domain === 'ref?' ? domain : kernelType(domain);
   const functions = Object.fromEntries(Array.from(event.helpers, ([key, helper]) => {
-    const params = helper.formals.map(({name, type}) => ({name, type: kernelType(type)}));
-    const returns = helper.returns === 'ref?' ? helper.returns : kernelType(helper.returns);
+    const params = helper.formals.map(({name, type}) => ({name, type: helperType(type)}));
+    const returns = helperType(helper.returns);
     return [key, {
       params, returns, origin: {path: 'Prepared.ts', excerpt: helper.excerpt},
       body: {op: 'action', returns, steps: helper.steps},

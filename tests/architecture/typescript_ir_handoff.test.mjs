@@ -967,6 +967,34 @@ test('an unused lexical function reference does not execute the function body', 
   assert.deepEqual(ir.functions[entry].body.steps.map(step => step.op), ['write_state', 'return']);
 });
 
+test('an event helper updates the same local record acquired by its caller', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    type Row = { units: number };
+    /** @N entryState */
+    const state = { count: 0 };
+    function update(row: Row): void { row.units += 2; }
+    export function run(): void {
+      const row = { units: 5 };
+      const alias = row;
+      update(alias);
+      state.count = row.units;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [acquired, record, alias, call, publish] = ir.functions[entry].body.steps;
+  const row = {op: 'var', name: record.name};
+  assert.equal(record.value.op, 'construct_record');
+  assert.deepEqual(record.value.arguments, [{op: 'var', name: acquired.name}]);
+  assert.deepEqual(alias.value, row);
+  assert.deepEqual(call.call.args, [{op: 'var', name: alias.name}]);
+  const helper = ir.functions[call.call.function];
+  assert.equal(helper.params[0].type, 'ref?');
+  assert.equal(helper.body.steps[0].op, 'store_object_field');
+  assert.deepEqual(helper.body.steps[0].object, {op: 'var', name: helper.params[0].name});
+  assert.deepEqual(publish.value, {op: 'object_field', object: row, field: 'units', returns: 'decimal'});
+});
+
 test('an unused event helper result still constructs its record in the called frame', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `
