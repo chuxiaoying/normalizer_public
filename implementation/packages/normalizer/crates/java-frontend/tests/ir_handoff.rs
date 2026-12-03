@@ -3521,6 +3521,34 @@ fn headerless_induction_keeps_the_call_before_the_body_break() {
 }
 
 #[test]
+fn opposing_local_induction_keeps_the_live_bound_in_the_condition() {
+    let lowered = lower(
+        "class Entry {
+             static int run() {
+                 int sourceStock = 6;
+                 for (int destinationStock = 0; destinationStock < sourceStock; destinationStock++) {
+                     sourceStock -= 1;
+                 }
+                 return sourceStock;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the entry loop frame");
+    };
+    let [_, Action::ClosedInductionLoop {
+        condition: Node::Lt { left, right }, body, update, inactive_tail: None, ..
+    }, _] = steps.as_slice() else {
+        panic!("expected the original loop comparison and steps");
+    };
+    assert!(matches!(left.as_ref(), Node::Var { name } if name == "destinationStock"));
+    assert!(matches!(right.as_ref(), Node::Var { name } if name == "sourceStock"));
+    assert!(matches!(body.as_slice(),
+        [Action::AssignLocal { name, value: Node::Sub { .. } }] if name == "sourceStock"));
+    assert!(matches!(update.as_slice(), [Action::AssignLocal { name, .. }] if name == "destinationStock"));
+}
+
+#[test]
 fn a_counted_loop_preserves_its_full_header_bound_and_original_break() {
     let lowered = lower(
         "class Entry {

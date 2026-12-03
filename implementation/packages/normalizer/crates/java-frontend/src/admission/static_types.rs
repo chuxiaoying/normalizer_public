@@ -2688,6 +2688,14 @@ impl Admission<'_> {
                                     "skipping an inactive loop tail needs an acquired local bound within the counter range"));
                             }
                         }
+                        if let Some((bound, start)) = header.moving_bound {
+                            if !scope.get(bound).is_some_and(|slot| {
+                                slot.initialized_local && header.moving_bound_fits(&slot.ty, start)
+                            }) {
+                                return Err(self.diagnostic("NORM-LOOP",
+                                    "opposing induction steps need a local bound and a native range without wrap"));
+                            }
+                        }
                     }
                     if let Some(header) = super::fixed_for::AcquiredStartFor::from_source(
                         Some(init), cond.as_ref(), Some(update), body,

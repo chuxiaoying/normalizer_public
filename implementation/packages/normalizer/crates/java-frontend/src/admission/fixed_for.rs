@@ -411,6 +411,7 @@ pub(crate) struct BoundedControlFor<'a> {
     pub max_updates: usize,
     pub step: i128,
     pub inactive_tail: Option<(&'a str, &'a E)>,
+    pub moving_bound: Option<(&'a str, i128)>,
     host: CounterWidth,
 }
 
@@ -588,7 +589,14 @@ impl<'a> BoundedControlFor<'a> {
             let step = update_stride(update?, |operand| is_counter(operand, counter))?;
             (None, None, step, false)
         };
-        if !closed_loop_control(body, counter, bound, induction_value)? {
+        // An exclusive comparison with opposing unit steps closes its gap
+        // by two on every trip. The bound write must occur on every trip.
+        let moving_bound = bound.filter(|name| {
+            !inclusive && step.abs() == 1
+                && matches!(body, [S::Assign { target: E::Ident(target), value, .. }]
+                    if target == name && counter_assignment_stride(value, name) == Some(-step))
+        });
+        if moving_bound.is_none() && !closed_loop_control(body, counter, bound, induction_value)? {
             return None;
         }
         fn mentions_break(body: &[S]) -> bool {
@@ -615,19 +623,21 @@ impl<'a> BoundedControlFor<'a> {
         } else {
             None
         };
-        if literal_end.is_none() && !has_break && tail.is_none() {
+        if literal_end.is_none() && !has_break && tail.is_none() && moving_bound.is_none() {
             return None;
         }
+        let (host_min, host_max) = host.bounds();
+        let host_end = if step.is_positive() { host_max } else { host_min };
+        let host_limit = literal_iterations(start, host_end, step, true);
         let candidate_count = if let Some((iterations, _, _)) = tail {
             iterations
+        } else if moving_bound.is_some() {
+            host_limit / 2
         } else {
             literal_end.map_or(PREFIX_LIMIT as i128, |end| {
                 literal_iterations(start, end, step, inclusive)
             })
         };
-        let (host_min, host_max) = host.bounds();
-        let host_end = if step.is_positive() { host_max } else { host_min };
-        let host_limit = literal_iterations(start, host_end, step, true);
         let candidate_limit = usize::try_from(candidate_count.min(host_limit)).ok()?;
         let max_updates = usize::try_from(host_limit - 1).unwrap_or(usize::MAX);
         Some(Self {
@@ -637,12 +647,19 @@ impl<'a> BoundedControlFor<'a> {
             max_updates,
             step,
             inactive_tail: tail.map(|(_, bound, guard)| (bound, guard)),
+            moving_bound: moving_bound.map(|name| (name, start)),
             host,
         })
     }
 
     pub fn covers_bound_width(&self, ty: &JavaType) -> bool {
         declared_counter_width(ty).is_some_and(|width| self.host.covers(width))
+    }
+
+    pub fn moving_bound_fits(&self, ty: &JavaType, start: i128) -> bool {
+        // An active exclusive test keeps both unit steps between the
+        // current endpoints. Each endpoint must fit in both native widths.
+        declared_counter_width(ty).is_some_and(|width| self.host.covers(width) && width.contains(start))
     }
 }
 
