@@ -1033,16 +1033,24 @@ impl<'a> Engine<'a> {
         Ok(self.normalize_execution_value(value))
     }
 
+    fn active_data_record_fields(
+        &self,
+        reference: &Expr,
+        selected: Expr,
+    ) -> Result<impl Iterator<Item = (Expr, &DataFields)>> {
+        let id = self.data_record_id(reference)?;
+        Ok(self.data_record_layouts[&id]
+            .iter()
+            .filter_map(move |(domain, fields)| {
+                let live = math::normalize(b::and(selected.clone(), domain.clone()));
+                (live.as_bool() != Some(false)).then_some((live, fields))
+            }))
+    }
+
     fn data_record_choices(&self, record: Value, path: Expr) -> Result<Vec<(Expr, &DataFields)>> {
         let mut choices = Vec::new();
         for (selected, reference) in self.local_object_choices(record, path)? {
-            let id = self.data_record_id(&reference)?;
-            for (domain, fields) in &self.data_record_layouts[&id] {
-                let live = math::normalize(b::and(selected.clone(), domain.clone()));
-                if live.as_bool() != Some(false) {
-                    choices.push((live, fields));
-                }
-            }
+            choices.extend(self.active_data_record_fields(&reference, selected)?);
         }
         Ok(choices)
     }
@@ -1126,23 +1134,37 @@ impl<'a> Engine<'a> {
         path: Expr,
         default: Option<(&Node, &mut Env)>,
     ) -> Result<Value> {
-        let choices = self.data_record_choices(record, path.clone())?;
         let mut values = Vec::new();
-        let mut missing = b::lit_bool(false);
-        for (guard, fields) in choices {
-            let value = fields
-                .get(name)
-                .map_or_else(
+        for (selected, reference) in self.local_object_choices(record, path.clone())? {
+            if let Some(layout) = reference
+                .as_heap_ref()
+                .and_then(|id| self.local_object_layouts.get(&id))
+            {
+                let value = if layout.contains_key(name) {
+                    self.read_guarded_source_scalar(&reference, name, &selected)?
+                } else {
+                    Value::Term(Ty::Unit, b::lit_null())
+                };
+                values.push((selected, value));
+                continue;
+            }
+            for (guard, fields) in self.active_data_record_fields(&reference, selected)? {
+                let value = fields.get(name).map_or_else(
                     || Value::Term(Ty::Unit, b::lit_null()),
                     |field| Value::Term(field.ty.clone(), field.value.clone()),
                 );
-            if default.is_some() && value.ty() == Ty::Unit {
-                missing = b::or(missing, guard);
-            } else {
                 values.push((guard, value));
             }
         }
         if let Some((fallback, env)) = default {
+            let mut missing = b::lit_bool(false);
+            values.retain(|(guard, value)| {
+                if value.ty() == Ty::Unit {
+                    missing = b::or(missing.clone(), guard.clone());
+                    return false;
+                }
+                true
+            });
             if let Some((value, live)) = self.node_operand(fallback, env, missing)? {
                 values.push((live, value));
             }

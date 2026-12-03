@@ -1192,9 +1192,42 @@ test('an unused event helper result still constructs its record in the called fr
   assert.equal(acquired.value.op, 'invoke');
   assert.equal(ir.functions[acquired.value.function].body.steps[0].op, 'write_state');
   assert.equal(returned.op, 'return');
-  assert.equal(returned.value.op, 'value.data_record');
-  assert.deepEqual(returned.value.parts, [{kind: 'field', name: 'units', value: {op: 'var', name: acquired.name}}]);
+  assert.equal(returned.value.op, 'construct_record');
+  assert.deepEqual(returned.value.arguments, [{op: 'var', name: acquired.name}]);
+  assert.deepEqual(returned.value.field_arguments, [['units', 0]]);
   assert.equal(write.op, 'write_state');
+});
+
+test('an event helper returns the original local record to the caller', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `
+    type Row = { units: number };
+    /** @N entryState */
+    const state = { count: 0 };
+    function read(input: number): Row {
+      const record = { units: input };
+      return record;
+    }
+    export function run(input: number): void {
+      const record = read(input);
+      const alias = record;
+      alias.units = 4;
+      state.count = record.units;
+      state.count = read(input).units;
+    }
+  `);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const [record, alias, update, publish, direct] = ir.functions[entry].body.steps;
+  const helper = ir.functions[record.value.function];
+  assert.equal(helper.returns, 'ref?');
+  const [, allocation, returned] = helper.body.steps;
+  assert.equal(allocation.value.op, 'construct_record');
+  assert.deepEqual(returned, {op: 'return', value: {op: 'var', name: allocation.name}});
+  assert.deepEqual(alias.value, {op: 'var', name: record.name});
+  assert.equal(update.op, 'store_object_field');
+  assert.deepEqual(update.object, {op: 'var', name: alias.name});
+  assert.deepEqual(publish.value, {op: 'object_field', object: {op: 'var', name: record.name}, field: 'units', returns: 'decimal'});
+  assert.deepEqual(direct.value, {op: 'object_field', object: record.value, field: 'units', returns: 'decimal'});
 });
 
 test('event destructuring keeps even unused literal fields before the extracted binding', t => {

@@ -211,10 +211,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
     }
   }
+  function scalarRecord(type) {
+    return Object.hasOwn(types, type)
+      && Object.values(types[type].fields).every(domain => Object.hasOwn(eventScalarTypes, domain) && domain !== 'void');
+  }
   const nestedState = Object.values(states).some(state => Object.values(state.fields).some(field => typeof field === 'object'));
   const borrowedInputs = new Set(Object.entries(parameters).filter(([, {type}]) =>
-    synchronous && nestedState && Object.hasOwn(types, type)
-      && Object.values(types[type].fields).every(domain => Object.hasOwn(eventScalarTypes, domain) && domain !== 'void'))
+    synchronous && nestedState && scalarRecord(type))
     .map(([name]) => name));
   const sourceNames = new Set();
   function collectSourceNames(node) {
@@ -248,6 +251,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     const [root, ...path] = value.path;
     const field = path.reduce((fields, name) => fields?.[name], states[root].fields);
     return typeof field === 'object';
+  }
+  function localObjectValue(node, value, scope) {
+    if (localObject(node, scope) || stateRecordValue(value)) return true;
+    if (value.op === 'invoke') return helpers.get(value.function)?.localObject;
+    const expression = unwrapParens(node);
+    return value.op === 'if' && ts.isConditionalExpression(expression)
+      && localObjectValue(expression.whenTrue, value.then, scope)
+      && localObjectValue(expression.whenFalse, value.else, scope);
   }
   // The only callback available in a value expression reads invariant P.
   // State, port and task effects are emitted by sequence at their own site.
@@ -296,12 +307,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       fail('optional event member access requires a checked fallback');
     const member = staticMemberName(n);
     if (member !== undefined) {
-      const object = localObject(n.expression, scope);
-      if (object) {
+      const objectField = object => {
         const returns = eventScalarTypes[localFieldDomain(n)];
         if (!returns) fail('local event object field requires a checked scalar type');
-        return {op: 'object_field', object: lowerValue(n.expression, scope), field: member, returns};
-      }
+        return {op: 'object_field', object, field: member, returns};
+      };
+      if (localObject(n.expression, scope)) return objectField(lowerValue(n.expression, scope));
       const fields = [];
       let root = n, name;
       while ((name = staticMemberName(root)) !== undefined) {
@@ -320,7 +331,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           && symbol(root) === stateDeclarations.get(root.text)) {
         return {op: 'source.state_value', path: [root.text, ...fields]};
       }
-      return { op: 'value.field', value: lowerValue(n.expression, scope), name: member };
+      const value = lowerValue(n.expression, scope);
+      return localObjectValue(n.expression, value, scope) ? objectField(value) : {op: 'value.field', value, name: member};
     }
     if (ts.isConditionalExpression(n)) {
       const cond = lowerValue(n.condition, scope);
@@ -485,10 +497,13 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       });
       active.add(helper);
       const carriedResult = privateRecord ? 'ref?' : returns;
-      const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements, carriedResult);
+      const mutableRecord = privateRecord && scalarRecord(returns);
+      const body = sequence(helper.body, undefined, undefined, frame, new Set(), helper.body.statements,
+        carriedResult, false, mutableRecord);
       active.delete(helper);
       if (returns === 'void') body.push(voidReturn());
-      helpers.set(key, {formals, returns: carriedResult, steps: body, excerpt: helper.getText(sf)});
+      helpers.set(key, {formals, returns: carriedResult, localObject: mutableRecord,
+        steps: body, excerpt: helper.getText(sf)});
     }
     return {op: 'invoke', function: key, args};
   }
@@ -526,6 +541,11 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     }
     return fields;
   }
+  function constructLocalRecord(fields) {
+    return {op: 'construct_record', nominal: '<structural-data-record>',
+      arguments: Array.from(fields.values(), variable),
+      field_arguments: Array.from(fields.keys(), (field, index) => [field, index])};
+  }
   function countedLoop(statement, scope) {
     const {initializer, condition, incrementor} = statement;
     if (!initializer || !ts.isVariableDeclarationList(initializer)
@@ -561,7 +581,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       condition: lowerValue(condition, frame), update};
   }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
-      statements = block.statements, returns = result, inLoop = false) {
+      statements = block.statements, returns = result, inLoop = false, mutableRecord = false) {
     const action = inActionScope();
     const scope = new Map(enclosing);
     const steps = [];
@@ -591,7 +611,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (loop) {
           const body = ts.isBlock(st.statement) ? st.statement.statements : [st.statement];
           steps.push({op: 'bounded_loop', max_iterations: loop.bound, setup: [loop.setup], condition: loop.condition,
-            update: [loop.update], body: sequence(st.statement, caught, caughtTypes, loop.frame, outstanding, body, returns, true)});
+            update: [loop.update],
+            body: sequence(st.statement, caught, caughtTypes, loop.frame, outstanding, body, returns, true, mutableRecord)});
           continue;
         }
       }
@@ -632,10 +653,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           const recordFields = acquireLocalRecord(init, scope, steps);
           const scalarFields = init.properties.every(property => localFieldDomain(property.name));
           if (scalarFields) {
-            const value = {op: 'construct_record', nominal: '<structural-data-record>',
-              arguments: Array.from(recordFields.values(), variable),
-              field_arguments: Array.from(recordFields.keys(), (field, index) => [field, index])};
-            steps.push({op: 'let', name, value});
+            steps.push({op: 'let', name, value: constructLocalRecord(recordFields)});
             scope.set(name, {declaration: dec, localObject: true});
           } else {
             scope.set(name, {declaration: dec, recordFields});
@@ -711,7 +729,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         const value = lowerValue(init, scope);
         steps.push({ op: 'let', name, value });
-        const objectAlias = action && Boolean(localObject(init, scope) || stateRecordValue(value));
+        const objectAlias = action && Boolean(localObjectValue(init, value, scope));
         scope.set(name, {declaration: dec, localObject: objectAlias});
         continue;
       }
@@ -803,12 +821,17 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         if (returns === 'void' ? Boolean(st.expression) : !st.expression)
           fail('return does not match the checked helper signature');
         if (returns === 'ref?') {
+          if (mutableRecord && localObject(expression, scope)) {
+            steps.push({op: 'return', value: lowerValue(expression, scope)});
+            continue;
+          }
           if (!ts.isObjectLiteralExpression(expression)) fail('event record result needs a local literal allocation');
           const fields = acquireLocalRecord(expression, scope, steps);
-          const parts = Array.from(fields, ([name, slot]) => ({
-            kind: 'field', name, value: variable(slot),
-          }));
-          steps.push({op: 'return', value: {op: 'value.data_record', parts}});
+          const value = mutableRecord ? constructLocalRecord(fields) : {
+            op: 'value.data_record',
+            parts: Array.from(fields, ([name, slot]) => ({kind: 'field', name, value: variable(slot)})),
+          };
+          steps.push({op: 'return', value});
           continue;
         }
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
@@ -819,7 +842,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         function arm(statement) {
           if (!statement) return [];
           const body = ts.isBlock(statement) ? statement.statements : [statement];
-          return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns);
+          return sequence(statement, caught, caughtTypes, scope, outstanding, body, returns, false, mutableRecord);
         }
         steps.push({op: 'branch', condition: lowerValue(st.expression, scope),
           yes: arm(st.thenStatement), no: arm(st.elseStatement)});
