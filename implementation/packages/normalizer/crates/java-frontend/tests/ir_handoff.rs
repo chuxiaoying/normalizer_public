@@ -431,6 +431,31 @@ fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
 }
 
 #[test]
+fn decimal_string_conversion_reads_the_acquired_numeric_choice() {
+    let lowered = lower(
+        "class Entry { static String run(boolean primary) {
+            double amount = primary ? 2.5 : -0.0;
+            return \"price \" + amount;
+        }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected numeric acquisition followed by text conversion");
+    };
+    let [
+        Action::Let { name, value: Node::If { cond, then, otherwise } },
+        Action::Return { value: Node::TextConcat { right, .. } },
+    ] = steps.as_slice() else {
+        panic!("expected the original choice and its string concatenation");
+    };
+    assert!(matches!(cond.as_ref(), Node::Var { name } if name == "primary"));
+    assert!(matches!(then.as_ref(), Node::DisplayedDecimalLiteral { display, .. } if display == "2.5"));
+    assert!(matches!(otherwise.as_ref(), Node::ExactDecimalNegation { value }
+        if matches!(value.as_ref(), Node::DisplayedDecimalLiteral { display, .. } if display == "0.0")));
+    assert!(matches!(right.as_ref(), Node::TextFromDisplayedDecimal { value }
+        if matches!(value.as_ref(), Node::Var { name: actual } if actual == name)));
+}
+
+#[test]
 fn a_nullable_text_choice_keeps_the_original_reference_comparison() {
     let lowered = lower(
         "class Entry { static boolean run(boolean completed) {

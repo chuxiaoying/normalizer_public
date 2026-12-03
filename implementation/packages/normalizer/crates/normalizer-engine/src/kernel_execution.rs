@@ -1492,6 +1492,19 @@ impl<'a> Engine<'a> {
                 need(value.ty() == Ty::Integer, "decimal string conversion requires an integer")?;
                 Ok(Value::Term(Ty::Text, math::domains::text::from_integer(value.scalar()?)))
             }
+            Node::TextFromDisplayedDecimal { value } => {
+                let Some((value, active)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                let Value::DisplayedDecimal { display, .. } = value else {
+                    return Err(fail("native decimal conversion needs a proved display value on each live path"));
+                };
+                need(
+                    self.condition_under_path(display.acquired_on, &active).as_bool() == Some(true),
+                    "native decimal conversion needs a proved display value on each live path",
+                )?;
+                Ok(Value::Term(Ty::Text, project_normal_return(display.text, &active)))
+            }
             Node::AssertPresentText { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Text, b::lit_null()));
@@ -1986,10 +1999,18 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Decimal,
                     "negation requires an exact decimal"
                 );
-                Ok(Value::Term(
-                    Ty::Decimal,
-                    math::domains::decimal::negate(value.scalar()?),
-                ))
+                let exact = math::domains::decimal::negate(value.scalar()?);
+                Ok(match value {
+                    Value::DisplayedDecimal { display, .. } => Value::DisplayedDecimal {
+                        value: exact,
+                        display: DecimalDisplay {
+                            text: display.negated,
+                            negated: display.text,
+                            acquired_on: display.acquired_on,
+                        },
+                    },
+                    _ => Value::Term(Ty::Decimal, exact),
+                })
             }
             Node::DecimalToSignedInteger { value, width } => {
                 let Some((value, active)) = self.node_operand(value, env, path)? else {
@@ -3040,27 +3061,42 @@ impl<'a> Engine<'a> {
                     }
                     value => value,
                 };
-                let Value::Term(ty, mut expression) = value else {
-                    return Ok(value);
-                };
                 // A merged slot can retain an older value for a handler or
                 // a regional exit. An ordinary read sees only its live path.
-                while let Some((arms, fallback)) = expression.as_total_case_when() {
-                    let mut selected = Some(fallback);
-                    for (guard, branch) in arms {
-                        match self.condition_under_path(guard.clone(), &path).as_bool() {
-                            Some(false) => continue,
-                            Some(true) => selected = Some(branch),
-                            None => selected = None,
+                let project = |mut expression: Expr| {
+                    while let Some((arms, fallback)) = expression.as_total_case_when() {
+                        let mut selected = Some(fallback);
+                        for (guard, branch) in arms {
+                            match self.condition_under_path(guard.clone(), &path).as_bool() {
+                                Some(false) => continue,
+                                Some(true) => selected = Some(branch),
+                                None => selected = None,
+                            }
+                            break;
                         }
-                        break;
+                        let Some(selected) = selected else { break };
+                        expression = selected.clone();
                     }
-                    let Some(selected) = selected else { break };
-                    expression = selected.clone();
-                }
-                Ok(Value::Term(ty, expression))
+                    expression
+                };
+                Ok(match value {
+                    Value::Term(ty, expression) => Value::Term(ty, project(expression)),
+                    Value::DisplayedDecimal { value, display } => Value::DisplayedDecimal {
+                        value: project(value),
+                        display,
+                    },
+                    value => value,
+                })
             }
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
+            Node::DisplayedDecimalLiteral { exact, display } => Ok(Value::DisplayedDecimal {
+                value: exact.value.clone(),
+                display: DecimalDisplay {
+                    text: b::lit_str(display),
+                    negated: b::lit_str(&format!("-{display}")),
+                    acquired_on: b::lit_bool(true),
+                },
+            }),
             Node::LetValue {
                 name,
                 initializer,

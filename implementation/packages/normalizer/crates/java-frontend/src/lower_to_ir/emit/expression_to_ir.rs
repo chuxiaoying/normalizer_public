@@ -579,11 +579,15 @@ impl<'a> Lowering<'a> {
                 digits,
                 radix,
                 power,
-                ..
-            }) => Self::constant(
-                Domain::NativeDecimal,
-                b::from_radix_digits(digits, *radix, (*power)?)?,
-            ),
+                single,
+            }) => {
+                let literal = b::from_radix_digits(digits, *radix, (*power)?)?;
+                if self.evidence.call_site_bindings.observes_native_decimal_display {
+                    (Domain::NativeDecimal, literal.admit_native_decimal(*single))
+                } else {
+                    Self::constant(Domain::NativeDecimal, literal)
+                }
+            }
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
             J::Lit(JavaLit::Bool(value)) => Self::constant(Bool, b::lit_bool(*value)),
@@ -891,6 +895,14 @@ impl<'a> Lowering<'a> {
                     )
                 };
                 match (*op, lhs, rhs) {
+                    (B::Add, Text | Domain::NullableText, Domain::NativeDecimal) => {
+                        let right = Box::new(Node::TextFromDisplayedDecimal { value: right });
+                        concat(left, right, lhs == Domain::NullableText)
+                    }
+                    (B::Add, Domain::NativeDecimal, Text | Domain::NullableText) => {
+                        let left = Box::new(Node::TextFromDisplayedDecimal { value: left });
+                        concat(left, right, rhs == Domain::NullableText)
+                    }
                     (B::Add, Text | Domain::NullableText, Bool) => {
                         concat(left, Self::boolean_as_text(right), lhs == Domain::NullableText)
                     }

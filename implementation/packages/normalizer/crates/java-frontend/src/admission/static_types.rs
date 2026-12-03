@@ -1670,7 +1670,7 @@ impl Admission<'_> {
                     return Err(self.diagnostic("NORM-DECIMAL-OP",
                         "Java operators do not perform BigDecimal arithmetic; use an explicit decimal operation"));
                 }
-                if left.is_native_decimal() || right.is_native_decimal() {
+                if !text_concat && (left.is_native_decimal() || right.is_native_decimal()) {
                     let numeric = left.numeric_union(right).ok_or_else(|| {
                         self.diagnostic(
                             "NORM-SOURCE-TYPE",
@@ -1694,6 +1694,9 @@ impl Admission<'_> {
                     }
                     B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Kind::Bool,
                     B::Add if text_concat => {
+                        if left.is_native_decimal() || right.is_native_decimal() {
+                            self.call_sites.borrow_mut().observes_native_decimal_display = true;
+                        }
                         let operand = match (left, right) {
                             (Kind::Number, Kind::Text) => Some(left_source),
                             (Kind::Text, Kind::Number) => Some(right_source),

@@ -400,6 +400,10 @@ pub enum Node {
     TextFromInteger {
         value: Box<Node>,
     },
+    #[serde(skip_deserializing)]
+    TextFromDisplayedDecimal {
+        value: Box<Node>,
+    },
     AssertPresentText {
         value: Box<Node>,
     },
@@ -532,6 +536,11 @@ pub enum Node {
         name: String,
     },
     Const(AdmittedConstant),
+    #[serde(skip_deserializing)]
+    DisplayedDecimalLiteral {
+        exact: AdmittedConstant,
+        display: String,
+    },
     #[serde(skip_deserializing)]
     LetValue {
         name: String,

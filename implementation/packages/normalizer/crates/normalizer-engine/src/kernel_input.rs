@@ -58,6 +58,10 @@ enum Value {
         value: Box<Value>,
     },
     Term(Ty, Expr),
+    DisplayedDecimal {
+        value: Expr,
+        display: DecimalDisplay,
+    },
     TupleFlag(tuple_observation::FieldRead),
     /// A host-proven lower bound, never inferred from the displayed Expr.
     IntegerFloor {
@@ -82,6 +86,35 @@ enum Value {
         yes: Box<Value>,
         no: Box<Value>,
     },
+}
+
+#[derive(Clone, PartialEq)]
+struct DecimalDisplay {
+    text: Expr,
+    negated: Expr,
+    acquired_on: Expr,
+}
+
+impl DecimalDisplay {
+    fn select(guard: Expr, yes: Option<Self>, no: Option<Self>) -> Self {
+        let join = realtime_state::join_value;
+        match (yes, no) {
+            (Some(yes), Some(no)) => Self {
+                text: join(guard.clone(), yes.text, no.text),
+                negated: join(guard.clone(), yes.negated, no.negated),
+                acquired_on: join(guard, yes.acquired_on, no.acquired_on),
+            },
+            (Some(yes), None) => Self {
+                acquired_on: b::and(guard, yes.acquired_on),
+                ..yes
+            },
+            (None, Some(no)) => Self {
+                acquired_on: b::and(b::not(guard), no.acquired_on),
+                ..no
+            },
+            (None, None) => normalizer_feedback::unreachable!("a decimal join has display evidence"),
+        }
+    }
 }
 
 #[derive(Clone, PartialEq)]
@@ -116,6 +149,7 @@ impl Value {
             Self::PendingLocal => Ty::UnknownInput,
             Self::ConditionalLocal { value, .. } => value.ty(),
             Self::Term(t, _) => t.clone(),
+            Self::DisplayedDecimal { .. } => Ty::Decimal,
             Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,
@@ -152,7 +186,8 @@ impl Value {
 
     fn scalar(&self) -> Result<Expr> {
         match self {
-            Self::Term(_, e) | Self::IntegerFloor { value: e, .. } => Ok(e.clone()),
+            Self::Term(_, e) | Self::IntegerFloor { value: e, .. }
+            | Self::DisplayedDecimal { value: e, .. } => Ok(e.clone()),
             Self::TupleFlag(read) => read.evaluate(),
             _ => Err(fail("expected scalar")),
         }
@@ -562,6 +597,19 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         .or_else(|| (then_ty == else_ty).then_some(then_ty))
         .ok_or_else(|| fail("branch result type mismatch"))?;
     let (yes, no) = match (yes, no) {
+        (yes, no) if matches!(yes, Value::DisplayedDecimal { .. })
+            || matches!(no, Value::DisplayedDecimal { .. }) =>
+        {
+            let value = realtime_state::join_value(c.clone(), yes.scalar()?, no.scalar()?);
+            let evidence = |value| match value {
+                Value::DisplayedDecimal { display, .. } => Some(display),
+                _ => None,
+            };
+            return Ok(Value::DisplayedDecimal {
+                value,
+                display: DecimalDisplay::select(c, evidence(yes), evidence(no)),
+            });
+        }
         (Value::Rows(yes), Value::Rows(no)) => {
             return Ok(Value::Rows(business_relation::AcquiredRows::select(c, yes, no)));
         }

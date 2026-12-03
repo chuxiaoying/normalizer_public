@@ -1267,6 +1267,7 @@ pub(crate) struct CallSiteBindings {
     methods: BTreeMap<usize, CallSiteBinding>,
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
+    pub(crate) observes_native_decimal_display: bool,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
@@ -1778,6 +1779,7 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .integer_string_operands
             .extend(method_call_bindings.integer_string_operands);
+        call_site_bindings.observes_native_decimal_display |= method_call_bindings.observes_native_decimal_display;
         call_site_bindings
             .switch_update_storage
             .extend(method_call_bindings.switch_update_storage);
