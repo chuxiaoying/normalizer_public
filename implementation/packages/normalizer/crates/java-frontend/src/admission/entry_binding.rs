@@ -834,6 +834,67 @@ pub(crate) fn inert_singleton(program: &JavaProgram, owner: &JavaClass, field: &
     inert_singleton_target(program, owner, field).is_some()
 }
 
+// A factory in the singleton's own class can certify the same startup
+// allocation when its entire body is one return of that allocation.
+fn singleton_factory_allocation<'a>(
+    program: &JavaProgram,
+    owner: &'a JavaClass,
+    declared: &JavaType,
+    initializer: &JavaExpr,
+) -> Option<&'a JavaExpr> {
+    let JavaExpr::MethodCall {
+        target,
+        method,
+        args,
+    } = initializer
+    else {
+        return None;
+    };
+    if !args.is_empty() {
+        return None;
+    }
+    if let Some(qualifier) = target {
+        let JavaExpr::Ident(name) = qualifier.as_ref() else {
+            return None;
+        };
+        if *name != owner.full_name() || owner.fields().iter().any(|field| field.name() == name) {
+            return None;
+        }
+    }
+    let (_, factory) = super::named_method_for_arity(owner, method, 0)?;
+    if !factory.is_static()
+        || !factory.type_parameters().is_empty()
+        || !factory.annotations().is_empty()
+        || !startup_throws_admitted(program, owner, factory)
+    {
+        return None;
+    }
+    let [JavaStatement::Return(Some(
+        allocation @ JavaExpr::New {
+            java_type: actual @ JavaType::Class(name),
+            ..
+        },
+    ))] = factory.body()?
+    else {
+        return None;
+    };
+    let allocated = program.find_class(name)?;
+    let returned = factory.return_type();
+    if !assembly_dependency_assignable(program, returned, actual, allocated) {
+        return None;
+    }
+    if returned != declared {
+        let JavaType::Class(returned_class) = returned else {
+            return None;
+        };
+        let returned_class = program.find_class(returned_class)?;
+        if !assembly_dependency_assignable(program, declared, returned, returned_class) {
+            return None;
+        }
+    }
+    Some(allocation)
+}
+
 fn inert_singleton_target<'a>(
     program: &'a JavaProgram,
     owner: &JavaClass,
@@ -850,10 +911,15 @@ fn inert_singleton_target<'a>(
     let JavaType::Class(_) = field.java_type() else {
         return None;
     };
-    let Some(JavaExpr::New {
+    let initializer = field.initializer()?;
+    let allocation = match initializer {
+        JavaExpr::New { .. } => initializer,
+        _ => singleton_factory_allocation(program, owner, field.java_type(), initializer)?,
+    };
+    let JavaExpr::New {
         java_type: actual @ JavaType::Class(target),
         args,
-    }) = field.initializer()
+    } = allocation
     else {
         return None;
     };

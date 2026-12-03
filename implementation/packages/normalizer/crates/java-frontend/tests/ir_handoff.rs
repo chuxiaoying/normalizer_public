@@ -676,6 +676,40 @@ fn an_assembled_final_field_keeps_its_constructor_local_separate_from_the_reader
 }
 
 #[test]
+fn a_source_factory_binds_the_allocated_singleton_and_its_constructor_argument() {
+    let lowered = lower(
+        "class Service {
+             static final Service INSTANCE = create();
+             private final int offset;
+             private static Service create() { return new Service(2); }
+             private Service(int offset) { this.offset = offset; }
+             int add(int value) { return value + offset; }
+         }
+         class Entry {
+             static int run(int value) { return Service.INSTANCE.add(value); }
+         }",
+    );
+    let Node::InvokeObject { function, args } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a call on the assembled receiver");
+    };
+    let [Node::AssemblyReference {
+        identity,
+        nominal,
+        fields,
+    }, Node::Var { name }] = args.as_slice()
+    else {
+        panic!("expected the factory's allocated identity followed by the business argument");
+    };
+    assert_eq!(identity, "src/Entry.java#Service.INSTANCE");
+    assert_eq!(nominal, "Service");
+    assert_eq!(name, "value");
+    assert!(function.ends_with(":Service.add"));
+    assert!(matches!(&fields["offset"], Node::Const(value)
+        if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())));
+    assert!(!lowered.functions.contains_key("Service.create"));
+}
+
+#[test]
 fn an_assembled_singleton_carries_its_constant_and_constructor_dependency() {
     let lowered = lower(
         "class Step { int advance(int value) { return value + 1; } }
