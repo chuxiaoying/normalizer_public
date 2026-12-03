@@ -690,6 +690,42 @@ fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
 }
 
 #[test]
+fn generic_product_construction_preserves_the_integral_slot_and_its_actual() {
+    for arguments in ["<String>", "<>"] {
+        let source = format!("class Label<T> {{
+            final T text;
+            final int revision;
+            Label(T text, int revision) {{ this.text = text; this.revision = revision; }}
+         }}
+         class Entry {{
+            static int run(String text, int revision) {{
+                Label<String> label = new Label{arguments}(text, revision);
+                return label.revision;
+            }}
+         }}");
+        let lowered = lower(&source);
+        let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+            panic!("expected the original construction before the field read");
+        };
+        let [Action::Let { value: Node::ConstructRecord { arguments, field_arguments, .. }, .. },
+             Action::Return { value: Node::ObjectField { field, returns, .. } }] = steps.as_slice()
+        else {
+            panic!("expected ordered constructor acquisition and a typed field read");
+        };
+        assert!(matches!(arguments.as_slice(), [Node::Var { name: text }, Node::Var { name: revision }]
+            if text == "text" && revision == "revision"));
+        assert_eq!(field_arguments, &[("text".into(), 0), ("revision".into(), 1)]);
+        assert_eq!(field, "revision");
+        assert_eq!(*returns, normalizer_ir::executable::ValueType::Integer);
+        let wrong_width = source.replace("(text, revision)", "(text, 3L)");
+        let Err(error) = lower_at(&wrong_width, "src/Entry.java#Entry.run") else {
+            panic!("constructor invocation must reject narrowing a long actual to int");
+        };
+        assert!(error.contains("cannot implicitly narrow a long expression"), "{error}");
+    }
+}
+
+#[test]
 fn generated_generic_record_accessor_reads_the_constructed_component() {
     let lowered = lower(
         "record Caption<T>(T text) {

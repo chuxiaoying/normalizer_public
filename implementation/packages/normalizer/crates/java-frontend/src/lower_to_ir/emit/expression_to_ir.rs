@@ -83,6 +83,21 @@ impl Lowering<'_> {
         Some((domain, node))
     }
 
+    fn generic_product_field(&self, layout: usize, object: Node, field: &str) -> Option<(Domain, Node)> {
+        let class = self.program.classes().get(layout)?;
+        let declaration = class.fields().iter().find(|candidate| candidate.name() == field)?;
+        let domain = if crate::admission::integral(declaration.java_type()) {
+            Domain::Integer
+        } else {
+            Domain::NullableText
+        };
+        Some((domain, Node::ObjectField {
+            object: Box::new(object),
+            field: field.to_owned(),
+            returns: domain.ty(),
+        }))
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
@@ -106,14 +121,9 @@ impl Lowering<'_> {
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
                     }
-                    (ComputedReceiver::Component, Domain::GenericTextProduct(_)) => Some((
-                        Domain::NullableText,
-                        Node::ObjectField {
-                            object: Box::new(receiver),
-                            field: method.clone(),
-                            returns: Ty::Text,
-                        },
-                    )),
+                    (ComputedReceiver::Component, Domain::GenericTextProduct(layout)) => {
+                        self.generic_product_field(layout, receiver, method)
+                    }
                     (ComputedReceiver::Interface, Domain::Interface(_)) => {
                         self.virtual_call(domain, receiver, method, args, scope)
                     }
@@ -319,20 +329,7 @@ impl Lowering<'_> {
                     ));
                 }
                 if let Domain::GenericTextProduct(layout) = shape {
-                    let declaration = self.program.classes().get(layout)?;
-                    if !declaration.fields().iter().any(|f| f.name() == field) {
-                        normalizer_feedback::unreachable!(
-                            "generic product field was resolved in source admission"
-                        );
-                    }
-                    return Some((
-                        Domain::NullableText,
-                        Node::ObjectField {
-                            object: Box::new(object),
-                            field: field.clone(),
-                            returns: Ty::Text,
-                        },
-                    ));
+                    return self.generic_product_field(layout, object, field);
                 }
                 if let Domain::ProjectedRecord(layout) = shape {
                     let record = self.program.classes().get(layout)?;
@@ -418,7 +415,15 @@ impl Lowering<'_> {
                 }
                 let arguments = args
                     .iter()
-                    .map(|arg| self.destination_expression(arg, scope, Domain::NullableText))
+                    .enumerate()
+                    .map(|(index, arg)| {
+                        let expected = if crate::admission::integral(proof.argument_type(index)?) {
+                            Domain::Integer
+                        } else {
+                            Domain::NullableText
+                        };
+                        self.destination_expression(arg, scope, expected)
+                    })
                     .collect::<Option<Vec<_>>>()?;
                 (
                     domain,

@@ -5,10 +5,16 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 use simulator_parser::{JavaClass, JavaExpr as E, JavaProgram, JavaStatement as S, JavaType};
 
 #[derive(Debug)]
+enum ArgumentType<'a> {
+    Parameter(usize),
+    Integral(&'a JavaType),
+}
+
+#[derive(Debug)]
 pub(crate) struct Product<'a> {
     class: &'a JavaClass,
     field_from_argument: Vec<(&'a str, usize)>,
-    argument_type_parameter: Vec<usize>,
+    argument_types: Vec<ArgumentType<'a>>,
 }
 
 pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
@@ -38,16 +44,19 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     {
         return None;
     }
-    let param_slot = |ty: &JavaType| {
-        let JavaType::Class(parameter) = ty else {
-            return None;
-        };
-        parameters.iter().position(|name| name == parameter)
-    };
-    let argument_type_parameter = constructor
+    let argument_types = constructor
         .params()
         .iter()
-        .map(|(ty, _)| param_slot(ty))
+        .map(|(ty, _)| match ty {
+            JavaType::Class(parameter) => parameters
+                .iter()
+                .position(|name| name == parameter)
+                .map(ArgumentType::Parameter),
+            JavaType::Primitive(name) if matches!(name.as_str(), "int" | "long") => {
+                Some(ArgumentType::Integral(ty))
+            }
+            _ => None,
+        })
         .collect::<Option<Vec<_>>>()?;
     let mut field_from_argument = Vec::new();
     for statement in constructor.body()? {
@@ -79,7 +88,7 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
             || !field.is_final()
             || field.has_initializer()
             || !field.annotations().is_empty()
-            || param_slot(field.java_type()) != Some(argument_type_parameter[index])
+            || field.java_type() != &constructor.params()[index].0
         {
             return None;
         }
@@ -91,8 +100,19 @@ pub(crate) fn prove(class: &JavaClass) -> Option<Product<'_>> {
     Some(Product {
         class,
         field_from_argument,
-        argument_type_parameter,
+        argument_types,
     })
+}
+
+impl Product<'_> {
+    pub(super) fn argument_type<'a>(
+        &'a self, index: usize, arguments: &'a [JavaType],
+    ) -> Option<&'a JavaType> {
+        match self.argument_types.get(index)? {
+            ArgumentType::Parameter(slot) => arguments.get(*slot),
+            ArgumentType::Integral(ty) => Some(ty),
+        }
+    }
 }
 
 #[derive(Debug)]
@@ -134,7 +154,7 @@ pub(super) fn infer_text_diamond(
 ) -> Option<JavaType> {
     let class = program.find_class(owner)?;
     let proof = prove(class)?;
-    if proof.argument_type_parameter.len() != exact_text_actuals.len() {
+    if proof.argument_types.len() != exact_text_actuals.len() {
         return None;
     }
     if let Some(target) = target {
@@ -143,8 +163,10 @@ pub(super) fn infer_text_diamond(
         } else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/generic_product.rs:143:12", None, None) }
     }
     let mut constrained = vec![false; class.type_parameters().len()];
-    for (&slot, &exact) in proof.argument_type_parameter.iter().zip(exact_text_actuals) {
-        constrained[slot] |= exact;
+    for (formal, &exact) in proof.argument_types.iter().zip(exact_text_actuals) {
+        if let ArgumentType::Parameter(slot) = formal {
+            constrained[*slot] |= exact;
+        }
     }
     constrained.iter().all(|exact| *exact).then(|| {
         JavaType::Generic(
@@ -171,7 +193,11 @@ impl<'program> InstantiatedProduct<'program, '_> {
     }
 
     pub(crate) fn arity(&self) -> usize {
-        self.proof.argument_type_parameter.len()
+        self.proof.argument_types.len()
+    }
+
+    pub(crate) fn argument_type(&self, index: usize) -> Option<&JavaType> {
+        self.proof.argument_type(index, self.arguments)
     }
 
     pub(super) fn component_type(&self, member: &str, arity: usize) -> Option<JavaType> {
@@ -187,8 +213,6 @@ impl<'program> InstantiatedProduct<'program, '_> {
             .field_from_argument
             .iter()
             .find(|(name, _)| *name == field)?;
-        self.arguments
-            .get(self.proof.argument_type_parameter[*index])
-            .cloned()
+        self.argument_type(*index).cloned()
     }
 }

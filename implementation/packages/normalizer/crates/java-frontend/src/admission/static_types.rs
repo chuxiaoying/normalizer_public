@@ -1204,9 +1204,15 @@ impl Admission<'_> {
                 java_type: JavaType::Generic(owner, type_args),
                 args,
             } if type_args.is_empty() => {
+                let proof = self.program.find_class(owner).and_then(super::generic_product::prove);
                 let mut exact_text_actuals = Vec::with_capacity(args.len());
-                for arg in args {
+                for (index, arg) in args.iter().enumerate() {
                     let kind = self.expression(arg, scope)?;
+                    if let Some(formal) = proof.as_ref().and_then(|proof| proof.argument_type(index, &[])) {
+                        self.check_product_integral_argument(formal, arg, kind, scope)?;
+                        exact_text_actuals.push(false);
+                        continue;
+                    }
                     let exact = kind == Kind::Text
                         && self
                             .declared_type(arg, scope)
@@ -1253,9 +1259,12 @@ impl Admission<'_> {
                         &format!("generic constructor {owner} has wrong arity"),
                     ));
                 }
-                for arg in args {
+                for (index, arg) in args.iter().enumerate() {
                     let actual = self.expression(arg, scope)?;
-                    if !matches!(actual, Kind::Text | Kind::Null) {
+                    let formal = product.argument_type(index).expect_invariant("checked generic product arity");
+                    if super::integral(formal) {
+                        self.check_product_integral_argument(formal, arg, actual, scope)?;
+                    } else if !matches!(actual, Kind::Text | Kind::Null) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             &format!("generic constructor {owner} requires the declared String type argument")));
                     }
@@ -1510,6 +1519,14 @@ impl Admission<'_> {
             ));
         }
         Ok(())
+    }
+
+    fn check_product_integral_argument(
+        &self, formal: &JavaType, arg: &E, actual: Kind, scope: &Scope,
+    ) -> Result<(), String> {
+        let label = "generic constructor argument";
+        self.check_assignment_narrowing(Some(formal), arg, scope, label)?;
+        self.compatible(Kind::Number, actual, label)
     }
 
     fn compatible(&self, expected: Kind, actual: Kind, label: &str) -> Result<(), String> {
