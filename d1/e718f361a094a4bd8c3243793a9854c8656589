@@ -1,0 +1,23 @@
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/borrowed-opaque-field-retains-type-test-path/src/Calculator.java
+  s_bf25257a817dfa::t_96ad76ebc5daca 1-9
+tests/e2e/cases/topics/objects-and-types/java-static-object/Calculator.summarize/borrowed-opaque-field-retains-type-test-path/case.yaml
+  s_bf25257a817dfa::t_96ad76ebc5daca 1-11
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_entry.rs
+  s_bf25257a817dfa::t_d9076c5930b5a0 826
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "d1e718f361a094a4bd8c3243793a9854c8656589",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
