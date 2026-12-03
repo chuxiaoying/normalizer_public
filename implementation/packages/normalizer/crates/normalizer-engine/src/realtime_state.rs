@@ -1383,7 +1383,13 @@ impl SymbolicStore {
             if !entry.has_field(field) {
                 return None;
             }
-            aliases(&entry.reference).map(|identity| b::and(entry.guard.clone(), identity))
+            aliases(&entry.reference).map(|identity| {
+                if b::path_implies(path, &entry.guard) {
+                    identity
+                } else {
+                    b::and(entry.guard.clone(), identity)
+                }
+            })
         })
     }
 

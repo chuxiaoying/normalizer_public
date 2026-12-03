@@ -25,9 +25,9 @@ expected:
         when: 0 < LENGTH(values)
   throws:
     - type: java.lang.ArrayIndexOutOfBoundsException
-      when: 0 == LENGTH(incoming) OR 0 == LENGTH(values)
+      when: 0 == LENGTH(values) OR 0 == LENGTH(incoming)
   R: |-
     next + CASE
-      WHEN incoming == values THEN next
+      WHEN values == incoming THEN next
       ELSE FIRST(value FROM incoming)
     END

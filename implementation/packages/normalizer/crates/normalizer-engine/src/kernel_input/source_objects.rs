@@ -129,8 +129,8 @@ impl SourceObjects {
     }
 
     pub(super) fn heap_binding_keys(&self) -> BTreeMap<i64, math::HeapBindingIdentity> {
-        // Some indexed parameter identities are registered in the comparison
-        // ledger rather than the nominal-object table.
+        // Array identities are registered in the comparison ledger rather
+        // than the nominal-object table.
         let mut bindings: BTreeMap<_, _> = self
             .compared_parameters
             .iter()
@@ -143,6 +143,12 @@ impl SourceObjects {
                 )
             })
             .collect();
+        bindings.extend(self.compared_states.iter().map(|(&id, (binding, path))| {
+            let mut fields = vec![self.state_bindings.get(binding)
+                .expect_invariant("a compared state retains its source binding").clone()];
+            fields.extend(path.iter().cloned());
+            (id, math::HeapBindingIdentity::EntrySnapshot(fields))
+        }));
         bindings.extend(self.objects.iter().filter_map(|(&id, (_, origin))| {
             let identity = match origin {
                 Origin::Parameter { path, .. } => math::HeapBindingIdentity::Parameter(

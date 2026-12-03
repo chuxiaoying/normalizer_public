@@ -428,8 +428,9 @@ impl EntryContext {
                         let layout = self.state_shape_at(root, path).expect_invariant(
                             "invariant: observed state identity lost its declared path",
                         );
-                        if layout
-                            .is_some_and(|ty| !self.types.contains_key(ty.trim_end_matches('?')))
+                        if layout.is_some_and(|ty|
+                            !self.types.contains_key(ty.trim_end_matches('?'))
+                                && !(path.is_empty() && ty == "number[]"))
                         { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:379:28", None, None) }
                         let public = self.qualified("E", root);
                         let display = if path.is_empty() {

@@ -403,9 +403,8 @@ impl Engine<'_> {
             .ok_or_else(|| fail("array comparison requires compatible acquired array identities"))
     }
 
-    // Input arrays with the same Java element type may denote the same
-    // object. Use the public identity map rather than comparing heap numbers.
-    // Other root kinds are not admitted to cross-root mutation below.
+    // Compatible acquired arrays may denote the same object across P and E.
+    // Keep each root's public identity when comparing them.
     fn array_alias_guard(&mut self, left: &str, right: &str) -> Option<Expr> {
         if left == right {
             return Some(b::lit_bool(true));
@@ -421,9 +420,14 @@ impl Engine<'_> {
         let first = self.source_array_identity(left);
         let second = self.source_array_identity(right);
         for (identity, name) in [(first, left), (second, right)] {
-            self.source_objects
-                .compared_parameters
-                .insert(identity, name.to_owned());
+            let state = self.source_objects.state_bindings.iter().find_map(|(&binding, root)| {
+                (source_state_symbol(root) == name).then_some(binding)
+            });
+            if let Some(binding) = state {
+                self.source_objects.compared_states.insert(identity, (binding, Vec::new()));
+            } else {
+                self.source_objects.compared_parameters.insert(identity, name.to_owned());
+            }
         }
         Some(b::eq(b::heap_ref(first), b::heap_ref(second)))
     }
@@ -598,28 +602,9 @@ impl Engine<'_> {
             i32::try_from(index).is_ok(),
             "array subscript outside Java int range"
         );
-        // Borrowed integer sequences retain the identity assigned at entry or state acquisition.
-        let input_arrays = self
-            .selected_entry
-            .signature
-            .parameters
-            .iter()
-            .filter(|p| matches!(&p.ty, Ty::Seq(item) if **item == Ty::Integer))
-            .count();
-        let state_arrays = self
-            .entry_context
-            .environment
-            .values()
-            .filter(|state| state.ty.as_deref() == Some("number[]"))
-            .count();
-        let may_alias_state = state_arrays != 0 && state_arrays + input_arrays > 1;
         let value = rhs.scalar()?;
         let guard = self.check_source_bounds(&root, index, &path, bounds);
         if guard.as_bool() != Some(false) {
-            need(
-                !may_alias_state,
-                "borrowed array write cannot establish aliases across entry state and array inputs",
-            )?;
             let identity = self.source_array_reference(&root);
             self.realtime_store.store_guarded(
                 guard.clone(),
