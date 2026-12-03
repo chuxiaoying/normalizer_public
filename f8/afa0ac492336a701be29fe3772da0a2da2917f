@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_85b97adf1e602f::t_ebe017d26adcc0 85
+implementation/packages/normalizer/crates/math/src/case_orientation.rs
+  s_85b97adf1e602f::t_ebe017d26adcc0 38-60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "f8afa0ac492336a701be29fe3772da0a2da2917f",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
