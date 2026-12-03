@@ -1326,12 +1326,12 @@ impl Admission<'_> {
                     let actual = self.expression(arg, scope)?;
                     if let Some(field) = record.and_then(|class| class.fields().get(index)) {
                         let label = format!("record component {}", field.name());
-                        (self.check_assignment_narrowing(
+                        self.check_assignment_narrowing(
                             Some(field.java_type()),
                             arg,
                             scope,
                             &label,
-                        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:954:1", None, None));
+                        )?;
                         self.compatible(Kind::declared(field.java_type()), actual, &label)?;
                     }
                 }
