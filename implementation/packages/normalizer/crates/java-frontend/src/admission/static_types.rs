@@ -162,6 +162,7 @@ struct Binding {
     ty: JavaType,
     initialized_final: bool,
     initialized_local: bool,
+    fixed_counter: bool,
     blank: Option<BlankLocal>,
 }
 
@@ -228,6 +229,7 @@ impl Binding {
             ty,
             initialized_final: false,
             initialized_local: false,
+            fixed_counter: false,
             blank: None,
         }
     }
@@ -1013,6 +1015,14 @@ impl Admission<'_> {
         .then_some(&binding.ty)
     }
 
+    fn check_induction_expression_write(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.fixed_counter)) {
+            return Err(self.diagnostic("NORM-LOOP",
+                "a write to the induction slot during operand evaluation has no finite progress proof"));
+        }
+        Ok(())
+    }
+
     fn expression(&self, expr: &E, scope: &Scope) -> Result<Kind, String> {
         self.expression_in_context(expr, scope, None)
     }
@@ -1585,6 +1595,7 @@ impl Admission<'_> {
                 value,
                 is_compound,
             } => {
+                self.check_induction_expression_write(target, scope)?;
                 let ty = self
                     .declared_type(expr, scope)
                     .ok_or_else(|| super::error("NORM-EXPRESSION", self.id))?;
@@ -1593,6 +1604,7 @@ impl Admission<'_> {
             }
             E::UnaryOp { op, operand } => {
                 if matches!(*op, U::PreInc | U::PreDec | U::PostInc | U::PostDec) {
+                    self.check_induction_expression_write(operand, scope)?;
                     self.check_writable(operand, scope)?;
                 }
                 let kind = self.expression(operand, scope)?;
@@ -2263,6 +2275,7 @@ impl Admission<'_> {
                         ty,
                         initialized_final: *is_final,
                         initialized_local: true,
+                        fixed_counter: false,
                         blank: None,
                     });
                 }
@@ -2284,6 +2297,7 @@ impl Admission<'_> {
                         ty: java_type.clone(),
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
+                        fixed_counter: false,
                         blank: (initializer.is_none()
                             && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
                             .then_some(BlankLocal {
@@ -2367,6 +2381,7 @@ impl Admission<'_> {
                             ty: JavaType::Class("java.lang.String".into()),
                             initialized_final: false,
                             initialized_local: true,
+                            fixed_counter: false,
                             blank: None,
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
@@ -2623,10 +2638,17 @@ impl Admission<'_> {
                     } else {
                         self.expression(update, &loop_scope)?;
                     }
+                    let fixed = super::fixed_for::FixedFor::from_header(
+                        Some(init), cond.as_ref(), Some(update),
+                    );
+                    if let Some(header) = &fixed {
+                        loop_scope.get_mut(header.counter).expect_invariant(
+                            "the fixed induction setup established its counter",
+                        ).fixed_counter = true;
+                    }
                     self.block(body, &mut loop_scope)?;
                     if assignment.is_some() {
-                        let header = super::fixed_for::FixedFor::from_header(Some(init), cond.as_ref(), Some(update))
-                            .expect_invariant("structural admission proved the fixed assignment counter");
+                        let header = fixed.expect_invariant("structural admission proved the fixed assignment counter");
                         self.prove_initialized_counter(&header, body, scope)?;
                     }
                 }
@@ -2882,6 +2904,7 @@ pub(super) fn validate(
                 ty: ty.clone(),
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
+                fixed_counter: false,
                 blank: None,
             };
             (name.clone(), binding)
