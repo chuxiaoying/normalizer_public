@@ -1,0 +1,21 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/business_event.rs
+  s_bf25257a817dfa::t_3db12eeb823c70 163
+implementation/packages/normalizer/crates/normalizer-engine/src/realtime_state.rs
+  s_bf25257a817dfa::t_0b1570edabe3a5 187,212,294,320-331,339-344,355-361,377,379-382,385-388,395,397,400-404,407,412,450-453,469-473,477-481
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "79e1d18495ebba4c5b95d6d72a68f56609e98844",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
