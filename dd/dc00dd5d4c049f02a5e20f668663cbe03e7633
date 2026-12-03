@@ -1,0 +1,33 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_values.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 28-30
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 3706
+implementation/packages/normalizer/crates/math/src/normalize/integer_ac.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 115
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 426
+implementation/packages/normalizer/crates/math/src/domains/composite.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 20,22,27-28,37,49,53,64,68-72,78
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_objects.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 208
+implementation/packages/normalizer/crates/math/src/canonical_order.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 572
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_94b2bd4ee08877 594
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "dddc00dd5d4c049f02a5e20f668663cbe03e7633",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
