@@ -2300,7 +2300,10 @@ impl Admission<'_> {
                         (self.expression(selector, scope)?, self.integer_width(selector, scope),
                             self.declared_type(selector, scope))
                     };
-                    let text = actual == Kind::Text;
+                    let text = actual == Kind::Text
+                        && target.as_ref().is_none_or(|ty| {
+                            super::platform_string_type(self.program, ty)
+                        });
                     if !text && (actual != Kind::Number || width != Some(IntegerWidth::IntFamily)) {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE",
                             "switch selector requires a proven byte, short, char or int value or native String"));

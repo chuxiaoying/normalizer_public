@@ -2635,6 +2635,30 @@ fn counted_header_binds_each_initializer_before_the_next_one() {
 }
 
 #[test]
+fn qualified_platform_string_dispatch_survives_a_project_string_type() {
+    let lowered = lower(
+        "class String { int priority; }
+         class Entry {
+             static int run(java.lang.String selector) {
+                 return switch (selector) {
+                     case \"urgent\" -> 2;
+                     default -> 0;
+                 };
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original text dispatch");
+    };
+    let [Action::Dispatch { selector: Node::Var { name }, groups }] = steps.as_slice() else {
+        panic!("expected dispatch on the source text parameter");
+    };
+    assert_eq!(name, "selector");
+    assert_eq!(groups[0].text_labels.len(), 1);
+    assert!(groups[1].fallback);
+}
+
+#[test]
 fn switch_constant_integer_quotient_supplies_the_truncated_dispatch_label() {
     let lowered = lower(
         "class Entry {
