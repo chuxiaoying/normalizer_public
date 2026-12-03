@@ -2798,3 +2798,35 @@ fn boxed_boolean_availability_and_unboxing_remain_separate_operations() {
         value, scalar: normalizer_ir::carrier::BoxedScalar::Boolean,
     } if matches!(value.as_ref(), Node::Var { name: flag } if flag == name)));
 }
+
+#[test]
+fn blank_local_declaration_keeps_each_first_assignment_in_its_source_branch() {
+    let lowered = lower("class Entry {
+        static int step(int value) { return value + 1; }
+        static int run(boolean enabled, int value) {
+            final int selected;
+            if (enabled) selected = step(value);
+            else selected = 7;
+            return selected;
+        }
+    }");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the declaration, branch and return to stay in the execution graph");
+    };
+    let [
+        Action::DeclareLocal { name },
+        Action::Branch { condition, yes, no },
+        Action::Return { value: Node::Var { name: returned } },
+    ] = steps.as_slice() else {
+        panic!("the declaration must not manufacture an initial value");
+    };
+    assert_eq!(returned, name);
+    assert!(matches!(condition, Node::Var { name } if name == "enabled"));
+    assert!(matches!(yes.as_slice(),
+        [Action::AssignLocal { name: target, value: Node::Invoke { function, args } }]
+        if target == name && function == "Entry.step"
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "value")));
+    assert!(matches!(no.as_slice(),
+        [Action::AssignLocal { name: target, value: Node::Const(value) }]
+        if target == name && value.value.as_lit().and_then(|lit| lit.as_integer()).is_some()));
+}

@@ -469,6 +469,25 @@ pub enum JavaStatement {
 }
 
 impl JavaStatement {
+    /// Whether the end of this lexical block can be reached without a transfer.
+    pub fn block_can_complete(body: &[Self]) -> Option<bool> {
+        use JavaStatement::*;
+        match body.last() {
+            None | Some(VarDecl { .. } | Assign { .. } | ExprStmt(_) | LocalIr(_)) => Some(true),
+            Some(Return(_) | Throw(_)) => Some(false),
+            Some(Block(inner)) => Self::block_can_complete(inner),
+            Some(If { else_block: None, .. }) => Some(true),
+            Some(If { then_block, else_block: Some(other), .. }) => {
+                match (Self::block_can_complete(then_block), Self::block_can_complete(other)) {
+                    (Some(true), _) | (_, Some(true)) => Some(true),
+                    (Some(false), Some(false)) => Some(false),
+                    _ => None,
+                }
+            }
+            _ => None,
+        }
+    }
+
     /// Establish post-if visibility only when the native statement forms
     /// prove that the unmatched arm cannot fall through and the matched one
     /// can. This is lexical Java reachability, not symbolic feasibility.
@@ -477,31 +496,8 @@ impl JavaStatement {
         then_block: &[Self],
         else_block: Option<&[Self]>,
     ) -> bool {
-        fn block_completion(body: &[JavaStatement]) -> Option<bool> {
-            use JavaStatement::*;
-            match body.last() {
-                None | Some(VarDecl { .. } | Assign { .. } | ExprStmt(_) | LocalIr(_)) => {
-                    Some(true)
-                }
-                Some(Return(_) | Throw(_)) => Some(false),
-                Some(Block(inner)) => block_completion(inner),
-                Some(If {
-                    else_block: None, ..
-                }) => Some(true),
-                Some(If {
-                    then_block,
-                    else_block: Some(other),
-                    ..
-                }) => match (block_completion(then_block), block_completion(other)) {
-                    (Some(true), _) | (_, Some(true)) => Some(true),
-                    (Some(false), Some(false)) => Some(false),
-                    _ => None,
-                },
-                _ => None,
-            }
-        }
-        let yes = block_completion(then_block);
-        let no = block_completion(else_block.unwrap_or_default());
+        let yes = Self::block_can_complete(then_block);
+        let no = Self::block_can_complete(else_block.unwrap_or_default());
         if matched_when_true {
             yes == Some(true) && no == Some(false)
         } else {

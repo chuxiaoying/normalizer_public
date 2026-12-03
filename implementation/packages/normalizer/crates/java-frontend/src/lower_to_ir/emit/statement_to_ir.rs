@@ -98,16 +98,19 @@ impl Lowering<'_> {
                     ..
                 } => {
                     use normalizer_ir::local::LocalIr;
-                    let next = statements.get(index + 1);
-                    let pending = if crate::admission::exact_decimal_type(java_type) {
-                        statements[index+1..].iter().take_while(|statement|matches!(statement,
-                            S::LocalIr(_) | S::VarDecl{initializer:None,..})).find(|statement|
-                                matches!(statement,S::LocalIr(LocalIr::Decimal(operation)) if &operation.binding==name))
-                    } else {
-                        None
-                    };
-                    let Some(S::LocalIr(instruction)) = pending.or(next) else {
-                        return None;
+                    let Some(instruction) = crate::admission::initializer_directive(
+                        java_type, name, &statements[index + 1..],
+                    ) else {
+                        let domain = self.local_domain(java_type)?;
+                        let domain = if domain == Domain::Text {
+                            // The first assignment may supply a null reference.
+                            Domain::NullableText
+                        } else {
+                            domain
+                        };
+                        scope.insert(name.clone(), domain);
+                        steps.push(Action::DeclareLocal { name: name.clone() });
+                        continue;
                     };
                     let expected = match instruction {
                         LocalIr::LocalMapEmpty { .. }

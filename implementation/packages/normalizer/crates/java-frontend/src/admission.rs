@@ -113,6 +113,23 @@ pub(crate) fn exact_decimal_type(ty: &JavaType) -> bool {
 
 pub(crate) use normalizer_ir::carrier::BoxedScalar;
 
+pub(crate) fn initializer_directive<'a>(
+    ty: &JavaType,
+    name: &str,
+    following: &'a [S],
+) -> Option<&'a normalizer_ir::local::LocalIr> {
+    use normalizer_ir::local::LocalIr;
+    let decimal = exact_decimal_type(ty).then(|| {
+        following.iter()
+            .take_while(|statement| matches!(statement, S::LocalIr(_) | S::VarDecl { initializer: None, .. }))
+            .find(|statement| matches!(statement, S::LocalIr(LocalIr::Decimal(op)) if op.binding == name))
+    }).flatten();
+    match decimal.or_else(|| following.first()) {
+        Some(S::LocalIr(instruction)) => Some(instruction),
+        _ => None,
+    }
+}
+
 pub(crate) fn boxed_scalar(ty: &JavaType) -> Option<BoxedScalar> {
     match ty {
         JavaType::Class(name) if name == "java.lang.Boolean" => Some(BoxedScalar::Boolean),

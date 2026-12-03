@@ -262,7 +262,7 @@ impl Engine<'_> {
             normalizer_feedback::unreachable!("source assignment has an initialized local slot")
         });
         (need(
-            slot.ty() == acquired.ty(),
+            matches!(slot, Value::PendingLocal) || slot.ty() == acquired.ty(),
             "assignment value does not match the frame slot type",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:188:1", None, None));
         *slot = if self.preserve_exited_slots(&self.realtime_completion) {
@@ -281,6 +281,11 @@ impl Engine<'_> {
         if let Some(taken) = condition.as_bool() {
             return Ok(if taken { raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:203:26", None, None) } else { no });
         }
+        if matches!(&yes, Value::PendingLocal | Value::ConditionalLocal { .. })
+            || matches!(&no, Value::PendingLocal | Value::ConditionalLocal { .. })
+        {
+            return self.choose_local_initialization(condition, yes, no);
+        }
         if let Some(ty) = selected_number_type(&yes.ty(), &no.ty()) {
             // The source already compared these two exact values in this
             // domain. Use their real bindings (including settled receipts)
@@ -294,6 +299,38 @@ impl Engine<'_> {
             }
         }
         select_symbolic(condition, yes, no)
+    }
+
+    fn choose_local_initialization(
+        &mut self,
+        condition: Expr,
+        yes: Value,
+        no: Value,
+    ) -> Result<Value> {
+        fn parts(value: Value) -> (Expr, Option<Value>) {
+            match value {
+                Value::PendingLocal => (b::lit_bool(false), None),
+                Value::ConditionalLocal { initialized_on, value } => (initialized_on, Some(*value)),
+                value => (b::lit_bool(true), Some(value)),
+            }
+        }
+
+        let (yes_ready, yes) = parts(yes);
+        let (no_ready, no) = parts(no);
+        let initialized_on = self.normalize_execution_value(b::or(
+            b::and(condition.clone(), yes_ready),
+            b::and(b::not(condition.clone()), no_ready),
+        ));
+        let value = match (yes, no) {
+            (Some(yes), Some(no)) => self.choose(condition, yes, no)?,
+            (Some(value), None) | (None, Some(value)) => value,
+            (None, None) => return Ok(Value::PendingLocal),
+        };
+        Ok(match initialized_on.as_bool() {
+            Some(true) => value,
+            Some(false) => Value::PendingLocal,
+            None => Value::ConditionalLocal { initialized_on, value: Box::new(value) },
+        })
     }
 
     /// Snapshot the observations that disqualify an expression from a
@@ -952,6 +989,7 @@ impl Engine<'_> {
                 // to the test. Their actual guards and effects stay in the
                 // ordinary action executor.
                 Action::Let { .. }
+                | Action::DeclareLocal { .. }
                 | Action::AssignLocal { .. }
                 | Action::StoreArray { .. }
                 | Action::StoreObjectField { .. }
@@ -1715,6 +1753,7 @@ impl Engine<'_> {
                     self.task_invoke(name, port, site, args, env)?;
                 }
                 Action::TaskWait { name, task } => self.task_wait(name, task, env)?,
+                Action::DeclareLocal { name } => Self::bind_local(env, name, Value::PendingLocal)?,
                 Action::Let { name, value } => {
                     let value = self.action_value(value, env)?;
                     Self::bind_local(env, name, value)?;

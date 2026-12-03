@@ -162,6 +162,47 @@ struct Binding {
     ty: JavaType,
     initialized_final: bool,
     initialized_local: bool,
+    blank: Option<BlankLocal>,
+}
+
+#[derive(Clone, Copy)]
+struct BlankLocal {
+    assigned_on_every_path: bool,
+    assigned_on_some_path: bool,
+    is_final: bool,
+    first_write_needs_proof: bool,
+}
+
+// These regions have additional incoming edges (for example a loop back edge
+// or an exceptional edge). The lexical environment alone cannot prove that
+// an outer final local is still unassigned there.
+fn with_unproved_first_writes(scope: &Scope) -> Scope {
+    let mut scope = scope.clone();
+    for blank in scope.values_mut().filter_map(|binding| binding.blank.as_mut()) {
+        blank.first_write_needs_proof = true;
+    }
+    scope
+}
+
+fn merge_blank_locals(scope: &mut Scope, branches: &[&Scope]) {
+    let Some((first, rest)) = branches.split_first() else { return };
+    for (name, binding) in scope {
+        let Some(blank) = &mut binding.blank else { continue };
+        let state = |branch: &Scope| {
+            branch[name].blank.expect_invariant("an outer blank local survives lexical child analysis")
+        };
+        let first = state(first);
+        let (every, some) = rest.iter().fold(
+            (first.assigned_on_every_path, first.assigned_on_some_path),
+            |(every, some), branch| {
+                let next = state(branch);
+                (every && next.assigned_on_every_path, some || next.assigned_on_some_path)
+            },
+        );
+        blank.assigned_on_every_path = every;
+        blank.assigned_on_some_path = some;
+        binding.initialized_local = every;
+    }
 }
 
 impl Binding {
@@ -170,6 +211,7 @@ impl Binding {
             ty,
             initialized_final: false,
             initialized_local: false,
+            blank: None,
         }
     }
 }
@@ -962,6 +1004,14 @@ impl Admission<'_> {
         };
         Ok(match expr {
             E::Ident(name) => {
+                if scope.get(name).and_then(|binding| binding.blank)
+                    .is_some_and(|blank| !blank.assigned_on_every_path)
+                {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        &format!("local {name} must be assigned before it is read"),
+                    ));
+                }
                 if !scope.contains_key(name) {
                     self.check_receiver_use(name)?;
                 }
@@ -1908,9 +1958,20 @@ impl Admission<'_> {
                     &format!("cannot update final field {name}"),
                 ));
             }
+            if scope.get(name).and_then(|binding| binding.blank).is_some_and(|blank| {
+                blank.is_final && !blank.assigned_on_some_path && blank.first_write_needs_proof
+            }) {
+                return Err(self.diagnostic(
+                    "NORM-SOURCE-TYPE",
+                    &format!("cannot prove a unique first assignment to final local {name} in this region"),
+                ));
+            }
             if scope
                 .get(name)
-                .is_some_and(|binding| binding.initialized_final)
+                .is_some_and(|binding| {
+                    binding.initialized_final
+                        || binding.blank.is_some_and(|blank| blank.is_final && blank.assigned_on_some_path)
+                })
             {
                 return Err(self.diagnostic(
                     "NORM-SOURCE-TYPE",
@@ -1936,7 +1997,12 @@ impl Admission<'_> {
         scope: &Scope,
     ) -> Result<(), String> {
         self.check_writable(target, scope)?;
-        let expected = self.expression(target, scope)?;
+        let expected = match target {
+            E::Ident(name) if !is_compound && scope.contains_key(name) => {
+                Kind::declared(&scope[name].ty)
+            }
+            _ => self.expression(target, scope)?,
+        };
         let target_type = self.declared_type(target, scope);
         let actual = self.expression_in_context(
             value,
@@ -2085,6 +2151,7 @@ impl Admission<'_> {
                         ty,
                         initialized_final: *is_final,
                         initialized_local: true,
+                        blank: None,
                     });
                 }
                 S::VarDecl { java_type, name, initializer, is_final, .. } => {
@@ -2116,6 +2183,14 @@ impl Admission<'_> {
                         ty: java_type.clone(),
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
+                        blank: (initializer.is_none()
+                            && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
+                            .then_some(BlankLocal {
+                                assigned_on_every_path: false,
+                                assigned_on_some_path: false,
+                                is_final: *is_final,
+                                first_write_needs_proof: false,
+                            }),
                     });
                 }
                 S::ObjectSuperConstructor => {}
@@ -2138,6 +2213,15 @@ impl Admission<'_> {
                 }
                 S::Assign { target, value, is_compound } => {
                     self.assignment(target, value, *is_compound, scope)?;
+                    if let E::Ident(name) = target {
+                        if let Some(binding) = scope.get_mut(name) {
+                            if let Some(blank) = &mut binding.blank {
+                                blank.assigned_on_every_path = true;
+                                blank.assigned_on_some_path = true;
+                                binding.initialized_local = true;
+                            }
+                        }
+                    }
                 }
                 S::Return(Some(value)) => {
                     let return_type = self.method.return_type();
@@ -2166,6 +2250,7 @@ impl Admission<'_> {
                             ty: JavaType::Class("java.lang.String".into()),
                             initialized_final: false,
                             initialized_local: true,
+                            blank: None,
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
                         matched.insert(pattern.name.to_owned(), binding.clone());
@@ -2176,7 +2261,20 @@ impl Admission<'_> {
                         self.condition(self.expression(cond, scope)?, "if condition")?;
                     }
                     self.block(then_block, &mut yes)?;
-                    if let Some(body) = else_block { self.block(body, &mut no)?; }
+                    let other = else_block.as_deref().unwrap_or_default();
+                    self.block(other, &mut no)?;
+                    let mut continuing = Vec::new();
+                    if !matches!(cond, E::Lit(JavaLit::Bool(false)))
+                        && S::block_can_complete(then_block) != Some(false)
+                    {
+                        continuing.push(&yes);
+                    }
+                    if !matches!(cond, E::Lit(JavaLit::Bool(true)))
+                        && S::block_can_complete(other) != Some(false)
+                    {
+                        continuing.push(&no);
+                    }
+                    merge_blank_locals(scope, &continuing);
                 }
                 S::Switch { selector, cases, default, .. } => {
                     let (actual, width, target) = if let Some((name, _)) = super::source_local_update(selector) {
@@ -2216,18 +2314,18 @@ impl Admission<'_> {
                                 }
                             }
                         }
-                        self.block(body, &mut scope.clone())?;
+                        self.block(body, &mut with_unproved_first_writes(scope))?;
                     }
-                    self.block(default, &mut scope.clone())?;
+                    self.block(default, &mut with_unproved_first_writes(scope))?;
                 }
                 S::Try { resource, body, catches, finally_block } => {
-                    let mut body_scope = scope.clone();
+                    let mut body_scope = with_unproved_first_writes(scope);
                     if let Some(resource) = resource {
                         self.block(std::slice::from_ref(resource.as_ref()), &mut body_scope)?;
                     }
                     self.block(body, &mut body_scope)?;
                     for handler in catches {
-                        let mut handler_scope = scope.clone();
+                        let mut handler_scope = with_unproved_first_writes(scope);
                         self.check_local_name(handler.var_name(), scope)?;
                         let mut binding = Binding::plain(JavaType::Class(handler.exception_classes()[0].clone()));
                         // The handler shares all alternatives. The interpreter
@@ -2237,9 +2335,15 @@ impl Admission<'_> {
                         handler_scope.insert(handler.var_name().into(), binding);
                         self.block(handler.body(), &mut handler_scope)?;
                     }
-                    if let Some(body) = finally_block { self.block(body, &mut scope.clone())?; }
+                    if let Some(body) = finally_block {
+                        self.block(body, &mut with_unproved_first_writes(scope))?;
+                    }
                 }
-                S::Block(body) => self.block(body, &mut scope.clone())?,
+                S::Block(body) => {
+                    let mut inner = scope.clone();
+                    self.block(body, &mut inner)?;
+                    merge_blank_locals(scope, &[&inner]);
+                }
                 S::Throw(value) => {
                     if let Some((_, message)) = super::native_throw_source(self.program, value) {
                         if let Some(message) = message {
@@ -2260,7 +2364,7 @@ impl Admission<'_> {
                 // Structural admission already required both components of
                 // each fixed or rectangular loop. Only check their bindings here.
                 S::For { init: Some(init), cond, update: Some(update), body } => {
-                    let mut loop_scope = scope.clone();
+                    let mut loop_scope = with_unproved_first_writes(scope);
                     let assignment = super::fixed_for::assignment_init(init.as_ref());
                     let field_counter = super::fixed_for::FixedFieldFor::from_header(
                         Some(init.as_ref()), cond.as_ref(), Some(update), body,
@@ -2268,7 +2372,7 @@ impl Admission<'_> {
                     if let Some(header) = &field_counter {
                         self.assignment(header.initial_target, header.initial_value, false, scope)?;
                     } else if let Some((_, target, value)) = assignment {
-                        self.assignment(target, value, false, scope)?;
+                        self.assignment(target, value, false, &loop_scope)?;
                     } else if let S::Block(declarations) = init.as_ref() {
                         self.block(declarations, &mut loop_scope)?;
                     } else {
@@ -2297,7 +2401,7 @@ impl Admission<'_> {
                     }
                 }
                 S::For { init: None, cond: None, update: None, body } => {
-                    self.block(body, &mut scope.clone())?;
+                    self.block(body, &mut with_unproved_first_writes(scope))?;
                 }
                 S::ForEach { var_type, var_name, iterable, body } => {
                     let kind = self.expression(iterable, scope)?;
@@ -2309,7 +2413,7 @@ impl Admission<'_> {
                         return Err(self.diagnostic("NORM-SOURCE-TYPE", "array element cannot be assigned to the enhanced loop variable"));
                     }
                     self.check_local_name(var_name, scope)?;
-                    let mut loop_scope = scope.clone();
+                    let mut loop_scope = with_unproved_first_writes(scope);
                     loop_scope.insert(var_name.clone(), Binding::plain(slot.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
@@ -2329,7 +2433,7 @@ impl Admission<'_> {
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {
                     self.condition(self.expression(cond, scope)?, "loop condition")?;
-                    self.block(body, &mut scope.clone())?;
+                    self.block(body, &mut with_unproved_first_writes(scope))?;
                 }
                 S::LoopBreak | S::LoopContinue | S::SwitchBreak | S::ScopedLoopBreak | S::ScopedLoopContinue => {}
                 S::For { .. } => {}
@@ -2548,6 +2652,7 @@ pub(super) fn validate(
                 ty: ty.clone(),
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
+                blank: None,
             };
             (name.clone(), binding)
         })

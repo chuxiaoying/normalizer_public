@@ -52,6 +52,11 @@ fn parse_ir_type(source: &str) -> Result<Ty> {
 
 #[derive(Clone, PartialEq)]
 enum Value {
+    PendingLocal,
+    ConditionalLocal {
+        initialized_on: Expr,
+        value: Box<Value>,
+    },
     Term(Ty, Expr),
     TupleFlag(tuple_observation::FieldRead),
     /// A host-proven lower bound, never inferred from the displayed Expr.
@@ -91,6 +96,8 @@ impl Value {
 
     fn ty(&self) -> Ty {
         match self {
+            Self::PendingLocal => Ty::UnknownInput,
+            Self::ConditionalLocal { value, .. } => value.ty(),
             Self::Term(t, _) => t.clone(),
             Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,

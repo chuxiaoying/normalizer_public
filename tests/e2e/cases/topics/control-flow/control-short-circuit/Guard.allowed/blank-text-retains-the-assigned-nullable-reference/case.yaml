@@ -1,0 +1,10 @@
+intent: "存在性取决于首次赋值取得的是可空文本入参还是确定的空引用，源码局部变量声明不先提供任何值。"
+entry: src/Guard.java#Guard.allowed
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/Guard.java#Guard.allowed, returns: bool}
+  P:
+    parameters:
+      supplied: {position: 0, type: bool}
+      label: {position: 1, type: 'text?'}
+  R: null != CASE WHEN supplied THEN label ELSE null END

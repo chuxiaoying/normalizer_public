@@ -2797,6 +2797,17 @@ impl<'a> Engine<'a> {
                         "a source variable has an acquired frame slot: {name}"
                     )
                 });
+                let value = match value {
+                    Value::PendingLocal => return Err(fail("source local read precedes its first assignment")),
+                    Value::ConditionalLocal { initialized_on, value } => {
+                        need(
+                            self.condition_under_path(initialized_on, &path).as_bool() == Some(true),
+                            "source local must be initialized on every read path",
+                        )?;
+                        *value
+                    }
+                    value => value,
+                };
                 let Value::Term(ty, mut expression) = value else {
                     return Ok(value);
                 };

@@ -843,6 +843,11 @@ pub enum CallPart {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Action {
+    /// A lexical slot exists before the source has provided its first value.
+    #[serde(skip_deserializing)]
+    DeclareLocal {
+        name: String,
+    },
     LocalIr {
         #[serde(rename = "source", deserialize_with = "read_relation_action")]
         query: Box<crate::local::relation::Query>,
