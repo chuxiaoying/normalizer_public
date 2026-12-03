@@ -1,0 +1,21 @@
+tests/e2e/cases/topics/relational-data/relation-group-aggregate/GroupService.statusGroupCount/relation-count-accumulation-cannot-initialize-the-destination/case.yaml
+  s_85b97adf1e602f::t_141956fa163e31 1,3-7
+tests/e2e/cases/topics/relational-data/relation-order-limit/DueDateService.firstDueDate/coverage23-null-predicate-must-use-a-column/case.yaml
+  s_85b97adf1e602f::t_141956fa163e31 6-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "4806c9ab209b04c39a4ecff7443b31a29df0965b",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
