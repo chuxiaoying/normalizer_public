@@ -2336,6 +2336,20 @@ pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
 }
 
+// These compound operations stay integral when the decimal operand
+// is exactly integral. Division with a floating operand has other rules.
+pub(crate) fn integral_decimal_compound_operand(
+    op: B,
+    rhs: &E,
+) -> Option<normalizer_ir::source_literals::LiteralOperand> {
+    match (op, rhs) {
+        (B::Add | B::Sub | B::Mul, E::Lit(JavaLit::Decimal { digits, radix, power, .. })) => {
+            normalizer_ir::source_literals::integral_from_radix_digits(digits, *radix, (*power)?)
+        }
+        _ => None,
+    }
+}
+
 // Match one full accumulator update and reject every other loop shape at
 // one boundary. One closed integer addition to the element is supported.
 pub(crate) fn array_sum<'a>(item: &str, body: &'a [S]) -> Option<(&'a str, i64)> {

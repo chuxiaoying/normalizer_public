@@ -1214,6 +1214,46 @@ fn text_compound_field_acquires_the_computed_receiver_once_before_the_operand() 
 }
 
 #[test]
+fn integral_decimal_compound_field_keeps_the_receiver_read_and_store() {
+    let lowered = lower(
+        "class Box { int count; }
+         class Entry {
+             static Box pick(Box box) { return box; }
+             static int run() {
+                 Box box = new Box();
+                 pick(box).count += 2.0;
+                 return box.count;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the compound field operation");
+    };
+    let [Action::Let { .. }, Action::Scope { body }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected one compound field scope");
+    };
+    let [
+        Action::Let { name, value: Node::Invoke { function, .. } },
+        Action::StoreObjectField { object, field, value: Node::Add { left, right } },
+    ] = body.as_slice() else {
+        panic!("expected receiver acquisition followed by an addition and a store");
+    };
+    assert_eq!(function, "Entry.pick");
+    assert_eq!(field, "count");
+    assert!(matches!(object, Node::Var { name: stored } if stored == name));
+    assert!(matches!(
+        left.as_ref(),
+        Node::ObjectField { object, field, .. }
+            if field == "count" && matches!(object.as_ref(), Node::Var { name: read } if read == name)
+    ));
+    assert!(matches!(
+        right.as_ref(),
+        Node::Const(value)
+            if value.value.as_lit().and_then(|lit| lit.as_integer()) == Some(2.into())
+    ));
+}
+
+#[test]
 fn signed_word_literals_retain_their_operators_and_width_in_ir() {
     use normalizer_ir::carrier::{SignedShift, WordWidth};
 

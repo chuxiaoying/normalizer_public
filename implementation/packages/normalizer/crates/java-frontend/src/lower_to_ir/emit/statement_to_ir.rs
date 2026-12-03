@@ -773,8 +773,8 @@ impl Lowering<'_> {
                         if *is_compound && matches!(
                             expected, Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
                         ) {
-                            let (op, rhs) = crate::admission::field_compound_rhs(value)?;
-                            let (rhs_domain, rhs) = self.expression(rhs, scope)?;
+                            let (op, source_rhs) = crate::admission::field_compound_rhs(value)?;
+                            let (rhs_domain, rhs) = self.expression(source_rhs, scope)?;
                             let name = fresh_assignment_slot(scope, "receiver")?;
                             let object_slot = Node::Var { name: name.clone() };
                             let old_value = Node::ObjectField {
@@ -786,6 +786,13 @@ impl Lowering<'_> {
                             let value = match (expected, rhs_domain) {
                                 (Domain::Integer, Domain::Integer) => {
                                     exact_integer_arithmetic(op, left, right)?
+                                }
+                                (Domain::Integer, Domain::NativeDecimal) => {
+                                    let literal = crate::admission::integral_decimal_compound_operand(
+                                        op, source_rhs,
+                                    )?;
+                                    let (_, rhs) = Self::constant(Domain::Integer, literal);
+                                    exact_integer_arithmetic(op, left, Box::new(rhs))?
                                 }
                                 (Domain::Bool, Domain::Bool) => eager_boolean(op, left, right)?,
                                 (Domain::Text | Domain::NullableText, domain) if op == B::Add => {

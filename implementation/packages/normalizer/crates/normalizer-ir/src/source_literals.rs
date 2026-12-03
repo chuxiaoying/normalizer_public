@@ -31,3 +31,8 @@ pub fn text_units(value: Vec<u16>) -> LiteralOperand {
 pub fn from_radix_digits(digits: &str, radix: u32, power: i32) -> Option<LiteralOperand> {
     math::domains::decimal::from_radix_digits(digits, radix, power).map(LiteralOperand)
 }
+
+pub fn integral_from_radix_digits(digits: &str, radix: u32, power: i32) -> Option<LiteralOperand> {
+    from_radix_digits(digits, radix, power)
+        .filter(|operand| matches!(operand.0.as_lit(), Some(Lit::Int(_) | Lit::BigInt(_))))
+}

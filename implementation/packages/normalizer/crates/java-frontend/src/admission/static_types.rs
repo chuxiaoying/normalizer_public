@@ -2026,6 +2026,16 @@ impl Admission<'_> {
                 target_type.as_ref()
             },
         )?;
+        if is_compound
+            && expected == Kind::Number
+            && actual.is_native_decimal()
+            && matches!(target, E::FieldAccess { .. })
+            && super::field_compound_rhs(value)
+                .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
+                .is_some()
+        {
+            return Ok(());
+        }
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !self.declared_type(value, scope).is_some_and(|actual| {
