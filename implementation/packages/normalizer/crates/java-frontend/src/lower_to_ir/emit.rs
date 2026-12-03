@@ -153,6 +153,7 @@ impl Domain {
             Self::Text | Self::NullableText => Ty::Text,
             Self::Decimal | Self::NativeDecimal => Ty::Decimal,
             Self::Date => Ty::CalendarDate,
+            Self::Array | Self::NonIntArray(_) => Ty::Seq(Box::new(Ty::Integer)),
             Self::Object(_)
             | Self::Interface(_)
             | Self::SpecializedInterface(_, _)
@@ -164,9 +165,7 @@ impl Domain {
             }
             // Array, relation and map domains are local lowering artefacts; a
             // serialized value never carries them at these call sites.
-            Self::Array
-            | Self::NonIntArray(_)
-            | Self::NestedArray(_)
+            Self::NestedArray(_)
             | Self::RecordArray(_)
             | Self::ReferenceArrayView
             | Self::Rows(_)

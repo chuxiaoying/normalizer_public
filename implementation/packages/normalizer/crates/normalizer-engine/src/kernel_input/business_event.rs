@@ -211,12 +211,33 @@ pub(super) fn observations(
     let mut temporal_receipts = BTreeMap::new();
     let mut total_port_receipts = BTreeSet::new();
     let mut receipt_throw_partitions = Vec::new();
-    let validate_ids = |expr: &Expr,
+    let validate_output_ids = |expr: &Expr,
                         issued: &BTreeSet<u64>,
-                        temporals: Option<&BTreeMap<u64, usize>>|
+                        temporals: Option<&BTreeMap<u64, usize>>,
+                        array_assignment: bool|
      -> Result<()> {
         let mut closed = true;
         let mut heap_operands = BTreeMap::<i64, (usize, usize)>::new();
+        if array_assignment {
+            let mut pending = vec![expr];
+            while let Some(value) = pending.pop() {
+                if let Some((arms, fallback)) = value.as_total_case_when() {
+                    pending.extend(arms.iter().map(|(_, value)| value));
+                    pending.push(fallback);
+                    continue;
+                }
+                let Some(id) = value.as_heap_ref() else {
+                    return Err(fail("array state assignment needs an acquired array reference"));
+                };
+                let parameter = result.source_identity_parameters.get(&id)
+                    .is_some_and(|name| arrays.contains(name));
+                let state = result.source_identity_states.get(&id)
+                    .and_then(|(binding, path)| path.is_empty().then(|| result.source_state_bindings.get(binding)).flatten())
+                    .is_some_and(|root| arrays.contains(&super::source_state_symbol(root)));
+                closed &= parameter || state;
+                heap_operands.entry(id).or_default().1 += 1;
+            }
+        }
         expr.walk(&mut |node| {
             if let Some(relation) = node.as_relation()
                 .or_else(|| node.as_relation_aggregate().map(|(_, relation, _, _)| relation))
@@ -280,8 +301,8 @@ pub(super) fn observations(
                 };
             }
         });
-        // Named source references are permitted only as identity/null
-        // comparison operands, never as naked objects in settled output.
+        // A source reference may be compared, or assigned to an array
+        // state field. It cannot otherwise escape into settled output.
         need(
             closed
                 && heap_operands
@@ -290,6 +311,9 @@ pub(super) fn observations(
             "unbound local or external value in settled output",
         )
     };
+    let validate_ids = |expr: &Expr, issued: &BTreeSet<u64>, temporals: Option<&BTreeMap<u64, usize>>| {
+        validate_output_ids(expr, issued, temporals, false)
+    };
     let event_identities = result
         .realtime_effects
         .observation_identities()
@@ -297,8 +321,11 @@ pub(super) fn observations(
     let mut closed_ports = BTreeMap::new();
     for event in result.realtime_effects.events() {
         validate_ids(&event.guard, &issued, None)?;
+        let array_assignment = matches!(&event.operation,
+            EffectOperation::StateWrite { target: super::realtime_state::FieldWriteTarget::EntryState(path), .. }
+                if matches!(path.as_slice(), [root] if entry.bound_state_root_domain(root) == Some("number[]")));
         for arg in event.arguments() {
-            validate_ids(arg, &issued, None)?;
+            validate_output_ids(arg, &issued, None, array_assignment)?;
         }
         // Port/state guard text is rendered before registering any receipt.
         // SQL uses its original expression formatter after projecting the SQL item.

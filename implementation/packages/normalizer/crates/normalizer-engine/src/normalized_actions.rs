@@ -461,7 +461,11 @@ impl Engine<'_> {
                     return Ok(Value::Term(Ty::Seq(Box::new(Ty::Integer)), b::lit_null()));
                 }
                 self.observe_declared_state_root(root);
-                return symbolic(&source_state_symbol(root), &Ty::Seq(Box::new(Ty::Integer)));
+                let initial = symbolic(&source_state_symbol(root), &Ty::Seq(Box::new(Ty::Integer)))?;
+                let initial = self.borrowed_array_reference_value(&initial)?;
+                let field = self.declared_state_reference(root);
+                let selected = self.realtime_store.read_with_initial(&field, "", guard, initial);
+                return self.borrowed_array_from_reference(&selected);
             }
             if let Some(layout) = context.nominal_fields(domain) {
                 if guard.as_bool() == Some(false) {
@@ -485,6 +489,15 @@ impl Engine<'_> {
             self.realtime_store
                 .read_with_initial(&reference, &fields.join("."), guard, initial);
         Ok(Value::Term(ty, value))
+    }
+
+    fn replace_declared_array(&mut self, field: &str, value: &Value, guard: Expr) -> Result<()> {
+        let array = self.borrowed_array_reference_value(value)?;
+        self.observe_declared_state_root(field);
+        let target = self.declared_state_reference(field);
+        self.realtime_store.store_guarded(guard.clone(), target, String::new(), array.clone());
+        self.realtime_effects.write_state(guard, &[field.to_owned()], array);
+        Ok(())
     }
 
     /// Acquire one condition, then execute each arm only on its live domain.
@@ -1674,6 +1687,12 @@ impl Engine<'_> {
                     let (root, fields) =
                         split_declared_state_path(target, "empty state write path")?;
                     let context = self.entry_context;
+                    if fields.is_empty() && context.bound_state_root_domain(root) == Some("number[]") {
+                        if let Some((value, guard)) = self.node_operand(value, env, self.action_path.clone())? {
+                            self.replace_declared_array(root, &value, guard)?;
+                        }
+                        continue;
+                    }
                     let domain = context.state_field(root, fields).map_err(|detail| {
                         crate::preprocess::required(
                             "NORM-STATE-DECLARATION",
@@ -1747,14 +1766,18 @@ impl Engine<'_> {
                     // after acquiring the RHS, never after an already
                     // abrupt receiver or value.
                     let runtime_type = value.ty();
-                    let value = value.scalar()?;
                     for (guard, reference) in self.executable_object_accesses(object, path)? {
                         if self.source_objects.is_entry_receiver(&reference) {
                             let context = self.entry_context;
+                            if context.bound_state_root_domain(field) == Some("number[]") {
+                                self.replace_declared_array(field, &value, guard)?;
+                                continue;
+                            }
                             let (expected, _) = adapter_state_domain(
                                 context.state_field(field, &[])?,
                                 context.dense_state_number(field),
                             );
+                            let value = value.scalar()?;
                             normalizer_feedback::assert_invariant!(
                                 runtime_type == expected,
                                 "entry receiver write disagrees with its declared state"
@@ -1774,6 +1797,7 @@ impl Engine<'_> {
                             );
                             continue;
                         }
+                        let value = value.scalar()?;
                         // A local graph may contain borrowed identities, but
                         // changing a borrowed object's reference field requires
                         // a separate public observation contract.

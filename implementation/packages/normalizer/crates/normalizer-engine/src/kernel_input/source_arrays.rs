@@ -176,7 +176,8 @@ impl Engine<'_> {
                 let no = self.array_return_reference(Value::LocalIntArray((**no).clone()))?;
                 return Ok(b::case_when(vec![(guard.clone(), yes)], no));
             }
-            Value::Sequence { item: Ty::Integer, .. } => b::heap_ref(self.heap.new_path_object().id()),
+            Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. } =>
+                b::heap_ref(self.heap.new_path_object().id()),
             _ => return Err(fail("integer array return requires an acquired array")),
         };
         let identity = reference.as_heap_ref().expect_invariant("array return has a reference");
@@ -343,6 +344,56 @@ impl Engine<'_> {
         b::heap_ref(self.source_array_identity(root))
     }
 
+    fn observed_array_reference(&mut self, name: &str) -> Expr {
+        let identity = self.source_array_identity(name);
+        let state = self.source_objects.state_bindings.iter().find_map(|(&binding, root)| {
+            (source_state_symbol(root) == name).then_some(binding)
+        });
+        if let Some(binding) = state {
+            self.source_objects.compared_states.insert(identity, (binding, Vec::new()));
+        } else {
+            self.source_objects.compared_parameters.insert(identity, name.to_owned());
+        }
+        b::heap_ref(identity)
+    }
+
+    pub(super) fn borrowed_array_reference_value(&mut self, value: &Value) -> Result<Expr> {
+        match value {
+            Value::Sequence { item: Ty::Integer, name, .. } => Ok(self.observed_array_reference(name)),
+            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
+                vec![(guard.clone(), self.borrowed_array_reference_value(yes)?)],
+                self.borrowed_array_reference_value(no)?,
+            )),
+            _ => Err(fail("replacing an array state requires an acquired input or state array")),
+        }
+    }
+
+    pub(super) fn borrowed_array_from_reference(&self, reference: &Expr) -> Result<Value> {
+        if let Some(id) = reference.as_heap_ref() {
+            let (name, null) = if let Some(name) = self.source_objects.compared_parameters.get(&id) {
+                let null = if self.entry_context.parameter_type(name) == Some("number[]?") {
+                    b::eq(reference.clone(), b::lit_null())
+                } else {
+                    b::lit_bool(false)
+                };
+                (name.clone(), null)
+            } else {
+                let (binding, _) = self.source_objects.compared_states.get(&id)
+                    .expect_invariant("a stored array reference retains its source");
+                let root = &self.source_objects.state_bindings[binding];
+                (source_state_symbol(root), b::lit_bool(false))
+            };
+            return Ok(Value::Sequence { item: Ty::Integer, name, null });
+        }
+        let (arms, fallback) = reference.as_total_case_when()
+            .expect_invariant("an array field stores an acquired array or a complete selection");
+        let mut value = self.borrowed_array_from_reference(fallback)?;
+        for (guard, reference) in arms.iter().rev() {
+            value = select_symbolic(guard.clone(), self.borrowed_array_from_reference(reference)?, value)?;
+        }
+        Ok(value)
+    }
+
     pub(super) fn nullable_source_array_root(&mut self, root: &str) -> Expr {
         let id = self.source_array_identity(root);
         self.source_objects
@@ -354,6 +405,64 @@ impl Engine<'_> {
     pub(super) fn source_nonnull_array_path(&mut self, path: Expr, null: Expr) -> Expr {
         self.throw_source_on_path(b::and(path.clone(), null), "java.lang.NullPointerException");
         self.normal_path(path)
+    }
+
+    pub(super) fn acquired_array_length(&mut self, array: Value, path: Expr) -> Result<Expr> {
+        if let Some(length) = array.materialized_array_length() {
+            return Ok(length);
+        }
+        match array {
+            Value::Term(Ty::Seq(_), reference) => self.local_integer_matrix_length(&reference),
+            Value::Sequence { name, null, .. } => {
+                let length = borrowed_array_length(&name);
+                if null.as_bool() == Some(false) {
+                    self.source_relations.acquired_lengths.insert(length.clone());
+                }
+                self.source_nonnull_array_path(path, null);
+                Ok(length)
+            }
+            Value::SelectedArray { guard, yes, no } => self.observe_array_selection(
+                &guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                    Ok(Value::Term(Ty::Integer, engine.acquired_array_length(source.clone(), active)?))
+                },
+            )?.scalar(),
+            _ => normalizer_feedback::unreachable!(
+                "the Java adapter emits length only for an acquired array or row relation"
+            ),
+        }
+    }
+
+    pub(super) fn acquired_array_null(array: &Value) -> Result<Expr> {
+        match array {
+            Value::Sequence { null, .. } => Ok(null.clone()),
+            Value::LocalIntArray(_) => Ok(b::lit_bool(false)),
+            Value::SelectedArray { guard, yes, no } => Ok(b::case_when(
+                vec![(guard.clone(), Self::acquired_array_null(yes)?)],
+                Self::acquired_array_null(no)?,
+            )),
+            _ => Err(fail("array null test needs an acquired reference")),
+        }
+    }
+
+    pub(super) fn acquired_array_identity_eq(&mut self, left: &Value, right: &Value) -> Result<Expr> {
+        match (left, right) {
+            (Value::SelectedArray { guard, yes, no }, _) => Ok(b::case_when(
+                vec![(guard.clone(), self.acquired_array_identity_eq(yes, right)?)],
+                self.acquired_array_identity_eq(no, right)?,
+            )),
+            (_, Value::SelectedArray { guard, yes, no }) => Ok(b::case_when(
+                vec![(guard.clone(), self.acquired_array_identity_eq(left, yes)?)],
+                self.acquired_array_identity_eq(left, no)?,
+            )),
+            (Value::LocalIntArray(left), Value::LocalIntArray(right)) => self.local_array_identity_eq(left, right),
+            (Value::Sequence { item: Ty::Integer, name: left, .. },
+                Value::Sequence { item: Ty::Integer, name: right, .. }) =>
+                self.borrowed_array_identity_eq(left, right),
+            (Value::LocalIntArray(_), Value::Sequence { item: Ty::Integer, .. })
+            | (Value::Sequence { item: Ty::Integer, .. }, Value::LocalIntArray(_)) =>
+                Ok(b::lit_bool(false)),
+            _ => Err(fail("array identity requires acquired dense numeric arrays")),
+        }
     }
 
     fn array_roots_may_alias(&self, left: &str, right: &str) -> bool {
@@ -428,19 +537,7 @@ impl Engine<'_> {
         } else {
             (right, left)
         };
-        let first = self.source_array_identity(left);
-        let second = self.source_array_identity(right);
-        for (identity, name) in [(first, left), (second, right)] {
-            let state = self.source_objects.state_bindings.iter().find_map(|(&binding, root)| {
-                (source_state_symbol(root) == name).then_some(binding)
-            });
-            if let Some(binding) = state {
-                self.source_objects.compared_states.insert(identity, (binding, Vec::new()));
-            } else {
-                self.source_objects.compared_parameters.insert(identity, name.to_owned());
-            }
-        }
-        Some(b::eq(b::heap_ref(first), b::heap_ref(second)))
+        Some(b::eq(self.observed_array_reference(left), self.observed_array_reference(right)))
     }
 
     fn array_slot_sources(&mut self, root: &str, index: i64) -> Vec<(Expr, Expr)> {
@@ -589,6 +686,13 @@ impl Engine<'_> {
             rhs.ty() == Ty::Integer,
             "source array update requires an exact integer value",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/source_arrays.rs:497:1", None, None));
+        if let Value::SelectedArray { guard, yes, no } = array {
+            self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, target, active| {
+                engine.store_integer_array(target.clone(), index.clone(), rhs.clone(), active, bounds)?;
+                Ok(Value::Term(Ty::Unit, b::lit_null()))
+            })?;
+            return Ok(());
+        }
         if let Value::LocalIntArray(local) = array {
             return self.store_owned_integer_array(&local, index, rhs, path, bounds);
         }
@@ -726,6 +830,11 @@ impl Engine<'_> {
         path: Expr,
         bounds: &str,
     ) -> Result<Value> {
+        if let Value::SelectedArray { guard, yes, no } = array {
+            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                engine.read_integer_array(source.clone(), index.clone(), active, bounds)
+            });
+        }
         if let Value::EagerIntProjection { source, field } = array {
             (need(
                 index.ty() == Ty::Integer,
@@ -847,7 +956,7 @@ impl Engine<'_> {
         out_of_bounds: &str,
     ) -> Result<Value> {
         if let LocalIntArray::Selection { guard, yes, no } = array {
-            return self.observe_local_array_selection(
+            return self.observe_array_selection(
                 guard,
                 yes,
                 no,
@@ -876,7 +985,7 @@ impl Engine<'_> {
         path: Expr,
     ) -> Result<Value> {
         if let LocalIntArray::Selection { guard, yes, no } = array {
-            return self.observe_local_array_selection(guard, yes, no, path, |engine, arm, domain| {
+            return self.observe_array_selection(guard, yes, no, path, |engine, arm, domain| {
                 engine.first_owned_integer_array(arm, index, upper, fallback, domain)
             });
         }
@@ -1009,13 +1118,13 @@ impl Engine<'_> {
 
     // The selection has already been evaluated. Dispatch only the current
     // observation, preserving the original array identity in each arm.
-    fn observe_local_array_selection(
+    pub(super) fn observe_array_selection<T>(
         &mut self,
         guard: &Expr,
-        yes: &LocalIntArray,
-        no: &LocalIntArray,
+        yes: &T,
+        no: &T,
         path: Expr,
-        mut observe: impl FnMut(&mut Self, &LocalIntArray, Expr) -> Result<Value>,
+        mut observe: impl FnMut(&mut Self, &T, Expr) -> Result<Value>,
     ) -> Result<Value> {
         self.budget();
         let mut on = |array, path| -> Result<Option<Value>> {
@@ -1180,13 +1289,18 @@ impl Engine<'_> {
         offset: i64,
         path: Expr,
     ) -> Result<Value> {
+        if let Value::SelectedArray { guard, yes, no } = array {
+            return self.observe_array_selection(&guard, yes.as_ref(), no.as_ref(), path, |engine, source, active| {
+                engine.sum_acquired_integer_array(source.clone(), start.clone(), offset, active)
+            });
+        }
         let path = self.normal_path(path);
         if let Value::LocalIntArray(local) = array {
             if let LocalIntArray::Selection { guard, yes, no } = local {
-                return self.observe_local_array_selection(
+                return self.observe_array_selection(
                     &guard,
-                    &yes,
-                    &no,
+                    yes.as_ref(),
+                    no.as_ref(),
                     path,
                     |engine, arm, domain| {
                         engine.sum_acquired_integer_array(

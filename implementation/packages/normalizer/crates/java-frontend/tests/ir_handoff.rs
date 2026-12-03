@@ -68,6 +68,49 @@ fn integral_array_components_survive_the_public_number_array_type() {
 }
 
 #[test]
+fn replacing_an_array_state_keeps_the_old_acquisition_and_the_new_reference() {
+    use normalizer_ir::executable::ValueType as Ty;
+
+    let lowered = lower_at(
+        "import normalizer.intrinsics.N;
+         class Receiver {
+             @N.EntryState int[] values;
+             int run(int[] input) {
+                 Receiver alias = this;
+                 int[] old = alias.values;
+                 alias.values = input;
+                 return old.length - alias.values.length;
+             }
+         }
+         class Entry { static final Receiver INSTANCE = new Receiver(); }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).expect("an array state field preserves its declared reference type");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the read, assignment, and return in source order");
+    };
+    let [
+        Action::Let { name: alias, .. },
+        Action::Let { name: old, value: Node::ObjectField { object, field, returns } },
+        Action::StoreObjectField { object: target, field: written, value: Node::Var { name: source } },
+        Action::Return { value: Node::Sub { left, right } },
+    ] = steps.as_slice() else {
+        panic!("the prior read and later assignment must remain separate");
+    };
+    assert_eq!(alias, "alias");
+    assert_eq!(old, "old");
+    assert_eq!(*returns, Ty::Seq(Box::new(Ty::Integer)));
+    assert_eq!(field, "values");
+    assert_eq!(written, field);
+    assert_eq!(source, "input");
+    assert!(matches!(object.as_ref(), Node::Var { name } if name == alias));
+    assert!(matches!(target, Node::Var { name } if name == alias));
+    assert!(matches!(left.as_ref(), Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::Var { name } if name == old)));
+    assert!(matches!(right.as_ref(), Node::ArrayLength { array }
+        if matches!(array.as_ref(), Node::ObjectField { field, .. } if field == written)));
+}
+
+#[test]
 fn interface_typed_assembly_selects_the_concrete_source_body() {
     let source = "interface Step { int step(int input); }
         class AddTwo implements Step {

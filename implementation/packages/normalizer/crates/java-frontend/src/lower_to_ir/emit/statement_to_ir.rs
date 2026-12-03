@@ -890,7 +890,7 @@ impl Lowering<'_> {
                     }
                     let field = self.entry_field(target, scope)?;
                     let expected = self.state_domains[&field];
-                    if !matches!(
+                    if expected.integral_array_component().is_none() && !matches!(
                         expected,
                         Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
                     ) {

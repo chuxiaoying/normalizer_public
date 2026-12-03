@@ -77,6 +77,11 @@ enum Value {
         name: String,
         null: Expr,
     },
+    SelectedArray {
+        guard: Expr,
+        yes: Box<Value>,
+        no: Box<Value>,
+    },
 }
 
 #[derive(Clone, PartialEq)]
@@ -119,6 +124,7 @@ impl Value {
                 Ty::Seq(Box::new(Ty::Integer))
             }
             Self::Sequence { item, .. } => Ty::Seq(Box::new(item.clone())),
+            Self::SelectedArray { yes, .. } => yes.ty(),
         }
     }
     fn certified_integer_floor(&self, path: &Expr) -> Option<math::Integer> {
@@ -566,6 +572,18 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
             return Ok(Value::LocalIntArray(
                 source_arrays::LocalIntArray::select_symbolic(c, yes, no),
             ))
+        }
+        (yes, no)
+            if matches!(yes, Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. })
+                && matches!(no, Value::Sequence { item: Ty::Integer, .. } | Value::SelectedArray { .. }) =>
+        {
+            return Ok(if yes == no { yes } else {
+                Value::SelectedArray {
+                    guard: c,
+                    yes: Box::new(yes),
+                    no: Box::new(no),
+                }
+            });
         }
         other => other,
     };

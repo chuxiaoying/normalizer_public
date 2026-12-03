@@ -2555,26 +2555,7 @@ impl<'a> Engine<'a> {
                 let Some((array, active)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));
                 };
-                let length = if let Some(length) = array.materialized_array_length() {
-                    length
-                } else if let Value::Term(Ty::Seq(_), reference) = array {
-                    self.local_integer_matrix_length(&reference)?
-                } else if let Value::Sequence { name, null, .. } = array {
-                    let length = source_arrays::borrowed_array_length(&name);
-                    // Length is a total observation of this acquired identity
-                    // only when the carrier is intrinsically non-null.
-                    if null.as_bool() == Some(false) {
-                        self.source_relations
-                            .acquired_lengths
-                            .insert(length.clone());
-                    }
-                    self.source_nonnull_array_path(active.clone(), null);
-                    length
-                } else {
-                    normalizer_feedback::unreachable!(
-                        "the Java adapter emits length only for an acquired array or row relation"
-                    );
-                };
+                let length = self.acquired_array_length(array, active.clone())?;
                 Ok(Value::IntegerFloor {
                     value: self.normalize_execution_value(length),
                     evidence: IntegerFloor::Lower {
@@ -2621,11 +2602,7 @@ impl<'a> Engine<'a> {
                 let Some((array, path)) = self.node_operand(array, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let null = match array {
-                    Value::Sequence { null, .. } => null,
-                    Value::LocalIntArray(_) => b::lit_bool(false),
-                    _ => return Err(fail("array null test needs an acquired reference")),
-                };
+                let null = Self::acquired_array_null(&array)?;
                 Ok(Value::Term(
                     Ty::Bool,
                     self.condition_under_path(if *present { b::not(null) } else { null }, &path),
@@ -2635,40 +2612,7 @@ impl<'a> Engine<'a> {
                 let Some((left, right, _)) = self.node_pair(left, right, env, path)? else {
                     return Ok(Value::Term(Ty::Bool, b::lit_null()));
                 };
-                let result = match (left, right) {
-                    (Value::LocalIntArray(left), Value::LocalIntArray(right)) => {
-                        self.local_array_identity_eq(&left, &right)?
-                    }
-                    (
-                        Value::Sequence {
-                            item: Ty::Integer,
-                            name: left,
-                            ..
-                        },
-                        Value::Sequence {
-                            item: Ty::Integer,
-                            name: right,
-                            ..
-                        },
-                    ) => self.borrowed_array_identity_eq(&left, &right)?,
-                    (
-                        Value::LocalIntArray(_),
-                        Value::Sequence {
-                            item: Ty::Integer, ..
-                        },
-                    )
-                    | (
-                        Value::Sequence {
-                            item: Ty::Integer, ..
-                        },
-                        Value::LocalIntArray(_),
-                    ) => b::lit_bool(false),
-                    _ => {
-                        return Err(fail(
-                            "array identity requires acquired dense numeric arrays",
-                        ))
-                    }
-                };
+                let result = self.acquired_array_identity_eq(&left, &right)?;
                 Ok(Value::Term(Ty::Bool, result))
             }
             Node::EntryReceiverReference { nominal } => {
