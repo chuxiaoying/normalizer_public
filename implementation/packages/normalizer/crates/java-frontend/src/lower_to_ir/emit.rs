@@ -1020,7 +1020,7 @@ impl<'a> Lowering<'a> {
             .zip(signature.params())
             .map(|(arg, (ty, _))| self.destination_expression(arg, scope, self.local_domain(ty)?))
             .collect::<Option<Vec<_>>>()?;
-        let returns = self.local_domain(signature.return_type())?;
+        let mut returns = self.local_domain(signature.return_type())?;
         if !matches!(
             returns,
             Domain::Unit | Domain::Integer | Domain::Bool | Domain::Text | Domain::NativeDecimal
@@ -1037,8 +1037,14 @@ impl<'a> Lowering<'a> {
             let target =
                 crate::admission::selected_interface_method(self.program, owner, signature)?;
             let (entry, actual) = self.lower_receiver_callable(ReceiverLayout::Object(idx), &target)?;
-            if actual != returns {
-                return None;
+            match (returns, actual) {
+                (Domain::Text, Domain::NullableText) | (Domain::NullableText, Domain::Text) => {
+                    // Both use text in the kernel. Preserve the possibility of
+                    // null until the selected result can be checked on its path.
+                    returns = Domain::NullableText;
+                }
+                (expected, actual) if expected == actual => {}
+                _ => return None,
             }
             targets.insert(owner.full_name(), entry);
         }

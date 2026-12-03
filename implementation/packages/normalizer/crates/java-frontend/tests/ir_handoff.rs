@@ -178,6 +178,36 @@ fn an_interface_type_test_and_call_use_the_same_selected_receiver() {
 }
 
 #[test]
+fn virtual_text_result_is_checked_after_the_selected_implementation_runs() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         interface Label { String read(); }
+         class PrintedLabel implements Label {
+             @N.Nullable public String read() { return \"label\"; }
+         }
+         class Entry {
+             static String run() { Label label = new PrintedLabel(); return label.read(); }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the receiver allocation and the original return");
+    };
+    let [
+        Action::Let { name, value: Node::NewObject { nominal, .. } },
+        Action::Return { value: Node::AssertPresentText { value } },
+    ] = steps.as_slice() else {
+        panic!("expected the nonnullable return to check the acquired result: {steps:?}");
+    };
+    assert_eq!((name.as_str(), nominal.as_str()), ("label", "PrintedLabel"));
+    let Node::InvokeVirtual { targets, receiver, .. } = value.as_ref() else {
+        panic!("the presence check must consume the result of the virtual call");
+    };
+    assert!(matches!(receiver.as_ref(), Node::Var { name } if name == "label"));
+    assert_eq!(targets.len(), 1);
+    assert!(matches!(&lowered.functions[&targets["PrintedLabel"]].body, Node::Const(_)));
+}
+
+#[test]
 fn a_checked_interface_upcast_preserves_both_operands_of_reference_equality() {
     for (comparison, first, second, different) in
         [("parent == child", "parent", "child", false), ("child != parent", "child", "parent", true)]
