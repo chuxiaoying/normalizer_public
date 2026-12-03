@@ -483,7 +483,7 @@ impl Lowering<'_> {
                         continue;
                     }
                     let source_layout = if let Some(Domain::RecordArray(row)) = source {
-                        Some(Box::new(self.row_layout(row)?))
+                        Some(Box::new(self.record_query_layout(row)?))
                     } else {
                         None
                     };

@@ -1206,6 +1206,32 @@ fn lower_assembled(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn record_array_count_preserves_public_fields_and_binds_scalar_columns() {
+    let lowered = lower("import normalizer.intrinsics.N;
+        class Ticket { int number; }
+        class Review { int id; @N.Nullable Ticket ticket; Object payload; @N.Nullable String label; }
+        class Entry {
+            static int run(Review[] reviews) {
+                int total;
+                /* @normalizer-ir total = count from reviews as review */
+                return total;
+            }
+        }");
+    let fields = &lowered.context.types["Review"].fields;
+    assert_eq!(fields["ticket"], "Ticket?");
+    assert_eq!(fields["payload"], "unknown");
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the source count and return");
+    };
+    let layout = steps.iter().find_map(|action| match action {
+        Action::CheckedRelation { source_layout, .. } => source_layout.as_deref(),
+        _ => None,
+    }).expect("expected the checked row layout");
+    assert!(layout.fields.keys().map(String::as_str).eq(["id", "label"]));
+    assert!(layout.nullable_text.contains("label"));
+}
+
+#[test]
 fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
     let entry = lower("class Entry {
         static int run(boolean priority) {

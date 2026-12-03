@@ -1594,6 +1594,26 @@ impl<'a> Lowering<'a> {
         })
     }
 
+    fn record_query_layout(&self, row: usize) -> Option<normalizer_ir::local::relation::RowLayout> {
+        use normalizer_ir::local::relation::RowLayout;
+        let record = self.program.classes().get(row)?;
+        let mut fields = BTreeMap::new();
+        let mut nullable_text = BTreeSet::new();
+        for field in record.fields() {
+            let domain = self.field_domain(record, field)?;
+            // Nested and wide fields remain in the public type. Row
+            // expressions bind scalar columns, and eager paths bind separately.
+            if matches!(domain, Domain::Object(_) | Domain::WideValue) {
+                continue;
+            }
+            if domain == Domain::NullableText {
+                nullable_text.insert(field.name().into());
+            }
+            fields.insert(field.name().into(), domain.ty());
+        }
+        Some(RowLayout { fields, nullable_text })
+    }
+
     fn record_field_types(
         &self,
         layout: usize,
