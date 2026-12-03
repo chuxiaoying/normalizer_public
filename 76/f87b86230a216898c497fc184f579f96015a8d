@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/outer-task-may-be-awaited-inside-try/src/Amounts.ts
+  s_bf25257a817dfa::t_20f3024dd282f1 1-18
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_e22cfcf20d1ef0 1461,1528-1534,1546,1550-1551,1554-1555,1559,1569-1571
+implementation/packages/normalizer/crates/normalizer-ir/tests/settled_task_scope.rs
+  s_bf25257a817dfa::t_a703b5fbe0c485 25-27
+  s_bf25257a817dfa::t_55b359d754d9c3 1-24,28-29
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/outer-task-may-be-awaited-inside-try/case.yaml
+  s_bf25257a817dfa::t_20f3024dd282f1 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "76f87b86230a216898c497fc184f579f96015a8d",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
