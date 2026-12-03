@@ -1973,6 +1973,36 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
 }
 
 #[test]
+fn source_exception_capture_uses_the_constructed_object_as_the_field_receiver() {
+    let lowered = lower(
+        "class OrderFailure extends RuntimeException {
+             final int amount;
+             OrderFailure(int amount) { this.amount = amount; }
+         }
+         class Entry {
+             static int run(int amount) {
+                 try { throw new OrderFailure(amount); }
+                 catch (OrderFailure caught) { return caught.amount; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a protected source throw");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected the source catch");
+    };
+    assert!(matches!(body.as_slice(),
+        [Action::ThrowObject { value: Node::Construct { nominal, initializer, args, .. } }]
+        if nominal == "OrderFailure" && initializer.contains("OrderFailure")
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "amount")));
+    assert!(matches!(handlers.as_slice(), [handler] if handler.binding.as_deref() == Some("caught")
+        && matches!(handler.body.as_slice(),
+            [Action::Return { value: Node::ObjectField { object, field, .. } }]
+            if field == "amount" && matches!(object.as_ref(), Node::Var { name } if name == "caught"))));
+}
+
+#[test]
 fn rethrow_from_a_nested_handler_names_the_original_catch_depth() {
     let lowered = lower(
         r#"class RecoveryFailed extends RuntimeException {}

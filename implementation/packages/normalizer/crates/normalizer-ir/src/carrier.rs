@@ -1119,6 +1119,10 @@ pub enum Action {
     ThrowValue {
         value: Node,
     },
+    #[serde(skip_deserializing)]
+    ThrowObject {
+        value: Node,
+    },
     Rethrow {
         /// Source lowering binds this throw to its matching lexical handler.
         #[serde(skip)]
@@ -1129,6 +1133,8 @@ pub enum Action {
 #[serde(deny_unknown_fields)]
 pub struct HandlerArm {
     pub classes: Vec<String>,
+    #[serde(skip)]
+    pub binding: Option<String>,
     pub body: Vec<Action>,
 }
 

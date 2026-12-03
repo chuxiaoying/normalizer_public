@@ -1307,6 +1307,7 @@ impl<'a> Lowering<'a> {
             ));
         }
         let fields = crate::admission::source_fields(self.program, owner)
+            .filter(|(_, field)| !field.is_static())
             .map(|(declaration, field)| {
                 let domain = self.field_domain(declaration, field)?;
                 let default = match domain {

@@ -163,7 +163,7 @@ struct Binding {
     initialized_final: bool,
     initialized_local: bool,
     fixed_counter: bool,
-    caught_completion: bool,
+    caught_completion: Option<usize>,
     reference_local: Option<usize>,
     blank: Option<BlankLocal>,
 }
@@ -232,7 +232,7 @@ impl Binding {
             initialized_final: false,
             initialized_local: false,
             fixed_counter: false,
-            caught_completion: false,
+            caught_completion: None,
             reference_local: None,
             blank: None,
         }
@@ -274,6 +274,7 @@ struct Admission<'a> {
     method: &'a JavaMethod,
     id: &'a str,
     layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
+    exceptions: &'a BTreeMap<String, String>,
     static_constants: &'a super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&'a super::entry_binding::SourceReceiver>,
@@ -1066,6 +1067,19 @@ impl Admission<'_> {
         };
         Ok(match expr {
             E::Ident(name) => {
+                if let Some(binding) = scope.get(name) {
+                    if let Some(handler) = binding.caught_completion {
+                        let has_shape = !binding.initialized_final
+                            && matches!(&binding.ty, JavaType::Class(class) if self.layouts.contains_key(class));
+                        if !has_shape {
+                            return Err(self.diagnostic(
+                                "NORM-CATCH-TYPE",
+                                "reading a caught value needs a known source exception object layout",
+                            ));
+                        }
+                        self.call_sites.borrow_mut().catch_object_reads.insert(handler);
+                    }
+                }
                 if scope.get(name).and_then(|binding| binding.blank)
                     .is_some_and(|blank| !blank.assigned_on_every_path)
                 {
@@ -2106,7 +2120,7 @@ impl Admission<'_> {
                 ));
             }
             if let Some(binding) = scope.get(name) {
-                if binding.caught_completion {
+                if binding.caught_completion.is_some() {
                     return Err(self.diagnostic("NORM-EXPLICIT-THROW",
                         &format!("reassigning catch variable {name} requires an executable exception object")));
                 }
@@ -2326,7 +2340,7 @@ impl Admission<'_> {
                         initialized_final: *is_final,
                         initialized_local: true,
                         fixed_counter: false,
-                        caught_completion: false,
+                        caught_completion: None,
                         blank: None,
                     });
                 }
@@ -2351,7 +2365,7 @@ impl Admission<'_> {
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
                         fixed_counter: false,
-                        caught_completion: false,
+                        caught_completion: None,
                         blank: (initializer.is_none()
                             && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
                             .then_some(BlankLocal {
@@ -2437,7 +2451,7 @@ impl Admission<'_> {
                             initialized_final: false,
                             initialized_local: true,
                             fixed_counter: false,
-                            caught_completion: false,
+                            caught_completion: None,
                             blank: None,
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
@@ -2624,7 +2638,7 @@ impl Admission<'_> {
                         // models type-only exception objects; in particular a
                         // multi-catch binding is implicitly final in Java.
                         binding.initialized_final = handler.exception_classes().len() > 1;
-                        binding.caught_completion = true;
+                        binding.caught_completion = Some(super::CallSiteBindings::site(handler));
                         handler_scope.insert(handler.var_name().into(), binding);
                         self.block(handler.body(), &mut handler_scope)?;
                     }
@@ -2649,8 +2663,27 @@ impl Admission<'_> {
                                     "native exception payload requires the checked String overload, not a cause or another type"));
                             }
                         }
-                    } else {
-                        self.expression(value, scope)?;
+                    } else if !matches!(value, E::Lit(JavaLit::Null))
+                        && !matches!(value, E::Ident(name) if scope.get(name)
+                            .is_some_and(|binding| binding.caught_completion.is_some()))
+                    {
+                        let declared = self.declared_type(value, scope);
+                        let object = matches!(&declared, Some(JavaType::Class(name))
+                            if self.exceptions.contains_key(name) && self.layouts.contains_key(name));
+                        if object {
+                            self.expression(value, scope)?;
+                            self.call_sites.borrow_mut().object_throws
+                                .insert(super::CallSiteBindings::site(statement));
+                        } else if let Some(name) = super::type_only_throw_name(statement) {
+                            if super::exception_name(self.program, name, self.exceptions).is_none() {
+                                return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                                    "throw requires a value of a bound exception type"));
+                            }
+                            self.expression(value, scope)?;
+                        } else {
+                            return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                                "throw requires a value of a bound source exception type"));
+                        }
                     }
                 }
                 S::ExprStmt(value) => { self.expression(value, scope)?; }
@@ -3069,6 +3102,7 @@ pub(super) fn validate(
     id: &str,
     body: &[S],
     layouts: &BTreeMap<String, BTreeMap<String, String>>,
+    exceptions: &BTreeMap<String, String>,
     static_constants: &super::static_constants::StaticConstants,
     closed_receiver: bool,
     assembly: Option<&super::entry_binding::SourceReceiver>,
@@ -3103,7 +3137,7 @@ pub(super) fn validate(
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
                 fixed_counter: false,
-                caught_completion: false,
+                caught_completion: None,
                 blank: None,
             };
             (name.clone(), binding)
@@ -3115,6 +3149,7 @@ pub(super) fn validate(
         method,
         id,
         layouts,
+        exceptions,
         static_constants,
         closed_receiver,
         assembly,

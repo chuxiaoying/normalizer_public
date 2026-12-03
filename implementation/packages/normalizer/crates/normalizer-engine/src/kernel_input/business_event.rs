@@ -567,9 +567,17 @@ pub(super) fn observations(
     for alternative in alternatives.as_slice() {
         validate_ids(&alternative.guard, &issued, None)?;
         match &alternative.outcome {
-            TerminalOutcome::Throw { class, payload } => {
+            TerminalOutcome::Throw { class, payload, object } => {
                 if impossible_under_required_null(&alternative.guard) {
                     continue;
+                }
+                if object.is_some() {
+                    return Err(crate::preprocess::required(
+                        "NORM-EXPLICIT-THROW",
+                        &entry.function,
+                        "the escaping source exception object needs a public payload contract",
+                        "保留实际异常对象，并明确终态应公开的载荷合同。",
+                    ).into());
                 }
                 if let Some(value) = payload {
                     let valid = crate::exception_catalog::native_text_exception_type(class)

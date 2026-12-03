@@ -810,6 +810,13 @@ pub(crate) fn source_layouts(
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
+        let exception = exceptions.contains_key(&class.full_name());
+        let object_exception = exception
+            && (source_fields(program, class).any(|(_, field)| !field.is_static())
+                || class.methods().iter().any(JavaMethod::is_constructor));
+        if object_exception && !closed_exception_object_layout(program, class) {
+            return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
+        }
         if !class.static_initializers().is_empty()
             && !receiver.is_some_and(|receiver| receiver.owner == class.full_name())
         {
@@ -820,7 +827,7 @@ pub(crate) fn source_layouts(
         }
         let declared_fields = class.fields().iter().chain(class.record_static_fields());
         if declared_fields.clone().next().is_none() {
-            if !exceptions.contains_key(&class.full_name())
+            if object_exception || !exception
                 && (!class.is_interface()
                     || effective_interface_members(program, [class]).is_some())
             {
@@ -830,7 +837,6 @@ pub(crate) fn source_layouts(
         }
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
-        let exception = exceptions.contains_key(&class.full_name());
         let mut constant_widths = BTreeMap::new();
         for field in declared_fields {
             if !declared_field_names.insert(field.name()) {
@@ -905,13 +911,33 @@ pub(crate) fn source_layouts(
             fields.insert(field.name().into(), ty.into());
         }
         constants.record(class, constant_widths);
-        // A declared failure class identifies a completion. Its source fields
-        // alone do not declare a DTO or an external payload.
-        if !exception {
+        // Source layout stays local to construction and catch. Port throws
+        // still use only the transport's declared exception contract.
+        if !exception || object_exception {
             layouts.insert(class.full_name(), fields);
         }
     }
     Ok(layouts)
+}
+
+fn closed_exception_object_layout(program: &JavaProgram, class: &JavaClass) -> bool {
+    // The heap uses the simple field name. A hiding declaration would need
+    // a separate storage slot. A source parent that initializes the object
+    // must be entered through the constructor call already carried by IR.
+    let mut names = BTreeSet::new();
+    if !source_fields(program, class)
+        .filter(|(_, field)| !field.is_static())
+        .all(|(_, field)| names.insert(field.name()))
+    {
+        return false;
+    }
+    let chain = source_class_chain(program, class);
+    chain.clone().zip(chain.skip(1)).all(|(child, parent)| {
+        delegates_explicitly(child)
+            || (parent.instance_initializers().is_empty()
+                && parent.methods().iter().all(|method| !method.is_constructor())
+                && parent.fields().iter().all(|field| field.is_static() || !field.has_initializer()))
+    })
 }
 const ENTRY_STATE: &str = "normalizer.intrinsics.N.EntryState";
 const NULLABLE: &str = "normalizer.intrinsics.N.Nullable";
@@ -1162,7 +1188,9 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             if !declared_throws.contains(&identity) && has_closed_source_ancestors(program, class) {
                 continue;
             }
-            if !class.methods().is_empty() || !class.annotations().is_empty() {
+            if class.methods().iter().any(|method| !method.is_constructor())
+                || !class.annotations().is_empty()
+            {
                 return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
             }
             parents.insert(class.full_name(), parent.to_string());
@@ -1217,6 +1245,8 @@ pub(crate) struct CallSiteBindings {
     field_progress_limits: BTreeMap<usize, (usize, usize)>,
     resource_references: BTreeMap<usize, String>,
     rethrow_depths: BTreeMap<usize, usize>,
+    object_throws: BTreeSet<usize>,
+    catch_object_reads: BTreeSet<usize>,
 }
 
 #[derive(Clone, Copy)]
@@ -1235,6 +1265,14 @@ struct CallSiteBinding {
 impl CallSiteBindings {
     pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
         self.rethrow_depths.get(&Self::site(statement)).copied()
+    }
+
+    pub(crate) fn throws_object(&self, statement: &S) -> bool {
+        self.object_throws.contains(&Self::site(statement))
+    }
+
+    pub(crate) fn reads_catch_object(&self, handler: &simulator_parser::ast::CatchClause) -> bool {
+        self.catch_object_reads.contains(&Self::site(handler))
     }
 
     fn site<T>(node: &T) -> usize {
@@ -1652,6 +1690,7 @@ pub(crate) fn validate_with_receiver(
             unproved_declared_loop: None,
             active_handlers: Vec::new(),
             rethrow_depths: &mut call_site_bindings.rethrow_depths,
+            layouts: &layouts,
         };
         let structure = (|| {
             if m.initializes_instance() {
@@ -1673,6 +1712,7 @@ pub(crate) fn validate_with_receiver(
                 id,
                 body,
                 &layouts,
+                &exceptions,
                 &static_constants,
                 closed_receiver,
                 receiver,
@@ -1699,6 +1739,8 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
         call_site_bindings.field_progress_limits.extend(method_call_bindings.field_progress_limits);
+        call_site_bindings.object_throws.extend(method_call_bindings.object_throws);
+        call_site_bindings.catch_object_reads.extend(method_call_bindings.catch_object_reads);
         let mut resource_calls: Vec<_> = method_call_bindings.resource_references.values().cloned().collect();
         resource_calls.sort_unstable();
         calls.extend(resource_calls.into_iter().map(|close| (SourceCall::Resolved(close), 0)));
@@ -2119,6 +2161,7 @@ struct CatchAdmission<'a> {
     resolved: &'a mut BTreeMap<String, String>,
     active_handlers: Vec<String>,
     rethrow_depths: &'a mut BTreeMap<usize, usize>,
+    layouts: &'a BTreeMap<String, BTreeMap<String, String>>,
 }
 impl CatchAdmission<'_> {
     fn bind(&mut self, at: &str, raw: &str) -> Result<String, String> {
@@ -2384,22 +2427,24 @@ fn statements(
                 ..
             } => expr(value, at, calls)?,
             S::Throw(E::Lit(JavaLit::Null)) => (),
-            S::Throw(E::Ident(name)) => {
-                let depth = catch_admission.active_handlers.iter().rev()
-                    .position(|bound| bound == name)
-                    .ok_or_else(|| error("NORM-EXPLICIT-THROW", at))?;
-                catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
-            }
             S::Throw(e) => {
-                if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
+                if let E::Ident(name) = e {
+                    if let Some(depth) = catch_admission.active_handlers.iter().rev()
+                        .position(|bound| bound == name)
+                    {
+                        catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
+                    }
+                } else if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {
                         expr(message, at, calls)?;
                     }
-                } else if let Some(class) = type_only_throw_name(stmt) {
+                } else if let Some(class) = type_only_throw_name(stmt)
+                    .filter(|class| !catch_admission.parents.contains_key(*class)
+                        || !catch_admission.layouts.contains_key(*class))
+                {
                     catch_admission.bind_type_only_throw(at, class)?;
                 } else {
                     expr(e, at, calls)?;
-                    return Err(error("NORM-EXPLICIT-THROW", at));
                 }
             }
             S::ObjectSuperConstructor => (),

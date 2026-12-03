@@ -31,6 +31,7 @@ pub(crate) enum Completion {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
     Guarded(Vec<CompletionAlternative>),
@@ -50,6 +51,7 @@ pub(crate) enum CompletionOutcome {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -64,6 +66,7 @@ pub(crate) enum TerminalOutcome {
     Throw {
         class: String,
         payload: Option<Expr>,
+        object: Option<Expr>,
     },
     ThrowValue(Expr),
 }
@@ -450,8 +453,8 @@ impl Completion {
                 let outcome = match alternative.outcome {
                     CompletionOutcome::Continue | CompletionOutcome::RegionExit(_) => return None,
                     CompletionOutcome::Return(value) => TerminalOutcome::Return(value),
-                    CompletionOutcome::Throw { class, payload } => {
-                        TerminalOutcome::Throw { class, payload }
+                    CompletionOutcome::Throw { class, payload, object } => {
+                        TerminalOutcome::Throw { class, payload, object }
                     }
                     CompletionOutcome::ThrowValue(value) => TerminalOutcome::ThrowValue(value),
                 };
@@ -481,9 +484,9 @@ impl Completion {
                 guard: b::lit_bool(true),
                 outcome: CompletionOutcome::Return(value),
             }],
-            Self::Throw { class, payload } => vec![CompletionAlternative {
+            Self::Throw { class, payload, object } => vec![CompletionAlternative {
                 guard: b::lit_bool(true),
-                outcome: CompletionOutcome::Throw { class, payload },
+                outcome: CompletionOutcome::Throw { class, payload, object },
             }],
             Self::ThrowValue(value) => vec![CompletionAlternative {
                 guard: b::lit_bool(true),
@@ -620,6 +623,7 @@ impl Completion {
                 outcome: CompletionOutcome::Throw {
                     class: class.into(),
                     payload: None,
+                    object: None,
                 },
             },
             CompletionAlternative {
@@ -637,9 +641,10 @@ fn normalize_outcome(outcome: CompletionOutcome) -> CompletionOutcome {
         CompletionOutcome::RegionExit(exit) => CompletionOutcome::RegionExit(exit),
         CompletionOutcome::Return(value) => CompletionOutcome::Return(math::normalize(value)),
         CompletionOutcome::ThrowValue(value) => CompletionOutcome::ThrowValue(value),
-        CompletionOutcome::Throw { class, payload } => CompletionOutcome::Throw {
+        CompletionOutcome::Throw { class, payload, object } => CompletionOutcome::Throw {
             class,
             payload: payload.map(math::normalize),
+            object,
         },
     }
 }
@@ -650,7 +655,7 @@ fn outcome_to_completion(outcome: CompletionOutcome) -> Completion {
         CompletionOutcome::RegionExit(exit) => Completion::RegionExit(exit),
         CompletionOutcome::Return(value) => Completion::Return(value),
         CompletionOutcome::ThrowValue(value) => Completion::ThrowValue(value),
-        CompletionOutcome::Throw { class, payload } => Completion::Throw { class, payload },
+        CompletionOutcome::Throw { class, payload, object } => Completion::Throw { class, payload, object },
     }
 }
 

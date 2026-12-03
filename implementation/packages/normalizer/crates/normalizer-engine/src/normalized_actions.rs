@@ -932,7 +932,7 @@ impl Engine<'_> {
     fn action_handlers<'b>(
         &mut self,
         body: &[Action],
-        handlers: impl IntoIterator<Item = (&'b [String], &'b [Action])>,
+        handlers: impl IntoIterator<Item = (&'b [String], Option<&'b str>, &'b [Action])>,
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
@@ -947,7 +947,7 @@ impl Engine<'_> {
         self.merge_frame_slots(&mut finished_frame, &protected_frame, &b::lit_bool(true))?;
         let mut pending = self.realtime_completion.clone().alternatives();
         let mut exits = Vec::new();
-        for (classes, handler) in handlers {
+        for (classes, binding, handler) in handlers {
             let mut unique = BTreeSet::new();
             for class in classes {
                 need(unique.insert(class), "duplicate caught exception class")?;
@@ -971,6 +971,23 @@ impl Engine<'_> {
             self.action_path = math::normalize(b::and(path.clone(), guard.clone()));
             let mut handler_frame = env.clone();
             self.merge_frame_slots(&mut handler_frame, &protected_frame, &b::lit_bool(true))?;
+            if let Some(name) = binding {
+                let mut references = caught.iter().map(|alt| match &alt.outcome {
+                    CompletionOutcome::Throw { object: Some(object), .. } => {
+                        Ok((alt.guard.clone(), object.clone()))
+                    }
+                    _ => Err(crate::preprocess::required(
+                        "NORM-CATCH-TYPE",
+                        self.selected_entry.id,
+                        "the selected exception completion did not supply a source object",
+                        "只有实际获得异常对象时才能读取它的字段。",
+                    )),
+                }).collect::<std::result::Result<Vec<_>, _>>()?;
+                let (_, fallback) = references.pop()
+                    .expect_invariant("an executed catch has a matching completion");
+                let reference = self.normalize_execution_value(b::case_when(references, fallback));
+                Self::bind_local(&mut handler_frame, name, Value::Term(Ty::Ref, reference))?;
+            }
             self.caught_exceptions.push(caught);
             let executed = self.action_steps_with_live_frames(handler, &mut handler_frame, returns);
             self.caught_exceptions.pop();
@@ -1990,7 +2007,7 @@ impl Engine<'_> {
                 } => {
                     (self.action_handlers(
                         body,
-                        [(classes.as_slice(), handler.as_slice())],
+                        [(classes.as_slice(), None, handler.as_slice())],
                         env,
                         returns,
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/normalized_actions.rs:1611:1", None, None));
@@ -2000,7 +2017,7 @@ impl Engine<'_> {
                         body,
                         handlers
                             .iter()
-                            .map(|arm| (arm.classes.as_slice(), arm.body.as_slice())),
+                            .map(|arm| (arm.classes.as_slice(), arm.binding.as_deref(), arm.body.as_slice())),
                         env,
                         returns,
                     )?;
@@ -2054,8 +2071,41 @@ impl Engine<'_> {
                                 .replace_continue(Completion::Throw {
                                     class: class.clone(),
                                     payload,
+                                    object: None,
                                 });
                     }
+                    break;
+                }
+                Action::ThrowObject { value } => {
+                    let Some((value, live)) =
+                        self.node_operand(value, env, self.action_path.clone())?
+                    else {
+                        break;
+                    };
+                    let mut thrown = Vec::new();
+                    for (guard, reference) in self.local_object_choices(value, b::lit_bool(true))? {
+                        let class = if reference.is_null() {
+                            "java.lang.NullPointerException"
+                        } else {
+                            self.source_objects.allocation_owner(&reference)
+                                .expect_invariant("a source throw carries an allocated object")
+                        };
+                        need(self.project.type_only_exception(class), "object is outside the declared exception hierarchy")?;
+                        let active = math::normalize(b::and(live.clone(), guard.clone()));
+                        if active.as_bool() != Some(false) {
+                            self.realtime_throws.push(active);
+                        }
+                        thrown.push(realtime_state::CompletionAlternative {
+                            guard,
+                            outcome: realtime_state::CompletionOutcome::Throw {
+                                class: class.into(),
+                                payload: None,
+                                object: (!reference.is_null()).then_some(reference),
+                            },
+                        });
+                    }
+                    self.realtime_completion = self.realtime_completion
+                        .replace_continue_with_alternatives(thrown);
                     break;
                 }
                 Action::ThrowValue { value } => {

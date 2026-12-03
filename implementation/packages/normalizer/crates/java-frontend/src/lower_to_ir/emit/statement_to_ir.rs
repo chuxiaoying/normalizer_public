@@ -1649,10 +1649,19 @@ impl Lowering<'_> {
                                 .collect();
                             let mut lexical = scope.clone();
                             lexical.remove(catch.var_name());
+                            let binding = if self.evidence.call_site_bindings.reads_catch_object(catch) {
+                                let ty = JavaType::Class((*declared.first()?).clone());
+                                let name = catch.var_name().to_owned();
+                                lexical.insert(name.clone(), self.local_domain(&ty)?);
+                                Some(name)
+                            } else {
+                                None
+                            };
                             let (steps, terminates) =
                                 self.statements(catch.body(), &mut lexical, returns, key)?;
                             handlers.push(HandlerArm {
                                 classes,
+                                binding,
                                 body: steps,
                             });
                             exits &= terminates;
@@ -1675,9 +1684,13 @@ impl Lowering<'_> {
                         (handle, exits)
                     }
                 }
-                S::Throw(J::Ident(_)) => {
+                S::Throw(_) if self.evidence.call_site_bindings.rethrow_depth(statement).is_some() => {
                     let enclosing_handlers = self.evidence.call_site_bindings.rethrow_depth(statement)?;
                     (Action::Rethrow { enclosing_handlers }, true)
+                }
+                S::Throw(expression) if self.evidence.call_site_bindings.throws_object(statement) => {
+                    let (_, value) = self.expression(expression, scope)?;
+                    (Action::ThrowObject { value }, true)
                 }
                 S::Throw(expression) => {
                     let (class, payload) = if let Some((class, message)) =
