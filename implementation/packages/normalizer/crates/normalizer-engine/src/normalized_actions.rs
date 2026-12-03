@@ -228,6 +228,16 @@ impl Engine<'_> {
             value => value,
         })
     }
+
+    fn run_detached_body<T>(&mut self, body: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        let caller_completion = self.realtime_completion.clone();
+        let caller_throws = self.realtime_throws.len();
+        let result = body(self);
+        self.realtime_completion = caller_completion;
+        self.realtime_throws.truncate(caller_throws);
+        result
+    }
+
     pub(super) fn action_scope(
         &mut self,
         returns: &Ty,
@@ -1805,13 +1815,11 @@ impl Engine<'_> {
                     // The port arguments run inside the detached async body.
                     // A rejection narrows the port's occurrence, while earlier
                     // effects survive and the enclosing entry can continue.
-                    let caller_completion = self.realtime_completion.clone();
-                    let caller_throws = self.realtime_throws.len();
-                    let args = self.invocation_arguments(port, args, env);
-                    let guard = self.node_live_path(self.action_path.clone());
-                    self.realtime_completion = caller_completion;
-                    self.realtime_throws.truncate(caller_throws);
-                    let args = args?;
+                    let (args, guard) = self.run_detached_body(|engine| {
+                        let args = engine.invocation_arguments(port, args, env)?;
+                        let guard = engine.node_live_path(engine.action_path.clone());
+                        Ok((args, guard))
+                    })?;
                     let checked = self
                         .checked_ports
                         .get(port)
