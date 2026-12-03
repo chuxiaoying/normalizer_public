@@ -10,7 +10,6 @@ use std::cmp::Ordering;
 pub const VALUE_TAG: &str = "exact_decimal";
 
 const LITERAL: &str = "decimal.literal";
-const PRODUCT: &str = "decimal.multiply";
 const ROUND: &str = "decimal.round";
 
 // This caps work for expansion, not the business value or its scale.
@@ -60,7 +59,6 @@ impl Mode {
 
 pub enum View<'a> {
     Literal(BigInt, u32),
-    Multiply(&'a Expr, &'a Expr),
     Round(&'a Expr, &'a Expr, Mode),
 }
 
@@ -72,7 +70,6 @@ pub fn view(expr: &Expr) -> Option<View<'_>> {
             value.as_lit()?.as_integer()?,
             natural(scale)?,
         )),
-        (PRODUCT, [a, b]) => Some(View::Multiply(a, b)),
         (ROUND, [value, scale, mode]) => {
             let Some(crate::Lit::Str(mode)) = mode.as_lit() else {
                 normalizer_feedback::unreachable!(
@@ -277,14 +274,7 @@ pub fn binary(op: Operator, left: Expr, right: Expr) -> Expr {
 }
 
 pub fn multiply(a: Expr, b: Expr) -> Expr {
-    if let (Some((x, s)), Some((y, t))) = (coefficient(&a), coefficient(&b)) {
-        return literal(x * y, combined_scale(s, t));
-    }
-    apply(
-        PRODUCT,
-        vec![a, b],
-        vec![Primitive::Composite, Primitive::Composite],
-    )
+    binary(Operator::Mul, a, b)
 }
 
 /// Round a declared exact decimal with an already evaluated integer scale.

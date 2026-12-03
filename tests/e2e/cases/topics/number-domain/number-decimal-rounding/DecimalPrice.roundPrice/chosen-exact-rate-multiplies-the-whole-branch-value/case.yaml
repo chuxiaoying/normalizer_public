@@ -9,4 +9,4 @@ expected:
       reduced: {position: 1, type: number}
       standard: {position: 2, type: number}
       units: {position: 3, type: number}
-  R: (CASE WHEN discount THEN reduced ELSE standard END) * units
+  R: units * CASE WHEN discount THEN reduced ELSE standard END

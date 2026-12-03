@@ -11,4 +11,4 @@ expected:
       measured: {position: 3, type: number}
       rate: {position: 4, type: number}
       minimum: {position: 5, type: number}
-  R: COUNT(value FROM orders WHERE minimum > rate * (CASE WHEN estimated THEN quoted ELSE measured END))
+  R: COUNT(value FROM orders WHERE minimum > rate * CASE WHEN estimated THEN quoted ELSE measured END)

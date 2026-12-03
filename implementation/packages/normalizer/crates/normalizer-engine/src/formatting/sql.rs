@@ -559,17 +559,6 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
                 View::Literal(value, scale) => {
                     math::domains::decimal::display_literal(value, scale)
                 }
-                View::Multiply(a, b) => {
-                    let format_operand = |operand: &Expr, ctx: &mut FormatCtx| {
-                        let value = format_expr_with_ctx(operand, ctx);
-                        if operand.as_case_when().is_some() {
-                            format!("({value})")
-                        } else {
-                            value
-                        }
-                    };
-                    format!("{} * {}", format_operand(a, ctx), format_operand(b, ctx))
-                }
                 View::Round(value, scale, mode) => format!(
                     "N.round({}, {}, N.{})",
                     format_expr_with_ctx(value, ctx),
