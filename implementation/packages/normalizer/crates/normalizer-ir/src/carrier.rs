@@ -875,6 +875,9 @@ pub struct AcquiredLoopBound {
 #[derive(Clone, Debug, PartialEq)]
 pub enum AcquiredLoopLimit {
     FixedEnd { end: i64, inclusive: bool, limits: (i64, i64) },
+    /// The initializer is a native integer literal, and the tested bound
+    /// is an already initialized frame slot that the body cannot write.
+    LocalEnd { start: i64, end: String, inclusive: bool, limits: (i64, i64) },
     /// The counter is a field of the object held in the bound frame slot.
     FixedFieldEnd { field: String, end: i64, inclusive: bool, limits: (i64, i64) },
     /// An exclusive upper bound and a long accumulator. Only the private

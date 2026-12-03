@@ -163,6 +163,7 @@ struct Binding {
     initialized_final: bool,
     initialized_local: bool,
     fixed_counter: bool,
+    readonly_loop_slot: bool,
     caught_completion: Option<usize>,
     reference_local: Option<usize>,
     blank: Option<BlankLocal>,
@@ -232,6 +233,7 @@ impl Binding {
             initialized_final: false,
             initialized_local: false,
             fixed_counter: false,
+            readonly_loop_slot: false,
             caught_completion: None,
             reference_local: None,
             blank: None,
@@ -2066,6 +2068,12 @@ impl Admission<'_> {
     }
 
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.readonly_loop_slot)) {
+            return Err(self.diagnostic(
+                "NORM-LOOP",
+                "a loop body cannot modify the counter or the acquired bound used in its finite proof",
+            ));
+        }
         if let Some(field) = self.constant_field(target, scope) {
             return Err(self.diagnostic(
                 "NORM-SOURCE-TYPE",
@@ -2409,6 +2417,7 @@ impl Admission<'_> {
                         initialized_final: *is_final,
                         initialized_local: true,
                         fixed_counter: false,
+                        readonly_loop_slot: false,
                         caught_completion: None,
                         blank: None,
                     });
@@ -2434,6 +2443,7 @@ impl Admission<'_> {
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
                         fixed_counter: false,
+                        readonly_loop_slot: false,
                         caught_completion: None,
                         blank: (initializer.is_none()
                             && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
@@ -2520,6 +2530,7 @@ impl Admission<'_> {
                             initialized_final: false,
                             initialized_local: true,
                             fixed_counter: false,
+                            readonly_loop_slot: false,
                             caught_completion: None,
                             blank: None,
                         };
@@ -2900,6 +2911,19 @@ impl Admission<'_> {
                     let fixed = super::fixed_for::FixedFor::from_header(
                         Some(init), cond.as_ref(), Some(update),
                     );
+                    let acquired_end = super::fixed_for::AcquiredEndFor::from_for(statement);
+                    if let Some(header) = &acquired_end {
+                        let condition = cond.as_ref().expect_invariant("an acquired end has a test");
+                        self.condition(self.expression(condition, &loop_scope)?, "for condition")?;
+                        let bound = scope.get(header.end)
+                            .filter(|slot| slot.initialized_local)
+                            .and_then(|slot| header.bound(&slot.ty))
+                            .ok_or_else(|| self.diagnostic("NORM-LOOP",
+                                "an acquired induction bound must be an initialized native integer local"))?;
+                        self.call_sites.borrow_mut().acquired_loop_bounds.insert(
+                            super::CallSiteBindings::site(statement), bound,
+                        );
+                    }
                     if let Some(header) = &fixed {
                         // Its own update has already been classified by the
                         // header proof, even when it reuses an outer counter.
@@ -2920,6 +2944,13 @@ impl Admission<'_> {
                         loop_scope.get_mut(header.counter).expect_invariant(
                             "the fixed induction setup established its counter",
                         ).fixed_counter = true;
+                    }
+                    if let Some(header) = acquired_end {
+                        for name in [header.counter, header.end] {
+                            loop_scope.get_mut(name)
+                                .expect_invariant("the acquired loop operands are bound")
+                                .readonly_loop_slot = true;
+                        }
                     }
                     self.block(body, &mut loop_scope)?;
                     if assignment.is_some() {
@@ -3206,6 +3237,7 @@ pub(super) fn validate(
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
                 fixed_counter: false,
+                readonly_loop_slot: false,
                 caught_completion: None,
                 blank: None,
             };

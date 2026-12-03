@@ -2298,6 +2298,9 @@ fn statements(
                 }
                 statements(body, at, calls, catch_admission)?;
             }
+            S::For { body, .. } if fixed_for::AcquiredEndFor::from_for(stmt).is_some() => {
+                statements(body, at, calls, catch_admission)?;
+            }
             S::Try {
                 resource,
                 body,

@@ -607,6 +607,55 @@ impl<'a> AcquiredStartFor<'a> {
     }
 }
 
+/// Ordered induction against an acquired local. The typed pass protects
+/// both slots while checking the body, including any nested loops.
+pub(super) struct AcquiredEndFor<'a> {
+    pub counter: &'a str,
+    pub end: &'a str,
+    start: i64,
+    step: i64,
+    inclusive: bool,
+    width: CounterWidth,
+}
+
+impl<'a> AcquiredEndFor<'a> {
+    pub fn from_for(statement: &'a S) -> Option<Self> {
+        let S::For { init, cond, update, body } = statement else {
+            return None;
+        };
+        let (counter, ty, initial) = declares_counter(init.as_deref()?)?;
+        let (E::Ident(end), step, inclusive) = induction(counter, cond.as_ref(), update.as_ref())? else {
+            return None;
+        };
+        let start = i64::try_from(literal(initial)?).ok()?;
+        let width = fixed_counter_type(ty, initial)?;
+        if counter == end || !width.contains(start.into())
+            || RectangularCounter::from_for(statement).is_some()
+            || RepeatedLocalWrite::from_for(statement).is_some()
+            || BoundedControlFor::from_header(init.as_deref(), cond.as_ref(), update.as_ref(), body).is_some()
+            || IntegerSumFor::from_source(init.as_deref(), cond.as_ref(), update.as_ref(), body).is_some()
+        {
+            return None;
+        }
+        Some(Self { counter, end, start, step: step.try_into().ok()?, inclusive, width })
+    }
+
+    pub fn bound(&self, end_type: &JavaType) -> Option<AcquiredLoopBound> {
+        declared_counter_width(end_type)?;
+        let (min, max) = self.width.bounds();
+        Some(AcquiredLoopBound {
+            counter: self.counter.into(),
+            step: self.step,
+            limit: AcquiredLoopLimit::LocalEnd {
+                start: self.start,
+                end: self.end.into(),
+                inclusive: self.inclusive,
+                limits: (min.try_into().ok()?, max.try_into().ok()?),
+            },
+        })
+    }
+}
+
 /// A native interval sum has a private counter and one additive local
 /// write. There are no calls, abrupt completions or changing endpoints.
 pub(super) struct IntegerSumFor<'a> {

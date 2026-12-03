@@ -2082,6 +2082,41 @@ fn inline_matrix_length_keeps_each_row_operand_in_order() {
 }
 
 #[test]
+fn nested_counted_loops_keep_their_acquired_bounds_and_execute_their_bodies() {
+    use normalizer_ir::carrier::{AcquiredLoopBound, AcquiredLoopLimit};
+
+    let entry = lower("class Entry {
+        static int run(boolean wide) {
+            int limit = wide ? 3 : 2;
+            int count = 0;
+            for (int row = 0; row < limit; row++) {
+                for (int column = 0; column < row; column++) count += 1;
+            }
+            return count;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected setup, nested loops and return");
+    };
+    let nested = |action: &Action, slot: &str, local_end: &str| {
+        assert!(matches!(action, Action::BoundedLoop {
+            acquired_bound: Some(AcquiredLoopBound {
+                counter, step: 1, limit: AcquiredLoopLimit::LocalEnd { end, start: 0, inclusive: false, .. },
+            }),
+            body, ..
+        } if counter == slot && end == local_end && body.len() == 1));
+    };
+    let [_, _, outer, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected two local initializers followed by the source loop and return");
+    };
+    nested(outer, "row", "limit");
+    let Action::BoundedLoop { body, .. } = outer else {
+        unreachable!()
+    };
+    nested(&body[0], "column", "row");
+}
+
+#[test]
 fn borrowed_matrix_length_observes_only_the_outer_array() {
     for component in ["byte", "short", "char", "int", "long"] {
         let source = format!(

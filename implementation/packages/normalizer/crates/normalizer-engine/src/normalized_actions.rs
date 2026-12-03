@@ -1084,6 +1084,49 @@ impl Engine<'_> {
         Ok(usize::try_from(count).unwrap_or(usize::MAX))
     }
 
+    fn acquired_local_loop_limit(
+        &mut self,
+        value: Expr,
+        path: Expr,
+        start: i64,
+        step: i64,
+        inclusive: bool,
+        limits: (i64, i64),
+    ) -> Result<usize> {
+        let mut remaining = vec![(value, path)];
+        let mut limit = 0;
+        while let Some((value, active)) = remaining.pop() {
+            self.budget();
+            if active.as_bool() == Some(false) {
+                continue;
+            }
+            if let Some(end) = value.as_lit().and_then(|number| number.as_integer())
+                .and_then(|integer| i64::try_from(integer).ok())
+            {
+                limit = limit.max(self.acquired_loop_limit(
+                    b::lit_int(start), step, end, inclusive, limits,
+                )?);
+                continue;
+            }
+            let (arms, fallback) = value.as_total_case_when().ok_or_else(|| {
+                crate::preprocess::required(
+                    "NORM-LOOP", self.selected_entry.id,
+                    "the acquired induction bound has no finite set of native integer values",
+                    "保留原循环及上界，补齐实际取值范围证明。",
+                )
+            })?;
+            let mut later = active;
+            for (test, value) in arms {
+                let test = self.condition_under_path(test.clone(), &later);
+                let (selected, rest) = b::first_match_domains(later, &test);
+                remaining.push((value.clone(), selected));
+                later = rest;
+            }
+            remaining.push((fallback.clone(), later));
+        }
+        Ok(limit)
+    }
+
     fn execute_integer_sum_loop(
         &self, frame: &Env, env: &mut Env, counter: &str, upper: &str, accumulator: &str,
     ) -> Result<()> {
@@ -1170,6 +1213,21 @@ impl Engine<'_> {
         env: &mut Env,
         returns: &Ty,
     ) -> Result<()> {
+        if let Some(AcquiredLoopBound {
+            step,
+            limit: AcquiredLoopLimit::LocalEnd { start, end, inclusive, limits },
+            ..
+        }) = acquired_bound {
+            let live = self.node_live_path(self.action_path.clone());
+            if live.as_bool() == Some(false) {
+                return Ok(());
+            }
+            let upper = env.get(end).expect_invariant("the acquired end is an initialized local").scalar()?;
+            let limit = self.acquired_local_loop_limit(upper, live, *start, *step, *inclusive, *limits)?;
+            return self.action_induction_loop(
+                limit, limit, None, setup, condition, update, body, env, returns,
+            );
+        }
         if {
             let condition = max_iterations == 0 && setup.is_empty() && acquired_bound.is_none();
             if condition {
@@ -1232,6 +1290,9 @@ impl Engine<'_> {
                         self.execute_last_while_iteration(condition, body, env, returns, &bound.counter, upper)?;
                         self.action_path = entry;
                         return Ok(());
+                    }
+                    AcquiredLoopLimit::LocalEnd { .. } => {
+                        normalizer_feedback::unreachable!("a local end executes in the path-aware induction loop");
                     }
                 }
             }
