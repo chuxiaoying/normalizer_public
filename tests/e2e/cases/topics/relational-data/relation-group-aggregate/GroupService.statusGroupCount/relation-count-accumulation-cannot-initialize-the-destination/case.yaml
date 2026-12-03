@@ -1,3 +1,7 @@
-intent: "+= 读取旧的累加值，再将组计数加回；目标没有初值时，不能编造旧值零，也不能把 += 解释成单次初始化。"
+intent: "关系分组计数只支持直接赋值。累加语法仅对合同开放的聚合可用，分组计数的 += 在解析扩展句时拒绝。"
 entry: "src/GroupService.java#GroupService.statusGroupCount"
-reject: {"fragments": ["[NORM-PROJECT]", "could not build a checked executable"]}
+reject:
+  kind: PREPROCESS_REQUIRED
+  fragments:
+    - "[SOURCE-PARSE-FAILED]"
+    - "invalid @normalizer-ir: only sum supports +="
