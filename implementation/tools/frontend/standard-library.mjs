@@ -1,6 +1,7 @@
 // The adapter owns this declaration. Source and dependencies cannot impersonate it.
 import ts from 'typescript';
 import { expectCondition } from '../diagnostics/internal.mjs';
+import { unwrapParens } from './source-syntax.mjs';
 
 const specifier = '@normalizer/stdlib';
 export const officialModulePath = '/__normalizer_builtin__/stdlib.d.ts';
@@ -28,6 +29,22 @@ export function isOfficialNamespaceImport(node) {
     && !!clause.namedBindings && ts.isNamespaceImport(clause.namedBindings);
 }
 
+function expandLiteralArguments(nodes) {
+  return nodes.flatMap(argument => {
+    if (ts.isSpreadElement(argument)) {
+      let tuple = unwrapParens(argument.expression);
+      while (ts.isSatisfiesExpression(tuple) || ts.isAssertionExpression(tuple) && ts.isConstTypeReference(tuple.type)) {
+        tuple = unwrapParens(tuple.expression);
+      }
+      // A fresh, dense literal can pass its operands in construction order.
+      if (ts.isArrayLiteralExpression(tuple) && !tuple.elements.some(ts.isOmittedExpression)) {
+        return expandLiteralArguments(tuple.elements);
+      }
+    }
+    return [argument];
+  });
+}
+
 export function standardCalls(checker, fail) {
   return (node, lower) => {
     if (!ts.isCallExpression(node) || !ts.isPropertyAccessExpression(node.expression)) return;
@@ -42,11 +59,12 @@ export function standardCalls(checker, fail) {
     }
     const signature = checker.getResolvedSignature(node)?.getDeclaration();
     expectCondition(node.typeArguments == null, 'unexpected type arguments on official namespace call');
+    const args = expandLiteralArguments(node.arguments);
     if (signature?.getSourceFile().fileName !== officialModulePath
         || node.questionDotToken || callee.questionDotToken
-        || node.arguments.some(ts.isSpreadElement)) {
+        || args.some(ts.isSpreadElement) || args.length !== signature.parameters.length) {
       fail('unsupported official @normalizer/stdlib member call');
     }
-    return {op: 'official-call', name: callee.name.text, args: node.arguments.map(lower)};
+    return {op: 'official-call', name: callee.name.text, args: args.map(lower)};
   };
 }

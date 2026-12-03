@@ -52,6 +52,25 @@ test('literal guard and its unavailable call survive the standalone handoff', t 
   assert.deepEqual(body.else, { op: 'var', name: 'raw' });
 });
 
+test('a standard call keeps both expanded tuple operands in their acquisition positions', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `import * as N from '@normalizer/stdlib';
+    function fallback(): string {
+      const acquired = N.currentTimeMillis();
+      return "fallback";
+    }
+    export function run(raw: string | null): string {
+      return N.defaultIfBlank(...([N.trim(raw), ...([fallback()] as const)] as const));
+    }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const body = ir.functions[entry].body;
+  assert.equal(body.op, 'value.text_default_if_blank');
+  assert.deepEqual(body.value, {op: 'value.text_trim', value: {op: 'var', name: 'raw'}});
+  assert.equal(body.fallback.op, 'invoke_arguments');
+  assert.deepEqual(ir.functions[body.fallback.function].body.steps[0].value,
+    {op: 'widen_integer', value: {op: 'source.clock'}});
+});
+
 test('native text guards keep the shared return after both source arms', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `export function run(value: unknown): string {
