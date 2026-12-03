@@ -2271,6 +2271,50 @@ fn signed_word_literals_retain_their_operators_and_width_in_ir() {
 }
 
 #[test]
+fn generic_identity_preserves_the_reference_acquired_by_its_source_argument() {
+    let lowered = lower(
+        "class Charge {
+             final int units;
+             Charge(int units) { this.units = units; }
+         }
+         class Entry {
+             private static <String> String retain(String source) { return source; }
+             static int run(int units) {
+                 Charge charge = retain(new Charge(units));
+                 return charge.units;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a local binding and a field read");
+    };
+    let [Action::Let {
+        name,
+        value:
+            Node::InvokeArguments {
+                function,
+                arguments,
+                defaults,
+            },
+    }, Action::Return {
+        value: Node::ObjectField { object, field, .. },
+    }] = steps.as_slice()
+    else {
+        panic!("expected the source call to precede the field read");
+    };
+    assert!(defaults.is_empty());
+    assert!(matches!(arguments.as_slice(), [
+        CallPart::Value { value: Node::Construct { nominal, args, .. } }
+    ] if nominal == "Charge" && matches!(args.as_slice(), [Node::Var { name }] if name == "units")));
+    let callee = &lowered.functions[function];
+    assert_eq!(callee.params[0].typ, "ref?");
+    assert_eq!(callee.returns, "ref?");
+    assert!(matches!(&callee.body, Node::Var { name } if name == "source"));
+    assert!(matches!(object.as_ref(), Node::Var { name: acquired } if acquired == name));
+    assert_eq!(field, "units");
+}
+
+#[test]
 fn generic_constructor_keeps_even_unused_arguments_once_in_source_order() {
     let lowered = lower(
         "class Pair<T> {

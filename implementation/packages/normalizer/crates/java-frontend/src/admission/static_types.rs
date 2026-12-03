@@ -857,6 +857,36 @@ impl Admission<'_> {
         Ok(nested)
     }
 
+    fn call_result_type(&self, method: &JavaMethod, args: &[E], scope: &Scope) -> Option<JavaType> {
+        if super::generic_identity_parameter(method).is_some() {
+            let [argument] = args else {
+                return None;
+            };
+            return match argument {
+                E::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)) => {
+                    Some(JavaType::Class("java.lang.String".into()))
+                }
+                _ => self.declared_type(argument, scope),
+            };
+        }
+        Some(method.return_type().clone())
+    }
+
+    fn identity_result_assignable(&self, source: &JavaType, target: &JavaType) -> bool {
+        source == target
+            || super::root_object_type(self.program, target)
+            || (super::platform_string_type(self.program, source)
+                && super::platform_string_type(self.program, target))
+            || super::generic_product::same_instantiation(self.program, source, target)
+            || self.source_class(source).is_some_and(|class| {
+                self.source_class(target).is_some_and(|target| {
+                    super::source_class_chain(self.program, class)
+                        .any(|parent| std::ptr::eq(parent, target))
+                }) || super::specialized_interface(self.program, target).is_some()
+                    && super::implements_specialization(self.program, class, target)
+            })
+    }
+
     fn declared_type(&self, expr: &E, scope: &Scope) -> Option<JavaType> {
         if let Some(field) = self.constant_field(expr, scope) {
             return Some(field.java_type().clone());
@@ -965,7 +995,7 @@ impl Admission<'_> {
                     super::method_for_key(self.program.find_class(owner)?, key)
                 });
                 if let Some(method) = selected {
-                    return Some(method.return_type().clone());
+                    return self.call_result_type(method, args, scope);
                 }
                 if let Some(E::Ident(receiver)) = target.as_deref().filter(|receiver| {
                     matches!(receiver, E::Ident(name) if self.binding(name, scope).is_none())
@@ -994,7 +1024,7 @@ impl Admission<'_> {
                     .or_else(|| self.exact_method(target.as_deref(), method, args, scope))
                     .map(|(_, member)| member)
                     .or_else(|| self.method(target.as_deref(), method, args, scope, expr))
-                    .map(|m| m.return_type().clone())
+                    .and_then(|m| self.call_result_type(m, args, scope))
             }
             _ => None,
         }
@@ -1221,6 +1251,7 @@ impl Admission<'_> {
         if let Some(field) = self.constant_field(expr, scope) {
             return Ok(Kind::declared(field.java_type()));
         }
+        let destination = target;
         let object_target = target.is_some_and(|ty| self.root_object_target(ty));
         let declared = || {
             self.declared_type(expr, scope)
@@ -1529,6 +1560,33 @@ impl Admission<'_> {
                 } else {
                     self.method(target.as_deref(), method, args, scope, expr)
                 };
+                if let Some(callee) =
+                    callee.filter(|method| super::generic_identity_parameter(method).is_some())
+                {
+                    let argument = &args[0];
+                    let actual = self.expression(argument, scope)?;
+                    if !matches!(actual, Kind::Ref | Kind::Text | Kind::Null) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            "generic identity requires an acquired reference or text value",
+                        ));
+                    }
+                    if actual != Kind::Null
+                        && self
+                            .call_result_type(callee, args, scope)
+                            .is_none_or(|source| {
+                                destination.is_some_and(|target| {
+                                    !self.identity_result_assignable(&source, target)
+                                })
+                            })
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            "generic identity argument type is unavailable or incompatible with the destination",
+                        ));
+                    }
+                    return Ok(actual);
+                }
                 if self.closed_receiver && !self.method.is_static()
                     && (target.is_none() || matches!(target.as_deref(), Some(E::Ident(name)) if name == "this"))
                 {

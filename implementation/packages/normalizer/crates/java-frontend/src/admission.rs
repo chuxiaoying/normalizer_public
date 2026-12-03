@@ -1419,6 +1419,26 @@ pub(crate) fn method_for_call<'a>(
     }
 }
 
+pub(crate) fn generic_identity_parameter(method: &JavaMethod) -> Option<&str> {
+    let [type_parameter] = method.type_parameters() else {
+        return None;
+    };
+    let [(ty @ JavaType::Class(name), parameter)] = method.params() else {
+        return None;
+    };
+    let [S::Return(Some(E::Ident(returned)))] = method.body()? else {
+        return None;
+    };
+    (method.is_static()
+        && method.throws().is_empty()
+        && method.annotations().is_empty()
+        && method.param_annotations(parameter).is_empty()
+        && name == type_parameter
+        && method.return_type() == ty
+        && returned == parameter)
+        .then_some(parameter)
+}
+
 pub(crate) fn named_method_for_arity<'a>(
     class: &'a JavaClass,
     member: &str,
@@ -1631,13 +1651,15 @@ fn same_parameters(left: &JavaMethod, right: &JavaMethod) -> bool {
         .eq(right.params().iter().map(|(ty, _)| ty))
 }
 
-fn same_interface_parameters(
+fn same_erased_parameters(
     program: &JavaProgram,
     left: (&JavaClass, &JavaMethod),
     right: (&JavaClass, &JavaMethod),
 ) -> bool {
     let erases_to_object = |(owner, method), ty| {
-        private_interface_type_parameter(owner, method, ty) || root_object_type(program, ty)
+        private_interface_type_parameter(owner, method, ty)
+            || generic_identity_parameter(method).is_some()
+            || root_object_type(program, ty)
     };
     left.1.arity() == right.1.arity()
         && left
@@ -1730,7 +1752,7 @@ pub(crate) fn validate_with_receiver(
                                 members.iter().any(|(parent, _, inherited)| {
                                     parent.full_name() != name
                                         && local.name() == inherited.name()
-                                        && same_interface_parameters(
+                                        && same_erased_parameters(
                                             program,
                                             (c, local),
                                             (parent, inherited),
@@ -1803,8 +1825,12 @@ pub(crate) fn validate_with_receiver(
             if c.methods()[..index].iter().any(|prior| {
                 prior.name() == m.name()
                     && (match (prior.is_constructor(), m.is_constructor()) {
-                        (false, false) if c.is_interface() => {
-                            same_interface_parameters(program, (c, prior), (c, m))
+                        (false, false)
+                            if c.is_interface()
+                                || generic_identity_parameter(prior).is_some()
+                                || generic_identity_parameter(m).is_some() =>
+                        {
+                            same_erased_parameters(program, (c, prior), (c, m))
                         }
                         (true, true) | (false, false) => same_parameters(prior, m),
                         // A constructor and an ordinary method use different call syntax.
@@ -1824,7 +1850,8 @@ pub(crate) fn validate_with_receiver(
                     return Err(error("NORM-EXCEPTION-DECLARATION", &format!("{id} throws {unknown}")));
                 }
             }
-            let shadows_source_type = m.type_parameters().iter().any(|name| {
+            let identity = generic_identity_parameter(m).is_some();
+            let shadows_source_type = !identity && m.type_parameters().iter().any(|name| {
                 let ty = JavaType::Class(name.clone());
                 supported(&ty) || program.find_class(name).is_some()
             });
@@ -1833,12 +1860,13 @@ pub(crate) fn validate_with_receiver(
                 || (!m.annotations().is_empty()
                     && !nullable_text_return(c, m)
                     && !source_class_override(program, c, m))
-                || (!m.is_constructor()
-                    && !matches!(m.return_type(), JavaType::Void)
-                    && !supported(m.return_type()))
-                || m.params()
-                    .iter()
-                    .any(|(t, _)| !supported(t) && !private_interface_type_parameter(c, m, t))
+                || !identity
+                    && ((!m.is_constructor()
+                        && !matches!(m.return_type(), JavaType::Void)
+                        && !supported(m.return_type()))
+                        || m.params().iter().any(|(t, _)| {
+                            !supported(t) && !private_interface_type_parameter(c, m, t)
+                        }))
             {
                 return Err(error("NORM-METHOD-SHAPE", &id));
             }

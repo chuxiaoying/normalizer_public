@@ -957,6 +957,45 @@ impl<'a> Lowering<'a> {
             // Class qualifiers and certified inert singleton fields need no runtime acquisition.
             _ => None,
         };
+        if let Some(parameter) = crate::admission::generic_identity_parameter(method) {
+            crate::admission::instance_member_visible(self.owner, owner, method).then_some(())?;
+            let (domain, value) = self.expression(&args[0], scope)?;
+            let typ = self.signature_type(domain)?;
+            let function = format!("generic:{key}:{typ}");
+            let path = Path::new(owner.source_file())
+                .strip_prefix(self.root)
+                .ok()?
+                .to_str()?;
+            self.functions
+                .entry(function.clone())
+                .or_insert_with(|| Function {
+                    params: vec![Parameter {
+                        name: parameter.into(),
+                        typ: typ.clone(),
+                    }],
+                    returns: typ,
+                    origin: Origin {
+                        path: path.into(),
+                        excerpt: method.name().into(),
+                    },
+                    body: Node::Var {
+                        name: parameter.into(),
+                    },
+                });
+            let arguments = primary
+                .into_iter()
+                .map(|value| CallPart::Discard { value })
+                .chain(std::iter::once(CallPart::Value { value }))
+                .collect();
+            return Some((
+                domain,
+                Node::InvokeArguments {
+                    function,
+                    arguments,
+                    defaults: Vec::new(),
+                },
+            ));
+        }
         // Acquire actuals in the caller's lexical scope. Only lowering the
         // callee's declarations changes the compile-time owner.
         let args = args
