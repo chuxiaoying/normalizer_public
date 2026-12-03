@@ -20,7 +20,7 @@ fn intrinsically_present_text(value: &Expr) -> bool {
     if let Some(literal) = value.as_lit() {
         return literal.is_text();
     }
-    if math::domains::text::is_integer_text(value) {
+    if math::domains::text::is_integer_text(value) || math::domains::text::is_decimal_text(value) {
         return true;
     }
     if matches!(
@@ -1358,6 +1358,19 @@ impl<'a> Engine<'a> {
                 };
                 need(value.ty() == Ty::Integer, "decimal string conversion requires an integer")?;
                 Ok(Value::Term(Ty::Text, math::domains::text::from_integer(value.scalar()?)))
+            }
+            Node::TextFromDecimal { value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Text, b::lit_null()));
+                };
+                need(
+                    value.ty() == Ty::Decimal,
+                    "native numeric text conversion requires an exact number",
+                )?;
+                Ok(Value::Term(
+                    Ty::Text,
+                    math::domains::text::from_decimal(value.scalar()?),
+                ))
             }
             Node::AssertPresentText { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {

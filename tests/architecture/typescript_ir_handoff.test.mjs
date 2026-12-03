@@ -153,6 +153,26 @@ test('native text length observes the acquired parameter, including UTF-16 units
   });
 });
 
+test('numeric interpolation converts the acquired number after both source arms are lowered', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, 'export function run(negative: boolean): string {\n'
+    + '  const amount = negative ? -2 : 0.5;\n'
+    + '  return `USD ${amount}`;\n'
+    + '}');
+  const [acquisition, completion] = bodyOf(lowerModule(root, file + '#run')).steps;
+  assert.equal(acquisition.value.op, 'if');
+  assert.deepEqual(acquisition.value.cond, {op: 'var', name: 'negative'});
+  assert.equal(acquisition.value.then.value.value, '-2');
+  assert.deepEqual(acquisition.value.else, {
+    op: 'const', type: 'decimal', value: {digits: '5', power: -1, negative: false},
+  });
+  assert.deepEqual(completion.value, {
+    op: 'value.text_concat',
+    left: {op: 'const', type: 'text?', value: 'USD '},
+    right: {op: 'value.text_from_decimal', value: {op: 'var', name: acquisition.name}},
+  });
+});
+
 test('a state text length is applied after the declared state leaf is read', t => {
   const file = 'src/Page.ts';
   const root = project(t, file, `/** @N entryState */

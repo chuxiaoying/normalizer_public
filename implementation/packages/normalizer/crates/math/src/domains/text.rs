@@ -19,6 +19,11 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
     if empty(&right) {
         return left;
     }
+    if let Some(choice) = concat_literal_choice(&left, &right, true)
+        .or_else(|| concat_literal_choice(&right, &left, false))
+    {
+        return choice;
+    }
     if let (Some((left_arms, left_else)), Some((right_arms, right_else))) =
         (left.as_total_case_when(), right.as_total_case_when())
     {
@@ -31,6 +36,30 @@ pub fn concat_acquired(left: Expr, right: Expr) -> Expr {
         }
     }
     b::add(left, right)
+}
+
+fn concat_literal_choice(literal: &Expr, choice: &Expr, prepend: bool) -> Option<Expr> {
+    let literal_text = |value: &Expr| value.as_lit().is_some_and(Lit::is_text);
+    if !literal_text(literal) {
+        return None;
+    }
+    let (arms, fallback) = choice.as_total_case_when()?;
+    // Each concatenation can fold to a literal, so the guarded form
+    // removes an operation without duplicating an acquired expression.
+    if !literal_text(fallback) || arms.iter().any(|(_, value)| !literal_text(value)) {
+        return None;
+    }
+    let join = |value: &Expr| {
+        if prepend {
+            b::add(literal.clone(), value.clone())
+        } else {
+            b::add(value.clone(), literal.clone())
+        }
+    };
+    Some(b::case_when(
+        arms.iter().map(|(guard, value)| (guard.clone(), join(value))).collect(),
+        join(fallback),
+    ))
 }
 
 static INTEGER_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
@@ -62,6 +91,43 @@ pub fn from_integer(value: Expr) -> Expr {
 
 pub fn is_integer_text(value: &Expr) -> bool {
     value.as_call().is_some_and(|(key, _)| INTEGER_TEXT.get() == Some(&key))
+}
+
+static DECIMAL_TEXT: std::sync::OnceLock<crate::FuncKey> = std::sync::OnceLock::new();
+
+/// Format the already acquired numeric arm, preserving its original guard.
+pub fn from_decimal(value: Expr) -> Expr {
+    if let Some((arms, fallback)) = value.as_total_case_when() {
+        return b::case_when(
+            arms.iter()
+                .map(|(guard, arm)| (guard.clone(), from_decimal(arm.clone())))
+                .collect(),
+            from_decimal(fallback.clone()),
+        );
+    }
+    let key = *DECIMAL_TEXT.get_or_init(|| {
+        crate::register_func(
+            "normalized.text.native_decimal",
+            vec![Primitive::Composite],
+            Some(Primitive::String),
+            FuncSemantics::pure_function(),
+        )
+    });
+    crate::normalize(b::call(key, vec![value]))
+}
+
+pub fn is_decimal_text(value: &Expr) -> bool {
+    value.as_call().is_some_and(|(key, _)| DECIMAL_TEXT.get() == Some(&key))
+}
+
+pub(crate) fn fold_decimal_text(key: crate::FuncKey, args: &[Expr]) -> Option<Expr> {
+    if DECIMAL_TEXT.get() != Some(&key) {
+        return None;
+    }
+    let [value] = args else {
+        normalizer_feedback::unreachable!("decimal text conversion takes one operand");
+    };
+    super::decimal::text_literal(value).map(b::lit_str)
 }
 
 /// A total choice among literal labels can be compared without inventing a

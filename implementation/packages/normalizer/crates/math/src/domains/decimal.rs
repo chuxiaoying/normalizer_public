@@ -343,3 +343,23 @@ pub fn display_literal(value: BigInt, scale: u32) -> String {
     }
     digits
 }
+
+/// Native TypeScript notation for an exact finite decimal.
+pub(crate) fn text_literal(expr: &Expr) -> Option<String> {
+    let (value, scale) = coefficient(expr)?;
+    let digits = value.magnitude().to_string();
+    let exponent = i64::try_from(digits.len()).ok()? - i64::from(scale) - 1;
+    if (-6..21).contains(&exponent) {
+        return Some(if scale == 0 {
+            value.to_string()
+        } else {
+            display_literal(value, scale)
+        });
+    }
+    let mut significand = digits.trim_end_matches('0').to_owned();
+    if significand.len() > 1 {
+        significand.insert(1, '.');
+    }
+    let sign = if value.sign() == Sign::Minus { "-" } else { "" };
+    Some(format!("{sign}{significand}e{exponent:+}"))
+}

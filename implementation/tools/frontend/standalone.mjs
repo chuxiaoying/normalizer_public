@@ -574,6 +574,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
   const asConcatOperand = ({type, node}) => {
     if (isTextDomain(type)) return node;
     if (type === 'bool') return internal('if', {cond: node, then: slot('true'), else: slot('false')});
+    if (type === 'number') return internal('value.text_from_decimal', {value: node});
     return undefined;
   };
   const lowerCall = (node, lower) => {
@@ -969,7 +970,7 @@ function lowerScalarBody(sf, fn, file, entry, formals, {receiverFields, receiver
       for (const {value, tail} of expr.spans) {
         const acquired = lowerChild(value);
         const piece = asConcatOperand(acquired);
-        if (piece === undefined) fail('template interpolation needs a checked text or Boolean value');
+        if (piece === undefined) fail('template interpolation needs a checked text, Boolean, or number value');
         append(acquired.type === 'text?' ? concatText(slot(''), piece, true) : piece);
         if (tail) append(slot(tail));
       }

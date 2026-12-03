@@ -389,6 +389,10 @@ pub enum Node {
     TextFromInteger {
         value: Box<Node>,
     },
+    #[serde(rename = "value.text_from_decimal")]
+    TextFromDecimal {
+        value: Box<Node>,
+    },
     AssertPresentText {
         value: Box<Node>,
     },
