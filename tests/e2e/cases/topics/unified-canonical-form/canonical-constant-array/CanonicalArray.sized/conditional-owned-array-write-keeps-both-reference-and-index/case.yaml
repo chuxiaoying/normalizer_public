@@ -7,4 +7,8 @@ expected:
     parameters:
       firstArray: {position: 0, type: bool}
       firstSlot: {position: 1, type: bool}
-  R: "CASE WHEN firstArray == firstSlot THEN 9 ELSE 0 END"
+  R: |-
+    CASE
+      WHEN firstArray == firstSlot THEN 9
+      ELSE 0
+    END

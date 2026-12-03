@@ -738,6 +738,7 @@ fn simplify_self(
     let e = boolean::simplify(&e, ctx);
     let e = integer_ranges::canonical_guard(&e, parent, ctx).unwrap_or(e);
     let e = binop_casewhen::simplify(&e, ctx);
+    let e = boolean_domains::simplify_integer_arithmetic(&e, ctx).unwrap_or(e);
     // A total Boolean value can have a cheaper scalar expression with
     // no conditional arms. Try this simplification before choosing among
     // CASE layouts; guarded or partial values remain in their CASE domain.
