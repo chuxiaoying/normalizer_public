@@ -163,6 +163,7 @@ struct Binding {
     initialized_final: bool,
     initialized_local: bool,
     fixed_counter: bool,
+    caught_completion: bool,
     reference_local: Option<usize>,
     blank: Option<BlankLocal>,
 }
@@ -231,6 +232,7 @@ impl Binding {
             initialized_final: false,
             initialized_local: false,
             fixed_counter: false,
+            caught_completion: false,
             reference_local: None,
             blank: None,
         }
@@ -2104,6 +2106,10 @@ impl Admission<'_> {
                 ));
             }
             if let Some(binding) = scope.get(name) {
+                if binding.caught_completion {
+                    return Err(self.diagnostic("NORM-EXPLICIT-THROW",
+                        &format!("reassigning catch variable {name} requires an executable exception object")));
+                }
                 if let Some(id) = binding.reference_local {
                     let first_assignment = binding.blank.is_some_and(|blank| {
                         !blank.assigned_on_some_path && !blank.first_write_needs_proof
@@ -2320,6 +2326,7 @@ impl Admission<'_> {
                         initialized_final: *is_final,
                         initialized_local: true,
                         fixed_counter: false,
+                        caught_completion: false,
                         blank: None,
                     });
                 }
@@ -2344,6 +2351,7 @@ impl Admission<'_> {
                         initialized_final: *is_final && initializer.is_some(),
                         initialized_local: initializer.is_some(),
                         fixed_counter: false,
+                        caught_completion: false,
                         blank: (initializer.is_none()
                             && super::initializer_directive(java_type, name, &body[index + 1..]).is_none())
                             .then_some(BlankLocal {
@@ -2429,6 +2437,7 @@ impl Admission<'_> {
                             initialized_final: false,
                             initialized_local: true,
                             fixed_counter: false,
+                            caught_completion: false,
                             blank: None,
                         };
                         let matched = if pattern.matched_when_true { &mut yes } else { &mut no };
@@ -2615,6 +2624,7 @@ impl Admission<'_> {
                         // models type-only exception objects; in particular a
                         // multi-catch binding is implicitly final in Java.
                         binding.initialized_final = handler.exception_classes().len() > 1;
+                        binding.caught_completion = true;
                         handler_scope.insert(handler.var_name().into(), binding);
                         self.block(handler.body(), &mut handler_scope)?;
                     }
@@ -3086,6 +3096,7 @@ pub(super) fn validate(
                 initialized_final: method.is_final_parameter(name),
                 initialized_local: true,
                 fixed_counter: false,
+                caught_completion: false,
                 blank: None,
             };
             (name.clone(), binding)

@@ -126,7 +126,7 @@ pub(super) struct Engine<'a> {
     pub(super) state_roots: BTreeMap<String, i64>,
     pub(super) checked_ports: BTreeMap<String, actions::CheckedPort>,
     pub(super) pending_completions: BTreeMap<u64, std::sync::Arc<port_completion::PortSpec>>,
-    pub(super) caught_exceptions: Option<Vec<realtime_state::CompletionAlternative>>,
+    pub(super) caught_exceptions: Vec<Vec<realtime_state::CompletionAlternative>>,
     /// Catch/finally can observe local slots after an abrupt completion.
     pub(super) retain_abrupt_frame: bool,
     pub(super) next_binding: u64,

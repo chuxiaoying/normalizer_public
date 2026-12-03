@@ -1647,14 +1647,10 @@ impl Lowering<'_> {
                                 .collect::<BTreeSet<_>>()
                                 .into_iter()
                                 .collect();
+                            let mut lexical = scope.clone();
+                            lexical.remove(catch.var_name());
                             let (steps, terminates) =
-                                if crate::admission::rethrows_caught_value(catch) {
-                                    (vec![Action::Rethrow], true)
-                                } else {
-                                    let mut lexical = scope.clone();
-                                    lexical.remove(catch.var_name());
-                                    self.statements(catch.body(), &mut lexical, returns, key)?
-                                };
+                                self.statements(catch.body(), &mut lexical, returns, key)?;
                             handlers.push(HandlerArm {
                                 classes,
                                 body: steps,
@@ -1678,6 +1674,10 @@ impl Lowering<'_> {
                         );
                         (handle, exits)
                     }
+                }
+                S::Throw(J::Ident(_)) => {
+                    let enclosing_handlers = self.evidence.call_site_bindings.rethrow_depth(statement)?;
+                    (Action::Rethrow { enclosing_handlers }, true)
                 }
                 S::Throw(expression) => {
                     let (class, payload) = if let Some((class, message)) =

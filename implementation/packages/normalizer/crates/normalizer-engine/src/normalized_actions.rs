@@ -969,12 +969,13 @@ impl Engine<'_> {
             self.realtime_throws.truncate(before);
             self.realtime_completion = Completion::Continue;
             self.action_path = math::normalize(b::and(path.clone(), guard.clone()));
-            let enclosing = self.caught_exceptions.replace(caught);
             let mut handler_frame = env.clone();
             self.merge_frame_slots(&mut handler_frame, &protected_frame, &b::lit_bool(true))?;
-            self.action_steps_with_live_frames(handler, &mut handler_frame, returns)?;
+            self.caught_exceptions.push(caught);
+            let executed = self.action_steps_with_live_frames(handler, &mut handler_frame, returns);
+            self.caught_exceptions.pop();
+            executed?;
             self.merge_frame_slots(&mut finished_frame, &handler_frame, &guard)?;
-            self.caught_exceptions = enclosing;
             for mut alt in self.realtime_completion.clone().alternatives() {
                 alt.guard = math::normalize(b::and(guard.clone(), alt.guard));
                 exits.push(alt);
@@ -2056,15 +2057,14 @@ impl Engine<'_> {
                         .replace_continue(Completion::ThrowValue(value));
                     break;
                 }
-                Action::Rethrow => {
-                    let caught = self.caught_exceptions.as_ref().unwrap_or_else(|| {
+                Action::Rethrow { enclosing_handlers } => {
+                    let caught = self.caught_exceptions.iter().rev().nth(*enclosing_handlers).unwrap_or_else(|| {
                         normalizer_feedback::unreachable!(
-                            "a source rethrow is inside its catch handler"
+                            "a source rethrow binds an active lexical handler"
                         )
                     });
-                    self.realtime_completion = self.realtime_completion.replace_continue(
-                        realtime_state::Completion::from_alternatives(caught.clone()),
-                    );
+                    self.realtime_completion = self.realtime_completion
+                        .replace_continue_with_alternatives(caught.clone());
                     break;
                 }
             }

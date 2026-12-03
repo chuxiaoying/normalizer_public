@@ -1117,7 +1117,11 @@ pub enum Action {
     ThrowValue {
         value: Node,
     },
-    Rethrow,
+    Rethrow {
+        /// Source lowering binds this throw to its matching lexical handler.
+        #[serde(skip)]
+        enclosing_handlers: usize,
+    },
 }
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -1298,7 +1302,7 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     let mut tasks = BTreeMap::new();
     for action in steps {
         match action {
-            Action::Rethrow | Action::LocalIr { .. } => {}
+            Action::Rethrow { .. } | Action::LocalIr { .. } => {}
             Action::WriteState { value, .. }
             | Action::Let { value, .. }
             | Action::Return { value } => assert_closed_expression(value),

@@ -721,7 +721,7 @@ fn rethrow_preserves_caught_exception() {
     let rethrown = run(vec![Action::Catch {
         classes: vec![class.into()],
         body: vec![throw()],
-        handler: vec![Action::Rethrow],
+        handler: vec![Action::Rethrow { enclosing_handlers: 0 }],
     }])
     .unwrap();
     assert_eq!(rethrown, direct);

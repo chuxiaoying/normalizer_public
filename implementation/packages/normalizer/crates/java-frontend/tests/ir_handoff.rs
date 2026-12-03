@@ -1966,10 +1966,44 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
     let [handler] = handlers.as_slice() else {
         panic!("expected one catch");
     };
-    assert!(matches!(handler.body.as_slice(), [Action::Rethrow]));
+    assert!(matches!(handler.body.as_slice(), [Action::Rethrow { enclosing_handlers: 0 }]));
     assert!(
         matches!(cleanup.as_slice(), [Action::Discard { value: Node::UnavailableCall { target, .. } }] if target == "Entry.finish")
     );
+}
+
+#[test]
+fn rethrow_from_a_nested_handler_names_the_original_catch_depth() {
+    let lowered = lower(
+        r#"class RecoveryFailed extends RuntimeException {}
+           class Entry {
+               static int run() {
+                   try { throw new RuntimeException("original"); }
+                   catch (RuntimeException original) {
+                       try { throw new RecoveryFailed(); }
+                       catch (RecoveryFailed recovery) { throw original; }
+                   }
+               }
+           }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected both the original throw and the recovery handler");
+    };
+    let [Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected the original protected region");
+    };
+    assert!(matches!(body.as_slice(), [Action::Throw { class, payload: Some(_) }]
+        if class == "java.lang.RuntimeException"));
+    let [outer] = handlers.as_slice() else {
+        panic!("expected the original capture");
+    };
+    let [Action::Handle { body, handlers }] = outer.body.as_slice() else {
+        panic!("expected the recovery throw under the original capture");
+    };
+    assert!(matches!(body.as_slice(), [Action::Throw { class, payload: None }]
+        if class == "RecoveryFailed"));
+    assert!(matches!(handlers.as_slice(), [handler]
+        if matches!(handler.body.as_slice(), [Action::Rethrow { enclosing_handlers: 1 }])));
 }
 
 #[test]

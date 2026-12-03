@@ -1216,6 +1216,7 @@ pub(crate) struct CallSiteBindings {
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
     field_progress_limits: BTreeMap<usize, (usize, usize)>,
     resource_references: BTreeMap<usize, String>,
+    rethrow_depths: BTreeMap<usize, usize>,
 }
 
 #[derive(Clone, Copy)]
@@ -1232,6 +1233,10 @@ struct CallSiteBinding {
 }
 
 impl CallSiteBindings {
+    pub(crate) fn rethrow_depth(&self, statement: &S) -> Option<usize> {
+        self.rethrow_depths.get(&Self::site(statement)).copied()
+    }
+
     fn site<T>(node: &T) -> usize {
         std::ptr::from_ref(node) as usize
     }
@@ -1645,6 +1650,8 @@ pub(crate) fn validate_with_receiver(
             assembled_constructor: (closed_receiver && m.is_constructor()).then_some(owner),
             resolved: exception_bindings.entry(id.clone()).or_default(),
             unproved_declared_loop: None,
+            active_handlers: Vec::new(),
+            rethrow_depths: &mut call_site_bindings.rethrow_depths,
         };
         let structure = (|| {
             if m.initializes_instance() {
@@ -2110,6 +2117,8 @@ struct CatchAdmission<'a> {
     parents: &'a BTreeMap<String, String>,
     assembled_constructor: Option<&'a JavaClass>,
     resolved: &'a mut BTreeMap<String, String>,
+    active_handlers: Vec<String>,
+    rethrow_depths: &'a mut BTreeMap<usize, usize>,
 }
 impl CatchAdmission<'_> {
     fn bind(&mut self, at: &str, raw: &str) -> Result<String, String> {
@@ -2273,9 +2282,9 @@ fn statements(
                         alternatives.push(class);
                     }
                     prior_types.extend(alternatives);
-                    if !rethrows_caught_value(handler) {
-                        statements(handler.body(), at, calls, catch_admission)?;
-                    }
+                    catch_admission.active_handlers.push(handler.var_name().into());
+                    statements(handler.body(), at, calls, catch_admission)?;
+                    catch_admission.active_handlers.pop();
                 }
                 if let Some(finally) = finally_block {
                     statements(finally, at, calls, catch_admission)?;
@@ -2375,6 +2384,12 @@ fn statements(
                 ..
             } => expr(value, at, calls)?,
             S::Throw(E::Lit(JavaLit::Null)) => (),
+            S::Throw(E::Ident(name)) => {
+                let depth = catch_admission.active_handlers.iter().rev()
+                    .position(|bound| bound == name)
+                    .ok_or_else(|| error("NORM-EXPLICIT-THROW", at))?;
+                catch_admission.rethrow_depths.insert(CallSiteBindings::site(stmt), depth);
+            }
             S::Throw(e) => {
                 if let Some((_, message)) = native_throw_source(catch_admission.program, e) {
                     if let Some(message) = message {

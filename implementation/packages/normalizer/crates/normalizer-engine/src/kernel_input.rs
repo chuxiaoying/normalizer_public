@@ -278,7 +278,7 @@ impl Loaded {
             state_roots: BTreeMap::new(),
             checked_ports,
             pending_completions: BTreeMap::new(),
-            caught_exceptions: None,
+            caught_exceptions: Vec::new(),
             retain_abrupt_frame: false,
             next_binding: 0,
             heap: Heap::new(),
