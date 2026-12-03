@@ -1,0 +1,7 @@
+intent: "非零十进制有效数被极大的负指数缩小时，Java 原生 double 会舍为零，源码数值准入须拒绝。"
+entry: src/Balance.java#Balance.addFee
+reject:
+  fragments:
+    - "[NORM-NUMBER-LITERAL]"
+    - kind=PREPROCESS_REQUIRED
+    - would round to infinity or zero

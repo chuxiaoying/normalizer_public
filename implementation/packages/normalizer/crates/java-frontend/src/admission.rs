@@ -5,7 +5,6 @@ use normalizer_feedback::Invariant as _;
 use normalizer_ir::exception_catalog::builtin_exception;
 pub(crate) use normalizer_ir::exception_catalog::{
     builtin_exception_name, builtin_exception_names, native_text_exception_type, subtype,
-    RUNTIME_EXCEPTION,
 };
 pub(crate) mod affine_recursion;
 pub(crate) mod entry_binding;
@@ -164,7 +163,6 @@ fn scalar(t: &JavaType) -> bool {
 pub(crate) fn plain_source_interface(class: &simulator_parser::JavaClass) -> bool {
     class.is_interface()
         && class.fields().iter().all(static_constants::is_int_constant_declaration)
-        && (!class.methods().is_empty() || !class.interfaces().is_empty())
         && class.methods().iter().all(|method| {
             let has_correct_body = if method.is_static() || method.is_private() {
                 method.body().is_some() && !method.is_default()
@@ -252,27 +250,67 @@ pub(crate) fn implicit_record_accessor(class: &JavaClass, member: &str, arity: u
         && source_record_accessor(class, member, arity).is_some()
 }
 
-pub(crate) fn plain_source_data_method(class: &JavaClass, method: &JavaMethod) -> bool {
-    if {
-        let condition = method.is_static();
-        if !condition {
-            normalizer_feedback::expect_condition(
-                (method.body().is_none()),
-                false,
-                "unobserved condition R4",
-            );
+/// Check the source shape of a terminal protected suite. The engine, not
+/// admission, supplies the local frame at each return or throw.
+fn closed_terminal_block(body: &[S]) -> bool {
+    fn isolated(statement: &S) -> bool {
+        match statement {
+            S::VarDecl {
+                initializer: Some(_),
+                ..
+            }
+            | S::Throw(_)
+            | S::Return(_)
+            | S::Assign {
+                target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
+                ..
+            } => true,
+            S::Block(body) => body.iter().all(isolated),
+            // This only checks that the prefix has no unhandled regional
+            // transfer. The common engine still acquires the test and
+            // proves a finite execution before offering a completion.
+            S::While { cond, body } if local_pre_test_operand(cond) => body.iter().all(isolated),
+            S::If {
+                then_block,
+                else_block,
+                ..
+            } => {
+                then_block.iter().all(isolated)
+                    && else_block
+                        .as_ref()
+                        .is_none_or(|other| other.iter().all(isolated))
+            }
+            _ => false,
         }
-        condition
-    } {
+    }
+    let Some((last, prefix)) = body.split_last() else {
         return false;
-    }
-    if method.is_constructor() {
-        return true;
-    }
-    if source_record_accessor(class, method.name(), method.arity()).is_some() {
-        return true;
-    }
-    direct_source_setter_field(class, method).is_some()
+    };
+    prefix.iter().all(isolated)
+        && match last {
+            S::Return(_) | S::Throw(_) => true,
+            S::Block(body) => closed_terminal_block(body),
+            S::If {
+                then_block,
+                else_block: Some(other),
+                ..
+            } => closed_terminal_block(then_block) && closed_terminal_block(other),
+            // With no resource setup and no continuing handler, a nested
+            // protected region cannot fall through. A finally can preserve
+            // or replace its completion, not turn it into fallthrough.
+            // Its independent admission and IR slots are checked as usual.
+            S::Try {
+                resource: None,
+                body,
+                catches,
+                ..
+            } => {
+                { normalizer_feedback::expect_condition((closed_terminal_block(body)), true, "unobserved condition R12"); catches
+                        .iter()
+                        .all(|handler| closed_terminal_block(handler.body())) }
+            }
+            _ => false,
+        }
 }
 
 fn same_receiver_cast(owner: &JavaClass, expression: &E) -> bool {
@@ -374,7 +412,7 @@ fn extends_interface(program: &JavaProgram, child: &JavaClass, ancestor: &str) -
 // Collect effective declarations by signature, not by declaration order.
 // A more-specific abstract declaration shadows a default just as a more-
 // specific default does. Unrelated maximal declarations are not discarded.
-fn effective_interface_members<'a>(
+pub(crate) fn effective_interface_members<'a>(
     program: &'a JavaProgram,
     roots: impl IntoIterator<Item = &'a JavaClass>,
 ) -> Option<Vec<InterfaceMember<'a>>> {
@@ -697,6 +735,7 @@ pub(crate) fn source_layouts(
     program: &JavaProgram,
     receiver: Option<&entry_binding::SourceReceiver>,
     constants: &mut static_constants::StaticConstants,
+    exceptions: &BTreeMap<String, String>,
 ) -> Result<BTreeMap<String, BTreeMap<String, String>>, String> {
     let mut layouts = BTreeMap::new();
     for class in program.classes() {
@@ -705,9 +744,7 @@ pub(crate) fn source_layouts(
         {
             return Err(error("NORM-STATIC-INITIALIZER", &class.full_name()));
         }
-        if admitted_exception_fields(program, class).is_some()
-            || generic_product::prove(class).is_some()
-        {
+        if generic_product::prove(class).is_some() {
             continue;
         }
         let declared_fields = class.fields().iter().chain(class.record_static_fields());
@@ -722,6 +759,7 @@ pub(crate) fn source_layouts(
         }
         let mut fields = BTreeMap::new();
         let mut declared_field_names = BTreeSet::new();
+        let exception = exceptions.contains_key(&class.full_name());
         let mut constant_widths = BTreeMap::new();
         for field in declared_fields {
             if !declared_field_names.insert(field.name()) {
@@ -761,7 +799,7 @@ pub(crate) fn source_layouts(
                     accepts_field_initializer(field.java_type(), value)
                 }
             });
-            if field.is_static()
+            if field.is_static() && (!exception || field.has_initializer())
                 || field.is_final()
                     && !class.is_record()
                     && !wired
@@ -770,11 +808,17 @@ pub(crate) fn source_layouts(
                 || !initializer_ok
                 || !annotation_ok
             {
-                return Err(error("NORM-FIELD-DECLARATION", &class.full_name()));
+                let code = if exception {
+                    "NORM-EXCEPTION-DECLARATION"
+                } else {
+                    "NORM-FIELD-DECLARATION"
+                };
+                return Err(error(code, &class.full_name()));
             }
             let ty = match field.java_type() {
                 t if integral(t) => "number",
-                t if entry_state(class, field) && numeric_array(t) => "seq<number>",
+                t if state && native_decimal_type(t) => "decimal",
+                t if state && numeric_array(t) => "seq<number>",
                 JavaType::Primitive(n) if n == "boolean" => "bool",
                 JavaType::Class(n) if n == "String" || n == "java.lang.String" => "text?",
                 JavaType::Class(n)
@@ -790,7 +834,11 @@ pub(crate) fn source_layouts(
             fields.insert(field.name().into(), ty.into());
         }
         constants.record(class, constant_widths);
-        layouts.insert(class.full_name(), fields);
+        // A declared failure class identifies a completion. Its source fields
+        // alone do not declare a DTO or an external payload.
+        if !exception {
+            layouts.insert(class.full_name(), fields);
+        }
     }
     Ok(layouts)
 }
@@ -954,47 +1002,6 @@ pub(crate) fn exception_name(
     let lexical = format!("{owner}.{name}");
     parents.contains_key(&lexical).then_some(lexical)
 }
-/// An admitted declaration shape, not evidence that a port returns an external payload.
-fn admitted_exception_fields(
-    program: &JavaProgram,
-    class: &simulator_parser::JavaClass,
-) -> Option<&'static str> {
-    if !matches!(
-        class.supertype(),
-        Some("RuntimeException" | RUNTIME_EXCEPTION)
-    ) {
-        return None;
-    }
-    let [field] = class.fields() else {
-        return None;
-    };
-    let field = Some(field).filter(|field| {
-        field.name() == "payload"
-            && !field.is_static()
-            && !field.is_final()
-            && !field.has_initializer()
-    })?;
-    match field.java_type() {
-        JavaType::Class(name)
-            if matches!(name.as_str(), "String" | "java.lang.String")
-                && official_marker(class, field.annotations(), NULLABLE) =>
-        {
-            Some("text?")
-        }
-        ty if integral(ty) && field.annotations().is_empty() => Some("number"),
-        JavaType::Class(name)
-            if field.annotations().is_empty()
-                && (name == "java.lang.Object"
-                    || name == "Object" && program.find_class(name).is_none()) =>
-        // A broad value field is not a declared external payload
-        // contract. Preserve the exception class; never invent data.
-        {
-            Some("unit")
-        }
-        _ => None,
-    }
-}
-
 pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String, String>, String> {
     let mut parents = BTreeMap::new();
     for class in program.classes() {
@@ -1014,11 +1021,7 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
             return Err(error("NORM-EXCEPTION-SHADOW", &class.full_name()));
         }
         if let Some(parent) = class.supertype() {
-            if (!class.fields().is_empty() && admitted_exception_fields(program, class).is_none())
-                || !class.methods().is_empty()
-                || !class.annotations().is_empty()
-                || !class.interfaces().is_empty()
-            {
+            if !class.methods().is_empty() || !class.annotations().is_empty() {
                 return Err(error("NORM-EXCEPTION-DECLARATION", &class.full_name()));
             }
             parents.insert(class.full_name(), parent.to_string());
@@ -1046,69 +1049,6 @@ pub(crate) fn source_exceptions(program: &JavaProgram) -> Result<BTreeMap<String
     }
     Ok(parents)
 }
-/// Check the source shape of a terminal protected suite. The engine, not
-/// admission, supplies the local frame at each return or throw.
-fn closed_terminal_block(body: &[S]) -> bool {
-    fn isolated(statement: &S) -> bool {
-        match statement {
-            S::VarDecl {
-                initializer: Some(_),
-                ..
-            }
-            | S::Throw(_)
-            | S::Return(_)
-            | S::Assign {
-                target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
-                ..
-            } => true,
-            S::Block(body) => body.iter().all(isolated),
-            // This only checks that the prefix has no unhandled regional
-            // transfer. The common engine still acquires the test and
-            // proves a finite execution before offering a completion.
-            S::While { cond, body } if local_pre_test_operand(cond) => body.iter().all(isolated),
-            S::If {
-                then_block,
-                else_block,
-                ..
-            } => {
-                then_block.iter().all(isolated)
-                    && else_block
-                        .as_ref()
-                        .is_none_or(|other| other.iter().all(isolated))
-            }
-            _ => false,
-        }
-    }
-    let Some((last, prefix)) = body.split_last() else {
-        return false;
-    };
-    prefix.iter().all(isolated)
-        && match last {
-            S::Return(_) | S::Throw(_) => true,
-            S::Block(body) => closed_terminal_block(body),
-            S::If {
-                then_block,
-                else_block: Some(other),
-                ..
-            } => closed_terminal_block(then_block) && closed_terminal_block(other),
-            // With no resource setup and no continuing handler, a nested
-            // protected region cannot fall through. A finally can preserve
-            // or replace its completion, not turn it into fallthrough.
-            // Its independent admission and IR slots are checked as usual.
-            S::Try {
-                resource: None,
-                body,
-                catches,
-                ..
-            } => {
-                { normalizer_feedback::expect_condition((closed_terminal_block(body)), true, "unobserved condition R12"); catches
-                        .iter()
-                        .all(|handler| closed_terminal_block(handler.body())) }
-            }
-            _ => false,
-        }
-}
-
 pub(crate) fn rethrows_caught_value(handler: &simulator_parser::ast::CatchClause) -> bool {
     matches!(handler.body(), [S::Throw(E::Ident(name))] if name == handler.var_name())
 }
@@ -1122,43 +1062,6 @@ pub(crate) fn type_only_throw_name<'a>(statement: &'a S) -> Option<&'a str> {
         }) if args.is_empty() => Some(class),
         _ => None,
     }
-}
-
-// A continuing protected block may update closed slots and known storage.
-// Scope, type and checked control flow are enforced separately.
-fn continuing_try_body(body: &[S]) -> bool {
-    body.iter().all(|statement| match statement {
-        S::Assign {
-            target: E::Ident(_) | E::FieldAccess { .. } | E::ArrayAccess { .. },
-            ..
-        }
-        | S::Throw(_)
-        | S::ScopedLoopBreak
-        | S::ScopedLoopContinue => true,
-        S::If {
-            then_block,
-            else_block,
-            ..
-        } => {
-            continuing_try_body(then_block) && else_block.as_deref().is_none_or(continuing_try_body)
-        }
-        _ => false,
-    })
-}
-fn validate_protected_try(
-    body: &[S],
-    catches: &[simulator_parser::ast::CatchClause],
-    id: &str,
-) -> Result<(), String> {
-    let closed_handlers = catches.iter().all(|handler| {
-        closed_terminal_block(handler.body()) || continuing_try_body(handler.body())
-    });
-    let terminal = closed_terminal_block(body);
-    let continuing = continuing_try_body(body);
-    if closed_handlers && (terminal || continuing) {
-        return Ok(());
-    }
-    Err(error("NORM-CATCH-BODY", id))
 }
 
 /// A call-site proof stays inside the one parsed program. The transient
@@ -1402,7 +1305,7 @@ pub(crate) fn validate_with_receiver(
     }
     let exceptions = source_exceptions(program)?;
     let mut static_constants = static_constants::StaticConstants::default();
-    let layouts = source_layouts(program, receiver, &mut static_constants)?;
+    let layouts = source_layouts(program, receiver, &mut static_constants, &exceptions)?;
     let ports = source_ports::declarations(program, &exceptions)?;
     if let Some(instance) = instance {
         external_polling::validate_entry(instance, locator, &ports)?;
@@ -2141,17 +2044,9 @@ fn statements(
                         catch_admission,
                     )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission.rs:2008:1", None, None));
                     calls.push((SourceCall::Resolved(close), 0));
-                    if catches.is_empty()
-                        && !closed_terminal_block(body)
-                        && !continuing_try_body(body)
-                    {
-                        return Err(error("NORM-CATCH-BODY", at));
-                    }
                 }
-                if resource.is_none() || !catches.is_empty() {
-                    // The parser requires a handler or finally on every resource-free try.
-                    validate_protected_try(body, catches, at)?;
-                }
+                // Protected code and handlers use the same statement contracts as other
+                // lexical scopes. Their region controls which completion runs next.
                 statements(body, at, calls, catch_admission)?;
                 let mut prior_types: Vec<String> = Vec::new();
                 for handler in catches {
@@ -2329,11 +2224,12 @@ fn statements(
             }
             S::ForEach {
                 var_type,
-                var_name,
                 iterable,
                 body,
-            } if integral(var_type) && array_sum(var_name, body).is_some() => {
+                ..
+            } if integral(var_type) || var_type.is_inferred_local() => {
                 expr(iterable, at, calls)?;
+                statements(body, at, calls, catch_admission)?;
             }
             S::DoWhile { cond, body } => {
                 // Acquire the body first; the shared runtime checks whether
@@ -2376,11 +2272,6 @@ pub(crate) fn field_compound_rhs(value: &E) -> Option<(B, &E)> {
         raise(Unexpected, "unobserved path R24", None, None)
     };
     matches!(left.as_ref(), E::FieldAccess { .. }).then_some((*op, right.as_ref()))
-}
-
-// Index eligibility is checked by the static type pass, not its syntax.
-fn source_array_read(target: &E) -> bool {
-    matches!(target, E::Ident(_)) || inline_int_array_initializer(target)
 }
 
 // Match one full accumulator update and reject every other loop shape at
@@ -2444,20 +2335,6 @@ pub(crate) fn int_array_component(ty: &JavaType) -> bool {
         JavaType::Array(element) => int_array_component(element),
         _ => java_int(ty),
     }
-}
-
-fn inline_int_array_initializer(e: &E) -> bool {
-    (match e {
-        E::ArrayInitializer { element_type, .. } => {
-            normalizer_feedback::expect_condition(
-                (java_int(element_type)),
-                true,
-                "unobserved condition R25",
-            );
-            true
-        }
-        _ => false,
-    })
 }
 
 // This zero-iteration proof slice covers source local expressions. Call-
@@ -2571,7 +2448,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         E::ArrayInitializer {
             element_type,
             elements,
-        } if int_array_component(element_type) => {
+        } if integral(element_type) || int_array_component(element_type) => {
             for element in elements {
                 expr(element, at, calls)?;
             }
@@ -2583,7 +2460,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
             expr(length, at, calls)?;
         }
         E::FieldAccess { target, .. } => expr(target, at, calls)?,
-        E::ArrayAccess { target, index } if source_array_read(target) => {
+        E::ArrayAccess { target, index } => {
             expr(target, at, calls)?;
             expr(index, at, calls)?;
         }

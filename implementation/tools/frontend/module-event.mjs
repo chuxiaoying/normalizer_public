@@ -2,7 +2,7 @@
 // completion of the request it waits for. Inputs bind to actual formals.
 import ts from 'typescript';
 import { expectCondition, panic } from '../diagnostics/internal.mjs';
-import { normalizerMarkers, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
+import { closedErrorDeclaration, normalizerMarkers, rejectionNames, retainStateField, singleAnnotatedBinding, stateBinding } from './module-projection.mjs';
 import { definedModuleExport, exactDecimalToken, exactIntegerLiteral, isLocalExportList, isNullableTextType, parseSourceModule, staticMemberName, textWireValue, unreferencedName, unwrapParens } from './source-syntax.mjs';
 import { localDirectives } from './local-directives.mjs';
 import { assertTypeScript, typeScriptProgram } from './typed-module.mjs';
@@ -34,44 +34,6 @@ function closedFormals(formals, role, checker, domain = p => hostType(p.type, ch
     }
     return {name: p.name.text, type: domain(p, index), declaration: p};
   });
-}
-
-function closedClassDeclaration(declared, checker, sf, {requireError = false} = {}) {
-  if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
-      || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
-  const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
-  if (!heritage.length) return !requireError;
-  return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
-    && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
-      declaration => declaration.getSourceFile().isDeclarationFile);
-}
-
-function rejectionNames(method, checker, sf) {
-  const names = [];
-  const tags = [...ts.getJSDocTags(method)];
-  // TypeScript treats a comment on the opening brace's line as trailing trivia.
-  // At the first member it can only qualify that member, never a preceding one.
-  if (method === method.parent.members[0]) {
-    ts.forEachTrailingCommentRange(sf.text, method.pos, (start, end) => {
-      const doc = ts.parseIsolatedJSDocComment(sf.text, start, end - start)?.jsDoc;
-      if (doc?.tags) tags.push(...doc.tags);
-    });
-  }
-  for (const tag of tags) {
-    if (tag.tagName.text !== 'N') continue;
-    const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
-    if (!name || names.includes(name)) fail('external method requires explicit, nonduplicate @N rejects ErrorType tags');
-    const declared = checker.resolveName(name, method, ts.SymbolFlags.Value, false)?.valueDeclaration;
-    if (!declared && name === 'ExternalFailure') {
-      names.push(name);
-      continue;
-    }
-    if (!closedClassDeclaration(declared, checker, sf, {requireError: true})) {
-      fail('unresolved project exception declaration ' + name);
-    }
-    names.push(name);
-  }
-  return names;
 }
 
 export function readModuleEvent(modulePath, text, entryName, physicalPath = modulePath, options = {}) {
@@ -146,7 +108,9 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (!marks.size) {
       if (ts.isFunctionDeclaration(st) || ts.isTypeAliasDeclaration(st) || ts.isInterfaceDeclaration(st)
           || isLocalExportList(st) || isOfficialNamespaceImport(st)
-          || closedClassDeclaration(st, checker, sf)) continue;
+          || closedErrorDeclaration(st, checker, sf)
+          || ts.isClassDeclaration(st) && !st.members.length
+            && !st.heritageClauses?.length && !st.modifiers?.some(ts.isDecorator)) continue;
       if (synchronous && ts.isVariableStatement(st)) {
         fail('synchronous event module data requires a declared source role, such as @N entryState');
       }
@@ -184,7 +148,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         params: closedFormals(method.parameters, 'external port', checker).map(({name, type}) => ({name, type})),
         returns: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'void' : hostType(promiseValue(method.type), checker),
         effect: method.type?.kind === ts.SyntaxKind.VoidKeyword ? 'sync' : 'async-barrier',
-        throws: rejectionNames(method, checker, sf),
+        throws: rejectionNames(method, checker, sf, fail),
       });
     }
   }

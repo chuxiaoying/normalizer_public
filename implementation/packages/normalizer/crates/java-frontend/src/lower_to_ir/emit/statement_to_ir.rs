@@ -24,6 +24,58 @@ fn fresh_assignment_slot(scope: &Scope, stem: &str) -> Option<String> {
 }
 
 impl Lowering<'_> {
+    fn decimal_sum_projection(
+        &self,
+        query: &normalizer_ir::local::relation::Query,
+        projection: &normalizer_ir::local::relation::Scalar,
+        scope: &Scope,
+    ) -> bool {
+        use normalizer_ir::local::relation::{Clause, Op, Scalar};
+        use normalizer_feedback::Invariant as _;
+
+        fn is_decimal(value: &Scalar, path_is_decimal: &impl Fn(&[String]) -> bool) -> bool {
+            match value {
+                Scalar::Path(path) => path_is_decimal(path),
+                Scalar::Binary(Op::Add | Op::Sub | Op::Mul, left, right) => {
+                    is_decimal(left, path_is_decimal) || is_decimal(right, path_is_decimal)
+                }
+                _ => false,
+            }
+        }
+
+        let mut bindings = BTreeMap::new();
+        let path_is_decimal = |path: &[String], bindings: &BTreeMap<&str, bool>| {
+            let (root, fields) = path.split_first().expect_invariant("parsed row path has an identifier");
+            if let [name] = path {
+                if let Some(&decimal) = bindings.get(name.as_str()) {
+                    return decimal;
+                }
+            }
+            let owner = if root == &query.alias {
+                match scope.get(&query.source) {
+                    Some(Domain::Rows(layout) | Domain::RecordArray(layout)) => {
+                        Some(Domain::Object(*layout))
+                    }
+                    _ => None,
+                }
+            } else {
+                scope.get(root).copied()
+            };
+            let ty = fields.iter().fold(owner, |owner, field| match owner {
+                Some(Domain::Object(layout)) => self.layout_field(layout, field),
+                _ => None,
+            });
+            matches!(ty, Some(Domain::Decimal | Domain::NativeDecimal))
+        };
+        for clause in &query.clauses {
+            if let Clause::Let(name, value) = clause {
+                let decimal = is_decimal(value, &|path| path_is_decimal(path, &bindings));
+                bindings.insert(name.as_str(), decimal);
+            }
+        }
+        is_decimal(projection, &|path| path_is_decimal(path, &bindings))
+    }
+
     pub(super) fn statements(
         &mut self,
         statements: &[S],
@@ -341,6 +393,16 @@ impl Lowering<'_> {
                     use normalizer_ir::local::relation::{Operation, RowOperation};
                     let destination = scope.get(&query.binding).copied()?;
                     let source = scope.get(&query.source).copied();
+                    if let Operation::OnRows(RowOperation::Sum(value)) = &query.operation {
+                        if destination == Domain::Integer
+                            && self.decimal_sum_projection(query, value, scope)
+                        {
+                            return self.refuse(
+                                "NORM-PROJECT",
+                                "an integer destination cannot hold a decimal sum",
+                            );
+                        }
+                    }
                     if let (
                         Operation::OnRows(RowOperation::EagerPath { link, leaf }),
                         Domain::Array,
@@ -405,7 +467,7 @@ impl Lowering<'_> {
                             Operation::NestedSum { .. },
                             Domain::Integer,
                             Some(Domain::NestedArray),
-                        ) if self.entry_target == key => (None, None),
+                        ) => (None, None),
 
                         (
                             Operation::OnRows(RowOperation::Project(_)),
@@ -478,10 +540,9 @@ impl Lowering<'_> {
                     first,
                     remaining,
                 }) => {
-                    if scope.get(binding) != Some(&Domain::Integer)
-                        || std::iter::once(first)
-                            .chain(remaining)
-                            .any(|(source, _)| !matches!(scope.get(source), Some(Domain::Rows(_))))
+                    if std::iter::once(first)
+                        .chain(remaining)
+                        .any(|(source, _)| !matches!(scope.get(source), Some(Domain::Rows(_))))
                     {
                         return self.refuse(
                             "NORM-PROJECT",
@@ -606,7 +667,14 @@ impl Lowering<'_> {
                         }
                     }
                     if let J::ArrayAccess { target, index } = target {
-                        let (Domain::Array, array) = self.expression(target, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:606:29", None, None) };
+                        let (domain, array) = self.expression(target, scope)?;
+                        // A simple store has passed Java assignment conversion. A compound
+                        // store to a narrow component also needs its implicit conversion.
+                        if domain != Domain::Array
+                            && !matches!(domain, Domain::NonIntArray(_) if !is_compound)
+                        {
+                            return None;
+                        }
                         let (Domain::Integer, index) = self.expression(index, scope)? else { raise(PanicKind::Unexpected, "unobserved path R111", None, None) };
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
@@ -658,7 +726,7 @@ impl Lowering<'_> {
                         }
                         continue;
                     }
-                    if let (Some(layout), J::Ident(field)) = (self.receiver_layout, target) {
+                    if let (Some(ReceiverLayout::Object(layout)), J::Ident(field)) = (self.receiver_layout, target) {
                         let expected = self.layout_field(layout, field)?;
                         let value = (Self::assignment(
                             self.program,
@@ -726,8 +794,8 @@ impl Lowering<'_> {
                                     J::Ident(name) => {
                                         if !(scope.contains_key(name)) {
                                             normalizer_feedback::expect_condition(
-                                                (self.receiver_layout.is_some_and(|layout| {
-                                                    self.layout_field(layout, name).is_some()
+                                                (self.receiver_layout.is_some_and(|receiver| {
+                                                    self.layout_field(receiver.layout(), name).is_some()
                                                 })),
                                                 true,
                                                 "unobserved condition R112",
@@ -764,7 +832,7 @@ impl Lowering<'_> {
                     let expected = self.state_domains[&field];
                     if !matches!(
                         expected,
-                        Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                        Domain::Integer | Domain::NativeDecimal | Domain::Bool | Domain::Text | Domain::NullableText
                     ) {
                         return None;
                     }
@@ -1107,21 +1175,17 @@ impl Lowering<'_> {
                     )
                 }
                 S::ForEach {
-                    var_type,
                     var_name,
                     iterable,
                     body,
+                    ..
                 } => {
-                    { normalizer_feedback::expect_condition(!crate::admission::integral(var_type), false, "unobserved condition R122");  }
-                    let (total, offset) = crate::admission::array_sum(var_name, body)
-                        .expect_invariant("admitted enhanced for loop has a proved array sum");
-                    if scope.get(total) != Some(&Domain::Integer) {
-                        return None;
-                    }
-                    let (Domain::Array, array) = self.expression(iterable, scope)? else {
+                    let (Domain::Array | Domain::NonIntArray(_), array) = self.expression(iterable, scope)? else {
                         return None;
                     };
-                    (
+                    let step = if let Some((total, offset)) = crate::admission::array_sum(var_name, body)
+                        .filter(|(total, _)| scope.get(*total) == Some(&Domain::Integer))
+                    {
                         Action::AssignLocal {
                             name: total.into(),
                             value: Node::SumAcquiredIntegerArray {
@@ -1129,9 +1193,14 @@ impl Lowering<'_> {
                                 initial: Box::new(Node::Var { name: total.into() }),
                                 offset,
                             },
-                        },
-                        false,
-                    )
+                        }
+                    } else {
+                        let mut lexical = scope.clone();
+                        lexical.insert(var_name.clone(), Domain::Integer);
+                        let (body, _) = self.statements(body, &mut lexical, returns, key)?;
+                        Action::ForEachIntegerArray { array, item: var_name.clone(), body }
+                    };
+                    (step, false)
                 }
                 S::For {
                     init,
@@ -1253,10 +1322,10 @@ impl Lowering<'_> {
                             ),
                         },
                     }];
-                    let forward =
-                        Self::forward_counter_writes(body, header.counter, header.step, None);
+                    let forward = count == 0
+                        || Self::forward_counter_writes(body, header.counter, header.step, None);
                     let (body, _) = self.statements(body, &mut lexical, returns, key)?;
-                    if Self::assigns_slot(&body, header.counter) && !forward {
+                    if !forward && Self::assigns_slot(&body, header.counter) {
                         return self.refuse("NORM-LOOP", "a source write to the induction slot invalidates the finite iteration proof");
                     }
                     (
@@ -1288,7 +1357,7 @@ impl Lowering<'_> {
                                 "resource setup binds the same concrete class it constructs"
                             );
                         };
-                        let (function, _) = self.lower_receiver_callable(layout, &close)?;
+                        let (function, _) = self.lower_receiver_callable(ReceiverLayout::Object(layout), &close)?;
                         let release = Node::InvokeObject {
                             function,
                             args: vec![Node::Var {
@@ -1331,9 +1400,6 @@ impl Lowering<'_> {
                             ignored_primary,
                         }];
                     }
-                    if Self::has_unmodelled_try_assignment(&protected) {
-                        return None;
-                    }
                     if !catches.is_empty() {
                         let mut handlers = Vec::with_capacity(catches.len());
                         for catch in catches {
@@ -1366,9 +1432,6 @@ impl Lowering<'_> {
                                     lexical.remove(catch.var_name());
                                     self.statements(catch.body(), &mut lexical, returns, key)?
                                 };
-                            if Self::has_unmodelled_try_assignment(&steps) {
-                                return None;
-                            }
                             handlers.push(HandlerArm {
                                 classes,
                                 body: steps,
@@ -1383,9 +1446,6 @@ impl Lowering<'_> {
                     if let Some(cleanup) = finally_block {
                         let (cleanup, cleanup_exit) =
                             self.statements(cleanup, &mut scope.clone(), returns, key)?;
-                        if Self::has_unmodelled_try_assignment(&cleanup) {
-                            return None;
-                        }
                         (Action::Unwind { protected, cleanup }, exits || cleanup_exit)
                     } else {
                         // The parser requires a resource, a catch, or finally.
@@ -1575,26 +1635,6 @@ impl Lowering<'_> {
         })
     }
 
-    fn has_unmodelled_try_assignment(steps: &[Action]) -> bool {
-        steps.iter().any(|step| match step {
-            Action::AssignLocal { .. } => false,
-            Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
-                Self::has_unmodelled_try_assignment(yes) || Self::has_unmodelled_try_assignment(no)
-            }
-            Action::Scope { body } => Self::has_unmodelled_try_assignment(body),
-            Action::BoundedLoop {
-                max_iterations: 0,
-                setup,
-                update,
-                body,
-                ..
-            } => { normalizer_feedback::expect_condition((setup.is_empty()), true, "unobserved condition R126"); normalizer_feedback::expect_condition((update.is_empty()), true, "unobserved condition R128"); Self::has_unmodelled_try_assignment(body) },
-            // Nested handlers validate their own actions before handoff.
-            Action::Handle { .. } | Action::Unwind { .. } => false,
-            _ => Self::any_slot_assignment(std::slice::from_ref(step), None),
-        })
-    }
-
     pub(super) fn assigns_slot(steps: &[Action], name: &str) -> bool {
         Self::any_slot_assignment(steps, Some(name))
     }
@@ -1620,7 +1660,7 @@ impl Lowering<'_> {
             Action::LocalRange { range, fresh } => {
                 !fresh && slot.is_none_or(|slot| slot == range.binding)
             }
-            Action::Scope { body } | Action::PostTestLoop { body, .. } => assigns(body),
+            Action::Scope { body } | Action::PostTestLoop { body, .. } | Action::ForEachIntegerArray { body, .. } => assigns(body),
             Action::Branch { yes, no, .. } | Action::PatternBranch { yes, no, .. } => {
                 assigns(yes) || assigns(no)
             }

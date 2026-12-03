@@ -166,10 +166,38 @@ struct BoundAssembly {
 
 type Scope = BTreeMap<String, Domain>;
 
+#[derive(Clone, Copy)]
+enum ReceiverLayout {
+    Object(usize),
+    Receipt(usize),
+}
+
+impl ReceiverLayout {
+    fn layout(self) -> usize {
+        match self {
+            Self::Object(layout) | Self::Receipt(layout) => layout,
+        }
+    }
+
+    fn domain(self) -> Domain {
+        match self {
+            Self::Object(layout) => Domain::Object(layout),
+            Self::Receipt(layout) => Domain::ProjectedRecord(layout),
+        }
+    }
+
+    fn invoke(self, function: String, args: Vec<Node>) -> Node {
+        match self {
+            Self::Object(_) => Node::InvokeObject { function, args },
+            Self::Receipt(_) => Node::Invoke { function, args },
+        }
+    }
+}
+
 struct Lowering<'a> {
     program: &'a JavaProgram,
     evidence: &'a Evidence<'a>,
-    rejection: &'a std::cell::RefCell<Option<Rejection>>,
+    rejection: &'a std::cell::RefCell<Option<String>>,
     owner: &'a simulator_parser::JavaClass,
     entry_target: &'a str,
     entry_locator: &'a str,
@@ -177,10 +205,10 @@ struct Lowering<'a> {
     assembly: BTreeMap<String, BoundAssembly>,
     assembled_scalars: BTreeMap<String, (Domain, Node)>,
     instance: bool,
-    receiver_layout: Option<usize>,
+    receiver_layout: Option<ReceiverLayout>,
     state_domains: Scope,
     public_receiver: Option<String>,
-    used_ports: BTreeMap<String, (Domain, String)>,
+    used_ports: BTreeMap<String, PortUse>,
     wrapper_receiver: Option<String>,
     next_pattern: usize,
     source: &'a str,
@@ -227,27 +255,33 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
     })
 }
 
-struct Rejection {
-    code: &'static str,
-    detail: String,
+struct PortUse {
+    domain: Domain,
+    location: String,
+    contract: Port,
+    record_arguments: BTreeMap<usize, RecordSnapshot>,
+}
+
+pub(super) struct LoweredGraph {
+    pub(super) functions: BTreeMap<String, Function>,
+    pub(super) context: normalizer_ir::carrier::EntryContext,
+    pub(super) ports: BTreeMap<String, Port>,
+}
+
+fn graph_error(code: &str, locator: &str, detail: &str) -> String {
+    crate::preprocess::required(code, locator, detail,
+        "按诊断定位缺失的类型或边界证明；如果原代码符合纯净工程规范，请报告适配器缺口，不要替换业务语义。")
 }
 
 pub(super) fn closed_scalar_graph(
     program: &JavaProgram,
     entry: &entry_binding::SourceEntry,
     evidence: &Evidence<'_>,
-) -> Result<(
-    BTreeMap<String, Function>,
-    normalizer_ir::carrier::EntryContext,
-)> {
+) -> Result<LoweredGraph> {
     let rejection = std::cell::RefCell::new(None);
     lower_graph(program, entry, evidence, &rejection).ok_or_else(|| {
-        let Rejection { code, detail } = rejection.take().unwrap_or(Rejection {
-            code: "NORM-PROJECT",
-            detail: "the adapter could not build a checked executable for the admitted source".into(),
-        });
-        crate::preprocess::required(code, &entry.locator, &detail,
-            "按诊断定位缺失的类型或边界证明；如果原代码符合纯净工程规范，请报告适配器缺口，不要替换业务语义。")
+        rejection.take().unwrap_or_else(|| graph_error("NORM-PROJECT", &entry.locator,
+            "the adapter could not build a checked executable for the admitted source"))
     })
 }
 
@@ -255,11 +289,8 @@ fn lower_graph<'a>(
     program: &'a JavaProgram,
     entry: &'a entry_binding::SourceEntry,
     evidence: &'a Evidence<'a>,
-    rejection: &'a std::cell::RefCell<Option<Rejection>>,
-) -> Option<(
-    BTreeMap<String, Function>,
-    normalizer_ir::carrier::EntryContext,
-)> {
+    rejection: &'a std::cell::RefCell<Option<String>>,
+) -> Option<LoweredGraph> {
     let (owner, _) = entry.target.rsplit_once('.')?;
     let owner = program.find_class(owner)?;
     let entry_method = crate::admission::method_for_key(owner, &entry.target)?;
@@ -315,6 +346,7 @@ fn lower_graph<'a>(
                 if !matches!(
                     domain,
                     Domain::Integer
+                        | Domain::NativeDecimal
                         | Domain::Bool
                         | Domain::Text
                         | Domain::NullableText
@@ -439,29 +471,27 @@ fn lower_graph<'a>(
                     receiver_field = receiver.field
                 ),
                 lowering.public_domain(*domain)?,
+                *domain == Domain::NativeDecimal,
             );
         }
     }
-    for (contract, (domain, location)) in std::mem::take(&mut lowering.used_ports) {
+    let mut ports = BTreeMap::new();
+    for (id, used) in std::mem::take(&mut lowering.used_ports) {
+        let PortUse { domain, location, contract, .. } = used;
         if let Domain::ProjectedRecord(layout) = domain {
             lowering.register_record_tree(layout, &mut context, &mut BTreeSet::new())?;
         }
-        context.bind_external_location(contract.clone(), location);
-        context.declare_external_result(contract, lowering.public_domain(domain)?);
+        context.bind_external_location(id.clone(), location);
+        context.declare_external_result(id.clone(), lowering.public_domain(domain)?);
+        ports.insert(id, contract);
     }
-    Some((lowering.functions, context))
+    Some(LoweredGraph { functions: lowering.functions, context, ports })
 }
 
 impl<'a> Lowering<'a> {
     fn refuse<T>(&self, code: &'static str, detail: impl Into<String>) -> Option<T> {
         // A caller may supply a broader diagnostic after a nested expression fails.
-        let mut rejection = self.rejection.borrow_mut();
-        if rejection.is_none() {
-            *rejection = Some(Rejection {
-                code,
-                detail: detail.into(),
-            });
-        }
+        self.rejection.borrow_mut().get_or_insert_with(|| graph_error(code, self.entry_locator, &detail.into()));
         None
     }
 
@@ -551,13 +581,12 @@ impl<'a> Lowering<'a> {
     }
 
     fn ir_function_key(&self, source_key: &str) -> String {
-        if let Some(layout) = self.receiver_layout {
-            // The same Java declaration can be invoked with a frame-bound
-            // local receiver or the entry's already-bound receiver.
-            format!(
-                "owned:{}:{source_key}",
-                self.program.classes()[layout].full_name()
-            )
+        if let Some(receiver) = self.receiver_layout {
+            let owner = self.program.classes()[receiver.layout()].full_name();
+            match receiver {
+                ReceiverLayout::Object(_) => format!("owned:{owner}:{source_key}"),
+                ReceiverLayout::Receipt(_) => format!("receipt:{owner}:{source_key}"),
+            }
         } else {
             source_key.to_owned()
         }
@@ -638,8 +667,8 @@ impl<'a> Lowering<'a> {
             })
             .collect::<Option<Scope>>()
             .expect_invariant("the function guard proved every parameter");
-        if let Some(layout) = self.receiver_layout {
-            scope.insert("this".into(), Domain::Object(layout));
+        if let Some(receiver) = self.receiver_layout {
+            scope.insert("this".into(), receiver.domain());
         }
         let affine = crate::admission::affine_recursion::prove(method);
         let body = if let Some(proof) = affine {
@@ -650,6 +679,7 @@ impl<'a> Lowering<'a> {
                 base: proof.base,
                 step: proof.step,
                 increment: proof.increment,
+                positive_bases: proof.positive_bases,
             }
         } else {
             match method.body()? {
@@ -718,46 +748,22 @@ impl<'a> Lowering<'a> {
                 }
             }
         };
+        let mut params = Vec::new();
+        if let Some(receiver) = self.receiver_layout {
+            params.push(Parameter {
+                name: "this".into(),
+                typ: self.signature_type(receiver.domain())?,
+            });
+        }
+        params.extend(method.params().iter().map(|(_, name)| Parameter {
+            name: name.clone(), typ: scope[name].wire().into(),
+        }));
         self.visiting.remove(&runtime_key);
         self.functions.insert(
             runtime_key,
             Function {
-                params: self
-                    .receiver_layout
-                    .into_iter()
-                    .map(|_| Parameter {
-                        name: "this".into(),
-                        typ: "ref?".into(),
-                    })
-                    .chain(method.params().iter().map(|(_, name)| Parameter {
-                        name: name.clone(),
-                        typ: scope[name].wire().into(),
-                    }))
-                    .collect(),
-                returns: if let Domain::ProjectedRecord(layout) = returns {
-                    let declaration = self.program.classes().get(layout)?;
-                    let fields = declaration
-                        .fields()
-                        .iter()
-                        .map(|field| {
-                            let ty = self.field_domain(declaration, field)?;
-                            if !matches!(
-                                ty,
-                                Domain::Integer
-                                    | Domain::Bool
-                                    | Domain::Text
-                                    | Domain::NullableText
-                            ) {
-                                return None;
-                            }
-                            Some(format!("{}:{}", field.name(), ty.wire()))
-                        })
-                        .collect::<Option<Vec<_>>>()?
-                        .join(",");
-                    format!("record<{fields}>")
-                } else {
-                    returns.wire().into()
-                },
+                params,
+                returns: self.signature_type(returns)?,
                 origin: Origin {
                     path: self.source.into(),
                     excerpt: method.name().into(),
@@ -766,6 +772,33 @@ impl<'a> Lowering<'a> {
             },
         );
         Some(returns)
+    }
+
+    fn signature_type(&self, domain: Domain) -> Option<String> {
+        Some(if let Domain::ProjectedRecord(layout) = domain {
+            let declaration = self.program.classes().get(layout)?;
+            let fields = declaration
+                .fields()
+                .iter()
+                .map(|field| {
+                    let ty = self.field_domain(declaration, field)?;
+                    if !matches!(
+                        ty,
+                        Domain::Integer
+                            | Domain::Bool
+                            | Domain::Text
+                            | Domain::NullableText
+                    ) {
+                        return None;
+                    }
+                    Some(format!("{}:{}", field.name(), ty.wire()))
+                })
+                .collect::<Option<Vec<_>>>()?
+                .join(",");
+            format!("record<{fields}>")
+        } else {
+            domain.wire().into()
+        })
     }
 
     // Statement lowering retains lexical bindings and exits in the IR. It
@@ -851,25 +884,25 @@ impl<'a> Lowering<'a> {
 
     fn local_call(
         &mut self,
-        layout: usize,
+        method_receiver: ReceiverLayout,
         receiver: Node,
         method: &str,
         args: &[J],
         scope: &Scope,
     ) -> Option<(Domain, Node)> {
-        self.local_call_bound(layout, receiver, method, args, scope, None)
+        self.local_call_bound(method_receiver, receiver, method, args, scope, None)
     }
 
     fn local_call_bound(
         &mut self,
-        layout: usize,
+        method_receiver: ReceiverLayout,
         receiver: Node,
         name: &str,
         args: &[J],
         scope: &Scope,
         selected: Option<String>,
     ) -> Option<(Domain, Node)> {
-        let owner = self.program.classes().get(layout)?;
+        let owner = self.program.classes().get(method_receiver.layout())?;
         let (key, method) = if let Some(key) = selected {
             // The key is derived from this very name and arity, so the
             // selected method always matches the call site.
@@ -912,7 +945,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(method_receiver);
         let prior_state = std::mem::take(&mut self.state_domains);
         let runtime_key = self.ir_function_key(&key);
         let result = self.function(method, &key);
@@ -922,16 +955,10 @@ impl<'a> Lowering<'a> {
         self.receiver_layout = prior_receiver;
         self.state_domains = prior_state;
         let args = std::iter::once(receiver).chain(actuals).collect();
-        Some((
-            result?,
-            Node::InvokeObject {
-                function: runtime_key,
-                args,
-            },
-        ))
+        Some((result?, method_receiver.invoke(runtime_key, args)))
     }
 
-    fn lower_receiver_callable(&mut self, layout: usize, target: &str) -> Option<(String, Domain)> {
+    fn lower_receiver_callable(&mut self, method_receiver: ReceiverLayout, target: &str) -> Option<(String, Domain)> {
         let (owner, _) = target.rsplit_once('.')?;
         let owner = self.program.find_class(owner)?;
         let method = crate::admission::method_for_key(owner, target)?;
@@ -943,7 +970,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(method_receiver);
         let prior_state = std::mem::take(&mut self.state_domains);
         let key = self.ir_function_key(target);
         let returns = self.function(method, target);
@@ -988,7 +1015,7 @@ impl<'a> Lowering<'a> {
             }
             let target =
                 crate::admission::selected_interface_method(self.program, owner, signature)?;
-            let (entry, actual) = self.lower_receiver_callable(idx, &target)?;
+            let (entry, actual) = self.lower_receiver_callable(ReceiverLayout::Object(idx), &target)?;
             if actual != returns {
                 return None;
             }
@@ -1211,7 +1238,7 @@ impl<'a> Lowering<'a> {
         let prior_owner = std::mem::replace(&mut self.owner, owner);
         let prior_source = std::mem::replace(&mut self.source, file);
         let prior_instance = std::mem::replace(&mut self.instance, true);
-        let prior_receiver = self.receiver_layout.replace(layout);
+        let prior_receiver = self.receiver_layout.replace(ReceiverLayout::Object(layout));
         let prior_state = std::mem::take(&mut self.state_domains);
         let initializer = self.ir_function_key(&key);
         let result = self.function(constructor, &key);
@@ -1557,8 +1584,13 @@ impl<'a> Lowering<'a> {
     }
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {
-        // The static type check already proved array assignability, so no
-        // element-type mismatch can reach an assignment here.
+        let integral_array = |domain| matches!(domain, Domain::Array | Domain::NonIntArray(_));
+        if acquired.0 != expected && integral_array(acquired.0) && integral_array(expected) {
+            return self.refuse(
+                "NORM-PROJECT",
+                "Java array element type differs from the declared array",
+            );
+        }
         Self::assignment(self.program, acquired, expected)
     }
 

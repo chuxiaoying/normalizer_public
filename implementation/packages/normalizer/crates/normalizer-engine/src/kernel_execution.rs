@@ -1,7 +1,7 @@
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use crate::kernel_input::source_arrays::LocalIntArray;
 use normalizer_feedback::Invariant as _;
+use normalizer_ir::carrier::RecordSnapshot;
 
 fn intrinsically_present_text(value: &Expr) -> bool {
     if let Some(literal) = value.as_lit() {
@@ -36,6 +36,39 @@ impl Arithmetic {
             Self::Mul => b::mul(left, right),
         }
     }
+}
+
+/// Above the lower boundary, each completed period adds one increment.
+/// Each explicit first-period price replaces the result of one default step.
+fn periodic_price(
+    distance: Expr,
+    base: &Expr,
+    step: i128,
+    increment: i128,
+    points: &[(i128, i128)],
+) -> Expr {
+    use math::domains::integer_quotient::{on_nonzero_path, remainder_on_nonzero_path};
+
+    let divisor = b::lit_integer(step);
+    let rounds = on_nonzero_path(
+        math::normalize(b::add(distance.clone(), b::lit_integer(step - 1))),
+        divisor.clone(),
+    );
+    let charge = b::mul(rounds, b::lit_integer(increment));
+    if points.is_empty() {
+        return b::add(charge, base.clone());
+    }
+    let remainder = remainder_on_nonzero_path(distance, divisor);
+    let adjustments = points
+        .iter()
+        .map(|&(offset, value)| {
+            (
+                b::eq(remainder.clone(), b::lit_integer(offset % step)),
+                b::sub(b::lit_integer(value), b::lit_integer(increment)),
+            )
+        })
+        .collect();
+    b::add(charge, b::case_when(adjustments, base.clone()))
 }
 
 #[derive(Clone, Copy)]
@@ -690,6 +723,29 @@ impl<'a> Engine<'a> {
         Ok(id)
     }
 
+    fn read_source_field_choices<'b>(
+        &mut self,
+        choices: impl ExactSizeIterator<Item = (&'b Expr, &'b Expr, &'b str)>,
+        expected: &Ty,
+        type_mismatch: impl FnOnce() -> String,
+    ) -> Result<Expr> {
+        let mut terms = Vec::with_capacity(choices.len());
+        for (guard, reference, field) in choices {
+            let observed = self.read_guarded_source_scalar(reference, field, guard)?;
+            if observed.ty() != *expected {
+                return Err(type_mismatch());
+            }
+            terms.push((guard.clone(), observed.scalar()?));
+        }
+        let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
+        let value = if terms.is_empty() {
+            fallback
+        } else {
+            b::case_when(terms, fallback)
+        };
+        Ok(self.normalize_execution_value(value))
+    }
+
     fn data_record_choices(&self, record: Value, path: Expr) -> Result<Vec<(Expr, &DataFields)>> {
         let mut choices = Vec::new();
         for (selected, reference) in self.local_object_choices(record, path)? {
@@ -967,11 +1023,15 @@ impl<'a> Engine<'a> {
     }
 
     fn fixed_tuple_fields(value: Value) -> Result<Vec<AdmittedConstant>> {
+        let ty = value.ty();
+        if !matches!(ty, Ty::Tuple(_) | Ty::Vector(_)) {
+            return Err(fail("spread requires an acquired numeric tuple or exact typed tuple slots"));
+        }
         let array = value.scalar()?;
         let items = array
             .as_array_lit()
             .ok_or_else(|| fail("spread needs exact tuple slots"))?;
-        let types = match value.ty() {
+        let types = match ty {
             Ty::Tuple(types) => types,
             Ty::Vector(item) if matches!(*item, Ty::Integer | Ty::Decimal) => vec![*item; items.len()],
             _ => return Err(fail("spread requires an acquired tuple")),
@@ -1712,6 +1772,7 @@ impl<'a> Engine<'a> {
                 base,
                 step,
                 increment,
+                positive_bases,
             } => {
                 // The source proof binds the already acquired formal;
                 // argument failures are handled before entering this frame.
@@ -1720,23 +1781,50 @@ impl<'a> Engine<'a> {
                     value.ty() == Ty::Integer,
                     "affine recurrence requires an acquired integer"
                 );
-                { normalizer_feedback::expect_condition((*step <= 0), false, "unobserved condition R272"); normalizer_feedback::expect_condition((increment % step != 0), false, "unobserved condition R274");  }
-                let slope = increment / step;
+                normalizer_feedback::assert_invariant!(
+                    *step > 0,
+                    "recurrence step must be positive"
+                );
                 let input = value.scalar()?;
-                let boundary = b::lit_integer(*boundary);
-                let base = b::lit_integer(*base);
-                let affine = math::normalize(b::add(
-                    base.clone(),
-                    b::mul(
-                        b::sub(input.clone(), boundary.clone()),
-                        b::lit_integer(slope),
-                    ),
-                ));
-                let positive = self.condition_under_path(b::gt(input, boundary), &path);
-                Ok(Value::Term(
-                    Ty::Integer,
-                    self.normalize_execution_value(b::case_when(vec![(positive, affine)], base)),
-                ))
+                let closed = |input: &Expr| {
+                    let distance =
+                        math::normalize(b::sub(input.clone(), b::lit_integer(*boundary)));
+                    let lower = b::lit_integer(*base);
+                    let above = match positive_bases {
+                        None => {
+                            normalizer_feedback::assert_invariant!(
+                                increment % step == 0,
+                                "a uniform recurrence requires an integral slope"
+                            );
+                            b::add(
+                                lower.clone(),
+                                b::mul(distance, b::lit_integer(increment / step)),
+                            )
+                        }
+                        Some(points) => periodic_price(distance, &lower, *step, *increment, points),
+                    };
+                    let positive = self.condition_under_path(
+                        b::gt(input.clone(), b::lit_integer(*boundary)),
+                        &path,
+                    );
+                    self.normalize_execution_value(b::case_when(vec![(positive, above)], lower))
+                };
+                // Cost each known integer on the guard that originally selected it.
+                // The caller has already evaluated the argument, including its effects.
+                let result = match input.as_total_case_when() {
+                    Some((arms, fallback))
+                        if fallback.as_lit().is_some()
+                            && arms.iter().all(|(_, arm)| arm.as_lit().is_some()) =>
+                    {
+                        let prices = arms
+                            .iter()
+                            .map(|(guard, arm)| (guard.clone(), closed(arm)))
+                            .collect();
+                        self.normalize_execution_value(b::case_when(prices, closed(fallback)))
+                    }
+                    _ => closed(&input),
+                };
+                Ok(Value::Term(Ty::Integer, result))
             }
             Node::RectangularCount {
                 initial,
@@ -2029,8 +2117,7 @@ impl<'a> Engine<'a> {
                 }
                 let mut snapshot = Vec::with_capacity(values.len());
                 for (index, (value, ty)) in values.into_iter().enumerate() {
-                    let raw = value.scalar()?;
-                    if let Some(owner) = record_arguments.get(&index) {
+                    if let Some(binding) = record_arguments.get(&index) {
                         let Ty::Record(fields) = ty else {
                             normalizer_feedback::unreachable!(
                                 "source record snapshot has a record contract"
@@ -2040,31 +2127,56 @@ impl<'a> Engine<'a> {
                             value.ty() == Ty::Ref,
                             "source record snapshot arguments are acquired references"
                         );
-                        let actual = self.source_objects.nominal_owner(&raw);
-                        need(
-                            actual == Some(owner),
-                            "record snapshot requires its acquired nominal object",
-                        )?;
-                        let null = self.source_object_null(&raw);
-                        need(
-                            b::path_implies(&guard, &b::not(null)),
-                            "record snapshot requires a proved non-null object",
-                        )?;
+                        let choices = self.local_object_choices(value, guard.clone())?;
+                        let mut projections = Vec::with_capacity(choices.len());
+                        for (active, reference) in &choices {
+                            let null = self.source_object_null(reference);
+                            if reference.is_null() || !b::path_implies(active, &b::not(null)) {
+                                let parameter = &self.project.ports[contract].params[index].name;
+                                return Err(crate::preprocess::required(
+                                    "NORM-EXTERNAL-TYPE",
+                                    endpoint,
+                                    &format!("external parameter {parameter} requires a non-null record"),
+                                    "核实端口形参的非空合同，并在调用处保留实际的空值分支。",
+                                ));
+                            }
+                            let actual = self.source_objects.nominal_owner(reference);
+                            let names = match binding {
+                                RecordSnapshot::Nominal(owner) => {
+                                    need(actual == Some(owner), "record snapshot requires its acquired nominal object")?;
+                                    None
+                                }
+                                RecordSnapshot::Projected(owners) => {
+                                    let names = actual.and_then(|owner| owners.get(owner)).ok_or_else(|| {
+                                        let parameter = &self.project.ports[contract].params[index].name;
+                                        crate::preprocess::required(
+                                            "NORM-EXTERNAL-TYPE", endpoint,
+                                            &format!("external parameter {parameter} lacks an immutable request projection for its acquired object"),
+                                            "核实具体对象在端口交接时公开的字段和读取规则。",
+                                        )
+                                    })?;
+                                    Some(names)
+                                }
+                            };
+                            projections.push((active, reference, names));
+                        }
                         let mut acquired_fields = Vec::with_capacity(fields.len());
                         for (field, expected) in &fields {
-                            let actual = self.read_guarded_source_scalar(&raw, field, &guard)?;
-                            (need(
-                                actual.ty() == *expected,
-                                "record snapshot field type disagrees with port contract",
-                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:1799:1", None, None));
-                            acquired_fields.push(actual.scalar()?);
+                            let reads = projections.iter().map(|&(path, reference, names)| {
+                                let name = names.map_or(field, |names| &names[field]);
+                                (path, reference, name.as_str())
+                            });
+                            let value = self.read_source_field_choices(reads, expected, || {
+                                fail("record snapshot field type disagrees with port contract")
+                            })?;
+                            acquired_fields.push(value);
                         }
                         snapshot.push(b::array_lit(acquired_fields));
                     } else {
-                        snapshot.push(raw);
+                        snapshot.push(value.scalar()?);
                     }
                 }
-                self.observe_sync_port(contract, Some(endpoint.clone()), snapshot, guard)
+                self.observe_sync_port(contract, contract, Some(endpoint.clone()), snapshot, guard)
             }
             Node::NewIntegerArray { values } => {
                 let mut acquired = Vec::with_capacity(values.len());
@@ -2113,33 +2225,15 @@ impl<'a> Engine<'a> {
                 self.sum_acquired_integer_array(array, initial.scalar()?, *offset, path)
             }
             Node::InlineMatrixLength { rows } => {
-                let allocation = self.heap.new_path_object().id();
-                let outer = b::heap_ref(allocation);
+                // The outer array cannot escape this length observation. Its rows
+                // still evaluate in source order, including effects and failures.
+                self.heap.new_path_object();
                 let mut path = path;
-                for (index, row) in rows.iter().enumerate() {
-                    let Some((row, active)) = self.node_operand(row, env, path)? else {
+                for row in rows {
+                    let Some((_, active)) = self.node_operand(row, env, path)? else {
                         return Ok(Value::Term(Ty::Integer, b::lit_null()));
                     };
                     path = active;
-                    let Value::LocalIntArray(row) = row else {
-                        normalizer_feedback::unreachable!(
-                            "an inline matrix row is a lowered integer array allocation"
-                        );
-                    };
-                    let identity = match row {
-                        LocalIntArray::Concrete(array) => array.reference(),
-                        LocalIntArray::Selection { .. } | LocalIntArray::Unreachable => {
-                            normalizer_feedback::unreachable!(
-                                "a live inline matrix row has a concrete allocation"
-                            )
-                        }
-                    };
-                    self.realtime_store.store_guarded(
-                        path.clone(),
-                        outer.clone(),
-                        index.to_string(),
-                        identity,
-                    );
                 }
                 Ok(Value::Term(
                     Ty::Integer,
@@ -2152,13 +2246,7 @@ impl<'a> Engine<'a> {
                 };
                 let length = if let Some(length) = array.materialized_array_length() {
                     length
-                } else if let Value::Sequence {
-                    item: Ty::Integer | Ty::Ref,
-                    name,
-                    null,
-                    ..
-                } = array
-                {
+                } else if let Value::Sequence { name, null, .. } = array {
                     let length = source_arrays::borrowed_array_length(&name);
                     // Length is a total observation of this acquired identity
                     // only when the carrier is intrinsically non-null.
@@ -2368,7 +2456,7 @@ impl<'a> Engine<'a> {
                     index.ty() == Ty::Integer,
                     "ordered row index must be an exact integer"
                 );
-                self.index_ordered_table_array(*rows, index.scalar()?, path)
+                self.index_ordered_rows(*rows, index.scalar()?, path)
             }
             Node::OrderedRowPresent { row, present } => {
                 let Some((row, path)) = self.node_operand(row, env, path)? else {
@@ -2418,25 +2506,12 @@ impl<'a> Engine<'a> {
                     );
                     return Ok(value);
                 }
-                let mut terms = Vec::new();
-                for (guard, reference) in self.executable_object_accesses(value, path)? {
-                    let observed = self.read_guarded_source_scalar(&reference, field, &guard)?;
-                    normalizer_feedback::assert_invariant!(
-                        observed.ty() == *returns,
-                        "object field result disagrees with its layout"
-                    );
-                    terms.push((guard, observed.scalar()?));
-                }
-                let fallback = terms.pop().map_or_else(b::lit_null, |(_, value)| value);
-                let value = if terms.is_empty() {
-                    fallback
-                } else {
-                    b::case_when(terms, fallback)
-                };
-                Ok(Value::Term(
-                    returns.clone(),
-                    self.normalize_execution_value(value),
-                ))
+                let choices = self.executable_object_accesses(value, path)?;
+                let reads = choices.iter().map(|(path, reference)| (path, reference, field.as_str()));
+                let observed = self.read_source_field_choices(reads, returns, || {
+                    normalizer_feedback::unreachable!("object field result disagrees with its layout")
+                })?;
+                Ok(Value::Term(returns.clone(), observed))
             }
             Node::LocalReferenceEqual {
                 left,
@@ -2599,11 +2674,32 @@ impl<'a> Engine<'a> {
                 );
                 self.execute_call_frame(name, function, captures, path)
             }
-            Node::Var { name } => Ok(env.get(name).cloned().unwrap_or_else(|| {
-                normalizer_feedback::unreachable!(
-                    "a source variable has an acquired frame slot: {name}"
-                )
-            })),
+            Node::Var { name } => {
+                let value = env.get(name).cloned().unwrap_or_else(|| {
+                    normalizer_feedback::unreachable!(
+                        "a source variable has an acquired frame slot: {name}"
+                    )
+                });
+                let Value::Term(ty, mut expression) = value else {
+                    return Ok(value);
+                };
+                // A merged slot can retain an older value for a handler or
+                // a regional exit. An ordinary read sees only its live path.
+                while let Some((arms, fallback)) = expression.as_total_case_when() {
+                    let mut selected = Some(fallback);
+                    for (guard, branch) in arms {
+                        match self.condition_under_path(guard.clone(), &path).as_bool() {
+                            Some(false) => continue,
+                            Some(true) => selected = Some(branch),
+                            None => selected = None,
+                        }
+                        break;
+                    }
+                    let Some(selected) = selected else { break };
+                    expression = selected.clone();
+                }
+                Ok(Value::Term(ty, expression))
+            }
             Node::Const(constant) => Ok(Value::Term(constant.ty.clone(), constant.value.clone())),
             Node::LetValue {
                 name,
@@ -2903,15 +2999,18 @@ impl<'a> Engine<'a> {
         right: Expr,
         path: &Expr,
     ) -> Result<Value> {
-        // Operand evaluation is already recorded in S. An identical
-        // numeric receipt can cancel only on a path that acquired it.
-        if op == Arithmetic::Sub && left == right && self.acquired_number_receipt(&left, path) {
+        // Only eliminate an operand after its read completed on this path.
+        let acquired = |value: &Expr| {
+            matches!(value.as_sym_var(), Some(SymVarOrigin::External { binding_id, .. })
+                if self.source_objects.state_bindings.contains_key(binding_id))
+                || self.acquired_number_receipt(value, path)
+        };
+        if op == Arithmetic::Sub && left == right && acquired(&left) {
             return Ok(Value::Term(Ty::Integer, b::lit_int(0)));
         }
         if op == Arithmetic::Mul {
             let zero = b::lit_int(0);
-            if (left == zero && self.acquired_number_receipt(&right, path))
-                || (right == zero && self.acquired_number_receipt(&left, path))
+            if (left == zero && acquired(&right)) || (right == zero && acquired(&left))
             {
                 // The product no longer needs the value. Its already
                 // recorded call and unsuccessful completions still matter.
@@ -3219,9 +3318,16 @@ impl Engine<'_> {
     }
 
     pub(super) fn normal_path(&self, path: Expr) -> Expr {
-        self.realtime_throws.iter().fold(path, |p, thrown| {
-            math::normalize(b::and(p, b::not(thrown.clone())))
-        })
+        let Some(thrown) = self.realtime_throws.iter().cloned().reduce(b::or) else {
+            return path;
+        };
+        let thrown = math::normalize(thrown);
+        let normal = math::normalize(b::not(thrown.clone()));
+        // If this path contains every normal completion, its intersection is the normal domain.
+        if normal.size() < path.size() && b::conditions_cover_all(&[thrown, path.clone()]) {
+            return normal;
+        }
+        math::normalize(b::and(path, normal))
     }
     pub(super) fn budget(&mut self) {
         // A finite source induction can still exceed the work budget. Never

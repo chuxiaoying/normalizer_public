@@ -10,8 +10,8 @@ import { definedModuleExport, isLocalExportList, lowerExpression, nativeTextErro
 import { eventContract } from './module-event-project.mjs';
 import { normalizerMarkers } from './module-projection.mjs';
 import { compileTypedTuple } from './module-tuple.mjs';
-import { compileTypedListener } from './module-listener.mjs';
-import { checkedTypeScript, failTypedModule, isCompilerLibrary, typedModuleAst } from './typed-module.mjs';
+import { compileTypedListener, isListenerSlot } from './module-listener.mjs';
+import { checkedTypeScript, failTypedModule, isCompilerLibrary, libraryDeclaration, typedModuleAst } from './typed-module.mjs';
 import { entryLocator } from './entry-locator.mjs';
 import { nativeTextFlow, unknownValueModule } from './module-unknown-text.mjs';
 import { projectSources } from './project-source.mjs';
@@ -129,11 +129,6 @@ function namedParameters(parameters) {
     names.add(param.name.text);
   }
   return {names};
-}
-
-function libraryDeclaration(declaration) {
-  const file = declaration?.getSourceFile();
-  return file?.isDeclarationFile && isCompilerLibrary(file.fileName, dirname(file.fileName));
 }
 
 // A strongly typed project interface may describe a caller-supplied callable
@@ -292,20 +287,24 @@ function compile(source, file, entry, physicalPath, linked) {
     const project = eventContract(file, source, entry, physicalPath, {valueResult: true, parsed: sf});
     return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
-  const isListener = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
-  const isStateEvent = isListener && fn.body.statements.some(st => ts.isExpressionStatement(st)
+  const voidEntry = fn.type?.kind === ts.SyntaxKind.VoidKeyword;
+  const isStateEvent = voidEntry && fn.body.statements.some(st => ts.isExpressionStatement(st)
     && ts.isBinaryExpression(st.expression)
     && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.PlusEqualsToken, ts.SyntaxKind.BarBarEqualsToken,
       ts.SyntaxKind.QuestionQuestionEqualsToken].includes(st.expression.operatorToken.kind)
     && staticMemberName(st.expression.left) !== undefined);
-  if (isStateEvent) {
+  function synchronousEvent() {
     const project = eventContract(file, source, entry, physicalPath, {synchronous: true, parsed: sf});
     return {binding: project.entries[0], project, moduleFile: 'Prepared.ts'};
   }
+  if (isStateEvent) return synchronousEvent();
   const usesStandard = sf.statements.some(isOfficialNamespaceImport);
   const checker = checkedTypeScript(physicalPath, sf, fail, {allowOfficial: usesStandard});
   const unknown = compileUnknownValue(sf, fn, file, entry, checker);
   if (unknown) return unknown;
+  const isListener = voidEntry && fn.body.statements.some(st => ts.isVariableStatement(st)
+    && st.declarationList.flags & ts.NodeFlags.Let && st.declarationList.declarations.some(isListenerSlot));
+  if (voidEntry && !isListener) return synchronousEvent();
   const first = fn.body.statements[0];
   // An unrelated type-only declaration does not select the tuple adapter.
   const isTuple = first && ts.isVariableStatement(first)

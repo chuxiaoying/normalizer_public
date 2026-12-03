@@ -106,7 +106,7 @@ pub enum Operation {
     },
     NestedSum {
         alias: String,
-        filters: Vec<Scalar>,
+        clauses: Vec<Clause>,
         value: Scalar,
     },
     JoinCount {
@@ -170,9 +170,20 @@ pub struct Query {
     pub operation: Operation,
 }
 
+fn reject_disjunction(t: &mut Tokens<'_>) -> Result<(), String> {
+    if t.take("OR") || t.take("or") {
+        return Err(
+            "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
+                .into(),
+        );
+    }
+    Ok(())
+}
+
 fn atom(t: &mut Tokens<'_>) -> Result<Scalar, String> {
     if t.take("(") {
         let result = scalar(t)?;
+        reject_disjunction(t)?;
         t.expect(")")?;
         return Ok(result);
     }
@@ -496,12 +507,7 @@ fn parse_query_tail(
             break;
         }
     }
-    if t.take("OR") || t.take("or") {
-        return Err(
-            "OR is not supported in local relation predicates; SQL UNKNOWN must be preserved"
-                .into(),
-        );
-    }
+    reject_disjunction(t)?;
     if matches!(kind, Kind::Count | Kind::CountDistinct) && t.rest().is_empty() {
         return Ok(Query {
             binding,
@@ -540,26 +546,9 @@ fn parse_query_tail(
         *t = nested;
         let inner = parse_query_tail(String::new(), false, t, Kind::Sum, false)?;
         let value = match inner.operation {
-            Operation::OnRows(RowOperation::Sum(value))
-                if inner.source == alias && inner.alias != alias =>
-            {
-                value
-            }
-            _ => {
-                return Err(
-                    "nested sum requires a scalar sum from the outer row with a distinct alias"
-                        .into(),
-                )
-            }
+            Operation::OnRows(RowOperation::Sum(value)) if inner.source == alias => value,
+            _ => return Err("nested sum requires a scalar sum from the outer row".into()),
         };
-        let filters = inner
-            .clauses
-            .into_iter()
-            .map(|clause| match clause {
-                Clause::Where(predicate) => Ok(predicate),
-                _ => Err("nested sum supports scalar filters only".to_owned()),
-            })
-            .collect::<Result<Vec<_>, _>>()?;
         return Ok(Query {
             binding,
             accumulate,
@@ -568,7 +557,7 @@ fn parse_query_tail(
             clauses,
             operation: Operation::NestedSum {
                 alias: inner.alias,
-                filters,
+                clauses: inner.clauses,
                 value,
             },
         });

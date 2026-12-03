@@ -556,7 +556,8 @@ impl<'a> Parser<'a> {
         self.require_delimiter(b'(', "expected '(' after 'for'")?;
         // 尝试识别 for-each: Type name : expr
         if let Some(fe) = self.try_parse_foreach_head()? {
-            let body = self.parse_single_or_block()?;
+            let mut body = self.parse_single_or_block()?;
+            bind_loop_exits(&mut body);
             return Ok(JavaStatement::ForEach {
                 var_type: fe.0,
                 var_name: fe.1,
@@ -1773,16 +1774,8 @@ impl<'a> Parser<'a> {
         Ok(())
     }
 
-    fn decimal_exponent_limit(&self, start: usize) -> ParseError {
-        self.err_at(
-            start,
-            "exact decimal exponent exceeds source resource limits",
-        )
-    }
-
     fn read_decimal_literal(
         &mut self,
-        start: usize,
         digits_start: usize,
         hex: bool,
     ) -> Result<JavaLit, ParseError> {
@@ -1801,13 +1794,13 @@ impl<'a> Parser<'a> {
             return Err(self.err("invalid numeric literal significand"));
         }
 
-        let exponent = if hex {
+        let has_exponent = if hex {
             matches!(self.peek(), Some(b'p' | b'P'))
         } else {
             matches!(self.peek(), Some(b'e' | b'E'))
         };
-        let mut power = 0;
-        if exponent {
+        let mut exponent = "0";
+        if has_exponent {
             self.pos += 1;
             let power_start = self.pos;
             if matches!(self.peek(), Some(b'+' | b'-')) {
@@ -1818,10 +1811,7 @@ impl<'a> Parser<'a> {
             if !self.checked_ieee_digits(from, "invalid numeric literal exponent")? {
                 return Err(self.err("invalid numeric literal exponent"));
             }
-            power = self.source[power_start..self.pos]
-                .replace('_', "")
-                .parse::<i32>()
-                .map_err(|_| self.decimal_exponent_limit(start))?;
+            exponent = &self.source[power_start..self.pos];
         } else if hex {
             return Err(self.err("hexadecimal floating literal is missing binary exponent"));
         }
@@ -1831,18 +1821,21 @@ impl<'a> Parser<'a> {
             self.pos += 1;
         }
         self.check_numeric_suffix(false)?;
-        // Same bound as the explicit decimal IR spelling. Never allocate an
-        // arbitrarily expanded value just from an exponent written in source.
-        if self.pos - start > 4096 {
-            return Err(self.err_at(start, "exact decimal literal exceeds 4096 characters"));
-        }
         let fraction = self.source[fraction].replace('_', "");
-        let scale = fraction.len() as i32 * if hex { 4 } else { 1 };
-        let power = power
-            .checked_sub(scale)
-            .filter(|p| (-4096..=4096).contains(p))
-            .ok_or_else(|| self.decimal_exponent_limit(start))?;
         let digits = self.source[digits_start..whole_end].replace('_', "") + &fraction;
+        // Validate the entire token before folding zero. Its value needs no
+        // exponent expansion, even when the written exponent is enormous.
+        let power = if digits.bytes().all(|digit| digit == b'0') {
+            Some(0)
+        } else {
+            let scale = fraction.len() as i128 * if hex { 4 } else { 1 };
+            exponent
+                .replace('_', "")
+                .parse::<i128>()
+                .ok()
+                .and_then(|power| power.checked_sub(scale))
+                .and_then(|power| i32::try_from(power).ok())
+        };
         Ok(JavaLit::Decimal {
             digits,
             radix: if hex { 16 } else { 10 },
@@ -1872,7 +1865,7 @@ impl<'a> Parser<'a> {
         };
         let suffix = radix == 10 && matches!(self.peek(), Some(b'f' | b'F' | b'd' | b'D'));
         if exponent_marker || suffix || (radix != 2 && self.peek() == Some(b'.')) {
-            return self.read_decimal_literal(start, digits_start, radix == 16);
+            return self.read_decimal_literal(digits_start, radix == 16);
         }
 
         if radix != 10 && (self.pos == digits_start || self.source.as_bytes()[digits_start] == b'_')

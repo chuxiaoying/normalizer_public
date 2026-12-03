@@ -1,7 +1,7 @@
 //! Link, admit and lower Java; execution is owned by normalizer-engine.
 use normalizer_ir::carrier::{
     Action, DispatchGroup, ExactDecimalOperator, Function, HandlerArm, LoweredEntry, Node, Origin,
-    Parameter, Port,
+    Parameter, Port, RecordSnapshot,
 };
 use normalizer_ir::diagnostic::required;
 use normalizer_ir::executable::ValueType as Ty;
@@ -76,7 +76,6 @@ fn admit_source(
         &source_entry.locator,
         instance,
     )?;
-    let ports = port_binding::contracts(program, &source_ports)?;
     // A Java throws clause binds the exception declaration. A class
     // may contain a field named payload, but that alone does not say
     // what an external transport supplies on this particular call.
@@ -101,7 +100,8 @@ fn admit_source(
         nullable_parameters: source_nullable_entry_parameters,
         exception_parents: &source_exception_parents,
     };
-    let (functions, context) = emit::closed_scalar_graph(program, &source_entry, &evidence)?;
+    let emit::LoweredGraph { functions, context, ports } =
+        emit::closed_scalar_graph(program, &source_entry, &evidence)?;
     Ok(LoweredEntry {
         entry: entry.to_owned(),
         functions,

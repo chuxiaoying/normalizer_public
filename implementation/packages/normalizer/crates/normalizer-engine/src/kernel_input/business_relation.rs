@@ -3,7 +3,7 @@
 //! into the shared relation algebra, preserving the original table source.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
-use math::domains::relation::TableSource;
+use math::domains::relation::{BaseOrigin, TableSource};
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::local::relation::{
     Clause, Op, Operation, Query, RowLayout, RowOperation, Scalar,
@@ -147,7 +147,7 @@ fn closed_count_table<'a>(
         predicates.push(predicate);
         base = input;
     }
-    let RelationExpr::Base { name, alias, .. } = base else {
+    let RelationExpr::Base { name, alias, origin: BaseOrigin::Table(_) } = base else {
         return None;
     };
     let columns = tables.get(name).filter(|_| name == alias)?;
@@ -394,7 +394,7 @@ impl<'a> Engine<'a> {
         let input = RelationExpr::Base {
             name: table.name.clone(),
             alias: table.name.clone(),
-            snapshot: table.snapshot,
+            origin: BaseOrigin::Table(table.snapshot),
         };
         Ok(Rows {
             input,
@@ -408,6 +408,49 @@ impl<'a> Engine<'a> {
                 .collect(),
             ordering: vec![],
         })
+    }
+
+    fn apply_row_clauses(
+        mut rows: Rows,
+        alias: &str,
+        clauses: &[Clause],
+        locals: &mut Env,
+        where_type_error: &'static str,
+    ) -> Result<Rows> {
+        for clause in clauses {
+            match clause {
+                Clause::Where(expr) => {
+                    let val = Self::query_value(expr, alias, &rows.fields, locals)?;
+                    need(val.ty() == Ty::Bool, where_type_error)?;
+                    rows.input = RelationExpr::select(val.scalar()?, rows.input);
+                }
+                Clause::Let(name, expr) => {
+                    need(
+                        !locals.contains_key(name) && name != alias,
+                        "duplicate local query binding",
+                    )?;
+                    locals.insert(
+                        name.clone(),
+                        Self::query_value(expr, alias, &rows.fields, locals)?,
+                    );
+                }
+                Clause::Order(keys) => {
+                    need(rows.ordering.is_empty(), "multiple order clauses")?;
+                    rows.ordering = keys
+                        .iter()
+                        .map(|key| {
+                            let value = Self::query_value(key, alias, &rows.fields, locals)?;
+                            need(
+                                matches!(value.ty(), Ty::Integer | Ty::Decimal),
+                                "ordered query requires numeric sort keys",
+                            )?;
+                            value.scalar()
+                        })
+                        .collect::<Result<_>>()?;
+                }
+            }
+        }
+        Ok(rows)
     }
 
     // Scalar relation expressions read already-bound values. The enclosing
@@ -550,18 +593,12 @@ impl<'a> Engine<'a> {
                     filters.push(predicate.clone());
                     input = inner;
                 }
-                let RelationExpr::Base {
-                    name,
-                    alias,
-                    snapshot,
-                } = input
-                else {
+                let RelationExpr::Base { name, alias, origin } = input else {
                     normalizer_feedback::unreachable!("projected union needs bound table rows")
                 };
-                need(
-                    rows.ordering.is_empty() && self.source_relations.tables.contains_key(name),
-                    "projected union requires an unordered read-only table",
-                )?;
+                let BaseOrigin::Table(snapshot) = origin else {
+                    return Err(fail("projected union requires an unordered read-only table"));
+                };
                 let Some(Value::Term(ty, expression)) = rows.fields.get(field) else {
                     return Err(fail(format!(
                         "projected union requires a declared scalar field: {source}.{field}"
@@ -576,8 +613,18 @@ impl<'a> Engine<'a> {
                     .and_then(|path| path.split_once('.'))
                     .and_then(|qualified @ (_, column)| {
                         let declared = owned_column_domain(columns, alias, qualified)?;
-                        (super::business_sql::column_type(ty, false) == Some(declared))
-                            .then_some((column, declared))
+                        let domain = super::business_sql::column_type(ty, false)?;
+                        let present = declared == domain
+                            || (declared == "text?" && domain == "text" && filters.iter().any(|filter| {
+                                let mut present = false;
+                                filter.for_each_conjunct(|term| {
+                                    present |= matches!(term.as_binop(), Some((BinOpKind::Ne, left, right))
+                                        if (left == expression && right.is_null())
+                                            || (right == expression && left.is_null()));
+                                });
+                                present
+                            }));
+                        present.then_some((column, domain))
                     })
                     .ok_or_else(|| {
                         fail("projected union field must be a direct nonnullable table column")
@@ -649,7 +696,7 @@ impl<'a> Engine<'a> {
         self.execute_bound_query(query, None, None, None, env, guard)
     }
 
-    pub(super) fn execute_checked_query(
+    pub(super) fn execute_bound_query(
         &mut self,
         query: &Query,
         layout: Option<&RowLayout>,
@@ -658,18 +705,23 @@ impl<'a> Engine<'a> {
         env: &mut Env,
         guard: &Expr,
     ) -> Result<()> {
-        self.execute_bound_query(query, layout, source_layout, first_destination, env, guard)
+        let value = self.evaluate_query(query, layout, source_layout, first_destination, env, guard)?;
+        if self.preserve_exited_slots(&self.realtime_completion) && env.contains_key(&query.binding) {
+            return self.assign_local_value(env, &query.binding, value);
+        }
+        env.insert(query.binding.clone(), value);
+        Ok(())
     }
 
-    fn execute_bound_query(
+    fn evaluate_query(
         &mut self,
         query: &Query,
         checked_layout: Option<&RowLayout>,
         source_layout: Option<&RowLayout>,
         first_destination: Option<normalizer_ir::local::relation::ScalarFirstDestination>,
-        env: &mut Env,
+        env: &Env,
         guard: &Expr,
-    ) -> Result<()> {
+    ) -> Result<Value> {
         if let Some(Value::Sequence { name, null, .. }) = env.get(&query.source) {
             need(
                 b::path_implies(guard, &math::normalize(b::not(null.clone()))),
@@ -712,12 +764,11 @@ impl<'a> Engine<'a> {
                     r::relation_nth_value(relation, index)
                 };
                 let value = math::normalize(b::case_when(vec![(none, default.scalar()?)], nth));
-                env.insert(query.binding.clone(), Value::Term(Ty::Integer, value));
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, value));
             }
             Operation::NestedSum {
                 alias,
-                filters,
+                clauses,
                 value,
             } => {
                 let Some(Value::Sequence {
@@ -746,29 +797,30 @@ impl<'a> Engine<'a> {
                 let group = fresh("grp");
                 let item = fresh("value");
                 let outer = RelationExpr::base(name, &group);
-                let mut inner_relation = RelationExpr::vector(b::row_value(&group), &item);
-                let row = BTreeMap::from([(
-                    String::new(),
-                    Value::Term(Ty::Integer, b::row_value(&item)),
-                )]);
-                // The outer binding shadows any equally named entry local, but
-                // is an array here, not an integer projection.
+                let inner = Rows {
+                    input: RelationExpr::vector(b::row_value(&group), &item),
+                    fields: BTreeMap::from([(
+                        String::new(),
+                        Value::Term(Ty::Integer, b::row_value(&item)),
+                    )]),
+                    ordering: vec![],
+                };
+                // Look up the inner source before binding its element. The
+                // element may shadow the outer alias in its own clauses.
                 let mut inner_locals = env.clone();
                 inner_locals.remove(&query.alias);
-                for filter in filters {
-                    let predicate = Self::query_value(filter, alias, &row, &inner_locals)?;
-                    need(predicate.ty() == Ty::Bool, "inner where requires bool")?;
-                    inner_relation = RelationExpr::select(predicate.scalar()?, inner_relation);
-                }
+                let inner = Self::apply_row_clauses(
+                    inner, alias, clauses, &mut inner_locals, "inner where requires bool",
+                )?;
                 (need(
                     query.clauses.is_empty(),
                     "nested sum outer clauses require a group-valued operation",
                 )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:764:1", None, None));
-                let element = Self::query_value(value, alias, &row, &inner_locals)?;
+                let element = Self::query_value(value, alias, &inner.fields, &inner_locals)?;
                 need(element.ty() == Ty::Integer, "sum requires exact integers")?;
 
                 let summed =
-                    r::relation_sum(outer, r::relation_sum(inner_relation, element.scalar()?));
+                    r::relation_sum(outer, r::relation_sum(inner.input, element.scalar()?));
                 let summed = if query.accumulate {
                     let prior = env.get(&query.binding).unwrap_or_else(|| {
                         normalizer_feedback::unreachable!("+= needs an initialized local")
@@ -780,11 +832,7 @@ impl<'a> Engine<'a> {
                 } else {
                     summed
                 };
-                env.insert(
-                    query.binding.clone(),
-                    Value::Term(Ty::Integer, math::normalize(summed)),
-                );
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, math::normalize(summed)));
             }
             Operation::JoinCount {
                 source: other,
@@ -818,10 +866,13 @@ impl<'a> Engine<'a> {
                     let RelationExpr::Base {
                         name,
                         alias: bound,
-                        snapshot,
+                        origin,
                     } = input
                     else {
                         return Err(fail("join count requires a bound table source"));
+                    };
+                    let BaseOrigin::Table(snapshot) = origin else {
+                        return Err(fail("join count requires a declared table"));
                     };
                     need(
                         rows.ordering.is_empty(),
@@ -923,13 +974,12 @@ impl<'a> Engine<'a> {
                     },
                     b::lit_int(1),
                 ));
-                env.insert(query.binding.clone(), Value::Term(Ty::Integer, result));
-                return Ok(());
+                return Ok(Value::Term(Ty::Integer, result));
             }
             Operation::OnRows(operation) => operation,
         };
         let mut locals = env.clone();
-        let mut rows = match env.get(&query.source) {
+        let rows = match env.get(&query.source) {
             Some(Value::Rows(rows)) => (**rows).clone(),
             Some(Value::Sequence {
                 item: Ty::Integer,
@@ -1049,40 +1099,9 @@ impl<'a> Engine<'a> {
                 self.table_rows(query, layout, fields, env, guard)?
             }
         };
-        for clause in &query.clauses {
-            match clause {
-                Clause::Where(expr) => {
-                    let val = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
-                    need(val.ty() == Ty::Bool, "where requires bool")?;
-                    rows.input = RelationExpr::select(val.scalar()?, rows.input);
-                }
-                Clause::Let(name, expr) => {
-                    need(
-                        !locals.contains_key(name) && name != &query.alias,
-                        "duplicate local query binding",
-                    )?;
-                    locals.insert(
-                        name.clone(),
-                        Self::query_value(expr, &query.alias, &rows.fields, &locals)?,
-                    );
-                }
-                Clause::Order(keys) => {
-                    need(rows.ordering.is_empty(), "multiple order clauses")?;
-                    rows.ordering = keys
-                        .iter()
-                        .map(|key| {
-                            let value =
-                                Self::query_value(key, &query.alias, &rows.fields, &locals)?;
-                            need(
-                                matches!(value.ty(), Ty::Integer | Ty::Decimal),
-                                "ordered query requires numeric sort keys",
-                            )?;
-                            value.scalar()
-                        })
-                        .collect::<Result<_>>()?;
-                }
-            }
-        }
+        let mut rows = Self::apply_row_clauses(
+            rows, &query.alias, &query.clauses, &mut locals, "where requires bool",
+        )?;
         let result = match operation {
             RowOperation::Project(fields) => {
                 rows.fields = fields
@@ -1111,8 +1130,7 @@ impl<'a> Engine<'a> {
                         .acquired_lengths
                         .insert(math::normalize(rows.length_expr()));
                 }
-                env.insert(query.binding.clone(), Value::Rows(Box::new(rows)));
-                return Ok(());
+                return Ok(Value::Rows(Box::new(rows)));
             }
             RowOperation::Sum(expr) => {
                 let value = Self::query_value(expr, &query.alias, &rows.fields, &locals)?;
@@ -1184,12 +1202,15 @@ impl<'a> Engine<'a> {
                 let RelationExpr::Base {
                     name,
                     alias,
-                    snapshot,
+                    origin,
                 } = &rows.input
                 else {
                     return Err(fail(
                         "group count currently requires an unfiltered table declaration",
                     ));
+                };
+                let BaseOrigin::Table(snapshot) = origin else {
+                    return Err(fail("group count requires a declared table"));
                 };
                 let columns = self
                     .source_relations
@@ -1310,15 +1331,13 @@ impl<'a> Engine<'a> {
                         index: None,
                     },
                 );
-                env.insert(query.binding.clone(), Value::Term(Ty::Ref, b::heap_ref(id)));
-                return Ok(());
+                return Ok(Value::Term(Ty::Ref, b::heap_ref(id)));
             }
             RowOperation::EagerPath { .. } | RowOperation::Count { distinct: true } => {
                 return Err(fail("incompatible query operation and projection"))
             }
         };
-        env.insert(query.binding.clone(), result);
-        Ok(())
+        Ok(result)
     }
 
     /// A non-null literal fallback cannot satisfy the null test. Under the
@@ -1353,7 +1372,7 @@ impl<'a> Engine<'a> {
         Some(b::case_when(vec![(present, test)], b::lit_bool(different)))
     }
 
-    pub(super) fn index_ordered_table_array(
+    pub(super) fn index_ordered_rows(
         &mut self,
         rows: Rows,
         index: Expr,
@@ -1363,12 +1382,8 @@ impl<'a> Engine<'a> {
         let first_key = keys
             .next()
             .ok_or_else(|| fail("indexed table array requires declared order"))?;
-        let (name, alias) =
-            relation_base(&rows.input).ok_or_else(|| fail("expected acquired table rows"))?;
-        need(
-            name == alias && self.source_relations.tables.contains_key(name),
-            "indexed table array requires an acquired physical table",
-        )?;
+        // Rows already carries the acquired source and the checked projection.
+        // Positional access depends on its ordering, for both tables and inputs.
         let constant = index
             .as_lit()
             .and_then(math::Lit::as_integer)
@@ -1486,20 +1501,20 @@ pub(super) fn is_scalar_array_relation(
             RelationExpr::Base {
                 name,
                 alias,
-                snapshot: None,
+                origin: BaseOrigin::Sequence,
             } => return alias == "value" && arrays.contains(name),
             _ => return false,
         }
     }
 }
 
-pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str)> {
+pub(super) fn relation_base(relation: &RelationExpr) -> Option<(&str, &str, BaseOrigin)> {
     let (mut input, _) = r::order_components(relation).unwrap_or((relation, &[]));
     while let RelationExpr::Select { input: child, .. } = input {
         input = child;
     }
-    if let RelationExpr::Base { name, alias, .. } = input {
-        Some((name, alias))
+    if let RelationExpr::Base { name, alias, origin } = input {
+        Some((name, alias, *origin))
     } else {
         None
     }
@@ -1559,21 +1574,23 @@ pub(super) fn is_table_expression(
         });
     }
     let table_source = |relation: &RelationExpr| {
-        relation_base(relation).is_some_and(|(name, alias)| {
-            (name == alias && tables.contains_key(name))
-                || ({ let condition = alias == "value"; if condition { normalizer_feedback::expect_condition((if {
-                    if !arrays.contains(name) {
-                        normalizer_feedback::unreachable!(
-                            "the value row alias belongs to a declared scalar array"
-                        );
-                    }
-                    true
-                } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1562:41", None, None) }), true, "unobserved condition R370"); } condition })
-                || record_inputs.contains_key(name)
+        relation_base(relation).is_some_and(|(name, alias, origin)| match origin {
+            BaseOrigin::Table(_) => tables.contains_key(name),
+            BaseOrigin::Sequence => {
+                (alias == "value" && arrays.contains(name)) || record_inputs.contains_key(name)
+            }
         })
     };
     if let Some((kind, relation, value, _)) = expr.as_relation_aggregate() {
         use math::RelationAggregateKind::*;
+        // The constructor checks the common domain and the provenance of
+        // every branch. Nullable columns have an explicit non-null filter.
+        if let RelationExpr::ProjectedUnion(branches) = relation {
+            return matches!(kind, Count | Exists)
+                && branches.iter().all(|branch| tables
+                    .get(&branch.table.name)
+                    .is_some_and(|columns| columns.contains_key(&branch.column)));
+        }
         return match kind {
             // The aggregate constructors require a projection for these kinds.
             Sum => {
@@ -1581,7 +1598,8 @@ pub(super) fn is_table_expression(
                     // Group and join construction resolve every physical table and key.
                     || (value == Some(&b::lit_int(1))
                         && matches!(relation, RelationExpr::Grouped(_) | RelationExpr::Join { .. }))
-                    || relation_base(relation).is_some_and(|(name, _)| nested_arrays.contains(name))
+                    || matches!(relation_base(relation), Some((name, _, BaseOrigin::Sequence))
+                        if nested_arrays.contains(name))
                     || correlated_array_relation(relation).is_some_and(|pair| {
                         correlated
                             .iter()
@@ -1601,16 +1619,10 @@ pub(super) fn is_table_expression(
                         }
                         true
                     } { true } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_relation.rs:1593:24", None, None) }), true, "unobserved condition R371"); } condition })
-                    || matches!(relation, RelationExpr::ProjectedUnion(branches) if {
-                            let mut domains = branches.iter().map(|branch| {
-                                tables.get(&branch.table.name).and_then(|columns| columns.get(&branch.column)).map(String::as_str)
-                            });
-                            domains.next().flatten().is_some_and(|first|
-                                matches!(first, "number" | "text") && domains.all(|domain| domain == Some(first)))
-                        })
                     || is_scalar_array_relation(relation, arrays)
-                    // Java array length counts the positions of an acquired record input.
-                    || (match relation { RelationExpr::Base { name, .. } => { normalizer_feedback::expect_condition((record_inputs.contains_key(name)), true, "unobserved condition R372"); true }, _ => false })
+                    // A bare count observes the outer positions regardless of element type.
+                    || matches!(relation, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. }
+                        if record_inputs.contains_key(name) || nested_arrays.contains(name))
             }
             NthValue => {
                 if let RelationExpr::Project { input, alias, .. } = relation {

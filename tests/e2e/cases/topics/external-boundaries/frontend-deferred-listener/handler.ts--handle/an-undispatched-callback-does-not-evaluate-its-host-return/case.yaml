@@ -1,0 +1,11 @@
+intent: "派发守卫恒假时，回调中的宿主字符串转换不会求值。登记本身仍保留一次审计。"
+entry: src/handler.ts#handle
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/handler.ts#handle, returns: void}
+  P:
+    parameters:
+      deliver: {position: 0, type: bool}
+  S:
+    - call: {external: src/handler.ts#audit.registered, args: [], returns: void, result: $e_0}
+  R: void

@@ -319,6 +319,276 @@ fn constructor_delegation_keeps_a_static_helper_as_an_ordered_operand() {
         && matches!(args.as_slice(), [Node::Var { name }] if name == "priority"))));
 }
 
+fn lower_assembled(source: &str, locator: &str) -> LoweredEntry {
+    lower_at(source, locator).expect("Java must deliver assembled IR")
+}
+
+#[test]
+fn array_iteration_hands_off_the_selected_array_and_the_actual_body() {
+    let entry = lower("class Entry {
+        static int run(boolean priority) {
+            int[] debits = priority ? new int[] {4, 2} : new int[] {1};
+            int stock = 10;
+            for (int debit : debits) stock -= debit;
+            return stock;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected source actions");
+    };
+    let Action::ForEachIntegerArray { array: Node::Var { name }, item, body } = &steps[2] else {
+        panic!("expected iteration over the acquired local");
+    };
+    assert_eq!((name.as_str(), item.as_str()), ("debits", "debit"));
+    assert!(matches!(body.as_slice(),
+        [Action::AssignLocal { name, value: Node::Sub { left, right } }]
+            if name == "stock" && matches!(left.as_ref(), Node::Var { name } if name == "stock")
+                && matches!(right.as_ref(), Node::Var { name } if name == item)
+    ));
+}
+
+#[test]
+fn nested_sum_hands_off_inner_bindings_before_their_uses() {
+    use normalizer_ir::local::relation::{Clause, Operation, Scalar};
+
+    let entry = lower("class Entry { static int run(int[][] batches) {
+        int total;
+        /* @normalizer-ir total = sum from batches as row
+           yield sum from row as row let net = row - 2 where net > 0 yield net */
+        return total;
+    } }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source query and return");
+    };
+    let query = steps.iter().find_map(|action| match action {
+        Action::CheckedRelation { query, .. } => Some(query),
+        _ => None,
+    }).expect("expected the checked matrix query");
+    let Operation::NestedSum { alias, clauses, value } = &query.operation else {
+        panic!("expected the inner sum over the current outer row");
+    };
+    assert_eq!(query.source, "batches");
+    assert_eq!((query.alias.as_str(), alias.as_str()), ("row", "row"));
+    assert!(matches!(clauses.as_slice(), [Clause::Let(name, _), Clause::Where(_)] if name == "net"));
+    assert!(matches!(value, Scalar::Path(path) if path == &["net"]));
+}
+
+#[test]
+fn matrix_argument_reaches_the_helpers_checked_query() {
+    use normalizer_ir::local::relation::Operation;
+
+    let entry = lower("class Entry {
+        static int run(int[][] incoming) { return total(incoming); }
+        static int total(int[][] rows) {
+            int count;
+            /* @normalizer-ir count = sum from rows as row yield sum from row as item yield item */
+            return count;
+        }
+    }");
+    let Node::Invoke { function, args } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source helper call");
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "incoming"));
+    let Node::Action { steps, .. } = &entry.functions[function].body else {
+        panic!("expected query actions inside the helper");
+    };
+    assert!(steps.iter().any(|step| matches!(step, Action::CheckedRelation { query, .. }
+        if query.source == "rows" && matches!(query.operation, Operation::NestedSum { .. }))));
+}
+
+#[test]
+fn inferred_integral_loop_variable_uses_the_acquired_array() {
+    let entry = lower("class Entry {
+        static int run(char[] codes) {
+            int total = 0;
+            for (var code : codes) total += code;
+            return total;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the source accumulation");
+    };
+    assert!(matches!(&steps[1],
+        Action::AssignLocal { name, value: Node::SumAcquiredIntegerArray { array, initial, offset: 0 } }
+            if name == "total" && matches!(array.as_ref(), Node::Var { name } if name == "codes")
+                && matches!(initial.as_ref(), Node::Var { name } if name == "total")
+    ));
+}
+
+#[test]
+fn integer_and_decimal_state_keep_their_own_execution_domains() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        class Entry {
+            @N.EntryState int count;
+            @N.EntryState double value;
+            Entry(double start) { this.value = start; }
+            double read() { return value; }
+        }
+        class Beans { static final Entry ENTRY = new Entry(7L); }",
+        "src/Entry.java#Beans.ENTRY.read",
+    );
+    let state = &entry.context.environment;
+    assert_eq!(state["count"].ty.as_deref(), Some("number"));
+    assert_eq!(state["value"].ty.as_deref(), Some("number"));
+    assert!(!state["count"].exact_decimal);
+    assert!(state["value"].exact_decimal);
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::ReadState { path } if path == &["value"]
+    ));
+}
+
+#[test]
+fn entry_graph_carries_only_referenced_ports_including_calls_behind_a_literal_guard() {
+    let source = "import normalizer.intrinsics.N;
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            int local() { return 7; }
+            int conditional() { return false ? client.read() : 7; }
+        }
+        class Client { native int read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }";
+    let local = lower_assembled(source, "src/Entry.java#Beans.ENTRY.local");
+    assert!(local.ports.is_empty());
+    let conditional = lower_assembled(source, "src/Entry.java#Beans.ENTRY.conditional");
+    assert_eq!(conditional.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
+}
+
+#[test]
+fn receipt_fields_and_visible_source_helpers_have_separate_contracts() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        class Profile {
+            int score;
+            int getScore() { return score; }
+            static int addOne(int value) { return value + 1; }
+        }
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            int run() { Profile p = client.read(); return Profile.addOne(p.getScore()); }
+        }
+        class Client { native Profile read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let ty = entry.ports["Entry.client.read"].returns.resolve().unwrap();
+    let normalizer_ir::executable::ValueType::Record(fields) = ty else { panic!("expected receipt fields") };
+    assert_eq!(fields.keys().collect::<Vec<_>>(), ["score"]);
+    assert!(entry.functions.contains_key("Profile.addOne"));
+}
+
+#[test]
+fn immutable_request_passes_the_acquired_object_and_its_instance_field_contract() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        class Metadata {}
+        class Packet { static final Metadata META = new Metadata(); final int units; Packet(int units) { this.units = units; } }
+        class Entry {
+            @N.External private final Port port;
+            Entry(Port port) { this.port = port; }
+            int run(Packet packet) { return port.send(packet); }
+        }
+        class Port { native int send(Packet packet); }
+        class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let parameter = &entry.ports["Entry.port.send"].params[0];
+    let normalizer_ir::executable::ValueType::Record(fields) = parameter.typ.resolve().unwrap() else {
+        panic!("expected a record argument")
+    };
+    assert_eq!(fields.keys().collect::<Vec<_>>(), ["units"]);
+    let Node::ExternalCall { endpoint, args, record_arguments, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected an external call")
+    };
+    assert_eq!(endpoint, "src/Entry.java#Beans.ENTRY.port.send");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "packet"));
+    assert!(matches!(record_arguments.get(&0), Some(normalizer_ir::carrier::RecordSnapshot::Nominal(owner)) if owner == "Packet"));
+}
+
+#[test]
+fn protected_and_cleanup_updates_remain_in_their_own_regions() {
+    let entry = lower("class Entry {
+        static int run(int units) {
+            try { units++; } finally { units--; }
+            return units;
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected an unwind followed by the return")
+    };
+    let [Action::Unwind { protected, cleanup }, Action::Return { value: Node::Var { name } }] = steps.as_slice() else {
+        panic!("expected both source suites and the following return")
+    };
+    assert_eq!(name, "units");
+    for (suite, expected_delta) in [(protected, 1), (cleanup, -1)] {
+        assert!(matches!(suite.as_slice(),
+            [Action::Discard { value: Node::UpdateIntegerLocal { name, delta, .. } }]
+            if name == "units" && *delta == expected_delta));
+    }
+}
+
+#[test]
+fn request_projection_keeps_the_acquired_receiver_and_the_actual_field() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        interface Quantity { int units(); }
+        class Packet implements Quantity {
+            private final int stock;
+            Packet(int stock) { this.stock = stock; }
+            public int units() { return stock; }
+        }
+        class Entry {
+            @N.External private final Port port;
+            Entry(Port port) { this.port = port; }
+            int run(int units) { Quantity q = new Packet(units); return port.send(q); }
+        }
+        class Port { native int send(Quantity request); }
+        class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected construction and call")
+    };
+    let [Action::Let { name, .. }, Action::Return { value: Node::ExternalCall { args, record_arguments, .. } }] = steps.as_slice() else {
+        panic!("expected one acquired argument")
+    };
+    assert!(matches!(args.as_slice(), [Node::Var { name: value }] if value == name));
+    let normalizer_ir::carrier::RecordSnapshot::Projected(owners) = &record_arguments[&0] else {
+        panic!("expected a source-proved projection")
+    };
+    assert_eq!(owners["Packet"]["units"], "stock");
+}
+
+#[test]
+fn receipt_method_takes_the_acquired_record_before_its_arguments() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+        class Profile {
+            int score;
+            long adjusted(int bonus) { return (long) score + bonus; }
+        }
+        class Entry {
+            @N.External private final Client client;
+            Entry(Client client) { this.client = client; }
+            long run() { Profile p = client.read(); return p.adjusted(5); }
+        }
+        class Client { native Profile read(); }
+        class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else { panic!("expected ordered source statements") };
+    let [Action::Let { name, value: Node::ExternalCall { .. } }, Action::Return { value: Node::Invoke { function, args } }] =
+        steps.as_slice() else { panic!("expected one receipt and its source method") };
+    assert!(matches!(&args[..], [Node::Var {name: receiver}, Node::Const(_)] if receiver == name));
+    let callee = &entry.functions[function];
+    assert_eq!(callee.params[0].name, "this");
+    assert_eq!(callee.params[0].typ, "record<score:number>");
+    assert_eq!(callee.params[1].name, "bonus");
+}
+
 #[test]
 fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
     let root = std::env::temp_dir().join(format!("normalizer-java-missing-root-{}", std::process::id()));
@@ -332,6 +602,18 @@ fn missing_source_root_reports_its_path_at_the_public_java_handoff() {
         error.starts_with(&format!("[SOURCE-WALK-FAILED] {}:", missing.display())),
         "{error}"
     );
+}
+
+#[test]
+fn a_zero_significand_with_a_large_exponent_retains_its_decimal_ir_type() {
+    use normalizer_ir::executable::ValueType;
+
+    let entry = lower("class Entry { static double run() { return 0.0e3000000000; } }");
+    let Node::Const(value) = &entry.functions[&entry.entry].body else {
+        panic!("expected the exact source literal");
+    };
+    assert_eq!(value.ty, ValueType::Decimal);
+    assert_eq!(value.value.as_lit().unwrap().as_integer().unwrap(), 0.into());
 }
 
 #[test]
@@ -548,6 +830,53 @@ fn nullable_local_retains_the_store_and_ordered_concatenation_in_ir() {
 }
 
 #[test]
+fn an_indexed_conditional_hands_off_the_selected_receiver() {
+    let entry = lower("class Entry {
+        static int run(boolean priority) {
+            int[] express = {4, 12};
+            int[] regular = {5};
+            return (priority ? express : regular)[1];
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the original local arrays");
+    };
+    let Some(Action::Return { value: Node::ArrayRead { array, .. } }) = steps.last() else {
+        panic!("expected one indexed read");
+    };
+    let Node::If { cond, then, otherwise } = array.as_ref() else {
+        panic!("the selected array is the receiver of the read");
+    };
+    for (node, source) in [(cond, "priority"), (then, "express"), (otherwise, "regular")] {
+        assert!(matches!(node.as_ref(), Node::Var { name } if name == source));
+    }
+}
+
+#[test]
+fn short_array_store_and_read_share_the_acquired_array() {
+    let entry = lower("class Entry {
+        static int run(int slot) {
+            short[] counts = {4, 10};
+            counts[slot] = 7;
+            return counts[slot];
+        }
+    }");
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected the original allocation, write and read");
+    };
+    let [Action::Let { name, value: Node::NewIntegerArray { .. } },
+        Action::StoreArray { array, index, .. },
+        Action::Return { value: Node::ArrayRead { array: receiver, index: subscript, .. } }
+    ] = steps.as_slice() else {
+        panic!("expected an ordinary indexed write and read");
+    };
+    assert!(matches!(array, Node::Var { name: target } if target == name));
+    assert_eq!(receiver.as_ref(), array);
+    assert!(matches!(index, Node::Var { name } if name == "slot"));
+    assert_eq!(subscript.as_ref(), index);
+}
+
+#[test]
 fn local_array_allocation_does_not_replace_the_bound_relation_input() {
     let lowered = lower(
         "class Entry {
@@ -650,6 +979,34 @@ fn nested_handler_and_outer_finally_remain_independent_ir_actions() {
     assert!(
         matches!(cleanup.as_slice(), [Action::Discard { value: Node::UnavailableCall { target, .. } }] if target == "Entry.finish")
     );
+}
+
+#[test]
+fn inline_matrix_length_keeps_each_row_operand_in_order() {
+    let lowered = lower(
+        "class Entry {
+            static int run(int[] cached, int capacity) {
+                return (new int[][] { cached, null, new int[capacity] }).length;
+            }
+        }",
+    );
+    let Node::InlineMatrixLength { rows } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected an outer length observation");
+    };
+    assert!(matches!(rows.as_slice(),
+        [Node::Var { name }, Node::Const(null), Node::ZeroIntegerArray { length, .. }]
+        if name == "cached" && null.value.is_null()
+            && matches!(length.as_ref(), Node::Var { name } if name == "capacity")
+    ));
+}
+
+#[test]
+fn borrowed_matrix_length_observes_only_the_outer_array() {
+    let lowered = lower("class Entry { static int run(int[][] rows) { return rows.length; } }");
+    let Node::ArrayLength { array } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected a single outer length observation");
+    };
+    assert!(matches!(array.as_ref(), Node::Var { name } if name == "rows"));
 }
 
 #[test]
@@ -808,6 +1165,33 @@ fn native_pre_test_loop_keeps_condition_and_body_in_the_handoff() {
     assert!(setup.is_empty() && update.is_empty());
     assert!(matches!(condition, Node::Gt { .. }));
     assert!(matches!(body.as_slice(), [Action::AssignLocal { name, .. }] if name == "remaining"));
+}
+
+#[test]
+fn zero_trip_assigned_for_preserves_initializer_condition_body_and_update() {
+    let lowered = lower(
+        "class Entry {
+            static int run() {
+                int value = 91;
+                for (value = 2; value < 0; value++) { value = value + 21; }
+                return value;
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the initializer and loop must remain ordered actions");
+    };
+    let [Action::Let { .. }, Action::BoundedLoop {
+        max_iterations: 0, setup, condition, body, update,
+    }, Action::Return { value: Node::Var { name } }] = steps.as_slice() else {
+        panic!("the engine must receive the bounded loop and the following counter read");
+    };
+    assert_eq!(name, "value");
+    assert!(matches!(setup.as_slice(), [Action::AssignLocal { name, value: Node::Const(_) }] if name == "value"));
+    assert!(matches!(condition, Node::Lt { left, .. } if matches!(left.as_ref(), Node::Var { name } if name == "value")));
+    for actions in [body, update] {
+        assert!(matches!(actions.as_slice(), [Action::AssignLocal { name, value: Node::Add { .. } }] if name == "value"));
+    }
 }
 
 #[test]
@@ -1578,4 +1962,211 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
     assert!(matches!(left.as_ref(), Node::AssignLocal { name, value }
         if name == "current" && matches!(value.as_ref(), Node::Var { name } if name == "replacement")));
     assert!(matches!(right.as_ref(), Node::Var { name } if name == "current"));
+}
+
+#[test]
+fn adjacent_integer_base_guards_hand_off_a_recurrence_on_the_acquired_formal() {
+    let entry = lower(
+        "class Entry {
+            static long run(int units) {
+                if (0 >= units) return 7;
+                if (2 == units) return 11;
+                if (1 >= units) return 9;
+                return run(units - 3) + 6;
+            }
+        }",
+    );
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::AffineRecurrence { value, boundary: 0, base: 7, step: 3, increment: 6, positive_bases: None }
+            if matches!(value.as_ref(), Node::Var { name } if name == "units")
+    ));
+}
+
+#[test]
+fn a_first_period_price_and_the_decreasing_step_reach_the_engine_together() {
+    let entry = lower(
+        "class Entry {
+            static int run(int units) {
+                if (units <= 0) return 2;
+                if (units == 1) return 7;
+                return run(units - 2) + 3;
+            }
+        }",
+    );
+    assert!(matches!(
+        &entry.functions[&entry.entry].body,
+        Node::AffineRecurrence { value, boundary: 0, base: 2, step: 2, increment: 3, positive_bases: Some(points) }
+            if matches!(value.as_ref(), Node::Var { name } if name == "units") && points == &[(1, 7)]
+    ));
+}
+
+#[test]
+fn a_field_count_keeps_the_dividend_read_and_divisor_inside_the_loop_body() {
+    let entry = lower(
+        "class Counter { int position; final int weight = 4; }
+         class Entry {
+             static int run(int divisor) {
+                 Counter cursor = new Counter();
+                 int total = 0;
+                 for (cursor.position = 0; cursor.position < 3; cursor.position++) {
+                     total += cursor.weight / divisor;
+                 }
+                 return total;
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &entry.functions[&entry.entry].body else {
+        panic!("expected a source loop");
+    };
+    let body = steps.iter().find_map(|action| match action {
+        Action::BoundedLoop { body, .. } => Some(body),
+        _ => None,
+    }).expect("the field header supplies a finite bound");
+    let [Action::AssignLocal { value: Node::Add { right, .. }, .. }] = body.as_slice() else {
+        panic!("expected one accumulator update: {body:?}");
+    };
+    assert!(matches!(right.as_ref(),
+        Node::IntegerQuotient { left, right, remainder: false, .. }
+            if matches!(left.as_ref(), Node::ObjectField { field, .. } if field == "weight")
+                && matches!(right.as_ref(), Node::Var { name } if name == "divisor")
+    ));
+}
+
+#[test]
+fn nested_receipt_reads_project_fields_from_one_acquired_record() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Amount { int value; }
+         class Packet { Amount amount; }
+         class Port { native Packet read(); }
+         class Entry {
+             @N.External final Port port;
+             Entry(Port port) { this.port = port; }
+             int run() { return port.read().amount.value; }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Port()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let ValueType::Record(packet) = entry.ports["Entry.port.read"].returns.resolve().unwrap()
+    else { panic!("expected Packet fields") };
+    let ValueType::Record(amount) = &packet["amount"] else { panic!("expected Amount fields") };
+    assert_eq!(amount["value"], ValueType::Integer);
+    let Node::Field { value, name } = &entry.functions[&entry.entry].body
+    else { panic!("expected a leaf field") };
+    assert_eq!(name, "value");
+    assert!(matches!(value.as_ref(), Node::Field { value, name } if name == "amount"
+        && matches!(value.as_ref(), Node::ExternalCall { contract, .. } if contract == "Entry.port.read")));
+}
+
+#[test]
+fn calendar_date_is_an_immutable_port_value() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_assembled(
+        "import java.time.LocalDate;
+         import normalizer.intrinsics.N;
+         class CalendarPort { native LocalDate lookup(LocalDate day); }
+         class Entry {
+             @N.External final CalendarPort calendar;
+             Entry(CalendarPort calendar) { this.calendar = calendar; }
+             LocalDate run(LocalDate day) { return calendar.lookup(day); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new CalendarPort()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let lookup = &entry.ports["Entry.calendar.lookup"];
+    assert_eq!(lookup.params[0].typ.resolve().unwrap(), ValueType::CalendarDate);
+    assert_eq!(lookup.returns.resolve().unwrap(), ValueType::CalendarDate);
+    assert_eq!(entry.context.external_results["Entry.calendar.lookup"], "date");
+}
+
+#[test]
+fn decimal_port_arguments_and_receipts_keep_their_numeric_ir_type() {
+    use normalizer_ir::executable::ValueType;
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Rates { native double quote(double price); }
+         class Entry {
+             @N.External final Rates rates;
+             Entry(Rates rates) { this.rates = rates; }
+             double run(double price) { return rates.quote(price); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Rates()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    let quote = &entry.ports["Entry.rates.quote"];
+    assert_eq!(quote.params[0].typ.resolve().unwrap(), ValueType::Decimal);
+    assert_eq!(quote.returns.resolve().unwrap(), ValueType::Decimal);
+    assert_eq!(entry.context.external_results["Entry.rates.quote"], "number");
+}
+
+#[test]
+fn nullable_port_text_preserves_its_declared_public_domain() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Client { @N.Nullable native String echo(@N.Nullable String value); }
+         class Entry {
+             @N.External final Client client;
+             Entry(Client client) { this.client = client; }
+             @N.Nullable String run(@N.Nullable String value) { return client.echo(value); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert_eq!(entry.context.external_results["Entry.client.echo"], "text?");
+    assert_eq!(entry.context.returns, "text?");
+    assert_eq!(entry.ports["Entry.client.echo"].params[0].name, "value");
+}
+
+#[test]
+fn declared_platform_port_failures_keep_their_canonical_completion_types() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Entry {
+             @N.External private final Reader reader;
+             Entry(Reader reader) { this.reader = reader; }
+             int read(int id) { return reader.fetch(id); }
+         }
+         class Reader { native int fetch(int id) throws IllegalArgumentException; }
+         class Beans { static final Entry ENTRY = new Entry(new Reader()); }",
+        "src/Entry.java#Beans.ENTRY.read",
+    );
+    assert_eq!(entry.ports["Entry.reader.fetch"].throws, ["java.lang.IllegalArgumentException"]);
+}
+
+#[test]
+fn a_source_helper_on_a_port_class_remains_a_local_function() {
+    let entry = lower_assembled(
+        "import normalizer.intrinsics.N;
+         class Client {
+             static int fee() { return 2; }
+             native int read(int id);
+         }
+         class Entry {
+             @N.External final Client client;
+             Entry(Client client) { this.client = client; }
+             int run(int id) { return client.read(id) + Client.fee(); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(new Client()); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert!(entry.functions.contains_key("Client.fee"));
+    assert_eq!(entry.ports.keys().collect::<Vec<_>>(), ["Entry.client.read"]);
+}
+
+#[test]
+fn an_instance_calls_its_lexical_static_helper_with_only_the_source_arguments() {
+    let entry = lower_assembled(
+        "class Entry {
+            static int fee(int amount) { return amount + 1; }
+            int run(int amount) { return fee(amount); }
+         }
+         class Beans { static final Entry ENTRY = new Entry(); }",
+        "src/Entry.java#Beans.ENTRY.run",
+    );
+    assert!(matches!(&entry.functions[&entry.entry].body,
+        Node::Invoke { function, args } if function == "Entry.fee"
+            && matches!(args.as_slice(), [Node::Var { name }] if name == "amount")
+    ));
 }

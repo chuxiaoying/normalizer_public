@@ -1,7 +1,7 @@
 //! Source-level entry identity and bindings for the business PERS document.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::{ExecutionResult, Loaded, Result};
-use math::{Expr, SymVarOrigin};
+use math::{domains::relation::BaseOrigin, Expr, SymVarOrigin};
 use normalizer_feedback::Invariant as _;
 use normalizer_ir::carrier::{EntryContext as Data, Field, Record};
 use serde_json::json;
@@ -91,6 +91,10 @@ impl EntryContext {
         ({ normalizer_feedback::expect_condition((!state.source.is_empty()), true, "unobserved condition R310"); state.fields.is_empty() })
             .then_some(state.ty.as_deref())
             .flatten()
+    }
+
+    pub(super) fn dense_state_number(&self, root: &str) -> bool {
+        self.dense_state_numbers || self.environment[root].exact_decimal
     }
 
     pub(super) fn nominal_fields(&self, nominal: &str) -> Option<&BTreeMap<String, String>> {
@@ -455,6 +459,14 @@ impl EntryContext {
             .collect()
     }
 
+    pub(super) fn nested_array_symbols(&self) -> std::collections::BTreeSet<String> {
+        self.parameters
+            .iter()
+            .filter(|(_, param)| param.ty == "number[][]")
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
     pub(super) fn scalar_array_symbols(&self) -> std::collections::BTreeSet<String> {
         let mut arrays = self
             .parameters
@@ -555,6 +567,7 @@ impl EntryContext {
             &result.temporal_definitions,
             returned,
             &self.scalar_array_symbols(),
+            &self.record_array_symbols(),
             &domains,
             names,
             acquired_path,
@@ -611,12 +624,7 @@ impl EntryContext {
             .map(|(id, root)| (*id, self.qualified("E", root)))
             .collect::<BTreeMap<_, _>>();
         let arrays = self.scalar_array_symbols();
-        let nested_arrays = self
-            .parameters
-            .iter()
-            .filter(|(_, param)| param.ty == "number[][]")
-            .map(|(name, _)| name.clone())
-            .collect::<std::collections::BTreeSet<_>>();
+        let nested_arrays = self.nested_array_symbols();
         let record_inputs = self
             .parameters
             .iter()
@@ -691,7 +699,7 @@ impl EntryContext {
                                 } else { raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_input/business_entry.rs:670:40", None, None) }
                             }
                         }
-                        if let (Some((source, group)), Some((Sum, inner, _, _))) = (
+                        if let (Some((source, group, BaseOrigin::Sequence)), Some((Sum, inner, _, _))) = (
                             relation_base(relation),
                             select.and_then(Expr::as_relation_aggregate),
                         ) {
@@ -717,7 +725,7 @@ impl EntryContext {
                         crate::kernel_input::RelationExpr::Distinct(input) => input.as_ref(),
                         source => source,
                     };
-                    if let Some((name, alias)) = super::business_relation::relation_base(binding) {
+                    if let Some((name, alias, BaseOrigin::Sequence)) = super::business_relation::relation_base(binding) {
                         if let Some(fields) = record_inputs.get(name) {
                             record_rows
                                 .entry(alias.into())

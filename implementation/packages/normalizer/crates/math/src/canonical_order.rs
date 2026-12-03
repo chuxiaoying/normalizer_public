@@ -4,7 +4,7 @@ use normalizer_feedback::{raise, PanicKind::Unexpected};
 use crate::domains::{
     decimal,
     primitive::registry,
-    relation::{RelationExpr, TableSource},
+    relation::{BaseOrigin, RelationExpr, TableSource},
 };
 use crate::expr::{BinOpKind, Expr, ExprKind, RelationAggregateKind, UnaryOpKind};
 use crate::sort_context::{HeapBindingIdentity, ObservationIdentity, SortContext};
@@ -258,6 +258,24 @@ fn observation(ctx: &dyn SortContext, id: u64) -> ObservationIdentity {
         .unwrap_or(ObservationIdentity::Internal(id))
 }
 
+fn external_identity(ctx: &dyn SortContext, binding_id: u64, parts: &[String]) -> Identity {
+    match observation(ctx, binding_id) {
+        ObservationIdentity::EntrySnapshot(mut root) => {
+            root.extend(parts.iter().cloned());
+            Identity::EntrySnapshot(root)
+        }
+        ObservationIdentity::Receipt(slot) => {
+            Identity::Receipt(slot, parts.to_vec())
+        }
+        ObservationIdentity::RuntimeObservation(slot) => {
+            Identity::RuntimeObservation(slot, parts.to_vec())
+        }
+        ObservationIdentity::Internal(id) => {
+            Identity::InternalExternal(id, parts.to_vec())
+        }
+    }
+}
+
 fn physical(table: &TableSource, ctx: &dyn SortContext) -> TableKey {
     TableKey {
         path: path(&table.name),
@@ -433,21 +451,7 @@ impl Keys<'_> {
                         path: parts,
                         primitive_type: _,
                     } => {
-                        let id = match observation(ctx, *binding_id) {
-                            ObservationIdentity::EntrySnapshot(mut root) => {
-                                root.extend(parts.iter().cloned());
-                                Identity::EntrySnapshot(root)
-                            }
-                            ObservationIdentity::Receipt(slot) => {
-                                Identity::Receipt(slot, parts.clone())
-                            }
-                            ObservationIdentity::RuntimeObservation(slot) => {
-                                Identity::RuntimeObservation(slot, parts.clone())
-                            }
-                            ObservationIdentity::Internal(id) => {
-                                Identity::InternalExternal(id, parts.clone())
-                            }
-                        };
+                        let id = external_identity(ctx, *binding_id, parts);
                         (
                             if parts.is_empty() {
                                 Class::Reference
@@ -811,21 +815,20 @@ impl Keys<'_> {
     fn relation(&mut self, relation: &RelationExpr) -> Rc<CanonicalKey> {
         let (operation, payload, children) = match relation {
             RelationExpr::Empty => { raise(Unexpected, "coverage blind spot: math/src/canonical_order.rs:817:1", None, None) },
-            RelationExpr::Base {
-                name,
-                alias,
-                snapshot,
-            } => (
-                "base",
-                vec![
-                    Payload::Table(TableKey {
-                        path: path(name),
-                        snapshot: snapshot.map(|id| observation(self.context, id)),
-                    }),
-                    Payload::Text(alias.clone()),
-                ],
-                vec![],
-            ),
+            RelationExpr::Base { name, origin, .. } => {
+                // The source is a bound input. Local row aliases are introduced
+                // by the relation and do not participate in its source identity.
+                let source = match origin {
+                    BaseOrigin::Sequence => named_parameter_key(name, "rows"),
+                    BaseOrigin::Table(None) => named_entry_snapshot_key(name, "rows"),
+                    BaseOrigin::Table(Some(id)) => binding(
+                        Class::Reference,
+                        "rows",
+                        external_identity(self.context, *id, &path(name)),
+                    ),
+                };
+                ("base", vec![], vec![Some(source)])
+            }
             RelationExpr::Vector { value, alias } => {
                 if { let condition = alias == "ordered"; if condition { normalizer_feedback::expect_condition((crate::domains::relation::order_value_components(value).is_some()), true, "unobserved condition R148"); } condition }
                 {
@@ -1163,6 +1166,10 @@ pub type ChoiceOperands = (Rc<CanonicalKey>, Rc<CanonicalKey>);
 
 pub fn named_parameter_key(name: &str, kind: &str) -> Rc<CanonicalKey> {
     binding(Class::Reference, kind, Identity::Parameter(path(name)))
+}
+
+pub fn named_entry_snapshot_key(name: &str, kind: &str) -> Rc<CanonicalKey> {
+    binding(Class::Reference, kind, Identity::EntrySnapshot(path(name)))
 }
 
 pub fn wrap_choices(mut value: Rc<CanonicalKey>, prefix: &[ChoiceOperands]) -> Rc<CanonicalKey> {

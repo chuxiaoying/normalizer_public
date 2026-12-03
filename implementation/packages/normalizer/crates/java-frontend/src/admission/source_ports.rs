@@ -46,8 +46,16 @@ pub(crate) struct SourcePort {
     pub source_path: String,
     pub endpoint: String,
     pub returns: JavaType,
-    pub params: Vec<(JavaType, String)>,
+    pub nullable_text_return: bool,
+    pub params: Vec<SourcePortParameter>,
     pub throws: Vec<String>,
+}
+
+#[derive(Clone)]
+pub(crate) struct SourcePortParameter {
+    pub java_type: JavaType,
+    pub name: String,
+    pub nullable_text: bool,
 }
 
 /// Resolve the actual source-declared port class before analyzing a
@@ -85,26 +93,39 @@ pub(crate) fn declarations(
             let declaration = endpoint_declaration(program, field)?;
             let interface = declaration.full_name();
             for method in declaration.methods() {
-                // The constructor, if present, is assembly, not a port member.
-                if !declaration.is_interface() && method.is_constructor() {
+                // Source-bodied helpers and constructors follow ordinary binding.
+                // Only a bodyless declaration can introduce an external operation.
+                if method.body().is_some() {
                     continue;
                 }
+                let nullable_text_return = nullable_text_return(declaration, method)
+                    && platform_string_type(program, method.return_type());
                 if !external_member(declaration, method)
-                    || !method.annotations().is_empty()
-                    || method
-                        .params()
-                        .iter()
-                        .any(|(_, arg)| !method.param_annotations(arg).is_empty())
+                    || !method.annotations().is_empty() && !nullable_text_return
                 {
                     return Err(error("NORM-EXTERNAL-METHOD", method.name()));
+                }
+                let mut params = Vec::new();
+                for (ty, name) in method.params() {
+                    let annotations = method.param_annotations(name);
+                    let nullable_text = !annotations.is_empty();
+                    if nullable_text
+                        && !(platform_string_type(program, ty)
+                            && official_marker(declaration, annotations, NULLABLE))
+                    {
+                        return Err(error("NORM-EXTERNAL-METHOD", method.name()));
+                    }
+                    params.push(SourcePortParameter {
+                        java_type: ty.clone(),
+                        name: name.clone(),
+                        nullable_text,
+                    });
                 }
                 let throws = method
                     .throws()
                     .iter()
                     .map(|name| {
-                        exceptions
-                            .contains_key(name)
-                            .then(|| name.clone())
+                        exception_name(name, &interface, exceptions)
                             .ok_or_else(|| error("NORM-EXTERNAL-EXCEPTION", name))
                     })
                     .collect::<Result<Vec<_>, _>>()?;
@@ -118,7 +139,8 @@ pub(crate) fn declarations(
                             source_path: declaration.source_file().to_owned(),
                             endpoint,
                             returns: method.return_type().clone(),
-                            params: method.params().to_vec(),
+                            nullable_text_return,
+                            params,
                             throws,
                         },
                     )

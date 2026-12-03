@@ -658,7 +658,7 @@ fn coverage<'a>(guards: impl Iterator<Item = &'a Expr>) -> Expr {
     math::normalize(guards.cloned().fold(b::lit_bool(false), b::or))
 }
 
-fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
+fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr> + Clone) -> bool {
     use math::BinOpKind::{And, Or};
 
     // A short-circuit Boolean CASE is an acquired predicate's truth
@@ -715,10 +715,13 @@ fn covers_terminal_domain<'a>(guards: impl Iterator<Item = &'a Expr>) -> bool {
         value.clone()
     }
 
-    let guards = guards.collect::<Vec<_>>();
-    if coverage(guards.iter().copied()).as_bool() == Some(true) {
+    if coverage(guards.clone()).as_bool() == Some(true) {
         return true;
     }
+    if b::conditions_cover_all(&guards.clone().cloned().collect::<Vec<_>>()) {
+        return true;
+    }
+    let guards = guards.collect::<Vec<_>>();
     if !guards.iter().any(|guard| guard.has_case_when()) {
         return false;
     }
@@ -918,27 +921,7 @@ impl EffectSequence {
         );
     }
 
-    pub(super) fn record_source_port(
-        &mut self,
-        guard: Expr,
-        id: &str,
-        args: Vec<Expr>,
-        receipt: EffectReceipt,
-        contract: &CheckedPort,
-        source_identity: Option<String>,
-    ) {
-        self.record_port_occurrence(
-            guard,
-            id.into(),
-            id.into(),
-            args,
-            receipt,
-            contract,
-            source_identity,
-        );
-    }
-
-    fn record_port_occurrence(
+    pub(super) fn record_port_occurrence(
         &mut self,
         guard: Expr,
         id: String,
@@ -1315,7 +1298,7 @@ fn split_selected_text_return(expression: &Expr) -> Option<Expr> {
 // the same input total. Reuse that acquired pure sum; do not move the
 // possibly out-of-bounds slot observation outside the success arm.
 fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
-    use math::domains::relation::RelationExpr;
+    use math::domains::relation::{BaseOrigin, RelationExpr};
     use math::{
         BinOpKind::{Add, Sub},
         RelationAggregateKind::{FirstValue, NthValue, Sum},
@@ -1352,7 +1335,7 @@ fn factor_array_sum_delta(expression: &Expr) -> Option<Expr> {
                 RelationExpr::Base {
                     name: source,
                     alias,
-                    snapshot: None,
+                    origin: BaseOrigin::Sequence,
                 },
                 _,
                 _,

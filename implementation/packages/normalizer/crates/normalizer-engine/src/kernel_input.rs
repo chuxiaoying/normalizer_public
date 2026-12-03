@@ -53,6 +53,7 @@ fn parse_ir_type(source: &str) -> Result<Ty> {
 #[derive(Clone, PartialEq)]
 enum Value {
     Term(Ty, Expr),
+    TupleFlag(tuple_observation::FieldRead),
     /// A host-proven lower bound, never inferred from the displayed Expr.
     IntegerFloor {
         value: Expr,
@@ -91,6 +92,7 @@ impl Value {
     fn ty(&self) -> Ty {
         match self {
             Self::Term(t, _) => t.clone(),
+            Self::TupleFlag(_) => Ty::Bool,
             Self::IntegerFloor { .. } => Ty::Integer,
             Self::Rows(_) => Ty::LocalRelation,
             Self::LocalTextMap(_) => Ty::LocalTextMap,
@@ -115,6 +117,7 @@ impl Value {
     fn scalar(&self) -> Result<Expr> {
         match self {
             Self::Term(_, e) | Self::IntegerFloor { value: e, .. } => Ok(e.clone()),
+            Self::TupleFlag(read) => read.evaluate(),
             _ => Err(fail("expected scalar")),
         }
     }
@@ -523,6 +526,27 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
         other => other,
     };
+    // A selected count keeps the weaker of the two lower bounds, and only
+    // where its selected arm supplied evidence. An integer literal has its
+    // own exact bound on every path.
+    let floor = if matches!(yes, Value::IntegerFloor { .. })
+        || matches!(no, Value::IntegerFloor { .. })
+    {
+        let evidence = |value: &Value| match value {
+            Value::IntegerFloor { lower, domain, .. } => Some((lower.clone(), domain.clone())),
+            _ => value
+                .certified_integer_floor(&b::lit_bool(true))
+                .map(|lower| (lower, b::lit_bool(true))),
+        };
+        evidence(&yes).zip(evidence(&no)).map(
+            |((yes_floor, yes_domain), (no_floor, no_domain))| {
+                let domain = realtime_state::join_value(c.clone(), yes_domain, no_domain);
+                (yes_floor.min(no_floor), domain)
+            },
+        )
+    } else {
+        None
+    };
     let (yes, no) = (yes.scalar()?, no.scalar()?);
     if matches!(&ty, Ty::Vector(item) if matches!(**item, Ty::Integer | Ty::Decimal)) {
         if let Some(vector) = math::domains::composite::number_vector_choice(&c, &yes, &no) {
@@ -530,5 +554,8 @@ fn select_symbolic(c: Expr, yes: Value, no: Value) -> Result<Value> {
         }
     }
     let value = realtime_state::join_value(c, yes, no);
-    Ok(Value::Term(ty, value))
+    Ok(match floor {
+        Some((lower, domain)) => Value::IntegerFloor { value, lower, domain },
+        None => Value::Term(ty, value),
+    })
 }

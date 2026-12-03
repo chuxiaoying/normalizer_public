@@ -31,6 +31,7 @@ pub(crate) enum Slot {
 #[derive(Clone)]
 pub(crate) enum ChoiceOuter {
     Parameter { name: String, kind: String },
+    EntryState(String),
     Expression(Expr),
 }
 
@@ -38,6 +39,9 @@ impl ChoiceOuter {
     pub(super) fn key(&self, ctx: &dyn math::SortContext) -> Rc<math::CanonicalKey> {
         match self {
             Self::Parameter { name, kind } => math::named_parameter_key(name, kind),
+            Self::EntryState(name) => {
+                math::canonical_order::named_entry_snapshot_key(name, "number[]")
+            }
             Self::Expression(value) => math::canonical_order_key(value, ctx),
         }
     }

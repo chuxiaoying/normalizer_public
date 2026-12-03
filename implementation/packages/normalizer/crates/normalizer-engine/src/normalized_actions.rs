@@ -2,6 +2,7 @@
 //! simulator as pure definitions. Only the effect carrier lives in the executor.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
+use normalizer_ir::executable::source_identifier;
 use normalizer_feedback::Invariant as _;
 pub use normalizer_ir::carrier::{Action, DispatchGroup, HandlerArm, Port};
 use realtime_state::Completion;
@@ -23,9 +24,11 @@ pub(crate) struct PortDeclaration {
 impl Project {
     pub(super) fn validate_state_metadata(&self) -> Result<BTreeMap<String, CheckedPort>> {
         for (name, ty) in &self.heap_fields {
-            need(identifier(name), "invalid heap field")?;
             let ty = parse_ir_type(ty)?;
-            need(ty.state_value(), "heap field needs a closed value type")?;
+            need(
+                normalizer_ir::executable::valid_record_field(name, &ty),
+                "invalid heap field: expected a source identifier and a closed value type",
+            )?;
         }
         for (name, ty) in &self.exceptions {
             // External declarations carry a class only. The only
@@ -40,7 +43,7 @@ impl Project {
         let mut ports = BTreeMap::new();
         for (name, p) in &self.ports {
             need(
-                name.split('.').all(identifier) && !p.endpoint.trim().is_empty(),
+                name.split('.').all(source_identifier) && !p.endpoint.trim().is_empty(),
                 "invalid port/endpoint",
             )?;
             if !matches!(p.effect.as_str(), "sync" | "async-barrier") {
@@ -59,7 +62,7 @@ impl Project {
             let mut parameters = Vec::with_capacity(p.params.len());
             for a in &p.params {
                 need(
-                    identifier(&a.name) && names.insert(&a.name),
+                    source_identifier(&a.name) && names.insert(&a.name),
                     "invalid port parameter",
                 )?;
                 let ty = a.typ.resolve()?;
@@ -69,7 +72,7 @@ impl Project {
             let mut exceptions = BTreeSet::new();
             for exception in &p.throws {
                 need(
-                    ({ normalizer_feedback::expect_condition((builtin_exception(exception)), false, "unobserved condition R421"); self.exceptions.contains_key(exception) })
+                    (builtin_exception(exception) || self.exceptions.contains_key(exception))
                         && exceptions.insert(exception.clone()),
                     "unknown/duplicate port exception",
                 )?;
@@ -255,8 +258,24 @@ impl Engine<'_> {
         Ok(values)
     }
 
-    fn call_closed_sync(&mut self, port: Option<&str>, target: &str, site: &str) -> Result<()> {
-        let guard = self.action_path.clone();
+    fn call_closed_sync(
+        &mut self,
+        port: Option<&str>,
+        target: &str,
+        site: &str,
+        args: &[Node],
+        env: &mut Env,
+    ) -> Result<()> {
+        let mut guard = self.action_path.clone();
+        let mut acquired = Vec::with_capacity(args.len());
+        for arg in args {
+            let Some((value, live)) = self.node_operand(arg, env, guard)? else {
+                return Ok(());
+            };
+            acquired.push(value);
+            guard = live;
+        }
+        // JavaScript evaluates the arguments before invoking even a bodyless method.
         let entry = self.selected_entry.id;
         let id = port.unwrap_or_else(|| crate::preprocess::out_of_source(entry, target));
         let checked = self.checked_ports.get(id).cloned().unwrap_or_else(|| {
@@ -278,30 +297,18 @@ impl Engine<'_> {
             true,
             "unobserved condition R425",
         );
-        normalizer_feedback::expect_condition(
-            contract.parameters.is_empty(),
-            true,
-            "unobserved condition R427",
-        );
+        need(acquired.len() == contract.parameters.len(), "invalid call site/arity")?;
+        let mut values = Vec::with_capacity(acquired.len());
+        for (value, expected) in acquired.into_iter().zip(&contract.parameters) {
+            need(value.ty() == *expected, "port argument type mismatch")?;
+            values.push(value.scalar()?);
+        }
         normalizer_feedback::expect_condition(
             checked.completion.returns == Ty::Unit,
             true,
             "unobserved condition R429",
         );
-        normalizer_feedback::expect_condition(
-            !checked.completion.throwing(),
-            true,
-            "unobserved condition R431",
-        );
-        let binding = self.fresh_binding();
-        self.realtime_effects.record_port(
-            guard,
-            id,
-            site,
-            Vec::new(),
-            realtime_state::EffectReceipt::tagged(binding),
-            &checked,
-        );
+        self.observe_sync_port(id, site, None, values, guard)?;
         Ok(())
     }
 
@@ -356,7 +363,7 @@ impl Engine<'_> {
             }
         }
         let domain = context.state_field(root, fields)?;
-        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_numbers);
+        let (ty, scalar) = adapter_state_domain(domain, context.dense_state_number(root));
         if guard.as_bool() == Some(false) {
             return Ok(Value::Term(ty, b::lit_null()));
         }
@@ -383,6 +390,18 @@ impl Engine<'_> {
     ) -> Result<()> {
         let value = self.action_value(condition, env)?;
         need(value.ty() == Ty::Bool, "action branch requires a Boolean")?;
+        self.action_alternatives(value.scalar()?, env, export, |engine, taken, frame| {
+            engine.action_steps(if taken { yes } else { no }, frame, returns)
+        })
+    }
+
+    pub(super) fn action_alternatives(
+        &mut self,
+        condition: Expr,
+        env: &mut Env,
+        export: Option<(&str, bool)>,
+        run: impl Fn(&mut Self, bool, &mut Env) -> Result<()>,
+    ) -> Result<()> {
         let path = math::normalize(b::and(
             self.action_path.clone(),
             self.realtime_completion.continuing_guard(),
@@ -390,17 +409,20 @@ impl Engine<'_> {
         if path.as_bool() == Some(false) {
             return Ok(());
         }
-        let condition = self.normalize_execution_value(value.scalar()?);
-        // Check the already acquired predicate on this frame's continuing
-        // paths, before any of the guarded source statements can execute.
-        let condition = if condition.as_bool().is_some() {
-            condition
-        } else if b::total_boolean_inputs_imply(&path, &condition) {
-            b::lit_bool(true)
-        } else if b::total_boolean_inputs_imply(&path, &b::not(condition.clone())) {
-            b::lit_bool(false)
+        let condition = self.normalize_execution_value(condition);
+        let yes_path = math::normalize(b::and(path.clone(), condition.clone()));
+        let no_path = math::normalize(b::and(path.clone(), b::not(condition.clone())));
+        // Both proofs use the enclosing path before either source branch runs.
+        let (condition, yes_path, no_path) = if no_path.as_bool() == Some(false)
+            || b::total_boolean_inputs_imply(&path, &condition)
+        {
+            (b::lit_bool(true), path.clone(), b::lit_bool(false))
+        } else if yes_path.as_bool() == Some(false)
+            || b::total_boolean_inputs_imply(&path, &b::not(condition.clone()))
+        {
+            (b::lit_bool(false), b::lit_bool(false), path.clone())
         } else {
-            condition
+            (condition, yes_path, no_path)
         };
         let parent = std::mem::replace(&mut self.realtime_completion, Completion::Continue);
         if condition.as_bool().is_some() {
@@ -408,26 +430,25 @@ impl Engine<'_> {
         } else {
             self.branch_splits += 1;
         }
-        let mut arm = |scope: &[Action], predicate: Expr| -> Result<(Completion, Env)> {
+        let mut arm = |taken: bool, guard: &Expr| -> Result<(Completion, Env)> {
             let mut frame = env.clone();
-            let guard = math::normalize(b::and(path.clone(), predicate));
             if guard.as_bool() != Some(false) {
-                self.action_path = guard;
-                self.action_steps(scope, &mut frame, returns)?;
+                self.action_path = guard.clone();
+                run(self, taken, &mut frame)?;
             }
             Ok((
                 std::mem::replace(&mut self.realtime_completion, Completion::Continue),
                 frame,
             ))
         };
-        let (taken, yes_frame) = arm(yes, condition.clone())?;
-        let (other, no_frame) = arm(no, b::not(condition.clone()))?;
-        let observes_locals = |condition: Expr, completion: &Completion| {
+        let (taken, yes_frame) = arm(true, &yes_path)?;
+        let (other, no_frame) = arm(false, &no_path)?;
+        let observes_locals = |guard: &Expr, completion: &Completion| {
             (self.retain_abrupt_frame || completion.may_resume_with_locals())
-                && math::normalize(b::and(path.clone(), condition)).as_bool() != Some(false)
+                && guard.as_bool() != Some(false)
         };
-        let yes_keeps_locals = observes_locals(condition.clone(), &taken);
-        let no_keeps_locals = observes_locals(b::not(condition.clone()), &other);
+        let yes_keeps_locals = observes_locals(&yes_path, &taken);
+        let no_keeps_locals = observes_locals(&no_path, &other);
         // A regional exit carries its slots to the owning region even
         // though it cannot execute the next statement in this branch.
         for (name, slot) in &mut *env {
@@ -487,7 +508,7 @@ impl Engine<'_> {
         Ok(())
     }
 
-    fn action_region(
+    pub(super) fn action_region(
         &mut self,
         target: realtime_state::RegionExit,
         env: &mut Env,
@@ -1169,7 +1190,7 @@ impl Engine<'_> {
                     source_layout,
                     first_destination,
                 } => {
-                    self.execute_checked_query(
+                    self.execute_bound_query(
                         query,
                         layout.as_deref(),
                         source_layout.as_deref(),
@@ -1267,7 +1288,7 @@ impl Engine<'_> {
                             "请在当前入口声明真实的状态字段和类型。",
                         )
                     })?;
-                    let (expected, _) = adapter_state_domain(domain, context.dense_state_numbers);
+                    let (expected, _) = adapter_state_domain(domain, context.dense_state_number(root));
                     let value = self.action_value(value, env)?;
                     need(
                         value.ty() == expected
@@ -1338,7 +1359,7 @@ impl Engine<'_> {
                             let context = self.entry_context;
                             let (expected, _) = adapter_state_domain(
                                 context.state_field(field, &[])?,
-                                context.dense_state_numbers,
+                                context.dense_state_number(field),
                             );
                             normalizer_feedback::assert_invariant!(
                                 runtime_type == expected,
@@ -1404,8 +1425,8 @@ impl Engine<'_> {
                             .store_guarded(guard, reference, field, value.clone());
                     }
                 }
-                Action::CallSync { port, target, site } => {
-                    self.call_closed_sync(port.as_deref(), target, site)?;
+                Action::CallSync { port, target, site, args } => {
+                    self.call_closed_sync(port.as_deref(), target, site, args, env)?;
                 }
                 Action::Guarded { condition, body } => {
                     self.action_branch(condition, body, &[], env, returns, None)?;
@@ -1444,6 +1465,15 @@ impl Engine<'_> {
                             .expect_invariant("a loop frame retains its outer binding")
                             .clone();
                     }
+                }
+                Action::ForEachIntegerArray { array, item, body } => {
+                    let Some((array, live)) = self.node_operand(array, env, self.action_path.clone())? else {
+                        continue;
+                    };
+                    self.action_path = live;
+                    self.action_region(realtime_state::RegionExit::LoopBreak, env, |engine, frame| {
+                        engine.iterate_integer_array(array, item, body, frame, returns)
+                    })?;
                 }
                 Action::PostTestLoop { body, condition } => {
                     use realtime_state::RegionExit;

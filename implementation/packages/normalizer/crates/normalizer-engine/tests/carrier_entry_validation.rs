@@ -185,6 +185,7 @@ fn state_write_requires_a_declared_scalar_path() {
             .insert(
                 "count".into(),
                 State {
+                    exact_decimal: false,
                     kind: StateKind::State,
                     source: "src/Probe.java#Probe.count".into(),
                     ty: Some("number".into()),

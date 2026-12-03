@@ -224,6 +224,21 @@ pub enum EagerBooleanOperator {
     Xor,
 }
 
+/// How a checked call observes an acquired object as a by-value request.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(from = "String")]
+pub enum RecordSnapshot {
+    Nominal(String),
+    /// Each admitted runtime owner maps public request keys to its actual storage fields.
+    Projected(BTreeMap<String, BTreeMap<String, String>>),
+}
+
+impl From<String> for RecordSnapshot {
+    fn from(owner: String) -> Self {
+        Self::Nominal(owner)
+    }
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "op", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Node {
@@ -416,6 +431,10 @@ pub enum Node {
         base: i128,
         step: i128,
         increment: i128,
+        /// Missing for a certified integral slope. Otherwise these first-period
+        /// offsets override the value reached by stepping to the lower base.
+        #[serde(skip_deserializing)]
+        positive_bases: Option<Vec<(i128, i128)>>,
     },
     RectangularCount {
         initial: Box<Node>,
@@ -477,7 +496,7 @@ pub enum Node {
         endpoint: String,
         args: Vec<Node>,
         #[serde(default)]
-        record_arguments: BTreeMap<usize, String>,
+        record_arguments: BTreeMap<usize, RecordSnapshot>,
     },
     NewIntegerArray {
         values: Vec<Node>,
@@ -835,6 +854,8 @@ pub enum Action {
         port: Option<String>,
         target: String,
         site: String,
+        #[serde(default)]
+        args: Vec<Node>,
     },
     Guarded {
         condition: Node,
@@ -857,6 +878,12 @@ pub enum Action {
         groups: Vec<DispatchGroup>,
     },
     Scope {
+        body: Vec<Action>,
+    },
+    #[serde(skip_deserializing)]
+    ForEachIntegerArray {
+        array: Node,
+        item: String,
         body: Vec<Action>,
     },
     #[serde(skip_deserializing)]
@@ -1183,6 +1210,11 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Plan {
     NoResult,
+    Bind {
+        name: String,
+        value: Box<Node>,
+        body: Box<Plan>,
+    },
     Literal {
         items: Vec<Slot>,
     },
@@ -1197,6 +1229,12 @@ pub enum Plan {
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Slot {
     Undefined,
+    BoundBoolean {
+        name: String,
+    },
+    Number {
+        value: AdmittedConstant,
+    },
     Text {
         value: String,
     },
@@ -1208,6 +1246,7 @@ pub enum Slot {
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(untagged)]
 pub enum ScalarField {
+    Number(AdmittedConstant),
     Flag(bool),
     Text(String),
 }
@@ -1238,6 +1277,8 @@ pub enum TupleBinding {
 #[serde(deny_unknown_fields)]
 pub struct Observation {
     pub tuple: Plan,
+    #[serde(default)]
+    pub defaults: Vec<Option<Slot>>,
     pub observations: Vec<TupleBinding>,
     pub body: Box<Node>,
 }
@@ -1284,6 +1325,9 @@ pub enum StateKind {
 #[derive(Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct State {
+    // The executable numeric domain is independent of the published PERS type.
+    #[serde(skip)]
+    pub exact_decimal: bool,
     pub kind: StateKind,
     pub source: String,
     #[serde(rename = "type", default, skip_serializing_if = "Option::is_none")]
@@ -1360,16 +1404,14 @@ impl EntryContext {
     pub fn declare_external_result(&mut self, contract: String, ty: String) {
         self.external_results.insert(contract, ty);
     }
-    pub fn declare_state(&mut self, name: String, source: String, ty: String) {
-        self.environment.insert(
-            name,
-            State {
-                kind: StateKind::State,
-                source,
-                ty: Some(ty),
-                fields: BTreeMap::new(),
-            },
-        );
+    pub fn declare_state(&mut self, name: String, source: String, ty: String, exact_decimal: bool) {
+        self.environment.insert(name, State {
+            kind: StateKind::State,
+            source,
+            ty: Some(ty),
+            fields: BTreeMap::new(),
+            exact_decimal,
+        });
     }
 }
 

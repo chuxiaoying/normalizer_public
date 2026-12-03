@@ -26,6 +26,29 @@ pub(super) fn relation_count_bound(
     Some((op, relation, bound))
 }
 
+pub(super) fn sum_comparison(
+    expr: &Expr,
+) -> Option<(crate::expr::Comparison, &RelationExpr, &Expr, crate::Integer)> {
+    let (op, left, right) = expr.as_binop()?;
+    let (op, subject, bound) = super::constraint::align_comparison_literal(
+        op.comparison()?, left, right, super::constraint::integer_literal,
+    )?;
+    let (RelationAggregateKind::Sum, rows, Some(term), None) = subject.as_relation_aggregate()? else {
+        return None;
+    };
+    Some((op, rows, term, bound))
+}
+
+/// SUM(1) counts rows. Its nonnegative integer range separates zero
+/// from every positive count only at these exact comparison boundaries.
+pub(super) fn sum_one_presence(expr: &Expr) -> Option<(&RelationExpr, bool)> {
+    use crate::expr::Comparison::{Ge, Lt};
+    let (op, rows, term, bound) = sum_comparison(expr)?;
+    let boundary = if matches!(op, Lt | Ge) { 1 } else { 0 };
+    (term.as_lit() == Some(&crate::Lit::Int(1)) && bound == boundary.into())
+        .then(|| (rows, op.test()(&1.into(), &bound)))
+}
+
 /// Exact cardinality is nonnegative and is zero exactly for an empty relation.
 fn rewrite_count_zero_comparison(expr: &Expr) -> Option<Expr> {
     use crate::BinOpKind::*;
@@ -97,7 +120,14 @@ fn rewrite_full_projected_sum(expr: &Expr) -> Option<Expr> {
     if name != source {
         return None;
     }
-    let position = builder::row_value(alias);
+    // Compare with the actual bound index, retaining its acquired numeric domain.
+    let mut position = None;
+    index.walk(&mut |part| {
+        if part.as_row_value() == Some(alias) {
+            position = Some(part.clone());
+        }
+    });
+    let position = position?;
     if index != &position
         && index
             != &crate::normalize(builder::sub(

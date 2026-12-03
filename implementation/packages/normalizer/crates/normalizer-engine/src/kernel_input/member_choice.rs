@@ -2,11 +2,13 @@
 //! an identity and stays in execution order even when candidate sets agree.
 use normalizer_feedback::{raise, PanicKind::Unexpected};
 use super::*;
+use normalizer_feedback::Invariant as _;
 use normalizer_ir::local::MemberChoiceFallback;
 
 #[derive(Clone, PartialEq, Eq)]
 pub(super) enum Candidates {
     Input(String),
+    State(String),
     Literal(Vec<math::Integer>),
 }
 
@@ -105,18 +107,27 @@ impl Engine<'_> {
                     b::path_implies(&path, &b::not(null.clone())),
                     "member choice needs an acquired non-null source array",
                 )?;
-                let verified = self
-                    .selected_entry
-                    .signature
-                    .parameters
-                    .iter()
-                    .any(|param| &param.name == name && param.ty == Ty::Seq(Box::new(Ty::Integer)))
-                    && !self.source_array_may_have_writes(name, &path);
                 need(
-                    verified,
+                    !self.source_array_may_have_writes(name, &path),
                     "member choice needs an acquired, unchanged entry array",
                 )?;
-                Choice::Independent(Candidates::Input(name.clone()))
+                let source = if let Some(root) = self
+                    .source_objects
+                    .state_bindings
+                    .values()
+                    .find(|root| source_state_symbol(root) == *name)
+                {
+                    Candidates::State(root.clone())
+                } else {
+                    need(
+                        self.selected_entry.signature.parameters.iter().any(|parameter| {
+                            &parameter.name == name && parameter.ty == Ty::Seq(Box::new(Ty::Integer))
+                        }),
+                        "member choice needs an acquired, unchanged entry array",
+                    )?;
+                    Candidates::Input(name.clone())
+                };
+                Choice::Independent(source)
             }
             _ => return Err(fail("member choice requires a direct integer source array")),
         };
@@ -127,19 +138,61 @@ impl Engine<'_> {
             }
             Choice::Independent(members) => members,
         };
-        let occurrence = Occurrence {
-            members,
-            empty: Fallback::Integer(empty),
-            guard: path,
-        };
-        let id = self.temporal_definitions.len();
-        self.temporal_definitions
-            .push(super::temporal_graph::Definition::Choice(occurrence));
-        env.insert(
-            binding.into(),
-            Value::Term(Ty::Integer, b::integer_temporal_result(id as u64)),
-        );
+        let selected = self.integer_choice_on_path(&members, &empty, path);
+        env.insert(binding.into(), Value::Term(Ty::Integer, selected));
         Ok(())
+    }
+
+    fn fallback_needs_guard(&self, value: &Expr, path: &Expr) -> bool {
+        let mut partial = false;
+        value.walk_pruned(&mut |part| {
+            if let Some(id) = integer_definition_id(part) {
+                let super::temporal_graph::Definition::Choice(prior) =
+                    &self.temporal_definitions[id as usize];
+                partial |= !b::path_implies(path, &prior.guard);
+            }
+            if let Some((_, relation, _, _)) = part.as_relation_aggregate() {
+                relation.visit_acquisitions(&mut |id| {
+                    partial |= self.realtime_effects.events().iter().any(|event| {
+                        matches!(&event.operation, realtime_state::EffectOperation::Acquire {
+                            binding_id, ..
+                        } if *binding_id == id) && !b::path_implies(path, &event.guard)
+                    });
+                });
+            }
+            !partial
+        });
+        partial
+    }
+
+    fn integer_choice_on_path(&mut self, members: &Candidates, empty: &Expr, path: Expr) -> Expr {
+        // One occurrence per execution. A fallback acquired in just one arm
+        // must keep that choice inside the arm where its inputs exist.
+        if let Some((arms, otherwise)) = empty.as_total_case_when() {
+            if self.fallback_needs_guard(empty, &path) {
+                let mut remaining = path;
+                let mut choices = Vec::new();
+                let tail = (b::lit_bool(true), otherwise.clone());
+                for (test, value) in arms.iter().chain(std::iter::once(&tail)) {
+                    let (selected, later) = b::first_match_domains(remaining, test);
+                    if selected.as_bool() != Some(false) {
+                        let choice = self.integer_choice_on_path(members, value, selected);
+                        choices.push((test.clone(), choice));
+                    }
+                    remaining = later;
+                }
+                let (_, fallback) = choices.pop()
+                    .expect_invariant("a total fallback has a reachable arm on the choice path");
+                return self.normalize_execution_value(b::case_when(choices, fallback));
+            }
+        }
+        let id = self.temporal_definitions.len();
+        self.temporal_definitions.push(super::temporal_graph::Definition::Choice(Occurrence {
+            members: members.clone(),
+            empty: Fallback::Integer(empty.clone()),
+            guard: path,
+        }));
+        b::integer_temporal_result(id as u64)
     }
 
     pub(super) fn choose_checked_record_member(

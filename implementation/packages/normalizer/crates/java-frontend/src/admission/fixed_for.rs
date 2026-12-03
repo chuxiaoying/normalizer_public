@@ -40,7 +40,7 @@ pub(super) fn assignment_init(init: &S) -> Option<(&str, &E, &E)> {
     Some((name, target, value))
 }
 
-// Assignment-initialized loops may assign other locals or return early.
+// An abrupt completion leaves the loop before its next counter update.
 // Every conditional arm must preserve the counter; other body shapes need
 // their own proof rather than inheriting this one.
 pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_counter: bool) -> bool {
@@ -50,7 +50,7 @@ pub(super) fn closed_assignment_counter(body: &[S], counter: &str, mutable_count
             value,
             ..
         } => name != counter || ({ normalizer_feedback::expect_condition((mutable_counter), true, "unobserved condition R35"); literal(value).is_some() }),
-        S::Return(_) => true,
+        S::Return(_) | S::Throw(_) => true,
         S::Block(body) => closed_assignment_counter(body, counter, mutable_counter),
         S::If {
             then_block,
@@ -532,30 +532,24 @@ impl<'a> FixedFieldFor<'a> {
         })?;
         let inclusive = comparison_includes_bound(op, step)?;
         let receivers = [start_root, test_root, step_root];
-        fn integer_scalar(expr: &E, receivers: [&str; 3], member: &str) -> bool {
-            if literal(expr).is_some() {
-                return true;
-            }
+        // Binding and scalar types are checked independently. A plain field
+        // read can refer to a different object without changing the induction
+        // slot. Division can exit abruptly and remains in the executed body.
+        fn read_only_operand(expr: &E) -> bool {
             match expr {
-                E::Ident(name) => !receivers.contains(&name.as_str()),
-                E::FieldAccess { .. } => field(expr)
-                    .is_some_and(|(root, access)| receivers.contains(&root) && access == member),
-                E::BinOp {
-                    op: B::Add | B::Sub | B::Mul,
-                    left,
-                    right,
-                } => {
-                    integer_scalar(left, receivers, member)
-                        && integer_scalar(right, receivers, member)
+                E::Ident(_) => true,
+                E::FieldAccess { target, .. } => matches!(target.as_ref(), E::Ident(_)),
+                E::BinOp { op: B::Add | B::Sub | B::Mul | B::Div | B::Mod, left, right } => {
+                    read_only_operand(left) && read_only_operand(right)
                 }
-                _ => false,
+                _ => literal(expr).is_some(),
             }
         }
         // No call, receiver assignment, field write, or nested loop can
         // mutate this counter behind the verified header update.
         if !body.iter().all(|stmt| matches!(stmt,
             S::Assign { target: E::Ident(name), value, .. }
-                if !receivers.contains(&name.as_str()) && integer_scalar(value, receivers, member)
+                if !receivers.contains(&name.as_str()) && read_only_operand(value)
         )) { return None; }
         let start = literal(value)?;
         let count = literal_iterations(start, end, step, inclusive);

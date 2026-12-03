@@ -20,6 +20,26 @@ function bodyOf({ project, entry }) {
   return project.functions[entry].body;
 }
 
+test('a listener returns the guarded host call with its actual operand and source location', t => {
+  const file = 'src/Entry.ts';
+  const root = project(t, file, `export function run(deliver: boolean): void {
+    let pending: (() => string) | undefined;
+    function register(handler: () => string) { pending = handler; }
+    register(() => { return String(deliver); });
+    if (deliver) pending!();
+  }`);
+  const {project: ir, entry} = lowerModule(root, file + '#run');
+  const callback = Object.values(ir.functions).find(f => f.returns === 'text?');
+  assert.deepEqual(callback.body.steps.at(-1).value, {
+    op: 'source.unavailable_call', target: 'String', returns: 'text?',
+    location: 'src/Entry.ts:4:29', operands: [{op: 'var', name: 'deliver'}],
+  });
+  const dispatch = ir.functions[entry].body.steps.find(step => step.op === 'branch');
+  assert.deepEqual(dispatch.condition, {op: 'var', name: 'deliver'});
+  assert.equal(dispatch.yes[0].op, 'invoke_closure_discard');
+  assert.deepEqual(dispatch.no, []);
+});
+
 test('literal guard and its unavailable call survive the standalone handoff', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, 'export function run(raw: string): string { return false ? raw.trim() : raw; }');
@@ -284,29 +304,95 @@ test('VO consumption retains both state reads under a literal guard', t => {
 
 test('tuple helper acquires arguments and hands off both return plans', t => {
   const file = 'src/Entry.ts';
-  const root = project(t, file, `type Reply = { ok: boolean };
-  type Receipt = [error: string | undefined, result?: Reply, ...trace: string[]];
+  const root = project(t, file, `function unrelated(value: boolean): boolean { return !value; }
+  type Reply = { ok: boolean, weight: number };
+  type Receipt = [error: string | undefined, result?: Reply, ...trace: number[]];
   function receipt(failed: boolean): Receipt {
-    if (failed) return ["offline"];
-    return [undefined, { ok: true }, "sent"];
+    const handled = failed;
+    if (handled) return ["offline"];
+    return [undefined, { "ok": true, weight: -0.25 }, 9007199254740993];
   }
-  export function run(): number {
-    const [error, result, ...trace] = receipt(false);
-    return error === undefined && result?.ok ? trace.length : 0;
+  export function run(failed: boolean, detailed: boolean): number {
+    const [error, result, ...trace] = receipt(failed && detailed);
+    return failed === detailed && error === undefined && result?.ok ? trace.length : 0;
   }`);
   const body = bodyOf(lowerModule(root, file + '#run'));
   assert.equal(body.op, 'action');
   const [acquire, finish] = body.steps;
   assert.equal(acquire.op, 'let');
-  assert.deepEqual(acquire.value, { op: 'const', type: 'bool', value: false });
+  const failed = { op: 'var', name: 'failed' };
+  const detailed = { op: 'var', name: 'detailed' };
+  assert.deepEqual(acquire.value, {
+    op: 'if', cond: failed, then: detailed, else: { op: 'const', type: 'bool', value: false },
+  });
   assert.equal(finish.op, 'return');
   assert.equal(finish.value.op, 'value.observe_tuple');
-  const { tuple } = finish.value;
+  assert.deepEqual(finish.value.body.cond.cond.cond, { op: 'eq', left: failed, right: detailed });
+  const captured = finish.value.tuple;
+  assert.equal(captured.kind, 'bind');
+  assert.deepEqual(captured.value, { op: 'var', name: acquire.name });
+  const tuple = captured.body;
   assert.equal(tuple.kind, 'branch');
-  assert.deepEqual(tuple.cond, { op: 'var', name: acquire.name });
+  assert.deepEqual(tuple.cond, { op: 'var', name: captured.name });
+  assert.notEqual(captured.name, acquire.name);
   assert.equal(tuple.yes.kind, 'literal');
   assert.equal(tuple.no.kind, 'literal');
   assert.equal(tuple.no.items.length, 3);
+  assert.deepEqual(Object.entries(tuple.no.items[1].fields), [
+    ['ok', true], ['weight', { type: 'decimal', value: { digits: '25', power: -2, negative: true } }],
+  ]);
+  assert.deepEqual(tuple.no.items[2], { kind: 'number', value: { type: 'number', value: '9007199254740993' } });
+});
+
+test('a tuple slot can reference an acquired Boolean and a binding can supply a default', t => {
+  const file = 'src/Available.ts';
+  const root = project(t, file, `type Result = [flag?: boolean];
+    function read(undefined: boolean): Result { return [undefined]; }
+    export function run(flag: boolean): number {
+      const [present = "fallback"] = read(flag);
+      return present ? 1 : 0;
+    }`);
+  const [argument, ret] = bodyOf(lowerModule(root, file + '#run')).steps;
+  assert.deepEqual(ret.value.tuple.items, [{ kind: 'bound_boolean', name: argument.name }]);
+  assert.deepEqual(ret.value.defaults, [{ kind: 'text', value: 'fallback' }]);
+});
+
+test('a narrowed tuple field stays in the taken arm of a short circuit', t => {
+  const file = 'src/Ready.ts';
+  const root = project(t, file, `type Reply = ["" | { ready: boolean }];
+    function read(empty: boolean): Reply { if (empty) return [""]; return [{ ready: true }]; }
+    export function run(empty: boolean): number {
+      const [reply] = read(empty);
+      return reply && reply.ready ? 1 : 0;
+    }`);
+  const { observations, body } = bodyOf(lowerModule(root, file + '#run')).steps.at(-1).value;
+  const [slot, field] = observations;
+  assert.equal(slot.kind, 'slot_truth');
+  assert.equal(field.field, 'ready');
+  assert.deepEqual(body.cond, {
+    op: 'if', cond: { op: 'var', name: slot.name }, then: { op: 'var', name: field.name },
+    else: { op: 'const', type: 'bool', value: false },
+  });
+});
+
+test('tuple rest conditions use the acquired tail length', t => {
+  const file = 'src/Tail.ts';
+  const root = project(t, file, `type Receipt = [string, ...string[]];
+    function send(): Receipt { return ["status", "trace"]; }
+    export function run(): number {
+      const [status, ...tail] = send();
+      return tail?.length && tail.length > 1 ? tail.length : 0;
+    }`);
+  const { observations, body } = bodyOf(lowerModule(root, file + '#run'));
+  assert.equal(observations.length, 1);
+  const [length] = observations;
+  assert.equal(length.kind, 'rest_length');
+  assert.equal(length.from, 1);
+  for (const [test, bound] of [[body.cond.cond, '0'], [body.cond.then, '1']]) {
+    assert.equal(test.operator, 'Gt');
+    assert.deepEqual(test.left, { op: 'var', name: length.name });
+    assert.deepEqual(test.right, { op: 'const', type: 'number', value: bound });
+  }
 });
 
 test('VO production keeps an external call, its wait and the dependent write in order', t => {

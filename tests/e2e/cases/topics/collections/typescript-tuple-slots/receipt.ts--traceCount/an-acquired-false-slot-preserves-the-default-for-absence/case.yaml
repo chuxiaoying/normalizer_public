@@ -1,0 +1,9 @@
+intent: "解构默认值只在槽位缺失时生效。显式提供的布尔假值保留原值和对应业务结果，即使产生该值的形参与平台缺失值同名。"
+entry: src/receipt.ts#traceCount
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/receipt.ts#traceCount, returns: number}
+  P:
+    parameters:
+      provided: {position: 0, type: bool}
+  R: CASE WHEN provided THEN 2 ELSE 8 END

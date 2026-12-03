@@ -55,7 +55,6 @@
 | `NORM-EXCEPTION-SHADOW` | PREPROCESS_REQUIRED | admission | 异常名称被另一个声明遮蔽 | 核对声明身份，不凭异常名推断相同 | PERS-04 |
 | `NORM-CATCH-TYPE` | PREPROCESS_REQUIRED | admission | catch 条件类型不满足来源合同 | 核对原异常类型和可捕获域 | PERS-03 |
 | `NORM-CATCH-ORDER` | PREPROCESS_REQUIRED | admission | catch 顺序或可达关系不合法 | 按源语言规则保持实际命中优先级 | PERS-07 |
-| `NORM-CATCH-BODY` | PREPROCESS_REQUIRED | admission | catch 内逻辑未能按源码分析 | 保留处理器及异常前发生的动作 | SE-02 |
 | `NORM-EXPLICIT-THROW` | PREPROCESS_REQUIRED | admission | 抛出语句的声明或表达式无法处理 | 核对原异常实际值与类型；不要把业务抛出一律改为 CLI 错误 | PERS-03 |
 | `NORM-LOOP` | PREPROCESS_REQUIRED | execution | 循环缺少可证明的边界或等价执行形式 | 保留原循环与效果，补证明或报告缺口，不截断 | AI-05 |
 | `NORM-RECURSION` | PREPROCESS_REQUIRED | execution | 递归或调用路径没有可证明的结束条件 | 保留源码并查明递归边界，不猜部分结果 | SE-02 |

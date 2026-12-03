@@ -35,6 +35,7 @@ fn write_entry_field() -> Result<String, String> {
         environment: BTreeMap::from([(
             "count".into(),
             State {
+                exact_decimal: false,
                 kind: StateKind::State,
                 source: "Counter.count".into(),
                 ty: Some("number".into()),

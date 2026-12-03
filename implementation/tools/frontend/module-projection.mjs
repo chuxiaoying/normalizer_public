@@ -11,6 +11,42 @@ function fail(detail) {
   throw new Error(`SCENARIO_MODULE_INPUT: ${detail}`);
 }
 
+export function closedErrorDeclaration(declared, checker, sf) {
+  if (!declared || declared.getSourceFile() !== sf || !ts.isClassDeclaration(declared)
+      || declared.members.length || declared.modifiers?.some(ts.isDecorator)) return false;
+  const heritage = declared.heritageClauses?.flatMap(clause => clause.types) ?? [];
+  return heritage.length === 1 && heritage[0].expression.getText() === 'Error'
+    && checker.getSymbolAtLocation(heritage[0].expression)?.declarations?.every(
+      declaration => declaration.getSourceFile().isDeclarationFile);
+}
+
+export function rejectionNames(method, checker, sf, reject = fail) {
+  const names = [];
+  const tags = [...ts.getJSDocTags(method)];
+  // A JSDoc on the opening brace's line can qualify only the first member.
+  if (method === method.parent.members[0]) {
+    ts.forEachTrailingCommentRange(sf.text, method.pos, (start, end) => {
+      const doc = ts.parseIsolatedJSDocComment(sf.text, start, end - start)?.jsDoc;
+      if (doc?.tags) tags.push(...doc.tags);
+    });
+  }
+  for (const tag of tags) {
+    if (tag.tagName.text !== 'N') continue;
+    const name = typeof tag.comment === 'string' && /^rejects\s+([A-Za-z_$][\w$]*)$/.exec(tag.comment.trim())?.[1];
+    if (!name || names.includes(name)) reject('external method requires explicit, nonduplicate @N rejects ErrorType tags');
+    const declared = checker.resolveName(name, method, ts.SymbolFlags.Value, false)?.valueDeclaration;
+    if (!declared && name === 'ExternalFailure') {
+      names.push(name);
+      continue;
+    }
+    if (!closedErrorDeclaration(declared, checker, sf)) {
+      reject('unresolved project exception declaration ' + name);
+    }
+    names.push(name);
+  }
+  return names;
+}
+
 export function singleAnnotatedBinding(statement, message, reject = fail) {
   const declarations = statement.declarationList.declarations;
   if (declarations.length !== 1 || !ts.isIdentifier(declarations[0].name)) reject(message);

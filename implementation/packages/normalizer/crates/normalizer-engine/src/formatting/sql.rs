@@ -401,12 +401,17 @@ impl FormatCtx {
         let slots = self.relation_scope.slots.clone();
         let mut bindings = Vec::new();
         for slot in needed {
-            let scoped_relation::Slot::Choice { members, empty, .. } = slots
+            let scoped_relation::Slot::Choice { members, empty, shape, .. } = slots
                 .get(slot)
                 .expect_invariant("a relation scope retains its selected slot");
             {
                 let empty = self.relation_operand(empty);
-                let members = self.uncaptured_name("P", members);
+                let namespace = if matches!(shape.source, scoped_relation::ChoiceOuter::EntryState(_)) {
+                    "E"
+                } else {
+                    "P"
+                };
+                let members = self.uncaptured_name(namespace, members);
                 let name = format!("member{}", self.relation_scope.members.len());
                 self.relation_scope.members.insert(slot, name.clone());
                 self.relation_scope.member_order.push(slot);
@@ -778,9 +783,9 @@ fn format_expr_inner(expr: &Expr, ctx: &mut FormatCtx) -> String {
 
 // Single guards and folded failure guards recognize the same bare-array Exists.
 fn array_exists_name(expr: &Expr) -> Option<&str> {
-    use math::domains::relation::RelationExpr::Base;
+    use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     match expr.as_relation_aggregate()? {
-        (RelationAggregateKind::Exists, Base { name, .. }, _, None) => Some(name),
+        (RelationAggregateKind::Exists, Base { name, origin: BaseOrigin::Sequence, .. }, _, None) => Some(name),
         _ => None,
     }
 }
@@ -824,13 +829,13 @@ pub(crate) fn format_array_failure_union(expr: &Expr, ctx: &FormatCtx) -> Option
 }
 
 fn format_scalar_array_observation(expr: &Expr, ctx: &mut FormatCtx) -> Option<String> {
-    use math::domains::relation::RelationExpr::Base;
+    use math::domains::relation::{BaseOrigin, RelationExpr::Base};
     use RelationAggregateKind::{Count, Exists, NthValue};
-    let (kind, Base { name, .. }, select, default) = expr.as_relation_aggregate()? else {
+    let (kind, Base { name, origin: BaseOrigin::Sequence, .. }, select, default) = expr.as_relation_aggregate()? else {
         return None;
     };
     if !ctx.scalar_arrays.contains(name) {
-        return (ctx.record_arrays.contains(name)
+        return ((ctx.record_arrays.contains(name) || ctx.nested_arrays.contains(name))
             && matches!((kind, select, default), (Count, None, None)))
         .then(|| format!("LENGTH({})", array_name(name, ctx)));
     }
@@ -950,7 +955,9 @@ fn format_case_when(branches: &[(Expr, Expr)], ctx: &mut FormatCtx) -> String {
         && branches.iter().any(|(_, value)| {
             let Some((
                 RelationAggregateKind::NthValue,
-                math::domains::relation::RelationExpr::Base { name, .. },
+                math::domains::relation::RelationExpr::Base {
+                    name, origin: math::domains::relation::BaseOrigin::Sequence, ..
+                },
                 _,
                 _,
             )) = value.as_relation_aggregate()

@@ -1,0 +1,9 @@
+intent: "精确小数形参由入口原样传入端口，成功返回同一调用的数值回执，输入和回执各保留自己的来源。"
+entry: src/ExternalTypeDemo.java#Beans.ENTRY.label
+expected:
+  schema: normalizer.pers/1
+  entry: {function: src/ExternalTypeDemo.java#Beans.ENTRY.label, returns: number}
+  P: {parameters: {price: {position: 0, type: number}}}
+  S:
+    - call: {external: src/ExternalTypeDemo.java#Beans.ENTRY.port.lookup, args: [price], result: $e_0, returns: number}
+  R: $e_0

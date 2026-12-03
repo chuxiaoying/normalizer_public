@@ -101,7 +101,7 @@ impl Lowering<'_> {
                 return match (kind, domain) {
                     (ComputedReceiver::Object, Domain::Object(layout)) => {
                         let key = self.evidence.call_site_bindings.selected(expression)?.to_owned();
-                        self.local_call_bound(layout, receiver, method, args, scope, Some(key))
+                        self.local_call_bound(ReceiverLayout::Object(layout), receiver, method, args, scope, Some(key))
                     }
                     (ComputedReceiver::Component, Domain::Object(layout)) => {
                         self.record_component(layout, receiver, method, false)
@@ -195,17 +195,16 @@ impl Lowering<'_> {
                 )
             }
             J::Ident(field) if self.receiver_layout.is_some() => {
-                let domain = self.layout_field(self.receiver_layout?, field)?;
-                (
-                    domain,
-                    Node::ObjectField {
-                        object: Box::new(Node::Var {
-                            name: "this".into(),
-                        }),
-                        field: field.clone(),
-                        returns: domain.ty(),
+                let receiver = self.receiver_layout?;
+                let domain = self.layout_field(receiver.layout(), field)?;
+                let value = Box::new(Node::Var { name: "this".into() });
+                let field = match receiver {
+                    ReceiverLayout::Receipt(_) => Node::Field { value, name: field.clone() },
+                    ReceiverLayout::Object(_) => Node::ObjectField {
+                        object: value, field: field.clone(), returns: domain.ty(),
                     },
-                )
+                };
+                (domain, field)
             }
             J::Ident(_) | J::FieldAccess { .. }
                 if self.entry_field(expression, scope).is_some() =>
@@ -266,7 +265,7 @@ impl Lowering<'_> {
                         },
                     ));
                 }
-                if domain != Domain::Array {
+                if !matches!(domain, Domain::Array | Domain::NonIntArray(_)) {
                     return None;
                 }
                 (
@@ -283,9 +282,9 @@ impl Lowering<'_> {
                     && matches!(
                         target.as_ref(),
                         J::ArrayInitializer {
-                            element_type: JavaType::Array(_),
+                            element_type: JavaType::Array(element),
                             ..
-                        }
+                        } if crate::admission::java_int(element)
                     ) =>
             {
                 let J::ArrayInitializer { elements, .. } = target.as_ref() else {
@@ -294,16 +293,8 @@ impl Lowering<'_> {
                 let rows = elements
                     .iter()
                     .map(|row| {
-                        let (Domain::Array, body) = self.expression(row, scope)? else {
-                            return None;
-                        };
-                        if !matches!(
-                            body,
-                            Node::NewIntegerArray { .. } | Node::ZeroIntegerArray { .. }
-                        ) {
-                            return None;
-                        }
-                        Some(body)
+                        let (domain, body) = self.expression(row, scope)?;
+                        matches!(domain, Domain::Array | Domain::NullReference).then_some(body)
                     })
                     .collect::<Option<Vec<_>>>()?;
                 (Integer, Node::InlineMatrixLength { rows })
@@ -315,6 +306,7 @@ impl Lowering<'_> {
                         shape,
                         Domain::Array
                             | Domain::NonIntArray(_)
+                            | Domain::NestedArray
                             | Domain::RecordArray(_)
                             | Domain::Rows(_)
                     )
@@ -352,10 +344,14 @@ impl Lowering<'_> {
                         }
                         f.name() == field
                     })?;
-                    let domain = self.field_domain(record, field_info)?;
+                    let domain = match self.field_domain(record, field_info)? {
+                        Domain::Object(child) => Domain::ProjectedRecord(child),
+                        scalar => scalar,
+                    };
                     if !matches!(
                         domain,
                         Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                            | Domain::ProjectedRecord(_)
                     ) {
                         return None;
                     }
@@ -452,7 +448,7 @@ impl Lowering<'_> {
                 ..
             }) => Self::constant(
                 Domain::NativeDecimal,
-                b::from_radix_digits(digits, *radix, *power)?,
+                b::from_radix_digits(digits, *radix, (*power)?)?,
             ),
             J::Lit(JavaLit::Long(value)) => Self::constant(Integer, b::lit_int(*value)),
             J::Lit(JavaLit::Char(value)) => Self::constant(Integer, b::lit_int(i64::from(*value))),
@@ -1033,7 +1029,7 @@ impl Lowering<'_> {
             } if self.bound_assembly(receiver, scope).is_some() => {
                 let (domain, value) = self.expression(receiver, scope)?;
                 return match domain {
-                    Domain::Object(layout) => self.local_call(layout, value, method, args, scope),
+                    Domain::Object(layout) => self.local_call(ReceiverLayout::Object(layout), value, method, args, scope),
                     Domain::Interface(layout) => {
                         self.virtual_call(Domain::Interface(layout), value, method, args, scope)
                     }
@@ -1058,47 +1054,42 @@ impl Lowering<'_> {
                 let field = crate::admission::source_ports::receiver(receiver)?;
                 let contract = format!("{}.{field}.{method}", self.owner.full_name());
                 let declared = self.evidence.ports.get(&contract)?;
-                let returns = Domain::declared(&declared.returns, self.program).or_else(|| {
-                    self.declared_row_owner(&declared.returns)
-                        .map(Domain::ProjectedRecord)
-                })?;
-                if !match returns { Domain::Unit | Integer | Bool | Text | Domain::ProjectedRecord(_) => true, _ => raise(Unexpected, "unobserved path R78", None, None) } {
-                    normalizer_feedback::unreachable!(
-                        "external return family was checked before expression lowering"
-                    );
+                let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
+                if !self.used_ports.contains_key(&contract) {
+                    let (port, record_arguments) = port_binding::contract(self.program, declared)
+                        .map_err(|error| {
+                            self.rejection.borrow_mut().get_or_insert(error);
+                        })
+                        .ok()?;
+                    let domain = if declared.nullable_text_return {
+                        Domain::NullableText
+                    } else {
+                        Domain::declared(&declared.returns, self.program).or_else(|| {
+                            self.declared_row_owner(&declared.returns).map(Domain::ProjectedRecord)
+                        })?
+                    };
+                    self.used_ports.insert(contract.clone(), PortUse {
+                        domain, location: endpoint.clone(), contract: port, record_arguments,
+                    });
                 }
-                if declared.params.len() != args.len() {
+                let used = &self.used_ports[&contract];
+                if used.location != endpoint || declared.params.len() != args.len() {
                     return None;
                 }
-                let mut record_arguments = BTreeMap::new();
+                let returns = used.domain;
+                let record_arguments = used.record_arguments.clone();
                 let args = args
                     .iter()
                     .zip(&declared.params)
-                    .enumerate()
-                    .map(|(index, (arg, (ty, _)))| {
-                        let domain = self.local_domain(ty)?;
-                        if let Domain::Object(layout) = domain {
-                            let class = self.program.classes().get(layout)?;
-                            if !class.is_record() {
-                                return None;
-                            }
-                            record_arguments.insert(index, class.full_name());
-                        } else if !matches!(domain, Integer | Bool | Text) {
-                            return None;
-                        }
+                    .map(|(arg, parameter)| {
+                        let domain = if parameter.nullable_text {
+                            Domain::NullableText
+                        } else {
+                            self.local_domain(&parameter.java_type)?
+                        };
                         self.destination_expression(arg, scope, domain)
                     })
                     .collect::<Option<Vec<_>>>()?;
-                let endpoint = format!("{}.{field}.{method}", self.public_receiver.as_ref()?);
-                if self
-                    .used_ports
-                    .get(&contract)
-                    .is_some_and(|(_, prior)| prior != &endpoint)
-                {
-                    return None;
-                }
-                self.used_ports
-                    .insert(contract.clone(), (returns, endpoint.clone()));
                 (
                     returns,
                     Node::ExternalCall {
@@ -1203,7 +1194,7 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -1234,35 +1225,17 @@ impl Lowering<'_> {
                 target: Some(receiver),
                 method,
                 args,
-            } if args.is_empty()
-                && matches!(receiver.as_ref(),J::Ident(name) if matches!(scope.get(name),Some(Domain::ProjectedRecord(_)))) =>
-            {
-                let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)?
-                else {
-                    normalizer_feedback::unreachable!(
-                        "a scoped projected-record identifier lowers with its bound domain"
-                    );
+            } if matches!(receiver.as_ref(), J::Ident(name) if matches!(scope.get(name), Some(Domain::ProjectedRecord(_)))) => {
+                let (Domain::ProjectedRecord(layout), value) = self.expression(receiver, scope)? else {
+                    normalizer_feedback::unreachable!("a projected record binding retains its declared layout");
                 };
                 let owner = self.program.classes().get(layout)?;
-                let (_, declaration) = crate::admission::named_method_for_arity(owner, method, 0)?;
-                let [S::Return(Some(result))] = declaration.body()? else {
-                    return None;
-                };
-                let field = match result {
-                    J::Ident(name) => name,
-                    J::FieldAccess { target, field } if matches!(target.as_ref(),J::Ident(name) if name=="this") => {
-                        field
-                    }
-                    _ => return None,
-                };
-                let domain = self.layout_field(layout, field)?;
-                (
-                    domain,
-                    Node::Field {
-                        value: Box::new(value),
-                        name: field.clone(),
-                    },
-                )
+                if let Some((field, _)) = crate::admission::source_record_accessor(owner, method, args.len()) {
+                    let domain = self.layout_field(layout, field)?;
+                    (domain, Node::Field { value: Box::new(value), name: field.into() })
+                } else {
+                    return self.local_call(ReceiverLayout::Receipt(layout), value, method, args, scope);
+                }
             }
             J::MethodCall {
                 target,
@@ -1296,7 +1269,7 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
             }
             J::MethodCall {
                 target: Some(receiver),
@@ -1321,7 +1294,7 @@ impl Lowering<'_> {
                     .call_site_bindings
                     .selected(expression)
                     .map(str::to_owned);
-                return self.local_call_bound(layout, receiver, method, args, scope, selected);
+                return self.local_call_bound(ReceiverLayout::Object(layout), receiver, method, args, scope, selected);
             }
             J::MethodCall {
                 target,
@@ -1338,7 +1311,7 @@ impl Lowering<'_> {
                     args.len(),
                 )).unwrap_or_else(|| raise(Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/expression_to_ir.rs:1226:1", None, None));
                 let shape = self.receiver_layout?;
-                let actual = self.program.classes().get(shape)?;
+                let actual = self.program.classes().get(shape.layout())?;
                 let target =
                     crate::admission::selected_interface_method(self.program, actual, signature)?;
                 let values = args
@@ -1354,7 +1327,17 @@ impl Lowering<'_> {
                 })
                 .chain(values)
                 .collect();
-                (returns, Node::InvokeObject { function, args })
+                (returns, self.receiver_layout?.invoke(function, args))
+            }
+            J::MethodCall { target, method, args }
+                if self.instance && !self.owner.is_interface()
+                    && (target.is_none()
+                        || matches!(target.as_deref(), Some(J::Ident(name)) if name == "this"))
+                    && crate::admission::named_method_for_arity(self.owner, method, args.len())
+                        .is_some_and(|(_, declared)| declared.is_static()) =>
+            {
+                // An unqualified static member has no receiver in its callee frame.
+                return self.static_call(self.owner, method, args, expression, scope);
             }
             J::MethodCall {
                 target: None,

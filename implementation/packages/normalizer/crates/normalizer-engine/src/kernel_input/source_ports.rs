@@ -6,6 +6,7 @@ impl Engine<'_> {
     pub(super) fn observe_sync_port(
         &mut self,
         id: &str,
+        site: &str,
         rooted_identity: Option<String>,
         values: Vec<Expr>,
         guard: Expr,
@@ -22,9 +23,10 @@ impl Engine<'_> {
         let spec = &checked.completion;
         let receipt = realtime_state::EffectReceipt::tagged(bind);
         let response = receipt.response().clone();
-        self.realtime_effects.record_source_port(
+        self.realtime_effects.record_port_occurrence(
             guard.clone(),
-            id,
+            id.to_owned(),
+            site.to_owned(),
             values,
             receipt,
             checked,

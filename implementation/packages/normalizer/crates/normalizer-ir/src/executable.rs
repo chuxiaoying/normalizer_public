@@ -123,13 +123,13 @@ impl ValueType {
         let state = boundary == ValueBoundary::State;
         match self {
             Self::Bool | Self::Integer | Self::Decimal | Self::Text => true,
+            Self::CalendarDate => boundary == ValueBoundary::ImmutablePort,
             Self::OrderedTextMap | Self::Ref => state,
             Self::Vector(t) => t.value_allowed(boundary),
             Self::Record(fields) => fields.values().all(|field| field.value_allowed(boundary)),
             Self::Unit
             | Self::Task(_)
             | Self::UnknownInput
-            | Self::CalendarDate
             | Self::LocalTextMap
             | Self::LocalRelation
             | Self::Tuple(_)

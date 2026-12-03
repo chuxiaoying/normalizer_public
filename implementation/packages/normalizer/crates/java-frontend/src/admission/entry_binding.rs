@@ -1,5 +1,4 @@
 //! Resolve public source entry identity before the execution key is selected.
-use normalizer_feedback::{raise, PanicKind::Unexpected};
 type Result<T> = std::result::Result<T, String>;
 use simulator_parser::{
     JavaBinOp, JavaClass, JavaExpr, JavaField, JavaLit, JavaMethod, JavaProgram, JavaStatement,
@@ -119,6 +118,21 @@ fn startup_slot(name: &str) -> String {
     format!("constructor:{name}")
 }
 
+/// An identity cast preserves both the static field and the class used for member lookup.
+fn assembled_receiver<'a>(
+    expression: &'a JavaExpr,
+    initialized: &BTreeMap<&str, &JavaType>,
+) -> Option<&'a str> {
+    match expression {
+        JavaExpr::Ident(name) => Some(name),
+        JavaExpr::Cast { target_type, operand } => {
+            let name = assembled_receiver(operand, initialized)?;
+            (initialized.get(name).copied() == Some(target_type)).then_some(name)
+        }
+        _ => None,
+    }
+}
+
 impl SourceReceiver {
     pub(crate) fn assembled_scalar(&self, member: &str) -> Option<&JavaExpr> {
         self.scalar_fields.get(member)
@@ -148,23 +162,17 @@ impl SourceReceiver {
         method: &str,
         args: &[JavaExpr],
     ) -> Result<()> {
-        let (JavaExpr::Ident(receiver), [JavaExpr::Ident(operand)]) = (receiver, args) else {
+        let (Some(receiver), [argument]) = (assembled_receiver(receiver, initialized), args) else {
             return Err(
-                "static assembly setter needs two previously assembled named objects".into(),
+                "static assembly setter needs a named receiver and one argument".into(),
             );
         };
-        let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied() else {
+        let Some(JavaType::Class(owner)) = initialized.get(receiver).copied() else {
             return Err("static assembly setter receiver used before its declaration".into());
-        };
-        let Some(actual @ JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
-            return Err("static assembly setter dependency used before its declaration".into());
         };
         let holder = program
             .find_class(owner)
             .ok_or("missing static assembly setter owner")?;
-        let dependency = program
-            .find_class(target)
-            .ok_or("missing statically assembled dependency")?;
         let (key, name) = crate::admission::named_method_for_arity(holder, method, 1)
             .filter(|(_, setter)| {
                 !setter.is_static()
@@ -179,13 +187,28 @@ impl SourceReceiver {
         let assigned = holder
             .fields()
             .iter()
-            .find(|field| {
-                !field.is_static()
-                    && !field.is_final()
-                    && plain_or_nullable_field(holder, field)
-                    && field.name() == name
-            })
+            .find(|field| !field.is_static() && !field.is_final() && field.name() == name)
             .ok_or("static assembly setter needs a plain internal object field")?;
+        let JavaExpr::Ident(operand) = argument else {
+            // A verified startup write leaves the invocation's E snapshot independent.
+            return (receiver == self.field
+                && super::entry_state(holder, assigned)
+                && matches!(
+                    assembly_argument(program, root, assigned.java_type(), argument),
+                    Some(AssemblyArgument::Literal)
+                ))
+            .then_some(())
+            .ok_or_else(|| "static assembly setter requires a compatible entry-state literal".into());
+        };
+        if !plain_or_nullable_field(holder, assigned) {
+            return Err("static assembly setter needs a plain internal object field".into());
+        }
+        let Some(actual @ JavaType::Class(target)) = initialized.get(operand.as_str()).copied() else {
+            return Err("static assembly setter dependency used before its declaration".into());
+        };
+        let dependency = program
+            .find_class(target)
+            .ok_or("missing statically assembled dependency")?;
         if !assembly_dependency_assignable(
             program,
             assigned.java_type(),
@@ -195,7 +218,7 @@ impl SourceReceiver {
         {
             return Err("static assembly setter needs an exact stateless source dependency".into());
         }
-        self.links.entry(receiver.clone()).or_default().insert(
+        self.links.entry(receiver.to_owned()).or_default().insert(
             name.to_owned(),
             AssemblyLink {
                 receiver_class: holder.full_name(),
@@ -246,9 +269,13 @@ impl SourceReceiver {
         let checked_args = parameter_types
             .into_iter()
             .zip(args)
-            .map(|(ty, arg)| assembly_argument(program, ty, arg))
-            .collect::<Option<Vec<_>>>()
-            .ok_or("unsupported or mismatched receiver constructor arguments")?;
+            .map(|(ty, arg)| {
+                assembly_argument(program, caller, ty, arg)
+                    .ok_or("unsupported or mismatched receiver constructor arguments")
+            })
+            .collect::<Vec<_>>();
+        // Validate even unused actuals, after binding ports so a null port
+        // keeps its precise startup diagnostic.
         let mut attached_ports = BTreeSet::new();
         let mut fields = ConstructorFields::default();
         let mut stores = Vec::new();
@@ -310,7 +337,10 @@ impl SourceReceiver {
                 let parameter = match value {
                     JavaExpr::Ident(parameter) => params
                         .iter()
-                        .position(|(ty, name)| name == parameter && ty == declaration.java_type()),
+                        .position(|(ty, name)| {
+                            name == parameter && (ty == declaration.java_type()
+                                || super::integral(ty) && super::integral(declaration.java_type()))
+                        }),
                     _ => None,
                 };
                 let Some(index) = parameter else {
@@ -340,7 +370,7 @@ impl SourceReceiver {
                     && (declaration.is_final()
                         || super::source_ports::marked(class, declaration)
                         || super::entry_state(class, declaration)
-                        || !matches!(checked_args[index], AssemblyArgument::Object(_)))
+                        || !matches!(checked_args[index], Ok(AssemblyArgument::Object(_))))
                 {
                     return Err("ambiguous receiver field initialization".into());
                 }
@@ -354,14 +384,20 @@ impl SourceReceiver {
         for (declaration, index) in stores {
             let field = declaration.name();
             if crate::admission::source_ports::marked(class, declaration) {
-                if !matches!(checked_args[index], AssemblyArgument::Object(_)) { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/entry_binding.rs:232:24", None, None) }
+                match checked_args[index] {
+                    Ok(AssemblyArgument::Object(_)) => {}
+                    Err(detail) if !matches!(args[index], JavaExpr::Lit(JavaLit::Null)) => {
+                        return Err(detail.into());
+                    }
+                    _ => return Err("external receiver field must be bound to a declared port object".into()),
+                }
                 attached_ports.insert(field);
             } else if !crate::admission::entry_state(class, declaration) {
                 let outside_contract = "receiver constructor writes a field outside its entry contract";
                 if !plain_or_nullable_field(class, declaration) {
                     return Err(outside_contract.into());
                 }
-                match checked_args[index] {
+                match checked_args[index]? {
                     AssemblyArgument::Object(dependency) => {
                         fields.dependencies.insert(
                             field.to_owned(),
@@ -377,7 +413,13 @@ impl SourceReceiver {
                     }
                     AssemblyArgument::Literal => return Err(outside_contract.into()),
                 }
+            } else {
+                checked_args[index]?;
             }
+        }
+        // Even parameters unused by a field assignment must match the constructor.
+        for argument in checked_args {
+            argument?;
         }
         if class.fields().iter().any(|f| {
             !f.is_static()
@@ -406,12 +448,13 @@ impl SourceReceiver {
                 .filter(|field| field.is_static())
             {
                 if field.name() != self.field {
-                    if !field.is_final()
-                        || !plain_or_nullable_field(root, field)
-                        || !field
-                            .initializer()
-                            .is_some_and(|arg| assembly_allocation(program, field.java_type(), arg))
-                    {
+                    // The startup block observes this allocation at its declaration.
+                    // Only the selected entry field needs stable receiver identity.
+                    let allocated = field.initializer().is_some_and(|arg| {
+                        assembly_allocation(program, field.java_type(), arg)
+                            || allocated_dependency(program, root, field.java_type(), arg).is_some()
+                    });
+                    if !plain_or_nullable_field(root, field) || !allocated {
                         return Err("unverified auxiliary static assembly field".into());
                     }
                 }
@@ -437,10 +480,10 @@ impl SourceReceiver {
                 else {
                     return Err("static assembly only supports direct field assignments".into());
                 };
-                let JavaExpr::Ident(receiver) = target.as_ref() else {
+                let Some(receiver) = assembled_receiver(target, &initialized) else {
                     return Err("static assembly write must target a freshly assembled root".into());
                 };
-                let Some(JavaType::Class(owner)) = initialized.get(receiver.as_str()).copied()
+                let Some(JavaType::Class(owner)) = initialized.get(receiver).copied()
                 else {
                     return Err("static assembly receiver used before its declaration".into());
                 };
@@ -460,7 +503,7 @@ impl SourceReceiver {
                 ) {
                     return Err("static assembly cannot write a field that is not visible from the assembly class".into());
                 }
-                if receiver == &self.field && !crate::admission::entry_state(declaration, member) {
+                if receiver == self.field && !crate::admission::entry_state(declaration, member) {
                     return Err(
                         "static assembly may only write declared state on the entry receiver"
                             .into(),
@@ -480,7 +523,7 @@ impl SourceReceiver {
                         matches!(length.as_ref(), JavaExpr::Lit(JavaLit::Int(n)) if *n >= 0)
                     }
                     _ => {
-                        assembly_argument(program, assigned_type, value).is_some()
+                        assembly_argument(program, root, assigned_type, value).is_some()
                             || assembly_allocation(program, assigned_type, value)
                     }
                 };
@@ -574,6 +617,7 @@ pub(crate) fn inert_instance_method<'a>(
 
 fn assembly_argument<'a>(
     program: &'a JavaProgram,
+    caller: &JavaClass,
     ty: &JavaType,
     arg: &JavaExpr,
 ) -> Option<AssemblyArgument<'a>> {
@@ -583,11 +627,11 @@ fn assembly_argument<'a>(
             Some(Literal)
         }
         (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Int(_)))
-            if matches!(name.as_str(), "int" | "long") =>
+            if matches!(name.as_str(), "int" | "long" | "float" | "double") =>
         {
             Some(Literal)
         }
-        (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Long(_))) if name == "long" => {
+        (JavaType::Primitive(name), JavaExpr::Lit(JavaLit::Long(_))) if matches!(name.as_str(), "long" | "float" | "double") => {
             Some(Literal)
         }
         (JavaType::Class(name), JavaExpr::Lit(JavaLit::Str(_) | JavaLit::StrUnits(_)))
@@ -595,26 +639,28 @@ fn assembly_argument<'a>(
         {
             Some(Literal)
         }
-        (_, JavaExpr::New { .. }) => allocated_dependency(program, ty, arg).map(Object),
+        (_, JavaExpr::New { .. }) => allocated_dependency(program, caller, ty, arg).map(Object),
         _ => None,
     }
 }
 
 fn allocated_dependency<'a>(
     program: &'a JavaProgram,
+    caller: &JavaClass,
     declared: &JavaType,
     arg: &JavaExpr,
 ) -> Option<&'a JavaClass> {
     let JavaExpr::New {
         java_type: actual @ JavaType::Class(name),
-        ..
+        args
     } = arg
     else {
         return None;
     };
     let class = program.find_class(name)?;
     (class.fields().is_empty()
-        && assembly_allocation(program, actual, arg)
+        && args.is_empty()
+        && SourceReceiver::certify(program, caller, class, args).is_ok()
         && assembly_dependency_assignable(program, declared, actual, class))
     .then_some(class)
 }

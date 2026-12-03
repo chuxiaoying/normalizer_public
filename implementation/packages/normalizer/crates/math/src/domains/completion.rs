@@ -8,7 +8,7 @@ use crate::{builder as b, Expr, FuncSemantics, Primitive};
 
 pub fn output_name(name: &str) -> &str {
     match name.split_once('@') {
-        Some((base, "number" | "decimal" | "boolean" | "string" | "identity" | "composite"))
+        Some((base, "number" | "decimal" | "date" | "boolean" | "string" | "identity" | "composite"))
             if base == "completion.value" =>
         {
             base

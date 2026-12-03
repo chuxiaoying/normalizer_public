@@ -49,7 +49,7 @@ fn total_value(value: &Expr, ctx: &FormatCtx, row: Option<&str>) -> bool {
 }
 
 pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
-    use math::{domains::relation::RelationExpr, RelationAggregateKind};
+    use math::{domains::relation::{BaseOrigin, RelationExpr}, RelationAggregateKind};
     if total_value(value, ctx, None) {
         return true;
     }
@@ -60,7 +60,7 @@ pub(super) fn closed_candidate(value: &Expr, ctx: &FormatCtx) -> bool {
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         },
         Some(select),
         None,

@@ -95,7 +95,7 @@ impl Kind {
 
 // This is only Java compile-time admission. Business execution never
 // transforms a literal through either IEEE representation.
-fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -> bool {
+fn native_literal_compiles(digits: &str, radix: u32, power: Option<i32>, single: bool) -> bool {
     use num_bigint::BigInt as Integer;
     let value = Integer::parse_bytes(digits.as_bytes(), radix)
         .expect_invariant("source parser has checked the numeric token");
@@ -103,17 +103,33 @@ fn native_literal_compiles(digits: &str, radix: u32, power: i32, single: bool) -
     if value == zero {
         return true;
     }
+    let (max, precision, tiny): (usize, usize, usize) = if single {
+        (128, 24, 150)
+    } else {
+        (1024, 53, 1075)
+    };
+    // Both exponent bases are at least two. Beyond these binary bounds,
+    // the source value necessarily rounds to infinity or to zero; computing
+    // the exact power is only needed near or inside the admissible range.
+    let Some(power) = power else {
+        // An exponent outside i32 cannot be balanced by a coefficient
+        // smaller than this. A larger input needs more scale capacity.
+        if value.bits() + tiny as u64 >= i32::MAX as u64 {
+            normalizer_feedback::capacity("Java floating literal exceeds the supported exact scale");
+        }
+        return false;
+    };
+    if power >= max as i32
+        || (power < 0 && u64::from(power.unsigned_abs()) >= value.bits() + tiny as u64)
+    {
+        return false;
+    }
     let one = Integer::from(1);
     let factor = Integer::from(if radix == 16 { 2 } else { 10 }).pow(power.unsigned_abs());
     let (num, den) = if power < 0 {
         (value, factor)
     } else {
         (value * factor, one.clone())
-    };
-    let (max, precision, tiny): (usize, usize, usize) = if single {
-        (128, 24, 150)
-    } else {
-        (1024, 53, 1075)
     };
     // At the exact midpoints, ties-to-even chooses infinity or zero.
     let overflow_midpoint = (&one << max) - (&one << (max - precision - 1));
@@ -179,6 +195,18 @@ struct Admission<'a> {
     call_sites: std::cell::RefCell<super::CallSiteBindings>,
     product_constructors: std::cell::RefCell<super::ProductConstructorBindings>,
     local_receiver_owners: std::cell::RefCell<BTreeMap<usize, String>>,
+}
+
+// An array element is a runtime value. Its loop variable can use the same
+// primitive or a widening conversion, never the narrowing of a constant literal.
+fn accepts_iteration_element(component: &JavaType, variable: &JavaType) -> bool {
+    use super::IntegralSource::{Byte, Char, Int, Long, Short};
+    component == variable || matches!(
+        (super::integral_source(component), super::integral_source(variable)),
+        (Some(Byte), Some(Short | Int | Long)) |
+        (Some(Short | Char), Some(Int | Long)) |
+        (Some(Int), Some(Long))
+    )
 }
 
 impl Admission<'_> {
@@ -654,14 +682,19 @@ impl Admission<'_> {
             E::ArrayInitializer { element_type, .. } | E::ArrayAllocation { element_type, .. } => {
                 Some(JavaType::Array(Box::new(element_type.clone())))
             }
+            E::Ternary { then_expr, else_expr, .. } => {
+                if let (E::Lit(JavaLit::Null), other) | (other, E::Lit(JavaLit::Null)) =
+                    (then_expr.as_ref(), else_expr.as_ref())
+                {
+                    let ty = self.declared_type(other, scope)?;
+                    return matches!(ty, JavaType::Array(_)).then_some(ty);
+                }
+                let left = self.declared_type(then_expr, scope)?;
+                let right = self.declared_type(else_expr, scope)?;
+                (left == right && matches!(left, JavaType::Class(_) | JavaType::Array(_))).then_some(left)
+            }
             E::Cast { target_type, .. } => Some(target_type.clone()),
             E::Assign { target, .. } => self.assigned_expression_local(target, scope).cloned(),
-            E::Ternary { then_expr, else_expr, .. } => {
-                let left = self.declared_type(then_expr, scope)?;
-                (matches!(left, JavaType::Class(_))
-                    && self.declared_type(else_expr, scope).as_ref() == Some(&left))
-                    .then_some(left)
-            }
             E::FieldAccess { target, field } => {
                 if field == "length"
                     && self
@@ -855,13 +888,7 @@ impl Admission<'_> {
     fn assigned_expression_local<'b>(&self, target: &E, scope: &'b Scope) -> Option<&'b JavaType> {
         let E::Ident(name) = target else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:605:13", None, None) };
         let binding = scope.get(name)?;
-        let has_slot = binding.initialized_local
-            || self
-                .method
-                .params()
-                .iter()
-                .any(|(_, parameter)| parameter == name);
-        (has_slot
+        (binding.initialized_local
             && matches!(&binding.ty, JavaType::Primitive(ty)
                 if matches!(ty.as_str(), "int" | "long" | "boolean")))
         .then_some(&binding.ty)
@@ -937,6 +964,12 @@ impl Admission<'_> {
                     return Ok(Kind::Number);
                 }
                 if let Some(target_type) = self.declared_type(target, scope) {
+                    if self.root_object_target(&target_type) {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            &format!("java.lang.Object declares no field {field}"),
+                        ));
+                    }
                     if let Some(declaration) = self.source_class(&target_type) {
                         if declaration.is_record()
                             && declaration.full_name() != self.class.full_name()
@@ -1156,12 +1189,12 @@ impl Admission<'_> {
                                 &label,
                             )?;
                             self.compatible(expected, actual, &label)?;
-                        } else if expected.is_native_decimal() || actual.is_native_decimal() {
-                            (self.compatible(
+                        } else {
+                            self.compatible(
                                 expected,
                                 actual,
                                 &format!("argument {} of {method}", i + 1),
-                            )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:868:1", None, None));
+                            )?;
                         }
                     }
                 }
@@ -1422,7 +1455,16 @@ impl Admission<'_> {
                             ),
                         ));
                     }
-                    if yes == no {
+                    if let (Kind::Sequence, Kind::Sequence) = (yes, no) {
+                        match (self.declared_type(then_expr, scope), self.declared_type(else_expr, scope)) {
+                            (Some(JavaType::Array(a)), Some(JavaType::Array(b)))
+                                if a != b && matches!(&*a, JavaType::Primitive(_))
+                                    && matches!(&*b, JavaType::Primitive(_)) => Kind::Ref,
+                            _ => Kind::Sequence,
+                        }
+                    } else if matches!((yes, no), (Kind::Null, Kind::Sequence) | (Kind::Sequence, Kind::Null)) {
+                        Kind::Sequence
+                    } else if yes == no {
                         yes
                     } else {
                         yes.numeric_union(no).unwrap_or(Kind::Unresolved)
@@ -1547,6 +1589,19 @@ impl Admission<'_> {
         scope: &Scope,
         label: &str,
     ) -> Result<(), String> {
+        if expected.is_some_and(|ty| !self.root_object_target(ty))
+            && self.declared_type(value, scope).is_some_and(|ty| self.root_object_target(&ty))
+        {
+            let problem = if matches!(expected, Some(JavaType::Primitive(_))) {
+                "cannot implicitly unbox Object to a primitive"
+            } else {
+                "cannot implicitly narrow Object to the declared reference type"
+            };
+            return Err(self.diagnostic(
+                "NORM-SOURCE-TYPE",
+                &format!("{label} {problem}"),
+            ));
+        }
         if expected.and_then(IntegerWidth::declared) == Some(IntegerWidth::IntFamily)
             && self.integer_width(value, scope) == Some(IntegerWidth::Long)
         {
@@ -1810,7 +1865,7 @@ impl Admission<'_> {
                 ))
             }
         };
-        if !super::fixed_for::closed_assignment_counter(body, name, !narrow) {
+        if header.count > 0 && !super::fixed_for::closed_assignment_counter(body, name, !narrow) {
             return Err(not_proven(&format!(
                 "unproved write to induction counter {name}"
             )));
@@ -2084,10 +2139,17 @@ impl Admission<'_> {
                     self.block(body, &mut scope.clone())?;
                 }
                 S::ForEach { var_type, var_name, iterable, body } => {
-                    self.expression(iterable, scope)?;
+                    let kind = self.expression(iterable, scope)?;
+                    let Some(JavaType::Array(component)) = self.inferred_local_type(iterable, kind, scope) else {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "enhanced loop requires a typed array"));
+                    };
+                    let slot = if var_type.is_inferred_local() { component.as_ref() } else { var_type };
+                    if !accepts_iteration_element(&component, slot) {
+                        return Err(self.diagnostic("NORM-SOURCE-TYPE", "array element cannot be assigned to the enhanced loop variable"));
+                    }
                     self.check_local_name(var_name, scope)?;
                     let mut loop_scope = scope.clone();
-                    loop_scope.insert(var_name.clone(), Binding::plain(var_type.clone()));
+                    loop_scope.insert(var_name.clone(), Binding::plain(slot.clone()));
                     self.block(body, &mut loop_scope)?;
                 }
                 S::LocalIr(_) if self.class.fields().iter().any(|f| self.unmodeled_receiver_field(f)) =>
@@ -2096,6 +2158,12 @@ impl Admission<'_> {
                 S::LocalIr(directive) => {
                     if let Some(name) = directive.assigned_local() {
                         self.check_writable(&E::Ident(name.to_owned()), scope)?;
+                        if matches!(directive, normalizer_ir::local::LocalIr::ProjectedUnionCount { .. })
+                            && !scope.get(name).is_some_and(|binding| super::integral(&binding.ty))
+                        {
+                            return Err(self.diagnostic("NORM-PROJECT",
+                                "a projected union count needs an integer destination local"));
+                        }
                     }
                 }
                 S::While { cond, body } | S::DoWhile { cond, body } => {
@@ -2316,8 +2384,11 @@ pub(super) fn validate(
         .params()
         .iter()
         .map(|(ty, name)| {
-            let mut binding = Binding::plain(ty.clone());
-            binding.initialized_final = method.is_final_parameter(name);
+            let binding = Binding {
+                ty: ty.clone(),
+                initialized_final: method.is_final_parameter(name),
+                initialized_local: true,
+            };
             (name.clone(), binding)
         })
         .collect();

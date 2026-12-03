@@ -75,6 +75,7 @@ fn presence_test(clauses: &str, empty: bool) -> String {
 }
 
 fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Option<String> {
+    use math::domains::relation::BaseOrigin;
     let (kind, mut relation, mut value, default) = expr.as_relation_aggregate()?;
     let mut nth = None;
     if kind == math::RelationAggregateKind::NthValue {
@@ -107,35 +108,38 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
             _ => { raise(Unexpected, "coverage blind spot: normalizer-engine/src/formatting/sql/relation_query.rs:98:1", None, None) },
         }
     }
-    if kind == math::RelationAggregateKind::Count && value.is_none() {
-        if let RelationExpr::ProjectedUnion(branches) = relation {
-            let distinct = if branches.iter().len() == 1 {
-                "DISTINCT "
-            } else {
-                ""
-            };
-            let selection = branches
-                .iter()
-                .map(|branch| {
-                    let from = table_reference(&branch.table.name, branch.table.snapshot, ctx)?;
-                    let mut sql = format!("  SELECT {distinct}{} FROM {from}", branch.column);
-                    let mut filters: Vec<_> = branch.filters.iter().collect();
-                    sort_predicates(&mut filters, ctx);
-                    for (index, filter) in filters.into_iter().enumerate() {
-                        sql.push_str(if index == 0 { " WHERE " } else { " AND " });
-                        let previous = ctx.projected_table.replace(branch.table.name.clone());
-                        sql.push_str(&predicate_text(filter, ctx));
-                        ctx.projected_table = previous;
-                    }
-                    Some(sql)
-                })
-                .collect::<Option<Vec<_>>>()?
-                .join("\n  UNION\n");
-            return Some(format!(
-                "SELECT COUNT(*) FROM (\n{selection}\n) AS accounts"
-            ));
-        }
+    if let RelationExpr::ProjectedUnion(branches) = relation {
+        let distinct = if branches.iter().len() == 1 {
+            "DISTINCT "
+        } else {
+            ""
+        };
+        let selection = branches
+            .iter()
+            .map(|branch| {
+                let from = table_reference(&branch.table.name, branch.table.snapshot, ctx)?;
+                let mut sql = format!("  SELECT {distinct}{} FROM {from}", branch.column);
+                let mut filters: Vec<_> = branch.filters.iter().collect();
+                sort_predicates(&mut filters, ctx);
+                for (index, filter) in filters.into_iter().enumerate() {
+                    sql.push_str(if index == 0 { " WHERE " } else { " AND " });
+                    let previous = ctx.projected_table.replace(branch.table.name.clone());
+                    sql.push_str(&predicate_text(filter, ctx));
+                    ctx.projected_table = previous;
+                }
+                Some(sql)
+            })
+            .collect::<Option<Vec<_>>>()?
+            .join("\n  UNION\n");
+        let count = format!("SELECT COUNT(*) FROM (\n{selection}\n) AS accounts");
+        return Some(if kind == math::RelationAggregateKind::Exists {
+            let comparison = if empty { "==" } else { "<" };
+            format!("0 {comparison} {count}")
+        } else {
+            count
+        });
     }
+
     let one = math::builder::lit_int(1);
     let value = if kind == math::RelationAggregateKind::Exists {
         &one
@@ -200,7 +204,7 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         input = inner;
     }
     let scalar_array = match input {
-        RelationExpr::Base { name, .. } if ctx.scalar_arrays.contains(name) => Some(name),
+        RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.scalar_arrays.contains(name) => Some(name),
         _ => None,
     };
     // Never convert the math layer's ordered first/null observation back
@@ -222,8 +226,8 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         ));
     }
     let record_array =
-        matches!(input, RelationExpr::Base { name, .. } if ctx.record_arrays.contains(name));
-    let nested = matches!(input, RelationExpr::Base {name, ..} if ctx.nested_arrays.contains(name));
+        matches!(input, RelationExpr::Base { name, origin: BaseOrigin::Sequence, .. } if ctx.record_arrays.contains(name));
+    let nested = matches!(input, RelationExpr::Base {name, origin: BaseOrigin::Sequence, ..} if ctx.nested_arrays.contains(name));
     let correlated =
         matches!(input, RelationExpr::Vector {value, ..} if value.as_row_value().is_some());
     let finite_indices = r::positional::integer_domain(input).map(|domain| domain.alias);
@@ -231,12 +235,12 @@ fn render_aggregate(expr: &Expr, ctx: &mut crate::FormatCtx, empty: bool) -> Opt
         RelationExpr::Base {
             name,
             alias,
-            snapshot: None,
+            origin: BaseOrigin::Sequence,
         } if record_array || nested => format!("{name} AS {alias}"),
         RelationExpr::Base { name, .. } if scalar_array.is_some() => {
             super::array_name(name, ctx).to_owned()
         }
-        RelationExpr::Base { name, snapshot, .. } => table_reference(name, *snapshot, ctx)?,
+        RelationExpr::Base { name, origin: BaseOrigin::Table(snapshot), .. } => table_reference(name, *snapshot, ctx)?,
         RelationExpr::Vector { value, alias } => {
             format!("{} AS {alias}", crate::format_expr_with_ctx(value, ctx))
         }

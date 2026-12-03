@@ -21,10 +21,10 @@ expected:
         args: ['22']
         result: $e_1
         returns: number
-        when: code != 0 AND 0 >= QUOTIENT($e_0, code) AND 0 >= $e_0 - code * QUOTIENT($e_0, code)
+        when: code != 0 AND 0 >= QUOTIENT($e_0, code) AND $e_0 <= code * QUOTIENT($e_0, code)
   R: |-
     CASE
-      WHEN code != 0 AND 0 >= QUOTIENT($e_0, code) AND 0 >= $e_0 - code * QUOTIENT($e_0, code) THEN $e_1
+      WHEN code != 0 AND 0 >= QUOTIENT($e_0, code) AND $e_0 <= code * QUOTIENT($e_0, code) THEN $e_1
       ELSE 0
     END
   throws:
