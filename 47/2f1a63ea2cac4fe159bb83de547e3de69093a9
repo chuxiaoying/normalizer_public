@@ -1,0 +1,27 @@
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/inner-block-initializes-the-declared-projection/case.yaml
+  s_85b97adf1e602f::t_2ebc65d5a650cf 1-14
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/inner-block-initializes-the-declared-projection/src/Batch.java
+  s_85b97adf1e602f::t_2ebc65d5a650cf 1-12
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/inner-projection-does-not-initialize-a-different-array/case.yaml
+  s_85b97adf1e602f::t_820f863660b374 1-6
+tests/e2e/cases/topics/collections/java-eager-first/Batch.firstId/inner-projection-does-not-initialize-a-different-array/src/Batch.java
+  s_85b97adf1e602f::t_820f863660b374 1-13
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/statement_to_ir.rs
+  s_85b97adf1e602f::t_02bcd0e8243b19 88,93,111-127,1072-1076,1402-1404
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "472f1a63ea2cac4fe159bb83de547e3de69093a9",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
