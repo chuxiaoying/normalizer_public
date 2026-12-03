@@ -107,6 +107,14 @@ impl Lowering<'_> {
         }))
     }
 
+    pub(super) fn boolean_as_text(cond: Box<Node>) -> Box<Node> {
+        Box::new(Node::If {
+            cond,
+            then: Box::new(Self::constant(Domain::Text, b::lit_str("true")).1),
+            otherwise: Box::new(Self::constant(Domain::Text, b::lit_str("false")).1),
+        })
+    }
+
     pub(super) fn expression(&mut self, expression: &J, scope: &Scope) -> Option<(Domain, Node)> {
         use Domain::{Bool, Integer, Text};
         let constant = self.evidence.static_constants.binding(
@@ -682,13 +690,6 @@ impl Lowering<'_> {
                     ));
                 }
                 let (left, right) = (Box::new(left), Box::new(right));
-                let boolean_as_text = |cond| {
-                    Box::new(Node::If {
-                        cond,
-                        then: Box::new(Self::constant(Text, b::lit_str("true")).1),
-                        otherwise: Box::new(Self::constant(Text, b::lit_str("false")).1),
-                    })
-                };
                 let concat = |left, right, nullable| {
                     (
                         Text,
@@ -701,10 +702,10 @@ impl Lowering<'_> {
                 };
                 match (*op, lhs, rhs) {
                     (B::Add, Text | Domain::NullableText, Bool) => {
-                        concat(left, boolean_as_text(right), lhs == Domain::NullableText)
+                        concat(left, Self::boolean_as_text(right), lhs == Domain::NullableText)
                     }
                     (B::Add, Bool, Text | Domain::NullableText) => {
-                        concat(boolean_as_text(left), right, rhs == Domain::NullableText)
+                        concat(Self::boolean_as_text(left), right, rhs == Domain::NullableText)
                     }
                     (B::Add, Domain::NullableText, Domain::NullReference) => concat(
                         left,
@@ -850,20 +851,7 @@ impl Lowering<'_> {
                         },
                     ),
                     (B::EagerAnd | B::EagerOr | B::EagerXor, Bool, Bool) => {
-                        use normalizer_ir::carrier::EagerBooleanOperator as Op;
-                        let operator = match op {
-                            B::EagerAnd => Op::And,
-                            B::EagerOr => Op::Or,
-                            _ => Op::Xor,
-                        };
-                        (
-                            Bool,
-                            Node::EagerBoolean {
-                                operator,
-                                left,
-                                right,
-                            },
-                        )
+                        (Bool, eager_boolean(*op, left, right)?)
                     }
                     (B::And, Bool, Bool) => (
                         Bool,

@@ -759,9 +759,11 @@ impl Lowering<'_> {
                             return None;
                         };
                         let expected = self.layout_field(layout, field)?;
-                        if *is_compound && expected == Domain::Integer {
+                        if *is_compound && matches!(
+                            expected, Domain::Integer | Domain::Bool | Domain::Text | Domain::NullableText
+                        ) {
                             let (op, rhs) = crate::admission::field_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:703:33", None, None) };
+                            let (rhs_domain, rhs) = self.expression(rhs, scope)?;
                             let name = fresh_assignment_slot(scope, "receiver")?;
                             let object_slot = Node::Var { name: name.clone() };
                             let old_value = Node::ObjectField {
@@ -769,8 +771,25 @@ impl Lowering<'_> {
                                 field: field.clone(),
                                 returns: expected.ty(),
                             };
-                            let value =
-                                exact_integer_arithmetic(op, Box::new(old_value), Box::new(rhs))?;
+                            let (left, right) = (Box::new(old_value), Box::new(rhs));
+                            let value = match (expected, rhs_domain) {
+                                (Domain::Integer, Domain::Integer) => {
+                                    exact_integer_arithmetic(op, left, right)?
+                                }
+                                (Domain::Bool, Domain::Bool) => eager_boolean(op, left, right)?,
+                                (Domain::Text | Domain::NullableText, domain) if op == B::Add => {
+                                    let right = match domain {
+                                        Domain::Text | Domain::NullableText => right,
+                                        Domain::Bool => Self::boolean_as_text(right),
+                                        Domain::NullReference => Box::new(
+                                            Self::constant(Domain::Text, b::lit_str("null")).1,
+                                        ),
+                                        _ => return None,
+                                    };
+                                    Node::TextConcatDisplayingNull { left, right }
+                                }
+                                _ => return None,
+                            };
                             steps.push(Action::Scope {
                                 body: vec![
                                     Action::Let {
@@ -786,8 +805,7 @@ impl Lowering<'_> {
                             });
                             continue;
                         }
-                        // Non-integer compound write families keep their
-                        // pre-existing admitted stable receiver contract.
+                        // Other compound writes require a stable receiver.
                         if {
                             let condition = *is_compound
                                 && !(match target.as_ref() {

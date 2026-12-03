@@ -238,6 +238,17 @@ pub(super) struct Evidence<'a> {
     pub(super) exception_parents: &'a BTreeMap<String, String>,
 }
 
+fn eager_boolean(op: B, left: Box<Node>, right: Box<Node>) -> Option<Node> {
+    use normalizer_ir::carrier::EagerBooleanOperator as Op;
+    let operator = match op {
+        B::EagerAnd => Op::And,
+        B::EagerOr => Op::Or,
+        B::EagerXor => Op::Xor,
+        _ => return None,
+    };
+    Some(Node::EagerBoolean { operator, left, right })
+}
+
 fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<Node> {
     Some(match op {
         B::Add => Node::Add { left, right },

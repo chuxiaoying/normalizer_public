@@ -680,6 +680,41 @@ fn literal_condition_preserves_both_arms_and_the_unavailable_call() {
 }
 
 #[test]
+fn text_compound_field_acquires_the_computed_receiver_once_before_the_operand() {
+    let lowered = lower(
+        r#"class Label { String text; }
+         class Entry {
+            static Label pick(Label label) { return label; }
+            static String suffix() { return "!"; }
+            static int run() {
+                Label label = new Label();
+                pick(label).text += suffix();
+                return 1;
+            }
+         }"#,
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the original local and the compound field operation");
+    };
+    let [Action::Let { .. }, Action::Scope { body }, Action::Return { .. }] = steps.as_slice() else {
+        panic!("expected the compound field scope: {steps:?}");
+    };
+    let [Action::Let { name, value: Node::Invoke { function, args } },
+         Action::StoreObjectField { object, field, value: Node::TextConcatDisplayingNull { left, right } }]
+         = body.as_slice() else {
+        panic!("expected one acquisition and the matching field store: {body:?}");
+    };
+    assert_eq!(function, "Entry.pick");
+    assert!(matches!(args.as_slice(), [Node::Var { name }] if name == "label"));
+    assert_eq!(field, "text");
+    assert!(matches!(object, Node::Var { name: stored } if stored == name));
+    assert!(matches!(left.as_ref(), Node::ObjectField { object, field, .. }
+        if field == "text" && matches!(object.as_ref(), Node::Var { name: read } if read == name)));
+    assert!(matches!(right.as_ref(), Node::Invoke { function, args }
+        if function == "Entry.suffix" && args.is_empty()));
+}
+
+#[test]
 fn signed_word_literals_retain_their_operators_and_width_in_ir() {
     use normalizer_ir::carrier::{SignedShift, WordWidth};
 

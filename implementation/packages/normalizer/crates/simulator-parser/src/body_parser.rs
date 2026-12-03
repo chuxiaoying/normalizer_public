@@ -1007,7 +1007,7 @@ impl<'a> Parser<'a> {
             if matches!(
                 op,
                 JavaBinOp::EagerAnd | JavaBinOp::EagerOr | JavaBinOp::EagerXor
-            ) && !matches!(&target, JavaExpr::Ident(_))
+            ) && !matches!(&target, JavaExpr::Ident(_) | JavaExpr::FieldAccess { .. })
             {
                 return Err(
                     self.err("eager compound assignment requires a proven single source binding")
