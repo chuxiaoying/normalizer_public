@@ -389,6 +389,23 @@ fn protected_failure_prefix(
         .then(|| vec![normal.clone()])
 }
 
+/// Flatten an already proved conjunction plan. Each early exit is the
+/// complement of a guard in its original domain, so later reads stay lazy.
+fn flatten_protected_conjunction(mut guard: &Expr, value: &Expr) -> Expr {
+    let stopped = b::lit_bool(false);
+    let stop = |test: &Expr| (math::normalize(b::not(test.clone())), stopped.clone());
+    let mut arms = Vec::new();
+    while let Some(([(test, selected)], _)) = guard
+        .as_total_case_when()
+        .filter(|(_, fallback)| *fallback == &stopped)
+    {
+        arms.push(stop(test));
+        guard = selected;
+    }
+    arms.push((guard.clone(), value.clone()));
+    b::case_when(arms, stopped)
+}
+
 /// A first-match list can expose a new two-way tail after the shared
 /// normalizer flattens its guards. Compare that tail in its remaining domain.
 fn canonical_acquired_failure_tail(
@@ -463,6 +480,16 @@ pub(crate) fn format_guarded_boolean(
     let guard = planned_guard.as_ref().unwrap_or(guard);
     let lazy = b::case_when(vec![(guard.clone(), yes)], no);
     if matches!(op, ShortCircuit::And) {
+        if let Some(guard_plan) = planned_guard.as_ref() {
+            let flat = flatten_protected_conjunction(guard_plan, value);
+            if math::canonical_order_compare(&flat, &lazy, &ctx.bound_order()).is_lt() {
+                let canonical = canonical_acquired_failure_tail(&flat, domain, ctx);
+                return Some(super::format_expr_with_ctx(
+                    canonical.as_ref().unwrap_or(&flat),
+                    ctx,
+                ));
+            }
+        }
         if !receipts_available(guard, domain, ctx) || guard.as_case_when().is_some() {
             if let Some(tests) =
                 protected_failure_prefix(guard, domain, ctx).filter(|tests| tests.len() > 1)
