@@ -667,6 +667,11 @@ pub enum Node {
         #[serde(default)]
         storage: Option<NarrowIntegerStorage>,
     },
+    #[serde(skip_deserializing)]
+    NarrowInteger {
+        storage: NarrowIntegerStorage,
+        value: Box<Node>,
+    },
     NewCell,
     ReadCell {
         cell: Box<Node>,

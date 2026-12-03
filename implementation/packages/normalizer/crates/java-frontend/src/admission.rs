@@ -1234,6 +1234,7 @@ pub(crate) struct CallSiteBindings {
     computed_receivers: BTreeMap<usize, ComputedReceiver>,
     integer_string_operands: BTreeSet<usize>,
     switch_update_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
+    compound_local_storage: BTreeMap<usize, normalizer_ir::carrier::NarrowIntegerStorage>,
     enum_member_owners: BTreeMap<usize, String>,
     acquired_loop_bounds: BTreeMap<usize, normalizer_ir::carrier::AcquiredLoopBound>,
 }
@@ -1287,6 +1288,13 @@ impl CallSiteBindings {
 
     pub(crate) fn switch_update_storage(&self, expression: &E) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
         self.switch_update_storage.get(&Self::site(expression)).copied()
+    }
+
+    pub(crate) fn compound_local_storage(
+        &self,
+        value: &E,
+    ) -> Option<normalizer_ir::carrier::NarrowIntegerStorage> {
+        self.compound_local_storage.get(&Self::site(value)).copied()
     }
 }
 
@@ -1783,6 +1791,9 @@ pub(crate) fn validate_with_receiver(
         call_site_bindings
             .switch_update_storage
             .extend(method_call_bindings.switch_update_storage);
+        call_site_bindings
+            .compound_local_storage
+            .extend(method_call_bindings.compound_local_storage);
         call_site_bindings.enum_member_owners.extend(method_call_bindings.enum_member_owners);
         call_site_bindings.acquired_loop_bounds.extend(method_call_bindings.acquired_loop_bounds);
         product_constructor_bindings.0.extend(product_bindings.0);
@@ -2825,7 +2836,7 @@ fn expr(e: &E, at: &str, calls: &mut Vec<(SourceCall, usize)>) -> Result<(), Str
         }
         E::Assign { target, value, .. } if matches!(target.as_ref(), E::Ident(_)) => {
             // Only the RHS contributes call edges; the typed pass verifies
-            // that the target is an initialized, writable primitive local.
+            // the writable local and its assignment conversion.
             expr(value, at, calls)?
         }
         E::Assign { target, value, is_compound: false }

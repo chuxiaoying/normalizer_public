@@ -3964,6 +3964,42 @@ fn local_assignment_in_an_operand_is_delivered_as_a_store_and_a_value() {
 }
 
 #[test]
+fn narrow_compound_local_store_and_result_share_the_conversion() {
+    use normalizer_ir::carrier::NarrowIntegerStorage::{SignedByte, UnsignedChar};
+
+    let lowered = lower(
+        "class Entry {
+            static int run(int increment) {
+                byte current = 127;
+                current += increment;
+                char letter = 65535;
+                return current + (letter += increment);
+            }
+        }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("the method keeps its sequential local statements");
+    };
+    let [
+        Action::Let { .. },
+        Action::AssignLocal { name, value: Node::NarrowInteger { storage: SignedByte, value } },
+        Action::Let { .. },
+        Action::Return { value: Node::Add { right, .. } },
+    ] = steps.as_slice()
+    else {
+        panic!("expected a write-back node for the byte slot: {steps:?}");
+    };
+    assert_eq!(name, "current");
+    assert!(matches!(value.as_ref(), Node::Add { left, right }
+        if matches!(left.as_ref(), Node::Var { name } if name == "current")
+            && matches!(right.as_ref(), Node::Var { name } if name == "increment")));
+    assert!(matches!(right.as_ref(), Node::AssignLocal { name, value }
+        if name == "letter" && matches!(value.as_ref(),
+            Node::NarrowInteger { storage: UnsignedChar, value }
+                if matches!(value.as_ref(), Node::Add { .. }))));
+}
+
+#[test]
 fn array_assignment_preserves_the_slot_write_and_the_following_read() {
     let lowered = lower(
         "class Entry {

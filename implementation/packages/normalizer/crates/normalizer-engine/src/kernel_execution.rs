@@ -3125,6 +3125,28 @@ impl<'a> Engine<'a> {
                     self.normalize_execution_value(predicate),
                 ))
             }
+            Node::NarrowInteger { storage, value } => {
+                let Some((value, _)) = self.node_operand(value, env, path)? else {
+                    return Ok(Value::Term(Ty::Integer, b::lit_null()));
+                };
+                normalizer_feedback::assert_invariant!(
+                    value.ty() == Ty::Integer,
+                    "narrow integer storage requires an acquired integer"
+                );
+                let (min, max) = storage.bounds();
+                let width = b::lit_int(max - min + 1);
+                let offset = b::sub(value.scalar()?, b::lit_int(min));
+                let residue = math::domains::integer_quotient::remainder_on_nonzero_path(
+                    self.normalize_execution_value(offset),
+                    width.clone(),
+                );
+                let written = b::add(residue.clone(), b::lit_int(min));
+                let wrapped = b::case_when(
+                    vec![(b::lt(residue, b::lit_int(0)), b::add(written.clone(), width))],
+                    written,
+                );
+                Ok(Value::Term(Ty::Integer, self.normalize_execution_value(wrapped)))
+            }
             Node::WordComplement { width, value } => {
                 let Some((value, _)) = self.node_operand(value, env, path)? else {
                     return Ok(Value::Term(Ty::Integer, b::lit_null()));

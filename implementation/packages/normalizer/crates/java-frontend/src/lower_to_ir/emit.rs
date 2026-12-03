@@ -1963,7 +1963,12 @@ impl<'a> Lowering<'a> {
             }
         }
         let acquired = self.expression(expression, scope)?;
-        self.bound_assignment(acquired, expected)
+        let value = self.bound_assignment(acquired, expected)?;
+        Some(if let Some(storage) = self.evidence.call_site_bindings.compound_local_storage(expression) {
+            Node::NarrowInteger { storage, value: Box::new(value) }
+        } else {
+            value
+        })
     }
 
     fn bound_assignment(&self, acquired: (Domain, Node), expected: Domain) -> Option<Node> {

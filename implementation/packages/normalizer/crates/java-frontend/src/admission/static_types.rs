@@ -1021,8 +1021,7 @@ impl Admission<'_> {
         let E::Ident(name) = target else { raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:605:13", None, None) };
         let binding = scope.get(name)?;
         (binding.initialized_local
-            && matches!(&binding.ty, JavaType::Primitive(ty)
-                if matches!(ty.as_str(), "int" | "long" | "boolean")))
+            && (super::integral(&binding.ty) || Kind::declared(&binding.ty) == Kind::Bool))
         .then_some(&binding.ty)
     }
 
@@ -2166,7 +2165,22 @@ impl Admission<'_> {
                 ));
             }
         }
-        self.compatible(expected, actual, &label)
+        self.compatible(expected, actual, &label)?;
+        if let (true, Kind::Number, E::Ident(name)) = (is_compound, actual, target) {
+            use normalizer_ir::carrier::NarrowIntegerStorage;
+            use super::IntegralSource;
+            let storage = match scope.get(name).and_then(|local| super::integral_source(&local.ty)) {
+                Some(IntegralSource::Byte) => Some(NarrowIntegerStorage::SignedByte),
+                Some(IntegralSource::Short) => Some(NarrowIntegerStorage::SignedShort),
+                Some(IntegralSource::Char) => Some(NarrowIntegerStorage::UnsignedChar),
+                _ => None,
+            };
+            if let Some(storage) = storage {
+                self.call_sites.borrow_mut().compound_local_storage
+                    .insert(super::CallSiteBindings::site(value), storage);
+            }
+        }
+        Ok(())
     }
 
     // Child scopes start with the currently visible parameters/locals.
