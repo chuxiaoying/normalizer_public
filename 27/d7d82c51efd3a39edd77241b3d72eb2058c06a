@@ -1,0 +1,45 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_bf25257a817dfa::t_9280439e3e7a67 2327
+  s_bf25257a817dfa::t_dce9b7c6417591 2308-2313
+  s_bf25257a817dfa::t_0a0a6999d4220c 2314-2326
+implementation/packages/normalizer/crates/java-frontend/src/admission/static_types.rs
+  s_bf25257a817dfa::t_aa522fad1d90b4 702-705,1455
+  s_bf25257a817dfa::t_9280439e3e7a67 1458
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_bf25257a817dfa::t_0a0a6999d4220c 2355-2386
+  s_85b97adf1e602f::t_544d4bbeafd9c6 2354
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_9280439e3e7a67 540-546
+tests/e2e/cases/topics/basic-contracts/java-assignment-conversion/AssignmentConversion.read/nested-assignment-to-an-array-slot-uses-the-stored-value/case.yaml
+  s_bf25257a817dfa::t_246108804d796f 3
+implementation/packages/normalizer/crates/java-frontend/src/admission.rs
+  s_bf25257a817dfa::t_9280439e3e7a67 2482-2487
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit/expression_to_ir.rs
+  s_bf25257a817dfa::t_9280439e3e7a67 508,513-514,524
+  s_bf25257a817dfa::t_0a0a6999d4220c 504-507
+  s_bf25257a817dfa::t_dce9b7c6417591 509-512,515-523
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "27d7d82c51efd3a39edd77241b3d72eb2058c06a",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
