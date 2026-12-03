@@ -909,10 +909,10 @@ impl SourceEntry {
                 Some(JavaExpr::New {
                     java_type: JavaType::Class(allocated),
                     args,
-                }) if field.is_static() && field.is_final() => (allocated, args),
+                }) if field.is_static() => (allocated, args),
                 _ => {
                     return Err(fail(
-                        "receiver field must be static final with a matching explicit constructor",
+                        "receiver field must be static with a matching explicit constructor",
                     ))
                 }
             };

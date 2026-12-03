@@ -141,6 +141,20 @@ fn replacing_an_array_state_keeps_the_old_acquisition_and_the_new_reference() {
 }
 
 #[test]
+fn a_static_receiver_replacement_in_a_helper_prevents_the_entry_handoff() {
+    let diagnostic = lower_at(
+        "class Receiver { int run() { return 7; } }
+         class Entry { static Receiver INSTANCE = new Receiver(); }
+         class Helper {
+             static void replace(Entry owner) { owner.INSTANCE = new Receiver(); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    ).err().expect("a source write to the selected receiver must invalidate its identity");
+    assert!(diagnostic.contains("NORM-ENTRY-ASSEMBLY"));
+    assert!(diagnostic.contains("the selected static receiver is assigned outside its assembly"));
+}
+
+#[test]
 fn replacing_a_record_state_preserves_the_previous_reference() {
     let lowered = lower_at(
         "import normalizer.intrinsics.N;

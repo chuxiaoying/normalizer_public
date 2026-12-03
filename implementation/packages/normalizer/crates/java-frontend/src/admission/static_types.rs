@@ -2159,7 +2159,39 @@ impl Admission<'_> {
         Ok(())
     }
 
+    fn writes_selected_receiver(&self, target: &E, scope: &Scope) -> bool {
+        let Some(assembly) = self.assembly else { return false };
+        let owner = match target {
+            E::Ident(name) if name == &assembly.field && !scope.contains_key(name) => self.class,
+            E::FieldAccess { target, field } if field == &assembly.field => {
+                let owner = match target.as_ref() {
+                    E::Ident(name)
+                        if !scope.contains_key(name)
+                            && super::source_field(self.program, self.class, name).is_none() =>
+                    {
+                        self.program.find_class(name)
+                    }
+                    target => self.declared_type(target, scope)
+                        .and_then(|ty| self.source_class(&ty)),
+                };
+                let Some(owner) = owner else { return false };
+                owner
+            }
+            _ => return false,
+        };
+        super::source_field(self.program, owner, &assembly.field).is_some_and(|(owner, field)| {
+            owner.full_name() == assembly.owner && field.is_static() && !field.is_final()
+        })
+    }
+
     fn check_writable(&self, target: &E, scope: &Scope) -> Result<(), String> {
+        if self.writes_selected_receiver(target, scope) {
+            return Err(self.diagnostic(
+                "NORM-ENTRY-ASSEMBLY",
+                "the selected static receiver is assigned outside its assembly",
+            ));
+        }
+
         if matches!(target, E::Ident(name) if scope.get(name).is_some_and(|binding| binding.readonly_loop_slot)) {
             return Err(self.diagnostic(
                 "NORM-LOOP",
