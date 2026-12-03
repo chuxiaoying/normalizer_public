@@ -1,0 +1,26 @@
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/selected-port-overload-keeps-argument-and-completion-types/case.yaml
+  s_bf25257a817dfa::t_d082e084a3e1f9 1-13
+implementation/tools/frontend/module-event.mjs
+  s_bf25257a817dfa::t_4bc0050886974c 66,79-84,101-102,173,178,181,186-210,412-413,652-653,969
+  s_bf25257a817dfa::t_d4a73821ef10f7 67-78,182-185
+tests/e2e/cases/topics/language-entries/frontend-vo-production-vue/frontend-vo-production--onLoad/selected-port-overload-keeps-argument-and-completion-types/src/View.ts
+  s_bf25257a817dfa::t_d082e084a3e1f9 1-12
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_29e4ad15f9b954 654-672
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "1eabe5783afb19c210a586e90c22e9368f9fdc43",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
