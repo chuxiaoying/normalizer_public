@@ -195,7 +195,8 @@ pub fn fold_allocated_reference_comparison(
 }
 
 /// Bare positive HeapRefs certify fresh allocation. Keep possibly nullable
-/// and aliased acquired references, but put their null test in one direction.
+/// heap references, but put their null test in one direction. Other
+/// operands use the shared comparison order once their bindings are known.
 fn simplify_reference_comparison(expr: &Expr) -> Option<Expr> {
     let (op, left, right) = expr.as_binop()?;
     if !matches!(op, BinOpKind::Eq | BinOpKind::Ne) {
@@ -203,7 +204,8 @@ fn simplify_reference_comparison(expr: &Expr) -> Option<Expr> {
     }
     let positive = |value: &Expr| value.as_heap_ref().is_some_and(|id| id > 0);
     fold_allocated_reference_comparison(left, right, op == BinOpKind::Ne, positive).or_else(|| {
-        left.is_null().then(|| crate::builder::binop_public(op, right.clone(), left.clone()))
+        (left.is_null() && right.as_heap_ref().is_some())
+            .then(|| crate::builder::binop_public(op, right.clone(), left.clone()))
     })
 }
 
@@ -273,6 +275,31 @@ mod tests {
     use super::*;
     use crate::builder as b;
     use crate::sort_context::DefaultSortContext;
+
+    #[test]
+    fn an_acquired_text_guard_keeps_its_shape_when_revisited_without_binding_names() {
+        use crate::sort_context::{ObservationIdentity, SortContext};
+        use std::collections::BTreeMap;
+
+        struct StateOrder(BTreeMap<u64, ObservationIdentity>);
+        impl SortContext for StateOrder {
+            fn observation_identities(&self) -> Option<&BTreeMap<u64, ObservationIdentity>> {
+                Some(&self.0)
+            }
+        }
+
+        let context = StateOrder(BTreeMap::from([(
+            1,
+            ObservationIdentity::EntrySnapshot(vec!["state".into()]),
+        )]));
+        let state = b::sym_e_path(1, vec!["message".into()], crate::ScalarSymbolType::NullableText);
+        let null_check = b::eq(b::lit_null(), state.clone());
+        let empty_check = b::eq(b::lit_str(""), state.clone());
+        let expected = b::or(null_check, empty_check);
+        let source = b::or(b::eq(state.clone(), b::lit_str("")), b::eq(state, b::lit_null()));
+        assert_eq!(crate::normalize_with(source, &context), expected);
+        assert_eq!(crate::normalize(expected.clone()), expected);
+    }
 
     #[test]
     fn fresh_reference_comparison_preserves_acquired_alias_uncertainty() {

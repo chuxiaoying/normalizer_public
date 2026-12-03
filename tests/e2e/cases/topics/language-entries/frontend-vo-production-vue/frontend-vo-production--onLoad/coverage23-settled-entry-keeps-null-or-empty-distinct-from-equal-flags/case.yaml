@@ -14,6 +14,6 @@ expected:
       source: src/Entry.ts#state
       fields: {message: 'text?', agreed: bool}
   S:
-    - write: {target: state.message, value: incoming, when: 'state.message == null OR state.message == ""'}
+    - write: {target: state.message, value: incoming, when: 'null == state.message OR "" == state.message'}
     - write: {target: state.agreed, value: 'expected == seen'}
   R: void
