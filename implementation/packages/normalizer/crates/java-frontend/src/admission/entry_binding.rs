@@ -52,7 +52,29 @@ pub(crate) struct SourceReceiver {
 #[derive(Debug)]
 pub(crate) struct StartupCheck {
     pub(crate) owner: String,
-    pub(crate) body: Vec<JavaStatement>,
+    pub(crate) body: StartupCheckBody,
+}
+
+#[derive(Debug)]
+pub(crate) enum StartupCheckBody {
+    Block(Vec<JavaStatement>),
+    StaticCall {
+        target: String,
+        primary: StartupReference,
+        arguments: Vec<StartupArgument>,
+    },
+}
+
+#[derive(Debug)]
+pub(crate) struct StartupReference {
+    pub(crate) field: String,
+    pub(crate) nominal: String,
+}
+
+#[derive(Debug)]
+pub(crate) enum StartupArgument {
+    Reference(StartupReference),
+    Null,
 }
 
 #[derive(Clone, Debug)]
@@ -120,22 +142,47 @@ fn startup_scalar_expression(value: &JavaExpr, slots: &BTreeMap<&str, String>) -
     })
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum StartupType {
+    Int,
+    Long,
+    Boolean,
+    Reference,
+    Null,
+}
+
+impl StartupType {
+    fn is_integer(self) -> bool {
+        matches!(self, Self::Int | Self::Long)
+    }
+}
+
 // Only certify closure and types here. The engine runs the guard and any
 // throw in the pre-entry phase, with no business inputs or state accesses.
 fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool {
-    fn operand_type<'a>(value: &JavaExpr, locals: &BTreeMap<&str, &'a str>) -> Option<&'a str> {
+    closed_startup_body(program, block, BTreeMap::new())
+}
+
+fn closed_startup_body<'a>(
+    program: &JavaProgram,
+    block: &'a [JavaStatement],
+    mut locals: BTreeMap<&'a str, StartupType>,
+) -> bool {
+    fn operand_type(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> Option<StartupType> {
         match value {
-            JavaExpr::Lit(JavaLit::Int(_)) => Some("int"),
-            JavaExpr::Lit(JavaLit::Long(_)) => Some("long"),
-            JavaExpr::Lit(JavaLit::Bool(_)) => Some("boolean"),
+            JavaExpr::Lit(JavaLit::Int(_)) => Some(StartupType::Int),
+            JavaExpr::Lit(JavaLit::Long(_)) => Some(StartupType::Long),
+            JavaExpr::Lit(JavaLit::Bool(_)) => Some(StartupType::Boolean),
+            JavaExpr::Lit(JavaLit::Null) => Some(StartupType::Null),
             JavaExpr::Ident(name) => locals.get(name.as_str()).copied(),
             _ => None,
         }
     }
 
-    fn guard(value: &JavaExpr, locals: &BTreeMap<&str, &str>) -> bool {
+    fn guard(value: &JavaExpr, locals: &BTreeMap<&str, StartupType>) -> bool {
         if let JavaExpr::BinOp { op, left, right } = value {
             use JavaBinOp::*;
+            use StartupType::{Boolean, Null, Reference};
             if matches!(op, And | Or) {
                 return guard(left, locals) && guard(right, locals);
             }
@@ -144,16 +191,22 @@ fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool 
             else {
                 return false;
             };
+            let integers = left.is_integer() && right.is_integer();
             return match op {
-                Eq | Ne => (left == "boolean") == (right == "boolean"),
-                Lt | Le | Gt | Ge => left != "boolean" && right != "boolean",
+                Eq | Ne => {
+                    integers
+                        || matches!(
+                            (left, right),
+                            (Boolean, Boolean) | (Reference | Null, Null) | (Null, Reference)
+                        )
+                }
+                Lt | Le | Gt | Ge => integers,
                 _ => false,
             };
         }
-        operand_type(value, locals) == Some("boolean")
+        operand_type(value, locals) == Some(StartupType::Boolean)
     }
 
-    let mut locals = BTreeMap::new();
     block.iter().all(|step| match step {
         JavaStatement::VarDecl {
             java_type: JavaType::Primitive(ty),
@@ -162,9 +215,16 @@ fn closed_startup_check(program: &JavaProgram, block: &[JavaStatement]) -> bool 
             nullable: false,
             ..
         } => {
+            use StartupType::*;
+            let to = match ty.as_str() {
+                "int" => Int,
+                "long" => Long,
+                "boolean" => Boolean,
+                _ => return false,
+            };
             operand_type(value, &locals)
-                .is_some_and(|from| from == ty || (from == "int" && ty == "long"))
-                && locals.insert(name.as_str(), ty.as_str()).is_none()
+                .is_some_and(|from| from == to || (from == Int && to == Long))
+                && locals.insert(name.as_str(), to).is_none()
         }
         JavaStatement::If {
             cond,
@@ -207,6 +267,24 @@ fn assembled_receiver<'a>(
     }
 }
 
+fn startup_reference(root: &JavaClass, name: &str) -> Option<StartupReference> {
+    let field = root
+        .fields()
+        .iter()
+        .find(|field| field.name() == name && field.is_static())?;
+    let JavaExpr::New {
+        java_type: JavaType::Class(nominal),
+        ..
+    } = field.initializer()?
+    else {
+        return None;
+    };
+    Some(StartupReference {
+        field: name.into(),
+        nominal: nominal.clone(),
+    })
+}
+
 impl SourceReceiver {
     pub(super) fn covers_static_startup(&self, class: &JavaClass) -> bool {
         let owner = class.full_name();
@@ -230,6 +308,83 @@ impl SourceReceiver {
             .filter_map(|members| members.get(member))
             .find(|link| link.receiver_class == owner)
             .map(|link| link.target_class.as_str())
+    }
+
+    fn certify_startup_static_call(
+        &mut self,
+        program: &JavaProgram,
+        root: &JavaClass,
+        initialized: &BTreeMap<&str, &JavaType>,
+        receiver: &JavaExpr,
+        name: &str,
+        args: &[JavaExpr],
+    ) -> Result<bool> {
+        let Some(field) = assembled_receiver(receiver, initialized) else {
+            return Ok(false);
+        };
+        let Some(JavaType::Class(owner)) = initialized.get(field).copied() else {
+            return Ok(false);
+        };
+        let Some(holder) = program
+            .find_class(owner)
+            .filter(|class| !class.is_interface())
+        else {
+            return Ok(false);
+        };
+        let Some((target, method)) = super::named_method_for_arity(holder, name, args.len())
+            .filter(|(_, method)| method.is_static())
+        else {
+            return Ok(false);
+        };
+
+        let invalid = || {
+            "static startup call needs a visible, closed void method and checked arguments"
+                .to_owned()
+        };
+        if *method.return_type() != JavaType::Void
+            || !super::instance_member_visible(root, holder, method)
+            || !startup_throws_admitted(program, holder, method)
+            || !method.annotations().is_empty()
+        {
+            return Err(invalid());
+        }
+        let mut locals = BTreeMap::new();
+        let mut arguments = Vec::new();
+        for ((expected, parameter), actual) in method.params().iter().zip(args) {
+            if !matches!(expected, JavaType::Class(name) if program.find_class(name).is_some_and(|class| !class.is_interface()))
+                || !method.param_annotations(parameter).is_empty()
+            {
+                return Err(invalid());
+            }
+            let argument = if matches!(actual, JavaExpr::Lit(JavaLit::Null)) {
+                StartupArgument::Null
+            } else {
+                let JavaExpr::Ident(field) = actual else {
+                    return Err(invalid());
+                };
+                if initialized.get(field.as_str()).copied() != Some(expected) {
+                    return Err(invalid());
+                }
+                StartupArgument::Reference(startup_reference(root, field).ok_or_else(invalid)?)
+            };
+            locals.insert(parameter.as_str(), StartupType::Reference);
+            arguments.push(argument);
+        }
+        if !method
+            .body()
+            .is_some_and(|body| closed_startup_body(program, body, locals))
+        {
+            return Err(invalid());
+        }
+        self.startup_checks.push(StartupCheck {
+            owner: self.owner.clone(),
+            body: StartupCheckBody::StaticCall {
+                target,
+                primary: startup_reference(root, field).ok_or_else(invalid)?,
+                arguments,
+            },
+        });
+        Ok(true)
     }
 
     fn certify_setter(
@@ -537,7 +692,7 @@ impl SourceReceiver {
             self.startup_checks
                 .extend(blocks.iter().map(|(_, block)| StartupCheck {
                     owner: owner.clone(),
-                    body: block.clone(),
+                    body: StartupCheckBody::Block(block.clone()),
                 }));
         }
         Some(())
@@ -577,7 +732,7 @@ impl SourceReceiver {
             if closed_startup_check(program, block) {
                 self.startup_checks.push(StartupCheck {
                     owner: self.owner.clone(),
-                    body: block.clone(),
+                    body: StartupCheckBody::Block(block.clone()),
                 });
                 continue;
             }
@@ -588,7 +743,11 @@ impl SourceReceiver {
                     args,
                 }) = stmt
                 {
-                    self.certify_setter(program, root, &initialized, target, method, args)?;
+                    if !self.certify_startup_static_call(
+                        program, root, &initialized, target, method, args,
+                    )? {
+                        self.certify_setter(program, root, &initialized, target, method, args)?;
+                    }
                     continue;
                 }
                 let JavaStatement::Assign {

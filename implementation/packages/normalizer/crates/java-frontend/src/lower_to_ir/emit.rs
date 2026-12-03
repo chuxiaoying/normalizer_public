@@ -506,8 +506,7 @@ fn lower_graph<'a>(
             let source = Path::new(declaration.source_file())
                 .strip_prefix(lowering.root)
                 .ok()?;
-            let (mut steps, _) =
-                lowering.statements(&check.body, &mut Scope::new(), Domain::Unit, &function)?;
+            let mut steps = lowering.startup_actions(check, &function)?;
             steps.push(unit_return());
             lowering.functions.insert(
                 function.clone(),
@@ -918,6 +917,24 @@ impl<'a> Lowering<'a> {
                 },
             ));
         }
+        let returns = self.lower_static_callable(owner, method, &key)?;
+        let invocation = if let Some(value) = primary {
+            let arguments = std::iter::once(CallPart::Discard { value })
+                .chain(args.into_iter().map(|value| CallPart::Value { value }))
+                .collect();
+            Node::InvokeArguments { function: key, arguments, defaults: vec![] }
+        } else {
+            Node::Invoke { function: key, args }
+        };
+        Some((returns, invocation))
+    }
+
+    fn lower_static_callable(
+        &mut self,
+        owner: &'a simulator_parser::JavaClass,
+        method: &JavaMethod,
+        key: &str,
+    ) -> Option<Domain> {
         let file = Path::new(owner.source_file())
             .strip_prefix(self.root)
             .expect_invariant("a source file lives under the project root")
@@ -928,21 +945,61 @@ impl<'a> Lowering<'a> {
         let prior_instance = std::mem::replace(&mut self.instance, false);
         let prior_receiver_layout = self.receiver_layout.take();
         let prior_state = std::mem::take(&mut self.state_domains);
-        let result = self.function(method, &key);
+        let result = self.function(method, key);
         self.owner = prior_owner;
         self.source = prior_source;
         self.instance = prior_instance;
         self.receiver_layout = prior_receiver_layout;
         self.state_domains = prior_state;
-        let invocation = if let Some(value) = primary {
-            let arguments = std::iter::once(CallPart::Discard { value })
-                .chain(args.into_iter().map(|value| CallPart::Value { value }))
+        result
+    }
+
+    fn startup_actions(
+        &mut self,
+        check: &entry_binding::StartupCheck,
+        key: &str,
+    ) -> Option<Vec<Action>> {
+        use entry_binding::{StartupArgument, StartupCheckBody, StartupReference};
+        match &check.body {
+            StartupCheckBody::Block(body) => {
+                let (steps, _) = self.statements(body, &mut Scope::new(), Domain::Unit, key)?;
+                Some(steps)
+            }
+            StartupCheckBody::StaticCall {
+                target,
+                primary,
+                arguments,
+            } => {
+                let (owner, _) = target.rsplit_once('.')?;
+                let owner = self.program.find_class(owner)?;
+                let method = crate::admission::method_for_key(owner, target)?;
+                self.lower_static_callable(owner, method, target)?;
+                let reference = |reference: &StartupReference| Node::AssemblyReference {
+                    identity: format!("{}.{}", check.owner, reference.field),
+                    nominal: reference.nominal.clone(),
+                };
+                let arguments = std::iter::once(CallPart::Discard {
+                    value: reference(primary),
+                })
+                .chain(arguments.iter().map(|argument| {
+                    let value = match argument {
+                        StartupArgument::Reference(argument) => reference(argument),
+                        StartupArgument::Null => {
+                            Self::constant(Domain::NullReference, b::lit_null()).1
+                        }
+                    };
+                    CallPart::Value { value }
+                }))
                 .collect();
-            Node::InvokeArguments { function: key, arguments, defaults: vec![] }
-        } else {
-            Node::Invoke { function: key, args }
-        };
-        Some((result?, invocation))
+                Some(vec![Action::Discard {
+                    value: Node::InvokeArguments {
+                        function: target.clone(),
+                        arguments,
+                        defaults: Vec::new(),
+                    },
+                }])
+            }
+        }
     }
 
     fn local_call(

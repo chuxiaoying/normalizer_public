@@ -966,6 +966,57 @@ fn lower_assembled(source: &str, locator: &str) -> LoweredEntry {
 }
 
 #[test]
+fn a_static_startup_call_acquires_its_primary_before_its_argument() {
+    let lowered = lower_assembled(
+        "final class Step {}
+         class Counter {
+             static void verify(Step configured) {
+                 if (configured == null) throw new IllegalStateException();
+             }
+             int run(int value) { return value + 2; }
+         }
+         class Entry {
+             static final Step HELPER = new Step();
+             static final Counter INSTANCE = new Counter();
+             static { INSTANCE.verify(HELPER); }
+         }",
+        "src/Entry.java#Entry.INSTANCE.run",
+    );
+    let [check] = lowered.context.startup_checks.as_slice() else {
+        panic!("expected a single pre-entry check");
+    };
+    let Node::Action { steps, .. } = &lowered.functions[check].body else {
+        panic!("expected an executable pre-entry check");
+    };
+    let [Action::Discard {
+        value:
+            Node::InvokeArguments {
+                function,
+                arguments,
+                defaults,
+            },
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected a static call followed by normal completion");
+    };
+    assert_eq!(function, "Counter.verify");
+    assert!(defaults.is_empty());
+    assert!(matches!(arguments.as_slice(), [
+        CallPart::Discard { value: Node::AssemblyReference { identity: primary, nominal: receiver } },
+        CallPart::Value { value: Node::AssemblyReference { identity: actual, nominal: parameter } },
+    ] if primary == "Entry.INSTANCE" && receiver == "Counter"
+        && actual == "Entry.HELPER" && parameter == "Step"));
+    assert!(
+        matches!(&lowered.functions[function].body, Node::Action { steps, .. }
+        if matches!(steps.as_slice(),
+            [Action::Branch { condition: Node::LocalReferenceEqual { .. }, yes, no, .. },
+             Action::Return { .. }]
+                if no.is_empty() && matches!(yes.as_slice(), [Action::Throw { class, .. }]
+                    if class == "java.lang.IllegalStateException")))
+    );
+}
+
+#[test]
 fn receiver_startup_checks_keep_their_guards_in_a_separate_pre_entry_graph() {
     let lowered = lower_assembled(
         r#"class Step {
