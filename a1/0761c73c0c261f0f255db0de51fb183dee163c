@@ -1,0 +1,27 @@
+tests/architecture/typescript_ir_handoff.test.mjs
+  s_bf25257a817dfa::t_8fc830615f216d 961-980
+implementation/tools/frontend/module-receiver.mjs
+  s_bf25257a817dfa::t_a5dc1bc9454a41 40,54-56,64,69
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/repeated-getter-reads-keep-two-clock-observations/case.yaml
+  s_bf25257a817dfa::t_d6d292715472df 1-13
+tests/e2e/cases/topics/language-entries/entry-typescript-object-receiver/main.ts--controller.read/repeated-getter-reads-keep-two-clock-observations/src/main.ts
+  s_bf25257a817dfa::t_d6d292715472df 1-6
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_a5dc1bc9454a41 263,266-268,377,789-790,825,1139-1148,1228-1229,1234
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "a10761c73c0c261f0f255db0de51fb183dee163c",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
