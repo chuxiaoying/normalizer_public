@@ -29,6 +29,7 @@ fn implicit_java_type(raw: &str) -> bool {
                 | "Exception"
                 | "RuntimeException"
                 | "NullPointerException"
+                | "ClassCastException"
                 | "ArithmeticException"
                 | "ArrayStoreException"
                 | "IllegalArgumentException"

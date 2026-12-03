@@ -4074,6 +4074,40 @@ fn an_instance_calls_its_lexical_static_helper_with_only_the_source_arguments() 
 }
 
 #[test]
+fn object_to_long_cast_keeps_the_operand_and_distinct_exceptions_inside_try() {
+    let lowered = lower(
+        "class Entry {
+             static long run() {
+                 Object stored = null;
+                 try { return (long) stored; }
+                 catch (NullPointerException missing) { return 1; }
+                 catch (java.lang.ClassCastException differentType) { return 2; }
+             }
+         }",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected the declaration and try body");
+    };
+    let [Action::Let { name, .. }, Action::Handle { body, handlers }] = steps.as_slice() else {
+        panic!("expected the source local before the handlers");
+    };
+    let [Action::Return { value: Node::Action { steps, .. } }] = body.as_slice() else {
+        panic!("expected the cast on the protected return");
+    };
+    let [Action::Branch { condition, yes, no }] = steps.as_slice() else {
+        panic!("expected both possible exception types");
+    };
+    assert!(matches!(condition, Node::ReferencePresent { value }
+        if matches!(value.as_ref(), Node::Var { name: operand } if operand == name)));
+    assert!(matches!(yes.as_slice(), [Action::Throw { class, payload: None }]
+        if class == "java.lang.ClassCastException"));
+    assert!(matches!(no.as_slice(), [Action::Throw { class, payload: None }]
+        if class == "java.lang.NullPointerException"));
+    assert_eq!(handlers[0].classes, ["java.lang.NullPointerException"]);
+    assert_eq!(handlers[1].classes, ["java.lang.ClassCastException"]);
+}
+
+#[test]
 fn boxed_boolean_availability_and_unboxing_remain_separate_operations() {
     let lowered = lower("class Entry {
         static boolean run(boolean supplied, boolean approved) {

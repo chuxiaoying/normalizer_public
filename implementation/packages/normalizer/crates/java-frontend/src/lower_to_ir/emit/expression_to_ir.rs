@@ -677,10 +677,31 @@ impl<'a> Lowering<'a> {
                         "source expression admission only lowers the primitive long cast"
                     );
                 }
-                let (Integer, operand) = self.expression(operand, scope)? else {
-                    return None;
-                };
-                (Integer, operand)
+                match self.expression(operand, scope)? {
+                    (Integer, value) => (Integer, value),
+                    (Domain::KnownWideReference, value) => {
+                        // This domain holds null or source object references.
+                        // A present object cannot pass the narrowing to Long.
+                        (
+                            Integer,
+                            Node::Action {
+                                returns: Ty::Integer,
+                                steps: vec![Action::Branch {
+                                    condition: Node::ReferencePresent { value: Box::new(value) },
+                                    yes: vec![Action::Throw {
+                                        class: "java.lang.ClassCastException".into(),
+                                        payload: None,
+                                    }],
+                                    no: vec![Action::Throw {
+                                        class: "java.lang.NullPointerException".into(),
+                                        payload: None,
+                                    }],
+                                }],
+                            },
+                        )
+                    }
+                    _ => return None,
+                }
             }
             J::Ternary {
                 cond,
