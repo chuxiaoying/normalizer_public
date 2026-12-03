@@ -716,28 +716,10 @@ impl<'a> Lowering<'a> {
                         ),
                         _ => raise(Unexpected, "unobserved path R72", None, None),
                     }
-                } else if source_reference || domain == Domain::KnownWideReference {
-                    let JavaType::Class(name) = target else {
-                        normalizer_feedback::unreachable!(
-                            "instanceof admission requires a nominal Java target"
-                        );
-                    };
-                    self.program.find_class(name)?;
-                    let accepted = self
-                        .program
-                        .classes()
-                        .iter()
-                        .filter(|owner| {
-                            crate::admission::source_class_chain(self.program, owner)
-                                .any(|class| class.full_name() == *name)
-                                || crate::admission::implements_specialization(
-                                    self.program,
-                                    owner,
-                                    target,
-                                )
-                        })
-                        .map(|owner| owner.full_name())
-                        .collect();
+                } else if source_reference
+                    || matches!(domain, Domain::KnownWideReference | Domain::WideValue)
+                {
+                    let accepted = self.nominal_test_targets(target)?;
                     (Bool, Node::NominalTypeTest { value, accepted })
                 } else {
                     return None;

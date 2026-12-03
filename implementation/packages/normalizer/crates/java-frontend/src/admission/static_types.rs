@@ -2603,7 +2603,9 @@ impl Admission<'_> {
                 S::If { cond, then_block, else_block } => {
                     let pattern = cond.leading_type_pattern();
                     if let Some(pattern) = &pattern {
-                        if !super::platform_string_type(self.program, pattern.target) {
+                        if !super::platform_string_type(self.program, pattern.target)
+                            && !self.source_class(pattern.target).is_some_and(JavaClass::is_record)
+                        {
                             return Err(self.diagnostic("NORM-SOURCE-TYPE", "pattern target requires a supported reference narrowing"));
                         }
                         self.instanceof_type(pattern.operand, pattern.target, scope)?;
@@ -2615,7 +2617,11 @@ impl Admission<'_> {
                     let mut no = scope.clone();
                     if let Some(pattern) = pattern {
                         let binding = Binding {
-                            ty: JavaType::Class("java.lang.String".into()),
+                            ty: if super::platform_string_type(self.program, pattern.target) {
+                                JavaType::Class("java.lang.String".into())
+                            } else {
+                                pattern.target.clone()
+                            },
                             initialized_final: false,
                             initialized_local: true,
                             blank: None,

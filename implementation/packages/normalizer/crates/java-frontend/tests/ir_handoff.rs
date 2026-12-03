@@ -471,6 +471,64 @@ fn an_interface_type_test_and_call_use_the_same_selected_receiver() {
 }
 
 #[test]
+fn a_wide_record_pattern_projects_the_reference_acquired_by_its_type_test() {
+    let lowered = lower(
+        "record Notice(String caption) {}
+         class Entry { static String run(boolean structured) {
+             Object label = structured ? new Notice(\"priority\") : \"unstructured\";
+             if (label instanceof Notice notice) return notice.caption();
+             return \"standard\";
+         }}",
+    );
+    let Node::Action { steps, .. } = &lowered.functions[&lowered.entry].body else {
+        panic!("expected one wide value and its matching branch");
+    };
+    let [Action::Let {
+        name: source,
+        value: Node::If {
+            then, otherwise, ..
+        },
+    }, Action::Let {
+        name: captured,
+        value: Node::Var { name: acquired },
+    }, Action::PatternBranch {
+        condition: Node::NominalTypeTest { value, accepted },
+        yes,
+        ..
+    }, Action::Return { .. }] = steps.as_slice()
+    else {
+        panic!("expected construction and both observations in source order");
+    };
+    assert_eq!(source, acquired);
+    assert!(matches!(then.as_ref(), Node::AsWideValue { value }
+        if matches!(value.as_ref(), Node::ConstructRecord { nominal, .. } if nominal == "Notice")));
+    assert!(matches!(otherwise.as_ref(), Node::AsWideValue { value }
+        if matches!(value.as_ref(), Node::Const(_))));
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == captured));
+    assert_eq!(
+        accepted.iter().map(String::as_str).collect::<Vec<_>>(),
+        ["Notice"]
+    );
+    let [Action::Let {
+        name: binding,
+        value:
+            Node::NominalTypeProjection {
+                value,
+                accepted: projected,
+            },
+    }, Action::Return {
+        value: Node::ObjectField { object, field, .. },
+    }] = yes.as_slice()
+    else {
+        panic!("expected the matching reference and a read from that object");
+    };
+    assert_eq!(accepted, projected);
+    assert_eq!(field, "caption");
+    assert!(matches!(value.as_ref(), Node::Var { name } if name == captured));
+    assert!(matches!(object.as_ref(), Node::Var { name } if name == binding));
+}
+
+#[test]
 fn virtual_object_return_reaches_the_source_null_test_as_a_wide_value() {
     use normalizer_ir::executable::ValueType::UnknownInput;
 

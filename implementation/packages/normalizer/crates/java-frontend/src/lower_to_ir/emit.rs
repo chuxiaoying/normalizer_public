@@ -1766,6 +1766,25 @@ impl<'a> Lowering<'a> {
         })
     }
 
+    fn nominal_test_targets(&self, target: &JavaType) -> Option<BTreeSet<String>> {
+        let JavaType::Class(name) = target else {
+            return None;
+        };
+        self.program.find_class(name)?;
+        Some(
+            self.program
+                .classes()
+                .iter()
+                .filter(|owner| {
+                    crate::admission::source_class_chain(self.program, owner)
+                        .any(|class| class.full_name() == *name)
+                        || crate::admission::implements_specialization(self.program, owner, target)
+                })
+                .map(|owner| owner.full_name())
+                .collect(),
+        )
+    }
+
     fn local_domain(&self, ty: &JavaType) -> Option<Domain> {
         let name = match ty {
             JavaType::Void | JavaType::Primitive(_) | JavaType::Platform(_) => {

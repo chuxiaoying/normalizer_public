@@ -580,11 +580,16 @@ impl<'a> Engine<'a> {
         value: Value,
         path: Expr,
     ) -> Result<Vec<(Expr, Expr)>> {
+        self.object_choices(value, path, false)
+    }
+
+    fn object_choices(&self, value: Value, path: Expr, wide: bool) -> Result<Vec<(Expr, Expr)>> {
         fn collect(
             allocated: &impl Fn(i64) -> bool,
             reference: Expr,
             path: Expr,
             choices: &mut Vec<(Expr, Expr)>,
+            wide: bool,
         ) -> Result<()> {
             let path = math::normalize(path);
             if path.as_bool() == Some(false) {
@@ -602,23 +607,43 @@ impl<'a> Engine<'a> {
                 choices.push((path, reference));
                 return Ok(());
             }
+            if wide
+                && (math::domains::source_type_guard::widened_text_content(&reference).is_some()
+                    || math::domains::source_type_guard::boxed_primitive_content(&reference)
+                        .is_some())
+            {
+                return Ok(());
+            }
             let (arms, fallback) = reference
                 .as_total_case_when()
                 .ok_or_else(|| fail("local object identity must be fully acquired on this path"))?;
             let mut remaining = path;
             for (condition, value) in arms {
-                (collect(
+                let part = collect(
                     allocated,
                     value.clone(),
                     b::and(remaining.clone(), condition.clone()),
                     choices,
-                )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:469:1", None, None));
+                    wide,
+                );
+                if wide {
+                    part?;
+                } else {
+                    part.unwrap_or_else(|_| {
+                        raise(
+                            Unexpected,
+                            "coverage blind spot: normalizer-engine/src/kernel_execution.rs:469:1",
+                            None,
+                            None,
+                        )
+                    });
+                }
                 remaining = b::and(remaining, b::not(condition.clone()));
             }
-            collect(allocated, fallback.clone(), remaining, choices)
+            collect(allocated, fallback.clone(), remaining, choices, wide)
         }
         (need(
-            value.ty() == Ty::Ref,
+            value.ty() == Ty::Ref || wide && value.ty() == Ty::UnknownInput,
             "local object needs an acquired reference",
         )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: normalizer-engine/src/kernel_execution.rs:477:1", None, None));
         let mut choices = Vec::new();
@@ -630,6 +655,7 @@ impl<'a> Engine<'a> {
             value.scalar()?,
             path,
             &mut choices,
+            wide,
         )?;
         Ok(choices)
     }
@@ -1760,14 +1786,17 @@ impl<'a> Engine<'a> {
                 let result = self.unboxed_payload(&reference, present)?;
                 Ok(Value::Term(ty, result))
             }
-            Node::NominalTypeTest { value, accepted } => {
+            Node::NominalTypeTest { value, accepted }
+            | Node::NominalTypeProjection { value, accepted } => {
+                let projection = matches!(n, Node::NominalTypeProjection { .. });
+                let returns = if projection { Ty::Ref } else { Ty::Bool };
                 let Some((value, path)) = self.node_operand(value, env, path)? else {
-                    return Ok(Value::Term(Ty::Bool, b::lit_null()));
+                    return Ok(Value::Term(returns, b::lit_null()));
                 };
-                let scalar = value.scalar()?;
-                let choices =
-                    self.local_object_choices(Value::Term(Ty::Ref, scalar), path.clone())?;
+                let wide = value.ty() == Ty::UnknownInput;
+                let choices = self.object_choices(value, path.clone(), wide)?;
                 let mut matching = b::lit_bool(false);
+                let mut selected = Vec::new();
                 for (guard, reference) in choices {
                     if !reference.is_null()
                         && self
@@ -1776,13 +1805,29 @@ impl<'a> Engine<'a> {
                             .is_some_and(|nominal| accepted.contains(nominal))
                     {
                         let null = self.source_object_null(&reference);
-                        matching = b::or(matching, b::and(guard, b::not(null)));
+                        let live = b::and(guard, b::not(null));
+                        matching = b::or(matching, live.clone());
+                        if projection {
+                            selected.push((live, reference));
+                        }
                     }
                 }
-                Ok(Value::Term(
-                    Ty::Bool,
-                    self.condition_under_path(matching, &path),
-                ))
+                let predicate = self.condition_under_path(matching, &path);
+                if projection {
+                    need(
+                        predicate.as_bool() == Some(true),
+                        "nominal projection requires a matching acquired reference",
+                    )?;
+                    let (_, fallback) = selected
+                        .pop()
+                        .expect_invariant("a matching reference was acquired");
+                    Ok(Value::Term(
+                        Ty::Ref,
+                        self.normalize_execution_value(b::case_when(selected, fallback)),
+                    ))
+                } else {
+                    Ok(Value::Term(Ty::Bool, predicate))
+                }
             }
             Node::ReferencePresent { value } => {
                 let Some((value, path)) = self.node_operand(value, env, path)? else {

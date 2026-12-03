@@ -321,6 +321,11 @@ pub enum Node {
         value: Box<Node>,
         accepted: BTreeSet<String>,
     },
+    #[serde(skip_deserializing)]
+    NominalTypeProjection {
+        value: Box<Node>,
+        accepted: BTreeSet<String>,
+    },
     ReferencePresent {
         value: Box<Node>,
     },

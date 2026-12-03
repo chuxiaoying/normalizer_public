@@ -627,7 +627,21 @@ impl Lowering<'_> {
                             self.destination_expression(initializer, scope, shape)?,
                         )
                     } else {
-                        let (actual, value) = self.expression(initializer, scope)?;
+                        let (actual, value) =
+                            self.expression(initializer, scope).or_else(|| {
+                                if shape == Some(Domain::WideValue)
+                                    && matches!(initializer, J::Ternary { .. })
+                                {
+                                    self.destination_expression(
+                                        initializer,
+                                        scope,
+                                        Domain::WideValue,
+                                    )
+                                    .map(|value| (Domain::WideValue, value))
+                                } else {
+                                    None
+                                }
+                            })?;
                         if shape == Some(Domain::WideValue)
                             && matches!(
                                 actual,
@@ -1636,40 +1650,53 @@ impl Lowering<'_> {
                     let pattern = cond
                         .leading_type_pattern()
                         .expect_invariant("the type pattern was selected by the arm guard");
-                    // Admission already refuses a pattern whose target
-                    // is not a platform string; only the scope collision below
-                    // needs a local rejection.
-                    if !crate::admission::platform_string_type(self.program, pattern.target) {
-                        normalizer_feedback::unreachable!("admission refuses a non-text pattern")
+                    {
+                        normalizer_feedback::expect_condition(
+                            scope.contains_key(pattern.name),
+                            false,
+                            "unobserved condition R124",
+                        );
                     }
-                    { normalizer_feedback::expect_condition(scope.contains_key(pattern.name), false, "unobserved condition R124");  }
                     let (domain, operand) = self.expression(pattern.operand, scope)?;
-                    if !matches!(
-                        domain,
-                        Domain::WideValue
-                            | Domain::KnownWideReference
-                            | Domain::Text
-                            | Domain::NullableText
-                            | Domain::NullReference
-                    ) {
-                        return None;
-                    }
                     let captured = format!("<pattern:{}>", self.next_pattern);
                     self.next_pattern += 1;
+                    let target = self.local_domain(pattern.target)?;
+                    let value = Box::new(Node::Var {
+                        name: captured.clone(),
+                    });
+                    let (test, projection) = if target == Domain::Text {
+                        if !matches!(
+                            domain,
+                            Domain::WideValue
+                                | Domain::KnownWideReference
+                                | Domain::Text
+                                | Domain::NullableText
+                                | Domain::NullReference
+                        ) {
+                            return None;
+                        }
+                        (
+                            Node::WideTextTest {
+                                value: value.clone(),
+                            },
+                            Node::WideTextProjection { value },
+                        )
+                    } else {
+                        let accepted = self.nominal_test_targets(pattern.target)?;
+                        (
+                            Node::NominalTypeTest {
+                                value: value.clone(),
+                                accepted: accepted.clone(),
+                            },
+                            Node::NominalTypeProjection { value, accepted },
+                        )
+                    };
                     steps.push(Action::Let {
                         name: captured.clone(),
                         value: operand,
                     });
                     let mut matching = scope.clone();
-                    matching.insert(pattern.name.into(), Domain::Text);
-                    let projection = Node::WideTextProjection {
-                        value: Box::new(Node::Var {
-                            name: captured.clone(),
-                        }),
-                    };
-                    let test = Node::WideTextTest {
-                        value: Box::new(Node::Var { name: captured }),
-                    };
+                    matching.insert(pattern.name.into(), target);
                     let condition = if pattern.guards.is_empty() {
                         test
                     } else {
@@ -1740,7 +1767,7 @@ impl Lowering<'_> {
                         then_block,
                         else_block.as_deref(),
                     ) {
-                        scope.insert(pattern.name.into(), Domain::Text);
+                        scope.insert(pattern.name.into(), target);
                         Some((pattern.name.into(), pattern.matched_when_true))
                     } else {
                         None
