@@ -441,9 +441,6 @@ fn lower_graph<'a>(
         return None;
     }
     let domain = lowering.function(entry_method, &entry.target)?;
-    if matches!(domain, Domain::Object(_)) && !evidence.nullable_parameters.is_empty() {
-        return None;
-    }
 
     let signature = Signature {
         parameters: entry_method

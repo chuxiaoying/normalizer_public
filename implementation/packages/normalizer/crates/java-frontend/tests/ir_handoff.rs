@@ -97,6 +97,23 @@ fn nullable_object_parameter_keeps_its_open_reference_and_original_value() {
 }
 
 #[test]
+fn nullable_record_parameter_return_keeps_the_borrowed_reference() {
+    let lowered = lower(
+        "import normalizer.intrinsics.N;
+         class Data { int field; }
+         class Entry {
+             static Data run(@N.Nullable Data value) { return value; }
+         }",
+    );
+    assert_eq!(lowered.context.parameters["value"].ty, "Data?");
+    assert_eq!(lowered.context.returns, "Data");
+    assert!(matches!(
+        &lowered.functions[&lowered.entry].body,
+        Node::Var { name } if name == "value"
+    ));
+}
+
+#[test]
 fn a_string_type_test_keeps_the_integer_division_inside_concatenation() {
     let lowered = lower(
         "class Entry { static boolean run(int divisor) {

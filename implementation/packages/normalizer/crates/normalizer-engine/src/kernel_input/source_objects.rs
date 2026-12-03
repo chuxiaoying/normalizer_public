@@ -769,6 +769,22 @@ impl Engine<'_> {
         if references.is_empty() {
             return Ok(None);
         }
+        // Forward an acquired nullable parameter by identity. Reading its
+        // fields here would invent a dereference on the normal null path.
+        let forwarded = references
+            .iter()
+            .map(|(_, reference)| {
+                let id = reference.as_heap_ref()?;
+                let (_, origin) = self.source_objects.objects.get(&id)?;
+                let (_, path) = self.source_objects.borrowed_parameter(reference)?;
+                matches!(origin, Origin::Parameter { nullable: true, .. })
+                    .then(|| (id, path.to_owned()))
+            })
+            .collect::<Option<Vec<_>>>();
+        if let Some(forwarded) = forwarded {
+            self.source_objects.compared_parameters.extend(forwarded);
+            return Ok(None);
+        }
         for (guard, reference) in &references {
             let id = reference
                 .as_heap_ref()
