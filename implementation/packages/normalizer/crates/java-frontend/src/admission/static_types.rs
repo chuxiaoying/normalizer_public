@@ -1280,6 +1280,12 @@ impl Admission<'_> {
                     _ => raise(Unexpected, format_args!("admitted constructor has a class type"), None, None),
                 };
                 let source = self.source_class(java_type);
+                if source.is_some_and(JavaClass::is_interface) {
+                    return Err(self.diagnostic(
+                        "NORM-SOURCE-TYPE",
+                        "a source interface cannot be instantiated",
+                    ));
+                }
                 if let Some(class) = source.filter(|class| {
                     let constructors = class.methods().iter().filter(|method| method.is_constructor());
                     class.is_record() && constructors.clone().next().is_some()
@@ -1381,7 +1387,15 @@ impl Admission<'_> {
                         Kind::Bool
                     }
                     B::Eq | B::Ne | B::Lt | B::Le | B::Gt | B::Ge => Kind::Bool,
-                    B::Add if left == Kind::Text || right == Kind::Text => Kind::Text,
+                    B::Add if text_concat => Kind::Text,
+                    B::Add | B::Sub | B::Mul | B::Div | B::Mod
+                        if left == Kind::Bool || right == Kind::Bool =>
+                    {
+                        return Err(self.diagnostic(
+                            "NORM-SOURCE-TYPE",
+                            "Java arithmetic requires numeric operands",
+                        ));
+                    }
                     _ if left == Kind::Number && right == Kind::Number => Kind::Number,
                     _ => Kind::Unresolved,
                 }
@@ -1794,7 +1808,7 @@ impl Admission<'_> {
         self.check_writable(target, scope)?;
         let expected = self.expression(target, scope)?;
         let target_type = self.declared_type(target, scope);
-        let actual = (self.expression_in_context(
+        let actual = self.expression_in_context(
             value,
             scope,
             if is_compound {
@@ -1802,7 +1816,7 @@ impl Admission<'_> {
             } else {
                 target_type.as_ref()
             },
-        )).unwrap_or_else(|_| raise(Unexpected, "coverage blind spot: java-frontend/src/admission/static_types.rs:1419:1", None, None));
+        )?;
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()
                 && !self.declared_type(value, scope).is_some_and(|actual| {
