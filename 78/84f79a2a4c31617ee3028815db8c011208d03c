@@ -1,0 +1,22 @@
+tests/e2e/cases/topics/external-boundaries/external-scalar-success-failure/Beans.ENTRY.riskScore/coverage23-nested-return-and-recovery-reference-only-an-acquired-receipt/case.yaml
+  s_85b97adf1e602f::t_26009eff0168f6 25-27
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_fd3ab61e3ad43a 270-292,397
+  s_85b97adf1e602f::t_26009eff0168f6 293-295
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "7884f79a2a4c31617ee3028815db8c011208d03c",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
