@@ -602,7 +602,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         const {left, right, operatorToken} = st.expression;
         const operator = operatorToken.kind;
         const logical = [ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken].includes(operator);
-        const assignedValue = () => {
+        const assignedValue = acquiredLeft => {
           if (logical || operator === ts.SyntaxKind.EqualsToken) return lowerValue(right, scope);
           const domains = [left, right].map(value => scalarDomain(checker.getTypeAtLocation(value)));
           const [leftDomain, rightDomain] = domains;
@@ -611,7 +611,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
           // The target path has a fixed, checked root. JS reads its old
           // value before the RHS; the following write publishes the result.
-          const operands = {left: lowerValue(left, scope), right: lowerValue(right, scope)};
+          const operands = {left: acquiredLeft ?? lowerValue(left, scope), right: lowerValue(right, scope)};
           if (leftDomain === 'text') return {op: 'value.text_concat', ...operands};
           return {op: 'exact_decimal_binary', operator: 'Add', ...operands};
         };
@@ -629,18 +629,21 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             continue;
           }
         }
-        if (!ts.isIdentifier(root) || !stateDeclarations.has(root.text) ||
-            symbol(root) !== stateDeclarations.get(root.text)) {
-          fail('write has no bound @N entryState root: ' + root.getText());
-        }
-        target.unshift(root.text);
-        const value = assignedValue();
-        if (logical) {
+        function stateWrite(receiver) {
+          receiver = unwrapParens(receiver);
+          if (!ts.isIdentifier(receiver) || !stateDeclarations.has(receiver.text) ||
+              symbol(receiver) !== stateDeclarations.get(receiver.text)) {
+            fail('write has no bound @N entryState root: ' + receiver.getText());
+          }
+          const path = [receiver.text, ...target];
+          const previous = {op: 'source.state_value', path};
+          const write = {op: 'write_state', target: path, value: assignedValue(previous)};
+          if (!logical) return [write];
           const key = local(), acquired = variable(key);
           const condition = logicalGuard(left, acquired, operator);
-          steps.push({op: 'let', name: key, value: {op: 'source.state_value', path: target}},
-            {op: 'guarded', condition, body: [{op: 'write_state', target, value}]});
-        } else steps.push({ op: 'write_state', target, value });
+          return [{op: 'let', name: key, value: previous}, {op: 'guarded', condition, body: [write]}];
+        }
+        steps.push(...stateWrite(root));
         continue;
       }
       if ((action || returns !== 'void') && ts.isReturnStatement(st)) {
