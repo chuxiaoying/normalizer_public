@@ -1,0 +1,40 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_execution.rs
+  s_85b97adf1e602f::t_184b1be1cabf1a 4,64-66,76,79-86,1899,1903-1909,1921-1931,1935-1938,1940,1949-1957,1959
+  s_85b97adf1e602f::t_9aa33eafa6bfbc 1932-1934
+implementation/packages/normalizer/crates/java-frontend/src/lower_to_ir/emit.rs
+  s_85b97adf1e602f::t_184b1be1cabf1a 729-731,733-741,760,763-772,779
+  s_85b97adf1e602f::t_e3202a93dc854d 757
+  s_85b97adf1e602f::t_9aa33eafa6bfbc 742-756,758-759,761-762
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_85b97adf1e602f::t_184b1be1cabf1a 264-270,509
+implementation/packages/normalizer/crates/java-frontend/tests/ir_handoff.rs
+  s_85b97adf1e602f::t_e3202a93dc854d 4326-4327,4340-4341,4345-4366,4369
+  s_85b97adf1e602f::t_9aa33eafa6bfbc 4367-4368,4370-4378
+  s_bf25257a817dfa::t_6bc7dd4737324e 4379-4380
+implementation/packages/normalizer/crates/java-frontend/src/admission/affine_recursion.rs
+  s_85b97adf1e602f::t_bff0193df37492 4,6-11,16-53,56-80,86,96-99,101-104,172,189-190,194
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "15d182917177225f8bf9a41ac797983a388a1670",
+  "prompts": {},
+  "sessions": {
+    "s_85b97adf1e602f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a230fa-1343-7c43-bd3a-be0b21c83a46",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    },
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
