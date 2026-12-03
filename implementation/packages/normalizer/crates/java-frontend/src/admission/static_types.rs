@@ -2326,15 +2326,16 @@ impl Admission<'_> {
                 target_type.as_ref()
             },
         )?;
-        if is_compound
-            && expected == Kind::Number
-            && actual.is_native_decimal()
-            && matches!(target, E::FieldAccess { .. })
-            && super::field_compound_rhs(value)
-                .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
-                .is_some()
-        {
-            return Ok(());
+        if is_compound && expected == Kind::Number && actual.is_native_decimal() {
+            let signed_int_array_slot = matches!(target, E::ArrayAccess { .. })
+                && matches!(target_type.as_ref(), Some(JavaType::Primitive(name)) if name == "int");
+            let integral_decimal_field = matches!(target, E::FieldAccess { .. })
+                && super::field_compound_rhs(value)
+                    .and_then(|(op, rhs)| super::integral_decimal_compound_operand(op, rhs))
+                    .is_some();
+            if signed_int_array_slot || integral_decimal_field {
+                return Ok(());
+            }
         }
         if let Some(target_ty) = target_type {
             if super::generic_product::instantiated(self.program, &target_ty).is_some()

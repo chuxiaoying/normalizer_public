@@ -302,6 +302,29 @@ fn exact_integer_arithmetic(op: B, left: Box<Node>, right: Box<Node>) -> Option<
     })
 }
 
+fn exact_decimal_operation(op: B, left: Box<Node>, right: Box<Node>) -> (Domain, Node) {
+    use ExactDecimalOperator as O;
+    let operator = match op {
+        B::Add => O::Add,
+        B::Sub => O::Sub,
+        B::Mul => O::Mul,
+        B::Div => return (Domain::NativeDecimal, Node::ExactDecimalQuotient { left, right }),
+        B::Eq => O::Eq,
+        B::Ne => O::Ne,
+        B::Lt => O::Lt,
+        B::Le => O::Le,
+        B::Gt => O::Gt,
+        B::Ge => O::Ge,
+        _ => normalizer_feedback::unreachable!("admitted decimal operator has an IR lowering"),
+    };
+    let domain = if operator.result() == Ty::Bool {
+        Domain::Bool
+    } else {
+        Domain::NativeDecimal
+    };
+    (domain, Node::ExactDecimalBinary { operator, left, right })
+}
+
 struct PortUse {
     domain: Domain,
     location: String,

@@ -1,7 +1,7 @@
 //! Translate source statements into scoped IR actions.
 use super::*;
 use normalizer_feedback::{raise, PanicKind};
-use normalizer_ir::carrier::ExactDecimalOperator;
+use normalizer_ir::carrier::{ExactDecimalOperator, WordWidth};
 
 fn loop_carrier_capacity<T>(value: i128, part: &str, key: &str) -> T
 where
@@ -29,7 +29,7 @@ fn compound_array_store(
     array: Node,
     index: Node,
     op: B,
-    rhs: Node,
+    rhs: (Domain, Node),
     out_of_bounds: String,
 ) -> Option<Action> {
     // Acquire the array and index once, then read the old slot before the RHS.
@@ -42,7 +42,18 @@ fn compound_array_store(
         index: Box::new(index_slot.clone()),
         out_of_bounds: out_of_bounds.clone(),
     };
-    let value = exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?;
+    let value = match rhs {
+        (Domain::Integer, rhs) => exact_integer_arithmetic(op, Box::new(old), Box::new(rhs))?,
+        (Domain::NativeDecimal, rhs) => {
+            let old = Box::new(Node::WidenInteger { value: Box::new(old) });
+            let (_, result) = exact_decimal_operation(op, old, Box::new(rhs));
+            Node::DecimalToSignedInteger {
+                value: Box::new(result),
+                width: WordWidth::Int32,
+            }
+        }
+        _ => return None,
+    };
     Some(Action::Scope {
         body: vec![
             Action::Let { name: array_name, value: array },
@@ -727,7 +738,7 @@ impl Lowering<'_> {
                         let out_of_bounds = "java.lang.ArrayIndexOutOfBoundsException".to_owned();
                         if *is_compound {
                             let (op, rhs) = crate::admission::array_compound_rhs(value)?;
-                            let (Domain::Integer, rhs) = self.primitive_expression(rhs, scope)? else { raise(PanicKind::Unexpected, "coverage blind spot: java-frontend/src/lower_to_ir/emit/statement_to_ir.rs:617:33", None, None) };
+                            let rhs = self.primitive_expression(rhs, scope)?;
                             steps.push(compound_array_store(scope, array, index, op, rhs, out_of_bounds)?);
                         } else {
                             let value = if reference_array {
@@ -910,7 +921,7 @@ impl Lowering<'_> {
                     let (Domain::Integer, index) = self.primitive_expression(index, scope)? else {
                         return None;
                     };
-                    let rhs = Self::constant(Domain::Integer, b::lit_int(delta)).1;
+                    let rhs = Self::constant(Domain::Integer, b::lit_int(delta));
                     let action = compound_array_store(
                         scope, array, index, B::Add, rhs, "java.lang.ArrayIndexOutOfBoundsException".into(),
                     )?;

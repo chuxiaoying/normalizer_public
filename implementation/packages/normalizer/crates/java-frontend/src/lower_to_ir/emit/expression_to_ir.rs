@@ -815,40 +815,9 @@ impl<'a> Lowering<'a> {
                 let (lhs, left) = self.concat_operand(left, lhs, lhs_value);
                 let (rhs, right) = self.concat_operand(right, rhs, rhs_value);
                 if let Some(domain) = Self::native_number_join(lhs, rhs) {
-                    use ExactDecimalOperator as O;
-                    if *op == B::Div {
-                        let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
-                        let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
-                        return Some((domain, Node::ExactDecimalQuotient { left, right }));
-                    }
-                    let op = match op {
-                        B::Add => O::Add,
-                        B::Sub => O::Sub,
-                        B::Mul => O::Mul,
-                        B::Eq => O::Eq,
-                        B::Ne => O::Ne,
-                        B::Lt => O::Lt,
-                        B::Le => O::Le,
-                        B::Gt => O::Gt,
-                        B::Ge => O::Ge,
-                        _ => raise(Unexpected, format_args!(
-                            "admitted decimal operator has an IR lowering"
-                        ), None, None),
-                    };
                     let left = Box::new(Self::assignment(self.program, (lhs, left), domain)?);
                     let right = Box::new(Self::assignment(self.program, (rhs, right), domain)?);
-                    return Some((
-                        if op.result() == Ty::Bool {
-                            Bool
-                        } else {
-                            domain
-                        },
-                        Node::ExactDecimalBinary {
-                            operator: op,
-                            left,
-                            right,
-                        },
-                    ));
+                    return Some(exact_decimal_operation(*op, left, right));
                 }
                 let (left, right) = (Box::new(left), Box::new(right));
                 let concat = |left, right, nullable| {
