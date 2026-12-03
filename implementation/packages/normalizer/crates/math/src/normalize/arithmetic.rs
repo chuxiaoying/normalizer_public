@@ -66,6 +66,13 @@ fn simplify_identity(expr: &Expr, ctx: &dyn crate::SortContext) -> Option<Expr> 
             if is_lit_int_zero(right) {
                 return Some(left.clone());
             }
+            if let Some(value) = restore_subtracted_term(left, right)
+                .or_else(|| restore_subtracted_term(right, left))
+            {
+                if super::integer_ac::total_with_temporals(expr, ctx) {
+                    return Some(value);
+                }
+            }
         }
         BinOpKind::Sub => {
             if is_lit_int_zero(right) {
@@ -109,6 +116,20 @@ fn remove_additive_term(sum: &Expr, term: &Expr) -> Option<Expr> {
         return Some(crate::builder::add(rest, right.clone()));
     }
     remove_additive_term(right, term).map(|rest| crate::builder::add(left.clone(), rest))
+}
+
+/// Add back one term from a chain of exact subtractions.
+fn restore_subtracted_term(difference: &Expr, term: &Expr) -> Option<Expr> {
+    let (BinOpKind::Sub, left, right) = difference.as_binop()? else {
+        return None;
+    };
+    if right == term {
+        return Some(left.clone());
+    }
+    if let Some(rest) = remove_additive_term(right, term) {
+        return Some(crate::builder::sub(left.clone(), rest));
+    }
+    restore_subtracted_term(left, term).map(|rest| crate::builder::sub(rest, right.clone()))
 }
 
 // The exact row subject stays inside the same ordered query. Combine
