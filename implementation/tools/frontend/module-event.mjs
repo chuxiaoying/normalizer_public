@@ -195,12 +195,12 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       if (slot.assignedByDirective) typedIRReads.add(n.getStart(sf));
       return variable(slot.transport ?? n.text);
     }
-    if (synchronous && ts.isCallExpression(n)) {
+    if (inActionScope() && ts.isCallExpression(n)) {
       const official = lowerOfficial(n, arg => lowerValue(arg, scope));
       if (official?.name === 'currentTimeMillis' && !official.args.length)
         return {op: 'widen_integer', value: {op: 'source.clock'}};
       if (official?.name === 'trim') return {op: 'value.text_trim', value: official.args[0]};
-      const resolved = localHelperCall(n, scope, false);
+      const resolved = localHelperCall(n, scope);
       if (resolved) return resolved;
     }
     const number = exactIntegerLiteral(n, sf);
@@ -321,6 +321,8 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   const directives = localDirectives(sf, fn.body);
   const active = new Set([fn]);
+  // Helpers have their own action body even when the selected entry settles.
+  const inActionScope = () => synchronous || active.size > 1;
   const helperKeys = new Map(), helpers = new Map();
   let nextHelper = 0;
   const voidReturn = () => ({op: 'return', value: {op: 'const', type: 'unit', value: null}});
@@ -333,21 +335,24 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
     if (port && symbol(callee.expression) === port.declaration
         && checker.getSymbolAtLocation(callee.name)?.declarations?.includes(port.method)) return port;
   }
-  function localHelperCall(call, scope, discard) {
+  function localHelperCall(call, scope, {discard = false, awaitResult = false} = {}) {
     if (call.questionDotToken || call.arguments.some(ts.isSpreadElement)) return;
     const target = unwrapParens(call.expression);
     const helper = ts.isIdentifier(target) ? symbol(target) : undefined;
     if (!helper || !ts.isFunctionDeclaration(helper) || helper.getSourceFile() !== sf || !helper.body
-        || helper.asteriskToken || !helper.type
-        || helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword)) return;
+        || helper.asteriskToken || !helper.type) return;
+    const asynchronous = Boolean(helper.modifiers?.some(m => m.kind === ts.SyntaxKind.AsyncKeyword));
+    if (asynchronous !== awaitResult) return;
     if (active.has(helper)) fail('recursive event helper is not in the closed call graph');
     const generic = Boolean(helper.typeParameters?.length);
     const signature = generic && checker.getResolvedSignature(call);
     if (generic && signature?.getDeclaration() !== helper) return;
-    const resultType = generic && checker.getReturnTypeOfSignature(signature);
+    const inferred = generic && checker.getReturnTypeOfSignature(signature);
+    const resultType = generic && (awaitResult ? checker.getAwaitedType(inferred) : inferred);
     const returns = generic ? (resultType.flags & ts.TypeFlags.Void ? 'void' : scalarDomain(resultType))
-      : formalDomain(helper);
-    if ((returns === 'void') !== discard || !['number', 'bool', 'text', 'void'].includes(returns)) return;
+      : (awaitResult ? hostType(promiseValue(helper.type), checker) : formalDomain(helper));
+    if ((!awaitResult && (returns === 'void') !== discard)
+        || !['number', 'bool', 'text', 'void'].includes(returns)) return;
     const domain = generic ? (_, index) => {
       const formal = signature.parameters[index];
       return formal && scalarDomain(checker.getTypeOfSymbolAtLocation(formal, call));
@@ -395,6 +400,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
   }
   function sequence(block, caught, caughtTypes, enclosing = new Map(), outstanding = new Set(),
       statements = block.statements, returns = result) {
+    const action = inActionScope();
     const scope = new Map(enclosing);
     const steps = [];
     const locals = new Map();
@@ -434,7 +440,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           uninitialized = name;
           continue;
         }
-        if (synchronous && ts.isObjectLiteralExpression(init) && !writable) {
+        if (action && ts.isObjectLiteralExpression(init) && !writable) {
           // These nonescaping records are local to this synchronous entry.
           // Use bound field versions so updating a shadowing local does
           // not become a write to the module's entry-state object.
@@ -455,14 +461,14 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         }
         const wait = ts.isAwaitExpression(init);
         const argument = wait ? unwrapParens(init.expression) : init;
-        if (wait && ts.isIdentifier(argument)) {
+        if (!action && wait && ts.isIdentifier(argument)) {
           const pending = scope.get(argument.text);
           if (!pending?.task || pending.declaration !== symbol(argument)) panic.unexpected("coverage blind spot: frontend/module-event.mjs:384:75");
           steps.push({op: 'task_wait', name, task: variable(pending.task)});
           scope.set(name, {declaration: dec});
           continue;
         }
-        if (!synchronous && ts.isCallExpression(argument)) {
+        if (!action && ts.isCallExpression(argument)) {
           const callee = argument.expression;
           const external = ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression)
             && !callee.questionDotToken && !argument.questionDotToken
@@ -485,7 +491,20 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             }
             continue;
           }
-          if (wait) fail('awaited call has no bound @N external receiver');
+          if (wait) {
+            const call = localHelperCall(argument, scope, {awaitResult: true});
+            if (!call) fail('awaited call has no bound @N external receiver');
+            // This adapter's catch carrier matches declared port exception
+            // classes. A local rejection can carry an arbitrary source value.
+            for (let node = st; node !== fn; node = node.parent) {
+              const parent = node.parent;
+              if (ts.isTryStatement(parent) && parent.tryBlock === node && parent.catchClause)
+                fail('local async completion in a protected catch body requires a value-aware handler');
+            }
+            steps.push({op: 'let', name, value: call});
+            scope.set(name, {declaration: dec});
+            continue;
+          }
         }
         steps.push({ op: 'let', name, value: lowerValue(init, scope) });
         scope.set(name, {declaration: dec});
@@ -548,7 +567,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         } else steps.push({ op: 'write_state', target, value });
         continue;
       }
-      if ((synchronous || returns !== 'void') && ts.isReturnStatement(st)) {
+      if ((action || returns !== 'void') && ts.isReturnStatement(st)) {
         const expression = st.expression && unwrapParens(st.expression);
         if (returns === 'void' && expression && ts.isVoidExpression(expression)) {
           steps.push({op: 'discard', value: lowerValue(expression.expression, scope)}, voidReturn());
@@ -559,7 +578,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push(st.expression ? {op: 'return', value: lowerValue(st.expression, scope)} : voidReturn());
         continue;
       }
-      if (!synchronous && returns !== 'void' && ts.isIfStatement(st)
+      if (!action && returns !== 'void' && ts.isIfStatement(st)
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
         function arm(statement) {
           if (!statement) return [];
@@ -572,16 +591,16 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
       }
       const throwsLiteral = statement => ts.isThrowStatement(statement) && ts.isStringLiteral(unwrapParens(statement.expression));
       const literalThrow = statement => ({op: 'throw_value', value: lowerValue(statement.expression, scope)});
-      if (synchronous && throwsLiteral(st)) {
+      if (action && throwsLiteral(st)) {
         steps.push(literalThrow(st));
         continue;
       }
-      if (synchronous && ts.isIfStatement(st) && !st.elseStatement && throwsLiteral(st.thenStatement)
+      if (action && ts.isIfStatement(st) && !st.elseStatement && throwsLiteral(st.thenStatement)
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
         steps.push({op: 'branch', condition: lowerValue(st.expression, scope), yes: [literalThrow(st.thenStatement)], no: []});
         continue;
       }
-      if (synchronous && ts.isIfStatement(st) && !st.elseStatement
+      if (action && ts.isIfStatement(st) && !st.elseStatement
           && ts.isReturnStatement(st.thenStatement) && !st.thenStatement.expression
           && checker.getTypeAtLocation(st.expression).flags & ts.TypeFlags.BooleanLike) {
         const condition = {op: 'not', value: lowerValue(st.expression, scope)};
@@ -591,7 +610,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
         steps.push({op: 'guarded', condition, body: suffix});
         break;
       }
-      if (synchronous && ts.isExpressionStatement(st)) {
+      if (action && ts.isExpressionStatement(st)) {
         const expr = unwrapParens(st.expression);
         const detached = ts.isVoidExpression(expr);
         const call = detached ? unwrapParens(expr.expression) : expr;
@@ -602,7 +621,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
             steps.push({op: 'call_sync', port: port.id, target: port.endpoint, site: 'sync_' + st.getStart(sf)});
             continue;
           }
-          const lowered = !detached && localHelperCall(call, scope, true);
+          const lowered = !detached && localHelperCall(call, scope, {discard: true});
           if (lowered) {
             steps.push({op: 'invoke_discard', call: lowered});
             continue;
@@ -630,7 +649,7 @@ export function readModuleEvent(modulePath, text, entryName, physicalPath = modu
           }
         }
       }
-      if (!synchronous && ts.isTryStatement(st) && st.catchClause && !st.finallyBlock) {
+      if (!action && ts.isTryStatement(st) && st.catchClause && !st.finallyBlock) {
         const raised = new Set();
         const body = sequence(st.tryBlock, caught, caughtTypes, scope, raised);
         const classes = [...raised].sort();

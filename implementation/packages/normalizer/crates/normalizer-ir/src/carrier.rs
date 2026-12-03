@@ -1311,6 +1311,9 @@ fn validate_settled_scope(steps: &[Action]) -> Result<()> {
     for action in steps {
         match action {
             Action::Rethrow | Action::LocalIr { .. } => {}
+            Action::Let { value: Node::Invoke { args, .. }, .. } => {
+                args.iter().for_each(assert_closed_expression);
+            }
             Action::WriteState { value, .. }
             | Action::Let { value, .. }
             | Action::Return { value } => assert_closed_expression(value),

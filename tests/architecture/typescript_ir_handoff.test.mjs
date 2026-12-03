@@ -781,6 +781,29 @@ test('VO keeps task start order and two waits on a task handle declared with let
   assert.deepEqual(writeSecond.value, { op: 'var', name: second.name });
 });
 
+test('VO links an awaited local async body and uses its value in the following write', t => {
+  const file = 'src/Page.ts';
+  const root = project(t, file, `
+    /** @N entryState */
+    const view = { amount: 0 };
+    async function amount(value: number): Promise<number> { return value; }
+    export async function load(input: number): Promise<void> {
+      const ready = await amount(input);
+      view.amount = ready;
+    }`);
+  const {project: ir, entry} = lowerScenario({ scene: 'frontend-vo-production', root, file, name: 'load' });
+  const [bound, write] = ir.functions[entry].body.steps;
+  assert.deepEqual(ir.ports, {});
+  assert.equal(bound.op, 'let');
+  assert.equal(bound.value.op, 'invoke');
+  assert.deepEqual(bound.value.args, [{op: 'var', name: 'input'}]);
+  const helper = ir.functions[bound.value.function];
+  assert.equal(helper.returns, 'decimal');
+  assert.deepEqual(helper.body.steps, [{op: 'return', value: {op: 'var', name: helper.params[0].name}}]);
+  assert.equal(write.op, 'write_state');
+  assert.deepEqual(write.value, {op: 'var', name: bound.name});
+});
+
 test('a returned closure keeps separate capture and invocation slots in the optional call', t => {
   const file = 'src/Entry.ts';
   const root = project(t, file, `function select(seed: number): ((arg: number) => number) | null {
