@@ -1,0 +1,32 @@
+implementation/packages/normalizer/crates/normalizer-engine/src/normalized_actions.rs
+  s_bf25257a817dfa::t_ef590441c48ba5 1516-1520
+implementation/packages/normalizer/crates/normalizer-engine/src/kernel_input/source_range.rs
+  s_bf25257a817dfa::t_ceae86aa78845b 360-376,384-385
+  s_bf25257a817dfa::t_ef590441c48ba5 352-359,377-383,386-387,402-414,417,457
+implementation/tools/frontend/standalone.mjs
+  s_bf25257a817dfa::t_ef0953463f0896 8,384,1309,1313-1316,1318,1320-1328,1403,1433-1437,1468,1478-1480
+  s_bf25257a817dfa::t_ceae86aa78845b 1310,1317,1319,1476
+implementation/tools/frontend/local-directives.mjs
+  s_bf25257a817dfa::t_ef0953463f0896 30
+implementation/tools/frontend/module-links.mjs
+  s_bf25257a817dfa::t_ef0953463f0896 45-48
+implementation/packages/normalizer/crates/normalizer-ir/src/carrier.rs
+  s_bf25257a817dfa::t_ceae86aa78845b 1204-1207
+  s_bf25257a817dfa::t_ef590441c48ba5 911-914,1187,1193,1196-1203,1208-1209
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "baf481c6cafea5cc9b264c00f99fe86d28b3c076",
+  "prompts": {},
+  "sessions": {
+    "s_bf25257a817dfa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a22ee5-ada6-7040-a804-5bbfa22369ea",
+        "model": "gpt-6.2-sol"
+      },
+      "human_author": "zhanghan <chuxiaoying@antgroup.com>"
+    }
+  }
+}
